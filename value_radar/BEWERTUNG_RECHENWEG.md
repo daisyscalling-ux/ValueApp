@@ -959,3 +959,23 @@ Die App zeigt in Einzelanalyse und Portfolio jetzt Fair Value, Einstieg, 12M-Zie
 - Der Scanner ruft `evaluateStock` ohne Scannerzeile auf. Sein Rechenweg und seine Ergebnisse bleiben unverändert.
 - Messung 28.11.2026: 1.323 von 1.342 Zeilen bestehen die Prüfung. 17 haben keinen Fair Value, 2 keine Notierung.
 - Details und Grenzen stehen in `valueapp-cf/FORTSCHRITT.md`.
+
+## 28.11.2026 · Operating-Leasing: Einordnung muss die Gesamtschulden erklären (Entscheidung des Nutzers)
+Bisher galt Leasing als in „Total Debt“ enthalten, sobald „Total Debt“ näher an Finanzschulden + Leasing lag als an den Finanzschulden allein. Das passte auch dann, wenn ein großer Rest ungeklärt blieb. Beispiel Invesco: Total Debt 9,78 Mrd $, Finanzschulden 1,83, Leasing 0,41, Rest 7,55 Mrd $, vermutlich Schulden konsolidierter Fonds.
+
+**Neue Regel** (`operating_lease.ERKLAER_ANTEIL = 0,5`, App `LEASE_ERKLAER_ANTEIL`): Der Rest der gewählten Einordnung darf höchstens halb so groß sein wie das Leasing. Sonst bleibt die Einordnung offen, mit Grund „Gesamtschulden durch Finanzschulden und Leasing nicht erklärt“, und die Bewertung rechnet mit Leasing (wie vor dem 23.11.). Die App prüft das beim Lesen selbst nach. Das gilt auch für Dateien, die noch nach der alten Regel als „enthalten“ eingestuft sind.
+
+**Begründung der Schwelle:** Ist der ungeklärte Rest größer als das halbe Leasing, kann das Leasing die Lücke nicht belegen. Dann ist die Zuordnung der Gesamtschulden selbst unklar (anderes SEC-Tag, Fondsschulden, Finanzierungstochter).
+
+**Messung** (Ergänzungsdateien vom 28.11.2026):
+- Von 228 „enthalten“ bleiben 175. 53 werden offen.
+- Unter den 53 sind 12 Finanzwerte (dort keine Wirkung) und 41 andere.
+- Bei den 41 anderen steht EV/EBITDA 36-mal im Kern des Fair Value, DCF 7-mal.
+- Das Leasing je Aktie beträgt im Median 0,9 % des Kurses. Größte Fälle: American Airlines 82 %, United 17 %, Charter 8 %, Target 5 %.
+
+**Grenzen:**
+- Die Schwelle ist begründet, aber nicht kalibriert.
+- Bei den 53 Titeln kann das Leasing doppelt zählen, wenn es tatsächlich enthalten ist. Das entspricht dem Stand vor dem 23.11. und ist konservativ: Der Fair Value wird eher zu niedrig.
+- Ursache des Rests je Titel noch nicht geprüft (Aufwand mittel). Bei Nucor, Domino's und Ball ist das gefundene SEC-Schulden-Tag auffällig klein.
+
+**Tests:** neue Fälle in `fundamental_export/test_operating_lease.py` (Invesco, Grenze) und in `valueapp-cf/tests/operating-lease.test.mjs`.

@@ -7,7 +7,8 @@ die der Export ohnehin abruft, für den Bilanzstichtag des Jahresabschlusses (±
 - OperatingLeaseLiability (sonst Summe aus ...Current und ...Noncurrent),
 - Finanzschulden ohne Leasing (LongTermDebt bzw. DebtLongtermAndShorttermCombinedAmount bzw. Teile, dazu
   ShortTermBorrowings und CommercialPaper),
-und ordnet ein: enthalten, wenn „Total Debt“ näher an Finanzschulden + Leasing liegt als an den Finanzschulden allein.
+und ordnet ein: enthalten, wenn „Total Debt“ näher an Finanzschulden + Leasing liegt als an den Finanzschulden allein und der
+Rest höchstens das halbe Leasing beträgt (seit 28.11.2026, ERKLAER_ANTEIL); sonst offen.
 Die App (fundamental-supplement.ts) prüft beim Lesen erneut und nimmt das Leasing nur bei „enthalten“ aus den Nettoschulden
 der Bewertung; der Risikoscore behält es. Herkunft: Quell-URL, Prüfsumme der SEC-Antwort, Accession, Stichtag.
 """
@@ -59,10 +60,21 @@ def finanzschulden(facts, ende):
  return {**lang, 'wert': lang['wert'] + (kurz['wert'] if kurz else 0.0), 'tag': lang['tag'] + ('+' + kurz['tag'] if kurz else '')}
 
 
+# Seit 28.11.2026 (Entscheidung des Nutzers nach Messung): Die gewählte Einordnung muss die Gesamtschulden auch erklären.
+# Der ungeklärte Rest darf höchstens halb so groß sein wie das Leasing; sonst bleibt die Einordnung offen. Vorher genügte
+# „näher an“: Invesco wurde „enthalten“ (Total Debt 9,78 Mrd, Finanzschulden 1,83, Leasing 0,41, Rest 7,55 Mrd $).
+# Gemessen 28.11.2026: 53 von 228 „enthalten“ hatten einen Rest über dem halben Leasing (41 ohne Finanzmodell).
+ERKLAER_ANTEIL = 0.5
+
+
 def einordnung(total_debt, schulden, lease):
  if not _zahl(total_debt) or not schulden or not lease or lease['wert'] <= 0:
   return 'offen'
- return 'enthalten' if abs(total_debt - schulden['wert'] - lease['wert']) < abs(total_debt - schulden['wert']) else 'nicht_enthalten'
+ mit = abs(total_debt - schulden['wert'] - lease['wert'])
+ ohne = abs(total_debt - schulden['wert'])
+ if min(mit, ohne) > ERKLAER_ANTEIL * lease['wert']:
+  return 'offen'
+ return 'enthalten' if mit < ohne else 'nicht_enthalten'
 
 
 def operating_lease(companyfacts, annual, cik, sha256, retrieved_at):
@@ -80,7 +92,8 @@ def operating_lease(companyfacts, annual, cik, sha256, retrieved_at):
  grund = None
  if e == 'offen':
   grund = ('Keine Operating-Leasingverbindlichkeit im 10-K zum Stichtag' if not lease or lease['wert'] <= 0
-           else 'Finanzschulden ohne Leasing im 10-K nicht gefunden' if not schulden else 'Total Debt fehlt im Jahresabschluss')
+           else 'Finanzschulden ohne Leasing im 10-K nicht gefunden' if not schulden else 'Total Debt fehlt im Jahresabschluss' if not _zahl(td)
+           else 'Gesamtschulden durch Finanzschulden und Leasing nicht erklärt (Rest größer als das halbe Leasing)')
  return {'method': METHOD, 'end': annual['end'], 'currency': 'USD', 'total_debt': td if _zahl(td) else None,
          'operating_lease_liability': lease, 'finanzschulden_sec': schulden, 'einordnung': e, 'grund': grund,
          'source': 'SEC companyfacts / US-GAAP', 'source_url': f'https://data.sec.gov/api/xbrl/companyfacts/CIK{int(cik):010d}.json',

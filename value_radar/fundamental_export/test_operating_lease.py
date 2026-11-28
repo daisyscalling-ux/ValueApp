@@ -50,3 +50,17 @@ class Lease(unittest.TestCase):
 
 if __name__ == '__main__':
  unittest.main()
+
+
+class Erklaert(unittest.TestCase):
+ """Seit 28.11.2026: Die Einordnung muss die Gesamtschulden erklären (Rest höchstens halbes Leasing)."""
+ def test_invesco_bleibt_offen(self):
+  b = operating_lease(cf(OperatingLeaseLiability=[f(0.4067e9)], LongTermDebt=[f(1.8251e9)]), {**ANNUAL, 'fields': {'total_debt': 9.7845e9}}, '789570', 'x', 't')
+  self.assertEqual(b['einordnung'], 'offen'); self.assertIn('nicht erklärt', b['grund'])
+
+ def test_grenze_halbes_leasing(self):
+  self.assertEqual(einordnung(10.5, {'wert': 8}, {'wert': 2}), 'enthalten', 'Rest 0,5 = 1/4 Leasing')
+  self.assertEqual(einordnung(11.0, {'wert': 8}, {'wert': 2}), 'enthalten', 'Rest 1,0 = genau halbes Leasing')
+  self.assertEqual(einordnung(11.01, {'wert': 8}, {'wert': 2}), 'offen', 'Rest knapp über halbem Leasing')
+  self.assertEqual(einordnung(8.9, {'wert': 8}, {'wert': 2}), 'nicht_enthalten', 'Rest 0,9 ohne Leasing')
+  self.assertEqual(einordnung(9.0, {'wert': 8}, {'wert': 2}), 'nicht_enthalten', 'gleich weit: näher an ohne Leasing bleibt Regel')

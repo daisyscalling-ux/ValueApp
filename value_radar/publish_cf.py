@@ -8,6 +8,7 @@ from export_continuity import guard
 
 TARGET = 'value_radar/daten/cf_universum.json'
 ARCHIV = 'value_radar/daten/roic_archiv'
+BASISRATEN = 'value_radar/daten/cf_basisraten.json'
 
 
 def git(repo, *args, check=True):
@@ -54,6 +55,14 @@ def publish(repo, source, now=None):
         for f in archiv.glob('*.json'):
             (ziel / f.name).write_bytes(f.read_bytes())
         git(repo, 'add', '--', ARCHIV)
+    # Basisraten des Umsatzwachstums je Sektor aus dem veröffentlichten Archiv (seit 29.11.2026, basisraten.py). Ein Fehler hier
+    # verhindert die Veröffentlichung des Exports nicht; die App zeigt dann den letzten Stand mit Datum oder „offen“.
+    try:
+        import basisraten
+        basisraten.schreiben(repo / 'value_radar' / 'daten')
+        git(repo, 'add', '--', BASISRATEN)
+    except Exception as e:
+        print(f'Basisraten nicht geschrieben: {type(e).__name__}: {e}', file=sys.stderr)
     if git(repo, 'diff', '--cached', '--quiet', check=False).returncode == 0:
         return 'unchanged'
     git(repo, 'commit', '-m', 'Cloudflare-Universum aktualisiert [skip ci]')

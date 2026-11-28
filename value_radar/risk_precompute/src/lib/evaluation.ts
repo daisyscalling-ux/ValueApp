@@ -84,7 +84,7 @@ export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=n
  // Scannerstand nur, wenn auch die Live-Prüfung einen Fair Value zulässt (gesperrte Eingänge bleiben offen).
  const stand=scanner?.stand&&liveValue.fair_value!==null?scanner.stand:null;
  const standHerkunft:StandHerkunft|null=!scannerZeile?null:stand?{quelle:'scanner',zeit:stand.zeit}:{quelle:'live',grund:scanner?.grund??'Live-Prüfung sperrt den Fair Value'};
- const nativeValue=stand?fvAusScannerStand(liveValue,stand,1,fund.price??null,METHODEN_HERKUNFT):liveValue;
+ const nativeValue=stand?fvAusScannerStand(liveValue,stand,stand.einheit,fund.price??null,METHODEN_HERKUNFT):liveValue;
  fund._fv_wert=nativeValue.fair_value;
   const scores = scoreStock(fund as never, peerArg as never, playbook);
   // Für die Anzeige (Einzelanalyse rendert mit dem Original-Fund, nicht mit dieser Kopie).
@@ -126,7 +126,8 @@ export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=n
   }
 
  const display=fundInEur(fund,eur) as Fund & Record<string,any>;
- const faktor=display.currency===fund.currency?1:Number(display._fx);
+ // Scanner-Einheit → Anzeige: Einheitenfaktor (Pfund → Pence 100) × Umrechnung in Euro (seit 28.11.2026; vorher fehlte der Faktor 100).
+ const faktor=(stand?.einheit??1)*(display.currency===fund.currency?1:Number(display._fx));
  const fvLive=display.currency===fund.currency?liveValue:fairValue(display,peerArg,playbook);
  const fv=stand&&Number.isFinite(faktor)&&faktor>0?fvAusScannerStand(fvLive,stand,faktor,display.price??null,METHODEN_HERKUNFT):display.currency===fund.currency?nativeValue:fvLive;
  const targetFund={...display};

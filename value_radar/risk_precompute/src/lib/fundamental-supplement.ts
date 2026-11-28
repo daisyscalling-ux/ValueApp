@@ -279,6 +279,9 @@ export function applyEarningsSurprises(f:Row,s:Row|null|undefined,now=Date.now()
  * net_debt_mit_leasing trägt den ursprünglichen Wert für den Risikoscore. Sonst bleibt alles wie bisher.
  */
 export const LEASE_METHOD='us_operating_lease_v1';
+/** Seit 28.11.2026 (Entscheidung des Nutzers): Der ungeklärte Rest der Gesamtschulden darf höchstens halb so groß sein wie das
+ *  Leasing (Pipeline: operating_lease.ERKLAER_ANTEIL). Vorher genügte „näher an“ (Invesco: Rest 7,55 Mrd bei 0,41 Mrd Leasing). */
+export const LEASE_ERKLAER_ANTEIL=0.5;
 export function applyOperatingLease(f:Row,s:Row,a:Row,fields:Row,annualScale:number,now=Date.now()):void{
  const l=s?.operating_lease;
  if(!l||l.method!==LEASE_METHOD)return;
@@ -288,6 +291,7 @@ export function applyOperatingLease(f:Row,s:Row,a:Row,fields:Row,annualScale:num
   :l.end!==a.end?'Stichtag des Leasings passt nicht zum Jahresabschluss'
   :!finite(td)||!finite(l.total_debt)||Math.abs(l.total_debt-td)>Math.max(Math.abs(td),1)*0.001?'Gesamtschulden passen nicht zur Leasingprüfung'
   :!finite(lw)||lw<=0||lw>td*1.001?'Leasingbetrag außerhalb des Bereichs'
+  :!finite(l.finanzschulden_sec?.wert)||l.finanzschulden_sec.wert<0||Math.abs(td-l.finanzschulden_sec.wert-lw)>LEASE_ERKLAER_ANTEIL*lw?'Gesamtschulden durch Finanzschulden und Leasing nicht erklärt'
   :typeof l.source_url!=='string'||!/^https:\/\/data\.sec\.gov\//.test(l.source_url)||typeof l.sha256!=='string'||!/^[0-9a-f]{64}$/.test(l.sha256)?'Herkunft der Leasingangabe fehlt'
   :!finite(f.net_debt)?'Nettoschulden fehlen':'';
  if(grund===null)return;

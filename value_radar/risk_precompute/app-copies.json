@@ -207,7 +207,7 @@
   {
    "app": "src/lib/roic.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/roic.ts",
-   "sha256": "d7093886051bf9e15bde376bbb2255a3a58071d98b31388886d88f9b31093023"
+   "sha256": "07d76492a26506b36de41ee44e99d7548c4da6d61f88e0ba79fe76d4f8751893"
   },
   {
    "app": "src/lib/fundamental-supplement.ts",

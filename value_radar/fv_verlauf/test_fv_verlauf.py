@@ -25,6 +25,23 @@ class Verlauf(unittest.TestCase):
     def datei(self, sym='NYSE:A'):
         return json.loads((self.o / fl.dateiname(sym)).read_text())
 
+    def test_gepruefte_gattungs_isin_fuehrt_verlauf_fort(self):
+        # seit 28.11.2026: XETR:VOW3 trug die ISIN der Stammaktie; die geprüfte Korrektur friert den Verlauf nicht ein
+        self.lauf('2026-11-27 05:00 UTC', [z('XETR:VOW3', isin='DE0007664005', cur='EUR')])
+        r = self.lauf('2026-11-28 05:00 UTC', [z('XETR:VOW3', isin='DE0007664039', cur='EUR', **dict(listing_reference_status='applied', listing_reference_original={'isin': 'DE0007664005'}, listing_reference_reviewed_at='2026-11-28', listing_reference_sources=['https://registers.esma.europa.eu/x']))])
+        d = self.datei('XETR:VOW3')
+        self.assertEqual((r['neu'], r.get('isin_korrigiert'), d['inputIdentity']['isin'], len(d['punkte'])), (1, 1, 'DE0007664039', 2))
+        self.assertEqual(d['isinKorrekturen'][0]['von'], 'DE0007664005')
+        # ohne angewendete Korrektur bleibt eine andere ISIN abweichend
+        r = self.lauf('2026-11-29 05:00 UTC', [z('XETR:VOW3', isin='DE0007664005', cur='EUR')])
+        self.assertEqual((r['neu'], r['identitaet_abweichend']), (0, 1))
+        fremd = dict(listing_reference_status='applied', listing_reference_original={'isin': 'DE0007664005'}, listing_reference_reviewed_at='2026-11-28', listing_reference_sources=['https://registers.esma.europa.eu/x']); fremd['listing_reference_original'] = {'isin': 'SE0000115420'}
+        r = self.lauf('2026-11-30 05:00 UTC', [z('XETR:VOW3', isin='DE0007664099', cur='EUR', **fremd)])
+        self.assertEqual(r['identitaet_abweichend'], 1, 'Ausgangs-ISIN passt nicht')
+        ohne_quelle = dict(listing_reference_status='applied', listing_reference_original={'isin': 'DE0007664005'}, listing_reference_reviewed_at='2026-11-28', listing_reference_sources=['https://registers.esma.europa.eu/x']); ohne_quelle['listing_reference_sources'] = []
+        r = self.lauf('2026-12-01 05:00 UTC', [z('XETR:VOW3', isin='DE0007664099', cur='EUR', **ohne_quelle)])
+        self.assertEqual(r['identitaet_abweichend'], 1, 'ohne Quelle keine Korrektur')
+
     def test_ein_punkt_je_tag_mit_wert_und_methode(self):
         self.assertEqual(self.lauf('2026-11-19 13:04 UTC', [z()])['neu'], 1)
         self.assertEqual(self.lauf('2026-11-19 17:44 UTC', [z(fv=90)])['tag_vorhanden'], 1, 'spaeterer Lauf am selben Tag ersetzt nichts')

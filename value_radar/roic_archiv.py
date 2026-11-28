@@ -17,6 +17,8 @@ import json
 import re
 from pathlib import Path
 
+from listing_reference import korrigierte_isin
+
 METHODE = 'roic_annual_archive_v1'
 ROH_METHODE = 'roic_raw_blocks_v1'
 FELDER = ('ttm_net_sales', 'ttm_ebitda', 'ttm_free_cash_flow_firm', 'ttm_net_income', 'ttm_ebit')
@@ -78,9 +80,15 @@ def einarbeiten(rows, ordner=ORDNER, heute=None):
         doc = json.loads(pfad.read_text(encoding='utf-8')) if pfad.exists() else {
             'schema': 1, 'method': METHODE, 'inputIdentity': ident, 'quelle': 'ROIC enterprise-value (Jahreszeilen)', 'jahre': {}}
         alt = doc.get('inputIdentity') or {}
-        if alt.get('isin') and ident['isin'] and alt['isin'] != ident['isin'] or alt.get('currency') and ident['currency'] and alt['currency'] != ident['currency']:
+        korr = korrigierte_isin(alt.get('isin'), r)
+        if korr is False or alt.get('currency') and ident['currency'] and alt['currency'] != ident['currency']:
             z['identitaet_abweichend'] += 1
             continue
+        if korr:
+            # Geprüfte Gattungs-ISIN (seit 28.11.2026): gleiche Notierung, Jahreswerte bleiben; Korrektur gekennzeichnet.
+            doc['inputIdentity'] = {**alt, 'isin': korr['nach']}
+            doc.setdefault('isinKorrekturen', []).append({**korr, 'tag': heute})
+            z['isin_korrigiert'] = z.get('isin_korrigiert', 0) + 1
         z['titel'] += 1
         for ende, e in neu.items():
             vorher = doc['jahre'].get(ende)

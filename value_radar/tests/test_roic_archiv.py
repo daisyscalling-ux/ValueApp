@@ -20,6 +20,14 @@ class Archiv(unittest.TestCase):
     def tearDown(self):
         self.t.cleanup()
 
+    def test_gepruefte_gattungs_isin_fuehrt_archiv_fort(self):
+        ra.einarbeiten([zeile('XETR:VOW3', isin='DE0007664005', cur='USD')], self.o, '2026-11-27')
+        z = ra.einarbeiten([{**zeile('XETR:VOW3', isin='DE0007664039', cur='USD'), **dict(listing_reference_status='applied', listing_reference_original={'isin': 'DE0007664005'}, listing_reference_reviewed_at='2026-11-28', listing_reference_sources=['https://registers.esma.europa.eu/x'])}], self.o, '2026-11-28')
+        d = self.doc('XETR:VOW3')
+        self.assertEqual((z['titel'], z.get('isin_korrigiert'), d['inputIdentity']['isin'], d['isinKorrekturen'][0]['tag']), (1, 1, 'DE0007664039', '2026-11-28'))
+        z = ra.einarbeiten([zeile('XETR:VOW3', isin='DE0007664099', cur='USD')], self.o, '2026-11-29')
+        self.assertEqual(z['identitaet_abweichend'], 1, 'andere ISIN ohne Korrektur bleibt abweichend')
+
     def doc(self, sym='NYSE:A'):
         return json.loads((self.o / ra.dateiname(sym)).read_text())
 

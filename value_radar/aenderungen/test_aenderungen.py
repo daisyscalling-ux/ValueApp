@@ -69,6 +69,16 @@ class Lauf(unittest.TestCase):
             A.lauf(d, dt.datetime(2026, 12, 4, 7, tzinfo=UTC), 'c3')
             self.assertEqual(json.loads((d / 'cf_aenderungen.json').read_text())['eintraege'], [])
 
+    def test_gepruefte_gattungs_isin_bleibt_vergleichbar(self):
+        alt = A.schnappschuss({'stand': 'a', 'kandidaten': [zeile()]}, 'm1', 'c1', dt.datetime(2026, 11, 27, tzinfo=UTC))
+        ref = dict(isin='US9999999999', listing_reference_status='applied', listing_reference_original={'isin': 'US0326541051'},
+                   listing_reference_reviewed_at='2026-11-28', listing_reference_sources=['https://registers.esma.europa.eu/x'])
+        neu = A.schnappschuss({'stand': 'b', 'kandidaten': [zeile(fair_value=250, **ref)]}, 'm1', 'c2', dt.datetime(2026, 11, 28, tzinfo=UTC))
+        self.assertEqual(len(A.vergleichen(alt, neu, lambda s: None, '2026-11-28')), 1)
+        ref['listing_reference_original'] = {'isin': 'US0000000001'}
+        neu = A.schnappschuss({'stand': 'b', 'kandidaten': [zeile(fair_value=250, **ref)]}, 'm1', 'c2', dt.datetime(2026, 11, 28, tzinfo=UTC))
+        self.assertEqual(A.vergleichen(alt, neu, lambda s: None, '2026-11-28'), [], 'Ausgangs-ISIN passt nicht')
+
     def test_andere_notierung_und_gruende(self):
         alt = A.schnappschuss({'stand': 'a', 'kandidaten': [zeile()]}, 'm1', 'c1', dt.datetime(2026, 11, 24, tzinfo=UTC))
         # andere ISIN: nicht vergleichbar

@@ -28,6 +28,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from listing_reference import korrigierte_isin
+
 METHOD = 'universe_changes_v1'
 FENSTER_TAGE = 7
 SCHWELLE_REL = 0.10           # Fair Value und 12M-Ziel
@@ -38,7 +41,9 @@ MAX_EINTRAEGE_TAG = 300
 REPO = 'daisyscalling-ux/ValueApp'
 FELDER = ('name', 'price', 'fair_value', 'target_12m', 'composite', 'quantum', 'kauf_urteil', 'lifecycle_phase', 'playbook',
           'supplement_annual_end', 'eps_forward', 'eps_forward_method', 'eps_forward_status', 'target_mean', 'isin', 'currency',
-          'eps_trailing', 'book_value_ps', 'share_count_basis', 'market_cap')
+          'eps_trailing', 'book_value_ps', 'share_count_basis', 'market_cap',
+          # seit 28.11.2026: geprüfte Gattungs-ISIN, damit eine Korrektur den Vergleich nicht für einen Tag unterbricht
+          'listing_reference_status', 'listing_reference_original', 'listing_reference_reviewed_at', 'listing_reference_sources')
 KATEGORIEN = {'value': 'Bewertung', 'quality': 'Qualität', 'momentum': 'Momentum', 'growth': 'Wachstum', 'health': 'Bilanz', 'catalyst': 'Katalysator'}
 ZIEL_TEILE = {'fundamental': 'fundamentaler Teil', 'analyst': 'Analystenteil', 'momentum': 'Momentumteil'}
 DATEN_REL = 0.05              # Gewinn je Aktie, Buchwert je Aktie, Aktienzahl
@@ -177,7 +182,8 @@ def vergleichen(stand_alt, stand_neu, fund_lesen, tag):
         if s not in za:
             continue
         a, n = za[s], zn[s]
-        if a.get('isin') != n.get('isin') or a.get('currency') != n.get('currency'):
+        # Geprüfte Gattungs-ISIN (seit 28.11.2026) gilt als dieselbe Notierung; sonst nicht vergleichbar.
+        if (a.get('isin') != n.get('isin') and korrigierte_isin(a.get('isin'), n) in (False, None)) or a.get('currency') != n.get('currency'):
             continue   # andere Notierung oder Währung: nicht vergleichbar
         werte = aenderungen_messen(a, n)
         if not werte:

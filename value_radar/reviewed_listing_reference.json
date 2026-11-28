@@ -515,5 +515,73 @@
     "retrievedAt": "2026-11-10"
    }
   }
+ },
+ {
+  "listing_symbol": "XETR:VOW3",
+  "ticker": "VOW3.DE",
+  "currency": "EUR",
+  "isin": "DE0007664039",
+  "issuer_name": "Volkswagen AG",
+  "share_class": "Vorzug",
+  "accepted_input_isins": [
+   "DE0007664005",
+   "DE0007664039"
+  ],
+  "accepted_input_names": [
+   "Volkswagen AG"
+  ],
+  "reviewed_at": "2026-11-28",
+  "review_until": "2027-05-28",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:DE0007664039&wt=json&rows=3",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:DE0007664005&wt=json&rows=3"
+  ],
+  "evidence": {
+   "DE0007664039": {
+    "cfi": "EPNXXB",
+    "name": "VOLKSWAGEN AG-PREF",
+    "sha256": "d1f6bdf651a1d8ba60433c343c1a8d2031ef2d4b7022ba3302c0933edc627879"
+   },
+   "DE0007664005": {
+    "cfi": "ESVUFB",
+    "name": "VOLKSWAGEN AG INHABER-STAMMAKTIEN O.N.",
+    "sha256": "7f1425f0b5ee366117f8d38602792809f121d9a0a435998d4de9a0be04cf001b"
+   }
+  }
+ },
+ {
+  "listing_symbol": "STO:VOLV_B",
+  "ticker": "VOLV-B.ST",
+  "currency": "SEK",
+  "isin": "SE0000115446",
+  "issuer_name": "AB Volvo",
+  "share_class": "B",
+  "accepted_input_isins": [
+   "SE0000115420",
+   "SE0000115446"
+  ],
+  "accepted_input_names": [
+   "Volvo AB Class A",
+   "Volvo AB Class B",
+   "AB Volvo"
+  ],
+  "reviewed_at": "2026-11-28",
+  "review_until": "2027-05-28",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:SE0000115446&wt=json&rows=3",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:SE0000115420&wt=json&rows=3"
+  ],
+  "evidence": {
+   "SE0000115446": {
+    "cfi": "ESRUFR",
+    "name": "VOLVO AB-B SHS",
+    "sha256": "7b919c60559f90b33185100564a0bb52d26a62321346524a928807b01b41bb97"
+   },
+   "SE0000115420": {
+    "cfi": "ESVUFR",
+    "name": "Volvo, AB ser. A",
+    "sha256": "ac08b7f37635e80ceebdce4adb57322d5885f462ea0750c420533a9a6718be10"
+   }
+  }
  }
 ]

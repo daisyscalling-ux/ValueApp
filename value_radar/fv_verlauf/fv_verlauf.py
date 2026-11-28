@@ -14,6 +14,9 @@ Datei je Notierung: daten/fv_verlauf/<listing_symbol, bereinigt>.json mit inputI
 """
 import argparse, datetime as dt, hashlib, json, re, subprocess
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from listing_reference import korrigierte_isin
 
 METHODE = 'fv_daily_log_v1'
 BASIS = Path(__file__).resolve().parents[1]
@@ -76,9 +79,15 @@ def eintragen(doc, quelle, m, ordner=ORDNER, puffer=None, quellen=None):
                 'name': r.get('name'), 'punkte': []}
             puffer[sym] = d
         ident = d['inputIdentity']
-        if ident.get('isin') != r.get('isin') or ident.get('currency') != r.get('currency'):
+        korr = korrigierte_isin(ident.get('isin'), r)
+        if korr is False or ident.get('currency') != r.get('currency'):
             z['identitaet_abweichend'] += 1
             continue
+        if korr:
+            # Geprüfte Gattungs-ISIN (seit 28.11.2026): gleiche Notierung, nur die ISIN war falsch; Punkte bleiben, gekennzeichnet.
+            ident['isin'] = korr['nach']
+            d.setdefault('isinKorrekturen', []).append({**korr, 'tag': tag})
+            z['isin_korrigiert'] = z.get('isin_korrigiert', 0) + 1
         if any(x['d'] == tag for x in d['punkte']):
             z['tag_vorhanden'] += 1
             continue

@@ -20,3 +20,20 @@ def apply_reference(row,today=None):
                 'listing_reference_sources':r['sources'],'listing_reference_reviewed_at':r['reviewed_at']}
     return row
 
+
+
+def korrigierte_isin(gespeichert, row):
+    """Gespeicherte Identität (Archiv, Verlauf) gegen die heutige Zeile, seit 28.11.2026.
+
+    Rückgabe: None, wenn die ISIN gleich ist oder fehlt; ein Korrekturvermerk, wenn die gespeicherte ISIN die Ausgangs-ISIN
+    einer heute angewendeten, geprüften Korrektur ist (gleiche Notierung, Quelle, Prüfdatum); sonst False (abweichend).
+    Kurs- und Finanzwerte ändert eine Korrektur nie, nur die Identität der Notierung.
+    """
+    neu = row.get('isin')
+    if not gespeichert or not neu or gespeichert == neu:
+        return None
+    original = row.get('listing_reference_original') or {}
+    quellen = [q for q in (row.get('listing_reference_sources') or []) if isinstance(q, str) and q.startswith('https://')]
+    if row.get('listing_reference_status') == 'applied' and original.get('isin') == gespeichert and quellen:
+        return {'von': gespeichert, 'nach': neu, 'geprueft_am': row.get('listing_reference_reviewed_at'), 'quellen': quellen[:5]}
+    return False

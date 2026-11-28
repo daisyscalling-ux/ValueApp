@@ -101,3 +101,28 @@ Banken und Versicherer brauchen für das Finanzprofil zusätzlich ihre Aufsichts
   - Es gibt noch keinen 10-K/10-Q, nur die Abschlüsse im S-1. SEC-Kennzahlen (companyfacts) und ROIC-Jahreswerte können fehlen, bis der erste Quartalsbericht eingereicht ist.
   - Kurshistorie ab 19.11.2026: Für die 52-Wochen-Spanne, die Volatilität, Beta und den größten Rückgang fehlt die Historie. Der größte Rückgang bleibt bei verkürzter Historie bewusst offen (`shortHistory`).
   - Analystenvotum und Konsensschätzungen beginnen erst nach der Ruhefrist der Konsortialbanken (in der Regel 25 Tage).
+
+## Gattungs-ISIN VW Vz und Volvo B; Korrekturen ohne Archivbruch (28.11.2026)
+
+ROIC liefert bei zwei Notierungen die ISIN einer anderen Aktiengattung. Geprüft gegen das ESMA-Register FIRDS (amtlich, mit CFI-Code der Gattung); Abfrage-URL und SHA-256 der Antwort stehen in `reviewed_listing_reference.json` (`evidence`):
+
+| Notierung | ROIC-ISIN | richtige ISIN | Beleg (FIRDS) |
+|---|---|---|---|
+| XETR:VOW3 | DE0007664005 (Stammaktie, CFI ESVUFB) | DE0007664039 | „VOLKSWAGEN AG-PREF“, CFI EPNXXB (Vorzug ohne Stimmrecht) |
+| STO:VOLV_B | SE0000115420 (A-Aktie, CFI ESVUFR) | SE0000115446 | „VOLVO AB-B SHS“, CFI ESRUFR (eingeschränktes Stimmrecht) |
+
+- Geprüft am 28.11.2026, gültig bis 28.05.2027. Die Webseiten der Emittenten laden die ISIN per JavaScript nach und waren deshalb nicht lesbar.
+- Die drei finnischen Fälle (Kesko B, Orion B, Stora Enso R) waren schon seit 21.10.2026 korrigiert.
+
+**Korrektur ohne Archivbruch:** Bisher froren Fair-Value-Verlauf und ROIC-Archiv eine Notierung ein, sobald sich ihre ISIN änderte („identitaet_abweichend“). Die Änderungsliste setzte für einen Tag aus. Neu ist `listing_reference.korrigierte_isin`: Eine gespeicherte ISIN gilt als dieselbe Notierung, wenn sie die Ausgangs-ISIN einer heute angewendeten, geprüften Korrektur mit https-Quelle ist. Die Identität wird dann umgestellt und in `isinKorrekturen` (von, nach, Prüfdatum, Quellen, Tag) vermerkt. Jede andere Abweichung bleibt abweichend.
+
+**Probelauf** (Universum 28.11.2026):
+- Es ändern sich genau 2 Zeilen, VW Vz und Volvo B.
+- Ihre Archive werden fortgeführt statt eingefroren: VW 43 Verlaufspunkte und 5 Archivjahre, Volvo 36 Verlaufspunkte und 5 Archivjahre.
+
+**Grenzen:**
+- Die App bekommt von ROIC weiter die alte ISIN und übernimmt die Korrektur aus der Scannerzeile (`isin-korrektur.ts`, gleiche Prüfungen, höchstens 183 Tage).
+- Am Tag der Umstellung können Verlauf und Archiv in der App einmal fehlen, bis `fv-verlauf` und `precompute-3tage` gelaufen sind.
+- Gestartete Positionen im Vorwärtstest mit alter ISIN bleiben ausgeschlossen („ISIN verschieden“). Das betrifft höchstens die beiden Titel.
+
+**Tests:** `tests/test_listing_reference_datei.py` (neu, im Workflow `precompute-3tage`). Neue Fälle in `test_fv_verlauf.py`, `test_roic_archiv.py` und `test_aenderungen.py`.

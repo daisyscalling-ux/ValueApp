@@ -15,6 +15,15 @@ export const SCANNER_STAND_MAX_ALTER_H = 36;
 export const SCANNER_FV_TOLERANZ = 0.02;
 const DECKEL_MIN = 0.3, DECKEL_MAX = 3.0, STANDARD_GEWICHT = 0.15;
 const URTEILE = new Set(['kauf', 'beobachten', 'meiden']);
+/** Währungseinheiten mit Unterwährung (seit 28.11.2026): London notiert in Pence (GBp/GBX), der Scanner rechnet in Pfund.
+ *  Wert je Einheit in der Basiswährung. Groß-/Kleinschreibung zählt: GBp ist nicht GBP. */
+const EINHEITEN: Record<string, [string, number]> = { GBP: ['GBP', 1], GBp: ['GBP', 0.01], GBX: ['GBP', 0.01] };
+/** Faktor Scanner-Einheit → Einheit der Einzelanalyse (GBP → GBp: 100); null bei anderer Währung. */
+export function scannerEinheit(scanner: unknown, app: unknown): number | null {
+  if (typeof scanner !== 'string' || typeof app !== 'string' || !scanner || !app) return null;
+  const a = EINHEITEN[scanner] ?? [scanner, 1], b = EINHEITEN[app] ?? [app, 1];
+  return a[0] === b[0] ? a[1] / b[1] : null;
+}
 
 type Row = Record<string, any>;
 export interface ScannerStand {
@@ -23,6 +32,8 @@ export interface ScannerStand {
   confidence: 'hoch' | 'mittel' | 'niedrig'; reliable: boolean; fallback: boolean;
   ziel_teile: {fundamental: number | null; analyst: number | null; momentum: number | null; eps: number | null; kgv: number | null} | null;
   kauf_urteil: string; zeit: string;
+  /** Faktor Scanner-Einheit → Einheit der Einzelanalyse (1, oder 100 bei Pfund → Pence). */
+  einheit: number;
 }
 export type StandHerkunft = {quelle: 'scanner'; zeit: string} | {quelle: 'live'; grund: string};
 
@@ -61,7 +72,8 @@ export function pruefeScannerStand(row: Row | null | undefined, fund: {ticker?: 
   if (!sym || String(row.listing_symbol ?? '').toUpperCase() !== sym) return nein('Scannerzeile gehört zu einer anderen Notierung');
   const isinA = String(row.isin ?? '').toUpperCase(), isinB = String(fund.isin ?? '').toUpperCase();
   if (isinA && isinB && isinA !== isinB) return nein('ISIN der Scannerzeile weicht ab');
-  if (!row.currency || String(row.currency).toUpperCase() !== String(fund.currency ?? '').toUpperCase()) return nein('Währung der Scannerzeile weicht ab');
+  const einheit = scannerEinheit(row.currency, fund.currency);
+  if (einheit === null) return nein('Währung der Scannerzeile weicht ab');
   const t = scannerZeit(row.export_observed_at);
   if (t === null) return nein('Scannerzeile ohne Zeitstempel');
   if (t > now + 3600_000) return nein('Zeitstempel der Scannerzeile liegt in der Zukunft');
@@ -90,7 +102,7 @@ export function pruefeScannerStand(row: Row | null | undefined, fund: {ticker?: 
     fair_value: fv, entry, price, target_12m: positiv(row.target_12m) ? row.target_12m : null, core, values, weights,
     confidence: check.confidence, reliable: check.reliable, fallback: check.fallback,
     ziel_teile: tg && typeof tg === 'object' ? {fundamental: opt(tg.fundamental), analyst: opt(tg.analyst), momentum: opt(tg.momentum), eps: opt(tg.eps), kgv: opt(tg.kgv)} : null,
-    kauf_urteil: row.kauf_urteil, zeit: String(row.export_observed_at),
+    kauf_urteil: row.kauf_urteil, zeit: String(row.export_observed_at), einheit,
   }};
 }
 

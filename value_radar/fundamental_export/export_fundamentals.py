@@ -468,6 +468,44 @@ def consensus_estimates(table,info,ys,now=None):
  else:out['usable']=True
  return out
 
+REVENUE_ESTIMATE_METHOD='consensus_revenue_trend_0y_1y_v1'
+def revenue_estimates(revenue,trend,info,ys,now=None):
+ """Umsatzkonsens und Verlauf des Gewinnkonsenses je Geschaeftsjahr (seit 28.11.2026, Modul Eigene Schaetzung).
+ Aus demselben Yahoo-Abruf wie consensus_estimates (earningsTrend), also ohne weitere Anfrage. Umsatz: Mittel, tief, hoch,
+ Analystenzahl, Vorjahresumsatz; Gewinnkonsens heute, vor 30 und vor 90 Tagen. Gleiche Regeln fuer Waehrung und
+ Geschaeftsjahresende wie consensus_estimates; usable=False mit Grund, nie geschaetzt."""
+ now=now or dt.datetime.now(UTC)
+ out={'method':REVENUE_ESTIMATE_METHOD,'source':'Yahoo Finance revenue estimate / EPS trend','source_url':f'https://finance.yahoo.com/quote/{ys}/analysis/',
+      'as_of':now.isoformat(),'currency':info.get('financialCurrency'),'periods':{},'usable':False,'reason':None}
+ nfy=info.get('nextFiscalYearEnd');lfy=info.get('lastFiscalYearEnd')
+ try:
+  end0=dt.datetime.fromtimestamp(nfy,UTC).date() if nfy else None
+  last=dt.datetime.fromtimestamp(lfy,UTC).date() if lfy else None
+ except (TypeError,ValueError,OSError):end0=last=None
+ rev=revenue if isinstance(revenue,dict) else {};tr=trend if isinstance(trend,dict) else {}
+ end1=end0+dt.timedelta(days=365) if end0 else None
+ for key,end in (('0y',end0),('+1y',end1)):
+  r=rev.get(key) or {};t=tr.get(key) or {}
+  out['periods'][key]={'revenue_avg':number(r.get('avg')),'revenue_low':number(r.get('low')),'revenue_high':number(r.get('high')),
+                       'analysts':number(r.get('numberOfAnalysts')),'year_ago_revenue':number(r.get('yearAgoRevenue')),
+                       'eps_now':number(t.get('current')),'eps_30d':number(t.get('30daysAgo')),'eps_90d':number(t.get('90daysAgo')),
+                       'fiscal_end':end.isoformat() if end else None}
+ p0,p1=out['periods']['0y'],out['periods']['+1y']
+ if not out['currency']:out['reason']='Waehrung der Schaetzung fehlt'
+ elif not end0 or not last or end0<=last:out['reason']='Geschaeftsjahresende fehlt oder widerspruechlich'
+ elif p0['revenue_avg'] is None or p1['revenue_avg'] is None:out['reason']='Umsatzkonsens fuer laufendes oder naechstes Geschaeftsjahr fehlt'
+ elif any(p[k] is not None and p[k]<=0 for p in (p0,p1) for k in ('revenue_avg','revenue_low','revenue_high')):out['reason']='Umsatzkonsens nicht positiv'
+ elif any(p['revenue_low'] is not None and p['revenue_high'] is not None and not p['revenue_low']<=p['revenue_avg']<=p['revenue_high'] for p in (p0,p1)):out['reason']='Umsatzkonsens: Mittel ausserhalb von tief bis hoch'
+ else:out['usable']=True
+ return out
+
+def periodic_table(t,attr):
+ """yfinance-Tabelle (revenue_estimate, eps_trend) als {Periode: Felder}; Ausfall ergibt {} (Block bleibt offen)."""
+ try:
+  frame=getattr(t,attr)
+  return {} if frame is None or getattr(frame,'empty',False) else json.loads(frame.to_json(orient='index'))
+ except Exception:return {}
+
 def recent_splits(t,years=5):
  """Aktiensplits der letzten Jahre (Datum, neue Aktien je alte), fuer die Bereinigung der Jahresaktienzahl. yfinance
  fuehrt auch Abspaltungsfaktoren als Split (DuPont 2,39); die App nutzt nur Standardverhaeltnisse. Ausfall: []."""
@@ -614,7 +652,7 @@ def collect(row):
   except (OSError,ValueError):pass
  basis_path=pathlib.Path(__file__).parent/'share_basis.json'
  bases=json.loads(basis_path.read_text(encoding='utf-8')) if basis_path.exists() else {}
- return {'risk_annual':risk_annual,'annual_diagnostics':diagnostics,'fx':references.get('fx'),'share_basis':bases.get(row.get('listing_symbol') or row['ticker']) or ordinary_basis(row,annual,currency,f'https://finance.yahoo.com/quote/{ys}/'),'schema':1,'symbol':row.get('listing_symbol') or row['ticker'],'yahoo_symbol':ys,'retrieved_at':stamp(),'latest_fiscal_end':dt.datetime.fromtimestamp(latest,UTC).date().isoformat() if latest else None,'annual':annual,'market':{'currency':currency,'quote_at':dt.datetime.fromtimestamp(observed,UTC).isoformat() if observed else None,'source':'Yahoo Finance','source_url':f'https://finance.yahoo.com/quote/{ys}/','fields':market},'cash_history':yahoo_cash_history(frames,info),'estimates':consensus_estimates(estimate_table(t),info,ys),'analysts':analyst_recommendations(recommendation_rows(t),ys),'surprises':earnings_surprises(earnings_history_table(t),ys),'splits':recent_splits(t),'operating_lease':lease,'per_share':per_share,'issues':errors}
+ return {'risk_annual':risk_annual,'annual_diagnostics':diagnostics,'fx':references.get('fx'),'share_basis':bases.get(row.get('listing_symbol') or row['ticker']) or ordinary_basis(row,annual,currency,f'https://finance.yahoo.com/quote/{ys}/'),'schema':1,'symbol':row.get('listing_symbol') or row['ticker'],'yahoo_symbol':ys,'retrieved_at':stamp(),'latest_fiscal_end':dt.datetime.fromtimestamp(latest,UTC).date().isoformat() if latest else None,'annual':annual,'market':{'currency':currency,'quote_at':dt.datetime.fromtimestamp(observed,UTC).isoformat() if observed else None,'source':'Yahoo Finance','source_url':f'https://finance.yahoo.com/quote/{ys}/','fields':market},'cash_history':yahoo_cash_history(frames,info),'estimates':consensus_estimates(estimate_table(t),info,ys),'revenue_estimates':revenue_estimates(periodic_table(t,'revenue_estimate'),periodic_table(t,'eps_trend'),info,ys),'analysts':analyst_recommendations(recommendation_rows(t),ys),'surprises':earnings_surprises(earnings_history_table(t),ys),'splits':recent_splits(t),'operating_lease':lease,'per_share':per_share,'issues':errors}
 def select_registered_rows(universe,index,symbols):
  registry=index.setdefault('registered',{})
  # Remember explicit requests even if their first provider request fails.

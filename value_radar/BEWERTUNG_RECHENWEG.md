@@ -959,3 +959,12 @@ Die App zeigt in Einzelanalyse und Portfolio jetzt Fair Value, Einstieg, 12M-Zie
 - Der Scanner ruft `evaluateStock` ohne Scannerzeile auf. Sein Rechenweg und seine Ergebnisse bleiben unverändert.
 - Messung 28.11.2026: 1.323 von 1.342 Zeilen bestehen die Prüfung. 17 haben keinen Fair Value, 2 keine Notierung.
 - Details und Grenzen stehen in `valueapp-cf/FORTSCHRITT.md`.
+
+## 28.11.2026 · Umsatzkonsens und Konsensverlauf (Modul „Eigene Schätzung“, Schritt 1)
+Der Export speichert je Titel den Block `revenue_estimates` (`consensus_revenue_trend_0y_1y_v1`). Er stammt aus demselben Yahoo-Abruf wie der Gewinnkonsens (earningsTrend), daher ohne zusätzliche Anfrage. Inhalt je Geschäftsjahr (laufendes und nächstes):
+- Umsatzkonsens: Mittel, tief, hoch, Zahl der Analysten, Vorjahresumsatz.
+- Gewinnkonsens je Aktie: heute, vor 30 und vor 90 Tagen.
+
+`usable=False` mit Grund, wenn Währung oder Geschäftsjahresende fehlen, ein Mittelwert fehlt, Werte nicht positiv sind oder das Mittel außerhalb von tief bis hoch liegt. Nur Anzeige (scoreContribution 0).
+
+**Probelauf** 28.11.2026: ADI, SAP und Toyota nutzbar. Bei Toyota passt der Vorjahresumsatz von Yahoo (18,3 Bio. JPY) nicht zum Konsens (54,2 Bio. JPY). Die App gleicht ihn deshalb gegen den berichteten Jahresumsatz ab und verwirft ihn bei Abweichung.

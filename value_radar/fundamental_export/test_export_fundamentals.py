@@ -291,6 +291,31 @@ class EstimateTests(unittest.TestCase):
                             (self.INFO,{'0y':self.TABLE['0y']},'Konsens'),(self.INFO,{},'Konsens')]:
    e=consensus_estimates(table,info,'MU');self.assertFalse(e['usable']);self.assertIn(reason,e['reason'])
 
+class RevenueEstimateTests(unittest.TestCase):
+ """Umsatzkonsens und Verlauf des Gewinnkonsenses (seit 28.11.2026, Modul Eigene Schaetzung)."""
+ INFO=EstimateTests.INFO
+ REV={'0y':{'avg':52.1e9,'low':48e9,'high':56e9,'numberOfAnalysts':30,'yearAgoRevenue':37.4e9},'+1y':{'avg':60.2e9,'low':50e9,'high':70e9,'numberOfAnalysts':28,'yearAgoRevenue':52.1e9}}
+ TREND={'0y':{'current':176.5,'30daysAgo':170.1,'90daysAgo':150.0},'+1y':{'current':207.8,'30daysAgo':200.0,'90daysAgo':190.0}}
+ def test_umsatz_und_verlauf(self):
+  from export_fundamentals import revenue_estimates,REVENUE_ESTIMATE_METHOD
+  e=revenue_estimates(self.REV,self.TREND,self.INFO,'MU',dt.datetime(2026,11,28,tzinfo=dt.timezone.utc))
+  self.assertEqual((e['method'],e['usable'],e['currency'],e['reason']),(REVENUE_ESTIMATE_METHOD,True,'USD',None))
+  p=e['periods']['0y'];self.assertEqual((p['revenue_avg'],p['analysts'],p['year_ago_revenue'],p['eps_30d'],p['eps_90d'],p['fiscal_end']),(52.1e9,30,37.4e9,170.1,150.0,'2027-09-03'))
+ def test_offen_mit_grund(self):
+  from export_fundamentals import revenue_estimates
+  falsch={'0y':{**self.REV['0y'],'avg':60e9},'+1y':self.REV['+1y']}
+  neg={'0y':{**self.REV['0y'],'low':-1},'+1y':self.REV['+1y']}
+  for info,rev,grund in [({**self.INFO,'financialCurrency':None},self.REV,'Waehrung'),({**self.INFO,'nextFiscalYearEnd':None},self.REV,'Geschaeftsjahresende'),
+                         (self.INFO,{'0y':self.REV['0y']},'fehlt'),(self.INFO,{},'fehlt'),(self.INFO,falsch,'ausserhalb'),(self.INFO,neg,'nicht positiv')]:
+   e=revenue_estimates(rev,{},info,'MU');self.assertFalse(e['usable']);self.assertIn(grund,e['reason'])
+  self.assertIsNone(revenue_estimates(self.REV,{},self.INFO,'MU')['periods']['0y']['eps_30d'],'ohne Verlauf offen, nicht 0')
+ def test_tabelle_ausfall(self):
+  from export_fundamentals import periodic_table
+  class T:
+   @property
+   def revenue_estimate(self):raise RuntimeError('down')
+  self.assertEqual(periodic_table(T(),'revenue_estimate'),{});self.assertEqual(periodic_table(object(),'eps_trend'),{})
+
 class AnalystTests(unittest.TestCase):
  ROWS=[{'period':'0m','strongBuy':6,'buy':20,'hold':13,'sell':3,'strongSell':3},{'period':'-1m','strongBuy':6,'buy':18,'hold':13,'sell':3,'strongSell':3}]
  def test_current_month_with_source_and_date(self):

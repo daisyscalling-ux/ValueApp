@@ -506,6 +506,127 @@ def periodic_table(t,attr):
   return {} if frame is None or getattr(frame,'empty',False) else json.loads(frame.to_json(orient='index'))
  except Exception:return {}
 
+REAKTION_METHOD='earnings_reaction_2d_local_index_v1'
+REAKTION_QUARTALE=8
+REAKTION_MAX_LUECKE_TAGE=7
+REAKTION_MAX_BETRAG=0.8
+TERMINE_NEU_TAGE=30
+LEITINDIZES_PATH=pathlib.Path(__file__).with_name('leitindizes.json')
+
+def termine_abrufen(alt,heute=None):
+ """Bekanntgabetage nur neu abfragen, wenn kein Stand da ist, er aelter als TERMINE_NEU_TAGE ist, der naechste Termin vorbei
+ ist oder eine Reaktion noch offen ist (spart je Titel eine Yahoo-Anfrage an den uebrigen Tagen)."""
+ heute=heute or dt.datetime.now(UTC).date()
+ if not alt or alt.get('method')!=REAKTION_METHOD or not alt.get('as_of') or not alt.get('usable'):return True
+ try:stand=dt.date.fromisoformat(str(alt['as_of'])[:10])
+ except ValueError:return True
+ if (heute-stand).days>TERMINE_NEU_TAGE:return True
+ n=alt.get('naechster_termin')
+ if n and str(n)[:10]<=heute.isoformat():return True
+ return any(q.get('grund')=='Kurs nach der Bekanntgabe fehlt noch' for q in alt.get('quartale') or [])
+
+def termin_tabelle(t,limit=12):
+ """get_earnings_dates als Liste {zeit (ISO mit Zone), eps_erwartet, eps_ist, ueberraschung_pct}; Ausfall ergibt None."""
+ try:df=t.get_earnings_dates(limit=limit)
+ except Exception:return None
+ if df is None or getattr(df,'empty',True):return None
+ out=[]
+ for ix,r in df.iterrows():
+  out.append({'zeit':ix.isoformat(),'eps_erwartet':number(r.get('EPS Estimate')),'eps_ist':number(r.get('Reported EPS')),'ueberraschung_pct':number(r.get('Surprise(%)'))})
+ return out
+
+def reaktionen_aktie(termine,kurse,tz,ys,heute=None):
+ """Zwei-Tage-Fenster je berichtetem Quartal: Schluss am letzten Handelstag vor dem Bekanntgabetag bis Schluss am ersten
+ Handelstag danach (Ortszeit der Boerse), Dividenden im Fenster zugerechnet. Entscheidung des Nutzers 29.11.2026."""
+ import pandas as pd
+ heute=heute or dt.datetime.now(UTC).date()
+ out={'method':REAKTION_METHOD,'source':'Yahoo Finance earnings dates / Tageskurse','source_url':f'https://finance.yahoo.com/quote/{ys}/analysis/',
+      'as_of':dt.datetime.now(UTC).isoformat(),'zeitzone':tz,'quartale':[],'naechster_termin':None,'usable':False,'reason':None}
+ if termine is None:out['reason']='Bekanntgabetage nicht abrufbar';return out
+ daten=[k[0] for k in kurse if k[1] is not None and k[1]>0];schluss={k[0]:k[1] for k in kurse};div={k[0]:(k[2] or 0) for k in kurse}
+ kuenftig=[]
+ for x in termine:
+  try:ts=pd.Timestamp(x['zeit'])
+  except Exception:continue
+  unbekannt=ts.hour==0 and ts.minute==0
+  try:tag=(ts.date() if unbekannt or not tz else ts.tz_convert(tz).date())
+  except Exception:tag=ts.date()
+  if x['eps_ist'] is None:
+   if tag>=heute:kuenftig.append(tag)
+   continue
+  q={'datum':tag.isoformat(),'zeit_et':x['zeit'],'uhrzeit_unbekannt':unbekannt,'eps_erwartet':x['eps_erwartet'],'eps_ist':x['eps_ist'],'ueberraschung_pct':x['ueberraschung_pct'],
+     'vor':None,'nach':None,'dividende':None,'reaktion':None,'index':None,'gegen_markt':None,'grund':None}
+  d=tag.isoformat();vor=[k for k in daten if k<d];nach=[k for k in daten if k>d]
+  if not vor:q['grund']='Kurs vor der Bekanntgabe fehlt'
+  elif not nach:q['grund']='Kurs nach der Bekanntgabe fehlt noch'
+  else:
+   v,n=vor[-1],nach[0]
+   if (dt.date.fromisoformat(n)-dt.date.fromisoformat(v)).days>REAKTION_MAX_LUECKE_TAGE:q['grund']=f'Kursluecke ueber {REAKTION_MAX_LUECKE_TAGE} Tage'
+   else:
+    dv=sum(div[k] for k in daten if v<k<=n)
+    r=(schluss[n]+dv)/schluss[v]-1
+    q.update(vor={'datum':v,'schluss':schluss[v]},nach={'datum':n,'schluss':schluss[n]},dividende=round(dv,6))
+    if abs(r)>REAKTION_MAX_BETRAG:q['grund']='Kursreaktion ueber 80 %: Datenfehler oder Kapitalmassnahme vermutet'
+    else:q['reaktion']=round(r,6)
+  out['quartale'].append(q)
+ out['quartale']=sorted(out['quartale'],key=lambda q:q['datum'],reverse=True)[:REAKTION_QUARTALE]
+ out['naechster_termin']=min(kuenftig).isoformat() if kuenftig else None
+ if any(q['reaktion'] is not None for q in out['quartale']):out['usable']=True
+ else:out['reason']='Keine berichteten Quartale mit Kursen'
+ return out
+
+def leitindex(row,heute=None,liste=None):
+ """Gepflegter Leitindex der Heimatboerse (leitindizes.json): Land, Boerse und Waehrung muessen passen, Pruefung gueltig."""
+ heute=heute or dt.datetime.now(UTC).date()
+ try:d=liste or json.loads(LEITINDIZES_PATH.read_text(encoding='utf-8'))
+ except (OSError,ValueError):return None,'Leitindex-Liste fehlt'
+ if d.get('method')!='local_benchmark_index_v1':return None,'Leitindex-Liste in unbekanntem Format'
+ if not d.get('gueltig_bis') or d['gueltig_bis']<heute.isoformat():return None,'Pruefung der Leitindex-Liste abgelaufen'
+ land=row.get('country');boerse=str(row.get('listing_symbol') or '').split(':')[0]
+ for o in d.get('offen') or []:
+  if o.get('land')==land:return None,o.get('grund')
+ for e in d.get('indizes') or []:
+  if e['land']==land and boerse in e['boersen']:
+   base=lambda c:'GBP' if c in ('GBp','GBX') else c
+   if base(row.get('currency'))!=e['waehrung']:return None,f"Waehrung der Notierung ({row.get('currency')}) passt nicht zum Leitindex ({e['waehrung']})"
+   return e,None
+ return None,'Kein Leitindex fuer diese Boerse hinterlegt'
+
+def reaktion_zusammenfuehren(neu,alt):
+ """Yahoo liefert die Termintabelle nicht immer vollstaendig (Probelauf 29.11.2026: ADI-Quartal 19.08. einmal gefehlt).
+ Quartale des vorherigen Stands, die im neuen Abruf fehlen, bleiben erhalten (gekennzeichnet: aus_vorstand); neue Werte gehen vor."""
+ if not neu or not alt or alt.get('method')!=REAKTION_METHOD:return neu
+ da={q['datum'] for q in neu.get('quartale') or []}
+ extra=[{**q,'aus_vorstand':True} for q in alt.get('quartale') or [] if q.get('datum') not in da and q.get('reaktion') is not None]
+ neu['quartale']=sorted((neu.get('quartale') or [])+extra,key=lambda q:q['datum'],reverse=True)[:REAKTION_QUARTALE]
+ if any(q.get('reaktion') is not None for q in neu['quartale']):neu['usable']=True;neu['reason']=None
+ return neu
+
+_INDEX_CACHE={}
+def index_schluesse(eintrag):
+ """Tageskurse des Leitindex, je Lauf einmal abgerufen (Datum Ortszeit -> Schluss); Ausfall ergibt None."""
+ sym=eintrag['symbol']
+ if sym not in _INDEX_CACHE:
+  try:
+   import yfinance as yf
+   h=yf.Ticker(sym).history(period='5y',interval='1d',auto_adjust=False)
+   _INDEX_CACHE[sym]={ix.strftime('%Y-%m-%d'):float(r['Close']) for ix,r in h.iterrows() if number(float(r['Close'])) and float(r['Close'])>0} or None
+  except Exception:_INDEX_CACHE[sym]=None
+ return _INDEX_CACHE[sym]
+
+def index_einrechnen(block,eintrag,grund,index_schluss):
+ """Indexreaktion im selben Fenster (gleiche Handelstage) und Reaktion gegen den Markt; ohne Index offen mit Grund."""
+ if not block or not block.get('quartale'):return block
+ block['leitindex']={'symbol':eintrag['symbol'],'name':eintrag['name'],'quelle':eintrag['quelle']} if eintrag else None
+ block['leitindex_grund']=grund
+ for q in block['quartale']:
+  q['index']=None;q['gegen_markt']=None
+  if q.get('reaktion') is None or not eintrag:continue
+  v,n=index_schluss.get(q['vor']['datum']),index_schluss.get(q['nach']['datum'])
+  if not v or not n:q['index_grund']='Indexkurs an einem der beiden Tage fehlt';continue
+  ri=n/v-1;q['index']=round(ri,6);q['gegen_markt']=round(q['reaktion']-ri,6);q.pop('index_grund',None)
+ return block
+
 def recent_splits(t,years=5):
  """Aktiensplits der letzten Jahre (Datum, neue Aktien je alte), fuer die Bereinigung der Jahresaktienzahl. yfinance
  fuehrt auch Abspaltungsfaktoren als Split (DuPont 2,39); die App nutzt nur Standardverhaeltnisse. Ausfall: []."""
@@ -618,6 +739,7 @@ def collect(row):
   h=t.history(period='20y',interval='1d',auto_adjust=False,actions=True)
   kurse=[(ix.strftime('%Y-%m-%d'),number(float(r['Close'])),number(float(r.get('Dividends',0) or 0))) for ix,r in h.iterrows()]
   per_share=kennzahlen_jahre(frames,info,kurse)
+  reaktion=reaktionen_aktie(termin_tabelle(t),kurse,str(h.index.tz) if getattr(h.index,'tz',None) else None,ys) if row.get('_termine_abrufen') else None
   if sec_daten is not None:
    import hashlib
    alle_splits=recent_splits(t,years=SEC_PS_MAX_JAHRE+2)
@@ -652,7 +774,7 @@ def collect(row):
   except (OSError,ValueError):pass
  basis_path=pathlib.Path(__file__).parent/'share_basis.json'
  bases=json.loads(basis_path.read_text(encoding='utf-8')) if basis_path.exists() else {}
- return {'risk_annual':risk_annual,'annual_diagnostics':diagnostics,'fx':references.get('fx'),'share_basis':bases.get(row.get('listing_symbol') or row['ticker']) or ordinary_basis(row,annual,currency,f'https://finance.yahoo.com/quote/{ys}/'),'schema':1,'symbol':row.get('listing_symbol') or row['ticker'],'yahoo_symbol':ys,'retrieved_at':stamp(),'latest_fiscal_end':dt.datetime.fromtimestamp(latest,UTC).date().isoformat() if latest else None,'annual':annual,'market':{'currency':currency,'quote_at':dt.datetime.fromtimestamp(observed,UTC).isoformat() if observed else None,'source':'Yahoo Finance','source_url':f'https://finance.yahoo.com/quote/{ys}/','fields':market},'cash_history':yahoo_cash_history(frames,info),'estimates':consensus_estimates(estimate_table(t),info,ys),'revenue_estimates':revenue_estimates(periodic_table(t,'revenue_estimate'),periodic_table(t,'eps_trend'),info,ys),'analysts':analyst_recommendations(recommendation_rows(t),ys),'surprises':earnings_surprises(earnings_history_table(t),ys),'splits':recent_splits(t),'operating_lease':lease,'per_share':per_share,'issues':errors}
+ return {'risk_annual':risk_annual,'annual_diagnostics':diagnostics,'fx':references.get('fx'),'share_basis':bases.get(row.get('listing_symbol') or row['ticker']) or ordinary_basis(row,annual,currency,f'https://finance.yahoo.com/quote/{ys}/'),'schema':1,'symbol':row.get('listing_symbol') or row['ticker'],'yahoo_symbol':ys,'retrieved_at':stamp(),'latest_fiscal_end':dt.datetime.fromtimestamp(latest,UTC).date().isoformat() if latest else None,'annual':annual,'market':{'currency':currency,'quote_at':dt.datetime.fromtimestamp(observed,UTC).isoformat() if observed else None,'source':'Yahoo Finance','source_url':f'https://finance.yahoo.com/quote/{ys}/','fields':market},'cash_history':yahoo_cash_history(frames,info),'estimates':consensus_estimates(estimate_table(t),info,ys),'revenue_estimates':revenue_estimates(periodic_table(t,'revenue_estimate'),periodic_table(t,'eps_trend'),info,ys),'analysts':analyst_recommendations(recommendation_rows(t),ys),'surprises':earnings_surprises(earnings_history_table(t),ys),'splits':recent_splits(t),'operating_lease':lease,'per_share':per_share,'marktreaktion':reaktion,'issues':errors}
 def select_registered_rows(universe,index,symbols):
  registry=index.setdefault('registered',{})
  # Remember explicit requests even if their first provider request fails.
@@ -720,9 +842,19 @@ def main():
   out.mkdir(parents=True,exist_ok=True)
   try:
    yahoo_symbol(row) # Validate mappings before starting a network subprocess.
-   result=subprocess.run([sys.executable,__file__,'--child',json.dumps(row),'--result',str(temp)],timeout=45,capture_output=True)
+   old=json.loads(dest.read_text(encoding='utf-8')) if dest.exists() else None
+   kind={**row,'_termine_abrufen':termine_abrufen((old or {}).get('marktreaktion'))}
+   result=subprocess.run([sys.executable,__file__,'--child',json.dumps(kind),'--result',str(temp)],timeout=45,capture_output=True)
    if result.returncode or not temp.exists(): raise ValueError('collector failed')
-   data=json.loads(temp.read_text(encoding='utf-8')); old=json.loads(dest.read_text(encoding='utf-8')) if dest.exists() else None
+   data=json.loads(temp.read_text(encoding='utf-8'))
+   # Marktreaktion (seit 29.11.2026): ohne Neuabruf den gespeicherten Stand behalten; Leitindex je Lauf einmal abrufen.
+   if data.get('marktreaktion') is None and (old or {}).get('marktreaktion'):data['marktreaktion']=old['marktreaktion']
+   else:data['marktreaktion']=reaktion_zusammenfuehren(data.get('marktreaktion'),(old or {}).get('marktreaktion'))
+   if data.get('marktreaktion'):
+    eintrag,lgrund=leitindex(row)
+    schl=index_schluesse(eintrag) if eintrag else None
+    if eintrag and schl is None:eintrag,lgrund=None,'Kurse des Leitindex nicht abrufbar'
+    data['marktreaktion']=index_einrechnen(data['marktreaktion'],eintrag,lgrund,schl or {})
    # Never overwrite a newer retained annual block with an older/missing one.
    data=preserve_annual(data,old)
    data=per_share_archivieren(data,old)

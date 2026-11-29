@@ -7,6 +7,12 @@
 // des Fair Value aus den Kernmethoden. Scheitert eine Prüfung, rechnet die App live und nennt den Grund.
 import {FV_STREUUNG_WARNUNG, type FairValueResult, type Kursziel12m} from './valuation';
 
+function analystAbstandAus(core: Record<string, number>): number | null {
+  const e = Object.entries(core).filter(([k]) => k !== 'analyst' && k !== 'fallback').map(([, v]) => v).sort((a, b) => a - b);
+  if (!core.analyst || !e.length) return null;
+  const m = e.length % 2 ? e[e.length >> 1] : (e[e.length / 2 - 1] + e[e.length / 2]) / 2;
+  return Math.round(core.analyst / m * 100) / 100;
+}
 /** höchster ÷ niedrigster Methodenwert ohne Analystenziel (wie valuation.ts). */
 function streuungAus(values: Record<string, number>): number | null {
   const v = Object.entries(values).filter(([k, x]) => k !== 'analyst' && x > 0).map(([, x]) => x);
@@ -140,6 +146,8 @@ export function fvAusScannerStand(live: FairValueResult, s: ScannerStand, faktor
     // Seit 29.11.2026 speichert der Scanner die wirksamen Gewichte (fv_stetig_v1); ältere Zeilen die geplanten (gleiche Rechnung).
     method_weights: live.method_weights, wirksame_gewichte: {...s.weights}, core_methods: core, used_fallback: s.fallback,
     methoden_streuung: streuungAus(s.values), streuung_warnung: (streuungAus(s.values) ?? 0) >= FV_STREUUNG_WARNUNG,
+    // Analystenabstand aus dem Scannerstand: Analystenziel ÷ Median der übrigen Kernmethoden (wie valuation.ts, ohne Faktorgrenze).
+    analyst_abstand: analystAbstandAus(s.core),
     fair_value: fv, entry_price: entry,
     target_12m: live.target_12m && live.fair_value ? r2(live.target_12m * fv / live.fair_value) : live.target_12m,
     upside_pct: preis && preis > 0 ? Math.round((fv / preis - 1) * 1000) / 10 : null,

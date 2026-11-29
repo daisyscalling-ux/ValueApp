@@ -1064,3 +1064,41 @@ Eine bessere KBV-Methode ist offen.
 **Offen:** Ertragskraft bei japanischen Zyklikern, EV/EBITDA bei niedriger Marge, KBV bei kapitalleichten Firmen. Jeweils erst messen, dann entscheiden.
 
 **Tests:** `valueapp-cf/tests/methoden-ausreisser.test.mjs` und ein neuer Fall in `tests/dcf-zerlegung.test.mjs`; der Referenztest des DCF kennt die Hebel-Regel.
+
+## 29.11.2026 · Verlässlichkeit aus den eigenen Methoden (Entscheidung des Nutzers)
+
+**Messung vorab** (Universum 29.11., mit stetiger Gewichtung und Ausreißer-Regeln nachgerechnet): 430 Titel „niedrig“.
+
+| Grund | Anzahl |
+|---|---|
+| Analystenziel weit über den eigenen Methoden (Median das 2,9-Fache), die eigenen Methoden aber einig | rund 225 |
+| Unternehmensphase Verlustjahr bzw. Hyperwachstum (Regel setzt immer „niedrig“) | 137 |
+| eigene Methoden uneinig | rund 106 |
+| kein Fair Value | 17 |
+
+**Neue Regel** (`fvVerlaesslichkeit`):
+- Die Spanne der Verlässlichkeit zählt nur die eigenen tragenden Methoden (Gewichtsfaktor ≥ 0,5). Das Analystenziel zählt als Anker für die Anzahl, nicht für die Spanne.
+- Die Schwellen bleiben gleich: hoch ab 3 Methoden und Spanne ≤ 35 %; mittel ab 2 Methoden und Spanne ≤ 90 % oder bei einer eigenen Methode mit Anker; gedeckelt höchstens mittel.
+- Der Abstand des Analystenziels (`analyst_abstand`, Analystenziel ÷ Median der eigenen Methoden) erscheint ab dem 2-Fachen bzw. der Hälfte als eigener Hinweis.
+- `spread_pct` bleibt unverändert, weil der Quantum-Score ihn nutzt.
+
+**Begründung:** Die Verlässlichkeit soll sagen, wie gut das eigene Modell in sich übereinstimmt. Ein Analystenziel weit darüber zeigt, dass Markt und Modell den Titel sehr unterschiedlich sehen. Das ist wichtig, aber eine andere Aussage und wird deshalb getrennt gezeigt.
+
+**Verzerrung:** Titel, bei denen die Analysten viel höher liegen (oft Wachstumswerte), gelten jetzt häufiger als verlässlich, obwohl der Markt anders urteilt. Deshalb steht der Hinweis gut sichtbar in der Einzelanalyse.
+
+**Wirkung:** „niedrig“ 430 → 245, „mittel“ 733, „hoch“ 130 → 347; Hinweis zum Analystenabstand bei 245 Titeln.
+
+**Weiter „niedrig“:** 137 wegen der Unternehmensphase (Regel auf Wunsch unverändert), 106 mit uneinigen eigenen Methoden, 2 mit zu wenigen Methoden. Für diese Titel ist „niedrig“ die ehrliche Angabe.
+
+**Tests:** `valueapp-cf/tests/verlaesslichkeit.test.mjs`.
+
+## 29.11.2026 · Unternehmensphase: höchstens „mittel“ statt pauschal „niedrig“ (Entscheidung des Nutzers)
+
+**Wo die Phase wirkt (gemessen 29.11.):**
+- **Methodenwahl, bleibt:** Bei Hyperwachstum oder steigender Marge mit positivem Konsens-Gewinn rechnet der Fair Value mit dem erwarteten Gewinn (Forward-KGV, Forward-Mix), 40 Titel. In allen anderen Phasen sind die Gewichte gleich dem Standard; bei Banken und Zyklikern spielt die Phase keine Rolle.
+- **Verlässlichkeit, geändert:** Bisher setzte die Phase bei 137 Titeln (Verlustjahr 61, Hyperwachstum 76) pauschal „niedrig“, auch wenn die eigenen Methoden übereinstimmten. Jetzt gilt höchstens „mittel“ (`PHASE_HOECHSTENS_MITTEL`), mit Hinweis in der Einzelanalyse. Uneinige Methoden bleiben „niedrig“.
+- **Bezeichnung:** „Aufbau / Verluste“ heißt jetzt „Verlust im letzten Geschäftsjahr“, weil die Phase genau das misst. Die interne Kennung `startup` bleibt, damit Daten und Änderungsliste stimmig bleiben.
+
+**Verzerrung:** Titel im Verlustjahr oder in starkem Wachstum können jetzt „mittel“ zeigen. Der Hinweis zur Phase bleibt sichtbar, und „hoch“ ist dort ausgeschlossen.
+
+**Wirkung zusammen mit stetiger Gewichtung, Ausreißer-Regeln und Verlässlichkeit aus den eigenen Methoden** (Methodenwerte vom 29.11.): hoch 347, mittel 866, niedrig 112 (vorher 430). Die 112 haben uneinige eigene Methoden (110) oder zu wenige Methoden (2).

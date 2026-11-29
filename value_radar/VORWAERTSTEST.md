@@ -116,3 +116,21 @@ Probe am 19.11. (Stände 13.–18.11. gegen die Kurse vom 19.11.): App und Pipel
 | 19.11. | aktuell | 316 | 294 / 22 |
 
 Erste Wertung: Vorversion 1 Monat ab etwa 13.12.2026, aktuell ab etwa 19.12.2026. Die 12-Monats-Wertung beginnt im November 2027.
+
+## 29.11.2026 · Trennung nach Fair-Value-Regeln
+Am 29.11.2026 um 14:45 UTC wurden zwei neue Fair-Value-Regeln gemergt: `fv_stetig_v1` (stetige Gewichtung) und
+`methoden_ausreisser_v1` (Ausreißer-Regeln). Der Fingerabdruck erkannte das nicht, weil die Universumszeile keine eigene
+Versionskennung für diese Regeln trägt. Alte und neue Fair Values wären deshalb in derselben Kohorte gelandet.
+
+- **`fv_regeln(stand)`:** bestimmt den Regelstand aus der Zeit des Universumsstands. Vor 14:46 UTC gilt `vor_29_11_2026`,
+  danach `stetig_ausreisser_v1`. Die Liste `FV_REGELN` wird bei jeder künftigen Regeländerung um einen Eintrag ergänzt. Ein
+  Stand ohne gültige Zeit zählt nie zu den neuen Regeln.
+- **Kohorte:** Stände der Kohorte „aktuell“ mit alten Regeln heißen beim Lesen `aktuell_vor_29_11_2026`. Sie werden weiter
+  ausgewertet, aber nie mit den neuen gemischt. Nichts wird verworfen, ein Neustart ist nicht nötig.
+- **Fingerabdruck:** enthält jetzt `fv_regeln`.
+- **Signalvergleich:** Das zusätzliche Signal `fv_abstand_neue_regeln` zählt nur Stände mit den neuen Regeln.
+- **Grenze:** Die Zuordnung hängt an der Zeit, nicht an einer Kennung in der Zeile. Das ist richtig, solange der Scanner
+  immer mit main rechnet, was im Workflow `precompute-3tage` der Fall ist.
+- **Folge:** Erste 1M-Werte mit den neuen Regeln gibt es frühestens Ende Dezember 2026. Die alte Reihe
+  (19.11.–29.11., 11 Stände) läuft parallel aus.
+- **Tests:** 3 neue im Vorwärtstest (22 grün), 2 neue im Signalvergleich (12 grün).

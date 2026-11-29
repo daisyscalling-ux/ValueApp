@@ -27,7 +27,7 @@ import statistics as st
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'forward_test'))
-from forward_test import kursart, region, rendite, splits_laden  # noqa: E402
+from forward_test import FV_REGELN_VORHER, fv_regeln, kursart, region, rendite, splits_laden  # noqa: E402
 
 METHOD = 'signal_comparison_v1'
 BASIS = pathlib.Path(__file__).resolve().parents[1]
@@ -39,7 +39,9 @@ MIN_REGION = 20
 MIN_SEKTOR = 10
 MIN_PAARE = 200
 MIN_ZEITRAEUME = 4          # darunter gilt ein Ergebnis als vorläufig (ein einziger Marktzeitraum kann alles erklären)
-SIGNALE = ('fv_abstand', 'ep_rang', 'composite', 'quantum')
+# fv_abstand_neue_regeln: nur Stände mit den Fair-Value-Regeln seit 29.11.2026 (fv_stetig_v1, methoden_ausreisser_v1),
+# damit alte und neue Regeln nicht gemischt bewertet werden; fv_abstand enthält beide (gekennzeichnet).
+SIGNALE = ('fv_abstand', 'fv_abstand_neue_regeln', 'ep_rang', 'composite', 'quantum')
 
 
 def _zahl(v):
@@ -73,7 +75,7 @@ def stand_aus_universum(u):
             z['ep_rang'] = round(i / (len(gruppe) - 1), 4)
     for z in zeilen:
         z.setdefault('ep_rang', None)
-    return {'schema': 1, 'method': METHOD, 'stand': u.get('stand'), 'zeilen': zeilen}
+    return {'schema': 1, 'method': METHOD, 'stand': u.get('stand'), 'fv_regeln': fv_regeln(u.get('stand')), 'zeilen': zeilen}
 
 
 def stand_schreiben(u, ordner=STAENDE):
@@ -111,7 +113,10 @@ def _staende(ordner):
     for f in sorted(ordner.glob('*.json.gz')):
         d = json.loads(gzip.decompress(f.read_bytes()))
         if d.get('method') == METHOD:
-            staende.append((dt.datetime.fromisoformat(f.name[:10] + 'T00:00:00+00:00'), {z['s']: z for z in d['zeilen']}))
+            # Regelstand aus dem gespeicherten Universumsstand neu bestimmen (ältere Dateien ohne Feld: alte Regeln).
+            neu = fv_regeln(d.get('stand')) != FV_REGELN_VORHER
+            staende.append((dt.datetime.fromisoformat(f.name[:10] + 'T00:00:00+00:00'),
+                            {z['s']: {**z, 'fv_abstand_neue_regeln': z.get('fv_abstand') if neu else None} for z in d['zeilen']}))
     return staende
 
 

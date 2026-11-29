@@ -51,10 +51,27 @@ def stand_zeit(stand):
     return dt.datetime.fromisoformat(f'{m.group(1)}T{m.group(2)}:{m.group(3)}:00+00:00')
 
 
-def fingerabdruck(r):
+# Fair-Value-Regeln (seit 29.11.2026): fv_stetig_v1 und methoden_ausreisser_v1 wurden am 29.11.2026 um 14:45 UTC gemergt.
+# Die Zeile traegt keine eigene Versionskennung; der Stand des Universums entscheidet (der Scanner rechnet immer mit main).
+FV_REGELN = [('2026-11-29T14:46:00+00:00', 'stetig_ausreisser_v1')]
+FV_REGELN_VORHER = 'vor_29_11_2026'
+
+
+def fv_regeln(stand):
+    """Fair-Value-Regelstand fuer einen Universumsstand ('2026-11-29 21:30 UTC')."""
+    t = stand_zeit(stand)
+    name = FV_REGELN_VORHER
+    for ab, regel in FV_REGELN:
+        if t is not None and t >= dt.datetime.fromisoformat(ab):
+            name = regel
+    return name
+
+
+def fingerabdruck(r, stand=None):
     """Methodenstand der Zeile (Versionen und Kennzeichnungen der Regeln), damit spaeter nach Methode getrennt wird."""
     vi = r.get('value_inputs') if isinstance(r.get('value_inputs'), dict) else {}
     teile = {
+        'fv_regeln': fv_regeln(stand),
         'scanner_method': r.get('scanner_method'),
         'value_inputs': vi.get('method'),
         'eps_basis': 'ja' if 'eps_basis' in r else 'nein',
@@ -77,8 +94,15 @@ def kursart(r):
 
 
 def kohorte_von(s):
-    """Staende vor v2 (ohne geprueften Schlusskurs) zaehlen immer als Vorversion."""
-    return s.get('kohorte') if s.get('schema') == 2 else 'vorversion'
+    """Staende vor v2 (ohne geprueften Schlusskurs) zaehlen immer als Vorversion. Seit 29.11.2026 zusaetzlich nach
+    Fair-Value-Regeln getrennt: Stande der Kohorte "aktuell" vor den neuen Regeln heissen "aktuell_vor_29_11_2026" und werden
+    nie mit den neuen gemischt (nichts wird verworfen, die alte Reihe laeuft weiter aus)."""
+    if s.get('schema') != 2:
+        return 'vorversion'
+    k = s.get('kohorte')
+    if k == 'aktuell' and fv_regeln(s.get('stand')) == FV_REGELN_VORHER:
+        return 'aktuell_' + FV_REGELN_VORHER
+    return k
 
 
 def gegenlaeufig(r):
@@ -111,7 +135,7 @@ def schnappschuss(doc, quelle, kohorte, commit=None, roh=None):
             k = grund or 'kein Schlusskurs'
             ohne_schluss[k] = ohne_schluss.get(k, 0) + 1
             continue
-        teile, fp = fingerabdruck(r)
+        teile, fp = fingerabdruck(r, stand)
         methoden[fp] = teile
         eintraege.append({
             'listing_symbol': sym, 'isin': r.get('isin'), 'currency': r.get('currency'), 'region': region(r.get('country')),

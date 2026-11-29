@@ -525,9 +525,17 @@ def termine_abrufen(alt,heute=None):
  if n and str(n)[:10]<=heute.isoformat():return True
  return any(q.get('grund')=='Kurs nach der Bekanntgabe fehlt noch' for q in alt.get('quartale') or [])
 
+def fehlende_pakete():
+ """Pakete, ohne die get_earnings_dates nie gelingt (yfinance liest die Termine per pandas.read_html). Fehlt eines, bricht der
+ Lauf vorher ab, statt 1.644 Titel still als „nicht abrufbar“ zu speichern (Fehler vom 29.11.2026)."""
+ import importlib.util
+ return [m for m in ('lxml',) if importlib.util.find_spec(m) is None]
+
 def termin_tabelle(t,limit=12):
- """get_earnings_dates als Liste {zeit (ISO mit Zone), eps_erwartet, eps_ist, ueberraschung_pct}; Ausfall ergibt None."""
+ """get_earnings_dates als Liste {zeit (ISO mit Zone), eps_erwartet, eps_ist, ueberraschung_pct}; Ausfall ergibt None.
+ Ein Importfehler ist ein Fehler des Laufs, kein Quellenausfall, und wird nicht verschluckt."""
  try:df=t.get_earnings_dates(limit=limit)
+ except ImportError:raise
  except Exception:return None
  if df is None or getattr(df,'empty',True):return None
  out=[]
@@ -813,6 +821,7 @@ def main():
  ap=argparse.ArgumentParser(); ap.add_argument('--universe',default='daten/cf_universum.json');ap.add_argument('--out',default='daten/fundamentals');ap.add_argument('--symbols',default='');ap.add_argument('--budget-min',type=float,default=120);ap.add_argument('--child');ap.add_argument('--result');args=ap.parse_args()
  if args.child:
   save(pathlib.Path(args.result),collect(json.loads(args.child)));return
+ if fehlende_pakete():sys.exit('Fehlende Pakete fuer die Bekanntgabetage: '+', '.join(fehlende_pakete()))
  out=pathlib.Path(args.out); rows=json.loads(pathlib.Path(args.universe).read_text(encoding='utf-8'))['kandidaten']
  index_path=out/'index.json'; index=json.loads(index_path.read_text(encoding='utf-8')) if index_path.exists() else {'schema':1,'listings':{},'attempts':{}}
  index.setdefault('failures',{})

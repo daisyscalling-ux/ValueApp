@@ -45,7 +45,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: pip install yfinance==0.2.66 pandas==2.3.3
+      - run: pip install yfinance==0.2.66 pandas==2.3.3 lxml==6.0.2
       - name: Offline checks
         working-directory: value_radar/fundamental_export
         run: python -m unittest -v test_export_fundamentals.py

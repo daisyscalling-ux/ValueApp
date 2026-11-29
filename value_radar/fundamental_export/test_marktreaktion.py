@@ -2,7 +2,7 @@
 import datetime as dt
 import json
 import unittest
-from export_fundamentals import (termine_abrufen, reaktion_zusammenfuehren, reaktionen_aktie, leitindex, index_einrechnen, REAKTION_METHOD, LEITINDIZES_PATH)
+from export_fundamentals import (fehlende_pakete, termin_tabelle, termine_abrufen, reaktion_zusammenfuehren, reaktionen_aktie, leitindex, index_einrechnen, REAKTION_METHOD, LEITINDIZES_PATH)
 
 HEUTE = dt.date(2026, 11, 29)
 # Schlusskurse (Ortszeit), Dividende am 2026-11-25
@@ -88,6 +88,22 @@ class Neuabruf(unittest.TestCase):
         self.assertTrue(termine_abrufen({**alt, 'as_of': '2026-10-01T00:00:00+00:00'}, HEUTE), 'älter als 30 Tage')
         self.assertTrue(termine_abrufen({**alt, 'naechster_termin': '2026-11-28'}, HEUTE), 'Termin vorbei')
         self.assertTrue(termine_abrufen({**alt, 'quartale': [{'grund': 'Kurs nach der Bekanntgabe fehlt noch'}]}, HEUTE))
+
+
+class Abruf(unittest.TestCase):
+    def test_importfehler_wird_nicht_verschluckt(self):
+        class T:
+            def __init__(self, e): self.e = e
+            def get_earnings_dates(self, limit): raise self.e
+        with self.assertRaises(ImportError):
+            termin_tabelle(T(ImportError('Import lxml failed')))
+        self.assertIsNone(termin_tabelle(T(RuntimeError('Yahoo 429'))), 'Quellenausfall bleibt offen mit Grund')
+
+    def test_fehlendes_paket_erkannt(self):
+        import importlib.util
+        from unittest import mock
+        with mock.patch.object(importlib.util, 'find_spec', return_value=None):
+            self.assertEqual(fehlende_pakete(), ['lxml'])
 
 
 if __name__ == '__main__':

@@ -326,6 +326,9 @@ export function dcfZerlegung(fund: Fund, preset: Playbook = "quality", conversio
   }
   const terminal = (cf * (1 + gTerm)) / (r - gTerm) / Math.pow(1 + r, years);
   const equity = pv + terminal - (fund.net_debt ?? 0.0);
+  const ev = pv + terminal, hebel = ev > 0 ? (fund.net_debt ?? 0) / ev : null;
+  if (hebel !== null && hebel > DCF_HEBEL_MAX && equity > 0)
+    return { ...out, pv_explizit: pv, pv_endwert: terminal, wert: null, grund: `Nettoschulden ${Math.round(hebel * 100)} % des Unternehmenswerts (über ${Math.round(DCF_HEBEL_MAX * 100)} %): Wert je Aktie hängt fast nur an den Schulden` };
   return { ...out, pv_explizit: pv, pv_endwert: terminal, wert: equity > 0 ? equity / shares : null, grund: equity > 0 ? null : "Eigenkapitalwert ≤ 0 (Nettoschulden über Unternehmenswert)" };
 }
 
@@ -487,8 +490,23 @@ export function justifiedPeNumber(fund: Fund, preset: Playbook = "quality"): num
   return fairesKgv(fund, preset);
 }
 
-/** justifiedPe = faires KGV x laufendes EPS. 1:1 aus valuation.justified_pe. */
+/** Ausreißer-Regeln (methoden_ausreisser_v1, seit 29.11.2026, Entscheidung des Nutzers). Gemessen am 29.11.: Bei 212 von
+ *  1.337 Titeln lag der höchste Methodenwert beim 4-Fachen des niedrigsten oder mehr, meist weil eine Methode weit nach unten
+ *  fiel. Begründetes KGV bei eingebrochenem Gewinn (KGV 226 bis 4.240: Swatch, Kering, STMicro) und DCF bei hohem Hebel
+ *  (Nettoschulden 70–100 % des Unternehmenswerts: Kroger, Grifols) bleiben offen. Ein KBV aus der Eigenkapitalrendite wurde
+ *  gemessen und verworfen: Er rückte den KBV im Schnitt weiter von den übrigen Methoden weg (Zykliker über Faktor 3: 36 → 74). */
+export const KGV_GEWINNEINBRUCH = 60, DCF_HEBEL_MAX = 0.7;
+/** Grund, warum das begründete KGV nicht zählt (heutiges KGV über KGV_GEWINNEINBRUCH), sonst null. */
+export function kgvSperre(fund: Fund): string | null {
+  const eps = epsIst(fund), p = fund.price;
+  if (!eps || eps <= 0 || !p || p <= 0) return null;
+  const kgv = p / eps;
+  return kgv > KGV_GEWINNEINBRUCH ? `Gewinn eingebrochen: KGV ${Math.round(kgv)} über ${KGV_GEWINNEINBRUCH}, Gewinn × faires KGV wäre keine Bewertungsbasis` : null;
+}
+
+/** justifiedPe = faires KGV x laufendes EPS. 1:1 aus valuation.justified_pe; offen bei Gewinneinbruch (kgvSperre). */
 export function justifiedPe(fund: Fund, preset: Playbook = "quality"): number | null {
+  if (kgvSperre(fund)) return null;
   const pe = justifiedPeNumber(fund, preset);
   const eps = epsIst(fund);
   return pe && eps && eps > 0 ? pe * eps : null;

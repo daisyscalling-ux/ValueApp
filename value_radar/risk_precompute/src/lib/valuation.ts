@@ -630,6 +630,8 @@ export const FV_BAND_VOLL = 1.4, FV_MEDIAN_VOLL = 1.5, FV_MEDIAN_NULL = 3.0;
 export const FV_STREUUNG_WARNUNG = 4;
 /** Hinweis, wenn das Analystenziel das 2-Fache (oder die Hälfte) der eigenen Methoden beträgt. */
 export const ANALYST_ABSTAND_HINWEIS = 2;
+/** Phasen, in denen die Verlässlichkeit höchstens „mittel“ ist (Hinweis in der Einzelanalyse). */
+export const PHASE_HOECHSTENS_MITTEL: string[] = ['startup', 'hypergrowth', 'decline'];
 /** 1 bis „voll“, linear in log(x) auf 0 bei „null“ (x ≥ 1). */
 export function fvRampe(x: number, voll: number, nullp: number): number {
   if (!(x > voll)) return 1;
@@ -862,9 +864,10 @@ export function fairValue(
 
   // Phasenregel nicht im Finanzmodell (seit 17.11.2026, Entscheidung des Nutzers): Bei Banken und Versicherern spiegelt
   // "Umsatz" Zins- und Bilanzeffekte (KeyCorp +66 %); das Finanzmodell nutzt die Phase sonst nirgends (phaseWeights).
-  if (preset !== 'financial' && ['startup', 'hypergrowth', 'decline'].includes(phase.id)) {
-    reliable = false; confidence = 'niedrig';
-  }
+  // Seit 29.11.2026 (Entscheidung des Nutzers): Verlustjahr, Hyperwachstum und Rückgang begrenzen die Verlässlichkeit auf
+  // höchstens „mittel“ statt pauschal „niedrig“. Uneinige Methoden bleiben „niedrig“ (fvVerlaesslichkeit). Vorher waren 137
+  // Titel nur wegen der Phase „niedrig“; bei 100 davon stimmen die eigenen Methoden überein.
+  if (preset !== 'financial' && PHASE_HOECHSTENS_MITTEL.includes(phase.id) && confidence === 'hoch') confidence = 'mittel';
   return {
     lifecycle: phase, method_weights: weights, core_methods: core, used_fallback: usedFallback,
     fair_value: fv ? Math.round(fv * 100) / 100 : null,

@@ -1091,3 +1091,14 @@ Eine bessere KBV-Methode ist offen.
 **Weiter „niedrig“:** 137 wegen der Unternehmensphase (Regel auf Wunsch unverändert), 106 mit uneinigen eigenen Methoden, 2 mit zu wenigen Methoden. Für diese Titel ist „niedrig“ die ehrliche Angabe.
 
 **Tests:** `valueapp-cf/tests/verlaesslichkeit.test.mjs`.
+
+## 29.11.2026 · Unternehmensphase: höchstens „mittel“ statt pauschal „niedrig“ (Entscheidung des Nutzers)
+
+**Wo die Phase wirkt (gemessen 29.11.):**
+- **Methodenwahl, bleibt:** Bei Hyperwachstum oder steigender Marge mit positivem Konsens-Gewinn rechnet der Fair Value mit dem erwarteten Gewinn (Forward-KGV, Forward-Mix), 40 Titel. In allen anderen Phasen sind die Gewichte gleich dem Standard; bei Banken und Zyklikern spielt die Phase keine Rolle.
+- **Verlässlichkeit, geändert:** Bisher setzte die Phase bei 137 Titeln (Verlustjahr 61, Hyperwachstum 76) pauschal „niedrig“, auch wenn die eigenen Methoden übereinstimmten. Jetzt gilt höchstens „mittel“ (`PHASE_HOECHSTENS_MITTEL`), mit Hinweis in der Einzelanalyse. Uneinige Methoden bleiben „niedrig“.
+- **Bezeichnung:** „Aufbau / Verluste“ heißt jetzt „Verlust im letzten Geschäftsjahr“, weil die Phase genau das misst. Die interne Kennung `startup` bleibt, damit Daten und Änderungsliste stimmig bleiben.
+
+**Verzerrung:** Titel im Verlustjahr oder in starkem Wachstum können jetzt „mittel“ zeigen. Der Hinweis zur Phase bleibt sichtbar, und „hoch“ ist dort ausgeschlossen.
+
+**Wirkung zusammen mit stetiger Gewichtung, Ausreißer-Regeln und Verlässlichkeit aus den eigenen Methoden** (Methodenwerte vom 29.11.): hoch 347, mittel 866, niedrig 112 (vorher 430). Die 112 haben uneinige eigene Methoden (110) oder zu wenige Methoden (2).

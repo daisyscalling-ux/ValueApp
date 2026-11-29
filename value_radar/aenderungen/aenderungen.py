@@ -81,7 +81,7 @@ def schnappschuss(universum, fingerabdruck, commit, jetzt):
         s = r.get('listing_symbol')
         if isinstance(s, str) and s:
             fm = ((r.get('score_diagnostics') or {}).get('fv_methods') or {})
-            zeilen[s] = {**{k: r.get(k) for k in FELDER}, 'kern': sorted((fm.get('core') or {}).keys()), 'methoden': fm.get('values') or {},
+            zeilen[s] = {**{k: r.get(k) for k in FELDER}, 'kern': sorted((fm.get('core') or {}).keys()), 'methoden': fm.get('values') or {}, 'gewichte': fm.get('weights') or {},
                          'ziel': (r.get('score_diagnostics') or {}).get('target') or {}, 'kategorien': {k: r.get(k) for k in KATEGORIEN}}
     return {'schema': 1, 'method': METHOD, 'erstellt': jetzt.isoformat(), 'universumStand': (universum or {}).get('stand'),
             'methode': fingerabdruck, 'commit': commit, 'zeilen': zeilen}
@@ -106,6 +106,15 @@ def aenderungen_messen(alt, neu):
         if _zahl(a) and _zahl(b) and abs(b - a) >= SCHWELLE_PUNKTE - 1e-9:
             out.append({'kennzahl': k, 'alt': a, 'neu': b, 'diff': round(b - a, 1)})
     return out
+
+
+def _rechnung_geaendert(alt, neu):
+    """Methodenwerte (±2 %) oder wirksame Gewichte (±0,005) dieses Titels haben sich geändert."""
+    ma, mn = alt.get('methoden') or {}, neu.get('methoden') or {}
+    if set(ma) != set(mn) or any(_rel(ma[k], mn[k]) is not None and abs(_rel(ma[k], mn[k])) >= 0.02 for k in ma):
+        return True
+    ga, gn = alt.get('gewichte') or {}, neu.get('gewichte') or {}
+    return bool(ga and gn) and (set(ga) != set(gn) or any(_zahl(ga[k]) and _zahl(gn[k]) and abs(ga[k] - gn[k]) >= 0.005 for k in ga))
 
 
 def gruende(sym, alt, neu, methode_alt, methode_neu, commit_alt, commit_neu, fundamentals):
@@ -133,10 +142,6 @@ def gruende(sym, alt, neu, methode_alt, methode_neu, commit_alt, commit_neu, fun
         g.append({'art': 'phase', 'text': f"Unternehmensphase {alt.get('lifecycle_phase') or 'offen'} → {neu.get('lifecycle_phase') or 'offen'}", 'quelle': None})
     if alt.get('playbook') != neu.get('playbook'):
         g.append({'art': 'modell', 'text': f"Bewertungsmodell {alt.get('playbook')} → {neu.get('playbook')}", 'quelle': None})
-    if methode_alt and methode_neu and methode_alt != methode_neu:
-        url = f'https://github.com/{REPO}/compare/{commit_alt}...{commit_neu}' if commit_alt and commit_neu else None
-        g.append({'art': 'methode', 'text': 'Rechenweg geändert (neue Bewertungsregeln in der Pipeline)',
-                  'quelle': {'url': url, 'name': 'Änderungen im Code', 'veroeffentlicht': None, 'accession': None} if url else None})
     # Rohdaten des Abschlusses oder der Aktienbasis geändert (ohne neuen Stichtag): Korrektur oder Nachlieferung.
     daten = []
     for k, name in (('eps_trailing', 'Gewinn je Aktie'), ('book_value_ps', 'Buchwert je Aktie')):
@@ -147,11 +152,19 @@ def gruende(sym, alt, neu, methode_alt, methode_neu, commit_alt, commit_neu, fun
         daten.append(f"Aktienbasis {alt.get('share_count_basis') or 'Notierung'} → {neu.get('share_count_basis') or 'Notierung'}")
     if daten:
         g.append({'art': 'daten', 'text': 'Daten geändert: ' + '; '.join(daten), 'quelle': None})
+    # Seit 29.11.2026: „Rechenweg geändert“ nur, wenn der Code sich geändert hat UND sich bei diesem Titel Methodenwerte (±2 %)
+    # oder wirksame Gewichte (±0,005) geändert haben, ohne neuen Abschluss, Konsens oder Datenkorrektur. Vorher stand der Grund
+    # bei jedem Titel, sobald irgendeine geteilte Datei geändert war (34 von 34 Einträgen am 28./29.11.).
+    andere = any(x['art'] in ('neuer_abschluss', 'neuer_konsens', 'daten') for x in g)
+    if methode_alt and methode_neu and methode_alt != methode_neu and not andere and _rechnung_geaendert(alt, neu):
+        url = f'https://github.com/{REPO}/compare/{commit_alt}...{commit_neu}' if commit_alt and commit_neu else None
+        g.append({'art': 'methode', 'text': 'Rechenweg geändert (neue Bewertungsregeln in der Pipeline)',
+                  'quelle': {'url': url, 'name': 'Änderungen im Code', 'veroeffentlicht': None, 'accession': None} if url else None})
     # Kernmethoden des Fair Value gewechselt (Plausibilitäts- und Median-Filter): häufigste Ursache bei kleinen Kursbewegungen.
     ka, kn = set(alt.get('kern') or []), set(neu.get('kern') or [])
     if ka and kn and ka != kn:
         teile = [f"+ {NAMEN.get(m, m)}" for m in sorted(kn - ka)] + [f"− {NAMEN.get(m, m)}" for m in sorted(ka - kn)]
-        g.append({'art': 'kernmethoden', 'text': 'Methoden im Fair Value gewechselt: ' + ', '.join(teile) + ' (Werte mehr als Faktor 2 vom Median oder außerhalb 0,25–4 × Kurs zählen nicht)', 'quelle': None})
+        g.append({'art': 'kernmethoden', 'text': 'Methoden im Fair Value gewechselt: ' + ', '.join(teile) + ' (Gewicht gleitend: voll bis Faktor 1,5 vom Median und 0,35–2,9 × Kurs, null ab Faktor 3 bzw. außerhalb 0,25–4 × Kurs)', 'quelle': None})
     else:
         ma, mn = alt.get('methoden') or {}, neu.get('methoden') or {}
         gross = [(m, ma[m], mn[m]) for m in sorted(set(ma) & set(mn)) if _rel(ma[m], mn[m]) is not None and abs(_rel(ma[m], mn[m])) >= SCHWELLE_REL]

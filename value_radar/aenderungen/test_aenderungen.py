@@ -79,6 +79,24 @@ class Lauf(unittest.TestCase):
         neu = A.schnappschuss({'stand': 'b', 'kandidaten': [zeile(fair_value=250, **ref)]}, 'm1', 'c2', dt.datetime(2026, 11, 28, tzinfo=UTC))
         self.assertEqual(A.vergleichen(alt, neu, lambda s: None, '2026-11-28'), [], 'Ausgangs-ISIN passt nicht')
 
+    def test_rechenweg_nur_wenn_der_titel_betroffen_ist(self):
+        # seit 29.11.2026: Codeänderung allein ist kein Grund; nur mit geänderten Methodenwerten oder Gewichten dieses Titels
+        fm = lambda dcf, w=0.4: {'fv_methods': {'core': {'dcf': dcf, 'justified_pe': 106}, 'values': {'dcf': dcf, 'justified_pe': 106}, 'weights': {'dcf': w, 'justified_pe': 0.3}},
+                                 'target': {'fundamental': 250, 'analyst': 400, 'momentum': 300}}
+        t = dt.datetime(2026, 11, 28, tzinfo=UTC)
+        alt = A.schnappschuss({'stand': 'a', 'kandidaten': [zeile(score_diagnostics=fm(104))]}, 'code1', 'c1', t)
+        arten = lambda neu: [g['art'] for e in A.vergleichen(alt, neu, lambda s: None, '2026-11-29') for g in e['gruende']]
+        gleich = A.schnappschuss({'stand': 'b', 'kandidaten': [zeile(fair_value=250, score_diagnostics=fm(104))]}, 'code2', 'c2', t)
+        self.assertNotIn('methode', arten(gleich), 'Code geändert, Werte gleich: kein Rechenweg-Grund')
+        wert = A.schnappschuss({'stand': 'b', 'kandidaten': [zeile(fair_value=250, score_diagnostics=fm(150))]}, 'code2', 'c2', t)
+        self.assertIn('methode', arten(wert))
+        gewicht = A.schnappschuss({'stand': 'b', 'kandidaten': [zeile(fair_value=250, score_diagnostics=fm(104, 0.2))]}, 'code2', 'c2', t)
+        self.assertIn('methode', arten(gewicht), 'wirksames Gewicht geändert')
+        ohne_code = A.schnappschuss({'stand': 'b', 'kandidaten': [zeile(fair_value=250, score_diagnostics=fm(150))]}, 'code1', 'c2', t)
+        self.assertNotIn('methode', arten(ohne_code))
+        konsens = A.schnappschuss({'stand': 'b', 'kandidaten': [zeile(fair_value=250, target_mean=500.0, score_diagnostics=fm(150))]}, 'code2', 'c2', t)
+        self.assertNotIn('methode', arten(konsens), 'neuer Konsens erklärt die Änderung')
+
     def test_andere_notierung_und_gruende(self):
         alt = A.schnappschuss({'stand': 'a', 'kandidaten': [zeile()]}, 'm1', 'c1', dt.datetime(2026, 11, 24, tzinfo=UTC))
         # andere ISIN: nicht vergleichbar

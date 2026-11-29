@@ -110,5 +110,22 @@ class Auswertung(unittest.TestCase):
             self.assertIn('zu wenige Daten', h['grund']); self.assertNotIn('fv_abstand', h)
 
 
+class FairValueRegeln(unittest.TestCase):
+    def test_neue_regeln_getrennt(self):
+        with tempfile.TemporaryDirectory() as d:
+            o = pathlib.Path(d)
+            for tag, stand in (('2026-11-28', '2026-11-28 05:00 UTC'), ('2026-11-30', '2026-11-30 05:00 UTC')):
+                (o / f'{tag}.json.gz').write_bytes(gzip.compress(json.dumps({'method': sv.METHOD, 'stand': stand, 'zeilen': [z(i, 100.0, i) for i in range(250)]}).encode()))
+            for tag in ('2026-12-29', '2026-12-31'):
+                schreibe(o, tag, [z(i, 100.0 + i / 10, i) for i in range(250)])
+            h = sv.auswerten(o, splits_von=lambda s: [])['horizonte']['1M']
+            self.assertEqual((h['fv_abstand']['n'], h['fv_abstand_neue_regeln']['n']), (500, 250), 'alte Regeln nur im Gesamtwert')
+
+    @mock.patch.object(sv, 'kursart', return_value=SCHLUSS)
+    def test_stand_traegt_regelstand(self, _):
+        self.assertEqual(sv.stand_aus_universum({'stand': '2026-11-29 04:16 UTC', 'kandidaten': []})['fv_regeln'], 'vor_29_11_2026')
+        self.assertEqual(sv.stand_aus_universum({'stand': '2026-11-29 21:30 UTC', 'kandidaten': []})['fv_regeln'], 'stetig_ausreisser_v1')
+
+
 if __name__ == '__main__':
     unittest.main()

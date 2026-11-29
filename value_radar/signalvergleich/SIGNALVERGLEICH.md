@@ -79,6 +79,10 @@ Vorläufige Werte für 1M mit ungeprüfter Kursart, nur ein Monat (Mitte Oktober
 Das ist **kein Ergebnis**. Alle Paare stammen aus einem einzigen Marktmonat, die täglichen Starts überlappen fast vollständig.
 Die Richtung passt zum Rückblick 2008–2025, aber ein Monat kann ebenso gut eine Sektor- oder Stilbewegung sein.
 
+## Trennung nach Fair-Value-Regeln (29.11.2026)
+
+Das Signal `fv_abstand_neue_regeln` zählt nur Stände ab den neuen Fair-Value-Regeln (`fv_stetig_v1`, `methoden_ausreisser_v1`, gemergt am 29.11.2026 um 14:45 UTC). `fv_abstand` enthält alte und neue Regeln. Details stehen in `VORWAERTSTEST.md`.
+
 ## Grenzen
 
 - Überlappende Zeiträume, und derselbe Titel steht in vielen Paaren. Deshalb gibt es keinen Signifikanztest; maßgeblich ist

@@ -68,7 +68,7 @@ def zwei_staende(p1, sonder1=None, markt=110, splits=None, tage=31, kohorte='akt
     return ft.auswerten([s1, s0], jetzt=jetzt, splits_von=lambda sym: (splits or {}).get(sym, []))
 
 
-def einmonat(erg, kohorte='aktuell'):
+def einmonat(erg, kohorte='aktuell_vor_29_11_2026'):  # Testdaten vom 19.11. = alte Fair-Value-Regeln
     return next(z for z in erg['ergebnisse'] if z['zeitraum'] == '1M' and z['kohorte'] == kohorte)
 
 
@@ -108,7 +108,7 @@ class Auswertung(unittest.TestCase):
     def test_spaeterer_stand_zu_weit_weg(self):
         erg = zwei_staende(125, tage=45)
         self.assertFalse([z for z in erg['ergebnisse'] if z['zeitraum'] == '1M'])
-        self.assertEqual(erg['ohne_passenden_spaeteren_stand'], {'aktuell 1M': 1})
+        self.assertEqual(erg['ohne_passenden_spaeteren_stand'], {'aktuell_vor_29_11_2026 1M': 1})
 
     def test_nicht_faellig_und_kohorten_getrennt(self):
         erg = zwei_staende(125, kohorte='vorversion')
@@ -134,7 +134,7 @@ class Index(unittest.TestCase):
             ft.speichern(ft.schnappschuss(universum('2026-11-19 13:04 UTC', {}, [zeile('NYSE:A', 100, 80, 120)]), 'x', 'aktuell'), ordner / 'staende')
             sp = {'NYSE:A': [{'date': '2026-11-01', 'ratio': 2}, {'date': '2026-12-01', 'ratio': 4}]}
             doc = ft.index_schreiben(ordner, splits_von=lambda s: sp.get(s, []))
-            self.assertEqual([(x['datei'], x['kohorte'], x['eintraege']) for x in doc['staende']], [('2026-11-19T1304.json', 'aktuell', 1)])
+            self.assertEqual([(x['datei'], x['kohorte'], x['eintraege']) for x in doc['staende']], [('2026-11-19T1304.json', 'aktuell_vor_29_11_2026', 1)])
             self.assertEqual(len(doc['staende'][0]['sha256']), 64)
             self.assertEqual(doc['splits'], {'NYSE:A': [{'date': '2026-12-01', 'ratio': 4}]}, 'Split vor dem ersten Stand entfaellt')
             self.assertTrue((ordner / 'index.json').exists())
@@ -159,7 +159,7 @@ class Schlusskurs(unittest.TestCase):
 
     def test_schema_1_ist_immer_vorversion(self):
         self.assertEqual(ft.kohorte_von({'schema': 1, 'kohorte': 'aktuell'}), 'vorversion')
-        self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'aktuell'}), 'aktuell')
+        self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'aktuell', 'stand': '2026-12-01 05:00 UTC'}), 'aktuell')
         alt = ft.schnappschuss(universum('2026-11-19 13:04 UTC', {}, [zeile('NYSE:A', 100, 80, 120)]), 'x', 'aktuell')
         alt['schema'] = 1
         for k, v in alt['kurse'].items():
@@ -167,6 +167,32 @@ class Schlusskurs(unittest.TestCase):
         neu = ft.schnappschuss(universum('2026-12-20 01:00 UTC', {f'NYSE:M{i}': 110 for i in range(25)}, [zeile('NYSE:A', 125, 80, 120)]), 'x', 'aktuell')
         erg = ft.auswerten([alt, neu], jetzt=dt.datetime(2027, 1, 1, tzinfo=dt.timezone.utc), splits_von=lambda s: [])
         self.assertEqual([(z['kohorte'], z['zeitraum'], z['ziel_12m_recht']) for z in erg['ergebnisse']], [('vorversion', '1M', 1)])
+
+
+class FairValueRegeln(unittest.TestCase):
+    """Seit 29.11.2026: Stände vor und nach fv_stetig_v1/methoden_ausreisser_v1 nie mischen, nichts verwerfen."""
+    def test_regelstand_nach_zeit(self):
+        self.assertEqual(ft.fv_regeln('2026-11-29 04:16 UTC'), 'vor_29_11_2026')
+        self.assertEqual(ft.fv_regeln('2026-11-29 14:45 UTC'), 'vor_29_11_2026')
+        self.assertEqual(ft.fv_regeln('2026-11-29 21:30 UTC'), 'stetig_ausreisser_v1')
+        self.assertEqual(ft.fv_regeln('kaputt'), 'vor_29_11_2026', 'ohne Zeit nie als neue Regeln gezählt')
+
+    def test_kohorten_getrennt_und_fingerabdruck_verschieden(self):
+        self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'aktuell', 'stand': '2026-11-28 05:16 UTC'}), 'aktuell_vor_29_11_2026')
+        self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'vorversion', 'stand': '2026-11-28 05:16 UTC'}), 'vorversion')
+        r = zeile('NYSE:A', 100, 80, 120)
+        self.assertNotEqual(ft.fingerabdruck(r, '2026-11-28 05:16 UTC')[1], ft.fingerabdruck(r, '2026-11-30 05:16 UTC')[1])
+
+    def test_alt_und_neu_nicht_gemischt(self):
+        a = zeile('NYSE:A', 100, 80, 120)
+        markt = {f'NYSE:M{i}': 110 for i in range(25)}
+        alt0 = ft.schnappschuss(universum('2026-11-28 05:00 UTC', {}, [a]), 'x', 'aktuell')
+        neu0 = ft.schnappschuss(universum('2026-11-30 05:00 UTC', {}, [a]), 'x', 'aktuell')
+        alt1 = ft.schnappschuss(universum('2026-12-29 05:00 UTC', markt, [zeile('NYSE:A', 125, 80, 120)]), 'x', 'aktuell')
+        neu1 = ft.schnappschuss(universum('2026-12-31 05:00 UTC', markt, [zeile('NYSE:A', 125, 80, 120)]), 'x', 'aktuell')
+        erg = ft.auswerten([alt0, neu0, alt1, neu1], jetzt=dt.datetime(2027, 1, 15, tzinfo=dt.timezone.utc), splits_von=lambda s: [])
+        k = sorted((z['kohorte'], z['zeitraum'], z['n']) for z in erg['ergebnisse'])
+        self.assertEqual(k, [('aktuell', '1M', 1), ('aktuell_vor_29_11_2026', '1M', 1)])
 
 
 if __name__ == '__main__':

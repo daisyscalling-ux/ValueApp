@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "fv_vs_target_forward_v2",
- "erstellt": "2026-11-29T18:06:40+00:00",
+ "erstellt": "2026-11-29T18:18:46+00:00",
  "regeln": {
   "min_abstand": 0.05,
   "unentschieden": 0.02,
@@ -77,7 +77,7 @@
   {
    "datei": "2026-11-21T0025.json",
    "stand": "2026-11-21 00:25 UTC",
-   "kohorte": "aktuell",
+   "kohorte": "aktuell_vor_29_11_2026",
    "method": "fv_vs_target_forward_v2",
    "eintraege": 313,
    "sha256": "b8a2224db4305a1971006b06a69cddedc8df3c4b91bce51906083891d501ee64"
@@ -85,7 +85,7 @@
   {
    "datei": "2026-11-22T0338.json",
    "stand": "2026-11-22 03:38 UTC",
-   "kohorte": "aktuell",
+   "kohorte": "aktuell_vor_29_11_2026",
    "method": "fv_vs_target_forward_v2",
    "eintraege": 299,
    "sha256": "48ae78d395f8710f7b71d1babaddc48fedd2289cc63a7b86f0d50d0316fca21c"
@@ -93,7 +93,7 @@
   {
    "datei": "2026-11-23T0348.json",
    "stand": "2026-11-23 03:48 UTC",
-   "kohorte": "aktuell",
+   "kohorte": "aktuell_vor_29_11_2026",
    "method": "fv_vs_target_forward_v2",
    "eintraege": 301,
    "sha256": "a3aefd745df9e3ff4cbaeb850d7d781baf72c7aa89033ca08f06ffe81c32ef92"
@@ -101,7 +101,7 @@
   {
    "datei": "2026-11-24T0717.json",
    "stand": "2026-11-24 07:17 UTC",
-   "kohorte": "aktuell",
+   "kohorte": "aktuell_vor_29_11_2026",
    "method": "fv_vs_target_forward_v2",
    "eintraege": 254,
    "sha256": "f1f08069b3011220e8680a51aee474824d63ea6a8841c98b0b6907584ea4594e"
@@ -109,7 +109,7 @@
   {
    "datei": "2026-11-25T0654.json",
    "stand": "2026-11-25 06:54 UTC",
-   "kohorte": "aktuell",
+   "kohorte": "aktuell_vor_29_11_2026",
    "method": "fv_vs_target_forward_v2",
    "eintraege": 246,
    "sha256": "0d25035bf3fab401b62e1cb84d061baabb07d2d737b45fce7a4df9f823ee30af"
@@ -117,7 +117,7 @@
   {
    "datei": "2026-11-26T0609.json",
    "stand": "2026-11-26 06:09 UTC",
-   "kohorte": "aktuell",
+   "kohorte": "aktuell_vor_29_11_2026",
    "method": "fv_vs_target_forward_v2",
    "eintraege": 247,
    "sha256": "06faf7942e0da8f44f9e1bf9afb1824e5b5fa6528f9400d166e53ce0a371c15d"
@@ -125,7 +125,7 @@
   {
    "datei": "2026-11-27T0556.json",
    "stand": "2026-11-27 05:56 UTC",
-   "kohorte": "aktuell",
+   "kohorte": "aktuell_vor_29_11_2026",
    "method": "fv_vs_target_forward_v2",
    "eintraege": 239,
    "sha256": "90cd4568a8bf36a5436fcd41efc88eb803b4befd1a5cc7125ec228684db8797f"
@@ -133,7 +133,7 @@
   {
    "datei": "2026-11-28T0516.json",
    "stand": "2026-11-28 05:16 UTC",
-   "kohorte": "aktuell",
+   "kohorte": "aktuell_vor_29_11_2026",
    "method": "fv_vs_target_forward_v2",
    "eintraege": 274,
    "sha256": "f7a8f16c02df72fdb902de4c25b78bbf448e1245bf6e02a7865894fd79ce3999"
@@ -141,7 +141,7 @@
   {
    "datei": "2026-11-29T0416.json",
    "stand": "2026-11-29 04:16 UTC",
-   "kohorte": "aktuell",
+   "kohorte": "aktuell_vor_29_11_2026",
    "method": "fv_vs_target_forward_v2",
    "eintraege": 276,
    "sha256": "f0a057ad50ed552032be7d9a68c50f0d00cfdf94d2fd7eadce002fdb1b042bf9"

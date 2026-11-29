@@ -153,7 +153,13 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
    f.jahresreihe_hinweis=`ROIC-Reihe bis ${letzte.ende}; GJ ${Number(a.end.slice(0,4))+versatz} (Stichtag ${a.end}) aus dem Jahresabschluss (${a.source}), noch nicht bei ROIC. FCFF für dieses Jahr offen.`;
   }else if(jr){delete f.jahresreihe;f.jahresreihe_status=`Neuerer Jahresabschluss ${a.end} als die ROIC-Reihe${typeof reihenEnde==='string'?` (bis ${reihenEnde})`:' (ohne Stichtag)'}, Währung oder Umsatz nicht vergleichbar: Reihe entfällt, bis ROIC das Jahr liefert`;}}
  if(gleichePeriode)f.history_series_basis=`ROIC-Reihen bis ${reihenEnde}, gleiche Periode wie der Jahresabschluss ${a.end}`;
- f._finanzlage={};
+ // Finanzlage aus demselben Abschluss (finanzlage_abschluss_v1, seit 29.11.2026, Entscheidung des Nutzers). Vorher wurde der
+ // Block geleert, damit keine ROIC-Werte des Vorjahres stehen bleiben: bei 1.312 von 1.342 Titeln fehlten dadurch 10 der 17
+ // Kennzahlen, und health rechnete nur mit Nettoverschuldung, Current Ratio und Altman Z. Jetzt periodengleich neu, gleiche
+ // Formeln wie roic.ts; was der Abschluss nicht liefert (kurzfristige Verbindlichkeiten, langfristige Schulden, Forderungen),
+ // bleibt offen. Aus den unumgerechneten Abschlusswerten (a.fields, eine Währung): `fields` rechnet total_liabilities und
+ // interest_expense nicht mit um, gemischte Faktoren würden die Verhältnisse verfälschen.
+ f._finanzlage=finanzlageAusAbschluss(a.fields);
  f.data_sources.push({source:a.source,url:a.source_url,period_end:a.end,published_at:a.published_at,retrieved_at:s.annual_retrieved_at??s.retrieved_at,basis:'Jahresabschluss; CFO − Capex separat, kein bestätigter FCFF'});
  const labels:Record<string,string>={total_debt:'Finanzschulden',cash:'Liquide Mittel',capex:'Investitionsausgaben',operating_cashflow:'Operativer Cashflow',ebit:'EBIT',ebitda:'EBITDA',gross_profit:'Bruttogewinn',net_income:'Jahresüberschuss',total_assets:'Bilanzsumme',equity:'Eigenkapital',revenue_growth:'Umsatzwachstum',weighted_shares:'Verwässerte Aktienzahl'};
  const additions=new Map<string,{source:Row,fields:string[]}>();
@@ -301,4 +307,22 @@ export function applyOperatingLease(f:Row,s:Row,a:Row,fields:Row,annualScale:num
  f.leasing_bereinigt={method:LEASE_METHOD,betrag:lw,tag:l.operating_lease_liability.tag,accession:l.operating_lease_liability.accession??null,end:l.end,source_url:l.source_url,sha256:l.sha256};
  f.leasing_status=`Bewertung ohne Operating-Leasing (${(lw/1e9).toLocaleString('de-DE',{maximumFractionDigits:2})} Mrd USD, SEC 10-K zum ${l.end}): Die Miete mindert unter US-GAAP bereits Cashflow und EBITDA. Nettoschulden/EBITDA und Risikoscore enthalten das Leasing weiter.`;
  f.supplement_status+=' · '+f.leasing_status;
+}
+
+/** Finanzlage-Kennzahlen aus einem Jahresabschluss. Nur Verhältnisse; fehlt ein Posten oder ist ein Nenner ≤ 0, bleibt die
+ *  Kennzahl weg (kein Platzhalter). Zinsdeckung und Eigenkapitalquote seit 29.11.2026 neu (nur Finanzlage-Anzeige). */
+export const FINANZLAGE_ABSCHLUSS_METHOD='finanzlage_abschluss_v1', ROIC_STEUERFAKTOR=0.79;
+export function finanzlageAusAbschluss(x:Row):Record<string,number>{
+ const v=(k:string)=>finite(x?.[k])?x[k] as number:null,fl:Record<string,number>={};
+ const rev=v('revenue'),ni=v('net_income'),ebit=v('ebit'),ebitda=v('ebitda'),ek=v('equity'),ta=v('total_assets'),tl=v('total_liabilities'),td=v('total_debt'),ocf=v('operating_cashflow'),zins=v('interest_expense');
+ if(ni!==null&&rev!==null&&rev>0)fl.profit_margin=ni/rev;
+ if(ebitda!==null&&rev!==null&&rev>0)fl.ebitda_margin=ebitda/rev;
+ if(ebit!==null&&ek!==null&&td!==null&&ek+td>0)fl.roic=ebit*ROIC_STEUERFAKTOR/(ek+td);
+ if(td!==null&&ek!==null&&ek>0)fl.debt_to_equity=td/ek;
+ if(td!==null&&ta!==null&&ta>0)fl.debt_to_capital=td/ta;
+ if(td!==null&&ebit!==null&&ebit>0)fl.debt_to_ebit=td/ebit;
+ if(ocf!==null&&tl!==null&&tl>0)fl.cf_to_liab=ocf/tl;
+ if(ebit!==null&&zins!==null&&zins>0)fl.zinsdeckung=ebit/zins;
+ if(ek!==null&&ta!==null&&ta>0)fl.eigenkapitalquote=ek/ta;
+ return fl;
 }

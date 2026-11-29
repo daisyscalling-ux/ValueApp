@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "signal_comparison_v1",
- "ausgewertet": "2026-11-29T15:11:52.832992+00:00",
+ "ausgewertet": "2026-11-29T18:18:46.343090+00:00",
  "staende": 45,
  "erster_stand": "2026-10-13",
  "scoreContribution": 0,
@@ -63,6 +63,10 @@
     "rangkorrelation": 0.054,
     "oberes_fuenftel": -0.0092,
     "unteres_fuenftel": -0.0331
+   },
+   "fv_abstand_neue_regeln": {
+    "n": 0,
+    "grund": "zu wenige Werte"
    },
    "ep_rang": {
     "n": 24984,

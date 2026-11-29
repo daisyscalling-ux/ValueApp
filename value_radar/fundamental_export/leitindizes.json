@@ -1,0 +1,215 @@
+{
+ "schema": 1,
+ "method": "local_benchmark_index_v1",
+ "geprueft_am": "2026-11-29",
+ "gueltig_bis": "2027-05-29",
+ "pruefung": "Am 29.11.2026 je Kürzel ein Monat Tageskurse bei Yahoo abgerufen: Name, Währung und Zeitzone geprüft (22–24 Handelstage). Polen: WIG20.WA, ^WIG20 und WIG.WA lieferten keine Tagesreihe, daher kein Eintrag.",
+ "indizes": [
+  {
+   "land": "US",
+   "boersen": [
+    "NYSE",
+    "NASDAQ",
+    "AMEX"
+   ],
+   "symbol": "^GSPC",
+   "name": "S&P 500",
+   "waehrung": "USD",
+   "quelle": "https://finance.yahoo.com/quote/%5EGSPC/",
+   "hinweis": null
+  },
+  {
+   "land": "JP",
+   "boersen": [
+    "TSE"
+   ],
+   "symbol": "^N225",
+   "name": "Nikkei 225",
+   "waehrung": "JPY",
+   "quelle": "https://finance.yahoo.com/quote/%5EN225/",
+   "hinweis": null
+  },
+  {
+   "land": "GB",
+   "boersen": [
+    "LSE"
+   ],
+   "symbol": "^FTSE",
+   "name": "FTSE 100",
+   "waehrung": "GBP",
+   "quelle": "https://finance.yahoo.com/quote/%5EFTSE/",
+   "hinweis": null
+  },
+  {
+   "land": "DE",
+   "boersen": [
+    "XETR"
+   ],
+   "symbol": "^GDAXI",
+   "name": "DAX (Kursindex laut Yahoo „DAX P“)",
+   "waehrung": "EUR",
+   "quelle": "https://finance.yahoo.com/quote/%5EGDAXI/",
+   "hinweis": null
+  },
+  {
+   "land": "FR",
+   "boersen": [
+    "EURONEXT"
+   ],
+   "symbol": "^FCHI",
+   "name": "CAC 40",
+   "waehrung": "EUR",
+   "quelle": "https://finance.yahoo.com/quote/%5EFCHI/",
+   "hinweis": null
+  },
+  {
+   "land": "CH",
+   "boersen": [
+    "SIX"
+   ],
+   "symbol": "^SSMI",
+   "name": "SMI",
+   "waehrung": "CHF",
+   "quelle": "https://finance.yahoo.com/quote/%5ESSMI/",
+   "hinweis": null
+  },
+  {
+   "land": "SE",
+   "boersen": [
+    "STO"
+   ],
+   "symbol": "^OMX",
+   "name": "OMX Stockholm 30",
+   "waehrung": "SEK",
+   "quelle": "https://finance.yahoo.com/quote/%5EOMX/",
+   "hinweis": null
+  },
+  {
+   "land": "IT",
+   "boersen": [
+    "MIL"
+   ],
+   "symbol": "FTSEMIB.MI",
+   "name": "FTSE MIB",
+   "waehrung": "EUR",
+   "quelle": "https://finance.yahoo.com/quote/FTSEMIB.MI/",
+   "hinweis": null
+  },
+  {
+   "land": "NL",
+   "boersen": [
+    "EURONEXT"
+   ],
+   "symbol": "^AEX",
+   "name": "AEX",
+   "waehrung": "EUR",
+   "quelle": "https://finance.yahoo.com/quote/%5EAEX/",
+   "hinweis": null
+  },
+  {
+   "land": "ES",
+   "boersen": [
+    "BME"
+   ],
+   "symbol": "^IBEX",
+   "name": "IBEX 35",
+   "waehrung": "EUR",
+   "quelle": "https://finance.yahoo.com/quote/%5EIBEX/",
+   "hinweis": null
+  },
+  {
+   "land": "DK",
+   "boersen": [
+    "CPH"
+   ],
+   "symbol": "^OMXC25",
+   "name": "OMX Copenhagen 25",
+   "waehrung": "DKK",
+   "quelle": "https://finance.yahoo.com/quote/%5EOMXC25/",
+   "hinweis": "Yahoo meldet die Zeitzone New York; Tagesdaten entsprechen den Kopenhagener Handelstagen."
+  },
+  {
+   "land": "NO",
+   "boersen": [
+    "OSL"
+   ],
+   "symbol": "OBX.OL",
+   "name": "OBX",
+   "waehrung": "NOK",
+   "quelle": "https://finance.yahoo.com/quote/OBX.OL/",
+   "hinweis": "Gesamtertragsindex (mit Dividenden); im Zwei-Tage-Fenster ohne nennenswerten Unterschied."
+  },
+  {
+   "land": "FI",
+   "boersen": [
+    "HEL"
+   ],
+   "symbol": "^OMXH25",
+   "name": "OMX Helsinki 25",
+   "waehrung": "EUR",
+   "quelle": "https://finance.yahoo.com/quote/%5EOMXH25/",
+   "hinweis": null
+  },
+  {
+   "land": "BE",
+   "boersen": [
+    "EURONEXT"
+   ],
+   "symbol": "^BFX",
+   "name": "BEL 20",
+   "waehrung": "EUR",
+   "quelle": "https://finance.yahoo.com/quote/%5EBFX/",
+   "hinweis": null
+  },
+  {
+   "land": "GR",
+   "boersen": [
+    "ATHEX"
+   ],
+   "symbol": "GD.AT",
+   "name": "Athens Composite",
+   "waehrung": "EUR",
+   "quelle": "https://finance.yahoo.com/quote/GD.AT/",
+   "hinweis": null
+  },
+  {
+   "land": "AT",
+   "boersen": [
+    "VIE"
+   ],
+   "symbol": "^ATX",
+   "name": "ATX",
+   "waehrung": "EUR",
+   "quelle": "https://finance.yahoo.com/quote/%5EATX/",
+   "hinweis": null
+  },
+  {
+   "land": "IE",
+   "boersen": [
+    "EURONEXT"
+   ],
+   "symbol": "^ISEQ",
+   "name": "ISEQ All Share",
+   "waehrung": "EUR",
+   "quelle": "https://finance.yahoo.com/quote/%5EISEQ/",
+   "hinweis": null
+  },
+  {
+   "land": "PT",
+   "boersen": [
+    "EURONEXT"
+   ],
+   "symbol": "PSI20.LS",
+   "name": "PSI",
+   "waehrung": "EUR",
+   "quelle": "https://finance.yahoo.com/quote/PSI20.LS/",
+   "hinweis": null
+  }
+ ],
+ "offen": [
+  {
+   "land": "PL",
+   "grund": "Polen: kein Leitindex mit Tageskursen bei Yahoo (WIG20.WA, ^WIG20, WIG.WA geprüft am 29.11.2026)"
+  }
+ ]
+}

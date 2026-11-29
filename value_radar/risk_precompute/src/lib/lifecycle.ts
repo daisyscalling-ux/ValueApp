@@ -5,7 +5,7 @@ export interface PhaseYear { year:number; revenue:number|null; netIncome:number|
 export interface CapitalPeriod { date:string; currency:string; fcf:number|null; dividends:number|null; buybacks:number|null; dilutedShares:number|null; priorDilutedShares:number|null }
 export interface PeObservation { year:number; value:number }
 export interface PhaseResult { id:PhaseId; label:string; confidence:'mittel'|'niedrig'; reasons:string[]; warnings:string[]; metrics:string[]; years:number[]; capital:ReturnType<typeof capitalReturn> }
-const LABELS:Record<PhaseId,string>={startup:'Aufbau / Verluste',hypergrowth:'Starkes Wachstum',operating_leverage:'Steigende Profitabilität',capital_return:'Etabliert / Kapitalrückgabe',mature:'Etabliert / Kapitalrückgabe offen',decline:'Anhaltender Rückgang',unknown:'Phase offen'};
+const LABELS:Record<PhaseId,string>={startup:'Verlust im letzten Geschäftsjahr',hypergrowth:'Starkes Wachstum',operating_leverage:'Steigende Profitabilität',capital_return:'Etabliert / Kapitalrückgabe',mature:'Etabliert / Kapitalrückgabe offen',decline:'Anhaltender Rückgang',unknown:'Phase offen'};
 const METRICS:Record<PhaseId,string[]>={
  startup:['Umsatz / Bruttogewinn','Liquiditätsreichweite','Weg zur Profitabilität'],
  hypergrowth:['Umsatzwachstum','Bruttomarge','Forward-Gewinn','DCF-Szenarien'],

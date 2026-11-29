@@ -628,6 +628,10 @@ export const FV_BAND_VOLL = 1.4, FV_MEDIAN_VOLL = 1.5, FV_MEDIAN_NULL = 3.0;
 /** Ab diesem Verhältnis höchster ÷ niedrigster Methodenwert (ohne Analystenziel) widersprechen sich die Methoden: Hinweis,
  *  Urteil höchstens „beobachten“ (Entscheidung des Nutzers 29.11.2026; gemessen: 212 von 1.337 Titeln). */
 export const FV_STREUUNG_WARNUNG = 4;
+/** Hinweis, wenn das Analystenziel das 2-Fache (oder die Hälfte) der eigenen Methoden beträgt. */
+export const ANALYST_ABSTAND_HINWEIS = 2;
+/** Phasen, in denen die Verlässlichkeit höchstens „mittel“ ist (Hinweis in der Einzelanalyse). */
+export const PHASE_HOECHSTENS_MITTEL: string[] = ['startup', 'hypergrowth', 'decline'];
 /** 1 bis „voll“, linear in log(x) auf 0 bei „null“ (x ≥ 1). */
 export function fvRampe(x: number, voll: number, nullp: number): number {
   if (!(x > voll)) return 1;
@@ -681,6 +685,9 @@ export interface FairValueResult {
   /** höchster ÷ niedrigster Methodenwert ohne Analystenziel; ab FV_STREUUNG_WARNUNG widersprechen sich die Methoden. */
   methoden_streuung: number | null;
   streuung_warnung: boolean;
+  /** Analystenziel ÷ Median der eigenen tragenden Methoden (seit 29.11.2026); ab ANALYST_ABSTAND_HINWEIS (oder darunter
+   *  als Kehrwert) ein eigener Hinweis. Zählt nicht gegen die Verlässlichkeit. */
+  analyst_abstand: number | null;
   confidence: "hoch" | "mittel" | "niedrig";
   reliable: boolean;
   spread_pct: number | null;
@@ -690,6 +697,23 @@ export interface FairValueResult {
   playbook: Playbook;
   nach_herkunft: Record<string, number>;
   ev_ebitda_anchor: ReturnType<typeof evEbitdaAnchor>;
+}
+
+/** Verlässlichkeit des Fair Value aus den eigenen tragenden Methoden (Werte) und dem Analystenziel als Anker (seit
+ *  29.11.2026: Spanne ohne Analystenziel). Schwellen wie bisher: ≥ 3 Methoden und Spanne ≤ 35 % hoch; ≥ 2 und ≤ 60 % oder
+ *  ≤ 90 % mittel; eine eigene Methode mit Anker mittel; sonst niedrig. Gedeckelt höchstens mittel. */
+export function fvVerlaesslichkeit(eigeneWerte: number[], hasAnchor: boolean, usedFallback: boolean, capped: boolean): { confidence: "hoch" | "mittel" | "niedrig"; reliable: boolean } {
+  const nCore = eigeneWerte.length + (hasAnchor ? 1 : 0);
+  const m = eigeneWerte.length ? median(eigeneWerte) : null;
+  const sp = eigeneWerte.length >= 2 && m ? ((Math.max(...eigeneWerte) - Math.min(...eigeneWerte)) / m) * 100 : eigeneWerte.length === 1 ? 0 : 999;
+  let confidence: "hoch" | "mittel" | "niedrig", reliable: boolean;
+  if (usedFallback || nCore === 0) { confidence = "niedrig"; reliable = false; }
+  else if (nCore >= 3 && sp <= 35) { confidence = "hoch"; reliable = true; }
+  else if (nCore >= 2 && sp <= 90) { confidence = "mittel"; reliable = true; }
+  else if (nCore === 1 && hasAnchor) { confidence = "mittel"; reliable = true; }
+  else { confidence = "niedrig"; reliable = false; }
+  if (capped && confidence === "hoch") confidence = "mittel";
+  return { confidence, reliable };
 }
 
 /** Faktoren je Methode aus Kursband und Abstand zum Median aller Methoden (fv_stetig_v1); rein, für fairValue und Tests. */
@@ -826,25 +850,24 @@ export function fairValue(
   const target12m = fv ? fv * (1 + g1) : null;
   const upside = fv && price ? (fv / price - 1) * 100 : null;
 
-  // Verlaesslichkeit
-  const nCore = tragend.filter((k) => k !== "fallback").length;
+  // Verlaesslichkeit (seit 29.11.2026, Entscheidung des Nutzers): Spanne nur über die eigenen tragenden Methoden; das
+  // Analystenziel zählt als Anker für die Anzahl, aber nicht für die Spanne. Vorher stand bei rund 225 von 291 Titeln mit
+  // „Spanne über 90 %“ nur deshalb „niedrig“, weil das Analystenziel im Median das 2,9-Fache der eigenen Methoden betrug;
+  // dieser Abstand ist jetzt ein eigener Hinweis (analyst_abstand). spread_pct bleibt unverändert (Quantum-Score).
+  const eigene = tragend.filter((k) => k !== "fallback" && k !== "analyst");
   const hasAnchor = tragend.includes("analyst");
-  const sp = spread ?? 999;
-  let confidence: "hoch" | "mittel" | "niedrig", reliable: boolean;
-  if (usedFallback || nCore === 0) { confidence = "niedrig"; reliable = false; }
-  else if (nCore >= 3 && sp <= 35) { confidence = "hoch"; reliable = true; }
-  else if (nCore >= 2 && sp <= 60) { confidence = "mittel"; reliable = true; }
-  else if (nCore === 1 && hasAnchor) { confidence = "mittel"; reliable = true; }
-  else if (nCore >= 2 && sp <= 90) { confidence = "mittel"; reliable = true; }
-  else { confidence = "niedrig"; reliable = false; }
-  if (capped && confidence === "hoch") confidence = "mittel";
+  const eigeneWerte = eigene.map((k) => core[k]);
+  const eigenMed = eigeneWerte.length ? median(eigeneWerte) : null;
+  const analystAbstand = hasAnchor && eigenMed && core.analyst ? Math.round((core.analyst / eigenMed) * 100) / 100 : null;
+  let { confidence, reliable } = fvVerlaesslichkeit(eigeneWerte, hasAnchor, usedFallback, capped);
   if (dataCheck.blocked) { confidence = "niedrig"; reliable = false; }
 
   // Phasenregel nicht im Finanzmodell (seit 17.11.2026, Entscheidung des Nutzers): Bei Banken und Versicherern spiegelt
   // "Umsatz" Zins- und Bilanzeffekte (KeyCorp +66 %); das Finanzmodell nutzt die Phase sonst nirgends (phaseWeights).
-  if (preset !== 'financial' && ['startup', 'hypergrowth', 'decline'].includes(phase.id)) {
-    reliable = false; confidence = 'niedrig';
-  }
+  // Seit 29.11.2026 (Entscheidung des Nutzers): Verlustjahr, Hyperwachstum und Rückgang begrenzen die Verlässlichkeit auf
+  // höchstens „mittel“ statt pauschal „niedrig“. Uneinige Methoden bleiben „niedrig“ (fvVerlaesslichkeit). Vorher waren 137
+  // Titel nur wegen der Phase „niedrig“; bei 100 davon stimmen die eigenen Methoden überein.
+  if (preset !== 'financial' && PHASE_HOECHSTENS_MITTEL.includes(phase.id) && confidence === 'hoch') confidence = 'mittel';
   return {
     lifecycle: phase, method_weights: weights, core_methods: core, used_fallback: usedFallback,
     fair_value: fv ? Math.round(fv * 100) / 100 : null,
@@ -861,6 +884,7 @@ export function fairValue(
     wirksame_gewichte: Object.fromEntries(Object.keys(core).map((k) => [k, Math.round(gewicht[k] * 10000) / 10000])),
     methoden_faktoren: faktoren,
     methoden_streuung: streuung !== null ? Math.round(streuung * 100) / 100 : null,
+    analyst_abstand: analystAbstand,
     streuung_warnung: streuung !== null && streuung >= FV_STREUUNG_WARNUNG,
     confidence, reliable,
     spread_pct: spread,

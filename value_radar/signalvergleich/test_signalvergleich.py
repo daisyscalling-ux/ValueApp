@@ -1,0 +1,114 @@
+"""Signalvergleich (signal_comparison_v1): Tagesstand, Rang je Sektor, Rendite mit Identitätsprüfung, Auswertung."""
+import gzip
+import json
+import pathlib
+import tempfile
+import unittest
+from unittest import mock
+
+import signalvergleich as sv
+
+
+def zeile(i, sektor='Tech', land='US', price=100.0, eps=5.0, fv=120.0, **extra):
+    return {'listing_symbol': f'NYSE:T{i}', 'isin': f'US{i:010d}', 'currency': 'USD', 'country': land, 'sector': sektor,
+            'price': price, 'eps_trailing': eps, 'fair_value': fv, 'composite': 50, 'quantum': 50, **extra}
+
+
+SCHLUSS = ('schluss', '2026-11-28', None)
+
+
+class Stand(unittest.TestCase):
+    @mock.patch.object(sv, 'kursart', return_value=SCHLUSS)
+    def test_rang_je_sektor_und_bereiche(self, _):
+        rows = [zeile(i, eps=i) for i in range(10)] + [zeile(100 + i, sektor='Klein') for i in range(3)]
+        rows.append(zeile(200, composite=140, quantum=-1, fair_value=0, eps=float('nan')))
+        z = {r['s']: r for r in sv.stand_aus_universum({'stand': '2026-11-28 04:00 UTC', 'kandidaten': rows})['zeilen']}
+        self.assertEqual((z['NYSE:T0']['ep_rang'], z['NYSE:T9']['ep_rang']), (0.0, 1.0))
+        self.assertIsNone(z['NYSE:T100']['ep_rang'], 'Sektor unter 10 Titeln bleibt offen')
+        self.assertEqual((z['NYSE:T200']['composite'], z['NYSE:T200']['quantum'], z['NYSE:T200']['fv_abstand'], z['NYSE:T200']['ep']), (None, None, None, None))
+        self.assertAlmostEqual(z['NYSE:T1']['fv_abstand'], 0.2)
+
+    @mock.patch.object(sv, 'kursart', return_value=SCHLUSS)
+    def test_ohne_notierung_oder_kurs_kein_eintrag(self, _):
+        rows = [zeile(1, listing_symbol=None), zeile(2, price=0), zeile(3, price=None), zeile(4)]
+        self.assertEqual([z['s'] for z in sv.stand_aus_universum({'kandidaten': rows})['zeilen']], ['NYSE:T4'])
+
+    def test_kursart_wird_nachgeprueft(self):
+        z = sv.stand_aus_universum({'kandidaten': [zeile(1, price_kind='schluss')]})['zeilen'][0]
+        self.assertEqual(z['kind'], 'unbekannt', 'price_kind ohne Prüfmethode zählt nicht')
+
+    @mock.patch.object(sv, 'kursart', return_value=SCHLUSS)
+    def test_ein_stand_je_tag_nie_ueberschrieben(self, _):
+        with tempfile.TemporaryDirectory() as d:
+            o = pathlib.Path(d)
+            self.assertIsNotNone(sv.stand_schreiben({'stand': '2026-11-28 04:00 UTC', 'kandidaten': [zeile(1)]}, o))
+            self.assertIsNone(sv.stand_schreiben({'stand': '2026-11-28 18:00 UTC', 'kandidaten': [zeile(1, price=1)]}, o))
+            self.assertEqual(json.loads(gzip.decompress((o / '2026-11-28.json.gz').read_bytes()))['zeilen'][0]['price'], 100.0)
+            self.assertIsNone(sv.stand_schreiben({'stand': '2026-11-27 04:00 UTC', 'kandidaten': []}, o), 'leerer Stand wird nicht geschrieben')
+            with self.assertRaises(ValueError):
+                sv.stand_schreiben({'stand': 'kaputt', 'kandidaten': [zeile(1)]}, o)
+
+
+def schreibe(o, tag, zeilen):
+    (o / f'{tag}.json.gz').write_bytes(gzip.compress(json.dumps({'method': sv.METHOD, 'zeilen': zeilen}).encode()))
+
+
+def z(i, price, sig, kind='schluss', **extra):
+    return {'s': f'X{i}', 'isin': f'I{i}', 'currency': 'USD', 'region': 'USA', 'price': price, 'kind': kind,
+            'fv_abstand': sig, 'ep_rang': sig, 'composite': sig, 'quantum': -sig, **extra}
+
+
+class Auswertung(unittest.TestCase):
+    def lauf(self, spaeter, kind='schluss', **kw):
+        with tempfile.TemporaryDirectory() as d:
+            o = pathlib.Path(d)
+            schreibe(o, '2026-01-01', [z(i, 100.0, i, kind) for i in range(250)])
+            schreibe(o, spaeter, [z(i, 100.0 + i / 10, i, kind, **kw) for i in range(250)])
+            with mock.patch.object(sv, 'MIN_PAARE', 200):
+                return sv.auswerten(o, splits_von=lambda s: [])
+
+    def test_richtung_und_fuenftel(self):
+        h = self.lauf('2026-02-01')['horizonte']['1M']
+        self.assertEqual((h['paare'], h['starttage'], h['unabhaengige_zeitraeume'], h['vorlaeufig']), (250, 1, 1, True))
+        self.assertAlmostEqual(h['fv_abstand']['rangkorrelation'], 1.0)
+        self.assertAlmostEqual(h['quantum']['rangkorrelation'], -1.0)
+        self.assertGreater(h['fv_abstand']['oberes_fuenftel'], 0); self.assertLess(h['fv_abstand']['unteres_fuenftel'], 0)
+
+    def test_ausserhalb_toleranz_kein_paar(self):
+        self.assertEqual(self.lauf('2026-02-15')['horizonte']['1M']['paare'], 0)
+
+    def test_identitaet_und_kursart(self):
+        self.assertEqual(self.lauf('2026-02-01', currency='EUR')['horizonte']['1M']['paare'], 0, 'Währung verschieden')
+        self.assertEqual(self.lauf('2026-02-01', isin='ANDERS')['horizonte']['1M']['paare'], 0, 'ISIN verschieden')
+        r = self.lauf('2026-02-01', kind='unbekannt')
+        self.assertEqual(r['horizonte']['1M']['paare'], 0, 'ohne geprüften Schlusskurs nicht im Hauptergebnis')
+        self.assertEqual(r['horizonte_kursart_ungeprueft']['1M']['paare'], 250, 'nur im gekennzeichneten Nebenblock')
+        self.assertTrue(r['kursart_ungeprueft']); self.assertEqual(r['scoreContribution'], 0)
+
+    def test_kurssprung_ohne_split_offen_mit_split_bereinigt(self):
+        with tempfile.TemporaryDirectory() as d:
+            o = pathlib.Path(d)
+            schreibe(o, '2026-01-01', [z(i, 100.0, i) for i in range(250)])
+            schreibe(o, '2026-02-01', [z(i, 40.0 if i == 0 else 100.0, i) for i in range(250)])
+            self.assertEqual(sv.auswerten(o, splits_von=lambda s: [])['horizonte']['1M']['paare'], 249, '-60 % ohne Splitnachweis offen')
+            split = lambda s: [{'date': '2026-01-15', 'ratio': 2.0}] if s == 'X0' else []
+            self.assertEqual(sv.auswerten(o, splits_von=split)['horizonte']['1M']['paare'], 250, 'mit Split 2:1 bereinigt (-20 %)')
+
+    def test_region_unter_mindestzahl_offen(self):
+        with tempfile.TemporaryDirectory() as d:
+            o = pathlib.Path(d)
+            schreibe(o, '2026-01-01', [z(i, 100.0, i, region='Japan' if i < 5 else 'USA') for i in range(250)])
+            schreibe(o, '2026-02-01', [z(i, 101.0, i, region='Japan' if i < 5 else 'USA') for i in range(250)])
+            self.assertEqual(sv.auswerten(o, splits_von=lambda s: [])['horizonte']['1M']['paare'], 245)
+
+    def test_zu_wenige_daten(self):
+        with tempfile.TemporaryDirectory() as d:
+            o = pathlib.Path(d)
+            schreibe(o, '2026-01-01', [z(i, 100.0, i) for i in range(30)])
+            schreibe(o, '2026-02-01', [z(i, 101.0, i) for i in range(30)])
+            h = sv.auswerten(o, splits_von=lambda s: [])['horizonte']['1M']
+            self.assertIn('zu wenige Daten', h['grund']); self.assertNotIn('fv_abstand', h)
+
+
+if __name__ == '__main__':
+    unittest.main()

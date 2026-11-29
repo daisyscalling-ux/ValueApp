@@ -2,6 +2,8 @@ name: fv-verlauf
 # Taeglicher Fair-Value-Verlauf je Titel (value_radar/fv_verlauf, seit 20.11.2026): nach jedem precompute-3tage und taeglich
 # als Rueckfall ein Punkt je Titel und Kalendertag (Fair Value, Kurs, Verlaesslichkeit, Modell, Methodenstand). Die App
 # zeigt ihn unter "Verlauf" in der Einzelanalyse.
+# Seit 29.11.2026 zusaetzlich der Signalvergleich (value_radar/signalvergleich): ein Tagesstand der Signale je Titel und die
+# Auswertung gegen spaetere Kurse (nur Messung, keine Wirkung auf Fair Value oder Urteil).
 on:
   workflow_run:
     workflows: [precompute-3tage]
@@ -13,6 +15,7 @@ on:
     paths:
       - '.github/workflows/fv-verlauf.yml'
       - 'value_radar/fv_verlauf/**'
+      - 'value_radar/signalvergleich/**'
 concurrency:
   group: fv-verlauf
   cancel-in-progress: false
@@ -30,20 +33,27 @@ jobs:
         with:
           python-version: '3.12'
       - name: Tests
-        run: cd value_radar/fv_verlauf && python -m unittest -v test_fv_verlauf
+        run: |
+          (cd value_radar/fv_verlauf && python -m unittest -v test_fv_verlauf)
+          (cd value_radar/signalvergleich && python -m unittest -v test_signalvergleich)
       - name: Tagespunkte eintragen
         if: github.event_name != 'pull_request'
         run: |
           python value_radar/fv_verlauf/fv_verlauf.py eintragen
+      - name: Signalvergleich (Tagesstand und Auswertung)
+        if: github.event_name != 'pull_request'
+        run: |
+          python value_radar/signalvergleich/signalvergleich.py stand
+          python value_radar/signalvergleich/signalvergleich.py
       - name: Speichern
         if: github.event_name != 'pull_request'
         shell: bash
         run: |
           git config user.name "value-radar-bot"
           git config user.email "bot@value-radar"
-          git add value_radar/daten/fv_verlauf
+          git add value_radar/daten/fv_verlauf value_radar/daten/signal_staende value_radar/daten/cf_signalvergleich.json
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Fair-Value-Verlauf: Tagespunkte [skip ci]"
+          git commit -m "Fair-Value-Verlauf und Signalvergleich: Tagesstand [skip ci]"
           for attempt in 1 2 3 4; do
             git pull --rebase origin main
             if git push origin HEAD:main; then exit 0; fi

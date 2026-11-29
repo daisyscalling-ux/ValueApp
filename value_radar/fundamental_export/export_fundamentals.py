@@ -538,7 +538,7 @@ def termin_tabelle(t,limit=12):
 def reaktionen_aktie(termine,kurse,tz,ys,heute=None):
  """Zwei-Tage-Fenster je berichtetem Quartal: Schluss am letzten Handelstag vor dem Bekanntgabetag bis Schluss am ersten
  Handelstag danach (Ortszeit der Boerse), Dividenden im Fenster zugerechnet. Entscheidung des Nutzers 29.11.2026."""
- import pandas as pd
+ from zoneinfo import ZoneInfo   # Standardbibliothek: der Testschritt des Workflows hat kein pandas (Fehler 29.11.2026)
  heute=heute or dt.datetime.now(UTC).date()
  out={'method':REAKTION_METHOD,'source':'Yahoo Finance earnings dates / Tageskurse','source_url':f'https://finance.yahoo.com/quote/{ys}/analysis/',
       'as_of':dt.datetime.now(UTC).isoformat(),'zeitzone':tz,'quartale':[],'naechster_termin':None,'usable':False,'reason':None}
@@ -546,10 +546,10 @@ def reaktionen_aktie(termine,kurse,tz,ys,heute=None):
  daten=[k[0] for k in kurse if k[1] is not None and k[1]>0];schluss={k[0]:k[1] for k in kurse};div={k[0]:(k[2] or 0) for k in kurse}
  kuenftig=[]
  for x in termine:
-  try:ts=pd.Timestamp(x['zeit'])
-  except Exception:continue
+  try:ts=dt.datetime.fromisoformat(str(x['zeit']))
+  except (TypeError,ValueError):continue
   unbekannt=ts.hour==0 and ts.minute==0
-  try:tag=(ts.date() if unbekannt or not tz else ts.tz_convert(tz).date())
+  try:tag=(ts.date() if unbekannt or not tz or ts.tzinfo is None else ts.astimezone(ZoneInfo(tz)).date())
   except Exception:tag=ts.date()
   if x['eps_ist'] is None:
    if tag>=heute:kuenftig.append(tag)

@@ -1,7 +1,7 @@
 // QA-Prüfregeln der Einzelanalyse (QA-EINZELANALYSE.md, Phase 1, seit 20.11.2026). Laufen im Rechenweg der App auf dem Ergebnis
 // von evaluateStock und melden je Prüfung ok / offen / auffaellig / fehler. Nur Meldung (Entscheidung des Nutzers), keine
 // Änderung an Werten. Der Runner (Phase 2) ruft qaChecks je Titel auf und fasst über das Universum zusammen.
-import {szenarioMatrix,FAIR_VALUE_MAX_MULT,FAIR_VALUE_MIN_MULT,fairesKgvTeile,investitionsanteil,epsBasis,type Fund,type FairValueResult} from './valuation';
+import {szenarioMatrix,FAIR_VALUE_MAX_MULT,FAIR_VALUE_MIN_MULT,fairesKgvTeile,investitionsanteil,epsBasis,type Fund,type FairValueResult,wirksamesGewicht} from './valuation';
 import {BLOCK_WEIGHTS} from './risk-construct';
 export const QA_METHOD='qa_einzelanalyse_v1';
 export type QaStatus='ok'|'offen'|'auffaellig'|'fehler';
@@ -84,7 +84,7 @@ export function qaChecks(input:QaInput):QaBefund[]{
  // F4 KBV
  if(fin(f.pb)&&fin(price)&&fin(f.book_value_ps)&&f.book_value_ps>0){const e=price/f.book_value_ps;add('F4',rel(f.pb,e)>L.formelToleranz?'fehler':'ok','',r2(f.pb),r2(e))}else add('F4','offen','KBV oder Buchwert fehlt');
  // F5 Fair Value
- {const core=fv.core_methods??{},w=fv.method_weights??{};const keys=Object.keys(core);
+ {const core=fv.core_methods??{},w:Record<string,number>=Object.fromEntries(Object.keys(core).map(k=>[k,wirksamesGewicht(fv,k)]));const keys=Object.keys(core);
   if(fv.fair_value===null)add('F5','offen','Kein Fair Value');else if(!keys.length)add('F5','fehler','Fair Value ohne Kernmethode');
   else{const ws=keys.reduce((s,k)=>s+(w[k]??0.15),0);let e=keys.reduce((s,k)=>s+core[k]*(w[k]??0.15),0)/ws;
    if(fin(price)){if(e>price*FAIR_VALUE_MAX_MULT)e=price*FAIR_VALUE_MAX_MULT;else if(e<price*FAIR_VALUE_MIN_MULT)e=price*FAIR_VALUE_MIN_MULT}

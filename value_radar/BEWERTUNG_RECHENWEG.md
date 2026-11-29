@@ -988,3 +988,45 @@ Der Export speichert je Titel den Block `revenue_estimates` (`consensus_revenue_
 `usable=False` mit Grund, wenn Währung oder Geschäftsjahresende fehlen, ein Mittelwert fehlt, Werte nicht positiv sind oder das Mittel außerhalb von tief bis hoch liegt. Nur Anzeige (scoreContribution 0).
 
 **Probelauf** 28.11.2026: ADI, SAP und Toyota nutzbar. Bei Toyota passt der Vorjahresumsatz von Yahoo (18,3 Bio. JPY) nicht zum Konsens (54,2 Bio. JPY). Die App gleicht ihn deshalb gegen den berichteten Jahresumsatz ab und verwirft ihn bei Abweichung.
+
+## 29.11.2026 · Stetige Methodengewichtung im Fair Value (`fv_stetig_v1`, Entscheidung des Nutzers)
+
+**Problem:** Eine Methode zählte ganz oder gar nicht. Sie fiel heraus unter 0,25 × bzw. über 4 × Kurs (Zykliker 0,12 / 5) und bei mehr als Faktor 2 vom Median der Methoden. Kleinste Änderungen an einer Kante kippten so den Fair Value.
+- **Mondelez** sprang ohne neue Daten von 61,36 über 42,01 auf 61,38 $ (27.–29.11.). Der DCF lag mit 16,90–16,95 genau an der Kante 0,25 × 67,77 = 16,94; dadurch verschob sich der Median, und das begründete KGV fiel abwechselnd hinein und heraus.
+- **Gemessen über 9 Tage:** 86 von 107 Sprüngen ≥ 10 % kamen nur aus solchen Wechseln.
+
+**Neue Regel** (`methodenFaktoren`, Konstanten in `valuation.ts`): Jede Methode bekommt einen Faktor von 0 bis 1. Das wirksame Gewicht ist Grundgewicht × Faktor.
+
+| Teil | volles Gewicht | gleitend auf 0 | Begründung |
+|---|---|---|---|
+| Kursband | 0,35 × bis 2,86 × Kurs (`FV_BAND_VOLL` 1,4) | an 0,25 × bzw. 4 × Kurs (alte Kante) | gleiche äußere Grenze wie bisher, aber ohne Sprung |
+| Abstand zum Median | bis Faktor 1,5 (`FV_MEDIAN_VOLL`) | bei Faktor 3 (`FV_MEDIAN_NULL`) | bisher harte Kante bei 2; jetzt liegt 2 mitten im Übergang |
+| Median | über **alle** Methoden | – | Die Menge ist fest, deshalb ändert sich der Median stetig. Zur Wahl standen der Median über die Methoden im Kursband und ein gewichteter geometrischer Mittelwert; beide sprangen in der Simulation häufiger (9 bzw. 21 Sprünge ohne neue Daten gegen 5). |
+| Analystenziel | nur Kursband | – | Anker wie bisher |
+
+Der Verlauf zwischen voll und null ist linear im Logarithmus. Verlässlichkeit, Konfidenz und Spanne zählen nur Methoden mit mindestens halbem Gewicht (vergleichbar mit dem bisherigen Kern).
+
+**Streuung:** Liegt der höchste Methodenwert ohne Analystenziel mindestens beim 4-Fachen des niedrigsten (`FV_STREUUNG_WARNUNG`), zeigt die App den Hinweis „Methoden widersprechen sich“, und das Urteil ist höchstens „beobachten“ (Entscheidung des Nutzers). Gemessen am 29.11.: 212 von 1.337 Titeln; das Urteil „kauf“ fällt bei 6 davon weg.
+
+**Weitere Änderungen:**
+- **Scannerzeile:** Sie speichert jetzt die wirksamen Gewichte (`fv_methods.weights`) sowie `fv_streuung` und `fv_streuung_warnung`.
+- **Folgerechnungen:** Nachrechnung in der App, Bewertungsrisiko, QA-Prüfung F5 und KI-Erklärung nutzen die wirksamen Gewichte (`wirksamesGewicht`).
+- **Änderungsliste:**
+  - „Rechenweg geändert“ erscheint nur noch, wenn sich der Code geändert hat **und** bei diesem Titel Methodenwerte (±2 %) oder wirksame Gewichte (±0,005) geändert haben, ohne neuen Abschluss, neuen Konsens oder Datenkorrektur. Vorher stand der Grund bei allen 34 Einträgen vom 28./29.11., weil irgendeine geteilte Datei geändert war.
+  - Der Text zum Methodenwechsel nennt die neue Regel.
+
+**Messung mit dem echten Code** auf den gespeicherten Methodenwerten der letzten 10 Scannerläufe (11.958 Tagespaare):
+
+| | vorher | stetig |
+|---|---|---|
+| Sprünge ≥ 10 % insgesamt | 150 | 95 |
+| davon ohne neue Daten (Methodenwerte ±2 %, Kurs ±3 %, 9.600 Paare) | 34 | 6 |
+
+- **Einmalige Wirkung:** Der Fair Value ändert sich bei 165 von 1.325 Titeln um mindestens 10 %, etwa Mondelez 61,38 → 44,82 $, Welltower 91,82 → 131,39 $, LSEG 115,92 → 80,02 £. ADI bleibt bei 554,27 $.
+- **Die übrigen Sprünge** kommen von echten neuen Daten (Abschlüsse, Konsens, Kurs).
+
+**Grenzen:**
+- Die Schwellen (1,4; 1,5; 3; 4) sind begründet, aber nicht kalibriert.
+- Liegen Methoden weit auseinander, bleibt der Fair Value unsicher, auch wenn er nun stetig ist. Deshalb gibt es den Hinweis zur Streuung.
+
+**Tests:** `valueapp-cf/tests/fv-stetig.test.mjs` (5 Fälle, darunter Mondelez an drei Tagen und die Stetigkeit an beiden Kanten), neuer Fall in `aenderungen/test_aenderungen.py`.

@@ -5,7 +5,13 @@
 // 1.463 JPY, Einzelanalyse rund 1.130 JPY). Live bleiben Kurs, Abstand zum Kurs, Scores und die übrigen Diagnosen.
 // Die Scannerzeile wird beim Lesen erneut geprüft: Methode, Notierung, ISIN, Währung, Alter, Wertebereiche und Nachrechnung
 // des Fair Value aus den Kernmethoden. Scheitert eine Prüfung, rechnet die App live und nennt den Grund.
-import type {FairValueResult, Kursziel12m} from './valuation';
+import {FV_STREUUNG_WARNUNG, type FairValueResult, type Kursziel12m} from './valuation';
+
+/** höchster ÷ niedrigster Methodenwert ohne Analystenziel (wie valuation.ts). */
+function streuungAus(values: Record<string, number>): number | null {
+  const v = Object.entries(values).filter(([k, x]) => k !== 'analyst' && x > 0).map(([, x]) => x);
+  return v.length >= 2 ? Math.round(Math.max(...v) / Math.min(...v) * 100) / 100 : null;
+}
 
 export const SCANNER_STAND_METHOD = 'ts-evaluate-v1';
 /** Höchstalter des Scannerlaufs (Abruf ≤ 36 h, wie die übrigen Tagesquellen). */
@@ -131,7 +137,9 @@ export function fvAusScannerStand(live: FairValueResult, s: ScannerStand, faktor
   const capped = Math.abs(s.fair_value / (DECKEL_MIN * s.price) - 1) < 0.005 || Math.abs(s.fair_value / (DECKEL_MAX * s.price) - 1) < 0.005;
   return {
     ...live,
-    method_weights: {...s.weights}, core_methods: core, used_fallback: s.fallback,
+    // Seit 29.11.2026 speichert der Scanner die wirksamen Gewichte (fv_stetig_v1); ältere Zeilen die geplanten (gleiche Rechnung).
+    method_weights: live.method_weights, wirksame_gewichte: {...s.weights}, core_methods: core, used_fallback: s.fallback,
+    methoden_streuung: streuungAus(s.values), streuung_warnung: (streuungAus(s.values) ?? 0) >= FV_STREUUNG_WARNUNG,
     fair_value: fv, entry_price: entry,
     target_12m: live.target_12m && live.fair_value ? r2(live.target_12m * fv / live.fair_value) : live.target_12m,
     upside_pct: preis && preis > 0 ? Math.round((fv / preis - 1) * 1000) / 10 : null,

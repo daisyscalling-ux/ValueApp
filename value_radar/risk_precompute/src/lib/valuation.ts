@@ -600,6 +600,27 @@ export function fwdComposite(fund: Fund, preset: Playbook = "quality"): number |
 }
 
 // --- config-Konstanten fuer fairValue --------------------------------------
+/** Stetige Methodengewichtung (fv_stetig_v1, seit 29.11.2026, Entscheidung des Nutzers). Vorher fiel eine Methode an harten
+ *  Kanten ganz heraus (unter 0,25 × bzw. über 4 × Kurs, mehr als Faktor 2 vom Median); Mondelez sprang so ohne neue Daten
+ *  61 → 42 → 61 $ (27.–29.11.2026), 86 von 107 Sprüngen ≥ 10 % in 9 Tagen kamen nur aus solchen Wechseln.
+ *  Jetzt: Kursband mit vollem Gewicht ab 1,4 × Untergrenze bis Obergrenze ÷ 1,4, linear (logarithmisch) auf 0 an der alten
+ *  Kante; Abstand zum Median aller Methoden mit vollem Gewicht bis Faktor 1,5, auf 0 bei Faktor 3. Simuliert über 9 Tage:
+ *  Sprünge ≥ 10 % ohne neue Daten 30 → 5. */
+export const FV_BAND_VOLL = 1.4, FV_MEDIAN_VOLL = 1.5, FV_MEDIAN_NULL = 3.0;
+/** Ab diesem Verhältnis höchster ÷ niedrigster Methodenwert (ohne Analystenziel) widersprechen sich die Methoden: Hinweis,
+ *  Urteil höchstens „beobachten“ (Entscheidung des Nutzers 29.11.2026; gemessen: 212 von 1.337 Titeln). */
+export const FV_STREUUNG_WARNUNG = 4;
+/** 1 bis „voll“, linear in log(x) auf 0 bei „null“ (x ≥ 1). */
+export function fvRampe(x: number, voll: number, nullp: number): number {
+  if (!(x > voll)) return 1;
+  if (x >= nullp) return 0;
+  return (Math.log(nullp) - Math.log(x)) / (Math.log(nullp) - Math.log(voll));
+}
+/** Wirksames Gewicht einer Kernmethode (Grundgewicht × Faktor); ältere Ergebnisse ohne Feld: Grundgewicht. */
+export function wirksamesGewicht(fv: { wirksame_gewichte?: Record<string, number>; method_weights?: Record<string, number> }, k: string): number {
+  return fv.wirksame_gewichte?.[k] ?? fv.method_weights?.[k] ?? 0.15;
+}
+
 export const FAIR_VALUE_MAX_MULT = 3.0;
 export const FAIR_VALUE_MIN_MULT = 0.3;
 export const TERMINAL_ANTEIL_WARN = 0.75;
@@ -635,6 +656,13 @@ export interface FairValueResult {
   /** Investitionsanteil der bereinigten EKR (investitionsanteil, seit 22.11.2026). */
   capex_share: Investitionsanteil;
   verworfen: Record<string, { wert: number; vs_kurs: number | null; grund: string }>;
+  /** Grundgewicht × Faktor je Kernmethode (fv_stetig_v1); daraus der gewichtete Schnitt. */
+  wirksame_gewichte: Record<string, number>;
+  /** Faktor 0–1 je Methode aus Kursband und Abstand zum Median (1 = volles Gewicht). */
+  methoden_faktoren: Record<string, number>;
+  /** höchster ÷ niedrigster Methodenwert ohne Analystenziel; ab FV_STREUUNG_WARNUNG widersprechen sich die Methoden. */
+  methoden_streuung: number | null;
+  streuung_warnung: boolean;
   confidence: "hoch" | "mittel" | "niedrig";
   reliable: boolean;
   spread_pct: number | null;
@@ -646,10 +674,41 @@ export interface FairValueResult {
   ev_ebitda_anchor: ReturnType<typeof evEbitdaAnchor>;
 }
 
+/** Faktoren je Methode aus Kursband und Abstand zum Median aller Methoden (fv_stetig_v1); rein, für fairValue und Tests. */
+export function methodenFaktoren(raw: Record<string, number>, price: number | null, preset: Playbook): {
+  faktoren: Record<string, number>; verworfen: FairValueResult["verworfen"]; median: number | null } {
+  const untergrenze = preset === "cyclical" ? 0.12 : 0.25;
+  const obergrenze = preset === "cyclical" ? 5.0 : 4.0;
+  const rohWerte = Object.values(raw).filter((v) => isFinite(v) && v > 0).sort((a, b) => a - b);
+  const medianRoh = rohWerte.length ? rohWerte[Math.floor(rohWerte.length / 2)] : null;
+  const kursTaugtAlsAnker = !(price && medianRoh && medianRoh < 0.30 * price);
+  const bandFaktor = (v: number): number => {
+    if (!price || !kursTaugtAlsAnker) return 1;
+    const lo = untergrenze * price, hi = obergrenze * price;
+    if (v <= lo || v >= hi) return 0;
+    return Math.min(fvRampe((lo * FV_BAND_VOLL) / v, 1, FV_BAND_VOLL), fvRampe(v / (hi / FV_BAND_VOLL), 1, FV_BAND_VOLL));
+  };
+  const verworfen: FairValueResult["verworfen"] = {};
+  const faktoren: Record<string, number> = {};
+  const med0 = median(Object.values(raw));
+  for (const [k, v] of Object.entries(raw)) {
+    const b = bandFaktor(v);
+    const m = k === "analyst" || !med0 ? 1 : fvRampe(Math.max(v / med0, med0 / v), FV_MEDIAN_VOLL, FV_MEDIAN_NULL);
+    faktoren[k] = Math.round(b * m * 1000) / 1000;
+    if (faktoren[k] <= 0) verworfen[k] = {
+      wert: Math.round(v * 100) / 100,
+      vs_kurs: price ? Math.round((v / price - 1) * 1000) / 10 : null,
+      grund: b <= 0 ? (price && v <= untergrenze * price ? `unter ${untergrenze.toFixed(2)}x Kurs` : `ueber ${obergrenze.toFixed(0)}x Kurs`)
+        : `mehr als Faktor ${FV_MEDIAN_NULL} vom Median (${med0?.toFixed(0)}) entfernt`,
+    };
+  }
+  return { faktoren, verworfen, median: med0 };
+}
+
 /**
  * fairValue - bestehender Modellmischer, erweitert um Unternehmensphasen.
- * Methodenauswahl -> Plausibilitaetsfilter -> Median-Core -> Analysten-Anker
- * -> gewichteter Schnitt -> Deckel -> Verlaesslichkeit.
+ * Methodenauswahl -> Kursband und Abstand zum Median als stetige Faktoren (fv_stetig_v1) -> Analysten-Anker
+ * -> gewichteter Schnitt mit wirksamen Gewichten -> Deckel -> Verlaesslichkeit.
  */
 export function fairValue(
   fund: Fund, peerFunds: Fund[] | null = null, preset: Playbook = "quality",
@@ -676,86 +735,46 @@ export function fairValue(
     if (v && v > 0 && k in weights) raw[k] = v;
   }
 
-  // 2) Plausibilitaetsfilter
-  const untergrenze = preset === "cyclical" ? 0.12 : 0.25;
-  const obergrenze = preset === "cyclical" ? 5.0 : 4.0;
-  const rohWerte = Object.values(raw).filter((v) => isFinite(v) && v > 0).sort((a, b) => a - b);
-  const medianRoh = rohWerte.length ? rohWerte[Math.floor(rohWerte.length / 2)] : null;
-  const kursTaugtAlsAnker = !(price && medianRoh && medianRoh < 0.30 * price);
-  const plausible = (v: number): boolean => {
-    if (!price || !kursTaugtAlsAnker) return true;
-    return untergrenze * price <= v && v <= obergrenze * price;
-  };
-  const sane: Record<string, number> = {};
-  for (const [k, v] of Object.entries(raw)) if (plausible(v)) sane[k] = v;
-
-  const verworfen: FairValueResult["verworfen"] = {};
-  for (const [k, v] of Object.entries(raw)) {
-    if (!(k in sane)) {
-      verworfen[k] = {
-        wert: Math.round(v * 100) / 100,
-        vs_kurs: price ? Math.round((v / price - 1) * 1000) / 10 : null,
-        grund: price && v < untergrenze * price
-          ? `unter ${untergrenze.toFixed(2)}x Kurs`
-          : `ueber ${obergrenze.toFixed(0)}x Kurs`,
-      };
-    }
-  }
-
-  // 3) Median-Core
-  let core: Record<string, number>;
-  if (Object.keys(sane).length >= 3) {
-    const med0 = median(Object.values(sane));
-    core = {};
-    for (const [k, v] of Object.entries(sane)) {
-      if (med0 && med0 / 2.0 <= v && v <= med0 * 2.0) core[k] = v;
-      else verworfen[k] = {
-        wert: Math.round(v * 100) / 100,
-        vs_kurs: price ? Math.round((v / price - 1) * 1000) / 10 : null,
-        grund: `mehr als Faktor 2 vom Median (${med0?.toFixed(0)}) entfernt`,
-      };
-    }
-    if (Object.keys(core).length < 2) core = { ...sane };
-  } else {
-    core = { ...sane };
-  }
-
-  // 4) Analysten-Anker
+  // 2)+3) Kursband und Abstand zum Median als stetige Faktoren (methodenFaktoren, fv_stetig_v1).
+  const { faktoren, verworfen } = methodenFaktoren(raw, price, preset);
+  let core: Record<string, number> = {};
+  const gewicht: Record<string, number> = {};
+  for (const [k, v] of Object.entries(raw)) if (faktoren[k] > 0) { core[k] = v; gewicht[k] = (weights[k] ?? 0.15) * faktoren[k]; }
   const anlRaw = methods.analyst;
-  const anlOk = !!(anlRaw && anlRaw > 0 && plausible(anlRaw));
-  if (anlOk) core["analyst"] = anlRaw!;
 
   // 5) Rueckfall
   let usedFallback = false;
   if (!Object.keys(core).length) {
     let fb = anlRaw && anlRaw > 0 ? anlRaw : median(Object.values(raw));
     if (fb && price) fb = Math.max(Math.min(fb, 2.0 * price), 0.5 * price);
-    if (fb) { core = { fallback: fb }; usedFallback = true; }
+    if (fb) { core = { fallback: fb }; gewicht.fallback = 0.15; usedFallback = true; }
   }
 
   // gewichteter Schnitt + Deckel
   let fv: number | null = null, capped = false, spread: number | null = null;
+  // Verlässlichkeit zählt nur Methoden mit mindestens halbem Gewicht (vergleichbar mit dem bisherigen Kern).
+  const tragend = Object.keys(core).filter((k) => k === "fallback" || faktoren[k] >= 0.5);
   if (Object.keys(core).length) {
-    const vals = Object.values(core);
+    const vals = tragend.map((k) => core[k]);
     const lo = Math.min(...vals), hi = Math.max(...vals);
     const med = median(vals);
     spread = med ? Math.round(((hi - lo) / med) * 100) : null;
-    const wsum = Object.keys(core).reduce((s, k) => s + (weights[k] ?? 0.15), 0);
-    fv = wsum
-      ? Object.keys(core).reduce((s, k) => s + core[k] * (weights[k] ?? 0.15), 0) / wsum
-      : med;
+    const wsum = Object.keys(core).reduce((s, k) => s + gewicht[k], 0);
+    fv = wsum ? Object.keys(core).reduce((s, k) => s + core[k] * gewicht[k], 0) / wsum : median(Object.values(core));
     if (fv && price) {
       if (fv > price * FAIR_VALUE_MAX_MULT) { fv = price * FAIR_VALUE_MAX_MULT; capped = true; }
       else if (fv < price * FAIR_VALUE_MIN_MULT) { fv = price * FAIR_VALUE_MIN_MULT; capped = true; }
     }
   }
+  const ohneAnalyst = Object.entries(raw).filter(([k]) => k !== "analyst").map(([, v]) => v);
+  const streuung = ohneAnalyst.length >= 2 ? Math.max(...ohneAnalyst) / Math.min(...ohneAnalyst) : null;
 
   // Herkunftszerlegung: welcher Anteil des FV stammt aus Multiple/Cashflow/...
   const nachHerkunft: Record<string, number> = {};
   if (fv && Object.keys(core).length) {
-    const wsum = Object.keys(core).reduce((s, k) => s + (weights[k] ?? 0.15), 0);
+    const wsum = Object.keys(core).reduce((s, k) => s + gewicht[k], 0);
     for (const k of Object.keys(core)) {
-      const beitrag = core[k] * (weights[k] ?? 0.15) / wsum;
+      const beitrag = core[k] * gewicht[k] / wsum;
       const h = METHODEN_HERKUNFT[k] ?? "unbekannt";
       nachHerkunft[h] = (nachHerkunft[h] ?? 0) + beitrag / fv;
     }
@@ -769,7 +788,7 @@ export function fairValue(
   }
 
   // Inconsistent inputs cannot become a valuation recommendation.
-  if (dataCheck.blocked) { fv = null; avail = {}; core = {}; capped = false; }
+  if (dataCheck.blocked) { fv = null; avail = {}; core = {}; capped = false; for (const k of Object.keys(gewicht)) delete gewicht[k]; }
 
   // Margin of Safety mit Risikoaufschlag
   let mos = MARGIN_OF_SAFETY[preset] ?? 0.20;
@@ -790,8 +809,8 @@ export function fairValue(
   const upside = fv && price ? (fv / price - 1) * 100 : null;
 
   // Verlaesslichkeit
-  const nCore = Object.keys(core).filter((k) => k !== "fallback").length;
-  const hasAnchor = "analyst" in core;
+  const nCore = tragend.filter((k) => k !== "fallback").length;
+  const hasAnchor = tragend.includes("analyst");
   const sp = spread ?? 999;
   let confidence: "hoch" | "mittel" | "niedrig", reliable: boolean;
   if (usedFallback || nCore === 0) { confidence = "niedrig"; reliable = false; }
@@ -821,6 +840,10 @@ export function fairValue(
     terminal_growth: terminalGrowth(fund),
     method_values: dataCheck.blocked ? {} : Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Math.round(v * 100) / 100])),
     verworfen,
+    wirksame_gewichte: Object.fromEntries(Object.keys(core).map((k) => [k, Math.round(gewicht[k] * 10000) / 10000])),
+    methoden_faktoren: faktoren,
+    methoden_streuung: streuung !== null ? Math.round(streuung * 100) / 100 : null,
+    streuung_warnung: streuung !== null && streuung >= FV_STREUUNG_WARNUNG,
     confidence, reliable,
     spread_pct: spread,
     n_methods: Object.keys(avail).length,

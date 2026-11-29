@@ -35,12 +35,13 @@ export function expectationGap(fund:Fund&Row,profile:string|null,blocked:boolean
 }
 
 /** Kauf-Urteil wie bisher in der Pipeline: Abschlag UND Qualitaet UND keine Value-Trap, nur auf geprueften Daten. */
-export function kaufUrteil(x:{blocked:boolean;fallback:boolean;upside:number|null;quality:number|null;composite:number|null;valueTrap:boolean}):'kauf'|'beobachten'|'meiden'|'Daten prüfen'{
+/** Seit 29.11.2026 (Entscheidung des Nutzers): widersprechen sich die Methoden (streuungWarnung), höchstens „beobachten“. */
+export function kaufUrteil(x:{blocked:boolean;fallback:boolean;upside:number|null;quality:number|null;composite:number|null;valueTrap:boolean;streuungWarnung?:boolean}):'kauf'|'beobachten'|'meiden'|'Daten prüfen'{
  if(x.blocked)return 'Daten prüfen';
  const belastbar=!x.fallback,comp=x.composite??0;
  const kauf=belastbar&&x.upside!==null&&x.upside>=10&&(x.quality??0)>=55&&comp>=55&&!x.valueTrap;
  const knapp=belastbar&&x.upside!==null&&x.upside>=0&&comp>=50&&!kauf;
- return kauf?'kauf':knapp?'beobachten':'meiden';
+ return kauf&&x.streuungWarnung?'beobachten':kauf?'kauf':knapp?'beobachten':'meiden';
 }
 
 /** Angezeigter Upside wie bisher: Modellwert, bei gedeckeltem Fair Value das gepruefte Analystenziel. */
@@ -85,7 +86,7 @@ export function scannerFields(input:Fund&Row,peerRows:Row[]|null=null,riskCovera
    catalyst:((e.scores as Row)._catalyst_teile??[]).map(([n,v]:[string,number])=>[n,v]),
    // Seit 17.11.2026: Teilziele des 12M-Kursziels, damit der Abgleich App gegen Screener die Ursache zeigt.
    // Seit 19.11.2026: Methodenwerte des Fair Value (Kern und Rohwerte), damit der Abgleich Abweichungen je Methode zeigt.
-   fv_methods:{core:Object.fromEntries(Object.entries(fv.core_methods??{}).map(([k,v])=>[k,r2(v)])),values:fv.method_values??{},weights:fv.method_weights??{}},
+   fv_methods:{core:Object.fromEntries(Object.entries(fv.core_methods??{}).map(([k,v])=>[k,r2(v)])),values:fv.method_values??{},weights:fv.wirksame_gewichte??fv.method_weights??{}},
    // Seit 20.11.2026: Eingänge des fairen KGV (fairesKgv) und Verlässlichkeit des Fair Value, damit der Abgleich App gegen
    // Screener die Abweichung beim begründeten KGV (10 von 49 Titeln im Bundle-Compare v6) einem Feld zuordnet.
    kgv_inputs:(()=>{const f=e.fund as Row,n=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)?Math.round(v*10000)/10000:null,b=epsBasis(e.fund);
@@ -106,6 +107,8 @@ export function scannerFields(input:Fund&Row,peerRows:Row[]|null=null,riskCovera
   risk_free:fv.risk_free?{value:fv.risk_free.value,source:fv.risk_free.source,currency:fv.risk_free.currency,as_of:fv.risk_free.as_of}:null,
   momentum:r1(cats.momentum),quality:r1(cats.quality),value:r1(cats.valuation),growth:r1(cats.growth),catalyst:r1(cats.catalyst),health:r1(cats.health),
   cat_neutral:(e.scores as Row).cat_neutral??{},value_trap:!!e.scores.value_trap,vt_warnung:e.q.value_trap_warnung??[],
-  kauf_urteil:kaufUrteil({blocked,fallback:fv.used_fallback,upside,quality:cats.quality??null,composite,valueTrap:!!e.scores.value_trap}),
+  kauf_urteil:kaufUrteil({blocked,fallback:fv.used_fallback,upside,quality:cats.quality??null,composite,valueTrap:!!e.scores.value_trap,streuungWarnung:fv.streuung_warnung===true}),
+  // Seit 29.11.2026: Streuung der Methoden (höchster ÷ niedrigster Wert ohne Analystenziel), ab 4 Hinweis und kein „kauf“.
+  fv_streuung:fv.methoden_streuung??null,fv_streuung_warnung:fv.streuung_warnung===true,
  };
 }

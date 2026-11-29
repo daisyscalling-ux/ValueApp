@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "method": "issuer-business-groups-v1",
-  "generatedAt": "2026-11-29T04:30:32.412699+00:00",
+  "generatedAt": "2026-11-29T18:40:48.461542+00:00",
   "inputSha256": "7b64fee7b9221cba1bddeb14db8cf2848c5a43f5bde76b12171102098130c530",
   "summary": {
     "inputListings": 1342,
@@ -38401,7 +38401,7 @@
       "directCompetitorsVerified": false
     },
     "STO:VOLV_B": {
-      "issuerId": "issuer:db687e0ab8615a1a09cf",
+      "issuerId": "issuer:3dfe2fb10de08b825b41",
       "group": "industry:trucks/construction/farm machinery",
       "sameCurrencyPeerIssuerCount": 1,
       "groupSizeReason": "small_business_group",
@@ -50086,7 +50086,7 @@
       "directCompetitorsVerified": false
     },
     "XETR:VOW3": {
-      "issuerId": "issuer:b7ec48290e8ba1badd3b",
+      "issuerId": "issuer:615e1ea03439c1c98a97",
       "group": "yahoo:consumer-cyclical:auto-manufacturers",
       "sameCurrencyPeerIssuerCount": 6,
       "groupSizeReason": "enough_issuers_before_history_check",
@@ -54554,7 +54554,7 @@
         "label": "Packaged Foods",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/MICC.AS/profile/",
-        "observedAt": "2026-11-28T16:43:34.254690+00:00",
+        "observedAt": "2026-11-29T18:39:42.192049+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -55123,7 +55123,7 @@
         "label": "Farm & Heavy Construction Machinery",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/543A.T/profile/",
-        "observedAt": "2026-11-28T05:29:08.910321+00:00",
+        "observedAt": "2026-11-29T18:39:15.002292+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -58326,6 +58326,31 @@
       ],
       "metadataDates": [
         "2026-11-29T03:43:26.100189+00:00"
+      ]
+    },
+    {
+      "id": "issuer:3dfe2fb10de08b825b41",
+      "representative": "STO:VOLV_B",
+      "name": "AB Volvo",
+      "listings": [
+        "STO:VOLV_B"
+      ],
+      "classification": {
+        "state": "classified",
+        "group": "industry:trucks/construction/farm machinery",
+        "label": "trucks/construction/farm machinery",
+        "level": "industry_context",
+        "source": "ROIC profile/listing",
+        "reason": "broad_industry_requires_business_model_review"
+      },
+      "currencies": [
+        "SEK"
+      ],
+      "countries": [
+        "SE"
+      ],
+      "metadataDates": [
+        "2026-11-29T04:12:21.349427+00:00"
       ]
     },
     {
@@ -61746,7 +61771,7 @@
         "label": "Aerospace & Defense",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/SPCX/profile/",
-        "observedAt": "2026-11-28T16:43:18.817974+00:00",
+        "observedAt": "2026-11-29T18:39:20.283119+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -62602,7 +62627,7 @@
         "label": "Telecom Services",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/TEL.OL/profile/",
-        "observedAt": "2026-10-30T13:20:18.885778+00:00",
+        "observedAt": "2026-11-29T18:39:12.307915+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -62899,6 +62924,32 @@
       ],
       "metadataDates": [
         "2026-11-29T02:24:40.884246+00:00"
+      ]
+    },
+    {
+      "id": "issuer:615e1ea03439c1c98a97",
+      "representative": "XETR:VOW3",
+      "name": "Volkswagen AG",
+      "listings": [
+        "XETR:VOW3"
+      ],
+      "classification": {
+        "state": "classified",
+        "group": "yahoo:consumer-cyclical:auto-manufacturers",
+        "label": "Auto Manufacturers",
+        "level": "provider_subindustry",
+        "source": "https://finance.yahoo.com/quote/VOW3.DE/profile/",
+        "observedAt": "2026-11-22T17:03:37.512398+00:00",
+        "reason": "identity_checked_provider_industry_not_independently_verified"
+      },
+      "currencies": [
+        "EUR"
+      ],
+      "countries": [
+        "DE"
+      ],
+      "metadataDates": [
+        "2026-11-29T04:12:27.098199+00:00"
       ]
     },
     {
@@ -63329,7 +63380,7 @@
         "label": "Banks - Regional",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/ALSYDB.CO/profile/",
-        "observedAt": "2026-11-28T16:43:43.268081+00:00",
+        "observedAt": "2026-11-29T18:39:55.887483+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -63355,7 +63406,7 @@
         "label": "REIT - Residential",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/VMRK/profile/",
-        "observedAt": "2026-11-28T05:29:07.536080+00:00",
+        "observedAt": "2026-11-29T18:39:13.523823+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -66859,7 +66910,7 @@
         "label": "Aerospace & Defense",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/CSG.AS/profile/",
-        "observedAt": "2026-11-28T16:43:32.372567+00:00",
+        "observedAt": "2026-11-29T18:39:39.093590+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -69849,7 +69900,7 @@
         "label": "Integrated Freight & Logistics",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/FDXF/profile/",
-        "observedAt": "2026-11-28T16:43:22.426743+00:00",
+        "observedAt": "2026-11-29T18:39:25.157445+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -72889,7 +72940,7 @@
         "label": "Insurance - Diversified",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/HBAN.SW/profile/",
-        "observedAt": "2026-11-28T16:43:38.745125+00:00",
+        "observedAt": "2026-11-29T18:39:49.478679+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -73018,7 +73069,7 @@
         "label": "Shell Companies",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/VYLR/profile/",
-        "observedAt": "2026-11-28T16:43:26.043484+00:00",
+        "observedAt": "2026-11-29T18:39:30.243351+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -74769,32 +74820,6 @@
       "metadataDates": [
         "2026-11-29T02:48:13.631788+00:00",
         "2026-11-29T02:48:18.788590+00:00"
-      ]
-    },
-    {
-      "id": "issuer:b7ec48290e8ba1badd3b",
-      "representative": "XETR:VOW3",
-      "name": "Volkswagen AG",
-      "listings": [
-        "XETR:VOW3"
-      ],
-      "classification": {
-        "state": "classified",
-        "group": "yahoo:consumer-cyclical:auto-manufacturers",
-        "label": "Auto Manufacturers",
-        "level": "provider_subindustry",
-        "source": "https://finance.yahoo.com/quote/VOW3.DE/profile/",
-        "observedAt": "2026-11-22T17:03:37.512398+00:00",
-        "reason": "identity_checked_provider_industry_not_independently_verified"
-      },
-      "currencies": [
-        "EUR"
-      ],
-      "countries": [
-        "DE"
-      ],
-      "metadataDates": [
-        "2026-11-29T04:12:27.098199+00:00"
       ]
     },
     {
@@ -80045,31 +80070,6 @@
       ]
     },
     {
-      "id": "issuer:db687e0ab8615a1a09cf",
-      "representative": "STO:VOLV_B",
-      "name": "Volvo AB Class A",
-      "listings": [
-        "STO:VOLV_B"
-      ],
-      "classification": {
-        "state": "classified",
-        "group": "industry:trucks/construction/farm machinery",
-        "label": "trucks/construction/farm machinery",
-        "level": "industry_context",
-        "source": "ROIC profile/listing",
-        "reason": "broad_industry_requires_business_model_review"
-      },
-      "currencies": [
-        "SEK"
-      ],
-      "countries": [
-        "SE"
-      ],
-      "metadataDates": [
-        "2026-11-29T04:12:21.349427+00:00"
-      ]
-    },
-    {
       "id": "issuer:db6ac5f7ec452d55418f",
       "representative": "NASDAQ:IDXX",
       "name": "IDEXX Laboratories, Inc.",
@@ -82262,7 +82262,7 @@
         "label": "Aerospace & Defense",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/HONA/profile/",
-        "observedAt": "2026-11-28T16:43:17.802442+00:00",
+        "observedAt": "2026-11-29T18:39:18.835466+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [

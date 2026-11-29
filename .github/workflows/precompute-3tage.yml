@@ -42,6 +42,8 @@ on:
       - 'value_radar/listing_reference.py'
       - 'value_radar/basisraten.py'
       - 'value_radar/tests/test_basisraten.py'
+      - 'value_radar/studien/kgv_niveau.py'
+      - 'value_radar/tests/test_kgv_niveau.py'
       - 'value_radar/tests/test_kurszeit.py'
       - 'value_radar/risk_precompute/scanner-evaluate.ts'
       - 'value_radar/risk_precompute/src/lib/**'
@@ -99,6 +101,8 @@ jobs:
         run: python -m unittest discover -s tests -p test_listing_reference_datei.py -v
       - working-directory: value_radar
         run: python -m unittest discover -s tests -p test_basisraten.py -v
+      - working-directory: value_radar
+        run: python -m unittest discover -s tests -p test_kgv_niveau.py -v
   precompute:
     concurrency:
       group: roic-bulk-production

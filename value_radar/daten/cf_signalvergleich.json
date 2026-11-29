@@ -1,0 +1,109 @@
+{
+ "schema": 1,
+ "method": "signal_comparison_v1",
+ "ausgewertet": "2026-11-29T15:11:52.832992+00:00",
+ "staende": 45,
+ "erster_stand": "2026-10-13",
+ "scoreContribution": 0,
+ "regeln": {
+  "horizonte_tage": {
+   "1M": 30,
+   "3M": 91,
+   "6M": 182,
+   "12M": 365
+  },
+  "toleranz_tage": 10,
+  "min_region": 20,
+  "min_sektor": 10,
+  "min_paare": 200,
+  "min_zeitraeume": 4
+ },
+ "grenzen": [
+  "Überlappende Zeiträume und gleiche Titel in mehreren Paaren: kein Signifikanztest.",
+  "Titel, die später nicht mehr im Universum stehen, fallen heraus (mögliche Überlebensverzerrung)."
+ ],
+ "horizonte": {
+  "1M": {
+   "paare": 0,
+   "starttage": 0,
+   "unabhaengige_zeitraeume": 0,
+   "vorlaeufig": true,
+   "grund": "zu wenige Daten (unter 200 Titelpaare)"
+  },
+  "3M": {
+   "paare": 0,
+   "starttage": 0,
+   "unabhaengige_zeitraeume": 0,
+   "vorlaeufig": true,
+   "grund": "zu wenige Daten (unter 200 Titelpaare)"
+  },
+  "6M": {
+   "paare": 0,
+   "starttage": 0,
+   "unabhaengige_zeitraeume": 0,
+   "vorlaeufig": true,
+   "grund": "zu wenige Daten (unter 200 Titelpaare)"
+  },
+  "12M": {
+   "paare": 0,
+   "starttage": 0,
+   "unabhaengige_zeitraeume": 0,
+   "vorlaeufig": true,
+   "grund": "zu wenige Daten (unter 200 Titelpaare)"
+  }
+ },
+ "horizonte_kursart_ungeprueft": {
+  "1M": {
+   "paare": 25250,
+   "starttage": 25,
+   "unabhaengige_zeitraeume": 1,
+   "vorlaeufig": true,
+   "fv_abstand": {
+    "n": 25250,
+    "rangkorrelation": 0.054,
+    "oberes_fuenftel": -0.0092,
+    "unteres_fuenftel": -0.0331
+   },
+   "ep_rang": {
+    "n": 24984,
+    "rangkorrelation": 0.1183,
+    "oberes_fuenftel": 0.0072,
+    "unteres_fuenftel": -0.0325
+   },
+   "composite": {
+    "n": 25250,
+    "rangkorrelation": -0.1095,
+    "oberes_fuenftel": -0.028,
+    "unteres_fuenftel": -0.0008
+   },
+   "quantum": {
+    "n": 25250,
+    "rangkorrelation": -0.0444,
+    "oberes_fuenftel": -0.0082,
+    "unteres_fuenftel": 0.0003
+   }
+  },
+  "3M": {
+   "paare": 0,
+   "starttage": 0,
+   "unabhaengige_zeitraeume": 0,
+   "vorlaeufig": true,
+   "grund": "zu wenige Daten (unter 200 Titelpaare)"
+  },
+  "6M": {
+   "paare": 0,
+   "starttage": 0,
+   "unabhaengige_zeitraeume": 0,
+   "vorlaeufig": true,
+   "grund": "zu wenige Daten (unter 200 Titelpaare)"
+  },
+  "12M": {
+   "paare": 0,
+   "starttage": 0,
+   "unabhaengige_zeitraeume": 0,
+   "vorlaeufig": true,
+   "grund": "zu wenige Daten (unter 200 Titelpaare)"
+  }
+ },
+ "kursart_ungeprueft": true
+}

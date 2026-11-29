@@ -1,0 +1,189 @@
+"""Vorausschauender Signalvergleich (signal_comparison_v1, seit 29.11.2026, Entscheidung des Nutzers „erst messen, dann
+entscheiden“). Welche Kennzahl ordnet die Aktien am besten nach ihrer späteren Rendite: Abstand Fair Value zu Kurs,
+Gewinnrendite-Rang innerhalb der Branche, Composite oder Quantum?
+
+1. Tagesstand (`stand`): je Kalendertag eine kompakte Datei daten/signal_staende/JJJJ-MM-TT.json.gz aus cf_universum.json
+   (Notierung, ISIN, Währung, Region, Sektor, Kurs mit nachgeprüfter Kursart, Fair Value, Gewinn je Aktie, Composite, Quantum, Urteil,
+   Verlässlichkeit). Ein Stand je Tag; bestehende Tage werden nie überschrieben.
+2. Auswertung (`auswerten`): Für jeden Stand t0 und Horizont H (30, 91, 182, 365 Tage) der spätere Stand mit Abstand
+   H ± 10 Tage. Rendite split-bereinigt wie im Vorwärtstest (forward_test.rendite: gleiche Währung und ISIN, Schlusskurs,
+   Kurssprung ohne Splitnachweis offen). Überrendite = Rendite minus Median der Region
+   (Regionen wie im Vorwärtstest, mindestens 20 Titel).
+   Kennzahl je Signal: Rangkorrelation (Spearman) und Überrendite des besten minus schlechtesten Fünftels.
+   Ergebnis: daten/cf_signalvergleich.json. Unter MIN_PAARE je Horizont steht „zu wenige Daten“.
+Signale: fv_abstand = Fair Value ÷ Kurs − 1; ep_rang = Perzentil der Gewinnrendite (Gewinn je Aktie ÷ Kurs) innerhalb des
+Sektors am Stichtag (mindestens 10 Titel, sonst offen; Verluste zählen als niedrigste Gewinnrendite); composite und
+quantum (nur 0–100). Nur Messung (scoreContribution 0).
+Grenzen: Die Stände beginnen am 13.10.2026 (Nachtrag aus der Git-Historie, nachgeprüfte Kursart erst ab
+21.11.2026), aussagekräftig erst nach mehreren Monaten;
+überlappende Zeiträume, kein Signifikanztest.
+"""
+import datetime as dt
+import gzip
+import json
+import math
+import pathlib
+import statistics as st
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'forward_test'))
+from forward_test import kursart, region, rendite, splits_laden  # noqa: E402
+
+METHOD = 'signal_comparison_v1'
+BASIS = pathlib.Path(__file__).resolve().parents[1]
+STAENDE = BASIS / 'daten' / 'signal_staende'
+ZIEL = BASIS / 'daten' / 'cf_signalvergleich.json'
+HORIZONTE = {'1M': 30, '3M': 91, '6M': 182, '12M': 365}
+TOLERANZ_TAGE = 10
+MIN_REGION = 20
+MIN_SEKTOR = 10
+MIN_PAARE = 200
+MIN_ZEITRAEUME = 4          # darunter gilt ein Ergebnis als vorläufig (ein einziger Marktzeitraum kann alles erklären)
+SIGNALE = ('fv_abstand', 'ep_rang', 'composite', 'quantum')
+
+
+def _zahl(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+
+
+def stand_aus_universum(u):
+    """Kompakter Tagesstand aus cf_universum.json; ep_rang je Sektor berechnet."""
+    zeilen = []
+    for r in u.get('kandidaten') or []:
+        p = r.get('price')
+        if not isinstance(r.get('listing_symbol'), str) or not _zahl(p) or p <= 0:
+            continue
+        art, tag, _ = kursart(r)   # Kursart neu prüfen, nicht ungeprüft übernehmen
+        fv, eps, c, q = r.get('fair_value'), r.get('eps_trailing'), r.get('composite'), r.get('quantum')
+        zeilen.append({'s': r['listing_symbol'], 'isin': r.get('isin'), 'currency': r.get('currency'), 'region': region(r.get('country')),
+                       'sektor': r.get('sector'), 'price': p, 'kind': art, 'day': tag,
+                       'fv_abstand': round(fv / p - 1, 4) if _zahl(fv) and fv > 0 else None,
+                       'ep': round(eps / p, 6) if _zahl(eps) else None,
+                       'composite': c if _zahl(c) and 0 <= c <= 100 else None, 'quantum': q if _zahl(q) and 0 <= q <= 100 else None,
+                       'urteil': r.get('kauf_urteil'), 'konf': r.get('fv_confidence')})
+    je = {}
+    for z in zeilen:
+        if z['ep'] is not None and z['sektor']:
+            je.setdefault(z['sektor'], []).append(z)
+    for gruppe in je.values():
+        if len(gruppe) < MIN_SEKTOR:
+            continue
+        gruppe.sort(key=lambda z: z['ep'])
+        for i, z in enumerate(gruppe):
+            z['ep_rang'] = round(i / (len(gruppe) - 1), 4)
+    for z in zeilen:
+        z.setdefault('ep_rang', None)
+    return {'schema': 1, 'method': METHOD, 'stand': u.get('stand'), 'zeilen': zeilen}
+
+
+def stand_schreiben(u, ordner=STAENDE):
+    """Schreibt den Stand des Universums für seinen Kalendertag, falls noch keiner existiert. Rückgabe: Pfad oder None."""
+    tag = str(u.get('stand') or '')[:10]
+    try:
+        dt.date.fromisoformat(tag)
+    except ValueError:
+        raise ValueError('Universum ohne gültigen Stand')
+    ordner.mkdir(parents=True, exist_ok=True)
+    pfad = ordner / f'{tag}.json.gz'
+    stand = stand_aus_universum(u)
+    if pfad.exists() or not stand['zeilen']:
+        return None
+    # mtime=0: gleicher Inhalt ergibt dieselben Bytes (kein Scheinunterschied in Git)
+    pfad.write_bytes(gzip.compress(json.dumps(stand, ensure_ascii=False, separators=(',', ':')).encode('utf-8'), mtime=0))
+    return pfad
+
+
+def _rang(xs):
+    o = sorted(range(len(xs)), key=lambda i: xs[i]); r = [0.0] * len(xs)
+    for k, i in enumerate(o):
+        r[i] = k
+    return r
+
+
+def spearman(a, b):
+    ra, rb = _rang(a), _rang(b); n = len(a); ma, mb = sum(ra) / n, sum(rb) / n
+    nenner = math.sqrt(sum((x - ma) ** 2 for x in ra) * sum((y - mb) ** 2 for y in rb))
+    return sum((x - ma) * (y - mb) for x, y in zip(ra, rb)) / nenner if nenner else None
+
+
+def _staende(ordner):
+    staende = []
+    for f in sorted(ordner.glob('*.json.gz')):
+        d = json.loads(gzip.decompress(f.read_bytes()))
+        if d.get('method') == METHOD:
+            staende.append((dt.datetime.fromisoformat(f.name[:10] + 'T00:00:00+00:00'), {z['s']: z for z in d['zeilen']}))
+    return staende
+
+
+def _horizonte(staende, splits_von, splits, kursart_pruefen=True):
+    ergebnis = {}
+    for name, h in HORIZONTE.items():
+        paare, starts = [], []
+        for t0, z0 in staende:
+            spaeter = [(abs((t1 - t0).days - h), t1, z1) for t1, z1 in staende if abs((t1 - t0).days - h) <= TOLERANZ_TAGE]
+            if not spaeter:
+                continue
+            _, t1, z1 = min(spaeter, key=lambda x: x[0])
+            roh = []
+            for s, a in z0.items():
+                b = z1.get(s)
+                if not b:
+                    continue
+                if s not in splits:
+                    splits[s] = splits_von(s)
+                if not kursart_pruefen:
+                    a, b = {**a, 'kind': 'schluss'}, {**b, 'kind': 'schluss'}
+                r, _ = rendite(a, b, t0, t1, splits[s])
+                if r is not None:
+                    roh.append((a, r))
+            regionen = {}
+            for a, r in roh:
+                regionen.setdefault(a.get('region'), []).append(r)
+            med = {k: st.median(v) for k, v in regionen.items() if len(v) >= MIN_REGION}
+            if any(a.get('region') in med for a, _ in roh):
+                starts.append(t0)
+            paare += [(a, r - med[a.get('region')]) for a, r in roh if a.get('region') in med]
+        # Tägliche Starts überlappen: unabhängig sind nur Zeiträume, die sich nicht überschneiden.
+        res = {'paare': len(paare), 'starttage': len(starts),
+               'unabhaengige_zeitraeume': (starts[-1] - starts[0]).days // h + 1 if starts else 0}
+        res['vorlaeufig'] = res['unabhaengige_zeitraeume'] < MIN_ZEITRAEUME
+        if len(paare) < MIN_PAARE:
+            res['grund'] = f'zu wenige Daten (unter {MIN_PAARE} Titelpaare)'
+        else:
+            for sig in SIGNALE:
+                xs = [(a[sig], ex) for a, ex in paare if a.get(sig) is not None]
+                if len(xs) < MIN_PAARE:
+                    res[sig] = {'n': len(xs), 'grund': 'zu wenige Werte'}
+                    continue
+                xs.sort(key=lambda x: x[0]); n = len(xs)
+                res[sig] = {'n': n, 'rangkorrelation': round(spearman([a for a, _ in xs], [b for _, b in xs]), 4),
+                            'oberes_fuenftel': round(st.mean([b for _, b in xs[-n // 5:]]), 4), 'unteres_fuenftel': round(st.mean([b for _, b in xs[:n // 5]]), 4)}
+        ergebnis[name] = res
+    return ergebnis
+
+
+def auswerten(ordner=STAENDE, jetzt=None, splits_von=splits_laden):
+    jetzt = jetzt or dt.datetime.now(dt.timezone.utc)
+    staende, splits = _staende(ordner), {}
+    return {'schema': 1, 'method': METHOD, 'ausgewertet': jetzt.isoformat(), 'staende': len(staende),
+            'erster_stand': staende[0][0].date().isoformat() if staende else None, 'scoreContribution': 0,
+            'regeln': {'horizonte_tage': HORIZONTE, 'toleranz_tage': TOLERANZ_TAGE, 'min_region': MIN_REGION, 'min_sektor': MIN_SEKTOR, 'min_paare': MIN_PAARE, 'min_zeitraeume': MIN_ZEITRAEUME},
+            'grenzen': ['Überlappende Zeiträume und gleiche Titel in mehreren Paaren: kein Signifikanztest.', 'Titel, die später nicht mehr im Universum stehen, fallen heraus (mögliche Überlebensverzerrung).'],
+            'horizonte': _horizonte(staende, splits_von, splits),
+            # Nur zur Orientierung: Stände vor dem 21.11.2026 ohne nachgeprüfte Kursart (Kurs kann ein Tageskurs sein).
+            'horizonte_kursart_ungeprueft': _horizonte(staende, splits_von, splits, kursart_pruefen=False), 'kursart_ungeprueft': True}
+
+
+if __name__ == '__main__':
+    if len(sys.argv) > 1 and sys.argv[1] == 'stand':
+        print(stand_schreiben(json.loads((BASIS / 'daten' / 'cf_universum.json').read_text(encoding='utf-8'))))
+    else:
+        doc = auswerten()
+        try:
+            alt = json.loads(ZIEL.read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            alt = {}
+        if {**alt, 'ausgewertet': None} == {**doc, 'ausgewertet': None}:
+            sys.exit(print('unverändert'))   # nur bei neuem Inhalt schreiben (kein täglicher Leer-Commit)
+        ZIEL.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+        print({k: v.get('paare') for k, v in doc['horizonte'].items()})

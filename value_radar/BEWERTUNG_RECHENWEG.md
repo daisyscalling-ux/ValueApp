@@ -1064,3 +1064,30 @@ Eine bessere KBV-Methode ist offen.
 **Offen:** Ertragskraft bei japanischen Zyklikern, EV/EBITDA bei niedriger Marge, KBV bei kapitalleichten Firmen. Jeweils erst messen, dann entscheiden.
 
 **Tests:** `valueapp-cf/tests/methoden-ausreisser.test.mjs` und ein neuer Fall in `tests/dcf-zerlegung.test.mjs`; der Referenztest des DCF kennt die Hebel-Regel.
+
+## 29.11.2026 · Verlässlichkeit aus den eigenen Methoden (Entscheidung des Nutzers)
+
+**Messung vorab** (Universum 29.11., mit stetiger Gewichtung und Ausreißer-Regeln nachgerechnet): 430 Titel „niedrig“.
+
+| Grund | Anzahl |
+|---|---|
+| Analystenziel weit über den eigenen Methoden (Median das 2,9-Fache), die eigenen Methoden aber einig | rund 225 |
+| Unternehmensphase Verlustjahr bzw. Hyperwachstum (Regel setzt immer „niedrig“) | 137 |
+| eigene Methoden uneinig | rund 106 |
+| kein Fair Value | 17 |
+
+**Neue Regel** (`fvVerlaesslichkeit`):
+- Die Spanne der Verlässlichkeit zählt nur die eigenen tragenden Methoden (Gewichtsfaktor ≥ 0,5). Das Analystenziel zählt als Anker für die Anzahl, nicht für die Spanne.
+- Die Schwellen bleiben gleich: hoch ab 3 Methoden und Spanne ≤ 35 %; mittel ab 2 Methoden und Spanne ≤ 90 % oder bei einer eigenen Methode mit Anker; gedeckelt höchstens mittel.
+- Der Abstand des Analystenziels (`analyst_abstand`, Analystenziel ÷ Median der eigenen Methoden) erscheint ab dem 2-Fachen bzw. der Hälfte als eigener Hinweis.
+- `spread_pct` bleibt unverändert, weil der Quantum-Score ihn nutzt.
+
+**Begründung:** Die Verlässlichkeit soll sagen, wie gut das eigene Modell in sich übereinstimmt. Ein Analystenziel weit darüber zeigt, dass Markt und Modell den Titel sehr unterschiedlich sehen. Das ist wichtig, aber eine andere Aussage und wird deshalb getrennt gezeigt.
+
+**Verzerrung:** Titel, bei denen die Analysten viel höher liegen (oft Wachstumswerte), gelten jetzt häufiger als verlässlich, obwohl der Markt anders urteilt. Deshalb steht der Hinweis gut sichtbar in der Einzelanalyse.
+
+**Wirkung:** „niedrig“ 430 → 245, „mittel“ 733, „hoch“ 130 → 347; Hinweis zum Analystenabstand bei 245 Titeln.
+
+**Weiter „niedrig“:** 137 wegen der Unternehmensphase (Regel auf Wunsch unverändert), 106 mit uneinigen eigenen Methoden, 2 mit zu wenigen Methoden. Für diese Titel ist „niedrig“ die ehrliche Angabe.
+
+**Tests:** `valueapp-cf/tests/verlaesslichkeit.test.mjs`.

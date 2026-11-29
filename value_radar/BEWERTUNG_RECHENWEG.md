@@ -1030,3 +1030,37 @@ Der Verlauf zwischen voll und null ist linear im Logarithmus. Verlässlichkeit, 
 - Liegen Methoden weit auseinander, bleibt der Fair Value unsicher, auch wenn er nun stetig ist. Deshalb gibt es den Hinweis zur Streuung.
 
 **Tests:** `valueapp-cf/tests/fv-stetig.test.mjs` (5 Fälle, darunter Mondelez an drei Tagen und die Stetigkeit an beiden Kanten), neuer Fall in `aenderungen/test_aenderungen.py`.
+
+## 29.11.2026 · Ausreißer einzelner Methoden (`methoden_ausreisser_v1`, Entscheidung des Nutzers)
+
+**Messung vorab** (Universum 29.11.): Bei 212 von 1.337 Titeln lag der höchste Methodenwert ohne Analystenziel mindestens beim 4-Fachen des niedrigsten, bei 59 sogar beim 10-Fachen oder mehr. Fast immer fiel eine Methode weit nach **unten**, auf rund 15 % des Kurses:
+
+| Ausreißer | Anzahl (davon ab 10-fach) | Ursache |
+|---|---|---|
+| Begründetes KGV | 48 (19) | Gewinn eingebrochen, heutiges KGV 226–4.240 (Swatch, Kering, STMicro, CoStar) |
+| DCF | 48 (15) | Nettoschulden 70–100 % des Unternehmenswerts (Kroger, Grifols, Hitachi Construction); Endwachstum oft 0 % |
+| Kurs-Buchwert | 47 (10) | fester Ziel-KBV, passt nicht zu kapitalleichten Firmen (Datadog) |
+| Ertragskraft | 37 | ohne Wachstum, vor allem japanische Zykliker |
+| EV/EBITDA | 32 | Branchen-Multiple bei niedriger Marge |
+
+**Neue Regeln** (Konstanten in `valuation.ts`):
+- **Begründetes KGV offen bei Gewinneinbruch:** heutiges KGV über 60 (`KGV_GEWINNEINBRUCH`), Grund in der Einzelanalyse. Ein fast leerer Gewinn × faires KGV ist keine Bewertungsbasis. Das Forward-KGV bleibt.
+- **DCF offen bei hohem Hebel:** Nettoschulden über 70 % des Unternehmenswerts (`DCF_HEBEL_MAX`), Grund in der Einzelanalyse. Dann hängt der Wert je Aktie fast nur an den Schulden.
+
+**Verworfen nach Messung:** ein fairer KBV aus der Eigenkapitalrendite, (EKR − g) ÷ (Eigenkapitalkosten − g); für Zykliker als Mehrjahresmittel. Er behob Einzelfälle (Cboe, Ameriprise), rückte den KBV aber im Schnitt weiter von den übrigen Methoden weg:
+- Finanzwerte: typischer Abstand 1,47 → 1,67-fach.
+- Zykliker: 1,63 → 2,01-fach; mehr als Faktor 3 entfernt 36 → 74 Titel.
+- Zudem hätten sich 336 Fair Values um mindestens 10 % verschoben.
+Eine bessere KBV-Methode ist offen.
+
+**Verzerrung:** Die Regeln entfernen einen sehr niedrigen Wert. Unter der stetigen Gewichtung hatte dieser aber meist schon kein Gewicht mehr (über Faktor 3 vom Median). Deshalb ändern sich nur 21 Fair Values um mindestens 10 %. Die Streuungswarnung wird dagegen ehrlicher: Sie meldet nicht mehr Titel, deren einziger Widerspruch eine sinnlose Methode war.
+
+**Wirkung** (gespeicherte Methodenwerte vom 29.11., echte Gewichtung):
+- Streuungswarnung (ab dem 4-Fachen): 212 → 171 Titel.
+- Extremfälle ab dem 10-Fachen: 59 → 31.
+- Bei 33 Titeln bleibt nur eine Bewertungsmethode plus Analystenziel; ihre Verlässlichkeit ist dann ehrlich niedrig.
+- Fair Value ±10 %: 21 Titel.
+
+**Offen:** Ertragskraft bei japanischen Zyklikern, EV/EBITDA bei niedriger Marge, KBV bei kapitalleichten Firmen. Jeweils erst messen, dann entscheiden.
+
+**Tests:** `valueapp-cf/tests/methoden-ausreisser.test.mjs` und ein neuer Fall in `tests/dcf-zerlegung.test.mjs`; der Referenztest des DCF kennt die Hebel-Regel.

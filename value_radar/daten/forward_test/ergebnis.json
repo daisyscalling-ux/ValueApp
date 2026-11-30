@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "fv_vs_target_forward_v2",
- "ausgewertet": "2026-11-29T21:47:07+00:00",
+ "ausgewertet": "2026-11-30T05:03:45+00:00",
  "regeln": {
   "min_abstand": 0.05,
   "unentschieden": 0.02,
@@ -18,7 +18,7 @@
    1.0
   ]
  },
- "staende": 16,
+ "staende": 17,
  "methoden": {
   "469a605c6977": {
    "scanner_method": "ts-evaluate-v1",
@@ -37,6 +37,15 @@
    "roic_history": "ja"
   },
   "3dfe30828883": {
+   "scanner_method": "ts-evaluate-v1",
+   "value_inputs": "value_inputs_v1",
+   "eps_basis": "ja",
+   "terminal_growth": "ja",
+   "risk_free": "ja",
+   "roic_history": "ja"
+  },
+  "286d8ddd970d": {
+   "fv_regeln": "stetig_ausreisser_v1",
    "scanner_method": "ts-evaluate-v1",
    "value_inputs": "value_inputs_v1",
    "eps_basis": "ja",

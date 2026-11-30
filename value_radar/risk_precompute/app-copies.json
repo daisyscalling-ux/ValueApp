@@ -106,7 +106,7 @@
   {
    "app": "src/lib/risk-statistics.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/risk-statistics.ts",
-   "sha256": "42724cf31e2cc1dd4879f7571140f495a48692679e2928125ed70a4d084b0c26"
+   "sha256": "b74644742abcbae32fa3d1ad27257b6bddbed7e10625d88b8f1a796ddbdea7c6"
   },
   {
    "app": "src/lib/risk-validation.ts",
@@ -181,7 +181,7 @@
   {
    "app": "worker/company-data.ts",
    "pipeline": "value_radar/risk_precompute/worker/company-data.ts",
-   "sha256": "44a2a89fc1db307ca70103c6233e07c8101d8a85c368ca94cb61b86b7c854e46"
+   "sha256": "7f303d2d376234ef249691cfe6e17da60b6571df53b09fc9bd6da184fa33fa2d"
   },
   {
    "app": "worker/risk-data.ts",

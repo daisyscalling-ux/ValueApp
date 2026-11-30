@@ -361,6 +361,12 @@ if __name__ == '__main__':
     roh = [r.get('listing_symbol') for r in u.get('kandidaten') or [] if r.get('listing_symbol')]
     doc = dokument(u, risiko=risiko, termine=termine_laden(roh), fx=fx_laden())
     print('Ampel-Stand:', ampel_schreiben({'stand': doc['heute']['stand'], 'ampel_fuenftel': doc.pop('_ampel_fuenftel')}))
+    # Trade-Setups 1–4 Wochen (seit 30.11.2026, setups.py): Listen, Tagesstand für die Messung, Messung.
+    import setups as su
+    jetzt = dt.datetime.now(dt.timezone.utc)
+    se = su.setups(u, risiko, su.termine_und_reaktionen(roh), jetzt)
+    print('Setup-Stand:', su.stand_schreiben(se), se['zaehlung'])
+    doc['setups'] = {'method': su.METHOD, 'regeln': su.REGELN, **se, 'messung': su.messen()}
     try:
         alt = json.loads(ZIEL.read_text(encoding='utf-8'))
     except (OSError, ValueError):

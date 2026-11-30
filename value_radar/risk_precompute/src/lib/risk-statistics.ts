@@ -15,6 +15,21 @@ export function kurslage(a:[string,number][]):{rsi14:number;sma200:number;abstan
  const sma200=z.slice(-SMA_TAGE).reduce((x,y)=>x+y,0)/SMA_TAGE;
  return {rsi14:Math.round(rsi14*10)/10,sma200,abstand:z.at(-1)!/sma200-1};
 }
+/** Technische Werte für Trade-Setups (seit 30.11.2026, trade_setup_v1, Entscheidung des Nutzers; nur Anzeige und Messung).
+ *  Aus dem lückenlosen Endstück der dividendenbereinigten Schlusskurse, wie kurslage. Fehlt die nötige Länge, bleibt der
+ *  Wert null (kein Ersatz). r12_1: Rendite über 12 Monate ohne den letzten Monat (Kurs vor 21 gegen vor 252 Handelstagen). */
+export type Technik={r12_1:number|null;r1m:number|null;r5:number|null;sma50Abstand:number|null;hoch52Abstand:number|null;vol20:number|null};
+export function technik(a:[string,number][]):Technik|null{
+ let k=a.length-1;while(k>0&&Date.parse(a[k][0])-Date.parse(a[k-1][0])<=14*86400000)k--;
+ const z=a.slice(k).map(x=>x[1]),n=z.length;if(n<22)return null;
+ const r=(x:number|undefined,y:number|undefined)=>x&&y?Math.round((x/y-1)*1e4)/1e4:null;
+ const mittel=(v:number[])=>v.reduce((x,y)=>x+y,0)/v.length;
+ const ret=z.slice(-21).map((v,i,arr)=>i?Math.log(v/arr[i-1]):0).slice(1),m=mittel(ret);
+ return {r12_1:n>=253?r(z[n-22],z[n-253]):null,r1m:r(z[n-1],z[n-22]),r5:n>=6?r(z[n-1],z[n-6]):null,
+  sma50Abstand:n>=50?r(z[n-1],mittel(z.slice(-50))):null,hoch52Abstand:n>=252?r(z[n-1],Math.max(...z.slice(-252))):null,
+  vol20:ret.length===20?Math.round(Math.sqrt(ret.reduce((x,y)=>x+(y-m)**2,0)/19*252)*1e4)/1e4:null};
+}
+const technikGueltig=(t:any)=>t===undefined||t===null||(typeof t==='object'&&['r12_1','r1m','r5','sma50Abstand','hoch52Abstand','vol20'].every(k=>t[k]===null||(typeof t[k]==='number'&&Number.isFinite(t[k])&&t[k]>-1&&t[k]<(k==='vol20'?5:20))));
 export function historyStatistics(h:Row|null,now=Date.now()):Row{
  const empty=(error:string)=>({observations:0,first:'',last:'',error,es:null,dd:null,worst:null,vol:null,drawdown:null});
  if(!h)return empty('Bereinigte Kurshistorie fehlt.');
@@ -26,9 +41,10 @@ export function historyStatistics(h:Row|null,now=Date.now()):Row{
   // Abschnitt nach Lücke: Kennzeichnung muss stimmig sein, größter Rückgang und 20-Tage-Phase offen.
   if(s.rsi14!==undefined&&!(typeof s.rsi14==='number'&&s.rsi14>=0&&s.rsi14<=100))return empty('Ungültige vorberechnete Risikodaten.');
   if(s.sma200Abstand!==undefined&&!(typeof s.sma200Abstand==='number'&&Number.isFinite(s.sma200Abstand)&&s.sma200Abstand>-1&&s.sma200Abstand<20))return empty('Ungültige vorberechnete Risikodaten.');
+  if(!technikGueltig(s.technik))return empty('Ungültige vorberechnete Risikodaten.');
   const g=s.historySegment;
   if(g!==undefined&&!(g&&typeof g==='object'&&g.from===s.first&&Number.isInteger(g.pauseDays)&&g.pauseDays>14&&Number.isInteger(g.droppedObservations)&&g.droppedObservations>=1&&s.dd===null&&s.worst===null&&!s.error&&s.observations>=SHORT_OBSERVATIONS))return empty('Ungültige vorberechnete Risikodaten.');
-  if(Date.parse(s.last)>=new Date(now).setUTCHours(0,0,0,0)||now-Date.parse(s.last)>7*86400000)return {...s,error:'Letzter Kurs nicht aktuell oder in der Zukunft.',es:null,dd:null,worst:null,vol:null,drawdown:null,rsi14:null,sma200Abstand:null};
+  if(Date.parse(s.last)>=new Date(now).setUTCHours(0,0,0,0)||now-Date.parse(s.last)>7*86400000)return {...s,error:'Letzter Kurs nicht aktuell oder in der Zukunft.',es:null,dd:null,worst:null,vol:null,drawdown:null,rsi14:null,sma200Abstand:null,technik:null};
   // Ältere Vorberechnungen ohne Volatilität bleiben gültig; die Kennzahl ist dann offen.
   return {...s,vol:s.vol??null};
  }
@@ -42,7 +58,7 @@ export function historyStatistics(h:Row|null,now=Date.now()):Row{
  const recent=a.slice(-252);if(!basic&&recent.length>=200&&!gaps(recent))s.drawdown=1-recent.at(-1)![1]/Math.max(...recent.map(b=>b[1]));
  // Kurslage (seit 26.11.2026, Entscheidung des Nutzers; nur Anzeige, kein Score): RSI 14 nach Wilder und Abstand zum
  // 200-Tage-Durchschnitt, aus den letzten lückenlosen Kursen (dividendenbereinigt wie die übrige Statistik).
- if(!basic){const k=kurslage(a);if(k){s.rsi14=k.rsi14;s.sma200=k.sma200;s.sma200Abstand=k.abstand}}
+ if(!basic){const k=kurslage(a);if(k){s.rsi14=k.rsi14;s.sma200=k.sma200;s.sma200Abstand=k.abstand}const t=technik(a);if(t)s.technik=t}
  // Abschnitt nach der letzten Lücke (seit 23.11.2026, Entscheidung des Nutzers; Anlass Nebius: Handel 02/2022 bis 10/2024
  // ausgesetzt): Hat der lückenlose Abschnitt nach der letzten Lücke > 14 Tage mindestens ein Handelsjahr, rechnen
  // Volatilität und Expected Shortfall auf diesem Abschnitt, gekennzeichnet (historySegment). Größter Rückgang und

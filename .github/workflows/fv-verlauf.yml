@@ -38,7 +38,7 @@ jobs:
         run: |
           (cd value_radar/fv_verlauf && python -m unittest -v test_fv_verlauf)
           (cd value_radar/signalvergleich && python -m unittest -v test_signalvergleich)
-          (cd value_radar/long_short && python -m unittest -v test_long_short)
+          (cd value_radar/long_short && python -m unittest -v test_long_short test_setups)
       - name: Tagespunkte eintragen
         if: github.event_name != 'pull_request'
         run: |

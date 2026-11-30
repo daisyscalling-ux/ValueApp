@@ -43,19 +43,3 @@ export async function companyNews(input:string,key:string,fetcher:typeof fetch=f
  const news=rows(data).map(r=>({titel:String(r.title??r.headline??''),datum:String(r.published_date??r.date??''),quelle:String(r.site??r.source??'ROIC'),url:safe(r.article_url??r.url),text:typeof r.article_text==='string'?r.article_text.slice(0,400):null})).filter(r=>r.titel&&r.url).sort((a,b)=>b.datum.localeCompare(a.datum));
  return {news,ticker:symbol,identifier:id,grund:news.length?undefined:'ROIC hat für diese ISIN/CIK keine Nachrichten geliefert.'};
 }
-export async function candidateData(input:string,key:string,finnhubKey?:string,fetcher:typeof fetch=fetch){
- const listing=await resolveCompany(input,key,fetcher),symbol=String(listing.symbol),issues:string[]=[],raw:Row={};
- const today=new Date().toISOString().slice(0,10),until=new Date(Date.now()+120*86400000).toISOString().slice(0,10);
- const paths:Record<string,string>={quote:'stock-prices/latest/',profile:'company/profile/',income:'fundamental/income-statement/',balance:'fundamental/balance-sheet/',cashflow:'fundamental/cash-flow/'};
- const calendar=read(base+'/calendar/earnings?identifier='+encodeURIComponent(symbol)+'&date.gte='+today+'&date.lte='+until+'&order=asc&limit=10',{Authorization:'Bearer '+key},fetcher).catch(()=>null);
- await Promise.all(Object.entries(paths).map(async([name,path])=>{try{raw[name]=await read(base+'/'+path+encodeURIComponent(symbol)+(['income','balance','cashflow'].includes(name)?'?period_type=annual&limit=3':''),{Authorization:'Bearer '+key},fetcher)}catch{issues.push(name+': ROIC-Abruf fehlgeschlagen oder Zeitlimit.')}}));
- let earnings:Row|null=null,earningsNote='Kein bestätigter künftiger Earnings-Termin verfügbar.';
- const event=rows(await calendar).find(r=>r.symbol===symbol&&typeof r.release_date==='string'&&r.release_date>=today&&r.release_date<=until&&r.is_reported!==true);
- if(event){earnings={date:event.release_date,hour:event.release_session};earningsNote='ROIC · '+(event.is_confirmed===true?'bestätigter Termin':'geschätzter Termin, kann sich ändern');}
- if(!earnings&&finnhubKey&&/^(NASDAQ|NYSE|AMEX):/.test(symbol))try{
- const bare=symbol.split(':').pop()!,v=await read('https://finnhub.io/api/v1/calendar/earnings?symbol='+encodeURIComponent(bare)+'&from='+today+'&to='+until,{'X-Finnhub-Token':finnhubKey},fetcher) as Row;
- const future=rows(v.earningsCalendar).filter(r=>r.symbol===bare&&typeof r.date==='string'&&r.date>=today&&r.date<=until).sort((a,b)=>String(a.date).localeCompare(String(b.date)));earnings=future[0]??null;earningsNote=earnings?'Finnhub · gemeldeter Kalendertermin, kann sich ändern.':earningsNote;
- }catch{earningsNote='Finnhub-Kalender nicht erreichbar oder nicht freigegeben.'}
- else if(!earnings) earningsNote=finnhubKey?'Kalender für diese ausländische Notierung nicht eindeutig verknüpft.':'FINNHUB_API_KEY fehlt für den Earnings-Kalender.';
- return {listing,raw,earnings,earningsNote,issues,retrievedAt:new Date().toISOString()};
-}

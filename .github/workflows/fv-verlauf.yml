@@ -57,7 +57,7 @@ jobs:
         run: |
           git config user.name "value-radar-bot"
           git config user.email "bot@value-radar"
-          git add value_radar/daten/fv_verlauf value_radar/daten/signal_staende value_radar/daten/cf_signalvergleich.json value_radar/daten/cf_long_short.json
+          git add value_radar/daten/fv_verlauf value_radar/daten/signal_staende value_radar/daten/cf_signalvergleich.json value_radar/daten/cf_long_short.json value_radar/daten/long_short
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Fair-Value-Verlauf und Signalvergleich: Tagesstand [skip ci]"
           for attempt in 1 2 3 4; do

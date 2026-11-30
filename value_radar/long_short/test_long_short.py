@@ -100,5 +100,51 @@ class Messung(unittest.TestCase):
             self.assertEqual(doc['heute']['long'], [])
 
 
+JETZT = dt.datetime(2026, 11, 30, 12, tzinfo=dt.timezone.utc)
+R = lambda vol=0.3, abst=0.0, abruf='2026-11-30T06:00:00Z': {'retrievedAt': abruf, 'statistics': {'vol': vol, 'sma200Abstand': abst}}
+
+
+class Umsetzbarkeit(unittest.TestCase):
+    def test_ampel(self):
+        u = lambda seite, risiko=R(), termin=None, row=None: ls.umsetzbarkeit(seite, row or {'market_cap': 5e9, 'currency': 'USD'}, risiko, termin, {'USD': 1.05}, JETZT)
+        g = u('long')
+        self.assertEqual((g['ampel'], g['gruende'], g['groesse']), ('gruen', [], 1.0))
+        self.assertEqual(u('long', R(abst=-0.2))['ampel'], 'gelb')
+        self.assertIn('fallendes Messer', u('long', R(abst=-0.2))['gruende'][0])
+        self.assertEqual(u('short', R(abst=-0.2))['ampel'], 'gruen', 'Short unter dem Schnitt ist kein Problem')
+        self.assertEqual(u('short', R(abst=0.35))['ampel'], 'rot')
+        self.assertEqual(u('long', R(vol=0.6))['ampel'], 'gelb'); self.assertEqual(u('long', R(vol=0.9))['ampel'], 'rot')
+        self.assertEqual(u('long', R(vol=0.9))['groesse'], 0.33)
+        self.assertEqual(u('long', R(vol=0.1))['groesse'], 2.0, 'begrenzt')
+        self.assertEqual(u('long', termin='2026-12-10')['gruende'], ['Zahlen in 10 Tagen'])
+        self.assertEqual(u('long', termin='2027-01-30')['ampel'], 'gruen')
+        self.assertEqual(u('long', row={'market_cap': 1e9, 'currency': 'USD'})['gruende'], ['Börsenwert unter 2 Mrd EUR'])
+        self.assertIsNone(u('long', row={'market_cap': 1e9, 'currency': 'XXX'})['eingaben']['boersenwert_eur'], 'ohne Kurs kein Euro-Wert, kein Ersatz')
+        self.assertEqual(u('long', R(vol=0.6, abst=-0.4))['ampel'], 'rot', 'rot schlägt gelb')
+
+    def test_offen_ohne_frische_statistik(self):
+        u = lambda risiko: ls.umsetzbarkeit('long', {}, risiko, None, {}, JETZT)['ampel']
+        self.assertEqual(u(None), 'offen'); self.assertEqual(u(R(abruf='2026-11-28T00:00:00Z')), 'offen')
+        self.assertEqual(u({'retrievedAt': '2026-11-30T06:00:00Z', 'statistics': {'vol': None, 'sma200Abstand': 0.1}}), 'offen')
+
+    def test_paare_gleiche_gruppe_nicht_rot(self):
+        L = [z(1, 0.09, sektor='A'), z(2, 0.09, sektor='B'), z(3, 0.09, sektor='C')]
+        S = [z(11, -0.01, sektor='A'), z(12, -0.01, sektor='A'), z(13, -0.01, sektor='B', region='Japan'), z(14, -0.01, sektor='C')]
+        amp = {'NYSE:T11': {'ampel': 'rot'}, 'NYSE:T12': {'ampel': 'gelb'}, 'NYSE:T13': {'ampel': 'gruen'}, 'NYSE:T14': {'ampel': 'gruen'}, 'NYSE:T03': {'ampel': 'rot'}}
+        self.assertEqual([(p['long'], p['short']) for p in ls.paare(L, S, amp)], [('NYSE:T01', 'NYSE:T12')], 'B: andere Region; C: Long rot')
+
+    def test_messung_nach_ampel(self):
+        with tempfile.TemporaryDirectory() as d:
+            o, a = pathlib.Path(d) / 's', pathlib.Path(d) / 'a'
+            o.mkdir()
+            t0 = [z(i, (i + 1) / 1000) for i in range(25)]
+            schreibe(o, '2026-12-01', t0)
+            schreibe(o, '2026-12-31', [{**x, 'price': 110.0 if i >= 20 else 100.0} for i, x in enumerate(t0)])
+            self.assertTrue(ls.ampel_schreiben({'stand': '2026-12-01 05:00 UTC', 'ampel_fuenftel': {'long': {f'NYSE:T{i}': 'gruen' if i < 23 else 'gelb' for i in range(20, 25)}, 'short': {}}}, a))
+            self.assertIsNone(ls.ampel_schreiben({'stand': '2026-12-01 21:00 UTC', 'ampel_fuenftel': {}}, a), 'ein Stand je Tag')
+            na = ls.messen(o, splits_von=lambda s: [], ampel_ordner=a)['horizonte']['1M']['nach_ampel']['long']
+            self.assertEqual((na['gruen']['n'], na['gelb']['n'], na['rot']['n']), (3, 2, 0))
+
+
 if __name__ == '__main__':
     unittest.main()

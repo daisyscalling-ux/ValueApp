@@ -51,6 +51,15 @@ MIN_ZEITRAEUME = 4
 # oder Datenfehler wahrscheinlich. Gemessen 30.11.2026: 10 Titel mit KGV unter 4 (Holcim, Zealand, Porsche SE, LEG, SoftBank …)
 # und 2 mit Verlust über 25 % des Kurses (Stellantis …). Ohne Regel stünden sie oben auf den Listen. Offen statt gewertet.
 EP_GRENZE = 0.25
+# Umsetzbarkeit (seit 30.11.2026, Entscheidung des Nutzers: Ampel und Paare, nur Hinweis). Ändert weder Auswahl noch
+# Reihenfolge; die Messung trennt später nach Ampelfarbe. Gleiche Konstanten in der App (src/lib/long-short.ts).
+TERMIN_TAGE = 14            # Zahlen in höchstens so vielen Tagen: gelb (Kurssprung in beide Richtungen)
+TREND_GELB, TREND_ROT = 0.15, 0.30   # Abstand zum 200-Tage-Schnitt gegen die Richtung (Long darunter, Short darüber)
+VOL_GELB, VOL_ROT = 0.50, 0.80       # Schwankung pro Jahr
+BOERSENWERT_MIN_EUR = 2e9   # darunter gelb: schwerer handelbar, weniger Derivate
+RISIKO_MAX_ALTER_STUNDEN = 36
+VOL_REFERENZ = 0.30         # Positionsgröße = 0,30 ÷ Schwankung (gleiches Risiko je Position), begrenzt auf 0,25 bis 2
+GROESSE_MIN, GROESSE_MAX = 0.25, 2.0
 GRUENDE = {'kurs': 'ohne Kurs', 'eps': 'ohne Gewinn je Aktie',
            'waehrung': 'Währungskonflikt: Abschluss- und Kurswährung ohne Umrechnung',
            'einmal': f'Gewinnrendite außerhalb von ±{int(EP_GRENZE * 100)} %: Einmaleffekt oder Datenfehler wahrscheinlich',
@@ -116,18 +125,148 @@ def auswahl(zeilen):
             'bewertet': len(bewertet), 'offen': {GRUENDE[k]: v for k, v in offen.items() if v}}
 
 
+def umsetzbarkeit(seite, row, risiko, termin, fx, jetzt):
+    """Ampel für die Umsetzbarkeit als Trade (nur Hinweis). risiko: Eintrag aus cf_risk.json (statistics.vol,
+    sma200Abstand, retrievedAt); termin: nächster Bekanntgabetag (ISO) oder None; fx: {Währung: Einheiten je EUR}.
+    -> {ampel, gruende, eingaben}. Die Eingaben gehen mit in die Datei, damit die App die Ampel selbst nachrechnet."""
+    st_ = (risiko or {}).get('statistics') or {}
+    vol, abst = st_.get('vol'), st_.get('sma200Abstand')
+    abruf = (risiko or {}).get('retrievedAt')
+    mc, cur = row.get('market_cap'), row.get('currency')
+    rate = fx.get(cur) if cur != 'EUR' else 1.0
+    eing = {'vol': round(vol, 4) if _zahl(vol) else None, 'sma200_abstand': round(abst, 4) if _zahl(abst) else None,
+            'risiko_abruf': abruf, 'termin': termin, 'boersenwert_eur': round(mc / rate) if _zahl(mc) and _zahl(rate) and rate > 0 else None}
+    gruende, farbe = [], 'gruen'
+    STUFEN = {'gruen': 0, 'gelb': 1, 'rot': 2}
+
+    def stufe(neu, text):
+        nonlocal farbe
+        gruende.append(text)
+        if STUFEN[neu] > STUFEN[farbe]:
+            farbe = neu
+    try:
+        alt = (jetzt - dt.datetime.fromisoformat(str(abruf).replace('Z', '+00:00'))).total_seconds() / 3600
+    except (TypeError, ValueError):
+        alt = None
+    if eing['vol'] is None or eing['sma200_abstand'] is None or alt is None or alt < 0 or alt > RISIKO_MAX_ALTER_STUNDEN:
+        return {'ampel': 'offen', 'gruende': ['Kursstatistik fehlt oder ist älter als 36 Stunden'], 'eingaben': eing}
+    gegen = -abst if seite == 'long' else abst
+    if gegen > TREND_ROT:
+        stufe('rot', f"{'unter' if seite == 'long' else 'über'} dem 200-Tage-Schnitt um mehr als {int(TREND_ROT * 100)} %")
+    elif gegen > TREND_GELB:
+        stufe('gelb', 'fallendes Messer: mehr als 15 % unter dem 200-Tage-Schnitt' if seite == 'long' else 'starker Aufwärtstrend: mehr als 15 % über dem 200-Tage-Schnitt')
+    if vol > VOL_ROT:
+        stufe('rot', f'Schwankung über {int(VOL_ROT * 100)} % pro Jahr')
+    elif vol > VOL_GELB:
+        stufe('gelb', f'Schwankung über {int(VOL_GELB * 100)} % pro Jahr')
+    if termin:
+        try:
+            tage = (dt.date.fromisoformat(termin[:10]) - jetzt.date()).days
+        except ValueError:
+            tage = None
+        if tage is not None and 0 <= tage <= TERMIN_TAGE:
+            stufe('gelb', f'Zahlen in {tage} Tagen')
+    if eing['boersenwert_eur'] is not None and eing['boersenwert_eur'] < BOERSENWERT_MIN_EUR:
+        stufe('gelb', 'Börsenwert unter 2 Mrd EUR')
+    return {'ampel': farbe, 'gruende': gruende, 'eingaben': eing,
+            'groesse': round(min(GROESSE_MAX, max(GROESSE_MIN, VOL_REFERENZ / vol)), 2) if vol > 0 else None}
+
+
+def paare(longs, short_fuenftel, ampeln):
+    """Paarvorschläge: je Long-Titel der Liste der Short-Titel derselben Gruppe (Sektor und Region) mit dem niedrigsten
+    Rang, dessen Ampel weder rot noch offen ist. Hebt Sektor- und Marktrisiko weitgehend auf. Ein Short-Titel höchstens einmal."""
+    out, benutzt = [], set()
+    for lz in longs:
+        if ampeln.get(lz['s'], {}).get('ampel') == 'rot':
+            continue
+        for sz in short_fuenftel:
+            if sz['sektor'] == lz['sektor'] and sz.get('region') == lz.get('region') and sz['s'] not in benutzt and ampeln.get(sz['s'], {}).get('ampel') not in ('rot', 'offen', None):
+                benutzt.add(sz['s'])
+                out.append({'long': lz['s'], 'short': sz['s'], 'sektor': lz['sektor'], 'region': lz.get('region')})
+                break
+    return out
+
+
+def termine_laden(symbole, ordner=None):
+    """Nächster Bekanntgabetag aus der Ergänzungsdatei (marktreaktion, gleiche Notierung)."""
+    import re
+    ordner = ordner or BASIS / 'daten' / 'fundamentals'
+    out = {}
+    for s in symbole:
+        try:
+            d = json.loads((ordner / (re.sub(r'[^A-Za-z0-9._-]', '_', s) + '.json')).read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            continue
+        m = d.get('marktreaktion') or {}
+        if d.get('symbol') == s and m.get('method') == 'earnings_reaction_2d_local_index_v1' and m.get('naechster_termin'):
+            out[s] = str(m['naechster_termin'])[:10]
+    return out
+
+
+def fx_laden(pfad=None):
+    try:
+        d = json.loads((pfad or BASIS / 'daten' / 'cf_ecb_fx.json').read_text(encoding='utf-8'))
+        return dict(d['rates'][d['lastObservation']])
+    except (OSError, ValueError, KeyError):
+        return {}
+
+
 KONTEXT = ('name', 'isin', 'currency', 'country', 'fair_value', 'target_12m', 'kauf_urteil', 'fv_confidence', 'value_trap', 'health', 'lifecycle_phase', 'price_day', 'pe')
 
 
-def liste_aus_universum(u):
+def liste_aus_universum(u, risiko=None, termine=None, fx=None, jetzt=None):
     """Heutige Listen aus cf_universum.json, mit Kontext je Titel (ändert die Reihenfolge nicht)."""
     stand = stand_aus_universum(u)
     roh = {r.get('listing_symbol'): r for r in u.get('kandidaten') or []}
     a = auswahl(stand['zeilen'])
     knapp = lambda z: {'s': z['s'], 'sektor': z['sektor'], 'ep': z['ep'], 'rang': z['rang'], 'sektor_n': z['sektor_n'], 'price': z['price'], 'kind': z.get('kind'), 'region': z.get('region'),
                        **{k: roh.get(z['s'], {}).get(k) for k in KONTEXT}}
-    return {'stand': u.get('stand'), 'fv_regeln': fv_regeln(u.get('stand')), 'long': [knapp(z) for z in a['long']], 'short': [knapp(z) for z in a['short']],
+    jetzt = jetzt or dt.datetime.now(dt.timezone.utc)
+    risiko = risiko or {}
+    termine = termine if termine is not None else {}
+    fx = fx or {}
+    ampeln = {}
+    for seite, key in (('long', 'long_fuenftel'), ('short', 'short_fuenftel')):
+        for z in a[key]:
+            ampeln[z['s']] = umsetzbarkeit(seite, roh.get(z['s'], {}), risiko.get(z['s']), termine.get(z['s']), fx, jetzt)
+    mit = lambda z: {**knapp(z), 'umsetzbarkeit': ampeln.get(z['s'])}
+    pa = paare(a['long'], a['short_fuenftel'], ampeln)
+    partner = {p['short'] for p in pa} - {z['s'] for z in a['short']}
+    return {'stand': u.get('stand'), 'fv_regeln': fv_regeln(u.get('stand')), 'long': [mit(z) for z in a['long']], 'short': [mit(z) for z in a['short']],
+            'paare': pa, 'paar_partner': [mit(z) for z in a['short_fuenftel'] if z['s'] in partner],
+            'ampel_fuenftel': {seite: {z['s']: ampeln[z['s']]['ampel'] for z in a[key]} for seite, key in (('long', 'long_fuenftel'), ('short', 'short_fuenftel'))},
             'fuenftel': {'long': len(a['long_fuenftel']), 'short': len(a['short_fuenftel'])}, 'bewertet': a['bewertet'], 'offen': a['offen']}
+
+
+AMPEL = BASIS / 'daten' / 'long_short' / 'ampel'
+
+
+def ampel_schreiben(heute, ordner=AMPEL):
+    """Ampelfarben der ganzen Fünftel für den Tag des Universumsstands, einmal je Tag (nie überschrieben). Die Messung
+    trennt damit später, ob die als umsetzbar (grün) markierten Titel anders liefen."""
+    tag = str(heute.get('stand') or '')[:10]
+    try:
+        dt.date.fromisoformat(tag)
+    except ValueError:
+        return None
+    ordner.mkdir(parents=True, exist_ok=True)
+    pfad = ordner / f'{tag}.json'
+    if pfad.exists():
+        return None
+    pfad.write_text(json.dumps({'method': METHOD, 'stand': heute['stand'], 'ampel': heute['ampel_fuenftel']}, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+    return pfad
+
+
+def _ampeln(ordner):
+    out = {}
+    for f in sorted(ordner.glob('*.json')) if ordner.exists() else []:
+        try:
+            d = json.loads(f.read_text(encoding='utf-8'))
+        except ValueError:
+            continue
+        if d.get('method') == METHOD:
+            out[f.name[:10]] = d.get('ampel') or {}
+    return out
 
 
 def _staende(ordner):
@@ -138,13 +277,15 @@ def _staende(ordner):
     return out
 
 
-def messen(ordner=STAENDE, splits_von=splits_laden):
+def messen(ordner=STAENDE, splits_von=splits_laden, ampel_ordner=AMPEL):
     """Long gegen Short je Zeitraum, für die angezeigte Liste und die ganzen Fünftel (marktbereinigt)."""
     staende = _staende(ordner)
+    ampeln = _ampeln(ampel_ordner)
     splits, erg = {}, {}
     for name, h in HORIZONTE.items():
         werte = {g: {'long': [], 'short': []} for g in ('liste', 'fuenftel')}
         ohne = {g: 0 for g in ('liste', 'fuenftel')}   # Listentitel ohne gültige Rendite (kein Schlusskurs, Identität, Region)
+        nach_ampel = {seite: {f: [] for f in ('gruen', 'gelb', 'rot', 'offen')} for seite in ('long', 'short')}
         starts = []
         for t0, d0 in staende:
             # Stände ohne einen einzigen geprüften Schlusskurs (vor dem 21.11.2026) sind kein Startpunkt der Messung.
@@ -180,6 +321,13 @@ def messen(ordner=STAENDE, splits_von=splits_laden):
                             genutzt = True
                         else:
                             ohne[gruppe] += 1
+            am = ampeln.get(t0.date().isoformat())
+            if am:
+                for seite, key in (('long', 'long_fuenftel'), ('short', 'short_fuenftel')):
+                    for z in a[key]:
+                        x, f = roh.get(z['s']), (am.get(seite) or {}).get(z['s'])
+                        if x and x[0] in med and f in nach_ampel[seite]:
+                            nach_ampel[seite][f].append(x[1] - med[x[0]])
             if genutzt:
                 starts.append(t0)
         res = {'starttage': len(starts), 'unabhaengige_zeitraeume': (starts[-1] - starts[0]).days // h + 1 if starts else 0}
@@ -189,22 +337,30 @@ def messen(ordner=STAENDE, splits_von=splits_laden):
             res[gruppe] = {'n_long': len(lo), 'n_short': len(sh), 'ohne_rendite': ohne[gruppe],
                            'long_pct': round(st.mean(lo) * 100, 2) if lo else None, 'short_pct': round(st.mean(sh) * 100, 2) if sh else None,
                            'abstand_pp': round((st.mean(lo) - st.mean(sh)) * 100, 2) if lo and sh else None}
+        res['nach_ampel'] = {seite: {f: {'n': len(v), 'pct': round(st.mean(v) * 100, 2) if v else None} for f, v in fs.items()} for seite, fs in nach_ampel.items()}
         erg[name] = res
     return {'staende': len(staende), 'erster_stand': staende[0][0].date().isoformat() if staende else None, 'horizonte': erg}
 
 
-def dokument(u, ordner=STAENDE, jetzt=None, splits_von=splits_laden):
+def dokument(u, ordner=STAENDE, jetzt=None, splits_von=splits_laden, risiko=None, termine=None, fx=None, ampel_ordner=AMPEL):
     jetzt = jetzt or dt.datetime.now(dt.timezone.utc)
+    heute = liste_aus_universum(u, risiko, termine, fx, jetzt)
     return {'schema': 1, 'method': METHOD, 'erstellt': jetzt.isoformat(timespec='seconds'), 'scoreContribution': 0,
-            'regeln': {'ep_grenze': EP_GRENZE, 'min_sektor': MIN_SEKTOR, 'fuenftel': FUENFTEL, 'liste': LISTE, 'je_sektor': JE_SEKTOR, 'horizonte_tage': HORIZONTE,
+            'regeln': {'termin_tage': TERMIN_TAGE, 'trend_gelb': TREND_GELB, 'trend_rot': TREND_ROT, 'vol_gelb': VOL_GELB, 'vol_rot': VOL_ROT,
+                       'boersenwert_min_eur': BOERSENWERT_MIN_EUR, 'risiko_max_alter_stunden': RISIKO_MAX_ALTER_STUNDEN, 'vol_referenz': VOL_REFERENZ,
+                       'ep_grenze': EP_GRENZE, 'min_sektor': MIN_SEKTOR, 'fuenftel': FUENFTEL, 'liste': LISTE, 'je_sektor': JE_SEKTOR, 'horizonte_tage': HORIZONTE,
                        'toleranz_tage': TOLERANZ_TAGE, 'min_region': MIN_REGION, 'min_zeitraeume': MIN_ZEITRAEUME},
             'grundlage': 'Rückblick 2008–2025: Gewinnrendite bestes Fünftel +9,9 % gegen schlechtestes +3,8 % Überrendite im Jahr; Momentum und Qualität ohne Vorteil.',
-            'heute': liste_aus_universum(u), 'messung': messen(ordner, splits_von)}
+            'heute': {k: v for k, v in heute.items() if k != 'ampel_fuenftel'}, 'messung': messen(ordner, splits_von, ampel_ordner),
+            '_ampel_fuenftel': heute['ampel_fuenftel']}
 
 
 if __name__ == '__main__':
     u = json.loads((BASIS / 'daten' / 'cf_universum.json').read_text(encoding='utf-8'))
-    doc = dokument(u)
+    risiko = json.loads((BASIS / 'daten' / 'cf_risk.json').read_text(encoding='utf-8')).get('stocks') or {}
+    roh = [r.get('listing_symbol') for r in u.get('kandidaten') or [] if r.get('listing_symbol')]
+    doc = dokument(u, risiko=risiko, termine=termine_laden(roh), fx=fx_laden())
+    print('Ampel-Stand:', ampel_schreiben({'stand': doc['heute']['stand'], 'ampel_fuenftel': doc.pop('_ampel_fuenftel')}))
     try:
         alt = json.loads(ZIEL.read_text(encoding='utf-8'))
     except (OSError, ValueError):

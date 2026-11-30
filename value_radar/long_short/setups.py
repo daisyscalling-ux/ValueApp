@@ -165,6 +165,8 @@ def bewerten(seite, e, jetzt):
 
 
 def termine_und_reaktionen(symbole, ordner=None):
+    """Marktreaktion und Yahoo-Symbol je Notierung aus der Ergänzungsdatei (nur bei gleicher Notierung). Das Yahoo-Symbol
+    braucht die App für den laufenden Kurs der angezeigten Setups (Live-Plan, seit 30.11.2026)."""
     ordner = ordner or BASIS / 'daten' / 'fundamentals'
     out = {}
     for s in symbole:
@@ -173,7 +175,8 @@ def termine_und_reaktionen(symbole, ordner=None):
         except (OSError, ValueError):
             continue
         if d.get('symbol') == s:
-            out[s] = d.get('marktreaktion')
+            m = d.get('marktreaktion')
+            out[s] = {**m, '_yahoo': d.get('yahoo_symbol')} if isinstance(m, dict) else {'_yahoo': d.get('yahoo_symbol')}
     return out
 
 
@@ -195,7 +198,9 @@ def setups(u, risiko, reaktionen, jetzt):
         for seite, b in (('long', b_long), ('short', b_short)):
             if b['status'] == 'setup':
                 zaehl[f'setup_{seite}'] += 1
+                y = (reaktionen.get(s) or {}).get('_yahoo')
                 kandidaten[seite].append({'s': s, 'name': r.get('name'), 'sektor': r.get('sector'), 'region': region(r.get('country')), 'currency': r.get('currency'),
+                                          'yahoo': y if isinstance(y, str) and re.fullmatch(r'[A-Za-z0-9.^=-]{1,24}', y) else None,
                                           'price': r['price'], 'score': b['score'], 'eingaben': e, 'bewertung': b,
                                           'kontext': {k: r.get(k) for k in ('fair_value', 'target_12m', 'kauf_urteil', 'fv_confidence', 'value_trap', 'pe')}})
     out = {}

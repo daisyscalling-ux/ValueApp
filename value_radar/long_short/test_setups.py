@@ -62,6 +62,8 @@ class Liste(unittest.TestCase):
         se = su.setups({'stand': '2026-11-30 05:01 UTC', 'kandidaten': rows}, risiko, {}, JETZT)
         self.assertEqual([x['s'] for x in se['long']], ['NYSE:T00', 'NYSE:T01', 'NYSE:T02', 'NYSE:T05', 'NYSE:T06', 'NYSE:T07'], 'höchstens 3 je Sektor, gleicher Score nach Notierung')
         self.assertEqual((se['zaehlung']['setup_long'], se['zaehlung']['bewertet']), (9, 10))
+        se2 = su.setups({'stand': '2026-11-30 05:01 UTC', 'kandidaten': rows}, risiko, {'NYSE:T00': {'_yahoo': 'T00'}, 'NYSE:T01': {'_yahoo': 'bad symbol!'}}, JETZT)
+        self.assertEqual([x['yahoo'] for x in se2['long'][:2]], ['T00', None], 'Yahoo-Symbol nur mit gültigem Format')
 
 
 class Messung(unittest.TestCase):

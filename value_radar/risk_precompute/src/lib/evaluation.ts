@@ -1,7 +1,7 @@
 import {classifyPlaybook,fairValue,kursziel12m,analystTarget,METHODEN_HERKUNFT,type Fund} from './valuation';
 import {pruefeScannerStand,fvAusScannerStand,zielAusScannerStand,type StandHerkunft} from './scanner-stand';
 import {scoreStock,quantumScore} from './scoring';
-import {altmanZ,type Row} from './scores';
+import {altmanZ,istFinanzwert,type Row} from './scores';
 import {scoresPlus} from './scores_plus';
 import {fundInEur,type EurRate} from './currency';
 import {peerFundsFromRows} from './peer-valuation';
@@ -12,6 +12,8 @@ import {applyForwardEstimate,applySupplement,applyAnalystRatings,applyEarningsSu
 import {applyValueInputs} from './value-inputs';
 import {historyFromRoicRaw,HISTORY_FIELDS,ROIC_RAW_METHOD} from './roic';
 import {financialHealth,healthProfile,healthRank,type HealthDistribution} from './financial-health';
+export const FINANZWERT_BILANZ_METHOD='finanzwert_bilanz_offen_v1';
+export const FINANZWERT_BILANZ_GRUND='Bilanz offen: keine passende Bilanzkennzahl für Banken, Versicherer und REITs (Einlagen und Rückstellungen sind keine Schulden im üblichen Sinn)';
 
 /** One evaluation path; scoring always uses the native statement units. */
 /** peerRows: Universumszeilen aus selectPeers (Einzelanalyse: /api/peers; Pipeline: dieselbe Auswahl). Ohne Peers wie bisher. */
@@ -105,6 +107,14 @@ export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=n
   const hProfile = healthProfile(health), hRank = healthRank(health.score, hProfile, healthDistribution);
   if (hRank) scores.category_scores.health = hRank.score;
   Object.assign(scores, { _health_source: hRank ? 'risiko_rang' : health.score !== null ? 'kennzahlen_ohne_rang' : 'kennzahlen', _health_risk: health, _health_raw: health.score, _health_profile: hProfile, _health_rank_n: hRank?.n ?? null });
+  // Finanzwerte ohne Risiko-Rang (seit 30.11.2026, Entscheidung des Nutzers, finanzwert_bilanz_offen_v1): Für Banken,
+  // Versicherer und REITs passt keine allgemeine Bilanzkennzahl (Einlagen und Versicherungsrückstellungen sind keine Schulden
+  // im üblichen Sinn; ROIC, Cashflow/Verbindlichkeiten, D/E und Nettoschulden/EBITDA verzerren). Bilanz bleibt offen; der
+  // Composite verteilt das Gewicht auf die übrigen Bereiche. Vorher Median 43 gegen 52 bei den übrigen Firmen (55 Titel).
+  if (!hRank && istFinanzwert(fund.sector as string, fund as Row)) {
+    (scores.category_scores as Record<string, number | null>).health = null;
+    Object.assign(scores, { _health_source: 'offen_finanzwert', _health_grund: FINANZWERT_BILANZ_GRUND, _health_teile: [] });
+  }
 
   // Composite mit den neuen Werten neu bilden (gleiche Gewichte, aber
   // Katalysator rausnehmen+renormalisieren, wenn keine Signale da).

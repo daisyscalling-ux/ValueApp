@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "fv_vs_target_forward_v2",
- "erstellt": "2026-11-30T09:43:27+00:00",
+ "erstellt": "2026-11-30T14:43:50+00:00",
  "regeln": {
   "min_abstand": 0.05,
   "unentschieden": 0.02,
@@ -24,7 +24,8 @@
    "kohorte": "vorversion",
    "method": "fv_vs_target_forward_v1",
    "eintraege": 618,
-   "sha256": "32955d3c2ef203707fa189d19a1d4146c226fdbb12ebd9b58c1412cf23c01c78"
+   "gleichlaeufig": 0,
+   "sha256": "932e3dc9887cd26407ac5ccc2ff72f51cd1d03cc46a5a3af0d74712259506a22"
   },
   {
    "datei": "2026-11-14T2242.json",
@@ -32,7 +33,8 @@
    "kohorte": "vorversion",
    "method": "fv_vs_target_forward_v1",
    "eintraege": 603,
-   "sha256": "6f6d7c8f2e9a54a1bb131fdcff113d6a5103b76c3f3567bfa0de0b82b0323ebb"
+   "gleichlaeufig": 0,
+   "sha256": "18b98f30253e8a91979098e5fb3f6c7903a1f1facbf726c5a34f235f24ab7972"
   },
   {
    "datei": "2026-11-15T1720.json",
@@ -40,7 +42,8 @@
    "kohorte": "vorversion",
    "method": "fv_vs_target_forward_v1",
    "eintraege": 605,
-   "sha256": "32ffc64d2525e5f452b223b66951fae8cefe9d4f33624f5cf3f9079164b83cdc"
+   "gleichlaeufig": 0,
+   "sha256": "807e8b21aea340995e3f123338cfe6f6ce3be6cf869510d0ae97b5495c421332"
   },
   {
    "datei": "2026-11-16T2103.json",
@@ -48,7 +51,8 @@
    "kohorte": "vorversion",
    "method": "fv_vs_target_forward_v1",
    "eintraege": 647,
-   "sha256": "9e76c113951267c54d0006413b8db915dbb97dd69e5f85998a9dafa512e1c70f"
+   "gleichlaeufig": 0,
+   "sha256": "f33ce7e6b5b12ced20529f0a4d433f96f64035955f089bdf272a628e66613bb9"
   },
   {
    "datei": "2026-11-17T2231.json",
@@ -56,7 +60,8 @@
    "kohorte": "vorversion",
    "method": "fv_vs_target_forward_v1",
    "eintraege": 310,
-   "sha256": "8a3cb3fa5ec29dda8187de2996def4d5f588f3241fb27c11fe358d4481cf58d5"
+   "gleichlaeufig": 0,
+   "sha256": "fe3389da402f1a7945489fb9867364ae6f208d6238b52e5d6f03b71fdd6aad2c"
   },
   {
    "datei": "2026-11-18T1434.json",
@@ -64,7 +69,8 @@
    "kohorte": "vorversion",
    "method": "fv_vs_target_forward_v1",
    "eintraege": 315,
-   "sha256": "696f025a4ce2232fa6f4633fa31f3d726b17925029df064fcf84f881045beadc"
+   "gleichlaeufig": 0,
+   "sha256": "a091cad2c11cb04d9806756a9797fd07bf35ee19e4bc4b4a0b1f20f823c9604e"
   },
   {
    "datei": "2026-11-19T1304.json",
@@ -72,7 +78,8 @@
    "kohorte": "vorversion",
    "method": "fv_vs_target_forward_v1",
    "eintraege": 316,
-   "sha256": "043f1cf8e0d6c7d73777e062bd9dc68bce4454b25e551969be7b5619f3dcc0ea"
+   "gleichlaeufig": 0,
+   "sha256": "4df436174570e8f6f9cbb4cba84dac6cc7b1dcb71cefcafb34d2c9e7539e12ea"
   },
   {
    "datei": "2026-11-21T0025.json",
@@ -80,7 +87,8 @@
    "kohorte": "aktuell_vor_29_11_2026",
    "method": "fv_vs_target_forward_v2",
    "eintraege": 313,
-   "sha256": "b8a2224db4305a1971006b06a69cddedc8df3c4b91bce51906083891d501ee64"
+   "gleichlaeufig": 549,
+   "sha256": "30d84a9a4ad00cce1538d51ede1cb357eed12095c746c8fcca4d05c2f78f6739"
   },
   {
    "datei": "2026-11-22T0338.json",
@@ -88,7 +96,8 @@
    "kohorte": "aktuell_vor_29_11_2026",
    "method": "fv_vs_target_forward_v2",
    "eintraege": 299,
-   "sha256": "48ae78d395f8710f7b71d1babaddc48fedd2289cc63a7b86f0d50d0316fca21c"
+   "gleichlaeufig": 541,
+   "sha256": "ed91055d3b5ba35d7511c69bb7cdb3c626208c1d0d7aebff0f3162b86f95815b"
   },
   {
    "datei": "2026-11-23T0348.json",
@@ -96,7 +105,8 @@
    "kohorte": "aktuell_vor_29_11_2026",
    "method": "fv_vs_target_forward_v2",
    "eintraege": 301,
-   "sha256": "a3aefd745df9e3ff4cbaeb850d7d781baf72c7aa89033ca08f06ffe81c32ef92"
+   "gleichlaeufig": 539,
+   "sha256": "1595babcf17ef6d2247e6d8ee089b72942fdf8331dc0ea1ae29a8b3432c9af68"
   },
   {
    "datei": "2026-11-24T0717.json",
@@ -104,7 +114,8 @@
    "kohorte": "aktuell_vor_29_11_2026",
    "method": "fv_vs_target_forward_v2",
    "eintraege": 254,
-   "sha256": "f1f08069b3011220e8680a51aee474824d63ea6a8841c98b0b6907584ea4594e"
+   "gleichlaeufig": 413,
+   "sha256": "2b4cbdac0760f537d7a634b507784a65ca90ac02c4a384743bfaf4764339985d"
   },
   {
    "datei": "2026-11-25T0654.json",
@@ -112,7 +123,8 @@
    "kohorte": "aktuell_vor_29_11_2026",
    "method": "fv_vs_target_forward_v2",
    "eintraege": 246,
-   "sha256": "0d25035bf3fab401b62e1cb84d061baabb07d2d737b45fce7a4df9f823ee30af"
+   "gleichlaeufig": 419,
+   "sha256": "acd44b947c5dee926ec5e23f65cf5e170eacb4bcd5307cfbe80c5dbe3b5ec9d8"
   },
   {
    "datei": "2026-11-26T0609.json",
@@ -120,7 +132,8 @@
    "kohorte": "aktuell_vor_29_11_2026",
    "method": "fv_vs_target_forward_v2",
    "eintraege": 247,
-   "sha256": "06faf7942e0da8f44f9e1bf9afb1824e5b5fa6528f9400d166e53ce0a371c15d"
+   "gleichlaeufig": 423,
+   "sha256": "d2eec79e971e99f14c17127bc1681a006763de53e8f09e6852d3bf57b14d2e27"
   },
   {
    "datei": "2026-11-27T0556.json",
@@ -128,7 +141,8 @@
    "kohorte": "aktuell_vor_29_11_2026",
    "method": "fv_vs_target_forward_v2",
    "eintraege": 239,
-   "sha256": "90cd4568a8bf36a5436fcd41efc88eb803b4befd1a5cc7125ec228684db8797f"
+   "gleichlaeufig": 414,
+   "sha256": "686cbd8e3912dc289bdf5776dc6a7de8860dc6875d7f0e5ccfb6b7f4f3eef8cf"
   },
   {
    "datei": "2026-11-28T0516.json",
@@ -136,7 +150,8 @@
    "kohorte": "aktuell_vor_29_11_2026",
    "method": "fv_vs_target_forward_v2",
    "eintraege": 274,
-   "sha256": "f7a8f16c02df72fdb902de4c25b78bbf448e1245bf6e02a7865894fd79ce3999"
+   "gleichlaeufig": 511,
+   "sha256": "35a9cea766ff74f32271ba01fc409e5a59f9abbbc3dae091a8297a7adb90bc7b"
   },
   {
    "datei": "2026-11-29T0416.json",
@@ -144,7 +159,8 @@
    "kohorte": "aktuell_vor_29_11_2026",
    "method": "fv_vs_target_forward_v2",
    "eintraege": 276,
-   "sha256": "f0a057ad50ed552032be7d9a68c50f0d00cfdf94d2fd7eadce002fdb1b042bf9"
+   "gleichlaeufig": 511,
+   "sha256": "fc16933189004a8586f3396ca0aae69939a0f90d794d0d83593374ef84676f01"
   },
   {
    "datei": "2026-11-30T0501.json",
@@ -152,7 +168,8 @@
    "kohorte": "aktuell",
    "method": "fv_vs_target_forward_v2",
    "eintraege": 175,
-   "sha256": "414d5a7464ff5b47eb00daf5fe1897cf214704f0a843dcd0d24571abd911a051"
+   "gleichlaeufig": 428,
+   "sha256": "1b3a2514ec08264bca63bce4864ae2a97c60216b451983715a76cd5c1564acfe"
   }
  ],
  "splits_ab": "2026-11-13",

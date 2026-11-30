@@ -3,7 +3,8 @@ name: fv-verlauf
 # als Rueckfall ein Punkt je Titel und Kalendertag (Fair Value, Kurs, Verlaesslichkeit, Modell, Methodenstand). Die App
 # zeigt ihn unter "Verlauf" in der Einzelanalyse.
 # Seit 29.11.2026 zusaetzlich der Signalvergleich (value_radar/signalvergleich): ein Tagesstand der Signale je Titel und die
-# Auswertung gegen spaetere Kurse (nur Messung, keine Wirkung auf Fair Value oder Urteil).
+# Auswertung gegen spaetere Kurse (nur Messung, keine Wirkung auf Fair Value oder Urteil). Seit 30.11.2026 auch Long/Short
+# (value_radar/long_short): Listen nach Gewinnrendite in Sektor und Region und ihre Messung aus denselben Tagesstaenden.
 on:
   workflow_run:
     workflows: [precompute-3tage]
@@ -16,6 +17,7 @@ on:
       - '.github/workflows/fv-verlauf.yml'
       - 'value_radar/fv_verlauf/**'
       - 'value_radar/signalvergleich/**'
+      - 'value_radar/long_short/**'
 concurrency:
   group: fv-verlauf
   cancel-in-progress: false
@@ -36,6 +38,7 @@ jobs:
         run: |
           (cd value_radar/fv_verlauf && python -m unittest -v test_fv_verlauf)
           (cd value_radar/signalvergleich && python -m unittest -v test_signalvergleich)
+          (cd value_radar/long_short && python -m unittest -v test_long_short)
       - name: Tagespunkte eintragen
         if: github.event_name != 'pull_request'
         run: |
@@ -45,13 +48,16 @@ jobs:
         run: |
           python value_radar/signalvergleich/signalvergleich.py stand
           python value_radar/signalvergleich/signalvergleich.py
+      - name: Long/Short (Listen und Messung)
+        if: github.event_name != 'pull_request'
+        run: python value_radar/long_short/long_short.py
       - name: Speichern
         if: github.event_name != 'pull_request'
         shell: bash
         run: |
           git config user.name "value-radar-bot"
           git config user.email "bot@value-radar"
-          git add value_radar/daten/fv_verlauf value_radar/daten/signal_staende value_radar/daten/cf_signalvergleich.json
+          git add value_radar/daten/fv_verlauf value_radar/daten/signal_staende value_radar/daten/cf_signalvergleich.json value_radar/daten/cf_long_short.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Fair-Value-Verlauf und Signalvergleich: Tagesstand [skip ci]"
           for attempt in 1 2 3 4; do

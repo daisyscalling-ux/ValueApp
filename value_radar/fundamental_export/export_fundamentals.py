@@ -502,7 +502,6 @@ def revenue_estimates(revenue,trend,info,ys,now=None):
 QUARTAL_KONSENS_METHOD='consensus_quarter_0q_1q_v1'
 QUARTAL_IST_METHOD='yahoo_quarterly_actuals_v1'
 QUARTAL_TAGE=91            # nominelle Quartalslaenge fuer das abgeleitete Quartalsende
-QUARTAL_HALBJAHR_TAGE=120  # Abstand der letzten beiden Ist-Quartale darueber: Halbjahresberichter
 QUARTAL_IST_MAX=12         # so viele Ist-Quartale bleiben gespeichert (fuer die Nachpruefung, auch wenn Yahoo sie nicht mehr liefert)
 
 def quartal_konsens(eps,revenue,info,ys,now=None):
@@ -548,7 +547,10 @@ def quartal_ist(frame,info,ys,now=None):
   try:end=dt.datetime.fromisoformat(str(key).replace('Z','+00:00')).date()
   except ValueError:continue
   c=col or {};rev=number(c.get('Total Revenue'));eps=number(c.get('Diluted EPS'))
-  if rev is None or rev<=0:continue
+  # Yahoo laesst einzelne Werte leer (Amazon Q2 2026 ohne Umsatz). Das Quartal bleibt, der fehlende Wert ist None
+  # (seit 30.11.2026; vorher fiel das Quartal weg und erzeugte eine scheinbare Halbjahresluecke bei 41 US-Titeln).
+  if rev is not None and rev<=0:rev=None
+  if rev is None and eps is None:continue
   out['quartale'].append({'quarter_end':end.isoformat(),'revenue':rev,'eps_diluted':eps})
  out['quartale'].sort(key=lambda q:q['quarter_end'],reverse=True)
  if not out['currency']:out['reason']='Waehrung fehlt'
@@ -561,21 +563,35 @@ def quartale_zusammenfuehren(neu,alt):
  eine Schaetzung auch dann findet, wenn Yahoo das Quartal nicht mehr liefert. Nur gleiche Methode und Waehrung."""
  if not neu:return alt if alt and alt.get('method')==QUARTAL_IST_METHOD else None
  if not alt or alt.get('method')!=QUARTAL_IST_METHOD or alt.get('currency')!=neu.get('currency'):return neu
+ je={q.get('quarter_end'):q for q in alt.get('quartale') or []}
  da={q['quarter_end'] for q in neu.get('quartale') or []}
+ neue=[]
+ for q in neu.get('quartale') or []:
+  a=je.get(q['quarter_end']) or {}
+  # Leerer Wert im neuen Abruf, Wert im alten Stand desselben Quartals: uebernehmen und kennzeichnen.
+  felder=[k for k in ('revenue','eps_diluted') if q.get(k) is None and a.get(k) is not None]
+  neue.append({**q,**{k:a[k] for k in felder},'ergaenzt_aus_vorstand':felder} if felder else q)
  alte=[{**q,'aus_vorstand':True} for q in alt.get('quartale') or [] if q.get('quarter_end') not in da]
- m={**neu,'quartale':sorted((neu.get('quartale') or [])+alte,key=lambda q:q['quarter_end'],reverse=True)[:QUARTAL_IST_MAX]}
+ m={**neu,'quartale':sorted(neue+alte,key=lambda q:q['quarter_end'],reverse=True)[:QUARTAL_IST_MAX]}
  if m['quartale']:m['usable'],m['reason']=True,None
  return m
 
-def halbjahr_pruefen(konsens,ist):
- """Halbjahresberichter: liegen die letzten beiden Ist-Quartale mehr als 120 Tage auseinander, ist ein Quartalskonsens
- nicht vergleichbar (Yahoo fuehrt dort teils Halbjahre als „Quartal“). Dann usable=False mit Grund."""
+QUARTAL_BEWEIS_TAGE=100   # ein Abstand bis hierhin zwischen zwei berichteten Perioden beweist Quartalsberichte
+
+def halbjahr_pruefen(konsens,ist,ueberraschungen=None):
+ """Halbjahresberichter: keine zwei der letzten berichteten Perioden (Ist-Quartale und Gewinnueberraschungen zusammen)
+ liegen hoechstens 100 Tage auseinander. Seit 30.11.2026: Ein einziger Quartalsabstand beweist Quartalsberichte. Vorher
+ zaehlte nur die letzte Luecke, und eine fehlende Yahoo-Spalte sperrte 41 US-Quartalsberichter (Amazon, Boeing, Abbott).
+ Dann usable=False mit Grund."""
  if not konsens or not konsens.get('usable'):return konsens
- q=(ist or {}).get('quartale') or []
- if len(q)>=2:
-  try:gap=(dt.date.fromisoformat(q[0]['quarter_end'])-dt.date.fromisoformat(q[1]['quarter_end'])).days
-  except (KeyError,ValueError):gap=None
-  if gap is not None and gap>QUARTAL_HALBJAHR_TAGE:return {**konsens,'usable':False,'reason':f'Halbjahresberichter: letzte Ist-Zahlen {gap} Tage auseinander'}
+ enden=set()
+ for q in ((ist or {}).get('quartale') or [])+((ueberraschungen or {}).get('quarters') or []):
+  try:enden.add(dt.date.fromisoformat(str(q.get('quarter_end'))[:10]))
+  except ValueError:pass
+ e=sorted(enden,reverse=True)[:6]
+ if len(e)>=2:
+  gaps=[(x-y).days for x,y in zip(e,e[1:])]
+  if min(gaps)>QUARTAL_BEWEIS_TAGE:return {**konsens,'usable':False,'reason':f'Halbjahresberichter: berichtete Perioden mindestens {min(gaps)} Tage auseinander'}
  return konsens
 
 def quartale_abrufen(alt,termine,heute=None):
@@ -954,7 +970,7 @@ def main():
    # Marktreaktion (seit 29.11.2026): ohne Neuabruf den gespeicherten Stand behalten; Leitindex je Lauf einmal abrufen.
    # Quartale (seit 30.11.2026): Ist-Zahlen nur beim Terminabruf neu, sonst gespeicherter Stand; Halbjahresberichter offen.
    data['quartal_ist']=quartale_zusammenfuehren(data.get('quartal_ist'),(old or {}).get('quartal_ist'))
-   data['quartal_konsens']=halbjahr_pruefen(data.get('quartal_konsens'),data.get('quartal_ist'))
+   data['quartal_konsens']=halbjahr_pruefen(data.get('quartal_konsens'),data.get('quartal_ist'),data.get('surprises'))
    if data.get('marktreaktion') is None and (old or {}).get('marktreaktion'):data['marktreaktion']=old['marktreaktion']
    else:data['marktreaktion']=reaktion_zusammenfuehren(data.get('marktreaktion'),(old or {}).get('marktreaktion'))
    if data.get('marktreaktion'):

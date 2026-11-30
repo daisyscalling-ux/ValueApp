@@ -1,9 +1,17 @@
 {
  "schema": 1,
  "method": "long_short_ep_sector_v1",
- "erstellt": "2026-11-30T15:46:44+00:00",
+ "erstellt": "2026-11-30T16:18:21+00:00",
  "scoreContribution": 0,
  "regeln": {
+  "termin_tage": 14,
+  "trend_gelb": 0.15,
+  "trend_rot": 0.3,
+  "vol_gelb": 0.5,
+  "vol_rot": 0.8,
+  "boersenwert_min_eur": 2000000000.0,
+  "risiko_max_alter_stunden": 36,
+  "vol_referenz": 0.3,
   "ep_grenze": 0.25,
   "min_sektor": 10,
   "fuenftel": 0.2,
@@ -45,7 +53,19 @@
     "health": 28,
     "lifecycle_phase": "unknown",
     "price_day": "2026-11-27",
-    "pe": 4.1
+    "pe": 4.1,
+    "umsetzbarkeit": {
+     "ampel": "gruen",
+     "gruende": [],
+     "eingaben": {
+      "vol": 0.2916,
+      "sma200_abstand": -0.1179,
+      "risiko_abruf": "2026-11-29T18:18:49.640Z",
+      "termin": "2027-03-05",
+      "boersenwert_eur": 15094083440
+     },
+     "groesse": 1.03
+    }
    },
    {
     "s": "NYSE:ALL",
@@ -68,7 +88,19 @@
     "health": 50,
     "lifecycle_phase": "mature",
     "price_day": "2026-11-27",
-    "pe": 7.2
+    "pe": 7.2,
+    "umsetzbarkeit": {
+     "ampel": "gruen",
+     "gruende": [],
+     "eingaben": {
+      "vol": 0.259,
+      "sma200_abstand": 0.1669,
+      "risiko_abruf": "2026-11-29T18:09:53.413Z",
+      "termin": "2027-02-03",
+      "boersenwert_eur": 61542814780
+     },
+     "groesse": 1.16
+    }
    },
    {
     "s": "NASDAQ:SMCI",
@@ -91,7 +123,22 @@
     "health": 19.3,
     "lifecycle_phase": "hypergrowth",
     "price_day": "2026-11-27",
-    "pe": 7.3
+    "pe": 7.3,
+    "umsetzbarkeit": {
+     "ampel": "rot",
+     "gruende": [
+      "fallendes Messer: mehr als 15 % unter dem 200-Tage-Schnitt",
+      "Schwankung über 80 % pro Jahr"
+     ],
+     "eingaben": {
+      "vol": 0.9495,
+      "sma200_abstand": -0.2616,
+      "risiko_abruf": "2026-11-29T18:08:13.675Z",
+      "termin": "2027-02-02",
+      "boersenwert_eur": 14295192334
+     },
+     "groesse": 0.32
+    }
    },
    {
     "s": "NYSE:LDOS",
@@ -114,7 +161,19 @@
     "health": 50.1,
     "lifecycle_phase": "mature",
     "price_day": "2026-11-27",
-    "pe": 11.8
+    "pe": 11.8,
+    "umsetzbarkeit": {
+     "ampel": "gruen",
+     "gruende": [],
+     "eingaben": {
+      "vol": 0.3605,
+      "sma200_abstand": -0.0265,
+      "risiko_abruf": "2026-11-29T18:09:18.536Z",
+      "termin": "2027-02-09",
+      "boersenwert_eur": 14672320134
+     },
+     "groesse": 0.83
+    }
    },
    {
     "s": "EURONEXT:SGO",
@@ -137,7 +196,19 @@
     "health": 56.8,
     "lifecycle_phase": "mature",
     "price_day": "2026-11-27",
-    "pe": 12.9
+    "pe": 12.9,
+    "umsetzbarkeit": {
+     "ampel": "gruen",
+     "gruende": [],
+     "eingaben": {
+      "vol": 0.3021,
+      "sma200_abstand": 0.0011,
+      "risiko_abruf": "2026-11-29T18:17:10.609Z",
+      "termin": "2027-02-18",
+      "boersenwert_eur": 36317414803
+     },
+     "groesse": 0.99
+    }
    },
    {
     "s": "NYSE:ZTS",
@@ -160,7 +231,19 @@
     "health": 65.2,
     "lifecycle_phase": "mature",
     "price_day": "2026-11-27",
-    "pe": 13.7
+    "pe": 13.7,
+    "umsetzbarkeit": {
+     "ampel": "gruen",
+     "gruende": [],
+     "eingaben": {
+      "vol": 0.3804,
+      "sma200_abstand": -0.0737,
+      "risiko_abruf": "2026-11-29T18:10:22.536Z",
+      "termin": "2027-02-11",
+      "boersenwert_eur": 30574761632
+     },
+     "groesse": 0.79
+    }
    },
    {
     "s": "NYSE:EIX",
@@ -183,7 +266,19 @@
     "health": 21.9,
     "lifecycle_phase": "mature",
     "price_day": "2026-11-27",
-    "pe": 5.5
+    "pe": 5.5,
+    "umsetzbarkeit": {
+     "ampel": "gruen",
+     "gruende": [],
+     "eingaben": {
+      "vol": 0.3629,
+      "sma200_abstand": -0.0538,
+      "risiko_abruf": "2026-11-29T18:08:52.647Z",
+      "termin": "2027-02-17",
+      "boersenwert_eur": 22310424523
+     },
+     "groesse": 0.83
+    }
    },
    {
     "s": "NYSE:LII",
@@ -206,7 +301,21 @@
     "health": 64.1,
     "lifecycle_phase": "mature",
     "price_day": "2026-11-27",
-    "pe": 15.4
+    "pe": 15.4,
+    "umsetzbarkeit": {
+     "ampel": "gelb",
+     "gruende": [
+      "fallendes Messer: mehr als 15 % unter dem 200-Tage-Schnitt"
+     ],
+     "eingaben": {
+      "vol": 0.4135,
+      "sma200_abstand": -0.2306,
+      "risiko_abruf": "2026-11-29T18:09:20.530Z",
+      "termin": "2027-02-03",
+      "boersenwert_eur": 10928465079
+     },
+     "groesse": 0.73
+    }
    },
    {
     "s": "TSE:4902",
@@ -229,7 +338,21 @@
     "health": 20.4,
     "lifecycle_phase": "mature",
     "price_day": "2026-11-30",
-    "pe": 8.6
+    "pe": 8.6,
+    "umsetzbarkeit": {
+     "ampel": "gelb",
+     "gruende": [
+      "Börsenwert unter 2 Mrd EUR"
+     ],
+     "eingaben": {
+      "vol": 0.4467,
+      "sma200_abstand": -0.1177,
+      "risiko_abruf": "2026-11-29T18:11:05.946Z",
+      "termin": "2027-02-04",
+      "boersenwert_eur": 1491586000
+     },
+     "groesse": 0.67
+    }
    },
    {
     "s": "CPH:NOVO_B",
@@ -252,7 +375,19 @@
     "health": 67.2,
     "lifecycle_phase": "mature",
     "price_day": "2026-11-27",
-    "pe": 12.2
+    "pe": 12.2,
+    "umsetzbarkeit": {
+     "ampel": "gruen",
+     "gruende": [],
+     "eingaben": {
+      "vol": 0.4482,
+      "sma200_abstand": 0.0198,
+      "risiko_abruf": "2026-11-29T18:15:28.433Z",
+      "termin": "2027-02-03",
+      "boersenwert_eur": 165432424400
+     },
+     "groesse": 0.67
+    }
    },
    {
     "s": "LSE:INVP",
@@ -275,7 +410,19 @@
     "health": 53.5,
     "lifecycle_phase": "unknown",
     "price_day": "2026-11-27",
-    "pe": 7.5
+    "pe": 7.5,
+    "umsetzbarkeit": {
+     "ampel": "gruen",
+     "gruende": [],
+     "eingaben": {
+      "vol": 0.2442,
+      "sma200_abstand": -0.0721,
+      "risiko_abruf": "2026-11-29T18:20:51.923Z",
+      "termin": "2027-05-20",
+      "boersenwert_eur": 4243531511
+     },
+     "groesse": 1.23
+    }
    },
    {
     "s": "NASDAQ:LULU",
@@ -298,7 +445,21 @@
     "health": 61.3,
     "lifecycle_phase": "mature",
     "price_day": "2026-11-27",
-    "pe": 8.1
+    "pe": 8.1,
+    "umsetzbarkeit": {
+     "ampel": "gelb",
+     "gruende": [
+      "Zahlen in 8 Tagen"
+     ],
+     "eingaben": {
+      "vol": 0.4623,
+      "sma200_abstand": -0.1469,
+      "risiko_abruf": "2026-11-29T18:08:05.020Z",
+      "termin": "2026-12-08",
+      "boersenwert_eur": 10409067128
+     },
+     "groesse": 0.65
+    }
    },
    {
     "s": "STO:ERIC_B",
@@ -321,7 +482,19 @@
     "health": 75.5,
     "lifecycle_phase": "mature",
     "price_day": "2026-11-27",
-    "pe": 12.6
+    "pe": 12.6,
+    "umsetzbarkeit": {
+     "ampel": "gruen",
+     "gruende": [],
+     "eingaben": {
+      "vol": 0.3168,
+      "sma200_abstand": 0.0239,
+      "risiko_abruf": "2026-11-29T18:10:42.979Z",
+      "termin": "2027-01-22",
+      "boersenwert_eur": 28391066811
+     },
+     "groesse": 0.95
+    }
    },
    {
     "s": "NASDAQ:CHTR",
@@ -344,7 +517,21 @@
     "health": 18.9,
     "lifecycle_phase": "mature",
     "price_day": "2026-11-27",
-    "pe": 4.2
+    "pe": 4.2,
+    "umsetzbarkeit": {
+     "ampel": "gelb",
+     "gruende": [
+      "Schwankung über 50 % pro Jahr"
+     ],
+     "eingaben": {
+      "vol": 0.5598,
+      "sma200_abstand": -0.0245,
+      "risiko_abruf": "2026-11-29T18:07:45.437Z",
+      "termin": "2027-01-29",
+      "boersenwert_eur": 16072894799
+     },
+     "groesse": 0.54
+    }
    },
    {
     "s": "OSL:ORK",
@@ -367,7 +554,19 @@
     "health": 58.2,
     "lifecycle_phase": "mature",
     "price_day": "2026-11-27",
-    "pe": 9.2
+    "pe": 9.2,
+    "umsetzbarkeit": {
+     "ampel": "gruen",
+     "gruende": [],
+     "eingaben": {
+      "vol": 0.2096,
+      "sma200_abstand": 0.0066,
+      "risiko_abruf": "2026-11-29T18:19:55.861Z",
+      "termin": "2027-02-10",
+      "boersenwert_eur": 9307249225
+     },
+     "groesse": 1.43
+    }
    },
    {
     "s": "MIL:A2A",
@@ -390,7 +589,19 @@
     "health": 20.5,
     "lifecycle_phase": "mature",
     "price_day": "2026-11-27",
-    "pe": 9.3
+    "pe": 9.3,
+    "umsetzbarkeit": {
+     "ampel": "gruen",
+     "gruende": [],
+     "eingaben": {
+      "vol": 0.2076,
+      "sma200_abstand": -0.0339,
+      "risiko_abruf": "2026-11-29T18:20:03.902Z",
+      "termin": "2027-02-17",
+      "boersenwert_eur": 6941362059
+     },
+     "groesse": 1.45
+    }
    },
    {
     "s": "NYSE:CVNA",
@@ -413,7 +624,21 @@
     "health": 37.6,
     "lifecycle_phase": "hypergrowth",
     "price_day": "2026-11-27",
-    "pe": 8.3
+    "pe": 8.3,
+    "umsetzbarkeit": {
+     "ampel": "gelb",
+     "gruende": [
+      "Schwankung über 50 % pro Jahr"
+     ],
+     "eingaben": {
+      "vol": 0.6141,
+      "sma200_abstand": 0.0333,
+      "risiko_abruf": "2026-11-29T18:11:05.225Z",
+      "termin": "2027-02-17",
+      "boersenwert_eur": 70563601249
+     },
+     "groesse": 0.49
+    }
    },
    {
     "s": "EURONEXT:SBMO",
@@ -436,7 +661,19 @@
     "health": 19.4,
     "lifecycle_phase": "mature",
     "price_day": "2026-11-27",
-    "pe": 7.3
+    "pe": 7.3,
+    "umsetzbarkeit": {
+     "ampel": "gruen",
+     "gruende": [],
+     "eingaben": {
+      "vol": 0.3157,
+      "sma200_abstand": 0.0372,
+      "risiko_abruf": "2026-11-29T18:20:38.198Z",
+      "termin": "2027-02-18",
+      "boersenwert_eur": 5726508534
+     },
+     "groesse": 0.95
+    }
    },
    {
     "s": "OSL:YAR",
@@ -459,7 +696,21 @@
     "health": 51.5,
     "lifecycle_phase": "mature",
     "price_day": "2026-11-27",
-    "pe": 7.4
+    "pe": 7.4,
+    "umsetzbarkeit": {
+     "ampel": "gelb",
+     "gruende": [
+      "fallendes Messer: mehr als 15 % unter dem 200-Tage-Schnitt"
+     ],
+     "eingaben": {
+      "vol": 0.3342,
+      "sma200_abstand": -0.1567,
+      "risiko_abruf": "2026-11-29T18:20:07.642Z",
+      "termin": "2027-02-12",
+      "boersenwert_eur": 9192778745
+     },
+     "groesse": 0.9
+    }
    },
    {
     "s": "TSE:6753",
@@ -482,7 +733,22 @@
     "health": 18.3,
     "lifecycle_phase": "unknown",
     "price_day": "2026-11-30",
-    "pe": 6.2
+    "pe": 6.2,
+    "umsetzbarkeit": {
+     "ampel": "gelb",
+     "gruende": [
+      "fallendes Messer: mehr als 15 % unter dem 200-Tage-Schnitt",
+      "Börsenwert unter 2 Mrd EUR"
+     ],
+     "eingaben": {
+      "vol": 0.4387,
+      "sma200_abstand": -0.2605,
+      "risiko_abruf": "2026-11-29T18:11:12.185Z",
+      "termin": "2027-02-10",
+      "boersenwert_eur": 1686316657
+     },
+     "groesse": 0.68
+    }
    }
   ],
   "short": [
@@ -507,7 +773,19 @@
     "health": 2.8,
     "lifecycle_phase": "startup",
     "price_day": "2026-11-27",
-    "pe": null
+    "pe": null,
+    "umsetzbarkeit": {
+     "ampel": "gruen",
+     "gruende": [],
+     "eingaben": {
+      "vol": 0.2217,
+      "sma200_abstand": 0.0789,
+      "risiko_abruf": "2026-11-29T18:19:29.490Z",
+      "termin": "2027-03-22",
+      "boersenwert_eur": 14917930596
+     },
+     "groesse": 1.35
+    }
    },
    {
     "s": "NYSE:ARE",
@@ -530,7 +808,19 @@
     "health": 25,
     "lifecycle_phase": "startup",
     "price_day": "2026-11-27",
-    "pe": null
+    "pe": null,
+    "umsetzbarkeit": {
+     "ampel": "gruen",
+     "gruende": [],
+     "eingaben": {
+      "vol": 0.4455,
+      "sma200_abstand": -0.0947,
+      "risiko_abruf": "2026-11-29T18:08:25.631Z",
+      "termin": "2027-01-25",
+      "boersenwert_eur": 6893627064
+     },
+     "groesse": 0.67
+    }
    },
    {
     "s": "NASDAQ:RKLB",
@@ -553,7 +843,21 @@
     "health": 1,
     "lifecycle_phase": "hypergrowth",
     "price_day": "2026-11-27",
-    "pe": null
+    "pe": null,
+    "umsetzbarkeit": {
+     "ampel": "rot",
+     "gruende": [
+      "Schwankung über 80 % pro Jahr"
+     ],
+     "eingaben": {
+      "vol": 0.9684,
+      "sma200_abstand": -0.3412,
+      "risiko_abruf": "2026-11-29T18:15:39.577Z",
+      "termin": "2027-02-25",
+      "boersenwert_eur": 29348566355
+     },
+     "groesse": 0.31
+    }
    },
    {
     "s": "NASDAQ:CRWV",
@@ -576,7 +880,21 @@
     "health": 1,
     "lifecycle_phase": "hypergrowth",
     "price_day": "2026-11-27",
-    "pe": null
+    "pe": null,
+    "umsetzbarkeit": {
+     "ampel": "rot",
+     "gruende": [
+      "Schwankung über 80 % pro Jahr"
+     ],
+     "eingaben": {
+      "vol": 1.0387,
+      "sma200_abstand": -0.4926,
+      "risiko_abruf": "2026-11-29T18:10:46.848Z",
+      "termin": "2027-02-25",
+      "boersenwert_eur": 18770810776
+     },
+     "groesse": 0.29
+    }
    },
    {
     "s": "EURONEXT:BESI",
@@ -599,7 +917,21 @@
     "health": 89.4,
     "lifecycle_phase": "mature",
     "price_day": "2026-11-27",
-    "pe": 84.6
+    "pe": 84.6,
+    "umsetzbarkeit": {
+     "ampel": "gelb",
+     "gruende": [
+      "Schwankung über 50 % pro Jahr"
+     ],
+     "eingaben": {
+      "vol": 0.5926,
+      "sma200_abstand": -0.338,
+      "risiko_abruf": "2026-11-29T18:17:01.815Z",
+      "termin": "2027-02-25",
+      "boersenwert_eur": 11098676441
+     },
+     "groesse": 0.51
+    }
    },
    {
     "s": "NASDAQ:VTRS",
@@ -622,7 +954,21 @@
     "health": 9.2,
     "lifecycle_phase": "startup",
     "price_day": "2026-11-27",
-    "pe": null
+    "pe": null,
+    "umsetzbarkeit": {
+     "ampel": "gelb",
+     "gruende": [
+      "starker Aufwärtstrend: mehr als 15 % über dem 200-Tage-Schnitt"
+     ],
+     "eingaben": {
+      "vol": 0.3068,
+      "sma200_abstand": 0.2344,
+      "risiko_abruf": "2026-11-29T18:08:23.138Z",
+      "termin": "2027-02-25",
+      "boersenwert_eur": 21135699120
+     },
+     "groesse": 0.98
+    }
    },
    {
     "s": "NASDAQ:LITE",
@@ -645,7 +991,21 @@
     "health": 66.2,
     "lifecycle_phase": "hypergrowth",
     "price_day": "2026-11-27",
-    "pe": null
+    "pe": null,
+    "umsetzbarkeit": {
+     "ampel": "rot",
+     "gruende": [
+      "Schwankung über 80 % pro Jahr"
+     ],
+     "eingaben": {
+      "vol": 1.0165,
+      "sma200_abstand": -0.3684,
+      "risiko_abruf": "2026-11-29T18:15:06.011Z",
+      "termin": "2027-02-02",
+      "boersenwert_eur": 42593024817
+     },
+     "groesse": 0.3
+    }
    },
    {
     "s": "NYSE:VST",
@@ -668,7 +1028,21 @@
     "health": 22.2,
     "lifecycle_phase": "mature",
     "price_day": "2026-11-27",
-    "pe": 56.3
+    "pe": 56.3,
+    "umsetzbarkeit": {
+     "ampel": "gelb",
+     "gruende": [
+      "Schwankung über 50 % pro Jahr"
+     ],
+     "eingaben": {
+      "vol": 0.5376,
+      "sma200_abstand": -0.1849,
+      "risiko_abruf": "2026-11-29T18:10:01.074Z",
+      "termin": "2027-02-25",
+      "boersenwert_eur": 37991017496
+     },
+     "groesse": 0.56
+    }
    },
    {
     "s": "TSE:3436",
@@ -691,7 +1065,21 @@
     "health": 16.4,
     "lifecycle_phase": "startup",
     "price_day": "2026-11-30",
-    "pe": null
+    "pe": null,
+    "umsetzbarkeit": {
+     "ampel": "rot",
+     "gruende": [
+      "Schwankung über 80 % pro Jahr"
+     ],
+     "eingaben": {
+      "vol": 0.9017,
+      "sma200_abstand": -0.2854,
+      "risiko_abruf": "2026-11-29T18:13:20.596Z",
+      "termin": "2027-02-10",
+      "boersenwert_eur": 4109319678
+     },
+     "groesse": 0.33
+    }
    },
    {
     "s": "XETR:BAYN",
@@ -714,7 +1102,21 @@
     "health": 6.2,
     "lifecycle_phase": "startup",
     "price_day": "2026-11-27",
-    "pe": null
+    "pe": null,
+    "umsetzbarkeit": {
+     "ampel": "gelb",
+     "gruende": [
+      "starker Aufwärtstrend: mehr als 15 % über dem 200-Tage-Schnitt"
+     ],
+     "eingaben": {
+      "vol": 0.4146,
+      "sma200_abstand": 0.189,
+      "risiko_abruf": "2026-11-29T18:15:56.370Z",
+      "termin": "2027-02-24",
+      "boersenwert_eur": 51930936975
+     },
+     "groesse": 0.72
+    }
    },
    {
     "s": "LSE:ZEG",
@@ -737,7 +1139,19 @@
     "health": 40,
     "lifecycle_phase": "startup",
     "price_day": "2026-11-27",
-    "pe": null
+    "pe": null,
+    "umsetzbarkeit": {
+     "ampel": "gruen",
+     "gruende": [],
+     "eingaben": {
+      "vol": 0.3667,
+      "sma200_abstand": 0.0264,
+      "risiko_abruf": "2026-11-29T18:07:42.257Z",
+      "termin": "2027-06-15",
+      "boersenwert_eur": 4651949553
+     },
+     "groesse": 0.82
+    }
    },
    {
     "s": "NYSE:KHC",
@@ -760,7 +1174,19 @@
     "health": 76.9,
     "lifecycle_phase": "startup",
     "price_day": "2026-11-27",
-    "pe": null
+    "pe": null,
+    "umsetzbarkeit": {
+     "ampel": "gruen",
+     "gruende": [],
+     "eingaben": {
+      "vol": 0.2843,
+      "sma200_abstand": 0.1252,
+      "risiko_abruf": "2026-11-29T18:09:16.539Z",
+      "termin": "2027-02-10",
+      "boersenwert_eur": 28620634097
+     },
+     "groesse": 1.06
+    }
    },
    {
     "s": "EURONEXT:SOI",
@@ -783,7 +1209,21 @@
     "health": 8.8,
     "lifecycle_phase": "startup",
     "price_day": "2026-11-27",
-    "pe": null
+    "pe": null,
+    "umsetzbarkeit": {
+     "ampel": "rot",
+     "gruende": [
+      "Schwankung über 80 % pro Jahr"
+     ],
+     "eingaben": {
+      "vol": 1.0506,
+      "sma200_abstand": -0.1389,
+      "risiko_abruf": "2026-11-29T18:21:07.287Z",
+      "termin": "2027-05-25",
+      "boersenwert_eur": 3418842957
+     },
+     "groesse": 0.29
+    }
    },
    {
     "s": "NYSE:SKYD",
@@ -806,7 +1246,21 @@
     "health": 7.5,
     "lifecycle_phase": "startup",
     "price_day": "2026-11-27",
-    "pe": null
+    "pe": null,
+    "umsetzbarkeit": {
+     "ampel": "gelb",
+     "gruende": [
+      "Schwankung über 50 % pro Jahr"
+     ],
+     "eingaben": {
+      "vol": 0.5805,
+      "sma200_abstand": -0.3176,
+      "risiko_abruf": "2026-11-29T18:09:42.697Z",
+      "termin": "2027-02-24",
+      "boersenwert_eur": 30285864288
+     },
+     "groesse": 0.52
+    }
    },
    {
     "s": "XETR:PUM",
@@ -829,7 +1283,19 @@
     "health": 2.3,
     "lifecycle_phase": "startup",
     "price_day": "2026-11-27",
-    "pe": null
+    "pe": null,
+    "umsetzbarkeit": {
+     "ampel": "gruen",
+     "gruende": [],
+     "eingaben": {
+      "vol": 0.4692,
+      "sma200_abstand": -0.0729,
+      "risiko_abruf": "2026-11-29T18:21:54.299Z",
+      "termin": "2027-02-25",
+      "boersenwert_eur": 3428495397
+     },
+     "groesse": 0.64
+    }
    },
    {
     "s": "CPH:ORSTED",
@@ -852,7 +1318,19 @@
     "health": 9.4,
     "lifecycle_phase": "unknown",
     "price_day": "2026-11-27",
-    "pe": 73.9
+    "pe": 73.9,
+    "umsetzbarkeit": {
+     "ampel": "gruen",
+     "gruende": [],
+     "eingaben": {
+      "vol": 0.35,
+      "sma200_abstand": -0.0446,
+      "risiko_abruf": "2026-11-29T18:19:00.986Z",
+      "termin": "2027-02-04",
+      "boersenwert_eur": 24808468590
+     },
+     "groesse": 0.86
+    }
    },
    {
     "s": "NYSE:CVS",
@@ -875,7 +1353,19 @@
     "health": 4.9,
     "lifecycle_phase": "mature",
     "price_day": "2026-11-27",
-    "pe": 59.4
+    "pe": 59.4,
+    "umsetzbarkeit": {
+     "ampel": "gruen",
+     "gruende": [],
+     "eingaben": {
+      "vol": 0.3461,
+      "sma200_abstand": -0.0717,
+      "risiko_abruf": "2026-11-29T18:14:33.012Z",
+      "termin": "2027-02-09",
+      "boersenwert_eur": 96465604336
+     },
+     "groesse": 0.87
+    }
    },
    {
     "s": "BME:CLNX",
@@ -898,7 +1388,19 @@
     "health": 9,
     "lifecycle_phase": "startup",
     "price_day": "2026-11-27",
-    "pe": null
+    "pe": null,
+    "umsetzbarkeit": {
+     "ampel": "gruen",
+     "gruende": [],
+     "eingaben": {
+      "vol": 0.2852,
+      "sma200_abstand": -0.0457,
+      "risiko_abruf": "2026-11-29T18:15:05.543Z",
+      "termin": "2027-02-25",
+      "boersenwert_eur": 16780753920
+     },
+     "groesse": 1.05
+    }
    },
    {
     "s": "SIX:SIGN",
@@ -921,7 +1423,21 @@
     "health": 9.5,
     "lifecycle_phase": "startup",
     "price_day": "2026-11-27",
-    "pe": null
+    "pe": null,
+    "umsetzbarkeit": {
+     "ampel": "gelb",
+     "gruende": [
+      "starker Aufwärtstrend: mehr als 15 % über dem 200-Tage-Schnitt"
+     ],
+     "eingaben": {
+      "vol": 0.3861,
+      "sma200_abstand": 0.2193,
+      "risiko_abruf": "2026-11-29T18:21:05.021Z",
+      "termin": "2027-03-02",
+      "boersenwert_eur": 6705581531
+     },
+     "groesse": 0.78
+    }
    },
    {
     "s": "TSE:7731",
@@ -944,7 +1460,281 @@
     "health": 58.3,
     "lifecycle_phase": "startup",
     "price_day": "2026-11-30",
-    "pe": null
+    "pe": null,
+    "umsetzbarkeit": {
+     "ampel": "gruen",
+     "gruende": [],
+     "eingaben": {
+      "vol": 0.4379,
+      "sma200_abstand": -0.1887,
+      "risiko_abruf": "2026-11-29T18:11:31.184Z",
+      "termin": "2027-02-04",
+      "boersenwert_eur": 2934554312
+     },
+     "groesse": 0.69
+    }
+   }
+  ],
+  "paare": [
+   {
+    "long": "XETR:VNA",
+    "short": "EURONEXT:EXO",
+    "sektor": "Finance",
+    "region": "Europa ohne GB"
+   },
+   {
+    "long": "NYSE:ALL",
+    "short": "NYSE:ARE",
+    "sektor": "Finance",
+    "region": "USA"
+   },
+   {
+    "long": "NYSE:LDOS",
+    "short": "NASDAQ:TTWO",
+    "sektor": "Technology services",
+    "region": "USA"
+   },
+   {
+    "long": "EURONEXT:SGO",
+    "short": "EURONEXT:BESI",
+    "sektor": "Producer manufacturing",
+    "region": "Europa ohne GB"
+   },
+   {
+    "long": "NYSE:ZTS",
+    "short": "NASDAQ:VTRS",
+    "sektor": "Health technology",
+    "region": "USA"
+   },
+   {
+    "long": "NYSE:EIX",
+    "short": "NYSE:VST",
+    "sektor": "Utilities",
+    "region": "USA"
+   },
+   {
+    "long": "NYSE:LII",
+    "short": "NYSE:GNRC",
+    "sektor": "Producer manufacturing",
+    "region": "USA"
+   },
+   {
+    "long": "TSE:4902",
+    "short": "TSE:6473",
+    "sektor": "Producer manufacturing",
+    "region": "Japan"
+   },
+   {
+    "long": "CPH:NOVO_B",
+    "short": "XETR:BAYN",
+    "sektor": "Health technology",
+    "region": "Europa ohne GB"
+   },
+   {
+    "long": "LSE:INVP",
+    "short": "LSE:ZEG",
+    "sektor": "Finance",
+    "region": "Grossbritannien"
+   },
+   {
+    "long": "NASDAQ:LULU",
+    "short": "NYSE:KHC",
+    "sektor": "Consumer non-durables",
+    "region": "USA"
+   },
+   {
+    "long": "STO:ERIC_B",
+    "short": "MIL:STMMI",
+    "sektor": "Electronic technology",
+    "region": "Europa ohne GB"
+   },
+   {
+    "long": "NASDAQ:CHTR",
+    "short": "NYSE:SKYD",
+    "sektor": "Consumer services",
+    "region": "USA"
+   },
+   {
+    "long": "OSL:ORK",
+    "short": "XETR:PUM",
+    "sektor": "Consumer non-durables",
+    "region": "Europa ohne GB"
+   },
+   {
+    "long": "MIL:A2A",
+    "short": "CPH:ORSTED",
+    "sektor": "Utilities",
+    "region": "Europa ohne GB"
+   },
+   {
+    "long": "NYSE:CVNA",
+    "short": "NYSE:CVS",
+    "sektor": "Retail trade",
+    "region": "USA"
+   },
+   {
+    "long": "EURONEXT:SBMO",
+    "short": "BME:CLNX",
+    "sektor": "Industrial services",
+    "region": "Europa ohne GB"
+   },
+   {
+    "long": "OSL:YAR",
+    "short": "SIX:SIGN",
+    "sektor": "Process industries",
+    "region": "Europa ohne GB"
+   },
+   {
+    "long": "TSE:6753",
+    "short": "TSE:7731",
+    "sektor": "Consumer durables",
+    "region": "Japan"
+   }
+  ],
+  "paar_partner": [
+   {
+    "s": "NYSE:GNRC",
+    "sektor": "Producer manufacturing",
+    "ep": 0.012274,
+    "rang": 0.0312,
+    "sektor_n": 33,
+    "price": 219.17,
+    "kind": "schluss",
+    "region": "USA",
+    "name": "Generac Holdings Inc.",
+    "isin": "US3687361044",
+    "currency": "USD",
+    "country": "US",
+    "fair_value": 219.93,
+    "target_12m": 246.53,
+    "kauf_urteil": "meiden",
+    "fv_confidence": "mittel",
+    "value_trap": false,
+    "health": 39.6,
+    "lifecycle_phase": "mature",
+    "price_day": "2026-11-27",
+    "pe": 81.5,
+    "umsetzbarkeit": {
+     "ampel": "gelb",
+     "gruende": [
+      "Schwankung über 50 % pro Jahr"
+     ],
+     "eingaben": {
+      "vol": 0.6032,
+      "sma200_abstand": -0.0056,
+      "risiko_abruf": "2026-11-29T18:09:04.323Z",
+      "termin": "2027-02-10",
+      "boersenwert_eur": 11799411504
+     },
+     "groesse": 0.5
+    }
+   },
+   {
+    "s": "TSE:6473",
+    "sektor": "Producer manufacturing",
+    "ep": 0.019106,
+    "rang": 0.0312,
+    "sektor_n": 33,
+    "price": 1968.0,
+    "kind": "handel",
+    "region": "Japan",
+    "name": "JTEKT Corporation",
+    "isin": "JP3292200007",
+    "currency": "JPY",
+    "country": "JP",
+    "fair_value": 3264.36,
+    "target_12m": 2396.05,
+    "kauf_urteil": "meiden",
+    "fv_confidence": "mittel",
+    "value_trap": false,
+    "health": 39.9,
+    "lifecycle_phase": "mature",
+    "price_day": "2026-11-30",
+    "pe": 51.5,
+    "umsetzbarkeit": {
+     "ampel": "gruen",
+     "gruende": [],
+     "eingaben": {
+      "vol": 0.3945,
+      "sma200_abstand": -0.0248,
+      "risiko_abruf": "2026-11-29T18:14:04.973Z",
+      "termin": "2027-02-02",
+      "boersenwert_eur": 3527857878
+     },
+     "groesse": 0.76
+    }
+   },
+   {
+    "s": "NASDAQ:TTWO",
+    "sektor": "Technology services",
+    "ep": -0.007037,
+    "rang": 0.0392,
+    "sektor_n": 52,
+    "price": 230.22,
+    "kind": "schluss",
+    "region": "USA",
+    "name": "Take-Two Interactive Software, Inc.",
+    "isin": "US8740541094",
+    "currency": "USD",
+    "country": "US",
+    "fair_value": 79.21,
+    "target_12m": 227.37,
+    "kauf_urteil": "meiden",
+    "fv_confidence": "mittel",
+    "value_trap": false,
+    "health": 51.8,
+    "lifecycle_phase": "startup",
+    "price_day": "2026-11-27",
+    "pe": null,
+    "umsetzbarkeit": {
+     "ampel": "gruen",
+     "gruende": [],
+     "eingaben": {
+      "vol": 0.3657,
+      "sma200_abstand": 0.0522,
+      "risiko_abruf": "2026-11-29T18:16:03.893Z",
+      "termin": "2027-02-09",
+      "boersenwert_eur": 39335848505
+     },
+     "groesse": 0.82
+    }
+   },
+   {
+    "s": "MIL:STMMI",
+    "sektor": "Electronic technology",
+    "ep": 0.004306,
+    "rang": 0.0741,
+    "sektor_n": 28,
+    "price": 37.16,
+    "kind": "schluss",
+    "region": "Europa ohne GB",
+    "name": "STMicroelectronics NV",
+    "isin": "NL0000226223",
+    "currency": "EUR",
+    "country": "IT",
+    "fair_value": 47.47,
+    "target_12m": 22.88,
+    "kauf_urteil": "meiden",
+    "fv_confidence": "niedrig",
+    "value_trap": false,
+    "health": 34.2,
+    "lifecycle_phase": "unknown",
+    "price_day": "2026-11-27",
+    "pe": 226.2,
+    "umsetzbarkeit": {
+     "ampel": "gelb",
+     "gruende": [
+      "Schwankung über 50 % pro Jahr"
+     ],
+     "eingaben": {
+      "vol": 0.5907,
+      "sma200_abstand": -0.1791,
+      "risiko_abruf": "2026-11-29T18:10:34.847Z",
+      "termin": "2027-01-28",
+      "boersenwert_eur": 33161698884
+     },
+     "groesse": 0.51
+    }
    }
   ],
   "fuenftel": {
@@ -982,6 +1772,44 @@
      "long_pct": null,
      "short_pct": null,
      "abstand_pp": null
+    },
+    "nach_ampel": {
+     "long": {
+      "gruen": {
+       "n": 0,
+       "pct": null
+      },
+      "gelb": {
+       "n": 0,
+       "pct": null
+      },
+      "rot": {
+       "n": 0,
+       "pct": null
+      },
+      "offen": {
+       "n": 0,
+       "pct": null
+      }
+     },
+     "short": {
+      "gruen": {
+       "n": 0,
+       "pct": null
+      },
+      "gelb": {
+       "n": 0,
+       "pct": null
+      },
+      "rot": {
+       "n": 0,
+       "pct": null
+      },
+      "offen": {
+       "n": 0,
+       "pct": null
+      }
+     }
     }
    },
    "3M": {
@@ -1003,6 +1831,44 @@
      "long_pct": null,
      "short_pct": null,
      "abstand_pp": null
+    },
+    "nach_ampel": {
+     "long": {
+      "gruen": {
+       "n": 0,
+       "pct": null
+      },
+      "gelb": {
+       "n": 0,
+       "pct": null
+      },
+      "rot": {
+       "n": 0,
+       "pct": null
+      },
+      "offen": {
+       "n": 0,
+       "pct": null
+      }
+     },
+     "short": {
+      "gruen": {
+       "n": 0,
+       "pct": null
+      },
+      "gelb": {
+       "n": 0,
+       "pct": null
+      },
+      "rot": {
+       "n": 0,
+       "pct": null
+      },
+      "offen": {
+       "n": 0,
+       "pct": null
+      }
+     }
     }
    },
    "6M": {
@@ -1024,6 +1890,44 @@
      "long_pct": null,
      "short_pct": null,
      "abstand_pp": null
+    },
+    "nach_ampel": {
+     "long": {
+      "gruen": {
+       "n": 0,
+       "pct": null
+      },
+      "gelb": {
+       "n": 0,
+       "pct": null
+      },
+      "rot": {
+       "n": 0,
+       "pct": null
+      },
+      "offen": {
+       "n": 0,
+       "pct": null
+      }
+     },
+     "short": {
+      "gruen": {
+       "n": 0,
+       "pct": null
+      },
+      "gelb": {
+       "n": 0,
+       "pct": null
+      },
+      "rot": {
+       "n": 0,
+       "pct": null
+      },
+      "offen": {
+       "n": 0,
+       "pct": null
+      }
+     }
     }
    },
    "12M": {
@@ -1045,6 +1949,143 @@
      "long_pct": null,
      "short_pct": null,
      "abstand_pp": null
+    },
+    "nach_ampel": {
+     "long": {
+      "gruen": {
+       "n": 0,
+       "pct": null
+      },
+      "gelb": {
+       "n": 0,
+       "pct": null
+      },
+      "rot": {
+       "n": 0,
+       "pct": null
+      },
+      "offen": {
+       "n": 0,
+       "pct": null
+      }
+     },
+     "short": {
+      "gruen": {
+       "n": 0,
+       "pct": null
+      },
+      "gelb": {
+       "n": 0,
+       "pct": null
+      },
+      "rot": {
+       "n": 0,
+       "pct": null
+      },
+      "offen": {
+       "n": 0,
+       "pct": null
+      }
+     }
+    }
+   }
+  }
+ },
+ "setups": {
+  "method": "trade_setup_v1",
+  "regeln": {
+   "punkte": {
+    "drift": 30,
+    "momentum": 20,
+    "trend": 20,
+    "staerke": 15,
+    "lage": 15
+   },
+   "drift_tage": 30,
+   "drift_ueberraschung": 5.0,
+   "drift_reaktion": 0.02,
+   "momentum_voll": 0.3,
+   "staerke_voll": 0.1,
+   "rsi_long": [
+    40,
+    70,
+    80
+   ],
+   "rsi_short": [
+    30,
+    60,
+    20
+   ],
+   "score_setup": 65,
+   "termin_sperre_tage": 10,
+   "stopp_faktor": 1.0,
+   "stopp_min": 0.04,
+   "stopp_max": 0.25,
+   "crv": 2.0,
+   "vol_kurz_faktor": 1.5,
+   "risiko_referenz": 0.1,
+   "liste": 20,
+   "je_sektor": 3,
+   "horizonte_tage": {
+    "2W": 14,
+    "4W": 28
+   }
+  },
+  "stand": "2026-11-30 05:01 UTC",
+  "long": [],
+  "short": [],
+  "zaehlung": {
+   "setup_long": 0,
+   "setup_short": 0,
+   "ohne_statistik": 1340,
+   "bewertet": 0
+  },
+  "messung": {
+   "setup_staende": 1,
+   "horizonte": {
+    "2W": {
+     "long": {
+      "n": 0,
+      "treffer": null,
+      "mittel_pct": null,
+      "ausgang": {
+       "ziel": 0,
+       "stopp": 0,
+       "keins": 0
+      }
+     },
+     "short": {
+      "n": 0,
+      "treffer": null,
+      "mittel_pct": null,
+      "ausgang": {
+       "ziel": 0,
+       "stopp": 0,
+       "keins": 0
+      }
+     }
+    },
+    "4W": {
+     "long": {
+      "n": 0,
+      "treffer": null,
+      "mittel_pct": null,
+      "ausgang": {
+       "ziel": 0,
+       "stopp": 0,
+       "keins": 0
+      }
+     },
+     "short": {
+      "n": 0,
+      "treffer": null,
+      "mittel_pct": null,
+      "ausgang": {
+       "ziel": 0,
+       "stopp": 0,
+       "keins": 0
+      }
+     }
     }
    }
   }

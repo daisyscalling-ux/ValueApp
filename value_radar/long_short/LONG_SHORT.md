@@ -25,5 +25,19 @@ Georgia).
 - **Abgleich mit der App:** identisch.
 - **Messung:** noch kein Zeitraum fällig; erste Monatswerte ab etwa 21.12.2026.
 
+## Umsetzbarkeit und Paare (seit 30.11.2026, nur Hinweis)
+- **`umsetzbarkeit()`** berechnet je Titel der Fünftel eine Ampel aus drei Quellen:
+  - Kursstatistik aus `cf_risk.json` (Schwankung, Abstand zum 200-Tage-Schnitt, höchstens 36 Stunden alt);
+  - nächster Bekanntgabetag aus der Ergänzungsdatei (`marktreaktion`);
+  - Börsenwert in EUR (EZB-Kurs `cf_ecb_fx.json`).
+
+  Die Konstanten sind dieselben wie in der App. Die Datei enthält die Rohwerte (`eingaben`), damit die App die Ampel selbst
+  nachrechnet.
+- **`paare()`:** je Long-Titel der Liste der Short-Titel derselben Gruppe, beide Ampeln nicht rot und nicht offen.
+- **`ampel_schreiben()`:** speichert täglich die Ampelfarben der Fünftel unter `daten/long_short/ampel/JJJJ-MM-TT.json`,
+  einmal je Tag. `messen()` trennt damit die Fünftel nach Farbe (`nach_ampel`).
+- **Stand 30.11.:** Long-Fünftel 199 grün, 40 gelb, 8 rot, 1 offen; Short-Fünftel 139, 77, 28, 4. 19 Paare. Die Datei ist
+  34 KB groß.
+
 ## Tests
-`test_long_short.py` (9), aufgenommen in `fv-verlauf`.
+`test_long_short.py` (13), aufgenommen in `fv-verlauf`.

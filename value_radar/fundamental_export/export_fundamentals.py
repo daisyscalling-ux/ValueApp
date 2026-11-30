@@ -609,6 +609,32 @@ def quartal_tabelle(t):
   return {} if frame is None or getattr(frame,'empty',False) else json.loads(frame.to_json(date_format='iso'))
  except Exception:return {}
 
+ABSCHLUSS_FRIST_METHOD='annual_overdue_120d_v1'
+ABSCHLUSS_FRIST_TAGE=120            # uebliche Frist bis zum Jahresabschluss (SEC 60-90 Tage, EU und Japan meist 90-120)
+ABSCHLUSS_GJ_TOLERANZ_TAGE=20       # 52/53-Wochen-Jahre
+ABSCHLUSS_KONSENS_MAX_ALTER_TAGE=30 # sonst ist das Geschaeftsjahresende unsicher
+
+def abschluss_frist(data,heute=None):
+ """Ueberfaellige Jahresabschluesse (seit 30.11.2026, Wunsch des Nutzers; gleiche Regeln wie die App,
+ src/lib/abschluss-frist.ts). Zuletzt beendetes Geschaeftsjahr = Ende des laufenden (Konsens 0y) minus ein Jahr. Liegt kein
+ Abschluss dafuer vor und ist es laenger als 120 Tage beendet: ueberfaellig. -> {status, letztes_gj_ende, abschluss_ende, tage, grund}"""
+ heute=heute or dt.datetime.now(UTC).date()
+ a=str((data.get('annual') or {}).get('end') or '')[:10];e=data.get('estimates') or {}
+ out={'method':ABSCHLUSS_FRIST_METHOD,'status':'offen','letztes_gj_ende':None,'abschluss_ende':a or None,'tage':None,'grund':None}
+ try:a=dt.date.fromisoformat(a)
+ except ValueError:return {**out,'grund':'Jahresabschluss fehlt'}
+ if e.get('method')!=ESTIMATE_METHOD:return {**out,'grund':'Geschaeftsjahresende unbekannt (Konsens fehlt)'}
+ try:
+  asof=dt.date.fromisoformat(str(e.get('as_of'))[:10]);fe=dt.date.fromisoformat(str(((e.get('periods') or {}).get('0y') or {}).get('fiscal_end'))[:10])
+ except ValueError:return {**out,'grund':'Geschaeftsjahresende unbekannt'}
+ if (heute-asof).days>ABSCHLUSS_KONSENS_MAX_ALTER_TAGE:return {**out,'grund':'Geschaeftsjahresende unsicher (Konsens zu alt)'}
+ try:letztes=fe.replace(year=fe.year-1)
+ except ValueError:letztes=fe.replace(year=fe.year-1,day=28)
+ tage=(heute-letztes).days;out.update(letztes_gj_ende=letztes.isoformat(),tage=tage)
+ if (letztes-a).days<=ABSCHLUSS_GJ_TOLERANZ_TAGE:return {**out,'status':'aktuell'}
+ if tage<0:return {**out,'status':'offen','grund':'Geschaeftsjahresende widerspruechlich'}
+ return {**out,'status':'frist_laeuft' if tage<=ABSCHLUSS_FRIST_TAGE else 'ueberfaellig'}
+
 def periodic_table(t,attr):
  """yfinance-Tabelle (revenue_estimate, eps_trend) als {Periode: Felder}; Ausfall ergibt {} (Block bleibt offen)."""
  try:
@@ -991,7 +1017,7 @@ def main():
    except ValueError:pass
   finally:
    temp.unlink(missing_ok=True);index['attempts'][symbol]=stamp();index['generated_at']=stamp();index['last_run']={'success':success,'failed':failed};save(index_path,index)
- report={'generated_at':stamp(),'requested_unique':len(rows),'covered':0,'missing':[],'without_annual':[],'annual_currency_mismatch':[],'missing_analyst':[],'missing_debt':[],'missing_eps':[],'minor_unit_difference':[],'annual_gap_reasons':{}}
+ report={'generated_at':stamp(),'requested_unique':len(rows),'covered':0,'missing':[],'without_annual':[],'annual_currency_mismatch':[],'missing_analyst':[],'missing_debt':[],'missing_eps':[],'minor_unit_difference':[],'annual_gap_reasons':{},'annual_overdue':[],'annual_due':0,'annual_overdue_rule':f'{ABSCHLUSS_FRIST_METHOD}: Geschaeftsjahr seit mehr als {ABSCHLUSS_FRIST_TAGE} Tagen beendet, kein Abschluss dafuer'}
  for row in rows:
   symbol=row.get('listing_symbol') or row['ticker']; filename=index['listings'].get(symbol)
   if not filename or not (out/filename).exists(): report['missing'].append(symbol);continue
@@ -1006,8 +1032,15 @@ def main():
   if annual and annual.get('fields',{}).get('eps_trailing') is None: report['missing_eps'].append(symbol)
   if not market.get('fields',{}).get('target_mean'): report['missing_analyst'].append(symbol)
   if annual and annual.get('fields',{}).get('total_debt') is None: report['missing_debt'].append(symbol)
+  # Ueberfaellige Jahresabschluesse (seit 30.11.2026): gezaehlt und mit Stichtagen gelistet.
+  af=abschluss_frist(data)
+  if af['status']=='ueberfaellig':report['annual_overdue'].append({'symbol':symbol,'letztes_gj_ende':af['letztes_gj_ende'],'abschluss_ende':af['abschluss_ende'],'tage':af['tage']})
+  elif af['status']=='frist_laeuft':report['annual_due']+=1
  save(out/'coverage.json',report)
  print(json.dumps({'coverage':{k:len(v) if isinstance(v,list) else v for k,v in report.items()}}))
+ if report['annual_overdue']:
+  # Sichtbar im Lauf-Log (GitHub-Annotation), ohne den Lauf scheitern zu lassen.
+  print(f"::warning::Jahresabschluss ueberfaellig bei {len(report['annual_overdue'])} Titeln: "+', '.join(f"{x['symbol']} (GJ {x['letztes_gj_ende']}, {x['tage']} Tage)" for x in report['annual_overdue'][:20]))
  print(json.dumps({'success':success,'failed':failed,'queued':len(rows)-success-failed-skipped_cooldown,'skipped_cooldown':skipped_cooldown}))
  if not success and not skipped_cooldown: raise SystemExit(1)
 if __name__=='__main__': main()

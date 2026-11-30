@@ -32,21 +32,27 @@ class Konsens(unittest.TestCase):
 
 
 IST = {'2026-09-30T00:00:00.000Z': {'Total Revenue': 13.38e9, 'Diluted EPS': 0.93}, '2026-06-30T00:00:00.000Z': {'Total Revenue': 12.5e9, 'Diluted EPS': 1.03},
-       '2026-03-31T00:00:00.000Z': {'Total Revenue': None, 'Diluted EPS': 0.9}, 'kaputt': {'Total Revenue': 1.0}}
+       '2026-03-31T00:00:00.000Z': {'Total Revenue': None, 'Diluted EPS': 0.9}, '2025-12-31T00:00:00.000Z': {'Total Revenue': None, 'Diluted EPS': None},
+       'kaputt': {'Total Revenue': 1.0}}
 
 
 class Ist(unittest.TestCase):
-    def test_quartale_neueste_zuerst_ohne_umsatz_entfaellt(self):
+    def test_quartal_bleibt_mit_einem_wert(self):
         i = quartal_ist(IST, INFO, 'KO', JETZT)
         self.assertEqual((i['method'], i['usable']), (QUARTAL_IST_METHOD, True))
-        self.assertEqual([q['quarter_end'] for q in i['quartale']], ['2026-09-30', '2026-06-30'])
+        self.assertEqual([(q['quarter_end'], q['revenue']) for q in i['quartale']], [('2026-09-30', 13.38e9), ('2026-06-30', 12.5e9), ('2026-03-31', None)],
+                         'ohne Umsatz bleibt das Quartal (EPS da), ohne beide Werte entfällt es')
         self.assertEqual(quartal_ist({}, INFO, 'KO', JETZT)['reason'], 'Keine Quartalszahlen')
 
     def test_zusammenfuehren_behaelt_alte_quartale_gekennzeichnet(self):
         alt = quartal_ist({'2026-03-31T00:00:00.000Z': {'Total Revenue': 12e9, 'Diluted EPS': 0.9}, '2026-06-30T00:00:00.000Z': {'Total Revenue': 1.0}}, INFO, 'KO', JETZT)
         neu = quartal_ist(IST, INFO, 'KO', JETZT)
         m = quartale_zusammenfuehren(neu, alt)
-        self.assertEqual([(q['quarter_end'], q.get('aus_vorstand')) for q in m['quartale']], [('2026-09-30', None), ('2026-06-30', None), ('2026-03-31', True)])
+        self.assertEqual([(q['quarter_end'], q.get('aus_vorstand'), q.get('ergaenzt_aus_vorstand')) for q in m['quartale']],
+                         [('2026-09-30', None, None), ('2026-06-30', None, None), ('2026-03-31', None, ['revenue'])])
+        self.assertEqual((m['quartale'][2]['revenue'], m['quartale'][2]['eps_diluted']), (12e9, 0.9), 'leerer Umsatz aus dem alten Stand ergänzt')
+        nur_alt = quartale_zusammenfuehren(quartal_ist({'2026-09-30T00:00:00.000Z': {'Total Revenue': 13e9}}, INFO, 'KO', JETZT), alt)
+        self.assertEqual([(q['quarter_end'], q.get('aus_vorstand')) for q in nur_alt['quartale']], [('2026-09-30', None), ('2026-06-30', True), ('2026-03-31', True)])
         self.assertEqual(m['quartale'][1]['revenue'], 12.5e9, 'neue Werte gehen vor')
         self.assertIs(quartale_zusammenfuehren(None, alt), alt)
         self.assertIsNone(quartale_zusammenfuehren(None, {'method': 'x'}))
@@ -57,6 +63,19 @@ class Ist(unittest.TestCase):
         halb = quartal_ist({'2026-06-30T00:00:00.000Z': {'Total Revenue': 5e9}, '2025-12-31T00:00:00.000Z': {'Total Revenue': 5e9}}, INFO, 'X', JETZT)
         self.assertIn('Halbjahresberichter', halbjahr_pruefen(k, halb)['reason'])
         self.assertTrue(halbjahr_pruefen(k, quartal_ist(IST, INFO, 'X', JETZT))['usable'])
+
+    def test_einzelne_luecke_sperrt_quartalsberichter_nicht(self):
+        # Amazon 30.11.2026: Yahoo ohne Q2-Spalte; Gewinnüberraschungen kennen Q2
+        k = quartal_konsens(EPS, UMS, INFO, 'X', JETZT)
+        ist = quartal_ist({f'{d}T00:00:00.000Z': {'Total Revenue': 1e9} for d in ('2026-09-30', '2026-03-31', '2025-12-31', '2025-09-30')}, INFO, 'X', JETZT)
+        self.assertTrue(halbjahr_pruefen(k, ist)['usable'], 'eine Lücke: andere Abstände 91 Tage')
+        self.assertTrue(halbjahr_pruefen(k, ist, {'quarters': [{'quarter_end': '2026-06-30'}]})['usable'])
+        nur_zwei = quartal_ist({f'{d}T00:00:00.000Z': {'Total Revenue': 1e9} for d in ('2026-09-30', '2026-03-31')}, INFO, 'X', JETZT)
+        self.assertTrue(halbjahr_pruefen(k, nur_zwei, {'quarters': [{'quarter_end': '2026-06-30'}]})['usable'], 'Überraschungen füllen die Lücke')
+        duenn = quartal_ist({f'{d}T00:00:00.000Z': {'Total Revenue': 1e9} for d in ('2026-09-30', '2025-12-31', '2025-09-30')}, INFO, 'X', JETZT)
+        self.assertTrue(halbjahr_pruefen(k, duenn)['usable'], 'Neuemission mit wenigen Spalten: ein Quartalsabstand genügt (ANT, KPN)')
+        halb = quartal_ist({f'{d}T00:00:00.000Z': {'Total Revenue': 1e9} for d in ('2026-09-30', '2026-03-31', '2025-09-30', '2025-03-31')}, INFO, 'X', JETZT)
+        self.assertIn('mindestens 182 Tage', halbjahr_pruefen(k, halb, {'quarters': [{'quarter_end': '2026-09-30'}]})['reason'])
 
     def test_neuabruf(self):
         h = JETZT.date()

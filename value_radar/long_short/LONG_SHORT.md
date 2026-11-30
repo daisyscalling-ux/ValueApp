@@ -39,5 +39,18 @@ Georgia).
 - **Stand 30.11.:** Long-Fünftel 199 grün, 40 gelb, 8 rot, 1 offen; Short-Fünftel 139, 77, 28, 4. 19 Paare. Die Datei ist
   34 KB groß.
 
+## Setups für 1–4 Wochen (`trade_setup_v1`, seit 30.11.2026)
+- **`setups.py`:** Score je Titel und Richtung aus Drift nach Zahlen, Momentum 12-1, Trend, 1-Monats-Stärke und RSI-Lage,
+  dazu Status und Risikoplan. Regeln und Begründung stehen im Kopf der Datei und in `valueapp-cf/LONG-SHORT.md`.
+- **Daten:** Kursstatistik `cf_risk.json` mit dem neuen Block `technik` (App-Kopie `risk-statistics.ts`, kommt aus den
+  täglichen Kursreihen von `daily-risk`) und die Marktreaktion aus der Ergänzungsdatei (letzte Meldung, nächster Termin).
+- **Täglich:** `cf_long_short.json` erhält den Block `setups` (je Seite höchstens 20, mit Rohwerten für die App). Der
+  Tagesstand aller angezeigten Setups wird für die Messung gespeichert (`daten/long_short/setups`).
+- **`messen()`:** nach 2 und 4 Wochen (±4 Tage) aus den Signalständen. Gemessen werden die Rendite in Richtung gegen den
+  Regionsmedian, die Trefferquote und ob zuerst das Ziel oder der Stopp erreicht wurde (Tagesschlusskurse).
+- **Abgleich mit der App:** 120 von 120 Bewertungen identisch (Stichprobe 60 Titel, 30.11.).
+- **Erster Lauf:** Bis `daily-risk` die neuen technischen Werte geschrieben hat (≤ 36 Stunden), sind alle Titel offen und
+  die Liste ist leer.
+
 ## Tests
-`test_long_short.py` (13), aufgenommen in `fv-verlauf`.
+`test_long_short.py` (13) und `test_setups.py` (7), aufgenommen in `fv-verlauf`.

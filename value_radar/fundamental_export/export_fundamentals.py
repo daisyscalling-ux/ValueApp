@@ -499,6 +499,100 @@ def revenue_estimates(revenue,trend,info,ys,now=None):
  else:out['usable']=True
  return out
 
+QUARTAL_KONSENS_METHOD='consensus_quarter_0q_1q_v1'
+QUARTAL_IST_METHOD='yahoo_quarterly_actuals_v1'
+QUARTAL_TAGE=91            # nominelle Quartalslaenge fuer das abgeleitete Quartalsende
+QUARTAL_HALBJAHR_TAGE=120  # Abstand der letzten beiden Ist-Quartale darueber: Halbjahresberichter
+QUARTAL_IST_MAX=12         # so viele Ist-Quartale bleiben gespeichert (fuer die Nachpruefung, auch wenn Yahoo sie nicht mehr liefert)
+
+def quartal_konsens(eps,revenue,info,ys,now=None):
+ """Analystenkonsens je Quartal (seit 30.11.2026, Modul Eigene Schaetzung, Entscheidung des Nutzers): laufendes (0q) und
+ naechstes Quartal (+1q), Gewinn je Aktie und Umsatz, aus denselben Yahoo-Tabellen wie consensus_estimates (keine weitere
+ Anfrage). Yahoo nennt kein Quartalsende: abgeleitet als letztes berichtetes Quartal (mostRecentQuarter) plus 91 bzw. 182
+ Tage und so gekennzeichnet (quarter_end_derived); die App ordnet Ist-Quartale mit Toleranz zu. usable=False mit Grund."""
+ now=now or dt.datetime.now(UTC)
+ out={'method':QUARTAL_KONSENS_METHOD,'source':'Yahoo Finance earnings / revenue estimate','source_url':f'https://finance.yahoo.com/quote/{ys}/analysis/',
+      'as_of':now.isoformat(),'currency':info.get('financialCurrency'),'last_quarter_end':None,'quarter_end_derived':True,
+      'quarter_end_method':'letztes_quartal_plus_91_tage','periods':{},'usable':False,'reason':None}
+ try:last=dt.datetime.fromtimestamp(info['mostRecentQuarter'],UTC).date() if info.get('mostRecentQuarter') else None
+ except (TypeError,ValueError,OSError):last=None
+ out['last_quarter_end']=last.isoformat() if last else None
+ e=eps if isinstance(eps,dict) else {};r=revenue if isinstance(revenue,dict) else {}
+ for n,key in enumerate(('0q','+1q'),start=1):
+  a=e.get(key) or {};b=r.get(key) or {}
+  # Yahoo liefert ohne Analysten Nullen statt leerer Felder (z. B. Halbjahresberichter): dann gilt der Konsens als fehlend.
+  if number(a.get('numberOfAnalysts')) in (None,0):a={}
+  if number(b.get('numberOfAnalysts')) in (None,0):b={}
+  out['periods'][key]={'quarter_end':(last+dt.timedelta(days=QUARTAL_TAGE*n)).isoformat() if last else None,
+                       'eps_avg':number(a.get('avg')),'eps_low':number(a.get('low')),'eps_high':number(a.get('high')),'eps_analysts':number(a.get('numberOfAnalysts')),
+                       'year_ago_eps':number(a.get('yearAgoEps')),'revenue_avg':number(b.get('avg')),'revenue_low':number(b.get('low')),
+                       'revenue_high':number(b.get('high')),'revenue_analysts':number(b.get('numberOfAnalysts')),'year_ago_revenue':number(b.get('yearAgoRevenue'))}
+ p=out['periods']['0q']
+ if not out['currency']:out['reason']='Waehrung der Schaetzung fehlt'
+ elif not last:out['reason']='Letztes berichtetes Quartal unbekannt'
+ elif (now.date()-last).days>QUARTAL_TAGE+60:out['reason']='Letztes berichtetes Quartal aelter als 151 Tage (Halbjahresberichter oder veraltet)'
+ elif p['eps_avg'] is None and p['revenue_avg'] is None:out['reason']='Kein Konsens fuer das laufende Quartal'
+ elif p['revenue_avg'] is not None and p['revenue_avg']<=0:out['reason']='Umsatzkonsens nicht positiv'
+ elif any(p[f'{k}_low'] is not None and p[f'{k}_high'] is not None and p[f'{k}_avg'] is not None and not p[f'{k}_low']<=p[f'{k}_avg']<=p[f'{k}_high'] for k in ('eps','revenue')):out['reason']='Konsens: Mittel ausserhalb von tief bis hoch'
+ else:out['usable']=True
+ return out
+
+def quartal_ist(frame,info,ys,now=None):
+ """Ist-Werte je Quartal aus der Quartals-GuV (Yahoo quarterly_income_stmt): Umsatz und verwaesserter Gewinn je Aktie,
+ neueste zuerst. Nur Quartale mit Umsatz > 0; fehlender Wert bleibt None. usable=False mit Grund."""
+ now=now or dt.datetime.now(UTC)
+ out={'method':QUARTAL_IST_METHOD,'source':'Yahoo Finance quarterly income statement','source_url':f'https://finance.yahoo.com/quote/{ys}/financials/',
+      'as_of':now.isoformat(),'currency':info.get('financialCurrency'),'quartale':[],'usable':False,'reason':None}
+ cols=frame if isinstance(frame,dict) else {}
+ for key,col in cols.items():
+  try:end=dt.datetime.fromisoformat(str(key).replace('Z','+00:00')).date()
+  except ValueError:continue
+  c=col or {};rev=number(c.get('Total Revenue'));eps=number(c.get('Diluted EPS'))
+  if rev is None or rev<=0:continue
+  out['quartale'].append({'quarter_end':end.isoformat(),'revenue':rev,'eps_diluted':eps})
+ out['quartale'].sort(key=lambda q:q['quarter_end'],reverse=True)
+ if not out['currency']:out['reason']='Waehrung fehlt'
+ elif not out['quartale']:out['reason']='Keine Quartalszahlen'
+ else:out['usable']=True
+ return out
+
+def quartale_zusammenfuehren(neu,alt):
+ """Neue Ist-Quartale gehen vor; aeltere aus dem gespeicherten Stand bleiben (gekennzeichnet), damit die Nachpruefung
+ eine Schaetzung auch dann findet, wenn Yahoo das Quartal nicht mehr liefert. Nur gleiche Methode und Waehrung."""
+ if not neu:return alt if alt and alt.get('method')==QUARTAL_IST_METHOD else None
+ if not alt or alt.get('method')!=QUARTAL_IST_METHOD or alt.get('currency')!=neu.get('currency'):return neu
+ da={q['quarter_end'] for q in neu.get('quartale') or []}
+ alte=[{**q,'aus_vorstand':True} for q in alt.get('quartale') or [] if q.get('quarter_end') not in da]
+ m={**neu,'quartale':sorted((neu.get('quartale') or [])+alte,key=lambda q:q['quarter_end'],reverse=True)[:QUARTAL_IST_MAX]}
+ if m['quartale']:m['usable'],m['reason']=True,None
+ return m
+
+def halbjahr_pruefen(konsens,ist):
+ """Halbjahresberichter: liegen die letzten beiden Ist-Quartale mehr als 120 Tage auseinander, ist ein Quartalskonsens
+ nicht vergleichbar (Yahoo fuehrt dort teils Halbjahre als „Quartal“). Dann usable=False mit Grund."""
+ if not konsens or not konsens.get('usable'):return konsens
+ q=(ist or {}).get('quartale') or []
+ if len(q)>=2:
+  try:gap=(dt.date.fromisoformat(q[0]['quarter_end'])-dt.date.fromisoformat(q[1]['quarter_end'])).days
+  except (KeyError,ValueError):gap=None
+  if gap is not None and gap>QUARTAL_HALBJAHR_TAGE:return {**konsens,'usable':False,'reason':f'Halbjahresberichter: letzte Ist-Zahlen {gap} Tage auseinander'}
+ return konsens
+
+def quartale_abrufen(alt,termine,heute=None):
+ """Quartals-GuV nur neu abfragen, wenn kein gueltiger Stand da ist, er aelter als 30 Tage ist oder die Bekanntgabetage
+ ohnehin neu abgefragt werden (Termin vorbei): spart an den uebrigen Tagen je Titel eine Yahoo-Anfrage."""
+ heute=heute or dt.datetime.now(UTC).date()
+ if termine or not alt or alt.get('method')!=QUARTAL_IST_METHOD or not alt.get('usable'):return True
+ try:return (heute-dt.date.fromisoformat(str(alt.get('as_of'))[:10])).days>TERMINE_NEU_TAGE
+ except ValueError:return True
+
+def quartal_tabelle(t):
+ """quarterly_income_stmt als {Quartalsende: Felder}; Ausfall ergibt {} (Block bleibt offen)."""
+ try:
+  frame=t.quarterly_income_stmt
+  return {} if frame is None or getattr(frame,'empty',False) else json.loads(frame.to_json(date_format='iso'))
+ except Exception:return {}
+
 def periodic_table(t,attr):
  """yfinance-Tabelle (revenue_estimate, eps_trend) als {Periode: Felder}; Ausfall ergibt {} (Block bleibt offen)."""
  try:
@@ -782,7 +876,7 @@ def collect(row):
   except (OSError,ValueError):pass
  basis_path=pathlib.Path(__file__).parent/'share_basis.json'
  bases=json.loads(basis_path.read_text(encoding='utf-8')) if basis_path.exists() else {}
- return {'risk_annual':risk_annual,'annual_diagnostics':diagnostics,'fx':references.get('fx'),'share_basis':bases.get(row.get('listing_symbol') or row['ticker']) or ordinary_basis(row,annual,currency,f'https://finance.yahoo.com/quote/{ys}/'),'schema':1,'symbol':row.get('listing_symbol') or row['ticker'],'yahoo_symbol':ys,'retrieved_at':stamp(),'latest_fiscal_end':dt.datetime.fromtimestamp(latest,UTC).date().isoformat() if latest else None,'annual':annual,'market':{'currency':currency,'quote_at':dt.datetime.fromtimestamp(observed,UTC).isoformat() if observed else None,'source':'Yahoo Finance','source_url':f'https://finance.yahoo.com/quote/{ys}/','fields':market},'cash_history':yahoo_cash_history(frames,info),'estimates':consensus_estimates(estimate_table(t),info,ys),'revenue_estimates':revenue_estimates(periodic_table(t,'revenue_estimate'),periodic_table(t,'eps_trend'),info,ys),'analysts':analyst_recommendations(recommendation_rows(t),ys),'surprises':earnings_surprises(earnings_history_table(t),ys),'splits':recent_splits(t),'operating_lease':lease,'per_share':per_share,'marktreaktion':reaktion,'issues':errors}
+ return {'risk_annual':risk_annual,'annual_diagnostics':diagnostics,'fx':references.get('fx'),'share_basis':bases.get(row.get('listing_symbol') or row['ticker']) or ordinary_basis(row,annual,currency,f'https://finance.yahoo.com/quote/{ys}/'),'schema':1,'symbol':row.get('listing_symbol') or row['ticker'],'yahoo_symbol':ys,'retrieved_at':stamp(),'latest_fiscal_end':dt.datetime.fromtimestamp(latest,UTC).date().isoformat() if latest else None,'annual':annual,'market':{'currency':currency,'quote_at':dt.datetime.fromtimestamp(observed,UTC).isoformat() if observed else None,'source':'Yahoo Finance','source_url':f'https://finance.yahoo.com/quote/{ys}/','fields':market},'cash_history':yahoo_cash_history(frames,info),'estimates':consensus_estimates(estimate_table(t),info,ys),'revenue_estimates':revenue_estimates(periodic_table(t,'revenue_estimate'),periodic_table(t,'eps_trend'),info,ys),'analysts':analyst_recommendations(recommendation_rows(t),ys),'surprises':earnings_surprises(earnings_history_table(t),ys),'quartal_konsens':quartal_konsens(estimate_table(t),periodic_table(t,'revenue_estimate'),info,ys),'quartal_ist':quartal_ist(quartal_tabelle(t),info,ys) if row.get('_quartale_abrufen') else None,'splits':recent_splits(t),'operating_lease':lease,'per_share':per_share,'marktreaktion':reaktion,'issues':errors}
 def select_registered_rows(universe,index,symbols):
  registry=index.setdefault('registered',{})
  # Remember explicit requests even if their first provider request fails.
@@ -852,11 +946,15 @@ def main():
   try:
    yahoo_symbol(row) # Validate mappings before starting a network subprocess.
    old=json.loads(dest.read_text(encoding='utf-8')) if dest.exists() else None
-   kind={**row,'_termine_abrufen':termine_abrufen((old or {}).get('marktreaktion'))}
+   ta=termine_abrufen((old or {}).get('marktreaktion'))
+   kind={**row,'_termine_abrufen':ta,'_quartale_abrufen':quartale_abrufen((old or {}).get('quartal_ist'),ta)}
    result=subprocess.run([sys.executable,__file__,'--child',json.dumps(kind),'--result',str(temp)],timeout=45,capture_output=True)
    if result.returncode or not temp.exists(): raise ValueError('collector failed')
    data=json.loads(temp.read_text(encoding='utf-8'))
    # Marktreaktion (seit 29.11.2026): ohne Neuabruf den gespeicherten Stand behalten; Leitindex je Lauf einmal abrufen.
+   # Quartale (seit 30.11.2026): Ist-Zahlen nur beim Terminabruf neu, sonst gespeicherter Stand; Halbjahresberichter offen.
+   data['quartal_ist']=quartale_zusammenfuehren(data.get('quartal_ist'),(old or {}).get('quartal_ist'))
+   data['quartal_konsens']=halbjahr_pruefen(data.get('quartal_konsens'),data.get('quartal_ist'))
    if data.get('marktreaktion') is None and (old or {}).get('marktreaktion'):data['marktreaktion']=old['marktreaktion']
    else:data['marktreaktion']=reaktion_zusammenfuehren(data.get('marktreaktion'),(old or {}).get('marktreaktion'))
    if data.get('marktreaktion'):

@@ -415,7 +415,9 @@ export function bundleLight(raw: RoicRaw): Fund & Record<string, unknown> {
       // Eigene Schätzung (seit 28.11.2026): Jahresabschluss und Umsatzkonsens derselben Notierung, geprüft in eigene-schaetzung.ts.
       annual: sup.annual ?? null, revenue_estimates: sup.revenue_estimates ?? null,
       // Marktreaktion auf Zahlen (seit 29.11.2026), geprüft in marktreaktion.ts.
-      marktreaktion: sup.marktreaktion ?? null }; }
+      marktreaktion: sup.marktreaktion ?? null,
+      // Eigene Schätzung je Quartal (seit 30.11.2026), geprüft in quartal-schaetzung.ts.
+      quartal_konsens: sup.quartal_konsens ?? null, quartal_ist: sup.quartal_ist ?? null }; }
   // ROIC-Beträge in der Berichtswährung → Handelswährung (EZB-Kurs der Ergänzungsdatei), vor Prognose und Prüfung.
   convertReportCurrency(out, (raw.fundamental_supplement as Record<string, any> | null)?.fx ?? null);
   normalizeMarketCap(out, raw.fundamental_supplement as Record<string, unknown> | null, Date.now(), typeof raw.resolved_symbol === 'string' ? raw.resolved_symbol : '');

@@ -195,5 +195,68 @@ class FairValueRegeln(unittest.TestCase):
         self.assertEqual(k, [('aktuell', '1M', 1), ('aktuell_vor_29_11_2026', '1M', 1)])
 
 
+class Gleichlaeufig(unittest.TestCase):
+    """Seit 30.11.2026: Fair Value und 12M-Ziel zeigen in dieselbe Richtung (je mindestens 5 %)."""
+    def test_auswahl(self):
+        self.assertEqual(ft.gleichlaeufig(zeile('NYSE:A', 100, 120, 130))[2], 'beide_oben')
+        self.assertEqual(ft.gleichlaeufig(zeile('NYSE:A', 100, 80, 90))[2], 'beide_unten')
+        for fv, z in ((104, 130), (120, 80), (None, 130), (120, 0)):
+            self.assertIsNone(ft.gleichlaeufig(zeile('NYSE:A', 100, fv, z)), (fv, z))
+        s = ft.schnappschuss(universum('2026-12-01 05:00 UTC', {}, [zeile('NYSE:A', 100, 120, 130), zeile('NYSE:B', 100, 80, 120),
+                                                                   zeile('NYSE:C', 100, 80, 90, **HANDEL)]), 'x', 'aktuell')
+        self.assertEqual([(e['listing_symbol'], e['richtung']) for e in s['gleichlaeufig']], [('NYSE:A', 'beide_oben')])
+        self.assertEqual([e['listing_symbol'] for e in s['eintraege']], ['NYSE:B'], 'gegenläufige Auswahl unverändert')
+        self.assertEqual(s['gleichlaeufig_ohne_schlusskurs'], {'Abruf während der Handelszeit': 1}, 'nur geprüfte Schlusskurse')
+
+    def werte(self, p1_oben, p1_unten, markt=100, land='US'):
+        a, b = zeile('NYSE:A', 100, 120, 130, land=land), zeile('NYSE:B', 100, 80, 90, land=land)
+        s0 = ft.schnappschuss(universum('2026-12-01 05:00 UTC', {}, [a, b]), 'x', 'aktuell')
+        s1 = ft.schnappschuss(universum('2027-01-01 05:00 UTC', {f'NYSE:M{i}': markt for i in range(25)},
+                                        [zeile('NYSE:A', p1_oben, 120, 130, land=land), zeile('NYSE:B', p1_unten, 80, 90, land=land)]), 'x', 'aktuell')
+        erg = ft.auswerten([s0, s1], jetzt=dt.datetime(2027, 1, 15, tzinfo=dt.timezone.utc), splits_von=lambda s: [])
+        return next(z for z in erg['gleichlaeufig_ergebnisse'] if z['zeitraum'] == '1M')
+
+    def test_recht_falsch_marktbereinigt(self):
+        z = self.werte(115, 90, markt=105)   # oben +15 % gegen Markt +5 %: recht; unten −10 %: recht
+        self.assertEqual((z['n'], z['recht'], z['falsch'], z['unentschieden'], z['anteil_recht']), (2, 2, 0, 0, 1.0))
+        self.assertGreater(z['abstand_oben_unten_pp'], 0)
+        z = self.werte(104, 116, markt=110)  # oben schwächer als Markt, unten stärker: beide falsch
+        self.assertEqual((z['recht'], z['falsch']), (0, 2))
+        self.assertEqual(z['nach_richtung'], {'beide_oben': {'recht': 0, 'falsch': 1, 'unentschieden': 0}, 'beide_unten': {'recht': 0, 'falsch': 1, 'unentschieden': 0}})
+        self.assertLess(z['abstand_oben_unten_pp'], 0)
+        self.assertEqual(self.werte(101, 99)['unentschieden'], 2, 'innerhalb ±2 %: unentschieden')
+
+    def test_offen_mit_grund(self):
+        z = self.werte(115, 90, land='JP')
+        self.assertEqual((z['n'], z['offen']), (0, {'Region mit weniger als 20 Titeln': 2}))
+
+    def test_nachtragen_aus_der_historie(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d)
+            run = lambda *a: subprocess.run(['git', '-C', str(repo), *a], check=True, capture_output=True)
+            run('init', '-q', '-b', 'main'); run('config', 'user.email', 't@t'); run('config', 'user.name', 't')
+            u = universum('2026-11-25 06:54 UTC', {}, [zeile('NYSE:A', 100, 120, 130), zeile('NYSE:B', 100, 80, 120)])
+            (repo / 'value_radar' / 'daten').mkdir(parents=True)
+            (repo / 'value_radar' / 'daten' / 'cf_universum.json').write_text(json.dumps(u))
+            run('add', '.'); run('commit', '-qm', 'u'); run('update-ref', 'refs/remotes/origin/main', 'HEAD')
+            st = repo / 'staende'
+            alt = ft.schnappschuss(u, 'x', 'aktuell')
+            for k in ('gleichlaeufig', 'gleichlaeufig_ohne_schlusskurs'):
+                alt.pop(k)
+            ft.speichern(alt, st)
+            ohne = ft.schnappschuss(universum('2026-11-26 06:09 UTC', {}, [zeile('NYSE:B', 100, 80, 120)]), 'x', 'aktuell')
+            for k in ('gleichlaeufig', 'gleichlaeufig_ohne_schlusskurs'):
+                ohne.pop(k)
+            ft.speichern(ohne, st)
+            vorher = json.loads((st / '2026-11-25T0654.json').read_text())['eintraege']
+            bericht = ft.gleichlaeufig_nachtragen(st, repo)
+            self.assertEqual(bericht, {'2026-11-25T0654.json': 1, '2026-11-26T0609.json': 'kein Commit mit diesem Universumsstand'})
+            d1 = json.loads((st / '2026-11-25T0654.json').read_text())
+            self.assertEqual(d1['eintraege'], vorher, 'gegenläufige Einträge unverändert')
+            self.assertEqual(len(d1['gleichlaeufig_nachgetragen']['commit']), 40)
+            self.assertEqual(ft.gleichlaeufig_nachtragen(st, repo), {'2026-11-26T0609.json': 'kein Commit mit diesem Universumsstand'}, 'idempotent')
+
+
 if __name__ == '__main__':
     unittest.main()

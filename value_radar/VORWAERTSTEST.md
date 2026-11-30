@@ -134,3 +134,50 @@ Versionskennung für diese Regeln trägt. Alte und neue Fair Values wären desha
 - **Folge:** Erste 1M-Werte mit den neuen Regeln gibt es frühestens Ende Dezember 2026. Die alte Reihe
   (19.11.–29.11., 11 Stände) läuft parallel aus.
 - **Tests:** 3 neue im Vorwärtstest (22 grün), 2 neue im Signalvergleich (12 grün).
+
+## 30.11.2026 · Gleichläufig: behält das Gesamtkonstrukt recht? (Wunsch des Nutzers)
+Bisher misst der Vorwärtstest nur gegenläufige Titel: Fair Value und 12M-Ziel zeigen in entgegengesetzte Richtungen. Neu
+kommen die gleichläufigen hinzu. Dort zeigen beide Modelle in dieselbe Richtung, je mindestens 5 % vom Kurs (`beide_oben`
+oder `beide_unten`). Damit wird geprüft, ob das ganze Konstrukt aus Bewertung und Analyse recht behält, wenn es sich einig ist.
+
+| Regel | Wert | Begründung |
+|---|---|---|
+| Auswahl | FV und Ziel beide ≥ +5 % oder beide ≤ −5 % vom Kurs | gleicher Mindestabstand wie gegenläufig; knapp am Kurs ist keine Aussage |
+| Kurs | nur geprüfte Schlusskurse (wie gegenläufig) | Tageskurse während des Handels verzerren |
+| recht | `beide_oben` und marktbereinigt > +2 %, oder `beide_unten` und < −2 % | Markt heraus: Median der Region (mindestens 20 Titel) |
+| nicht recht | umgekehrt, jenseits von ±2 % | |
+| unentschieden | marktbereinigt innerhalb von ±2 % | wie gegenläufig |
+| Kennzahl | Anteil recht an den entschiedenen und Abstand der Mediane `beide_oben` − `beide_unten` in Prozentpunkten | Der Abstand ist robuster als die Zählung: Er misst, ob die Einigkeit die Kurse sortiert. |
+
+**Daten:**
+- Jeder Stand erhält `gleichlaeufig` und `gleichlaeufig_ohne_schlusskurs`.
+- `ergebnis.json` erhält `gleichlaeufig_ergebnisse` je Gruppe und Zeitraum.
+- Der Index erhält die Anzahl je Stand.
+
+**Nachtrag:** `forward_test.py nachtragen` füllt Stände ohne das Feld aus der Git-Historie von `cf_universum.json`. Zuordnung
+über denselben Universumsstand. Commit und Prüfsumme stehen in `gleichlaeufig_nachgetragen`. Die gegenläufigen Einträge
+bleiben unverändert. Der Workflow ruft den Nachtrag täglich vor der Auswertung auf; er ist idempotent.
+
+**Probelauf auf einer Datenkopie (30.11.):**
+- Die 9 Stände vom 21.11. bis 29.11. erhalten 413 bis 549 gleichläufige Titel.
+- Der Stand vom 30.11. erhält 428.
+- Die Vorversion vor dem 21.11. hat keine geprüften Schlusskurse und erhält deshalb 0.
+
+**Erster Zwischenstand (nur zur Einordnung, keine Wertung):**
+- Basis: Stand 21.11. (alte Fair-Value-Regeln) gegen die Kurse vom 30.11., also 9 Tage.
+- Ergebnis: recht 187, nicht recht 102, unentschieden 257, offen 3.
+- Median marktbereinigt: „beide oben“ +0,8 %, „beide unten“ −0,7 %, Abstand +1,5 Prozentpunkte.
+
+**Fehler mitbehoben (App):**
+- Seit der Trennung nach Fair-Value-Regeln (#325) fielen die 9 Stände mit der Gruppe `aktuell_vor_29_11_2026` aus der
+  Auswahl der App.
+- Der Worker erwartete für die feste Wertung noch die Methode v1, die Pipeline schreibt seit dem 19.11. v2. Die feste Wertung
+  wäre deshalb nie erschienen.
+
+**Grenzen:**
+- Viele Überschneidungen: Derselbe Titel steht an vielen Tagen in der Auswahl.
+- „Beide oben“ ist rund dreimal so häufig wie „beide unten“. Ein Sektortrend kann deshalb wirken, der Gesamtmarkt nicht, weil
+  marktbereinigt gewertet wird.
+- Dividenden sind nicht enthalten.
+
+**Tests:** 4 neue (26 grün).

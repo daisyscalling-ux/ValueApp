@@ -115,12 +115,27 @@ def gegenlaeufig(r):
     return None
 
 
+def gleichlaeufig(r):
+    """Fair Value und 12M-Ziel zeigen in dieselbe Richtung, je mindestens MIN_ABSTAND vom Kurs (seit 30.11.2026, Wunsch des
+    Nutzers): misst, ob das Gesamtkonstrukt recht behaelt, wenn beide Modelle uebereinstimmen. -> (a, b, richtung) oder None."""
+    p, fv, z = zahl(r.get('price')), zahl(r.get('fair_value')), zahl(r.get('target_12m'))
+    if not (p and p > 0 and fv and fv > 0 and z and z > 0):
+        return None
+    a, b = fv / p - 1, z / p - 1
+    if a >= MIN_ABSTAND and b >= MIN_ABSTAND:
+        return a, b, 'beide_oben'
+    if a <= -MIN_ABSTAND and b <= -MIN_ABSTAND:
+        return a, b, 'beide_unten'
+    return None
+
+
 def schnappschuss(doc, quelle, kohorte, commit=None, roh=None):
-    """Universumsstand -> Stand-Datei (Eintraege der gegenlaeufigen Titel, Kurse aller Titel)."""
+    """Universumsstand -> Stand-Datei (Eintraege der gegenlaeufigen und, seit 30.11.2026, der gleichlaeufigen Titel,
+    Kurse aller Titel)."""
     stand = doc.get('stand')
     if stand_zeit(stand) is None:
         raise ValueError('Universum ohne gueltigen Stand')
-    eintraege, kurse, methoden, ohne_schluss = [], {}, {}, {}
+    eintraege, gleich, kurse, methoden, ohne_schluss, gleich_ohne = [], [], {}, {}, {}, {}
     for r in doc.get('kandidaten') or []:
         sym = r.get('listing_symbol')
         p = zahl(r.get('price'))
@@ -128,6 +143,22 @@ def schnappschuss(doc, quelle, kohorte, commit=None, roh=None):
             continue
         art, tag, grund = kursart(r)
         kurse[sym] = [p, r.get('currency'), r.get('isin'), region(r.get('country')), art, tag]
+        gl = gleichlaeufig(r)
+        if gl is not None:
+            if art != 'schluss':
+                k = grund or 'kein Schlusskurs'
+                gleich_ohne[k] = gleich_ohne.get(k, 0) + 1
+            else:
+                teile, fp = fingerabdruck(r, stand)
+                methoden[fp] = teile
+                gleich.append({
+                    'listing_symbol': sym, 'isin': r.get('isin'), 'currency': r.get('currency'), 'region': region(r.get('country')),
+                    'name': r.get('name'), 'price': p, 'price_day': tag, 'fair_value': r['fair_value'], 'target_12m': r['target_12m'],
+                    'exchange': r.get('exchange'), 'price_time': r.get('price_time'), 'price_date': r.get('price_date'),
+                    'price_fetched_at': r.get('price_fetched_at'),
+                    'fv_pct': round(gl[0] * 100, 2), 'target_pct': round(gl[1] * 100, 2), 'richtung': gl[2],
+                    'fv_reliable': r.get('fv_reliable'), 'kauf_urteil': r.get('kauf_urteil'), 'playbook': r.get('playbook'),
+                    'fingerabdruck': fp})
         g = gegenlaeufig(r)
         if g is None:
             continue
@@ -150,7 +181,8 @@ def schnappschuss(doc, quelle, kohorte, commit=None, roh=None):
             'kursart_methode': kurszeit.METHODE, 'gegenlaeufig_ohne_schlusskurs': ohne_schluss,
             'quelle': {'pfad': quelle, 'commit': commit, 'sha256': hashlib.sha256(roh).hexdigest() if roh else None},
             'erstellt': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
-            'methoden': methoden, 'kurse_felder': KURS_FELDER, 'eintraege': eintraege, 'kurse': kurse}
+            'methoden': methoden, 'kurse_felder': KURS_FELDER, 'eintraege': eintraege,
+            'gleichlaeufig': gleich, 'gleichlaeufig_ohne_schlusskurs': gleich_ohne, 'kurse': kurse}
 
 
 def dateiname(stand):
@@ -206,6 +238,54 @@ def rendite(k0, k1, t0, t1, splits):
     return r, None
 
 
+def gleich_werten(s, s1, t0, t1, h, median, cache, splits_von, erg):
+    """Gleichlaeufige Eintraege eines Stands fuer einen Zeitraum werten: zeigten beide nach oben und liegt der Titel
+    marktbereinigt mehr als UNENTSCHIEDEN vorn, hatte das Gesamtkonstrukt recht; liegt er so weit zurueck, unrecht.
+    Fuer beide nach unten umgekehrt. Dazwischen unentschieden. Offene Faelle mit Grund."""
+    for e in s.get('gleichlaeufig') or []:
+        sym = e['listing_symbol']
+        k0, k1 = s['kurse'].get(sym), s1['kurse'].get(sym)
+        sp = cache.setdefault(sym, splits_von(sym))
+        r, grund = rendite(k0, k1, t0, t1, sp) if k0 and k1 else (None, 'kein spaeterer Kurs')
+        m = median.get(e['region'])
+        z = erg.setdefault((kohorte_von(s), h), {'n': 0, 'recht': 0, 'falsch': 0, 'unentschieden': 0, 'offen': {}, 'titel': set(),
+                                                 'rel': {'beide_oben': [], 'beide_unten': []},
+                                                 'richtung': {'beide_oben': [0, 0, 0], 'beide_unten': [0, 0, 0]}, 'methode': {}})
+        if r is None or m is None:
+            grund = grund or f'Region mit weniger als {MIN_REGION} Titeln'
+            z['offen'][grund] = z['offen'].get(grund, 0) + 1
+            continue
+        rel = (1 + r) / (1 + m) - 1
+        z['n'] += 1
+        z['titel'].add(sym)
+        z['rel'][e['richtung']].append(rel)
+        zm = z['methode'].setdefault(e.get('fingerabdruck'), {'recht': 0, 'falsch': 0, 'unentschieden': 0})
+        if abs(rel) <= UNENTSCHIEDEN:
+            urteil, i = 'unentschieden', 2
+        elif (rel > 0) == (e['richtung'] == 'beide_oben'):
+            urteil, i = 'recht', 0
+        else:
+            urteil, i = 'falsch', 1
+        z[urteil] += 1
+        zm[urteil] += 1
+        z['richtung'][e['richtung']][i] += 1
+
+
+def gleich_ausgeben(erg):
+    out = []
+    for (koh, h), z in sorted(erg.items(), key=lambda x: (x[0][0] or '', HORIZONTE[x[0][1]])):
+        med = {k: round(statistics.median(v) * 100, 2) if v else None for k, v in z['rel'].items()}
+        entschieden = z['recht'] + z['falsch']
+        out.append({'kohorte': koh, 'zeitraum': h, 'n': z['n'], 'titel': len(z['titel']), 'recht': z['recht'], 'falsch': z['falsch'],
+                    'unentschieden': z['unentschieden'], 'anteil_recht': round(z['recht'] / entschieden, 3) if entschieden else None,
+                    'median_marktbereinigt_pct': med,
+                    # Abstand beider Gruppen: positiv heisst, „beide oben“ lief marktbereinigt besser als „beide unten“.
+                    'abstand_oben_unten_pp': round(med['beide_oben'] - med['beide_unten'], 2) if None not in med.values() else None,
+                    'nach_richtung': {k: {'recht': v[0], 'falsch': v[1], 'unentschieden': v[2]} for k, v in z['richtung'].items()},
+                    'nach_methode': z['methode'], 'offen': z['offen']})
+    return out
+
+
 def auswerten(staende, jetzt=None, splits_von=splits_laden):
     """Alle Stand-Dateien -> Ergebnis je Kohorte und Zeitraum."""
     jetzt = jetzt or dt.datetime.now(dt.timezone.utc)
@@ -213,7 +293,7 @@ def auswerten(staende, jetzt=None, splits_von=splits_laden):
     for s in staende:
         s['kurse'] = {k: dict(zip(KURS_FELDER, v)) if isinstance(v, list) else v for k, v in s['kurse'].items()}
     zeiten = [stand_zeit(s['stand']) for s in staende]
-    cache, ergebnis, gruende, methoden = {}, {}, {}, {}
+    cache, ergebnis, gruende, methoden, gleich_erg = {}, {}, {}, {}, {}
     for i, s in enumerate(staende):
         t0 = zeiten[i]
         methoden.update(s.get('methoden') or {})
@@ -224,7 +304,7 @@ def auswerten(staende, jetzt=None, splits_von=splits_laden):
             j = next((k for k in range(i + 1, len(staende)) if zeiten[k] >= ziel), None)
             if j is None or (zeiten[j] - ziel).days > TOLERANZ_TAGE:
                 k = f"{kohorte_von(s)} {h}"
-                gruende[k] = gruende.get(k, 0) + len(s['eintraege'])
+                gruende[k] = gruende.get(k, 0) + len(s['eintraege']) + len(s.get('gleichlaeufig') or [])
                 continue
             s1, t1 = staende[j], zeiten[j]
             # Marktbewegung: Median der split-bereinigten Renditen aller Titel derselben Region
@@ -238,6 +318,7 @@ def auswerten(staende, jetzt=None, splits_von=splits_laden):
                 if r is not None:
                     markt.setdefault(k0.get('region'), []).append(r)
             median = {reg: statistics.median(v) for reg, v in markt.items() if len(v) >= MIN_REGION}
+            gleich_werten(s, s1, t0, t1, h, median, cache, splits_von, gleich_erg)
             for e in s['eintraege']:
                 sym = e['listing_symbol']
                 k1 = s1['kurse'].get(sym)
@@ -277,7 +358,8 @@ def auswerten(staende, jetzt=None, splits_von=splits_laden):
     return {'schema': 1, 'method': METHODE, 'ausgewertet': jetzt.isoformat(timespec='seconds'),
             'regeln': {'min_abstand': MIN_ABSTAND, 'unentschieden': UNENTSCHIEDEN, 'horizonte_tage': HORIZONTE,
                        'toleranz_tage': TOLERANZ_TAGE, 'markt': f'Median der split-bereinigten Kursrenditen aller Titel der Region (mindestens {MIN_REGION})', 'kurssprung_ohne_split': SPRUNG},
-            'staende': len(staende), 'methoden': methoden, 'ergebnisse': out, 'ohne_passenden_spaeteren_stand': gruende}
+            'staende': len(staende), 'methoden': methoden, 'ergebnisse': out, 'ohne_passenden_spaeteren_stand': gruende,
+            'gleichlaeufig_ergebnisse': gleich_ausgeben(gleich_erg)}
 
 
 def index_schreiben(ordner=ORDNER, splits_von=splits_laden):
@@ -287,6 +369,7 @@ def index_schreiben(ordner=ORDNER, splits_von=splits_laden):
         roh = p.read_bytes()
         d = json.loads(roh)
         staende.append({'datei': p.name, 'stand': d['stand'], 'kohorte': kohorte_von(d), 'method': d.get('method'), 'eintraege': len(d['eintraege']),
+                        'gleichlaeufig': len(d['gleichlaeufig']) if isinstance(d.get('gleichlaeufig'), list) else None,
                         'sha256': hashlib.sha256(roh).hexdigest()})
     ab = stand_zeit(staende[0]['stand']).date() if staende else None
     splits, symbole = {}, set()
@@ -304,25 +387,69 @@ def index_schreiben(ordner=ORDNER, splits_von=splits_laden):
     return doc
 
 
+def gleichlaeufig_nachtragen(ordner=STAENDE, repo=BASIS.parent):
+    """Gleichlaeufige Eintraege fuer Staende von vor dem 30.11.2026 aus der Git-Historie von cf_universum.json nachtragen:
+    gleicher Universumsstand (Feld stand), gleiche Auswahlregeln. Bestehende Eintraege bleiben unveraendert; nur fehlende
+    Felder kommen hinzu, mit Commit und Pruefsumme (gleichlaeufig_nachgetragen). Ohne passenden Commit bleibt der Stand
+    ohne gleichlaeufige Eintraege (gezaehlt). -> {datei: anzahl|grund}"""
+    offen = {}
+    for p in sorted(ordner.glob('*.json')):
+        d = json.loads(p.read_text(encoding='utf-8'))
+        if 'gleichlaeufig' not in d:
+            offen[d['stand']] = p
+    if not offen:
+        return {}
+    pfad = 'value_radar/daten/cf_universum.json'
+    log = subprocess.run(['git', '-C', str(repo), 'log', '--format=%H', 'origin/main', '--', pfad], capture_output=True, text=True).stdout.split()
+    bericht = {}
+    for h in log:
+        if not offen:
+            break
+        roh = subprocess.run(['git', '-C', str(repo), 'show', f'{h}:{pfad}'], capture_output=True).stdout
+        try:
+            doc = json.loads(roh)
+        except ValueError:
+            continue
+        p = offen.pop(doc.get('stand'), None)
+        if p is None:
+            continue
+        d = json.loads(p.read_text(encoding='utf-8'))
+        snap = schnappschuss(doc, pfad, d.get('kohorte'), commit=h, roh=roh)
+        d['gleichlaeufig'] = snap['gleichlaeufig']
+        d['gleichlaeufig_ohne_schlusskurs'] = snap['gleichlaeufig_ohne_schlusskurs']
+        d['gleichlaeufig_nachgetragen'] = {'commit': h, 'sha256': hashlib.sha256(roh).hexdigest(), 'am': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')}
+        for fp, teile in snap['methoden'].items():
+            d.setdefault('methoden', {}).setdefault(fp, teile)
+        p.write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+        bericht[p.name] = len(snap['gleichlaeufig'])
+    for stand, p in offen.items():
+        bericht[p.name] = 'kein Commit mit diesem Universumsstand'
+    return bericht
+
+
 def lade_staende(ordner=STAENDE):
     return [json.loads(p.read_text(encoding='utf-8')) for p in sorted(ordner.glob('*.json'))]
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument('befehl', choices=['schnappschuss', 'auswerten'])
+    ap.add_argument('befehl', choices=['schnappschuss', 'auswerten', 'nachtragen'])
     ap.add_argument('--universum', default=str(BASIS / 'daten' / 'cf_universum.json'))
     a = ap.parse_args(argv)
+    if a.befehl == 'nachtragen':
+        for k, v in gleichlaeufig_nachtragen().items():
+            print(f'[forward] nachgetragen {k}: {v}')
+        return
     if a.befehl == 'schnappschuss':
         roh = Path(a.universum).read_bytes()
         doc = json.loads(roh)
         snap = schnappschuss(doc, 'value_radar/daten/cf_universum.json', 'aktuell', roh=roh)
-        if not snap['eintraege']:
-            print(f"[forward] nicht gespeichert: keine gegenlaeufigen Titel mit geprueftem Schlusskurs {snap['gegenlaeufig_ohne_schlusskurs']}")
+        if not snap['eintraege'] and not snap['gleichlaeufig']:
+            print(f"[forward] nicht gespeichert: keine Titel mit geprueftem Schlusskurs {snap['gegenlaeufig_ohne_schlusskurs']}")
             return
         p = speichern(snap)
         if p:
-            print(f"[forward] gespeichert: {p.name} ({len(snap['eintraege'])} Eintraege, ohne Schlusskurs {snap['gegenlaeufig_ohne_schlusskurs']})")
+            print(f"[forward] gespeichert: {p.name} ({len(snap['eintraege'])} gegenlaeufig, {len(snap['gleichlaeufig'])} gleichlaeufig, ohne Schlusskurs {snap['gegenlaeufig_ohne_schlusskurs']})")
         else:
             print('[forward] Stand schon vorhanden')
     else:
@@ -331,6 +458,8 @@ def main(argv=None):
         (ORDNER / 'ergebnis.json').write_text(json.dumps(erg, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
         for z in erg['ergebnisse']:
             print(f"[forward] {z['kohorte']} {z['zeitraum']}: n={z['n']} FV recht {z['fair_value_recht']}, Ziel recht {z['ziel_12m_recht']}, unentschieden {z['unentschieden']}")
+        for z in erg['gleichlaeufig_ergebnisse']:
+            print(f"[forward] gleichlaeufig {z['kohorte']} {z['zeitraum']}: n={z['n']} recht {z['recht']}, falsch {z['falsch']}, unentschieden {z['unentschieden']}")
         print(f"[forward] {erg['staende']} Staende, ausgewertet {erg['ausgewertet']}")
 
 

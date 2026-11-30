@@ -1,5 +1,5 @@
 name: forward-test
-# Vorwaertstest Fair Value gegen 12M-Ziel (value_radar/forward_test, seit 19.11.2026): legt je Kalendertag den
+# Vorwaertstest Fair Value gegen 12M-Ziel (value_radar/forward_test, seit 19.11.2026; seit 30.11.2026 auch gleichlaeufige Titel): legt je Kalendertag den
 # Universumsstand der gegenlaeufigen Titel samt Kursen aller Titel ab und wertet faellige Zeitraeume (1/3/6/12 Monate) aus.
 # Laeuft nach jedem precompute-3tage und taeglich als Rueckfall; ein Stand je Kalendertag, vorhandene bleiben unveraendert.
 on:
@@ -35,6 +35,10 @@ jobs:
         if: github.event_name != 'pull_request'
         run: |
           python value_radar/forward_test/forward_test.py schnappschuss
+          # Gleichlaeufige Eintraege aelterer Staende aus der Git-Historie nachtragen (seit 30.11.2026; idempotent,
+          # nur Staende ohne das Feld). Die Historie ab November reicht fuer alle Staende.
+          git fetch --quiet --shallow-since=2026-11-01 origin main
+          python value_radar/forward_test/forward_test.py nachtragen
           python value_radar/forward_test/forward_test.py auswerten
       - name: Speichern
         if: github.event_name != 'pull_request'

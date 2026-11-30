@@ -49,6 +49,9 @@ Georgia).
 - **`messen()`:** nach 2 und 4 Wochen (±4 Tage) aus den Signalständen. Gemessen werden die Rendite in Richtung gegen den
   Regionsmedian, die Trefferquote und ob zuerst das Ziel oder der Stopp erreicht wurde (Tagesschlusskurse).
 - **Abgleich mit der App:** 120 von 120 Bewertungen identisch (Stichprobe 60 Titel, 30.11.).
+- **Live-Plan (seit 30.11.2026):** Je Setup steht das Yahoo-Symbol aus der Ergänzungsdatei derselben Notierung in der Datei
+  (`yahoo`, nur bei gültigem Format). Damit holt die App den laufenden Kurs für Stopp und Ziel. Auswahl und Messung bleiben
+  der Tagesstand.
 - **Erster Lauf:** Bis `daily-risk` die neuen technischen Werte geschrieben hat (≤ 36 Stunden), sind alle Titel offen und
   die Liste ist leer.
 

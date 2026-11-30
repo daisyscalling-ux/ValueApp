@@ -62,7 +62,9 @@ def stand_aus_universum(u):
                        'fv_abstand': round(fv / p - 1, 4) if _zahl(fv) and fv > 0 else None,
                        'ep': round(eps / p, 6) if _zahl(eps) else None,
                        'composite': c if _zahl(c) and 0 <= c <= 100 else None, 'quantum': q if _zahl(q) and 0 <= q <= 100 else None,
-                       'urteil': r.get('kauf_urteil'), 'konf': r.get('fv_confidence')})
+                       'urteil': r.get('kauf_urteil'), 'konf': r.get('fv_confidence'),
+                       # Seit 30.11.2026 (Long/Short): Abschluss- und Kurswährung ohne Umrechnung, die Gewinnrendite ist dann nicht vergleichbar.
+                       'fx_offen': 'Umrechnung offen' in str(r.get('report_fx_status') or '')})
     je = {}
     for z in zeilen:
         if z['ep'] is not None and z['sektor']:

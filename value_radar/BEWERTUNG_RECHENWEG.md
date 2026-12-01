@@ -1118,3 +1118,33 @@ Eine bessere KBV-Methode ist offen.
 **Diagnose:** `operating_lease.schulden_kandidaten` schreibt in den Block `schulden_kandidaten` je Tag aus `DIAGNOSE_TAGS` (26 Schulden-Tags, u. a. `LongTermDebtNoncurrent`, `LongTermDebtAndCapitalLeaseObligations`, `DebtCurrent`, `SeniorNotes`, `FinanceLeaseLiability`) den gewählten Wert zum Stichtag (±5 Tage, nur 10-K) sowie Anzahl, Minimum und Maximum der verschiedenen 10-K-Werte zum selben Stichtag. Die Einordnung ändert sich dadurch nicht; die App liest das Feld nicht.
 
 **Nächster Schritt:** Nach dem nächsten `fundamentals-daily` misst `value_radar/sec_pilot/leasing_kandidaten.py`, welcher Tag die Lücke schließt. Danach legt der Nutzer die Methode fest (z. B. Rangfolge der Tags oder Bilanzzeile vor Teilbetrag); erst dann ändert sich die Einordnung und die App-Prüfung.
+
+## 01.12.2026 · Operating-Leasing v2: Finanzschulden mit Finanzierungsleasing (Entscheidung des Nutzers)
+**Messung der Diagnose** (Lauf 01.12.2026, `sec_pilot/leasing_kandidaten.py`, 263 offene Blöcke):
+- Kein Schulden-Tag hat mehr als einen 10-K-Wert zum Stichtag. Die kleinen Werte sind echte Teilposten.
+- Die Lücke schließen meist die Bilanzposten inklusive Finanzierungsleasing:
+
+| Tag | erklärt die Lücke |
+|---|---|
+| `LongTermDebtAndCapitalLeaseObligations` | 26 |
+| `…IncludingCurrentMaturities` | 23 |
+| `DebtAndCapitalLeaseObligations` | 21 |
+
+- Nicht übernommen werden:
+  - `DebtInstrumentCarryingAmount` (oft einzelne Anleihen);
+  - `LongTermDebtFairValue` (Marktwert);
+  - Finanzierungsleasing als Zuschlag: In der Simulation wechselten dann 10 bisher eingeordnete Titel die Richtung, z. B. Costco.
+
+**Regel** (`operating_lease.py`, Methode `us_operating_lease_v2`):
+- Finanzschulden zuerst aus `DebtAndCapitalLeaseObligations`, dann `LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities`, dann `LongTermDebtAndCapitalLeaseObligations` plus `…Current`, jeweils plus Kurzkredite und Commercial Paper. Sonst gilt v1.
+- Die v1-Abgrenzung steht als `finanzschulden_ohne_finanzleasing` im Block.
+- Ordnen beide Abgrenzungen eindeutig verschieden ein, bleibt der Block offen mit Grund „Finanzschulden mit und ohne Finanzierungsleasing führen zu verschiedenen Einordnungen“.
+- Die App rechnet das beim Lesen nach.
+
+**Probelauf** (Modul auf den 506 Blöcken von main, Fakten aus `schulden_kandidaten` nachgebildet):
+- offen 263 → 217;
+- 41 neu enthalten, 18 neu nicht enthalten;
+- 13 bisher eingeordnete werden offen (5 enthalten, 8 nicht enthalten);
+- kein Richtungswechsel.
+
+Details und Verzerrungen: valueapp-cf `BEWERTUNG-RISIKODATEN.md`.

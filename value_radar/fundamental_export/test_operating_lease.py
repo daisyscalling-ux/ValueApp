@@ -83,5 +83,45 @@ class Diagnose(unittest.TestCase):
   self.assertEqual(b['schulden_kandidaten']['SeniorNotes']['wert'], 7e9)
 
 
+class FinanzleasingTags(unittest.TestCase):
+ """Seit 01.12.2026 (v2): Bilanzposten inklusive Finanzierungsleasing zuerst; Widerspruch zur alten Abgrenzung -> offen."""
+ A = {**ANNUAL, 'fields': {'total_debt': 17.08e9}}
+
+ def test_marriott_neuer_tag_erklaert(self):
+  b = operating_lease(cf(OperatingLeaseLiability=[f(0.978e9)], LongTermDebt=[f(0.023e9)], DebtAndCapitalLeaseObligations=[f(16.2e9)]), self.A, '789570', 'x', 't')
+  self.assertEqual((b['method'], b['einordnung'], b['grund']), ('us_operating_lease_v2', 'enthalten', None))
+  self.assertEqual(b['finanzschulden_sec']['tag'], 'DebtAndCapitalLeaseObligations')
+  self.assertEqual(b['finanzschulden_ohne_finanzleasing']['wert'], 0.023e9)
+
+ def test_langfristig_plus_kurzfristig_und_kurzkredite(self):
+  b = operating_lease(cf(OperatingLeaseLiability=[f(1e9)], LongTermDebtAndCapitalLeaseObligations=[f(12e9)],
+                         LongTermDebtAndCapitalLeaseObligationsCurrent=[f(2e9)], CommercialPaper=[f(1e9)]),
+                      {**ANNUAL, 'fields': {'total_debt': 16e9}}, '789570', 'x', 't')
+  self.assertEqual((b['finanzschulden_sec']['wert'], b['einordnung']), (15e9, 'enthalten'))
+  self.assertIsNone(b['finanzschulden_ohne_finanzleasing'], 'keine alte Abgrenzung vorhanden')
+  b = operating_lease(cf(OperatingLeaseLiability=[f(1e9)], LongTermDebtAndCapitalLeaseObligationsCurrent=[f(14e9)]),
+                      {**ANNUAL, 'fields': {'total_debt': 15e9}}, '789570', 'x', 't')
+  self.assertEqual(b['einordnung'], 'offen', 'kurzfristiger Teil allein genügt nicht')
+
+ def test_widerspruch_bleibt_offen(self):
+  # alt: 10 + 1 = 11 = Total Debt -> enthalten; neu (mit 1 Finanzleasing): 11 = Total Debt -> nicht enthalten
+  b = operating_lease(cf(OperatingLeaseLiability=[f(1e9)], LongTermDebt=[f(10e9)], DebtAndCapitalLeaseObligations=[f(11e9)]),
+                      {**ANNUAL, 'fields': {'total_debt': 11e9}}, '789570', 'x', 't')
+  self.assertEqual(b['einordnung'], 'offen'); self.assertIn('verschiedenen Einordnungen', b['grund'])
+
+ def test_alte_abgrenzung_offen_hindert_nicht(self):
+  b = operating_lease(cf(OperatingLeaseLiability=[f(0.978e9)], LongTermDebt=[f(0.023e9)], DebtAndCapitalLeaseObligations=[f(16.2e9)]), self.A, '789570', 'x', 't')
+  self.assertEqual(b['einordnung'], 'enthalten')
+
+ def test_rueckfall_auf_v1(self):
+  b = operating_lease(cf(OperatingLeaseLiability=[f(25e9)], LongTermDebt=[f(6.4e9)]), ANNUAL, '789570', 'x', 't')
+  self.assertEqual((b['einordnung'], b['finanzschulden_sec']['tag'], b['finanzschulden_ohne_finanzleasing']), ('enthalten', 'LongTermDebt', None))
+
+ def test_falscher_stichtag_und_10q_zaehlen_nicht(self):
+  b = operating_lease(cf(OperatingLeaseLiability=[f(0.978e9)], LongTermDebt=[f(0.023e9)],
+                         DebtAndCapitalLeaseObligations=[f(16.2e9, end='2024-12-31'), f(16.2e9, form='10-Q')]), self.A, '789570', 'x', 't')
+  self.assertEqual((b['einordnung'], b['finanzschulden_sec']['tag']), ('offen', 'LongTermDebt'))
+
+
 if __name__ == '__main__':
  unittest.main()

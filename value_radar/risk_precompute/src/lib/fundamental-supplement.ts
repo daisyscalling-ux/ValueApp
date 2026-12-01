@@ -284,13 +284,26 @@ export function applyEarningsSurprises(f:Row,s:Row|null|undefined,now=Date.now()
  * rechnet die Bewertung mit Nettoschulden ohne Leasing. Nettoschulden/EBITDA (Bilanz, Risiko) behält das Leasing;
  * net_debt_mit_leasing trägt den ursprünglichen Wert für den Risikoscore. Sonst bleibt alles wie bisher.
  */
-export const LEASE_METHOD='us_operating_lease_v1';
+export const LEASE_METHOD='us_operating_lease_v2';
+/** v2 seit 01.12.2026 (Entscheidung des Nutzers nach Messung): Finanzschulden zuerst aus den Bilanzposten inklusive
+ *  Finanzierungsleasing; die Pipeline schreibt die alte Abgrenzung als finanzschulden_ohne_finanzleasing mit. Ordnet die alte
+ *  Abgrenzung eindeutig „nicht enthalten“ ein, gilt das Leasing nicht als enthalten (Widerspruch bleibt offen).
+ *  v1-Dateien gelten bis zum nächsten Pipeline-Lauf weiter nach den v1-Regeln. */
+export const LEASE_METHODS=['us_operating_lease_v1','us_operating_lease_v2'];
+/** Einordnung wie operating_lease.einordnung in der Pipeline. */
+export function leaseEinordnung(td:number,schulden:number,lw:number):'enthalten'|'nicht_enthalten'|'offen'{
+ if(!finite(td)||!finite(schulden)||!finite(lw)||lw<=0)return 'offen';
+ const mit=Math.abs(td-schulden-lw),ohne=Math.abs(td-schulden);
+ if(Math.min(mit,ohne)>LEASE_ERKLAER_ANTEIL*lw)return 'offen';
+ return mit<ohne?'enthalten':'nicht_enthalten';
+}
 /** Seit 28.11.2026 (Entscheidung des Nutzers): Der ungeklärte Rest der Gesamtschulden darf höchstens halb so groß sein wie das
  *  Leasing (Pipeline: operating_lease.ERKLAER_ANTEIL). Vorher genügte „näher an“ (Invesco: Rest 7,55 Mrd bei 0,41 Mrd Leasing). */
 export const LEASE_ERKLAER_ANTEIL=0.5;
 export function applyOperatingLease(f:Row,s:Row,a:Row,fields:Row,annualScale:number,now=Date.now()):void{
  const l=s?.operating_lease;
- if(!l||l.method!==LEASE_METHOD)return;
+ if(!l||!LEASE_METHODS.includes(l.method))return;
+ const alt=l.method==='us_operating_lease_v2'?l.finanzschulden_ohne_finanzleasing:null;
  const td=fields.total_debt,lw=l.operating_lease_liability?.wert;
  const grund=l.einordnung!=='enthalten'?null
   :annualScale!==1||a.currency!=='USD'||l.currency!=='USD'?'Abschluss nicht in USD ohne Umrechnung'
@@ -298,13 +311,14 @@ export function applyOperatingLease(f:Row,s:Row,a:Row,fields:Row,annualScale:num
   :!finite(td)||!finite(l.total_debt)||Math.abs(l.total_debt-td)>Math.max(Math.abs(td),1)*0.001?'Gesamtschulden passen nicht zur Leasingprüfung'
   :!finite(lw)||lw<=0||lw>td*1.001?'Leasingbetrag außerhalb des Bereichs'
   :!finite(l.finanzschulden_sec?.wert)||l.finanzschulden_sec.wert<0||Math.abs(td-l.finanzschulden_sec.wert-lw)>LEASE_ERKLAER_ANTEIL*lw?'Gesamtschulden durch Finanzschulden und Leasing nicht erklärt'
+  :alt!=null&&(!finite(alt.wert)||alt.wert<0||leaseEinordnung(td,alt.wert,lw)==='nicht_enthalten')?'Finanzschulden mit und ohne Finanzierungsleasing führen zu verschiedenen Einordnungen'
   :typeof l.source_url!=='string'||!/^https:\/\/data\.sec\.gov\//.test(l.source_url)||typeof l.sha256!=='string'||!/^[0-9a-f]{64}$/.test(l.sha256)?'Herkunft der Leasingangabe fehlt'
   :!finite(f.net_debt)?'Nettoschulden fehlen':'';
  if(grund===null)return;
  if(grund){f.leasing_status=`Operating-Leasing nicht herausgerechnet: ${grund}.`;return;}
  f.net_debt_mit_leasing=f.net_debt;
  f.net_debt=f.net_debt-lw;
- f.leasing_bereinigt={method:LEASE_METHOD,betrag:lw,tag:l.operating_lease_liability.tag,accession:l.operating_lease_liability.accession??null,end:l.end,source_url:l.source_url,sha256:l.sha256};
+ f.leasing_bereinigt={method:l.method,betrag:lw,tag:l.operating_lease_liability.tag,accession:l.operating_lease_liability.accession??null,end:l.end,source_url:l.source_url,sha256:l.sha256};
  f.leasing_status=`Bewertung ohne Operating-Leasing (${(lw/1e9).toLocaleString('de-DE',{maximumFractionDigits:2})} Mrd USD, SEC 10-K zum ${l.end}): Die Miete mindert unter US-GAAP bereits Cashflow und EBITDA. Nettoschulden/EBITDA und Risikoscore enthalten das Leasing weiter.`;
  f.supplement_status+=' · '+f.leasing_status;
 }

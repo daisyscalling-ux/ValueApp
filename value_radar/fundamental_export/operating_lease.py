@@ -15,13 +15,21 @@ der Bewertung; der Risikoscore behält es. Herkunft: Quell-URL, Prüfsumme der S
 import datetime as dt
 import math
 
-METHOD = 'us_operating_lease_v1'
+METHOD = 'us_operating_lease_v2'
+# v2 seit 01.12.2026 (Entscheidung des Nutzers nach Messung): Finanzschulden zuerst aus den Bilanzposten inklusive
+# Finanzierungsleasing (DEBT_FL_TOTAL bzw. DEBT_FL_TEILE), sonst wie v1. Ordnen beide Abgrenzungen verschieden ein, bleibt
+# die Einordnung offen (WIDERSPRUCH). Messung am Lauf vom 01.12.2026 (507 Blöcke): offen 263 -> 217, 59 neu eingeordnet
+# (41 enthalten, 18 nicht enthalten), 13 bisher eingeordnete werden offen, keiner wechselt die Richtung.
 STICHTAG_TOLERANZ = 5
 LEASE_TOTAL = 'OperatingLeaseLiability'
 LEASE_TEILE = ('OperatingLeaseLiabilityCurrent', 'OperatingLeaseLiabilityNoncurrent')
 DEBT_TOTAL = ('LongTermDebt', 'DebtLongtermAndShorttermCombinedAmount')
 DEBT_TEILE = ('LongTermDebtNoncurrent', 'LongTermDebtCurrent')
 DEBT_KURZ = ('ShortTermBorrowings', 'CommercialPaper')
+DEBT_FL_TOTAL = ('DebtAndCapitalLeaseObligations', 'LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities')
+DEBT_FL_LANG = 'LongTermDebtAndCapitalLeaseObligations'
+DEBT_FL_KURZ = 'LongTermDebtAndCapitalLeaseObligationsCurrent'
+WIDERSPRUCH = 'Finanzschulden mit und ohne Finanzierungsleasing führen zu verschiedenen Einordnungen'
 
 
 def _zahl(v):
@@ -52,12 +60,24 @@ def summe(facts, tags, ende):
  return {'wert': sum(t['wert'] for t in teile), 'tag': '+'.join(t['tag'] for t in teile), 'ende': teile[0]['ende'], 'accession': teile[0]['accession']}
 
 
-def finanzschulden(facts, ende):
- lang = next((w for w in (wert(facts, t, ende) for t in DEBT_TOTAL) if w), None) or summe(facts, DEBT_TEILE, ende)
- if not lang:
-  return None
+def _mit_kurz(lang, facts, ende):
  kurz = summe(facts, DEBT_KURZ, ende)
  return {**lang, 'wert': lang['wert'] + (kurz['wert'] if kurz else 0.0), 'tag': lang['tag'] + ('+' + kurz['tag'] if kurz else '')}
+
+
+def finanzschulden(facts, ende):
+ """Finanzschulden ohne Finanzierungsleasing (v1-Abgrenzung)."""
+ lang = next((w for w in (wert(facts, t, ende) for t in DEBT_TOTAL) if w), None) or summe(facts, DEBT_TEILE, ende)
+ return _mit_kurz(lang, facts, ende) if lang else None
+
+
+def finanzschulden_mit_finanzleasing(facts, ende):
+ """Bilanzposten inklusive Finanzierungsleasing (seit v2): Gesamtposten zuerst, sonst langfristiger Teil plus kurzfristiger."""
+ lang = next((w for w in (wert(facts, t, ende) for t in DEBT_FL_TOTAL) if w), None)
+ if not lang:
+  teil = wert(facts, DEBT_FL_LANG, ende)
+  lang = summe(facts, (DEBT_FL_LANG, DEBT_FL_KURZ), ende) if teil else None
+ return _mit_kurz(lang, facts, ende) if lang else None
 
 
 # Diagnose seit 01.12.2026 (ohne Wirkung auf die Einordnung): Bei 53 Nicht-Finanzwerten erklären Finanzschulden und Leasing
@@ -120,16 +140,22 @@ def operating_lease(companyfacts, annual, cik, sha256, retrieved_at):
   return None
  ende = dt.date.fromisoformat(str(annual['end'])[:10])
  lease = wert(facts, LEASE_TOTAL, ende) or summe(facts, LEASE_TEILE, ende)
- schulden = finanzschulden(facts, ende)
+ alt = finanzschulden(facts, ende)
+ neu = finanzschulden_mit_finanzleasing(facts, ende)
+ schulden = neu or alt
  td = (annual.get('fields') or {}).get('total_debt')
  e = einordnung(td, schulden, lease)
  grund = None
- if e == 'offen':
+ vergleich = einordnung(td, alt, lease) if neu and alt else 'offen'
+ if e != 'offen' and vergleich != 'offen' and vergleich != e:
+  e, grund = 'offen', WIDERSPRUCH
+ elif e == 'offen':
   grund = ('Keine Operating-Leasingverbindlichkeit im 10-K zum Stichtag' if not lease or lease['wert'] <= 0
-           else 'Finanzschulden ohne Leasing im 10-K nicht gefunden' if not schulden else 'Total Debt fehlt im Jahresabschluss' if not _zahl(td)
+           else 'Finanzschulden im 10-K zum Stichtag nicht gefunden' if not schulden else 'Total Debt fehlt im Jahresabschluss' if not _zahl(td)
            else 'Gesamtschulden durch Finanzschulden und Leasing nicht erklärt (Rest größer als das halbe Leasing)')
  return {'method': METHOD, 'end': annual['end'], 'currency': 'USD', 'total_debt': td if _zahl(td) else None,
-         'operating_lease_liability': lease, 'finanzschulden_sec': schulden, 'einordnung': e, 'grund': grund,
+         'operating_lease_liability': lease, 'finanzschulden_sec': schulden,
+         'finanzschulden_ohne_finanzleasing': alt if neu else None, 'einordnung': e, 'grund': grund,
          'schulden_kandidaten': schulden_kandidaten(facts, ende),
          'source': 'SEC companyfacts / US-GAAP', 'source_url': f'https://data.sec.gov/api/xbrl/companyfacts/CIK{int(cik):010d}.json',
          'sha256': sha256, 'retrieved_at': retrieved_at}

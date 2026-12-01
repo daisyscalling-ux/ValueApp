@@ -1,5 +1,5 @@
 import unittest
-from operating_lease import operating_lease, einordnung, wert, METHOD
+from operating_lease import operating_lease, einordnung, wert, METHOD, schulden_kandidaten
 import datetime as dt
 
 
@@ -48,10 +48,6 @@ class Lease(unittest.TestCase):
   self.assertEqual(einordnung(None, {'wert': 1}, {'wert': 1}), 'offen')
 
 
-if __name__ == '__main__':
- unittest.main()
-
-
 class Erklaert(unittest.TestCase):
  """Seit 28.11.2026: Die Einordnung muss die Gesamtschulden erklären (Rest höchstens halbes Leasing)."""
  def test_invesco_bleibt_offen(self):
@@ -64,3 +60,28 @@ class Erklaert(unittest.TestCase):
   self.assertEqual(einordnung(11.01, {'wert': 8}, {'wert': 2}), 'offen', 'Rest knapp über halbem Leasing')
   self.assertEqual(einordnung(8.9, {'wert': 8}, {'wert': 2}), 'nicht_enthalten', 'Rest 0,9 ohne Leasing')
   self.assertEqual(einordnung(9.0, {'wert': 8}, {'wert': 2}), 'nicht_enthalten', 'gleich weit: näher an ohne Leasing bleibt Regel')
+
+
+class Diagnose(unittest.TestCase):
+ """Seit 01.12.2026: Schulden-Tags zum Stichtag werden mitgeschrieben, ohne die Einordnung zu ändern."""
+ def test_kandidaten_mit_mehrdeutigkeit(self):
+  facts = cf(LongTermDebt=[f(23e6, accn='a'), f(15e9, accn='b', filed='2026-02-19'), f(9e9, end='2024-12-31')],
+             LongTermDebtNoncurrent=[f(14e9)], OperatingLeaseLiability=[f(1e9)])['facts']['us-gaap']
+  k = schulden_kandidaten(facts, dt.date(2025, 12, 31))
+  self.assertEqual(k['LongTermDebt'], {'wert': 23e6, 'ende': '2025-12-31', 'werte_10k': 2, 'min': 23e6, 'max': 15e9})
+  self.assertEqual(k['LongTermDebtNoncurrent']['werte_10k'], 1)
+  self.assertNotIn('OperatingLeaseLiability', k, 'Leasing ist kein Schulden-Kandidat')
+
+ def test_nur_10k_und_stichtag(self):
+  facts = cf(DebtCurrent=[f(1e9, form='10-Q'), f(2e9, end='2025-06-30')], SeniorNotes=[f(3e9, start='2025-01-01')])['facts']['us-gaap']
+  self.assertEqual(schulden_kandidaten(facts, dt.date(2025, 12, 31)), {})
+
+ def test_einordnung_unveraendert(self):
+  b = operating_lease(cf(OperatingLeaseLiability=[f(0.4067e9)], LongTermDebt=[f(1.8251e9)], SeniorNotes=[f(7e9)]),
+                      {**ANNUAL, 'fields': {'total_debt': 9.7845e9}}, '789570', 'x', 't')
+  self.assertEqual((b['einordnung'], b['finanzschulden_sec']['tag']), ('offen', 'LongTermDebt'))
+  self.assertEqual(b['schulden_kandidaten']['SeniorNotes']['wert'], 7e9)
+
+
+if __name__ == '__main__':
+ unittest.main()

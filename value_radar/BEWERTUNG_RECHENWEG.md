@@ -1102,3 +1102,19 @@ Eine bessere KBV-Methode ist offen.
 **Verzerrung:** Titel im Verlustjahr oder in starkem Wachstum können jetzt „mittel“ zeigen. Der Hinweis zur Phase bleibt sichtbar, und „hoch“ ist dort ausgeschlossen.
 
 **Wirkung zusammen mit stetiger Gewichtung, Ausreißer-Regeln und Verlässlichkeit aus den eigenen Methoden** (Methodenwerte vom 29.11.): hoch 347, mittel 866, niedrig 112 (vorher 430). Die 112 haben uneinige eigene Methoden (110) oder zu wenige Methoden (2).
+
+## 01.12.2026 · Operating-Leasing: Bestand und Diagnose der Schulden-Tags (ohne Methodenänderung)
+**Messung (Stand 30.11.2026, 528 US-Titel, 502 mit Leasing-Block):** enthalten 172, nicht enthalten 73, offen 257.
+
+| Grund für „offen“ | Finanzwerte | Andere | Ursache |
+|---|---|---|---|
+| Finanzschulden ohne Leasing im 10-K nicht gefunden | 25 | 87 | keiner der 7 Schulden-Tags zum Stichtag (z. B. GM, Accenture, Air Products) |
+| Gesamtschulden nicht erklärt | 17 | 53 | gewählter Tag trägt oft nur einen Bruchteil: Marriott 0,02 Mrd bei 17,1 Mrd Total Debt, Ball 0,002 bei 7,0, Nucor 0,19 bei 7,1, Domino's 0,01 bei 5,0 |
+| Total Debt fehlt | 12 | 34 | SEC-Abschluss ohne Schulden-Tag, Yahoo-Ergänzung nicht übernommen (z. B. AbbVie, Chevron); die Bewertung nutzt dann die Basisdaten, nur die Leasingprüfung bleibt offen |
+| Kein Operating-Leasing im 10-K | 8 | 21 | z. B. Cisco, Intel, McDonald's (anderer Tag oder kein Ausweis) |
+
+**Ursache noch nicht belegt:** Die companyfacts liegen nur im Lauf mit `SEC_USER_AGENT` vor, nicht in den Daten. Ob der kleine Wert ein Teilbetrag ist (z. B. nur Wandelanleihen), ein zweiter Wert zum selben Stichtag oder ein anderer Tag die Bilanzzeile trägt, ist offen.
+
+**Diagnose:** `operating_lease.schulden_kandidaten` schreibt in den Block `schulden_kandidaten` je Tag aus `DIAGNOSE_TAGS` (26 Schulden-Tags, u. a. `LongTermDebtNoncurrent`, `LongTermDebtAndCapitalLeaseObligations`, `DebtCurrent`, `SeniorNotes`, `FinanceLeaseLiability`) den gewählten Wert zum Stichtag (±5 Tage, nur 10-K) sowie Anzahl, Minimum und Maximum der verschiedenen 10-K-Werte zum selben Stichtag. Die Einordnung ändert sich dadurch nicht; die App liest das Feld nicht.
+
+**Nächster Schritt:** Nach dem nächsten `fundamentals-daily` misst `value_radar/sec_pilot/leasing_kandidaten.py`, welcher Tag die Lücke schließt. Danach legt der Nutzer die Methode fest (z. B. Rangfolge der Tags oder Bilanzzeile vor Teilbetrag); erst dann ändert sich die Einordnung und die App-Prüfung.

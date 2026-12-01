@@ -60,6 +60,40 @@ def finanzschulden(facts, ende):
  return {**lang, 'wert': lang['wert'] + (kurz['wert'] if kurz else 0.0), 'tag': lang['tag'] + ('+' + kurz['tag'] if kurz else '')}
 
 
+# Diagnose seit 01.12.2026 (ohne Wirkung auf die Einordnung): Bei 53 Nicht-Finanzwerten erklären Finanzschulden und Leasing
+# die Gesamtschulden nicht, oft weil der gewählte Tag nur einen Bruchteil trägt (Marriott LongTermDebt 0,02 Mrd bei 17,1 Mrd
+# Total Debt, Ball 0,002 Mrd bei 7,0 Mrd, Nucor 0,19 Mrd bei 7,1 Mrd); bei 87 weiteren fehlt jeder der Tags. Die Rohdaten
+# (companyfacts) liegen nur im Lauf mit SEC_USER_AGENT vor. Deshalb hält der Block je Schulden-Tag den Wert zum Stichtag und die
+# Zahl der verschiedenen 10-K-Werte zum selben Stichtag fest. Erst nach dieser Messung wird die Methode festgelegt.
+DIAGNOSE_TAGS = ('LongTermDebt', 'LongTermDebtNoncurrent', 'LongTermDebtCurrent', 'DebtLongtermAndShorttermCombinedAmount',
+                 'DebtCurrent', 'ShortTermBorrowings', 'CommercialPaper', 'LongTermDebtAndCapitalLeaseObligations',
+                 'LongTermDebtAndCapitalLeaseObligationsCurrent', 'LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities',
+                 'DebtAndCapitalLeaseObligations', 'FinanceLeaseLiability', 'FinanceLeaseLiabilityCurrent',
+                 'FinanceLeaseLiabilityNoncurrent', 'SeniorNotes', 'SeniorLongTermNotes', 'UnsecuredDebt', 'SecuredDebt',
+                 'NotesPayable', 'LongTermNotesPayable', 'OtherLongTermDebtNoncurrent', 'ConvertibleNotesPayable',
+                 'LinesOfCreditCurrent', 'LongTermLineOfCredit', 'DebtInstrumentCarryingAmount', 'LongTermDebtFairValue')
+
+
+def schulden_kandidaten(facts, ende):
+ out = {}
+ for tag in DIAGNOSE_TAGS:
+  w = wert(facts, tag, ende)
+  if not w:
+   continue
+  werte = {float(f['val']) for f in ((facts.get(tag) or {}).get('units', {}).get('USD', []))
+           if f.get('form') in ('10-K', '10-K/A') and 'start' not in f and _zahl(f.get('val'))
+           and _stichtag_passt(f.get('end'), ende)}
+  out[tag] = {'wert': w['wert'], 'ende': w['ende'], 'werte_10k': len(werte), 'min': min(werte), 'max': max(werte)}
+ return out
+
+
+def _stichtag_passt(end, ende):
+ try:
+  return abs((dt.date.fromisoformat(end) - ende).days) <= STICHTAG_TOLERANZ
+ except (TypeError, ValueError):
+  return False
+
+
 # Seit 28.11.2026 (Entscheidung des Nutzers nach Messung): Die gewählte Einordnung muss die Gesamtschulden auch erklären.
 # Der ungeklärte Rest darf höchstens halb so groß sein wie das Leasing; sonst bleibt die Einordnung offen. Vorher genügte
 # „näher an“: Invesco wurde „enthalten“ (Total Debt 9,78 Mrd, Finanzschulden 1,83, Leasing 0,41, Rest 7,55 Mrd $).
@@ -96,5 +130,6 @@ def operating_lease(companyfacts, annual, cik, sha256, retrieved_at):
            else 'Gesamtschulden durch Finanzschulden und Leasing nicht erklärt (Rest größer als das halbe Leasing)')
  return {'method': METHOD, 'end': annual['end'], 'currency': 'USD', 'total_debt': td if _zahl(td) else None,
          'operating_lease_liability': lease, 'finanzschulden_sec': schulden, 'einordnung': e, 'grund': grund,
+         'schulden_kandidaten': schulden_kandidaten(facts, ende),
          'source': 'SEC companyfacts / US-GAAP', 'source_url': f'https://data.sec.gov/api/xbrl/companyfacts/CIK{int(cik):010d}.json',
          'sha256': sha256, 'retrieved_at': retrieved_at}

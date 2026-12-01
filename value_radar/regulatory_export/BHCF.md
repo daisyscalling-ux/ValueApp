@@ -184,5 +184,5 @@ Die 10-Q von Citigroup, JPMorgan, Goldman Sachs und Schwab hat der Workflow `sec
 Probelauf gegen main: Alle 22 Holdings stehen auf dem 30.09. LCR bei 13, Kreditqualität und Kapitalanforderung bei 22. Einzige Änderung in der Messung: Bei Citizens ist die LCR jetzt offen statt „bewusst außerhalb“.
 
 Nächste Termine:
-- Die Prüfung der Fed-Kapitalanforderungen (`fed-capital-requirements.json`) läuft am 31.12.2026 ab.
+- Die Prüfung der Fed-Kapitalanforderungen (`fed-capital-requirements.json`) läuft am 31.03.2027 ab (am 01.12.2026 erneuert; Begründung und G-SIB-Zuschläge 2027 in `risk_precompute/PRUEFFRISTEN.md`).
 - Das Q4-Archiv und die 10-K 2026 erscheinen ab Februar 2027.

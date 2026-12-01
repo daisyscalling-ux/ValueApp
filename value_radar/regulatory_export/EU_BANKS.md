@@ -77,7 +77,7 @@ Für diese Banken kommen CET1-, Tier-1-, Gesamtkapital- und Leverage-Quote, Anfo
   - Korrigierter Wert × 100 = gemeldeter Wert.
   - Die daraus berechnete Anforderung liegt höchstens 0,1 Prozentpunkte neben der von der Bank veröffentlichten (8,8 % laut Mitteilung zur Säule-2-Anforderung, über mfn.se; credit-agricole.com war im Wartungsmodus).
   - Nachweis mit https-URL und sha256.
-  - Prüfung gültig (12.11.–31.12.2026).
+  - Prüfung gültig (12.11.2026–31.03.2027; am 01.12.2026 erneut geprüft, siehe `risk_precompute/PRUEFFRISTEN.md`).
 
   Ergebnis: 4,5 % + 0,928 % + 3,32 % = **8,748 %**. Der Datensatz trägt `derivation = reviewed_unit_correction_p2r_cet1_percent` und `unitCorrection` mit dem Nachweis. Eine bereits vorhandene Anforderung wird nie ersetzt. Schlägt eine Bedingung fehl, bleibt die Anforderung offen (`unit_correction_not_applicable` oder `unit_correction_check_failed`). Die App prüft den Nachweis beim Lesen erneut (valueapp-cf, `derivationOk`). Verzerrung: Die Korrektur erhöht die Anforderung. Ohne sie fehlte die Kennzahl; mit dem Hub-Wert als Anteil gelesen (+92,8 Prozentpunkte) wäre sie unsinnig. Ab 01.01.2027 ist die Anforderung wieder offen, bis die Prüfung für 2027 erneuert ist.
 - Bei AL Sydbank bleibt die Anforderung offen: Die KM1 zum 30.09.2026 enthält die Gesamtanforderung (Zeile 12) und den kombinierten Puffer, aber nicht die SREP-Zeilen EU 7a–7d. Der CET1-Anteil der Säule-2-Anforderung (dänisch „individuelt solvensbehov“) ist daraus nicht ableitbar; die Differenz zur Gesamtanforderung enthält Kapital aller Klassen. Grund in der App: „Geprüfte Kapitalquote mit Anforderung fehlt“.

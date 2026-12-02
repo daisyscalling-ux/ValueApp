@@ -171,8 +171,11 @@ class Tests(unittest.TestCase):
   r=enrich_matching_annual(copy.deepcopy(a),y)
   # Umsatz anders abgegrenzt (Altria mit/ohne Verbrauchsteuern): nur umsatzunabhängige Beträge, EPS-Felder wegen gleichem EPS
   self.assertEqual((r['fields']['total_debt'],r['fields']['cash'],r['fields']['capex']),(26000,3000,-200))
-  for k in ('gross_profit','ebit','ebitda','revenue_growth'):self.assertNotIn(k,r['fields'],k)
-  self.assertEqual(r['fields']['revenue'],23279,'Umsatz der Primärquelle bleibt')
+  for k in ('gross_profit','ebit','ebitda'):self.assertNotIn(k,r['fields'],k)
+  # Seit dem Umsatz-Ersatz (15,6 % Abweichung, Gewinn und EPS gleich): Gesamtumsatz und Wachstum der Zweitquelle
+  self.assertEqual((r['fields']['revenue'],r['fields']['revenue_growth']),(20139,0.01))
+  # unter 10 % Abweichung bleibt der Umsatz der Primärquelle
+  self.assertEqual(enrich_matching_annual(copy.deepcopy(a),{**y,'fields':{**y['fields'],'revenue':22000}})['fields']['revenue'],23279)
   self.assertEqual(r['fields']['weighted_shares'],1700,'EPS gleich: Aktienzahl zulässig')
   self.assertEqual(r['field_sources']['total_debt']['matched_fields'],['eps_trailing','net_income'])
   # EPS gerundet (2,36/2,37) und 52/53-Wochen-Stichtag (4 Tage): Umsatz und Gewinn gleich
@@ -190,6 +193,25 @@ class Tests(unittest.TestCase):
   self.assertNotIn('total_debt',enrich_matching_annual(copy.deepcopy(c),{**z,'fields':{**z['fields'],'net_income':None}})['fields'],'EPS 2,37 ≠ 2,36 streng')
   self.assertEqual(enrich_matching_annual(copy.deepcopy(c),{**z,'fields':{**z['fields'],'net_income':None,'eps_trailing':2.36}})['fields']['total_debt'],30)
   self.assertNotIn('total_debt',enrich_matching_annual(copy.deepcopy(c),{**z,'end':'2025-06-27','fields':{**z['fields'],'net_income':None,'eps_trailing':2.36}})['fields'],'Stichtag exakt')
+ def test_umsatz_ersatz_seit_02_12_2026(self):
+  import copy
+  from export_fundamentals import UMSATZ_ERSATZ_METHODE
+  # Camden: SEC nur ASC-606-Umsatz (13 Mio), Yahoo Gesamtumsatz 1,57 Mrd; Gewinn und EPS gleich
+  a={'end':'2025-12-31','period_type':'annual','currency':'USD','source':'SEC companyfacts / US-GAAP','fields':{'revenue':12.967e6,'net_income':384.462e6,'eps_trailing':3.54,'revenue_growth':0.817}}
+  y={'end':'2025-12-31','period_type':'annual','currency':'USD','source':'Yahoo annual statements','source_url':'https://finance.yahoo.com/quote/CPT/financials/','fields':{'revenue':1573.544e6,'net_income':384.462e6,'eps_trailing':3.54,'revenue_growth':0.02,'total_debt':3.9e9,'ebit':0.289e9}}
+  r=enrich_matching_annual(copy.deepcopy(a),y)
+  self.assertEqual(r['fields']['revenue'],1573.544e6);self.assertEqual(r['fields']['revenue_growth'],0.02)
+  q=r['field_sources']['revenue'];self.assertEqual((q['derivation'],q['ersetzter_wert'],q['ersetzte_quelle']),(UMSATZ_ERSATZ_METHODE,12.967e6,'SEC companyfacts / US-GAAP'))
+  self.assertAlmostEqual(q['abweichung'],12.967/1573.544-1,4);self.assertIn('10 %',q['grund'])
+  self.assertEqual(r['fields']['total_debt'],3.9e9);self.assertNotIn('ebit',r['fields'],'EBIT hängt an der Umsatzabgrenzung: nicht übernommen')
+  self.assertEqual(r['fields']['eps_trailing'],3.54)
+  # ohne Wachstum der Zweitquelle: SEC-Wachstum (zum Teilumsatz) fällt weg
+  r=enrich_matching_annual(copy.deepcopy(a),{**y,'fields':{k:v for k,v in y['fields'].items() if k!='revenue_growth'}})
+  self.assertNotIn('revenue_growth',r['fields']);self.assertNotIn('revenue_growth',r.get('field_sources',{}))
+  # Negativ: Abweichung ≤ 10 % (Chevron 2,5 %), EPS verschieden, Gewinn verschieden, Stichtag > 7 Tage
+  for bad,grund in [({**y,'fields':{**y['fields'],'revenue':a['fields']['revenue']*1.09}},'≤10 %'),({**y,'fields':{**y['fields'],'eps_trailing':3.70}},'EPS'),
+                    ({**y,'fields':{**y['fields'],'net_income':400e6}},'Gewinn'),({**y,'end':'2026-01-09'},'Stichtag')]:
+   self.assertEqual(enrich_matching_annual(copy.deepcopy(a),bad)['fields']['revenue'],12.967e6,grund)
  def test_enrichment_preserves_existing_debt_and_rejects_negative_debt(self):
   import copy
   a={'end':'2026-06-30','period_type':'annual','currency':'USD','fields':{'revenue':100,'net_income':20,'total_debt':0}}

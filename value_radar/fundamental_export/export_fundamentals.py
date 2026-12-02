@@ -393,26 +393,46 @@ def sec_annual(data,cik,now=None):
   fields={**fields,'revenue_growth':growth['value']}
   sources['revenue_growth']={'source':'SEC companyfacts / US-GAAP','derivation':'same_filing_prior_year','tag':growth['tag'],'prior_end':growth['prior_end'],'accession':accn}
  return {'field_sources':sources,'end':end,'published_at':filed,'accession':accn,'period_type':'annual','currency':'USD','source':'SEC companyfacts / US-GAAP','source_url':f'https://www.sec.gov/Archives/edgar/data/{int(cik)}/{accn.replace("-","")}/','fields':fields}
+# Periodenabgleich zweier Jahresabschlüsse (seit 02.12.2026, Entscheidung des Nutzers nach Messung): Vorher mussten Umsatz,
+# EPS und Gewinn auf 0,1 % gleich sein und der Stichtag exakt passen. Bei 75 US-Titeln mit SEC-Abschluss fehlten dadurch die
+# Gesamtschulden (Umsatz anders abgegrenzt, z. B. mit Verbrauchsteuern; EPS gerundet 2,36/2,37 oder auf anderer Split-Basis;
+# 52/53-Wochen-Jahr). Jetzt: Stichtag ±ABGLEICH_STICHTAG_TAGE, Jahresgewinn gleich (0,1 %) und zusätzlich Umsatz (0,1 %) oder EPS
+# (1 Cent oder 0,5 %). Abweichender Umsatz oder EPS blockiert nicht mehr, wird aber nie übernommen: Ohne gleichen Umsatz nur
+# umsatzunabhängige Bilanz- und Cashflow-Beträge (ABGLEICH_OHNE_UMSATZ); EPS und Aktienzahl nur bei gleichem EPS.
+# Fehlt der Gewinn auf einer Seite, gilt die alte strenge Regel (Umsatz und EPS gleich, Stichtag exakt).
+ABGLEICH_STICHTAG_TAGE=7
+ABGLEICH_OHNE_UMSATZ=('total_debt','cash','total_assets','equity','total_liabilities','operating_cashflow','capex','interest_expense')
+def _gleich(x,y,rel=0.001):return abs(x-y)<=max(abs(x),abs(y),1)*rel
+def _eps_gleich(x,y):return abs(x-y)<=0.0100001 or abs(x-y)<=max(abs(x),abs(y))*0.005
 def enrich_matching_annual(primary,secondary):
- # Exact period/currency and two independent matching observations required.
  # Missing EPS must not discard a verified balance sheet. It must also never
  # authorize transfer of per-share fields or share counts across share bases.
- if not primary or not secondary or any(primary.get(k)!=secondary.get(k) for k in ('end','period_type','currency')): return primary
+ if not primary or not secondary or any(primary.get(k)!=secondary.get(k) for k in ('period_type','currency')): return primary
+ try: abstand=abs((dt.date.fromisoformat(str(primary.get('end'))[:10])-dt.date.fromisoformat(str(secondary.get('end'))[:10])).days)
+ except (TypeError,ValueError): return primary
  a,b=primary['fields'],secondary['fields']
- matches=[]
- for key in ('revenue','eps_trailing','net_income'):
-  x,y=number(a.get(key)),number(b.get(key))
-  if x is None or y is None: continue
-  if abs(x-y)>max(abs(x),abs(y),1)*0.001: return primary
-  matches.append(key)
- if 'revenue' not in matches or not any(k in matches for k in ('eps_trailing','net_income')): return primary
+ v={k:(number(a.get(k)),number(b.get(k))) for k in ('revenue','eps_trailing','net_income')}
+ da=lambda k:v[k][0] is not None and v[k][1] is not None
+ if da('net_income'):
+  if abstand>ABGLEICH_STICHTAG_TAGE or not _gleich(*v['net_income']): return primary
+  umsatz=da('revenue') and _gleich(*v['revenue']);eps=da('eps_trailing') and _eps_gleich(*v['eps_trailing'])
+  if not (umsatz or eps): return primary
+ else:
+  # Alte Regel: exakter Stichtag, alle vorhandenen Anker gleich, Umsatz Pflicht
+  if abstand!=0 or not da('revenue') or not _gleich(*v['revenue']): return primary
+  if not da('eps_trailing') or not _gleich(*v['eps_trailing']): return primary
+  umsatz=eps=True
+ matches=[k for k,ok in (('revenue',umsatz),('eps_trailing',eps),('net_income',da('net_income'))) if ok]
  for key,value in b.items():
   if key not in FIELDS and key!='revenue_growth': continue
-  if key in ('eps_trailing','weighted_shares') and 'eps_trailing' not in matches: continue
+  if not umsatz and key not in ABGLEICH_OHNE_UMSATZ+('eps_trailing','weighted_shares'): continue
+  if key in ('eps_trailing','weighted_shares') and not eps: continue
   if key in ('total_debt','cash','total_assets') and number(value) is not None and number(value)<0: continue
   if a.get(key) is None and number(value) is not None:
    a[key]=value
-   primary.setdefault('field_sources',{})[key]={**secondary.get('field_sources',{}).get(key,{}),'source':secondary.get('source'),'source_url':secondary.get('source_url'),'published_at':secondary.get('published_at'),'end':secondary['end'],'currency':secondary.get('currency'),'matched_fields':matches}
+   quelle={**secondary.get('field_sources',{}).get(key,{}),'source':secondary.get('source'),'source_url':secondary.get('source_url'),'published_at':secondary.get('published_at'),'end':primary['end'],'currency':secondary.get('currency'),'matched_fields':matches}
+   if abstand:quelle['quelle_stichtag']=secondary['end']
+   primary.setdefault('field_sources',{})[key]=quelle
  primary['missing_fields']=[k for k in ('eps_trailing','total_debt','operating_cashflow','capex') if a.get(k) is None]
  return primary
 

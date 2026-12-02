@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "method": "issuer-business-groups-v1",
-  "generatedAt": "2026-12-01T12:20:36.417471+00:00",
+  "generatedAt": "2026-12-02T04:55:30.930472+00:00",
   "inputSha256": "ed9187b79f5ceba6bffa33c99fbbf9a937184ed053b2d76b035c7a5503837d4d",
   "summary": {
     "inputListings": 1342,
@@ -54554,7 +54554,7 @@
         "label": "Packaged Foods",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/MICC.AS/profile/",
-        "observedAt": "2026-11-30T20:28:22.763014+00:00",
+        "observedAt": "2026-12-02T04:54:29.023278+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -61771,7 +61771,7 @@
         "label": "Aerospace & Defense",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/SPCX/profile/",
-        "observedAt": "2026-11-30T20:28:01.725465+00:00",
+        "observedAt": "2026-12-02T04:54:08.312126+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -63380,7 +63380,7 @@
         "label": "Banks - Regional",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/ALSYDB.CO/profile/",
-        "observedAt": "2026-11-30T20:28:36.045245+00:00",
+        "observedAt": "2026-12-02T04:54:41.894375+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -66910,7 +66910,7 @@
         "label": "Aerospace & Defense",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/CSG.AS/profile/",
-        "observedAt": "2026-11-30T20:28:20.271224+00:00",
+        "observedAt": "2026-12-02T04:54:26.596512+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -69900,7 +69900,7 @@
         "label": "Integrated Freight & Logistics",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/FDXF/profile/",
-        "observedAt": "2026-11-30T20:28:06.747768+00:00",
+        "observedAt": "2026-12-02T04:54:13.385346+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -72940,7 +72940,7 @@
         "label": "Insurance - Diversified",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/HBAN.SW/profile/",
-        "observedAt": "2026-11-30T20:28:29.928325+00:00",
+        "observedAt": "2026-12-02T04:54:35.952061+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -73069,7 +73069,7 @@
         "label": "Shell Companies",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/VYLR/profile/",
-        "observedAt": "2026-11-30T20:28:11.566205+00:00",
+        "observedAt": "2026-12-02T04:54:18.267368+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -82262,7 +82262,7 @@
         "label": "Aerospace & Defense",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/HONA/profile/",
-        "observedAt": "2026-11-30T20:28:00.135846+00:00",
+        "observedAt": "2026-12-02T04:54:07.002303+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [

@@ -401,6 +401,8 @@ def sec_annual(data,cik,now=None):
 # umsatzunabhängige Bilanz- und Cashflow-Beträge (ABGLEICH_OHNE_UMSATZ); EPS und Aktienzahl nur bei gleichem EPS.
 # Fehlt der Gewinn auf einer Seite, gilt die alte strenge Regel (Umsatz und EPS gleich, Stichtag exakt).
 ABGLEICH_STICHTAG_TAGE=7
+UMSATZ_ERSATZ_SCHWELLE=0.10
+UMSATZ_ERSATZ_METHODE='umsatz_ersatz_gesamtumsatz_v1'
 ABGLEICH_OHNE_UMSATZ=('total_debt','cash','total_assets','equity','total_liabilities','operating_cashflow','capex','interest_expense')
 def _gleich(x,y,rel=0.001):return abs(x-y)<=max(abs(x),abs(y),1)*rel
 def _eps_gleich(x,y):return abs(x-y)<=0.0100001 or abs(x-y)<=max(abs(x),abs(y))*0.005
@@ -423,6 +425,23 @@ def enrich_matching_annual(primary,secondary):
   if not da('eps_trailing') or not _gleich(*v['eps_trailing']): return primary
   umsatz=eps=True
  matches=[k for k,ok in (('revenue',umsatz),('eps_trailing',eps),('net_income',da('net_income'))) if ok]
+ # Umsatz-Ersatz (seit 02.12.2026, Entscheidung des Nutzers): Weicht der Umsatz der Primärquelle um mehr als UMSATZ_ERSATZ_SCHWELLE
+ # vom Gesamtumsatz der Zweitquelle ab und sind Gewinn UND EPS gleich (Periode doppelt belegt), gilt der Gesamtumsatz der
+ # Zweitquelle; Umsatzwachstum ebenso (ohne Zweitwert offen). Gewinn, EPS und Bilanz bleiben. Gemessen 01.12.2026: 7 Titel, u. a.
+ # Camden 0,013 statt 1,57 Mrd $ (nur ASC 606 ohne Mieterlöse), American Express 41,3 statt 72,2, Altria 23,3 statt 20,1.
+ ersetzen=da('revenue') and da('net_income') and eps and not umsatz and v['revenue'][0]>0 and v['revenue'][1]>0 and abs(v['revenue'][0]/v['revenue'][1]-1)>UMSATZ_ERSATZ_SCHWELLE
+ if ersetzen:
+  sec_wert,ersatz=v['revenue']
+  a['revenue']=ersatz
+  if number(b.get('revenue_growth')) is not None:a['revenue_growth']=b['revenue_growth']
+  else:a.pop('revenue_growth',None)
+  quelle={'source':secondary.get('source'),'source_url':secondary.get('source_url'),'published_at':secondary.get('published_at'),'end':primary['end'],'currency':secondary.get('currency'),
+          'matched_fields':matches,'derivation':UMSATZ_ERSATZ_METHODE,'ersetzter_wert':sec_wert,'ersetzte_quelle':primary.get('source'),'abweichung':round(sec_wert/ersatz-1,4),
+          'grund':'Umsatz der Primärquelle weicht um mehr als 10 % vom Gesamtumsatz desselben Geschäftsjahres ab (Teilumsatz oder andere Abgrenzung); Gewinn und EPS gleich'}
+  if abstand:quelle['quelle_stichtag']=secondary['end']
+  fs=primary.setdefault('field_sources',{});fs['revenue']=quelle
+  if 'revenue_growth' in a:fs['revenue_growth']={**quelle,'grund':'Umsatzwachstum zum ersetzten Umsatz'}
+  else:fs.pop('revenue_growth',None)
  for key,value in b.items():
   if key not in FIELDS and key!='revenue_growth': continue
   if not umsatz and key not in ABGLEICH_OHNE_UMSATZ+('eps_trailing','weighted_shares'): continue

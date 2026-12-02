@@ -84,3 +84,46 @@ Leasing (385 Blöcke mit Diagnose): 36 bisher offene Titel werden eingeordnet, 1
 - Weiter ohne Gesamtschulden: 14 Titel, davon 8 ohne Yahoo-Abschluss, 3 mit Gewinn verschieden, 2 mit Yahoo ohne Schulden und 1 mit nur gleichem Gewinn.
 - Camden (REIT) meldet kein `Revenues`. Der ASC-606-Umsatz (13 Mio. $ statt 1,57 Mrd. $) bleibt Primärumsatz. Margen und Umsatzkennzahlen von Camden sind deshalb falsch; das ist ein eigener Punkt.
 - Weitere Titel mit SEC-Umsatz mehr als 10 % neben Yahoo, offen: M&T, Huntington, American Express (Banken und Finanzierer, Zinserträge), Republic Services, Altria, Blackstone (Abgrenzung).
+
+## Umsatz-Ersatz bei mehr als 10 % Abweichung (2. Dezember 2026)
+
+**Messung** (Lauf 01.12.2026, SEC-Abschlüsse mit Yahoo-Abschluss desselben Jahres): Bei 13 Titeln weicht der SEC-Umsatz um mehr als 2 % ab, bei 7 um mehr als 10 %. Bei allen 7 sind Gewinn und EPS gleich, die Periode ist also doppelt belegt.
+
+| Titel | SEC-Umsatz | Yahoo-Gesamtumsatz | Ursache |
+|---|---|---|---|
+| Camden (REIT) | 0,013 Mrd $ | 1,574 | nur ASC 606, ohne Mieterlöse; `Revenues` fehlt |
+| M&T Bank | 1,657 | 9,632 | nur ASC 606, ohne Zinserträge |
+| Huntington | 1,562 | 8,131 | nur ASC 606, ohne Zinserträge |
+| American Express | 41,304 | 72,230 | nur ASC 606, ohne Zins- und weitere Erträge |
+| Republic Services | 19,027 | 16,591 | Abgrenzung des Tags `Revenues` |
+| Altria | 23,279 | 20,139 | mit Verbrauchsteuern |
+| Blackstone | 14,450 | 12,410 | Abgrenzung des Tags `Revenues` |
+
+**Regel** (Entscheidung des Nutzers, `enrich_matching_annual`, Methode `umsatz_ersatz_gesamtumsatz_v1`):
+- Weicht der SEC-Umsatz um mehr als 10 % (`UMSATZ_ERSATZ_SCHWELLE`) vom Gesamtumsatz der Zweitquelle ab und sind Gewinn und EPS gleich, gilt der Gesamtumsatz der Zweitquelle.
+- Das Umsatzwachstum kommt dann ebenfalls aus der Zweitquelle; ohne Zweitwert bleibt es offen.
+- Gewinn, EPS, EBIT und Bilanz bleiben SEC. Bruttogewinn, EBIT und EBITDA der Zweitquelle werden nicht übernommen.
+- Kennzeichnung in `field_sources.revenue`: Methode, ersetzter Wert und Quelle, Abweichung, Grund, Abgleichsfelder.
+- Unter 10 % Abweichung bleibt der SEC-Umsatz, z. B. Chevron 2,5 % oder Versicherer bis 3,5 %.
+- **App:** `pruefeUmsatzErsatz` prüft die Kennzeichnung beim Lesen erneut (Methode, ersetzter Wert, Abweichung über 10 %, Gewinn und EPS abgeglichen, gleicher Stichtag, Quelle). Ohne Beleg gilt der ersetzte SEC-Wert, und das Wachstum bleibt offen. Der Ersatz erscheint unter „Berechnung und Datenqualität“.
+
+**Probelauf** (Abschlüsse von main):
+
+| Titel | Umsatz | Umsatzwachstum | operative Marge |
+|---|---|---|---|
+| Camden | 0,013 → 1,574 Mrd $ | +81,7 % → +1,9 % | — |
+| American Express | 41,3 → 72,2 | +6,4 % → +9,5 % | — |
+| M&T | 1,66 → 9,63 | +7,5 % → +4,3 % | — |
+| Huntington | 1,56 → 8,13 | +6,4 % → +10,2 % | — |
+| Altria | 23,3 → 20,1 | −3,1 % → −1,5 % | 42,5 % → 49,2 % |
+| Republic Services | 19,0 → 16,6 | +3,3 % → +3,5 % | 17,4 % → 19,9 % |
+| Blackstone | 14,5 → 12,4 | +9,2 % → +13,5 % | — |
+
+**Verzerrung:**
+- Der Ersatz greift nur bei doppelt belegter Periode (Gewinn und EPS gleich) und deutlicher Abweichung.
+- Er ändert keinen Gewinn und keinen Schuldenwert. Er wirkt nur auf umsatzbezogene Kennzahlen: Kurs-Umsatz, Margen, Wachstum und die EPV-Rechnung (Marge × Umsatz).
+- Bei Altria und Republic wird der Umsatz kleiner und die Marge höher. Das entspricht der üblichen Abgrenzung (ohne Verbrauchsteuern).
+
+**Grenzen:**
+- Die Tag-Ursache ist nur für Camden und die drei ASC-606-Fälle belegt. Bei Republic Services und Blackstone ist nicht geprüft, warum `Revenues` abweicht.
+- Abweichungen von 2–10 % bleiben stehen: Ameriprise, Brown & Brown, Chevron, KeyCorp, Arch Capital, EQT.

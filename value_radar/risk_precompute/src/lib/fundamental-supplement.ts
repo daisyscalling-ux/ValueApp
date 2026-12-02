@@ -35,6 +35,24 @@ function verifiedFxScale(s:Row,target:string,now:number):number|null{
  return Number.isFinite(scale)&&scale>0?scale:null;
 }
 const FINANCIAL=['eps_trailing','eps_forward','net_income','revenue','ebit','ebitda','free_cashflow','cash','total_debt','net_debt','total_assets','book_value_ps','gross_margin','operating_margin','profit_margin','roe','roic','revenue_growth','earnings_growth','net_debt_ebitda','ev_ebitda','pe_trailing','pb'];
+/**
+ * Umsatz-Ersatz (umsatz_ersatz_gesamtumsatz_v1, seit 02.12.2026, Entscheidung des Nutzers): Weicht der SEC-Umsatz um mehr als
+ * 10 % vom Gesamtumsatz desselben Geschäftsjahres (Yahoo) ab und sind Gewinn und EPS gleich, setzt die Pipeline den Gesamtumsatz
+ * ein (Camden 0,013 statt 1,57 Mrd $: nur ASC 606 ohne Mieterlöse). Die App prüft die Kennzeichnung beim Lesen erneut:
+ * Methode, ersetzter Wert, Abweichung > 10 %, Abgleich über Gewinn und EPS, gleicher Stichtag, Quelle. Fehlt etwas, gilt der
+ * ersetzte SEC-Wert und das Umsatzwachstum bleibt offen (ein Ersatz ohne Beleg überschreibt nie echte Daten).
+ */
+export const UMSATZ_ERSATZ_METHODE='umsatz_ersatz_gesamtumsatz_v1',UMSATZ_ERSATZ_SCHWELLE=0.10;
+export function pruefeUmsatzErsatz(a:Row):{hinweis:string|null;zuruecksetzen:number|null}{
+ const q=a?.field_sources?.revenue;
+ if(!q||q.derivation!==UMSATZ_ERSATZ_METHODE)return {hinweis:null,zuruecksetzen:null};
+ const neu=a.fields?.revenue,alt=q.ersetzter_wert,mf=Array.isArray(q.matched_fields)?q.matched_fields:[];
+ const ok=finite(neu)&&neu>0&&finite(alt)&&alt>0&&Math.abs(alt/neu-1)>UMSATZ_ERSATZ_SCHWELLE&&mf.includes('net_income')&&mf.includes('eps_trailing')
+  &&q.end===a.end&&String(q.source_url??'').startsWith('https://')&&typeof q.source==='string';
+ const mrd=(x:number)=>(x/1e9).toLocaleString('de-DE',{maximumFractionDigits:3});
+ if(!ok)return {hinweis:finite(alt)&&alt>0?'Umsatz-Ersatz nicht belegt: ersetzter SEC-Umsatz gilt, Umsatzwachstum offen':null,zuruecksetzen:finite(alt)&&alt>0?alt:null};
+ return {hinweis:`Umsatz: Gesamtumsatz ${mrd(neu)} Mrd (${q.source}) statt SEC-Umsatz ${mrd(alt)} Mrd (${((alt/neu-1)*100).toLocaleString('de-DE',{maximumFractionDigits:0})} %, Teilumsatz oder andere Abgrenzung); Gewinn und EPS beider Quellen gleich`,zuruecksetzen:null};
+}
 export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  const s=raw.fundamental_supplement;
  f.data_sources=[];
@@ -80,7 +98,10 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  const candidate=Date.parse(a.end);
  if(primaryDate!==null&&candidate<primaryDate)return;
  const fields:Row={...a.fields};
+ const ersatz=pruefeUmsatzErsatz(a);
+ if(ersatz.zuruecksetzen){fields.revenue=ersatz.zuruecksetzen;delete fields.revenue_growth;}
  if(!finite(fields.revenue)||fields.revenue<=0)return;
+ if(ersatz.hinweis)f.umsatz_ersatz=ersatz.hinweis;
  for(const key of ['eps_trailing','revenue','net_income','gross_profit','ebit','ebitda','cash','total_debt','total_assets','equity','operating_cashflow','capex'])if(finite(fields[key]))fields[key]*=annualScale;
  // Gewinn je Aktie gilt je Stammaktie; je ADR-Einheit mal Verhältnis. Firmenweite Beträge bleiben, die Aktienzahl ist bereits in ADR-Einheiten.
  // Einheit des Abschlusses je ADR wird gegen die Aktienzahlen geprüft (annualUnitsPerListingUnit), nicht nur behauptet.
@@ -131,6 +152,7 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  }
  if(finite(f.price)&&f.price>0){if(finite(f.eps_trailing)&&f.eps_trailing>0)f.pe_trailing=f.price/f.eps_trailing;if(finite(f.book_value_ps)&&f.book_value_ps>0)f.pb=f.price/f.book_value_ps;}
  // CFO-capex is not unlevered FCFF. Never insert it in the existing EV-DCF.
+ if(ersatz.hinweis)f.supplement_status+=' · '+ersatz.hinweis;
  f.eps_trailing_basis=finite(fields.eps_trailing)?`Jahresabschluss ${a.end} · verwässert · ${a.source}`:`Jahresabschluss ${a.end} · verwässertes EPS nicht gemeldet`;
  f.eps_trailing_comparable=finite(fields.eps_trailing);
  if(!finite(fields.eps_trailing))f.supplement_status+=' · Jahreszahlen übernommen; EPS fehlt, KGV-Modell nicht verfügbar';
@@ -163,9 +185,9 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  // Formeln wie roic.ts; was der Abschluss nicht liefert (kurzfristige Verbindlichkeiten, langfristige Schulden, Forderungen),
  // bleibt offen. Aus den unumgerechneten Abschlusswerten (a.fields, eine Währung): `fields` rechnet total_liabilities und
  // interest_expense nicht mit um, gemischte Faktoren würden die Verhältnisse verfälschen.
- f._finanzlage=finanzlageAusAbschluss(a.fields);
+ f._finanzlage=finanzlageAusAbschluss(ersatz.zuruecksetzen?{...a.fields,revenue:ersatz.zuruecksetzen}:a.fields);
  f.data_sources.push({source:a.source,url:a.source_url,period_end:a.end,published_at:a.published_at,retrieved_at:s.annual_retrieved_at??s.retrieved_at,basis:'Jahresabschluss; CFO − Capex separat, kein bestätigter FCFF'});
- const labels:Record<string,string>={total_debt:'Finanzschulden',cash:'Liquide Mittel',capex:'Investitionsausgaben',operating_cashflow:'Operativer Cashflow',ebit:'EBIT',ebitda:'EBITDA',gross_profit:'Bruttogewinn',net_income:'Jahresüberschuss',total_assets:'Bilanzsumme',equity:'Eigenkapital',revenue_growth:'Umsatzwachstum',weighted_shares:'Verwässerte Aktienzahl'};
+ const labels:Record<string,string>={revenue:'Umsatz (Gesamtumsatz)',total_debt:'Finanzschulden',cash:'Liquide Mittel',capex:'Investitionsausgaben',operating_cashflow:'Operativer Cashflow',ebit:'EBIT',ebitda:'EBITDA',gross_profit:'Bruttogewinn',net_income:'Jahresüberschuss',total_assets:'Bilanzsumme',equity:'Eigenkapital',revenue_growth:'Umsatzwachstum',weighted_shares:'Verwässerte Aktienzahl'};
  const additions=new Map<string,{source:Row,fields:string[]}>();
  for(const [key,src] of Object.entries(a.field_sources??{}) as [string,Row][]){
   if(!src||src.end!==a.end||!finite(a.fields?.[key])||!labels[key]||!String(src.source_url??'').startsWith('https://'))continue;

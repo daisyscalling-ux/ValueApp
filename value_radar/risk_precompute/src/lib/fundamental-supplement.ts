@@ -120,7 +120,11 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
   if(annualScale===1||(unitScale!==null&&roicScale===unitScale)){
    const sc=annualScale===1?1:roicScale as number;
    const keepScaled=(k:string)=>{if(!finite(f[k])&&finite(before[k])){f[k]=before[k]*sc;kept.push(k);}};
-   for(const k of ['free_cashflow','cash','total_debt','net_debt'])keepScaled(k);if(finite(f.net_debt))for(const k of ['ebitda','ebit'])keepScaled(k);
+   for(const k of ['free_cashflow','cash','total_debt','net_debt'])keepScaled(k);
+   // Seit 02.12.2026: Kommen die Nettoschulden aus der ROIC-Zeile desselben Jahres, gilt wieder das EBIT/EBITDA des Abschlusses
+   // (oben nur mangels Nettoschulden entfernt). Vorher kam das ROIC-EBIT zurück, die operative Marge aber aus dem Abschluss
+   // (QA F3, 24 US-Titel, z. B. Diamondback: Marge 8,4 %, EBIT 32,7 % vom Umsatz).
+   if(finite(f.net_debt))for(const k of ['ebitda','ebit']){if(!finite(f[k])&&finite(fields[k]))f[k]=fields[k];else keepScaled(k);}
   }
   if(!finite(f.net_debt_ebitda)&&finite(f.net_debt)&&finite(f.ebitda)&&f.ebitda>0)f.net_debt_ebitda=f.net_debt/f.ebitda;
   if(kept.length){f.supplement_retained_fields=kept;f.supplement_status+=` · Aus der ROIC-Zeile desselben Geschäftsjahres beibehalten: ${kept.join(', ')}`;}
@@ -169,7 +173,7 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
   if(!additions.has(id))additions.set(id,{source:src,fields:[]});
   additions.get(id)!.fields.push(labels[key]);
  }
- for(const {source,fields:provided} of additions.values())f.data_sources.push({source:source.source,url:source.source_url,period_end:source.end,published_at:source.published_at,retrieved_at:s.annual_retrieved_at??s.retrieved_at,basis:`Ergänzt und periodenabgeglichen: ${provided.join(', ')}`});
+ for(const {source,fields:provided} of additions.values())f.data_sources.push({source:source.source,url:source.source_url,period_end:source.end,published_at:source.published_at,retrieved_at:s.annual_retrieved_at??s.retrieved_at,basis:`Ergänzt und periodenabgeglichen: ${provided.join(', ')}`+(typeof source.quelle_stichtag==='string'&&source.quelle_stichtag!==source.end?` (Stichtag der Quelle ${source.quelle_stichtag}, 52/53-Wochen-Jahr)`:'')+(Array.isArray(source.matched_fields)?` · abgeglichen über ${source.matched_fields.join(', ')}`:'')});
 }
 
 /**

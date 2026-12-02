@@ -157,8 +157,39 @@ class Tests(unittest.TestCase):
   for changes in [{'net_income':25},{'net_income':None},{'revenue':101}]:
    bad={**b,'fields':{**b['fields'],**changes}}
    self.assertNotIn('total_debt',enrich_matching_annual(copy.deepcopy(a),bad)['fields'])
+  # Seit 02.12.2026: abweichendes EPS (Rundung, Split-Basis) blockiert nicht mehr, wenn Umsatz und Gewinn gleich sind;
+  # EPS und Aktienzahl werden dann nicht übernommen.
   a['fields']['eps_trailing']=4
-  self.assertNotIn('total_debt',enrich_matching_annual(a,b)['fields'])
+  r=enrich_matching_annual(a,b)
+  self.assertEqual(r['fields']['total_debt'],30);self.assertEqual(r['fields']['eps_trailing'],4)
+  self.assertEqual(r['field_sources']['total_debt']['matched_fields'],['revenue','net_income'])
+ def test_abgleich_gewinn_plus_umsatz_oder_eps_seit_02_12_2026(self):
+  import copy
+  a={'end':'2025-12-31','period_type':'annual','currency':'USD','source':'SEC','fields':{'revenue':23279,'net_income':7000,'eps_trailing':4.12}}
+  y={'end':'2025-12-31','period_type':'annual','currency':'USD','source':'Yahoo','source_url':'https://finance.yahoo.com/quote/MO/','fields':
+     {'revenue':20139,'net_income':7000,'eps_trailing':4.12,'total_debt':26000,'cash':3000,'capex':-200,'gross_profit':14000,'ebit':11000,'ebitda':11500,'weighted_shares':1700,'revenue_growth':0.01}}
+  r=enrich_matching_annual(copy.deepcopy(a),y)
+  # Umsatz anders abgegrenzt (Altria mit/ohne Verbrauchsteuern): nur umsatzunabhängige Beträge, EPS-Felder wegen gleichem EPS
+  self.assertEqual((r['fields']['total_debt'],r['fields']['cash'],r['fields']['capex']),(26000,3000,-200))
+  for k in ('gross_profit','ebit','ebitda','revenue_growth'):self.assertNotIn(k,r['fields'],k)
+  self.assertEqual(r['fields']['revenue'],23279,'Umsatz der Primärquelle bleibt')
+  self.assertEqual(r['fields']['weighted_shares'],1700,'EPS gleich: Aktienzahl zulässig')
+  self.assertEqual(r['field_sources']['total_debt']['matched_fields'],['eps_trailing','net_income'])
+  # EPS gerundet (2,36/2,37) und 52/53-Wochen-Stichtag (4 Tage): Umsatz und Gewinn gleich
+  b={'end':'2025-06-27','period_type':'annual','currency':'USD','fields':{'revenue':100,'net_income':20,'eps_trailing':2.36}}
+  z={'end':'2025-06-30','period_type':'annual','currency':'USD','source':'Yahoo','source_url':'https://x','fields':{'revenue':100,'net_income':20,'eps_trailing':2.37,'total_debt':30,'ebit':25}}
+  r=enrich_matching_annual(copy.deepcopy(b),z)
+  self.assertEqual((r['fields']['total_debt'],r['fields']['ebit']),(30,25))
+  self.assertEqual(r['field_sources']['total_debt']['end'],'2025-06-27');self.assertEqual(r['field_sources']['total_debt']['quelle_stichtag'],'2025-06-30')
+  self.assertEqual(r['fields']['eps_trailing'],2.36)
+  # Negativfälle: Gewinn verschieden, Stichtag > 7 Tage, nur Gewinn gleich, andere Währung
+  for bad in [{**z,'fields':{**z['fields'],'net_income':21}},{**z,'end':'2025-07-08'},{**z,'fields':{**z['fields'],'revenue':120,'eps_trailing':2.6}},{**z,'currency':'EUR'},{**z,'end':'kein Datum'}]:
+   self.assertNotIn('total_debt',enrich_matching_annual(copy.deepcopy(b),bad)['fields'],str(bad.get('end'))+str(bad['fields'].get('net_income')))
+  # Ohne Gewinn gilt die alte Regel: exakter Stichtag, Umsatz und EPS gleich
+  c={'end':'2025-06-30','period_type':'annual','currency':'USD','fields':{'revenue':100,'eps_trailing':2.36}}
+  self.assertNotIn('total_debt',enrich_matching_annual(copy.deepcopy(c),{**z,'fields':{**z['fields'],'net_income':None}})['fields'],'EPS 2,37 ≠ 2,36 streng')
+  self.assertEqual(enrich_matching_annual(copy.deepcopy(c),{**z,'fields':{**z['fields'],'net_income':None,'eps_trailing':2.36}})['fields']['total_debt'],30)
+  self.assertNotIn('total_debt',enrich_matching_annual(copy.deepcopy(c),{**z,'end':'2025-06-27','fields':{**z['fields'],'net_income':None,'eps_trailing':2.36}})['fields'],'Stichtag exakt')
  def test_enrichment_preserves_existing_debt_and_rejects_negative_debt(self):
   import copy
   a={'end':'2026-06-30','period_type':'annual','currency':'USD','fields':{'revenue':100,'net_income':20,'total_debt':0}}

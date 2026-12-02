@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "long_short_ep_sector_v1",
- "erstellt": "2026-12-02T07:17:24+00:00",
+ "erstellt": "2026-12-02T19:25:05+00:00",
  "scoreContribution": 0,
  "regeln": {
   "termin_tage": 14,
@@ -4434,7 +4434,7 @@
    }
   ],
   "zaehlung": {
-   "setup_long": 106,
+   "setup_long": 105,
    "setup_short": 50,
    "ohne_statistik": 15,
    "bewertet": 1325

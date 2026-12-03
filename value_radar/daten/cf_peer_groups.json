@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "method": "issuer-business-groups-v1",
-  "generatedAt": "2026-12-02T20:45:52.471395+00:00",
+  "generatedAt": "2026-12-03T09:31:49.313356+00:00",
   "inputSha256": "4d7ca66143ef34702326212478cdeaddc72f0b665b5b0259c602f47b680aeb90",
   "summary": {
     "inputListings": 1342,
@@ -421,14 +421,13 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 7,
+      "peerIssuerCount": 6,
       "peerSymbols": [
         "CPH:ORSTED",
         "EURONEXT:EDPR",
         "HEL:FORTUM",
         "LSE:DRX",
         "SIX:BKW",
-        "TSE:9501",
         "VIE:VER"
       ],
       "state": "ready",
@@ -933,7 +932,7 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 27,
+      "peerIssuerCount": 28,
       "peerSymbols": [
         "BME:RED",
         "EURONEXT:ELI",
@@ -961,6 +960,7 @@
         "NYSE:PPL",
         "NYSE:SO",
         "NYSE:WEC",
+        "TSE:9501",
         "TSE:9503"
       ],
       "state": "ready",
@@ -1290,7 +1290,7 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 27,
+      "peerIssuerCount": 28,
       "peerSymbols": [
         "BME:ELE",
         "EURONEXT:ELI",
@@ -1318,6 +1318,7 @@
         "NYSE:PPL",
         "NYSE:SO",
         "NYSE:WEC",
+        "TSE:9501",
         "TSE:9503"
       ],
       "state": "ready",
@@ -2242,14 +2243,13 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 7,
+      "peerIssuerCount": 6,
       "peerSymbols": [
         "ATHEX:PPC",
         "EURONEXT:EDPR",
         "HEL:FORTUM",
         "LSE:DRX",
         "SIX:BKW",
-        "TSE:9501",
         "VIE:VER"
       ],
       "state": "ready",
@@ -4610,14 +4610,13 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 7,
+      "peerIssuerCount": 6,
       "peerSymbols": [
         "ATHEX:PPC",
         "CPH:ORSTED",
         "HEL:FORTUM",
         "LSE:DRX",
         "SIX:BKW",
-        "TSE:9501",
         "VIE:VER"
       ],
       "state": "ready",
@@ -4673,7 +4672,7 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 27,
+      "peerIssuerCount": 28,
       "peerSymbols": [
         "BME:ELE",
         "BME:RED",
@@ -4701,6 +4700,7 @@
         "NYSE:PPL",
         "NYSE:SO",
         "NYSE:WEC",
+        "TSE:9501",
         "TSE:9503"
       ],
       "state": "ready",
@@ -8187,14 +8187,13 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 7,
+      "peerIssuerCount": 6,
       "peerSymbols": [
         "ATHEX:PPC",
         "CPH:ORSTED",
         "EURONEXT:EDPR",
         "LSE:DRX",
         "SIX:BKW",
-        "TSE:9501",
         "VIE:VER"
       ],
       "state": "ready",
@@ -10032,14 +10031,13 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 7,
+      "peerIssuerCount": 6,
       "peerSymbols": [
         "ATHEX:PPC",
         "CPH:ORSTED",
         "EURONEXT:EDPR",
         "HEL:FORTUM",
         "SIX:BKW",
-        "TSE:9501",
         "VIE:VER"
       ],
       "state": "ready",
@@ -11376,7 +11374,7 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 27,
+      "peerIssuerCount": 28,
       "peerSymbols": [
         "BME:ELE",
         "BME:RED",
@@ -11404,6 +11402,7 @@
         "NYSE:PPL",
         "NYSE:SO",
         "NYSE:WEC",
+        "TSE:9501",
         "TSE:9503"
       ],
       "state": "ready",
@@ -14757,7 +14756,7 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 27,
+      "peerIssuerCount": 28,
       "peerSymbols": [
         "BME:ELE",
         "BME:RED",
@@ -14785,6 +14784,7 @@
         "NYSE:PPL",
         "NYSE:SO",
         "NYSE:WEC",
+        "TSE:9501",
         "TSE:9503"
       ],
       "state": "ready",
@@ -15213,7 +15213,7 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 27,
+      "peerIssuerCount": 28,
       "peerSymbols": [
         "BME:ELE",
         "BME:RED",
@@ -15241,6 +15241,7 @@
         "NYSE:PPL",
         "NYSE:SO",
         "NYSE:WEC",
+        "TSE:9501",
         "TSE:9503"
       ],
       "state": "ready",
@@ -16875,7 +16876,7 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 27,
+      "peerIssuerCount": 28,
       "peerSymbols": [
         "BME:ELE",
         "BME:RED",
@@ -16903,6 +16904,7 @@
         "NYSE:PPL",
         "NYSE:SO",
         "NYSE:WEC",
+        "TSE:9501",
         "TSE:9503"
       ],
       "state": "ready",
@@ -16923,7 +16925,7 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 27,
+      "peerIssuerCount": 28,
       "peerSymbols": [
         "BME:ELE",
         "BME:RED",
@@ -16951,6 +16953,7 @@
         "NYSE:PPL",
         "NYSE:SO",
         "NYSE:WEC",
+        "TSE:9501",
         "TSE:9503"
       ],
       "state": "ready",
@@ -18327,7 +18330,7 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 27,
+      "peerIssuerCount": 28,
       "peerSymbols": [
         "BME:ELE",
         "BME:RED",
@@ -18355,6 +18358,7 @@
         "NYSE:PPL",
         "NYSE:SO",
         "NYSE:WEC",
+        "TSE:9501",
         "TSE:9503"
       ],
       "state": "ready",
@@ -21024,7 +21028,7 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 27,
+      "peerIssuerCount": 28,
       "peerSymbols": [
         "BME:ELE",
         "BME:RED",
@@ -21052,6 +21056,7 @@
         "NYSE:PPL",
         "NYSE:SO",
         "NYSE:WEC",
+        "TSE:9501",
         "TSE:9503"
       ],
       "state": "ready",
@@ -21278,7 +21283,7 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 27,
+      "peerIssuerCount": 28,
       "peerSymbols": [
         "BME:ELE",
         "BME:RED",
@@ -21306,6 +21311,7 @@
         "NYSE:PPL",
         "NYSE:SO",
         "NYSE:WEC",
+        "TSE:9501",
         "TSE:9503"
       ],
       "state": "ready",
@@ -23657,7 +23663,7 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 27,
+      "peerIssuerCount": 28,
       "peerSymbols": [
         "BME:ELE",
         "BME:RED",
@@ -23685,6 +23691,7 @@
         "NYSE:PPL",
         "NYSE:SO",
         "NYSE:WEC",
+        "TSE:9501",
         "TSE:9503"
       ],
       "state": "ready",
@@ -24118,7 +24125,7 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 27,
+      "peerIssuerCount": 28,
       "peerSymbols": [
         "BME:ELE",
         "BME:RED",
@@ -24146,6 +24153,7 @@
         "NYSE:PPL",
         "NYSE:SO",
         "NYSE:WEC",
+        "TSE:9501",
         "TSE:9503"
       ],
       "state": "ready",
@@ -24670,7 +24678,7 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 27,
+      "peerIssuerCount": 28,
       "peerSymbols": [
         "BME:ELE",
         "BME:RED",
@@ -24698,6 +24706,7 @@
         "NYSE:PPL",
         "NYSE:SO",
         "NYSE:WEC",
+        "TSE:9501",
         "TSE:9503"
       ],
       "state": "ready",
@@ -24718,7 +24727,7 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 27,
+      "peerIssuerCount": 28,
       "peerSymbols": [
         "BME:ELE",
         "BME:RED",
@@ -24746,6 +24755,7 @@
         "NYSE:PPL",
         "NYSE:SO",
         "NYSE:WEC",
+        "TSE:9501",
         "TSE:9503"
       ],
       "state": "ready",
@@ -24872,7 +24882,7 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 27,
+      "peerIssuerCount": 28,
       "peerSymbols": [
         "BME:ELE",
         "BME:RED",
@@ -24900,6 +24910,7 @@
         "NYSE:PPL",
         "NYSE:SO",
         "NYSE:WEC",
+        "TSE:9501",
         "TSE:9503"
       ],
       "state": "ready",
@@ -24972,7 +24983,7 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 27,
+      "peerIssuerCount": 28,
       "peerSymbols": [
         "BME:ELE",
         "BME:RED",
@@ -25000,6 +25011,7 @@
         "NYSE:PPL",
         "NYSE:SO",
         "NYSE:WEC",
+        "TSE:9501",
         "TSE:9503"
       ],
       "state": "ready",
@@ -25254,7 +25266,7 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 27,
+      "peerIssuerCount": 28,
       "peerSymbols": [
         "BME:ELE",
         "BME:RED",
@@ -25282,6 +25294,7 @@
         "NYSE:PPL",
         "NYSE:SO",
         "NYSE:WEC",
+        "TSE:9501",
         "TSE:9503"
       ],
       "state": "ready",
@@ -25403,7 +25416,7 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 27,
+      "peerIssuerCount": 28,
       "peerSymbols": [
         "BME:ELE",
         "BME:RED",
@@ -25431,6 +25444,7 @@
         "NYSE:PPL",
         "NYSE:SO",
         "NYSE:WEC",
+        "TSE:9501",
         "TSE:9503"
       ],
       "state": "ready",
@@ -25700,7 +25714,7 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 27,
+      "peerIssuerCount": 28,
       "peerSymbols": [
         "BME:ELE",
         "BME:RED",
@@ -25728,6 +25742,7 @@
         "NYSE:PPL",
         "NYSE:SO",
         "NYSE:WEC",
+        "TSE:9501",
         "TSE:9503"
       ],
       "state": "ready",
@@ -29394,7 +29409,7 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 27,
+      "peerIssuerCount": 28,
       "peerSymbols": [
         "BME:ELE",
         "BME:RED",
@@ -29422,6 +29437,7 @@
         "NYSE:PPL",
         "NYSE:SO",
         "NYSE:WEC",
+        "TSE:9501",
         "TSE:9503"
       ],
       "state": "ready",
@@ -29982,7 +29998,7 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 27,
+      "peerIssuerCount": 28,
       "peerSymbols": [
         "BME:ELE",
         "BME:RED",
@@ -30010,6 +30026,7 @@
         "NYSE:PPL",
         "NYSE:SO",
         "NYSE:WEC",
+        "TSE:9501",
         "TSE:9503"
       ],
       "state": "ready",
@@ -30030,7 +30047,7 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 27,
+      "peerIssuerCount": 28,
       "peerSymbols": [
         "BME:ELE",
         "BME:RED",
@@ -30058,6 +30075,7 @@
         "NYSE:PPL",
         "NYSE:SO",
         "NYSE:WEC",
+        "TSE:9501",
         "TSE:9503"
       ],
       "state": "ready",
@@ -30525,7 +30543,7 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 27,
+      "peerIssuerCount": 28,
       "peerSymbols": [
         "BME:ELE",
         "BME:RED",
@@ -30553,6 +30571,7 @@
         "NYSE:PPL",
         "NYSE:SO",
         "NYSE:WEC",
+        "TSE:9501",
         "TSE:9503"
       ],
       "state": "ready",
@@ -30622,7 +30641,7 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 27,
+      "peerIssuerCount": 28,
       "peerSymbols": [
         "BME:ELE",
         "BME:RED",
@@ -30650,6 +30669,7 @@
         "NYSE:PNW",
         "NYSE:SO",
         "NYSE:WEC",
+        "TSE:9501",
         "TSE:9503"
       ],
       "state": "ready",
@@ -31520,7 +31540,7 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 27,
+      "peerIssuerCount": 28,
       "peerSymbols": [
         "BME:ELE",
         "BME:RED",
@@ -31548,6 +31568,7 @@
         "NYSE:PNW",
         "NYSE:PPL",
         "NYSE:WEC",
+        "TSE:9501",
         "TSE:9503"
       ],
       "state": "ready",
@@ -33330,7 +33351,7 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 27,
+      "peerIssuerCount": 28,
       "peerSymbols": [
         "BME:ELE",
         "BME:RED",
@@ -33358,6 +33379,7 @@
         "NYSE:PNW",
         "NYSE:PPL",
         "NYSE:SO",
+        "TSE:9501",
         "TSE:9503"
       ],
       "state": "ready",
@@ -35134,14 +35156,13 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 7,
+      "peerIssuerCount": 6,
       "peerSymbols": [
         "ATHEX:PPC",
         "CPH:ORSTED",
         "EURONEXT:EDPR",
         "HEL:FORTUM",
         "LSE:DRX",
-        "TSE:9501",
         "VIE:VER"
       ],
       "state": "ready",
@@ -46617,8 +46638,8 @@
     },
     "TSE:9501": {
       "issuerId": "issuer:6e06b220df762b37f182",
-      "group": "yahoo:utilities:utilities-renewable",
-      "sameCurrencyPeerIssuerCount": 0,
+      "group": "yahoo:utilities:utilities-regulated-electric",
+      "sameCurrencyPeerIssuerCount": 1,
       "groupSizeReason": "small_currency_cohort",
       "inputIdentity": {
         "isin": "JP3585800000",
@@ -46629,15 +46650,36 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 7,
+      "peerIssuerCount": 28,
       "peerSymbols": [
-        "ATHEX:PPC",
-        "CPH:ORSTED",
-        "EURONEXT:EDPR",
-        "HEL:FORTUM",
-        "LSE:DRX",
-        "SIX:BKW",
-        "VIE:VER"
+        "BME:ELE",
+        "BME:RED",
+        "EURONEXT:ELI",
+        "LSE:NG.",
+        "MIL:TRN",
+        "NASDAQ:AEP",
+        "NASDAQ:EVRG",
+        "NASDAQ:EXC",
+        "NASDAQ:LNT",
+        "NASDAQ:XEL",
+        "NYSE:AEE",
+        "NYSE:CMS",
+        "NYSE:D",
+        "NYSE:DTE",
+        "NYSE:DUK",
+        "NYSE:ED",
+        "NYSE:EIX",
+        "NYSE:ES",
+        "NYSE:ETR",
+        "NYSE:FE",
+        "NYSE:NEE",
+        "NYSE:PCG",
+        "NYSE:PEG",
+        "NYSE:PNW",
+        "NYSE:PPL",
+        "NYSE:SO",
+        "NYSE:WEC",
+        "TSE:9503"
       ],
       "state": "ready",
       "reason": "identity_checked_provider_industry_not_independently_verified",
@@ -46679,7 +46721,7 @@
     "TSE:9503": {
       "issuerId": "issuer:c93b785ff1d4b9709484",
       "group": "yahoo:utilities:utilities-regulated-electric",
-      "sameCurrencyPeerIssuerCount": 0,
+      "sameCurrencyPeerIssuerCount": 1,
       "groupSizeReason": "small_currency_cohort",
       "inputIdentity": {
         "isin": "JP3228600007",
@@ -46690,7 +46732,7 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 27,
+      "peerIssuerCount": 28,
       "peerSymbols": [
         "BME:ELE",
         "BME:RED",
@@ -46718,7 +46760,8 @@
         "NYSE:PNW",
         "NYSE:PPL",
         "NYSE:SO",
-        "NYSE:WEC"
+        "NYSE:WEC",
+        "TSE:9501"
       ],
       "state": "ready",
       "reason": "identity_checked_provider_industry_not_independently_verified",
@@ -47354,15 +47397,14 @@
         "security_type": "stock"
       },
       "level": "provider_subindustry",
-      "peerIssuerCount": 7,
+      "peerIssuerCount": 6,
       "peerSymbols": [
         "ATHEX:PPC",
         "CPH:ORSTED",
         "EURONEXT:EDPR",
         "HEL:FORTUM",
         "LSE:DRX",
-        "SIX:BKW",
-        "TSE:9501"
+        "SIX:BKW"
       ],
       "state": "ready",
       "reason": "identity_checked_provider_industry_not_independently_verified",
@@ -50172,7 +50214,7 @@
         "label": "Electronic Gaming & Multimedia",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/3659.T/profile/",
-        "observedAt": "2026-11-02T22:21:31.818518+00:00",
+        "observedAt": "2026-12-03T09:28:51.875372+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -50198,7 +50240,7 @@
         "label": "Utilities - Diversified",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/9502.T/profile/",
-        "observedAt": "2026-11-03T06:35:17.313785+00:00",
+        "observedAt": "2026-12-03T09:30:50.191688+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -50276,7 +50318,7 @@
         "label": "Conglomerates",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/8002.T/profile/",
-        "observedAt": "2026-11-02T22:23:09.757880+00:00",
+        "observedAt": "2026-12-03T09:30:15.763277+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -50328,7 +50370,7 @@
         "label": "Medical Devices",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/GEHC/profile/",
-        "observedAt": "2026-11-02T22:15:28.022112+00:00",
+        "observedAt": "2026-12-03T09:24:49.399789+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -50508,7 +50550,7 @@
         "label": "Financial Data & Stock Exchanges",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/CME/profile/",
-        "observedAt": "2026-11-02T22:15:06.084626+00:00",
+        "observedAt": "2026-12-03T09:24:30.770626+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -50663,7 +50705,7 @@
         "label": "Insurance - Property & Casualty",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/CB/profile/",
-        "observedAt": "2026-11-02T22:17:40.640659+00:00",
+        "observedAt": "2026-12-03T09:26:18.040459+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -50871,7 +50913,7 @@
         "label": "Utilities - Regulated Electric",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/SO/profile/",
-        "observedAt": "2026-11-02T22:19:59.400555+00:00",
+        "observedAt": "2026-12-03T09:27:42.940286+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -51053,7 +51095,7 @@
         "label": "Aerospace & Defense",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/TDG/profile/",
-        "observedAt": "2026-11-02T22:20:11.409644+00:00",
+        "observedAt": "2026-12-03T09:27:48.769995+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -51183,7 +51225,7 @@
         "label": "Software - Application",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/MSTR/profile/",
-        "observedAt": "2026-11-02T22:16:04.639187+00:00",
+        "observedAt": "2026-12-03T09:25:15.723532+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -51313,7 +51355,7 @@
         "label": "Information Technology Services",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/ACN/profile/",
-        "observedAt": "2026-11-02T22:17:00.104391+00:00",
+        "observedAt": "2026-12-03T09:25:58.475308+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -51339,7 +51381,7 @@
         "label": "Tools & Accessories",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/6472.T/profile/",
-        "observedAt": "2026-11-02T22:22:48.236827+00:00",
+        "observedAt": "2026-12-03T09:29:57.190468+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -51573,7 +51615,7 @@
         "label": "Real Estate Services",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/8830.T/profile/",
-        "observedAt": "2026-11-02T22:23:27.172540+00:00",
+        "observedAt": "2026-12-03T09:30:30.706520+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -51625,7 +51667,7 @@
         "label": "Home Improvement Retail",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/HD/profile/",
-        "observedAt": "2026-11-02T22:18:31.534974+00:00",
+        "observedAt": "2026-12-03T09:26:51.193809+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -52038,7 +52080,7 @@
         "label": "Oil & Gas Integrated",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/CVX/profile/",
-        "observedAt": "2026-11-02T22:17:56.441585+00:00",
+        "observedAt": "2026-12-03T09:26:26.138705+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -52272,7 +52314,7 @@
         "label": "Conglomerates",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/7012.T/profile/",
-        "observedAt": "2026-11-02T22:22:56.274648+00:00",
+        "observedAt": "2026-12-03T09:30:04.039648+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -52298,7 +52340,7 @@
         "label": "Conglomerates",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/5201.T/profile/",
-        "observedAt": "2026-11-02T22:22:09.348941+00:00",
+        "observedAt": "2026-12-03T09:29:24.204519+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -52402,7 +52444,7 @@
         "label": "Software - Application",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/PAYX/profile/",
-        "observedAt": "2026-11-02T22:16:17.995198+00:00",
+        "observedAt": "2026-12-03T09:25:26.137623+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -52532,7 +52574,7 @@
         "label": "Specialty Industrial Machinery",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/6361.T/profile/",
-        "observedAt": "2026-11-02T22:22:44.330290+00:00",
+        "observedAt": "2026-12-03T09:29:53.640230+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -52661,7 +52703,7 @@
         "label": "Industrial Distribution",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/GWW/profile/",
-        "observedAt": "2026-11-02T22:18:28.831396+00:00",
+        "observedAt": "2026-12-03T09:26:48.833045+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -52739,7 +52781,7 @@
         "label": "Real Estate - Diversified",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/8801.T/profile/",
-        "observedAt": "2026-11-02T22:23:22.952367+00:00",
+        "observedAt": "2026-12-03T09:30:27.275407+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -52997,7 +53039,7 @@
         "label": "Insurance Brokers",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/MRSH/profile/",
-        "observedAt": "2026-11-02T22:19:11.265754+00:00",
+        "observedAt": "2026-12-03T09:27:16.426985+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -53075,7 +53117,7 @@
         "label": "Chemicals",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/4042.T/profile/",
-        "observedAt": "2026-11-02T22:21:39.889808+00:00",
+        "observedAt": "2026-12-03T09:28:58.742732+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -53593,7 +53635,7 @@
         "label": "Textile Manufacturing",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/3402.T/profile/",
-        "observedAt": "2026-11-02T22:21:26.594367+00:00",
+        "observedAt": "2026-12-03T09:28:47.328424+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -53671,7 +53713,7 @@
         "label": "Oil & Gas Refining & Marketing",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/5020.T/profile/",
-        "observedAt": "2026-11-02T22:22:05.381016+00:00",
+        "observedAt": "2026-12-03T09:29:20.745630+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -53775,7 +53817,7 @@
         "label": "Auto Parts",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/5802.T/profile/",
-        "observedAt": "2026-11-02T22:22:29.773271+00:00",
+        "observedAt": "2026-12-03T09:29:41.188207+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -53853,7 +53895,7 @@
         "label": "Beverages - Non-Alcoholic",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/CCEP/profile/",
-        "observedAt": "2026-11-02T22:15:00.670380+00:00",
+        "observedAt": "2026-12-03T09:24:25.307522+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -53879,7 +53921,7 @@
         "label": "Specialty Chemicals",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/4208.T/profile/",
-        "observedAt": "2026-11-02T22:21:47.765106+00:00",
+        "observedAt": "2026-12-03T09:29:05.594975+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -53930,7 +53972,7 @@
         "label": "Utilities - Regulated Electric",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/AEP/profile/",
-        "observedAt": "2026-11-02T22:14:43.189490+00:00",
+        "observedAt": "2026-12-03T09:24:10.244435+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -53956,7 +53998,7 @@
         "label": "Specialty Industrial Machinery",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/7011.T/profile/",
-        "observedAt": "2026-11-02T22:22:54.706789+00:00",
+        "observedAt": "2026-12-03T09:30:02.889987+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -54008,7 +54050,7 @@
         "label": "Farm & Heavy Construction Machinery",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/DE/profile/",
-        "observedAt": "2026-11-02T22:17:58.048148+00:00",
+        "observedAt": "2026-12-03T09:26:27.260849+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -54112,7 +54154,7 @@
         "label": "Residential Construction",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/1808.T/profile/",
-        "observedAt": "2026-11-02T22:20:54.273005+00:00",
+        "observedAt": "2026-12-03T09:28:19.876730+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -54216,7 +54258,7 @@
         "label": "Conglomerates",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/9008.T/profile/",
-        "observedAt": "2026-11-02T22:23:32.630826+00:00",
+        "observedAt": "2026-12-03T09:30:35.354247+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -54268,7 +54310,7 @@
         "label": "Semiconductors",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/ADI/profile/",
-        "observedAt": "2026-11-02T22:14:40.591108+00:00",
+        "observedAt": "2026-12-03T09:24:07.934326+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -54294,7 +54336,7 @@
         "label": "Internet Content & Information",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/NBIS/profile/",
-        "observedAt": "2026-11-02T22:16:07.313527+00:00",
+        "observedAt": "2026-12-03T09:25:18.067282+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -54502,7 +54544,7 @@
         "label": "Credit Services",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/8252.T/profile/",
-        "observedAt": "2026-11-02T22:23:17.726354+00:00",
+        "observedAt": "2026-12-03T09:30:22.638866+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -54554,7 +54596,7 @@
         "label": "Packaged Foods",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/MICC.AS/profile/",
-        "observedAt": "2026-12-02T04:54:29.023278+00:00",
+        "observedAt": "2026-12-03T09:31:27.763652+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -54658,7 +54700,7 @@
         "label": "Oil & Gas Refining & Marketing",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/VLO/profile/",
-        "observedAt": "2026-11-02T22:20:35.640501+00:00",
+        "observedAt": "2026-12-03T09:28:03.770038+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -54839,7 +54881,7 @@
         "label": "Department Stores",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/9005.T/profile/",
-        "observedAt": "2026-11-02T22:23:30.020750+00:00",
+        "observedAt": "2026-12-03T09:30:33.047383+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -54995,7 +55037,7 @@
         "label": "Software - Application",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/CRM/profile/",
-        "observedAt": "2026-11-02T22:17:53.901474+00:00",
+        "observedAt": "2026-12-03T09:26:23.828885+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -55072,7 +55114,7 @@
         "label": "Marine Shipping",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/9104.T/profile/",
-        "observedAt": "2026-11-03T06:35:10.280552+00:00",
+        "observedAt": "2026-12-03T09:30:43.346984+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -55123,7 +55165,7 @@
         "label": "Farm & Heavy Construction Machinery",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/543A.T/profile/",
-        "observedAt": "2026-12-01T12:20:32.796254+00:00",
+        "observedAt": "2026-12-03T09:31:01.939603+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -55201,7 +55243,7 @@
         "label": "Specialty Industrial Machinery",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/PH/profile/",
-        "observedAt": "2026-11-02T22:19:35.452620+00:00",
+        "observedAt": "2026-12-03T09:27:29.133506+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -55278,7 +55320,7 @@
         "label": "Conglomerates",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/7911.T/profile/",
-        "observedAt": "2026-11-02T22:23:03.077701+00:00",
+        "observedAt": "2026-12-03T09:30:10.020456+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -55459,7 +55501,7 @@
         "label": "Insurance - Diversified",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/BRK-B/profile/",
-        "observedAt": "2026-11-02T22:17:32.489619+00:00",
+        "observedAt": "2026-12-03T09:26:13.388949+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -55485,7 +55527,7 @@
         "label": "Specialty Chemicals",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/4043.T/profile/",
-        "observedAt": "2026-11-02T22:21:41.165915+00:00",
+        "observedAt": "2026-12-03T09:28:59.897232+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -55511,7 +55553,7 @@
         "label": "Software - Application",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/INTU/profile/",
-        "observedAt": "2026-11-02T22:15:41.516613+00:00",
+        "observedAt": "2026-12-03T09:24:56.333237+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -55718,7 +55760,7 @@
         "label": "Computer Hardware",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/ANET/profile/",
-        "observedAt": "2026-11-02T22:17:08.115441+00:00",
+        "observedAt": "2026-12-03T09:26:01.907770+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -55744,7 +55786,7 @@
         "label": "Software - Application",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/UBER/profile/",
-        "observedAt": "2026-11-02T22:20:24.994951+00:00",
+        "observedAt": "2026-12-03T09:27:55.728921+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -55952,7 +55994,7 @@
         "label": "Capital Markets",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/MS/profile/",
-        "observedAt": "2026-11-02T22:19:12.535322+00:00",
+        "observedAt": "2026-12-03T09:27:17.617599+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -56108,7 +56150,7 @@
         "label": "Chemicals",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/4063.T/profile/",
-        "observedAt": "2026-11-02T22:21:43.804437+00:00",
+        "observedAt": "2026-12-03T09:29:02.176479+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -56160,7 +56202,7 @@
         "label": "Integrated Freight & Logistics",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/9147.T/profile/",
-        "observedAt": "2026-11-03T06:35:12.608269+00:00",
+        "observedAt": "2026-12-03T09:30:45.669395+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -56367,7 +56409,7 @@
         "label": "Oil & Gas Equipment & Services",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/SLB/profile/",
-        "observedAt": "2026-11-02T22:19:55.141946+00:00",
+        "observedAt": "2026-12-03T09:27:41.807355+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -56419,7 +56461,7 @@
         "label": "Credit Services",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/AXP/profile/",
-        "observedAt": "2026-11-02T22:17:16.341552+00:00",
+        "observedAt": "2026-12-03T09:26:07.697126+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -56600,7 +56642,7 @@
         "label": "Integrated Freight & Logistics",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/FDX/profile/",
-        "observedAt": "2026-11-02T22:18:19.539560+00:00",
+        "observedAt": "2026-12-03T09:26:41.912648+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -56678,7 +56720,7 @@
         "label": "Semiconductor Equipment & Materials",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/3436.T/profile/",
-        "observedAt": "2026-11-02T22:21:30.546298+00:00",
+        "observedAt": "2026-12-03T09:28:50.749543+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -56756,7 +56798,7 @@
         "label": "Travel Services",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/BKNG/profile/",
-        "observedAt": "2026-11-02T22:14:57.915654+00:00",
+        "observedAt": "2026-12-03T09:24:22.986629+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -56834,7 +56876,7 @@
         "label": "Electronic Components",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/GLW/profile/",
-        "observedAt": "2026-11-02T22:18:24.869177+00:00",
+        "observedAt": "2026-12-03T09:26:46.511628+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -56912,7 +56954,7 @@
         "label": "Industrial Distribution",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/FAST/profile/",
-        "observedAt": "2026-11-02T22:15:25.328701+00:00",
+        "observedAt": "2026-12-03T09:24:47.082129+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -57016,7 +57058,7 @@
         "label": "Oil & Gas Midstream",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/KMI/profile/",
-        "observedAt": "2026-11-02T22:18:50.287304+00:00",
+        "observedAt": "2026-12-03T09:27:01.408459+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -57094,7 +57136,7 @@
         "label": "Credit Services",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/COF/profile/",
-        "observedAt": "2026-11-02T22:17:49.996100+00:00",
+        "observedAt": "2026-12-03T09:26:21.493260+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -57146,7 +57188,7 @@
         "label": "Internet Retail",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/4755.T/profile/",
-        "observedAt": "2026-11-02T22:21:59.928208+00:00",
+        "observedAt": "2026-12-03T09:29:16.062615+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -57172,7 +57214,7 @@
         "label": "Semiconductors",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/AMD/profile/",
-        "observedAt": "2026-11-02T22:14:48.608096+00:00",
+        "observedAt": "2026-12-03T09:24:14.931022+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -57198,7 +57240,7 @@
         "label": "Software - Infrastructure",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/PANW/profile/",
-        "observedAt": "2026-11-02T22:16:16.689125+00:00",
+        "observedAt": "2026-12-03T09:25:24.997585+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -57224,7 +57266,7 @@
         "label": "Internet Retail",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/4385.T/profile/",
-        "observedAt": "2026-11-02T22:21:51.808361+00:00",
+        "observedAt": "2026-12-03T09:29:09.009724+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -57354,7 +57396,7 @@
         "label": "Specialty Business Services",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/CPRT/profile/",
-        "observedAt": "2026-11-02T22:15:08.712488+00:00",
+        "observedAt": "2026-12-03T09:24:33.140231+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -57432,7 +57474,7 @@
         "label": "Leisure",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/7951.T/profile/",
-        "observedAt": "2026-11-02T22:23:05.821552+00:00",
+        "observedAt": "2026-12-03T09:30:12.305408+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -57821,7 +57863,7 @@
         "label": "Oil & Gas E&P",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/EOG/profile/",
-        "observedAt": "2026-11-02T22:18:12.898688+00:00",
+        "observedAt": "2026-12-03T09:26:38.478455+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -57873,7 +57915,7 @@
         "label": "Banks - Diversified",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/BNY/profile/",
-        "observedAt": "2026-11-02T22:17:29.758364+00:00",
+        "observedAt": "2026-12-03T09:26:12.257310+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -58029,7 +58071,7 @@
         "label": "Farm & Heavy Construction Machinery",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/6326.T/profile/",
-        "observedAt": "2026-11-02T22:22:43.046100+00:00",
+        "observedAt": "2026-12-03T09:29:52.498955+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -58081,7 +58123,7 @@
         "label": "Advertising Agencies",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/APP/profile/",
-        "observedAt": "2026-11-02T22:14:52.658675+00:00",
+        "observedAt": "2026-12-03T09:24:18.437204+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -58107,7 +58149,7 @@
         "label": "Internet Content & Information",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/META/profile/",
-        "observedAt": "2026-11-02T22:15:56.191562+00:00",
+        "observedAt": "2026-12-03T09:25:08.897160+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -58159,7 +58201,7 @@
         "label": "Software - Application",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/ADBE/profile/",
-        "observedAt": "2026-11-02T22:14:39.128716+00:00",
+        "observedAt": "2026-12-03T09:24:06.773344+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -58470,7 +58512,7 @@
         "label": "Aerospace & Defense",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/NOC/profile/",
-        "observedAt": "2026-11-02T22:19:20.707723+00:00",
+        "observedAt": "2026-12-03T09:27:21.042258+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -58496,7 +58538,7 @@
         "label": "Auto Parts",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/6473.T/profile/",
-        "observedAt": "2026-11-02T22:22:49.573813+00:00",
+        "observedAt": "2026-12-03T09:29:58.310149+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -58678,7 +58720,7 @@
         "label": "Packaged Foods",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/2269.T/profile/",
-        "observedAt": "2026-11-02T22:21:02.432955+00:00",
+        "observedAt": "2026-12-03T09:28:26.773250+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -58782,7 +58824,7 @@
         "label": "REIT - Specialty",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/AMT/profile/",
-        "observedAt": "2026-11-02T22:17:05.438759+00:00",
+        "observedAt": "2026-12-03T09:26:00.772883+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -58885,7 +58927,7 @@
         "label": "Oil & Gas Refining & Marketing",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/5019.T/profile/",
-        "observedAt": "2026-11-02T22:22:03.953924+00:00",
+        "observedAt": "2026-12-03T09:29:19.620684+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -59122,7 +59164,7 @@
         "label": "Utilities - Regulated Electric",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/DUK/profile/",
-        "observedAt": "2026-11-02T22:18:04.815601+00:00",
+        "observedAt": "2026-12-03T09:26:33.737876+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -59174,7 +59216,7 @@
         "label": "Paper & Paper Products",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/3861.T/profile/",
-        "observedAt": "2026-11-02T22:21:34.496137+00:00",
+        "observedAt": "2026-12-03T09:28:54.175066+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -59280,7 +59322,7 @@
         "label": "Pollution & Treatment Controls",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/7004.T/profile/",
-        "observedAt": "2026-11-02T22:22:53.416396+00:00",
+        "observedAt": "2026-12-03T09:30:01.745544+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -59306,7 +59348,7 @@
         "label": "Other Industrial Metals & Mining",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/5714.T/profile/",
-        "observedAt": "2026-11-02T22:22:27.106831+00:00",
+        "observedAt": "2026-12-03T09:29:38.928904+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -59384,7 +59426,7 @@
         "label": "Waste Management",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/WM/profile/",
-        "observedAt": "2026-11-02T22:20:42.089276+00:00",
+        "observedAt": "2026-12-03T09:28:09.550897+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -59592,7 +59634,7 @@
         "label": "Specialty Chemicals",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/5301.T/profile/",
-        "observedAt": "2026-11-02T22:22:13.302717+00:00",
+        "observedAt": "2026-12-03T09:29:27.588165+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -59747,7 +59789,7 @@
         "label": "Consumer Electronics",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/AAPL/profile/",
-        "observedAt": "2026-11-02T22:14:36.319989+00:00",
+        "observedAt": "2026-12-03T09:24:04.460708+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -59876,7 +59918,7 @@
         "label": "Insurance - Property & Casualty",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/TRV/profile/",
-        "observedAt": "2026-11-02T22:20:20.960317+00:00",
+        "observedAt": "2026-12-03T09:27:53.436770+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -59902,7 +59944,7 @@
         "label": "Insurance - Property & Casualty",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/8766.T/profile/",
-        "observedAt": "2026-11-02T22:23:20.285285+00:00",
+        "observedAt": "2026-12-03T09:30:24.938986+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -59980,7 +60022,7 @@
         "label": "Semiconductor Equipment & Materials",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/LRCX/profile/",
-        "observedAt": "2026-11-02T22:15:49.428144+00:00",
+        "observedAt": "2026-12-03T09:25:03.138108+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -60058,7 +60100,7 @@
         "label": "Credit Services",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/V/profile/",
-        "observedAt": "2026-11-02T22:20:34.319625+00:00",
+        "observedAt": "2026-12-03T09:28:02.639813+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -60084,7 +60126,7 @@
         "label": "Telecom Services",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/VZ/profile/",
-        "observedAt": "2026-11-02T22:20:38.237040+00:00",
+        "observedAt": "2026-12-03T09:28:06.034013+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -60214,7 +60256,7 @@
         "label": "Banks - Diversified",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/C/profile/",
-        "observedAt": "2026-11-02T22:17:37.962081+00:00",
+        "observedAt": "2026-12-03T09:26:15.738037+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -60266,7 +60308,7 @@
         "label": "Specialty Industrial Machinery",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/ITW/profile/",
-        "observedAt": "2026-11-02T22:18:43.570706+00:00",
+        "observedAt": "2026-12-03T09:26:55.709525+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -60369,7 +60411,7 @@
         "label": "Auto Parts",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/5101.T/profile/",
-        "observedAt": "2026-11-02T22:22:06.657494+00:00",
+        "observedAt": "2026-12-03T09:29:21.873882+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -60447,7 +60489,7 @@
         "label": "Internet Retail",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/AMZN/profile/",
-        "observedAt": "2026-11-02T22:14:51.217110+00:00",
+        "observedAt": "2026-12-03T09:24:17.281625+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -60473,7 +60515,7 @@
         "label": "Airlines",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/9201.T/profile/",
-        "observedAt": "2026-11-03T06:35:13.824052+00:00",
+        "observedAt": "2026-12-03T09:30:46.790524+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -60525,7 +60567,7 @@
         "label": "Chemicals",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/4021.T/profile/",
-        "observedAt": "2026-11-02T22:21:38.582194+00:00",
+        "observedAt": "2026-12-03T09:28:57.623005+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -60577,7 +60619,7 @@
         "label": "Electronic Gaming & Multimedia",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/9766.T/profile/",
-        "observedAt": "2026-11-03T06:35:24.240885+00:00",
+        "observedAt": "2026-12-03T09:30:57.120302+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -60655,7 +60697,7 @@
         "label": "Packaged Foods",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/2282.T/profile/",
-        "observedAt": "2026-11-02T22:21:03.822917+00:00",
+        "observedAt": "2026-12-03T09:28:27.900538+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -60681,7 +60723,7 @@
         "label": "Insurance Brokers",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/AJG/profile/",
-        "observedAt": "2026-11-02T22:17:02.777315+00:00",
+        "observedAt": "2026-12-03T09:25:59.591180+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -60914,7 +60956,7 @@
         "label": "Internet Retail",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/MELI/profile/",
-        "observedAt": "2026-11-02T22:15:54.779798+00:00",
+        "observedAt": "2026-12-03T09:25:07.755554+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -60940,7 +60982,7 @@
         "label": "Copper",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/FCX/profile/",
-        "observedAt": "2026-11-02T22:18:18.255341+00:00",
+        "observedAt": "2026-12-03T09:26:40.770994+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -61018,7 +61060,7 @@
         "label": "Medical Instruments & Supplies",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/ISRG/profile/",
-        "observedAt": "2026-11-02T22:15:42.914795+00:00",
+        "observedAt": "2026-12-03T09:24:57.467097+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -61070,7 +61112,7 @@
         "label": "Semiconductor Equipment & Materials",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/TER/profile/",
-        "observedAt": "2026-11-02T22:16:42.634668+00:00",
+        "observedAt": "2026-12-03T09:25:43.507007+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -61174,7 +61216,7 @@
         "label": "Health Information Services",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/2413.T/profile/",
-        "observedAt": "2026-11-02T22:21:05.191383+00:00",
+        "observedAt": "2026-12-03T09:28:29.039924+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -61330,7 +61372,7 @@
         "label": "Auto Manufacturers",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/TSLA/profile/",
-        "observedAt": "2026-11-02T22:16:46.551805+00:00",
+        "observedAt": "2026-12-03T09:25:46.925412+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -61356,7 +61398,7 @@
         "label": "Information Technology Services",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/IBM/profile/",
-        "observedAt": "2026-11-02T22:18:38.414307+00:00",
+        "observedAt": "2026-12-03T09:26:53.437426+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -61408,7 +61450,7 @@
         "label": "Software - Application",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/NOW/profile/",
-        "observedAt": "2026-11-02T22:19:22.162117+00:00",
+        "observedAt": "2026-12-03T09:27:22.205223+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -61589,7 +61631,7 @@
         "label": "Asset Management",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/BX/profile/",
-        "observedAt": "2026-11-02T22:17:36.585969+00:00",
+        "observedAt": "2026-12-03T09:26:14.520522+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -61693,7 +61735,7 @@
         "label": "Specialty Chemicals",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/4188.T/profile/",
-        "observedAt": "2026-11-02T22:21:46.492413+00:00",
+        "observedAt": "2026-12-03T09:29:04.456224+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -61771,7 +61813,7 @@
         "label": "Aerospace & Defense",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/SPCX/profile/",
-        "observedAt": "2026-12-02T04:54:08.312126+00:00",
+        "observedAt": "2026-12-03T09:31:06.911792+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -61849,7 +61891,7 @@
         "label": "Aerospace & Defense",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/GD/profile/",
-        "observedAt": "2026-11-02T22:18:20.864478+00:00",
+        "observedAt": "2026-12-03T09:26:43.058241+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -62134,7 +62176,7 @@
         "label": "Consulting Services",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/6532.T/profile/",
-        "observedAt": "2026-11-02T22:22:50.841675+00:00",
+        "observedAt": "2026-12-03T09:29:59.474940+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -62160,7 +62202,7 @@
         "label": "Insurance Brokers",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/AON/profile/",
-        "observedAt": "2026-11-02T22:17:09.397467+00:00",
+        "observedAt": "2026-12-03T09:26:03.075587+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -62523,7 +62565,7 @@
         "label": "Furnishings, Fixtures & Appliances",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/9843.T/profile/",
-        "observedAt": "2026-11-03T06:35:25.540161+00:00",
+        "observedAt": "2026-12-03T09:30:58.253055+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -62575,7 +62617,7 @@
         "label": "Entertainment",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/DIS/profile/",
-        "observedAt": "2026-11-02T22:18:01.927056+00:00",
+        "observedAt": "2026-12-03T09:26:31.466577+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -62601,7 +62643,7 @@
         "label": "Railroads",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/9022.T/profile/",
-        "observedAt": "2026-11-03T06:35:06.852414+00:00",
+        "observedAt": "2026-12-03T09:30:39.920246+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -62679,7 +62721,7 @@
         "label": "Packaged Foods",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/2002.T/profile/",
-        "observedAt": "2026-11-02T22:21:01.031936+00:00",
+        "observedAt": "2026-12-03T09:28:25.611457+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -62731,7 +62773,7 @@
         "label": "Utilities - Regulated Gas",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/9532.T/profile/",
-        "observedAt": "2026-11-03T06:35:20.708471+00:00",
+        "observedAt": "2026-12-03T09:30:53.717351+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -62913,7 +62955,7 @@
         "label": "Leisure",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/4661.T/profile/",
-        "observedAt": "2026-11-02T22:21:54.506636+00:00",
+        "observedAt": "2026-12-03T09:29:11.368826+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -63069,7 +63111,7 @@
         "label": "Residential Construction",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/1928.T/profile/",
-        "observedAt": "2026-11-02T22:20:58.339711+00:00",
+        "observedAt": "2026-12-03T09:28:23.327976+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -63095,7 +63137,7 @@
         "label": "Software - Infrastructure",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/CRWV/profile/",
-        "observedAt": "2026-11-02T22:15:11.385331+00:00",
+        "observedAt": "2026-12-03T09:24:35.462606+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -63147,7 +63189,7 @@
         "label": "Semiconductors",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/TXN/profile/",
-        "observedAt": "2026-11-02T22:16:49.360225+00:00",
+        "observedAt": "2026-12-03T09:25:49.277065+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -63199,7 +63241,7 @@
         "label": "Banks - Diversified",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/WFC/profile/",
-        "observedAt": "2026-11-02T22:20:40.787475+00:00",
+        "observedAt": "2026-12-03T09:28:08.390621+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -63225,7 +63267,7 @@
         "label": "Oil & Gas Midstream",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/WMB/profile/",
-        "observedAt": "2026-11-02T22:20:43.423161+00:00",
+        "observedAt": "2026-12-03T09:28:10.678341+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -63380,7 +63422,7 @@
         "label": "Banks - Regional",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/ALSYDB.CO/profile/",
-        "observedAt": "2026-12-02T04:54:41.894375+00:00",
+        "observedAt": "2026-12-03T09:31:40.813524+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -63406,7 +63448,7 @@
         "label": "REIT - Residential",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/VMRK/profile/",
-        "observedAt": "2026-12-01T12:20:31.469189+00:00",
+        "observedAt": "2026-12-03T09:31:00.559881+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -63483,7 +63525,7 @@
         "label": "Aerospace & Defense",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/GE/profile/",
-        "observedAt": "2026-11-02T22:18:22.136776+00:00",
+        "observedAt": "2026-12-03T09:26:44.195197+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -63665,7 +63707,7 @@
         "label": "Conglomerates",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/5803.T/profile/",
-        "observedAt": "2026-11-02T22:22:31.047978+00:00",
+        "observedAt": "2026-12-03T09:29:42.352878+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -63717,7 +63759,7 @@
         "label": "Engineering & Construction",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/1803.T/profile/",
-        "observedAt": "2026-11-02T22:20:52.955033+00:00",
+        "observedAt": "2026-12-03T09:28:18.742927+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -63743,7 +63785,7 @@
         "label": "Semiconductors",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/AVGO/profile/",
-        "observedAt": "2026-11-02T22:14:55.293361+00:00",
+        "observedAt": "2026-12-03T09:24:20.735614+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -63795,7 +63837,7 @@
         "label": "Department Stores",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/8267.T/profile/",
-        "observedAt": "2026-11-02T22:23:19.007921+00:00",
+        "observedAt": "2026-12-03T09:30:23.777510+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -64055,7 +64097,7 @@
         "label": "Household & Personal Products",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/4452.T/profile/",
-        "observedAt": "2026-11-02T22:21:53.175484+00:00",
+        "observedAt": "2026-12-03T09:29:10.218433+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -64289,7 +64331,7 @@
         "label": "Electronic Gaming & Multimedia",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/TTWO/profile/",
-        "observedAt": "2026-11-02T22:16:48.021476+00:00",
+        "observedAt": "2026-12-03T09:25:48.126891+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -64341,7 +64383,7 @@
         "label": "Software - Infrastructure",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/ORCL/profile/",
-        "observedAt": "2026-11-02T22:19:27.433488+00:00",
+        "observedAt": "2026-12-03T09:27:24.487120+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -64367,7 +64409,7 @@
         "label": "Drug Manufacturers - General",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/PFE/profile/",
-        "observedAt": "2026-11-02T22:19:31.456615+00:00",
+        "observedAt": "2026-12-03T09:27:25.662321+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -64444,7 +64486,7 @@
         "label": "Lodging",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/MAR/profile/",
-        "observedAt": "2026-11-02T22:15:50.769936+00:00",
+        "observedAt": "2026-12-03T09:25:04.290758+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -64496,7 +64538,7 @@
         "label": "Entertainment",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/9602.T/profile/",
-        "observedAt": "2026-11-03T06:35:21.885763+00:00",
+        "observedAt": "2026-12-03T09:30:54.847568+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -64522,7 +64564,7 @@
         "label": "Conglomerates",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/8031.T/profile/",
-        "observedAt": "2026-11-02T22:23:12.391565+00:00",
+        "observedAt": "2026-12-03T09:30:18.100078+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -64677,7 +64719,7 @@
         "label": "Electronic Components",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/5214.T/profile/",
-        "observedAt": "2026-11-02T22:22:10.618965+00:00",
+        "observedAt": "2026-12-03T09:29:25.333961+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -64703,7 +64745,7 @@
         "label": "Banks - Diversified",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/BAC/profile/",
-        "observedAt": "2026-11-02T22:17:18.901560+00:00",
+        "observedAt": "2026-12-03T09:26:08.832521+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -64807,7 +64849,7 @@
         "label": "Railroads",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/9001.T/profile/",
-        "observedAt": "2026-11-02T22:23:28.681733+00:00",
+        "observedAt": "2026-12-03T09:30:31.850926+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -64833,7 +64875,7 @@
         "label": "Internet Retail",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/3092.T/profile/",
-        "observedAt": "2026-11-02T22:21:20.123876+00:00",
+        "observedAt": "2026-12-03T09:28:41.603014+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -64911,7 +64953,7 @@
         "label": "Real Estate - Development",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/1925.T/profile/",
-        "observedAt": "2026-11-02T22:20:56.898385+00:00",
+        "observedAt": "2026-12-03T09:28:22.171587+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -65041,7 +65083,7 @@
         "label": "Building Products & Equipment",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/JCI/profile/",
-        "observedAt": "2026-11-02T22:18:44.869910+00:00",
+        "observedAt": "2026-12-03T09:26:56.865628+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -65119,7 +65161,7 @@
         "label": "Conglomerates",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/5706.T/profile/",
-        "observedAt": "2026-11-02T22:22:22.892475+00:00",
+        "observedAt": "2026-12-03T09:29:35.502150+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -65171,7 +65213,7 @@
         "label": "Financial Data & Stock Exchanges",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/MCO/profile/",
-        "observedAt": "2026-11-02T22:19:02.032487+00:00",
+        "observedAt": "2026-12-03T09:27:10.652058+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -65323,11 +65365,11 @@
       ],
       "classification": {
         "state": "classified",
-        "group": "yahoo:utilities:utilities-renewable",
-        "label": "Utilities - Renewable",
+        "group": "yahoo:utilities:utilities-regulated-electric",
+        "label": "Utilities - Regulated Electric",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/9501.T/profile/",
-        "observedAt": "2026-11-03T06:35:16.136757+00:00",
+        "observedAt": "2026-12-03T09:30:49.040927+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -65379,7 +65421,7 @@
         "label": "Aerospace & Defense",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/HWM/profile/",
-        "observedAt": "2026-11-02T22:18:37.057184+00:00",
+        "observedAt": "2026-12-03T09:26:52.322652+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -65483,7 +65525,7 @@
         "label": "Semiconductors",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/QCOM/profile/",
-        "observedAt": "2026-11-02T22:16:26.100648+00:00",
+        "observedAt": "2026-12-03T09:25:33.134732+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -65509,7 +65551,7 @@
         "label": "Conglomerates",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/3407.T/profile/",
-        "observedAt": "2026-11-02T22:21:29.280264+00:00",
+        "observedAt": "2026-12-03T09:28:49.628406+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -65535,7 +65577,7 @@
         "label": "Railroads",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/9020.T/profile/",
-        "observedAt": "2026-11-03T06:35:04.491578+00:00",
+        "observedAt": "2026-12-03T09:30:37.645115+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -65691,7 +65733,7 @@
         "label": "Insurance - Property & Casualty",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/PGR/profile/",
-        "observedAt": "2026-11-02T22:19:34.111042+00:00",
+        "observedAt": "2026-12-03T09:27:27.976134+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -65769,7 +65811,7 @@
         "label": "Tobacco",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/2914.T/profile/",
-        "observedAt": "2026-11-02T22:21:17.359487+00:00",
+        "observedAt": "2026-12-03T09:28:39.336683+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -65821,7 +65863,7 @@
         "label": "Auto Parts",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/6471.T/profile/",
-        "observedAt": "2026-11-02T22:22:46.942940+00:00",
+        "observedAt": "2026-12-03T09:29:55.990433+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -65899,7 +65941,7 @@
         "label": "Farm & Heavy Construction Machinery",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/6301.T/profile/",
-        "observedAt": "2026-11-02T22:22:39.109319+00:00",
+        "observedAt": "2026-12-03T09:29:49.112174+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -65925,7 +65967,7 @@
         "label": "Engineering & Construction",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/1812.T/profile/",
-        "observedAt": "2026-11-02T22:20:55.632483+00:00",
+        "observedAt": "2026-12-03T09:28:21.013033+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -66055,7 +66097,7 @@
         "label": "Oil & Gas Refining & Marketing",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/MPC/profile/",
-        "observedAt": "2026-11-02T22:19:09.965363+00:00",
+        "observedAt": "2026-12-03T09:27:15.169003+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -66235,7 +66277,7 @@
         "label": "Conglomerates",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/MMM/profile/",
-        "observedAt": "2026-11-02T22:19:07.345607+00:00",
+        "observedAt": "2026-12-03T09:27:12.922028+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -66390,7 +66432,7 @@
         "label": "Chemicals",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/4004.T/profile/",
-        "observedAt": "2026-11-02T22:21:35.874170+00:00",
+        "observedAt": "2026-12-03T09:28:55.301870+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -66416,7 +66458,7 @@
         "label": "Chemicals",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/3405.T/profile/",
-        "observedAt": "2026-11-02T22:21:27.938875+00:00",
+        "observedAt": "2026-12-03T09:28:48.464382+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -66520,7 +66562,7 @@
         "label": "Farm & Heavy Construction Machinery",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/CAT/profile/",
-        "observedAt": "2026-11-02T22:17:39.342447+00:00",
+        "observedAt": "2026-12-03T09:26:16.910253+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -66546,7 +66588,7 @@
         "label": "Electronic Gaming & Multimedia",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/7974.T/profile/",
-        "observedAt": "2026-11-02T22:23:07.119130+00:00",
+        "observedAt": "2026-12-03T09:30:13.439416+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -66624,7 +66666,7 @@
         "label": "Railroads",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/NSC/profile/",
-        "observedAt": "2026-11-02T22:19:23.492350+00:00",
+        "observedAt": "2026-12-03T09:27:23.339668+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -66702,7 +66744,7 @@
         "label": "Marine Shipping",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/9101.T/profile/",
-        "observedAt": "2026-11-03T06:35:09.155529+00:00",
+        "observedAt": "2026-12-03T09:30:42.212993+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -66780,7 +66822,7 @@
         "label": "Semiconductors",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/MPWR/profile/",
-        "observedAt": "2026-11-02T22:15:58.875685+00:00",
+        "observedAt": "2026-12-03T09:25:11.153283+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -66910,7 +66952,7 @@
         "label": "Aerospace & Defense",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/CSG.AS/profile/",
-        "observedAt": "2026-12-02T04:54:26.596512+00:00",
+        "observedAt": "2026-12-03T09:31:25.268325+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -66988,7 +67030,7 @@
         "label": "Aerospace & Defense",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/RTX/profile/",
-        "observedAt": "2026-11-02T22:19:47.355003+00:00",
+        "observedAt": "2026-12-03T09:27:38.360500+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -67014,7 +67056,7 @@
         "label": "Department Stores",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/3099.T/profile/",
-        "observedAt": "2026-11-02T22:21:21.406495+00:00",
+        "observedAt": "2026-12-03T09:28:42.740137+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -67170,7 +67212,7 @@
         "label": "Utilities - Independent Power Producers",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/CEG/profile/",
-        "observedAt": "2026-11-02T22:15:03.317612+00:00",
+        "observedAt": "2026-12-03T09:24:27.632060+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -67222,7 +67264,7 @@
         "label": "Engineering & Construction",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/1963.T/profile/",
-        "observedAt": "2026-11-02T22:20:59.739282+00:00",
+        "observedAt": "2026-12-03T09:28:24.448808+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -67378,7 +67420,7 @@
         "label": "Semiconductors",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/ALAB/profile/",
-        "observedAt": "2026-11-02T22:14:44.529754+00:00",
+        "observedAt": "2026-12-03T09:24:11.428989+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -67586,7 +67628,7 @@
         "label": "Specialty Industrial Machinery",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/5333.T/profile/",
-        "observedAt": "2026-11-02T22:22:15.976349+00:00",
+        "observedAt": "2026-12-03T09:29:29.841784+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -67690,7 +67732,7 @@
         "label": "Chemicals",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/4061.T/profile/",
-        "observedAt": "2026-11-02T22:21:42.471441+00:00",
+        "observedAt": "2026-12-03T09:29:01.036070+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -67741,7 +67783,7 @@
         "label": "Specialty Chemicals",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/6988.T/profile/",
-        "observedAt": "2026-11-02T22:22:52.145554+00:00",
+        "observedAt": "2026-12-03T09:30:00.619951+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -67871,7 +67913,7 @@
         "label": "Computer Hardware",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/DELL/profile/",
-        "observedAt": "2026-11-02T22:17:59.321861+00:00",
+        "observedAt": "2026-12-03T09:26:28.437764+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -67979,7 +68021,7 @@
         "label": "Railroads",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/CSX/profile/",
-        "observedAt": "2026-11-02T22:15:14.034924+00:00",
+        "observedAt": "2026-12-03T09:24:37.743144+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -68369,7 +68411,7 @@
         "label": "Conglomerates",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/HON/profile/",
-        "observedAt": "2026-11-02T22:15:33.547315+00:00",
+        "observedAt": "2026-12-03T09:24:51.678895+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -68395,7 +68437,7 @@
         "label": "Asset Management",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/APO/profile/",
-        "observedAt": "2026-11-02T22:17:13.445399+00:00",
+        "observedAt": "2026-12-03T09:26:06.513591+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -68447,7 +68489,7 @@
         "label": "Healthcare Plans",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/CVS/profile/",
-        "observedAt": "2026-11-02T22:17:55.182368+00:00",
+        "observedAt": "2026-12-03T09:26:24.993133+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -68473,7 +68515,7 @@
         "label": "Oil & Gas E&P",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/1605.T/profile/",
-        "observedAt": "2026-11-02T22:20:47.542853+00:00",
+        "observedAt": "2026-12-03T09:28:14.111636+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -68577,7 +68619,7 @@
         "label": "Specialty Business Services",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/TRI/profile/",
-        "observedAt": "2026-11-02T22:16:45.260876+00:00",
+        "observedAt": "2026-12-03T09:25:45.789572+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -68709,7 +68751,7 @@
         "label": "Engineering & Construction",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/1721.T/profile/",
-        "observedAt": "2026-11-02T22:20:48.934796+00:00",
+        "observedAt": "2026-12-03T09:28:15.247776+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -69045,7 +69087,7 @@
         "label": "Advertising Agencies",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/4751.T/profile/",
-        "observedAt": "2026-11-02T22:21:58.489355+00:00",
+        "observedAt": "2026-12-03T09:29:14.880488+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -69071,7 +69113,7 @@
         "label": "Real Estate - Diversified",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/8802.T/profile/",
-        "observedAt": "2026-11-02T22:23:24.292669+00:00",
+        "observedAt": "2026-12-03T09:30:28.442651+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -69227,7 +69269,7 @@
         "label": "Capital Markets",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/GS/profile/",
-        "observedAt": "2026-11-02T22:18:27.548545+00:00",
+        "observedAt": "2026-12-03T09:26:47.706166+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -69253,7 +69295,7 @@
         "label": "Conglomerates",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/7912.T/profile/",
-        "observedAt": "2026-11-02T22:23:04.449542+00:00",
+        "observedAt": "2026-12-03T09:30:11.148428+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -69461,7 +69503,7 @@
         "label": "Beverages - Non-Alcoholic",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/MNST/profile/",
-        "observedAt": "2026-11-02T22:15:57.506212+00:00",
+        "observedAt": "2026-12-03T09:25:10.021290+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -69718,7 +69760,7 @@
         "label": "Conglomerates",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/3401.T/profile/",
-        "observedAt": "2026-11-02T22:21:25.332060+00:00",
+        "observedAt": "2026-12-03T09:28:46.134929+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -69744,7 +69786,7 @@
         "label": "Engineering & Construction",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/1802.T/profile/",
-        "observedAt": "2026-11-02T22:20:51.623980+00:00",
+        "observedAt": "2026-12-03T09:28:17.614247+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -69822,7 +69864,7 @@
         "label": "Financial Data & Stock Exchanges",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/ICE/profile/",
-        "observedAt": "2026-11-02T22:18:41.007444+00:00",
+        "observedAt": "2026-12-03T09:26:54.553880+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -69848,7 +69890,7 @@
         "label": "Specialty Chemicals",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/APD/profile/",
-        "observedAt": "2026-11-02T22:17:10.814292+00:00",
+        "observedAt": "2026-12-03T09:26:04.234550+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -69900,7 +69942,7 @@
         "label": "Integrated Freight & Logistics",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/FDXF/profile/",
-        "observedAt": "2026-12-02T04:54:13.385346+00:00",
+        "observedAt": "2026-12-03T09:31:11.965081+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -69926,7 +69968,7 @@
         "label": "Utilities - Regulated Electric",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/XEL/profile/",
-        "observedAt": "2026-11-02T22:16:56.021793+00:00",
+        "observedAt": "2026-12-03T09:25:55.019375+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -69952,7 +69994,7 @@
         "label": "Railroads",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/9007.T/profile/",
-        "observedAt": "2026-11-02T22:23:31.348364+00:00",
+        "observedAt": "2026-12-03T09:30:34.184212+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -69978,7 +70020,7 @@
         "label": "Drug Manufacturers - General",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/ABBV/profile/",
-        "observedAt": "2026-11-02T22:16:57.417385+00:00",
+        "observedAt": "2026-12-03T09:25:56.147533+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -70056,7 +70098,7 @@
         "label": "Specialty Chemicals",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/ECL/profile/",
-        "observedAt": "2026-11-02T22:18:07.642539+00:00",
+        "observedAt": "2026-12-03T09:26:34.919346+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -70082,7 +70124,7 @@
         "label": "Aerospace & Defense",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/LMT/profile/",
-        "observedAt": "2026-11-02T22:18:54.113170+00:00",
+        "observedAt": "2026-12-03T09:27:04.812303+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -70108,7 +70150,7 @@
         "label": "Drug Manufacturers - General",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/JNJ/profile/",
-        "observedAt": "2026-11-02T22:18:46.296486+00:00",
+        "observedAt": "2026-12-03T09:26:57.991534+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -70186,7 +70228,7 @@
         "label": "Farm & Heavy Construction Machinery",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/PCAR/profile/",
-        "observedAt": "2026-11-02T22:16:19.300371+00:00",
+        "observedAt": "2026-12-03T09:25:27.314125+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -70212,7 +70254,7 @@
         "label": "Software - Infrastructure",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/PLTR/profile/",
-        "observedAt": "2026-11-02T22:16:23.123805+00:00",
+        "observedAt": "2026-12-03T09:25:30.808607+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -70446,7 +70488,7 @@
         "label": "Railroads",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/UNP/profile/",
-        "observedAt": "2026-11-02T22:20:28.929827+00:00",
+        "observedAt": "2026-12-03T09:27:58.047393+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -70550,7 +70592,7 @@
         "label": "Conglomerates",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/8001.T/profile/",
-        "observedAt": "2026-11-02T22:23:08.391393+00:00",
+        "observedAt": "2026-12-03T09:30:14.570937+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -70602,7 +70644,7 @@
         "label": "Internet Retail",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/4689.T/profile/",
-        "observedAt": "2026-11-02T22:21:55.766051+00:00",
+        "observedAt": "2026-12-03T09:29:12.555651+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -70654,7 +70696,7 @@
         "label": "Leisure",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/7832.T/profile/",
-        "observedAt": "2026-11-02T22:23:01.622619+00:00",
+        "observedAt": "2026-12-03T09:30:08.893721+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -70706,7 +70748,7 @@
         "label": "Software - Application",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/SHOP/profile/",
-        "observedAt": "2026-11-02T22:16:32.658384+00:00",
+        "observedAt": "2026-12-03T09:25:38.877809+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -70810,7 +70852,7 @@
         "label": "Building Products & Equipment",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/TT/profile/",
-        "observedAt": "2026-11-02T22:20:23.626180+00:00",
+        "observedAt": "2026-12-03T09:27:54.591074+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -70914,7 +70956,7 @@
         "label": "Apparel Retail",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/9983.T/profile/",
-        "observedAt": "2026-11-03T06:35:26.683758+00:00",
+        "observedAt": "2026-12-03T09:30:59.385706+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -71070,7 +71112,7 @@
         "label": "Banks - Diversified",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/JPM/profile/",
-        "observedAt": "2026-11-02T22:18:47.564528+00:00",
+        "observedAt": "2026-12-03T09:26:59.125785+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -71330,7 +71372,7 @@
         "label": "Packaged Foods",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/2802.T/profile/",
-        "observedAt": "2026-11-02T22:21:14.725870+00:00",
+        "observedAt": "2026-12-03T09:28:37.063559+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -71382,7 +71424,7 @@
         "label": "Computer Hardware",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/SNDK/profile/",
-        "observedAt": "2026-11-02T22:16:35.845485+00:00",
+        "observedAt": "2026-12-03T09:25:40.016548+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -71408,7 +71450,7 @@
         "label": "Beverages - Non-Alcoholic",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/KDP/profile/",
-        "observedAt": "2026-11-02T22:15:44.202776+00:00",
+        "observedAt": "2026-12-03T09:24:58.607888+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -71460,7 +71502,7 @@
         "label": "Packaged Foods",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/2871.T/profile/",
-        "observedAt": "2026-11-02T22:21:16.054488+00:00",
+        "observedAt": "2026-12-03T09:28:38.207882+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -71486,7 +71528,7 @@
         "label": "Medical Devices",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/DXCM/profile/",
-        "observedAt": "2026-11-02T22:15:19.741936+00:00",
+        "observedAt": "2026-12-03T09:24:42.391783+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -71512,7 +71554,7 @@
         "label": "Telecom Services",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/TMUS/profile/",
-        "observedAt": "2026-11-02T22:16:43.974598+00:00",
+        "observedAt": "2026-12-03T09:25:44.655556+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -71615,7 +71657,7 @@
         "label": "Rental & Leasing Services",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/URI/profile/",
-        "observedAt": "2026-11-02T22:20:31.655584+00:00",
+        "observedAt": "2026-12-03T09:28:00.287107+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -71641,7 +71683,7 @@
         "label": "Healthcare Plans",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/UNH/profile/",
-        "observedAt": "2026-11-02T22:20:27.666337+00:00",
+        "observedAt": "2026-12-03T09:27:56.853361+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -71719,7 +71761,7 @@
         "label": "Medical Devices",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/MDT/profile/",
-        "observedAt": "2026-11-02T22:19:03.323668+00:00",
+        "observedAt": "2026-12-03T09:27:11.799795+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -71797,7 +71839,7 @@
         "label": "Internet Retail",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/PDD/profile/",
-        "observedAt": "2026-11-02T22:16:20.574728+00:00",
+        "observedAt": "2026-12-03T09:25:28.441676+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -72057,7 +72099,7 @@
         "label": "Beverages - Brewers",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/2502.T/profile/",
-        "observedAt": "2026-11-02T22:21:09.234403+00:00",
+        "observedAt": "2026-12-03T09:28:32.521855+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -72083,7 +72125,7 @@
         "label": "Specialty Chemicals",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/4183.T/profile/",
-        "observedAt": "2026-11-02T22:21:45.135574+00:00",
+        "observedAt": "2026-12-03T09:29:03.317864+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -72265,7 +72307,7 @@
         "label": "Communication Equipment",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/CSCO/profile/",
-        "observedAt": "2026-11-02T22:15:12.773364+00:00",
+        "observedAt": "2026-12-03T09:24:36.609931+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -72343,7 +72385,7 @@
         "label": "Discount Stores",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/COST/profile/",
-        "observedAt": "2026-11-02T22:15:07.423704+00:00",
+        "observedAt": "2026-12-03T09:24:31.960814+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -72395,7 +72437,7 @@
         "label": "Drug Manufacturers - General",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/GILD/profile/",
-        "observedAt": "2026-11-02T22:15:29.419894+00:00",
+        "observedAt": "2026-12-03T09:24:50.533493+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -72421,7 +72463,7 @@
         "label": "Specialty Industrial Machinery",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/6302.T/profile/",
-        "observedAt": "2026-11-02T22:22:40.389904+00:00",
+        "observedAt": "2026-12-03T09:29:50.242634+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -72447,7 +72489,7 @@
         "label": "Internet Retail",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/DASH/profile/",
-        "observedAt": "2026-11-02T22:15:17.020843+00:00",
+        "observedAt": "2026-12-03T09:24:40.070681+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -72551,7 +72593,7 @@
         "label": "Conglomerates",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/2768.T/profile/",
-        "observedAt": "2026-11-02T22:21:12.115795+00:00",
+        "observedAt": "2026-12-03T09:28:34.786235+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -72655,7 +72697,7 @@
         "label": "Electrical Equipment & Parts",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/VRT/profile/",
-        "observedAt": "2026-11-02T22:20:36.973857+00:00",
+        "observedAt": "2026-12-03T09:28:04.894351+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -72784,7 +72826,7 @@
         "label": "Steel",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/5411.T/profile/",
-        "observedAt": "2026-11-02T22:22:20.229933+00:00",
+        "observedAt": "2026-12-03T09:29:33.217273+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -72810,7 +72852,7 @@
         "label": "Tobacco",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/MO/profile/",
-        "observedAt": "2026-11-02T22:19:08.623922+00:00",
+        "observedAt": "2026-12-03T09:27:14.042787+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -72940,7 +72982,7 @@
         "label": "Insurance - Diversified",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/HBAN.SW/profile/",
-        "observedAt": "2026-12-02T04:54:35.952061+00:00",
+        "observedAt": "2026-12-03T09:31:34.842401+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -73069,7 +73111,7 @@
         "label": "Shell Companies",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/VYLR/profile/",
-        "observedAt": "2026-12-02T04:54:18.267368+00:00",
+        "observedAt": "2026-12-03T09:31:16.857894+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -73225,7 +73267,7 @@
         "label": "Tobacco",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/PM/profile/",
-        "observedAt": "2026-11-02T22:19:38.080771+00:00",
+        "observedAt": "2026-12-03T09:27:31.460544+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -73251,7 +73293,7 @@
         "label": "Railroads",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/9009.T/profile/",
-        "observedAt": "2026-11-02T22:23:33.909203+00:00",
+        "observedAt": "2026-12-03T09:30:36.474087+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -73355,7 +73397,7 @@
         "label": "Beverages - Brewers",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/2501.T/profile/",
-        "observedAt": "2026-11-02T22:21:07.839678+00:00",
+        "observedAt": "2026-12-03T09:28:31.390706+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -73664,7 +73706,7 @@
         "label": "Building Products & Equipment",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/5332.T/profile/",
-        "observedAt": "2026-11-02T22:22:14.578759+00:00",
+        "observedAt": "2026-12-03T09:29:28.708249+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -73742,7 +73784,7 @@
         "label": "Restaurants",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/SBUX/profile/",
-        "observedAt": "2026-11-02T22:16:31.375705+00:00",
+        "observedAt": "2026-12-03T09:25:37.700446+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -73844,7 +73886,7 @@
         "label": "Communication Equipment",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/LITE/profile/",
-        "observedAt": "2026-11-02T22:15:48.130055+00:00",
+        "observedAt": "2026-12-03T09:25:02.006779+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -73896,7 +73938,7 @@
         "label": "Conglomerates",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/8053.T/profile/",
-        "observedAt": "2026-11-02T22:23:13.705984+00:00",
+        "observedAt": "2026-12-03T09:30:19.233619+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -73974,7 +74016,7 @@
         "label": "Conglomerates",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/4901.T/profile/",
-        "observedAt": "2026-11-02T22:22:01.316410+00:00",
+        "observedAt": "2026-12-03T09:29:17.276798+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -74000,7 +74042,7 @@
         "label": "Financial Data & Stock Exchanges",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/SPGI/profile/",
-        "observedAt": "2026-11-02T22:20:03.443910+00:00",
+        "observedAt": "2026-12-03T09:27:45.212462+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -74052,7 +74094,7 @@
         "label": "Oil & Gas Refining & Marketing",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/PSX/profile/",
-        "observedAt": "2026-11-02T22:19:40.689106+00:00",
+        "observedAt": "2026-12-03T09:27:33.722898+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -74130,7 +74172,7 @@
         "label": "Biotechnology",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/MRNA/profile/",
-        "observedAt": "2026-11-02T22:16:00.312485+00:00",
+        "observedAt": "2026-12-03T09:25:12.280859+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -74234,7 +74276,7 @@
         "label": "Grocery Stores",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/3382.T/profile/",
-        "observedAt": "2026-11-02T22:21:24.065051+00:00",
+        "observedAt": "2026-12-03T09:28:45.015340+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -74338,7 +74380,7 @@
         "label": "Software - Infrastructure",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/FTNT/profile/",
-        "observedAt": "2026-11-02T22:15:26.693886+00:00",
+        "observedAt": "2026-12-03T09:24:48.239309+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -74649,7 +74691,7 @@
         "label": "Beverages - Brewers",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/2503.T/profile/",
-        "observedAt": "2026-11-02T22:21:10.687542+00:00",
+        "observedAt": "2026-12-03T09:28:33.651668+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -74675,7 +74717,7 @@
         "label": "Airlines",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/9202.T/profile/",
-        "observedAt": "2026-11-03T06:35:14.957762+00:00",
+        "observedAt": "2026-12-03T09:30:47.915660+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -74886,7 +74928,7 @@
         "label": "Discount Stores",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/7532.T/profile/",
-        "observedAt": "2026-11-02T22:23:00.218408+00:00",
+        "observedAt": "2026-12-03T09:30:07.705391+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -74938,7 +74980,7 @@
         "label": "Apparel Retail",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/ROST/profile/",
-        "observedAt": "2026-11-02T22:16:30.033166+00:00",
+        "observedAt": "2026-12-03T09:25:36.529286+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -74990,7 +75032,7 @@
         "label": "Credit Services",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/PYPL/profile/",
-        "observedAt": "2026-11-02T22:16:24.657366+00:00",
+        "observedAt": "2026-12-03T09:25:31.988605+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -75042,7 +75084,7 @@
         "label": "Home Improvement Retail",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/LOW/profile/",
-        "observedAt": "2026-11-02T22:18:55.449020+00:00",
+        "observedAt": "2026-12-03T09:27:06.019705+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -75120,7 +75162,7 @@
         "label": "Specialty Industrial Machinery",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/5631.T/profile/",
-        "observedAt": "2026-11-02T22:22:21.559560+00:00",
+        "observedAt": "2026-12-03T09:29:34.364709+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -75146,7 +75188,7 @@
         "label": "Specialty Chemicals",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/LIN/profile/",
-        "observedAt": "2026-11-02T22:15:46.816722+00:00",
+        "observedAt": "2026-12-03T09:25:00.859410+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -75172,7 +75214,7 @@
         "label": "Travel Services",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/RCL/profile/",
-        "observedAt": "2026-11-02T22:19:43.326498+00:00",
+        "observedAt": "2026-12-03T09:27:36.072157+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -75198,7 +75240,7 @@
         "label": "Semiconductors",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/INTC/profile/",
-        "observedAt": "2026-11-02T22:15:40.173484+00:00",
+        "observedAt": "2026-12-03T09:24:55.153902+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -75224,7 +75266,7 @@
         "label": "Travel Services",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/ABNB/profile/",
-        "observedAt": "2026-11-02T22:14:37.804215+00:00",
+        "observedAt": "2026-12-03T09:24:05.615277+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -75276,7 +75318,7 @@
         "label": "Household & Personal Products",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/PG/profile/",
-        "observedAt": "2026-11-02T22:19:32.742210+00:00",
+        "observedAt": "2026-12-03T09:27:26.817653+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -75380,7 +75422,7 @@
         "label": "Trucking",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/9064.T/profile/",
-        "observedAt": "2026-11-03T06:35:07.985110+00:00",
+        "observedAt": "2026-12-03T09:30:41.076168+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -75458,7 +75500,7 @@
         "label": "Medical Devices",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/SYK/profile/",
-        "observedAt": "2026-11-02T22:20:06.010015+00:00",
+        "observedAt": "2026-12-03T09:27:46.479456+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -75484,7 +75526,7 @@
         "label": "Farm & Heavy Construction Machinery",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/6305.T/profile/",
-        "observedAt": "2026-11-02T22:22:41.765695+00:00",
+        "observedAt": "2026-12-03T09:29:51.380295+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -75510,7 +75552,7 @@
         "label": "Biotechnology",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/ALNY/profile/",
-        "observedAt": "2026-11-02T22:14:45.890087+00:00",
+        "observedAt": "2026-12-03T09:24:12.564892+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -75744,7 +75786,7 @@
         "label": "Auto Parts",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/5108.T/profile/",
-        "observedAt": "2026-11-02T22:22:07.977129+00:00",
+        "observedAt": "2026-12-03T09:29:23.012374+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -75822,7 +75864,7 @@
         "label": "Trucking",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/ODFL/profile/",
-        "observedAt": "2026-11-02T22:16:13.971837+00:00",
+        "observedAt": "2026-12-03T09:25:22.706930+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -75926,7 +75968,7 @@
         "label": "Banks - Regional",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/USB/profile/",
-        "observedAt": "2026-11-02T22:20:32.989153+00:00",
+        "observedAt": "2026-12-03T09:28:01.457661+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -75952,7 +75994,7 @@
         "label": "Semiconductor Equipment & Materials",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/AMAT/profile/",
-        "observedAt": "2026-11-02T22:14:47.259303+00:00",
+        "observedAt": "2026-12-03T09:24:13.681652+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -76344,7 +76386,7 @@
         "label": "Waste Management",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/RSG/profile/",
-        "observedAt": "2026-11-02T22:19:46.041278+00:00",
+        "observedAt": "2026-12-03T09:27:37.236758+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -76396,7 +76438,7 @@
         "label": "Steel",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/5401.T/profile/",
-        "observedAt": "2026-11-02T22:22:17.327123+00:00",
+        "observedAt": "2026-12-03T09:29:30.967071+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -76422,7 +76464,7 @@
         "label": "Utilities - Regulated Gas",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/9531.T/profile/",
-        "observedAt": "2026-11-03T06:35:19.572601+00:00",
+        "observedAt": "2026-12-03T09:30:52.559438+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -76448,7 +76490,7 @@
         "label": "Conglomerates",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/2432.T/profile/",
-        "observedAt": "2026-11-02T22:21:06.520042+00:00",
+        "observedAt": "2026-12-03T09:28:30.175429+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -76552,7 +76594,7 @@
         "label": "Electronic Components",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/APH/profile/",
-        "observedAt": "2026-11-02T22:17:12.175482+00:00",
+        "observedAt": "2026-12-03T09:26:05.369594+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -76656,7 +76698,7 @@
         "label": "Banks - Regional",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/PNC/profile/",
-        "observedAt": "2026-11-02T22:19:39.348890+00:00",
+        "observedAt": "2026-12-03T09:27:32.597529+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -76708,7 +76750,7 @@
         "label": "Auto Parts",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/ORLY/profile/",
-        "observedAt": "2026-11-02T22:16:15.353709+00:00",
+        "observedAt": "2026-12-03T09:25:23.841003+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -76837,7 +76879,7 @@
         "label": "Real Estate - Diversified",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/3289.T/profile/",
-        "observedAt": "2026-11-02T22:21:22.734733+00:00",
+        "observedAt": "2026-12-03T09:28:43.881078+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -76863,7 +76905,7 @@
         "label": "Software - Infrastructure",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/CRWD/profile/",
-        "observedAt": "2026-11-02T22:15:10.075949+00:00",
+        "observedAt": "2026-12-03T09:24:34.275540+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -76941,7 +76983,7 @@
         "label": "Biotechnology",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/REGN/profile/",
-        "observedAt": "2026-11-02T22:16:27.490560+00:00",
+        "observedAt": "2026-12-03T09:25:34.269383+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -76967,7 +77009,7 @@
         "label": "Biotechnology",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/VRTX/profile/",
-        "observedAt": "2026-11-02T22:16:50.747921+00:00",
+        "observedAt": "2026-12-03T09:25:50.489269+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -76993,7 +77035,7 @@
         "label": "REIT - Retail",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/SPG/profile/",
-        "observedAt": "2026-11-02T22:20:02.004650+00:00",
+        "observedAt": "2026-12-03T09:27:44.090234+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -77200,7 +77242,7 @@
         "label": "Software - Application",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/DDOG/profile/",
-        "observedAt": "2026-11-02T22:15:18.349273+00:00",
+        "observedAt": "2026-12-03T09:24:41.204003+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -77252,7 +77294,7 @@
         "label": "Diagnostics & Research",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/DHR/profile/",
-        "observedAt": "2026-11-02T22:18:00.652192+00:00",
+        "observedAt": "2026-12-03T09:26:30.315580+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -77278,7 +77320,7 @@
         "label": "Department Stores",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/7453.T/profile/",
-        "observedAt": "2026-11-02T22:22:58.947093+00:00",
+        "observedAt": "2026-12-03T09:30:06.441756+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -77304,7 +77346,7 @@
         "label": "Utilities - Regulated Electric",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/9503.T/profile/",
-        "observedAt": "2026-11-03T06:35:18.443044+00:00",
+        "observedAt": "2026-12-03T09:30:51.387474+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -77434,7 +77476,7 @@
         "label": "Confectioners",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/MDLZ/profile/",
-        "observedAt": "2026-11-02T22:15:53.461486+00:00",
+        "observedAt": "2026-12-03T09:25:06.589712+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -77486,7 +77528,7 @@
         "label": "Specialty Industrial Machinery",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/ETN/profile/",
-        "observedAt": "2026-11-02T22:18:16.986737+00:00",
+        "observedAt": "2026-12-03T09:26:39.609025+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -77563,7 +77605,7 @@
         "label": "Discount Stores",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/TGT/profile/",
-        "observedAt": "2026-11-02T22:20:12.680440+00:00",
+        "observedAt": "2026-12-03T09:27:49.954693+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -77771,7 +77813,7 @@
         "label": "Healthcare Plans",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/CI/profile/",
-        "observedAt": "2026-11-02T22:17:41.964338+00:00",
+        "observedAt": "2026-12-03T09:26:19.156083+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -77875,7 +77917,7 @@
         "label": "Diagnostics & Research",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/TMO/profile/",
-        "observedAt": "2026-11-02T22:20:16.808657+00:00",
+        "observedAt": "2026-12-03T09:27:52.302575+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -77953,7 +77995,7 @@
         "label": "Integrated Freight & Logistics",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/UPS/profile/",
-        "observedAt": "2026-11-02T22:20:30.311299+00:00",
+        "observedAt": "2026-12-03T09:27:59.161421+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -78056,7 +78098,7 @@
         "label": "Specialty Industrial Machinery",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/6103.T/profile/",
-        "observedAt": "2026-11-02T22:22:33.662779+00:00",
+        "observedAt": "2026-12-03T09:29:44.637441+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -78160,7 +78202,7 @@
         "label": "Household & Personal Products",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/CL/profile/",
-        "observedAt": "2026-11-02T22:17:43.283172+00:00",
+        "observedAt": "2026-12-03T09:26:20.345977+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -78264,7 +78306,7 @@
         "label": "Telecom Services",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/T/profile/",
-        "observedAt": "2026-11-02T22:20:07.388061+00:00",
+        "observedAt": "2026-12-03T09:27:47.651066+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -78342,7 +78384,7 @@
         "label": "Restaurants",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/MCD/profile/",
-        "observedAt": "2026-11-02T22:18:59.460242+00:00",
+        "observedAt": "2026-12-03T09:27:08.348462+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -78368,7 +78410,7 @@
         "label": "Steel",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/5406.T/profile/",
-        "observedAt": "2026-11-02T22:22:18.926648+00:00",
+        "observedAt": "2026-12-03T09:29:32.100106+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -78420,7 +78462,7 @@
         "label": "Specialty Industrial Machinery",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/6273.T/profile/",
-        "observedAt": "2026-11-02T22:22:37.834441+00:00",
+        "observedAt": "2026-12-03T09:29:47.982616+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -78446,7 +78488,7 @@
         "label": "Utilities - Regulated Electric",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/EXC/profile/",
-        "observedAt": "2026-11-02T22:15:22.594571+00:00",
+        "observedAt": "2026-12-03T09:24:44.704306+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -78524,7 +78566,7 @@
         "label": "Discount Stores",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/WMT/profile/",
-        "observedAt": "2026-11-02T22:16:54.748762+00:00",
+        "observedAt": "2026-12-03T09:25:53.882868+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -78550,7 +78592,7 @@
         "label": "Capital Markets",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/SCHW/profile/",
-        "observedAt": "2026-11-02T22:19:51.267540+00:00",
+        "observedAt": "2026-12-03T09:27:39.543640+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -78602,7 +78644,7 @@
         "label": "Conglomerates",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/8015.T/profile/",
-        "observedAt": "2026-11-02T22:23:11.046360+00:00",
+        "observedAt": "2026-12-03T09:30:16.966171+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -78706,7 +78748,7 @@
         "label": "Oil & Gas Equipment & Services",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/BKR/profile/",
-        "observedAt": "2026-11-02T22:14:59.278661+00:00",
+        "observedAt": "2026-12-03T09:24:24.133049+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -78836,7 +78878,7 @@
         "label": "Drug Manufacturers - General",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/LLY/profile/",
-        "observedAt": "2026-11-02T22:18:52.829621+00:00",
+        "observedAt": "2026-12-03T09:27:03.690140+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -78862,7 +78904,7 @@
         "label": "Computer Hardware",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/WDC/profile/",
-        "observedAt": "2026-11-02T22:16:53.410434+00:00",
+        "observedAt": "2026-12-03T09:25:52.754222+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -78914,7 +78956,7 @@
         "label": "Specialty Business Services",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/CTAS/profile/",
-        "observedAt": "2026-11-02T22:15:15.680150+00:00",
+        "observedAt": "2026-12-03T09:24:38.875176+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -78966,7 +79008,7 @@
         "label": "Department Stores",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/8233.T/profile/",
-        "observedAt": "2026-11-02T22:23:16.375191+00:00",
+        "observedAt": "2026-12-03T09:30:21.504121+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -78992,7 +79034,7 @@
         "label": "Information Technology Services",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/4307.T/profile/",
-        "observedAt": "2026-11-02T22:21:49.038584+00:00",
+        "observedAt": "2026-12-03T09:29:06.753222+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -79018,7 +79060,7 @@
         "label": "Software - Application",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/3697.T/profile/",
-        "observedAt": "2026-11-02T22:21:33.197794+00:00",
+        "observedAt": "2026-12-03T09:28:53.061212+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -79096,7 +79138,7 @@
         "label": "Building Products & Equipment",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/6367.T/profile/",
-        "observedAt": "2026-11-02T22:22:45.596286+00:00",
+        "observedAt": "2026-12-03T09:29:54.810611+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -79148,7 +79190,7 @@
         "label": "Marine Shipping",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/9107.T/profile/",
-        "observedAt": "2026-11-03T06:35:11.424124+00:00",
+        "observedAt": "2026-12-03T09:30:44.503937+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -79252,7 +79294,7 @@
         "label": "Software - Application",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/ADSK/profile/",
-        "observedAt": "2026-11-02T22:14:41.892992+00:00",
+        "observedAt": "2026-12-03T09:24:09.070452+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -79304,7 +79346,7 @@
         "label": "Specialty Chemicals",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/SHW/profile/",
-        "observedAt": "2026-11-02T22:19:53.876029+00:00",
+        "observedAt": "2026-12-03T09:27:40.664657+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -79382,7 +79424,7 @@
         "label": "Specialty Industrial Machinery",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/7013.T/profile/",
-        "observedAt": "2026-11-02T22:22:57.562827+00:00",
+        "observedAt": "2026-12-03T09:30:05.275053+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -79486,7 +79528,7 @@
         "label": "Semiconductors",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/ARM/profile/",
-        "observedAt": "2026-11-02T22:14:54.011956+00:00",
+        "observedAt": "2026-12-03T09:24:19.602140+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -79616,7 +79658,7 @@
         "label": "Specialty Industrial Machinery",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/GEV/profile/",
-        "observedAt": "2026-11-02T22:18:23.600794+00:00",
+        "observedAt": "2026-12-03T09:26:45.335370+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -79718,7 +79760,7 @@
         "label": "Semiconductors",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/NXPI/profile/",
-        "observedAt": "2026-11-02T22:16:12.641181+00:00",
+        "observedAt": "2026-12-03T09:25:21.478205+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -79848,7 +79890,7 @@
         "label": "REIT - Healthcare Facilities",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/WELL/profile/",
-        "observedAt": "2026-11-02T22:20:39.518886+00:00",
+        "observedAt": "2026-12-03T09:28:07.199431+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -80056,7 +80098,7 @@
         "label": "Packaged Foods",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/2801.T/profile/",
-        "observedAt": "2026-11-02T22:21:13.442352+00:00",
+        "observedAt": "2026-12-03T09:28:35.941397+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -80082,7 +80124,7 @@
         "label": "Diagnostics & Research",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/IDXX/profile/",
-        "observedAt": "2026-11-02T22:15:38.679655+00:00",
+        "observedAt": "2026-12-03T09:24:53.991658+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -80160,7 +80202,7 @@
         "label": "Semiconductors",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/MRVL/profile/",
-        "observedAt": "2026-11-02T22:16:01.726418+00:00",
+        "observedAt": "2026-12-03T09:25:13.428401+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -80264,7 +80306,7 @@
         "label": "Software - Infrastructure",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/4704.T/profile/",
-        "observedAt": "2026-11-02T22:21:57.218443+00:00",
+        "observedAt": "2026-12-03T09:29:13.744976+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -80290,7 +80332,7 @@
         "label": "Railroads",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/9021.T/profile/",
-        "observedAt": "2026-11-03T06:35:05.659184+00:00",
+        "observedAt": "2026-12-03T09:30:38.801622+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -80316,7 +80358,7 @@
         "label": "Packaged Foods",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/1332.T/profile/",
-        "observedAt": "2026-11-02T22:20:46.281797+00:00",
+        "observedAt": "2026-12-03T09:28:12.983412+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -80550,7 +80592,7 @@
         "label": "Healthcare Plans",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/ELV/profile/",
-        "observedAt": "2026-11-02T22:18:08.931042+00:00",
+        "observedAt": "2026-12-03T09:26:36.099056+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -80627,7 +80669,7 @@
         "label": "Communication Equipment",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/MSI/profile/",
-        "observedAt": "2026-11-02T22:19:13.818456+00:00",
+        "observedAt": "2026-12-03T09:27:18.750533+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -80757,7 +80799,7 @@
         "label": "Department Stores",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/3086.T/profile/",
-        "observedAt": "2026-11-02T22:21:18.771040+00:00",
+        "observedAt": "2026-12-03T09:28:40.453575+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -80861,7 +80903,7 @@
         "label": "Credit Services",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/MA/profile/",
-        "observedAt": "2026-11-02T22:18:58.055344+00:00",
+        "observedAt": "2026-12-03T09:27:07.169380+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -80965,7 +81007,7 @@
         "label": "Telecom Services",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/CMCSA/profile/",
-        "observedAt": "2026-11-02T22:15:04.671057+00:00",
+        "observedAt": "2026-12-03T09:24:28.855242+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -81017,7 +81059,7 @@
         "label": "Oil & Gas E&P",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/FANG/profile/",
-        "observedAt": "2026-11-02T22:15:23.974606+00:00",
+        "observedAt": "2026-12-03T09:24:45.837391+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -81147,7 +81189,7 @@
         "label": "Computer Hardware",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/STX/profile/",
-        "observedAt": "2026-11-02T22:16:41.355723+00:00",
+        "observedAt": "2026-12-03T09:25:42.348264+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -81302,7 +81344,7 @@
         "label": "Advertising Agencies",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/4324.T/profile/",
-        "observedAt": "2026-11-02T22:21:50.355580+00:00",
+        "observedAt": "2026-12-03T09:29:07.875780+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -81354,7 +81396,7 @@
         "label": "Real Estate Services",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/8804.T/profile/",
-        "observedAt": "2026-11-02T22:23:25.748675+00:00",
+        "observedAt": "2026-12-03T09:30:29.574136+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -81406,7 +81448,7 @@
         "label": "Banks - Regional",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/6178.T/profile/",
-        "observedAt": "2026-11-02T22:22:36.496404+00:00",
+        "observedAt": "2026-12-03T09:29:46.875247+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -81561,7 +81603,7 @@
         "label": "Software - Application",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/WDAY/profile/",
-        "observedAt": "2026-11-02T22:16:52.008424+00:00",
+        "observedAt": "2026-12-03T09:25:51.635484+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -81898,7 +81940,7 @@
         "label": "Capital Markets",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/HOOD/profile/",
-        "observedAt": "2026-11-02T22:15:37.226469+00:00",
+        "observedAt": "2026-12-03T09:24:52.795058+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -81924,7 +81966,7 @@
         "label": "Engineering & Construction",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/PWR/profile/",
-        "observedAt": "2026-11-02T22:19:41.975575+00:00",
+        "observedAt": "2026-12-03T09:27:34.937643+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -81950,7 +81992,7 @@
         "label": "Engineering & Construction",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/1801.T/profile/",
-        "observedAt": "2026-11-02T22:20:50.349921+00:00",
+        "observedAt": "2026-12-03T09:28:16.450594+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -82002,7 +82044,7 @@
         "label": "Beverages - Non-Alcoholic",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/PEP/profile/",
-        "observedAt": "2026-11-02T22:16:21.864775+00:00",
+        "observedAt": "2026-12-03T09:25:29.644686+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -82028,7 +82070,7 @@
         "label": "Medical Devices",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/ABT/profile/",
-        "observedAt": "2026-11-02T22:16:58.688472+00:00",
+        "observedAt": "2026-12-03T09:25:57.271416+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -82158,7 +82200,7 @@
         "label": "Specialty Industrial Machinery",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/EMR/profile/",
-        "observedAt": "2026-11-02T22:18:10.198159+00:00",
+        "observedAt": "2026-12-03T09:26:37.329197+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -82262,7 +82304,7 @@
         "label": "Aerospace & Defense",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/HONA/profile/",
-        "observedAt": "2026-12-02T04:54:07.002303+00:00",
+        "observedAt": "2026-12-03T09:31:05.584196+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -82469,7 +82511,7 @@
         "label": "Asset Management",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/KKR/profile/",
-        "observedAt": "2026-11-02T22:18:48.881311+00:00",
+        "observedAt": "2026-12-03T09:27:00.243016+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -82521,7 +82563,7 @@
         "label": "Household & Personal Products",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/4911.T/profile/",
-        "observedAt": "2026-11-02T22:22:02.662270+00:00",
+        "observedAt": "2026-12-03T09:29:18.446633+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -82573,7 +82615,7 @@
         "label": "Aerospace & Defense",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/AXON/profile/",
-        "observedAt": "2026-11-02T22:14:56.588933+00:00",
+        "observedAt": "2026-12-03T09:24:21.862752+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -82651,7 +82693,7 @@
         "label": "Medical Care Facilities",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/HCA/profile/",
-        "observedAt": "2026-11-02T22:18:30.217843+00:00",
+        "observedAt": "2026-12-03T09:26:50.029632+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -82937,7 +82979,7 @@
         "label": "Building Materials",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/5233.T/profile/",
-        "observedAt": "2026-11-02T22:22:12.001503+00:00",
+        "observedAt": "2026-12-03T09:29:26.454180+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -82963,7 +83005,7 @@
         "label": "Insurance - Life",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/8795.T/profile/",
-        "observedAt": "2026-11-02T22:23:21.618889+00:00",
+        "observedAt": "2026-12-03T09:30:26.077697+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -83015,7 +83057,7 @@
         "label": "Semiconductors",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/NVDA/profile/",
-        "observedAt": "2026-11-02T22:16:11.377205+00:00",
+        "observedAt": "2026-12-03T09:25:20.326121+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -83066,7 +83108,7 @@
         "label": "Security & Protection Services",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/9735.T/profile/",
-        "observedAt": "2026-11-03T06:35:23.060875+00:00",
+        "observedAt": "2026-12-03T09:30:55.988500+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -83144,7 +83186,7 @@
         "label": "Other Industrial Metals & Mining",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/5711.T/profile/",
-        "observedAt": "2026-11-02T22:22:24.174051+00:00",
+        "observedAt": "2026-12-03T09:29:36.637762+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -83222,7 +83264,7 @@
         "label": "Oil & Gas E&P",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/COP/profile/",
-        "observedAt": "2026-11-02T22:17:51.354117+00:00",
+        "observedAt": "2026-12-03T09:26:22.662703+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -83404,7 +83446,7 @@
         "label": "Semiconductors",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/MCHP/profile/",
-        "observedAt": "2026-11-02T22:15:52.116974+00:00",
+        "observedAt": "2026-12-03T09:25:05.452717+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -83482,7 +83524,7 @@
         "label": "Other Industrial Metals & Mining",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/5713.T/profile/",
-        "observedAt": "2026-11-02T22:22:25.659305+00:00",
+        "observedAt": "2026-12-03T09:29:37.762654+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -83508,7 +83550,7 @@
         "label": "Software - Infrastructure",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/MSFT/profile/",
-        "observedAt": "2026-11-02T22:16:03.269979+00:00",
+        "observedAt": "2026-12-03T09:25:14.590149+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -83560,7 +83602,7 @@
         "label": "Specialty Industrial Machinery",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/6113.T/profile/",
-        "observedAt": "2026-11-02T22:22:35.047610+00:00",
+        "observedAt": "2026-12-03T09:29:45.759663+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -83586,7 +83628,7 @@
         "label": "Electrical Equipment & Parts",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/5801.T/profile/",
-        "observedAt": "2026-11-02T22:22:28.428513+00:00",
+        "observedAt": "2026-12-03T09:29:40.066967+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -83768,7 +83810,7 @@
         "label": "Asset Management",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/BLK/profile/",
-        "observedAt": "2026-11-02T22:17:24.368357+00:00",
+        "observedAt": "2026-12-03T09:26:09.956088+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -83872,7 +83914,7 @@
         "label": "Oil & Gas Integrated",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/XOM/profile/",
-        "observedAt": "2026-11-02T22:20:44.703581+00:00",
+        "observedAt": "2026-12-03T09:28:11.821847+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -83898,7 +83940,7 @@
         "label": "Drug Manufacturers - General",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/BMY/profile/",
-        "observedAt": "2026-11-02T22:17:26.994704+00:00",
+        "observedAt": "2026-12-03T09:26:11.135224+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -83976,7 +84018,7 @@
         "label": "Medical Distribution",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/MCK/profile/",
-        "observedAt": "2026-11-02T22:19:00.717113+00:00",
+        "observedAt": "2026-12-03T09:27:09.509326+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -84002,7 +84044,7 @@
         "label": "Aerospace & Defense",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/RKLB/profile/",
-        "observedAt": "2026-11-02T22:16:28.763871+00:00",
+        "observedAt": "2026-12-03T09:25:35.405783+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -84288,7 +84330,7 @@
         "label": "Conglomerates",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/8058.T/profile/",
-        "observedAt": "2026-11-02T22:23:15.015154+00:00",
+        "observedAt": "2026-12-03T09:30:20.362024+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -84340,7 +84382,7 @@
         "label": "Internet Content & Information",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/6098.T/profile/",
-        "observedAt": "2026-11-02T22:22:32.386343+00:00",
+        "observedAt": "2026-12-03T09:29:43.485391+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -84366,7 +84408,7 @@
         "label": "Utilities - Regulated Electric",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/NEE/profile/",
-        "observedAt": "2026-11-02T22:19:16.530887+00:00",
+        "observedAt": "2026-12-03T09:27:19.907290+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -84392,7 +84434,7 @@
         "label": "Chemicals",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/4005.T/profile/",
-        "observedAt": "2026-11-02T22:21:37.215055+00:00",
+        "observedAt": "2026-12-03T09:28:56.465710+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -84444,7 +84486,7 @@
         "label": "Beverages - Non-Alcoholic",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/KO/profile/",
-        "observedAt": "2026-11-02T22:18:51.559467+00:00",
+        "observedAt": "2026-12-03T09:27:02.531152+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -84470,7 +84512,7 @@
         "label": "Apparel Retail",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/TJX/profile/",
-        "observedAt": "2026-11-02T22:20:14.075747+00:00",
+        "observedAt": "2026-12-03T09:27:51.132574+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -84729,7 +84771,7 @@
         "label": "Drug Manufacturers - General",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/AMGN/profile/",
-        "observedAt": "2026-11-02T22:14:49.888227+00:00",
+        "observedAt": "2026-12-03T09:24:16.114279+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [

@@ -5,7 +5,7 @@ from listing_identity import listing_matches,SUFFIXES
 from reference_data import fetch_ecb,fetch_sec_listings
 from queue_policy import order_rows, due, failed as queue_failed, annual_supply_status
 from operating_lease import operating_lease
-from eps_zweitquelle import edinet_einsetzen,EDINET_DATEI
+from eps_zweitquelle import edinet_einsetzen,roic_einsetzen,roic_zeilen,EDINET_DATEI
 UTC=dt.timezone.utc
 def stamp(): return dt.datetime.now(UTC).isoformat()
 def number(x):
@@ -1106,6 +1106,7 @@ def main():
    data=preserve_annual(data,old)
    data=eps_halten(data,old)
    data=edinet_einsetzen(data,_edinet_doc())
+   data=roic_einsetzen(data,roic_zeilen)
    data=per_share_archivieren(data,old)
    index['annualSupply'][symbol]={**annual_supply_status(data,time.time()),'checkedAt':stamp()}
    save(dest,data);index['listings'][symbol]=filename;index['failures'].pop(symbol,None);success+=1

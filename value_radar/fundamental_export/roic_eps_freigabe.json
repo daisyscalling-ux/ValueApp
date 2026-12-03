@@ -1,0 +1,2964 @@
+{
+ "method": "roic_eps_freigabe_v1",
+ "gemessen": "2026-12-03T15:47:03.873449+00:00",
+ "reviewed_on": "2026-12-03",
+ "review_expires": "2027-12-03",
+ "toleranz": 0.01,
+ "quelle": "Workflow eps-zweitquelle-messung (ROIC gegen das EPS des Jahresabschlusses desselben Geschäftsjahres)",
+ "titel": {
+  "ADDT-B.ST": {
+   "end": "2026-03-31",
+   "referenz": 7.95,
+   "roic": 7.946112992468403,
+   "abweichung": -0.00049
+  },
+  "ALK-B.CO": {
+   "end": "2025-12-31",
+   "referenz": 5.4,
+   "roic": 5.396487341181929,
+   "abweichung": -0.00065
+  },
+  "ASSA-B.ST": {
+   "end": "2025-12-31",
+   "referenz": 13.23,
+   "roic": 13.234891643319624,
+   "abweichung": 0.00037
+  },
+  "ATCO-A.ST": {
+   "end": "2025-12-31",
+   "referenz": 5.42,
+   "roic": 5.421699172693894,
+   "abweichung": 0.00031
+  },
+  "ATHEX:BELA": {
+   "end": "2025-12-31",
+   "referenz": 2.3839,
+   "roic": 2.3838654385553455,
+   "abweichung": -1e-05
+  },
+  "ATHEX:ETE": {
+   "end": "2025-12-31",
+   "referenz": 1.28,
+   "roic": 1.2768411211314912,
+   "abweichung": -0.00247
+  },
+  "ATHEX:EUROB": {
+   "end": "2025-12-31",
+   "referenz": 0.37,
+   "roic": 0.37111612364925484,
+   "abweichung": 0.00302
+  },
+  "ATHEX:GEKTERNA": {
+   "end": "2025-12-31",
+   "referenz": 1.38842,
+   "roic": 1.3884170444587807,
+   "abweichung": -0.0
+  },
+  "ATHEX:MOH": {
+   "end": "2025-12-31",
+   "referenz": 5.98,
+   "roic": 5.970486431196747,
+   "abweichung": -0.00159
+  },
+  "ATHEX:MTLN": {
+   "end": "2025-12-31",
+   "referenz": 2.198,
+   "roic": 2.1979999953030007,
+   "abweichung": -0.0
+  },
+  "ATHEX:PPC": {
+   "end": "2025-12-31",
+   "referenz": 0.85,
+   "roic": 0.8460494352307251,
+   "abweichung": -0.00465
+  },
+  "ATHEX:TPEIR": {
+   "end": "2025-12-31",
+   "referenz": 0.86,
+   "roic": 0.8594829660211587,
+   "abweichung": -0.0006
+  },
+  "AZN": {
+   "end": "2025-12-31",
+   "referenz": 6.54,
+   "roic": 6.546094750320102,
+   "abweichung": 0.00093
+  },
+  "BEIJ-B.ST": {
+   "end": "2025-12-31",
+   "referenz": 4.59,
+   "roic": 4.58862624433098,
+   "abweichung": -0.0003
+  },
+  "BME:ACS": {
+   "end": "2025-12-31",
+   "referenz": 3.619456,
+   "roic": 3.6205895813578337,
+   "abweichung": 0.00031
+  },
+  "BME:ACX": {
+   "end": "2025-12-31",
+   "referenz": -0.16,
+   "roic": -0.1607395479233306,
+   "abweichung": 0.00462
+  },
+  "BME:AENA": {
+   "end": "2025-12-31",
+   "referenz": 1.42,
+   "roic": 1.4244506666666668,
+   "abweichung": 0.00313
+  },
+  "BME:AMS": {
+   "end": "2025-12-31",
+   "referenz": 3.01,
+   "roic": 3.010404776587645,
+   "abweichung": 0.00013
+  },
+  "BME:ANA": {
+   "end": "2025-12-31",
+   "referenz": 14.74,
+   "roic": 14.738120033673392,
+   "abweichung": -0.00013
+  },
+  "BME:CLNX": {
+   "end": "2025-12-31",
+   "referenz": -0.53,
+   "roic": -0.5254508635186255,
+   "abweichung": -0.00858
+  },
+  "BME:ELE": {
+   "end": "2025-12-31",
+   "referenz": 2.1,
+   "roic": 2.096816521004728,
+   "abweichung": -0.00152
+  },
+  "BME:ENG": {
+   "end": "2025-12-31",
+   "referenz": 1.2928,
+   "roic": 1.2927614022781684,
+   "abweichung": -3e-05
+  },
+  "BME:FER": {
+   "end": "2025-12-31",
+   "referenz": 1.24,
+   "roic": 1.235536707127711,
+   "abweichung": -0.0036
+  },
+  "BME:GRF": {
+   "end": "2025-12-31",
+   "referenz": 0.59,
+   "roic": 0.5898119709514082,
+   "abweichung": -0.00032
+  },
+  "BME:IDR": {
+   "end": "2025-12-31",
+   "referenz": 2.481,
+   "roic": 2.4810431004735953,
+   "abweichung": 2e-05
+  },
+  "BME:ITX": {
+   "end": "2026-01-31",
+   "referenz": 1.995,
+   "roic": 1.995000000137918,
+   "abweichung": 0.0
+  },
+  "BME:MAP": {
+   "end": "2025-12-31",
+   "referenz": 0.37,
+   "roic": 0.36965958419008454,
+   "abweichung": -0.00092
+  },
+  "BME:MRL": {
+   "end": "2025-12-31",
+   "referenz": 1.4,
+   "roic": 1.3970609665506788,
+   "abweichung": -0.0021
+  },
+  "BME:NTGY": {
+   "end": "2025-12-31",
+   "referenz": 2.17,
+   "roic": 2.174308866853485,
+   "abweichung": 0.00199
+  },
+  "CPH:ALK_B": {
+   "end": "2025-12-31",
+   "referenz": 5.4,
+   "roic": 5.396487341181929,
+   "abweichung": -0.00065
+  },
+  "CPH:COLO_B": {
+   "end": "2026-09-30",
+   "referenz": 13.64,
+   "roic": 13.637976929902395,
+   "abweichung": -0.00015
+  },
+  "CPH:DANSKE": {
+   "end": "2025-12-31",
+   "referenz": 27.9,
+   "roic": 27.86586893116239,
+   "abweichung": -0.00122
+  },
+  "CPH:DSV": {
+   "end": "2025-12-31",
+   "referenz": 34.3,
+   "roic": 34.27775354739815,
+   "abweichung": -0.00065
+  },
+  "CPH:ISS": {
+   "end": "2025-12-31",
+   "referenz": 15.4,
+   "roic": 15.414406518700996,
+   "abweichung": 0.00094
+  },
+  "CPH:NOVO_B": {
+   "end": "2025-12-31",
+   "referenz": 23.03,
+   "roic": 23.030779953683925,
+   "abweichung": 3e-05
+  },
+  "CPH:NSIS_B": {
+   "end": "2025-12-31",
+   "referenz": 1.25,
+   "roic": 1.248192107835722,
+   "abweichung": -0.00145
+  },
+  "CPH:PNDORA": {
+   "end": "2025-12-31",
+   "referenz": 67.9,
+   "roic": 67.898142836161,
+   "abweichung": -3e-05
+  },
+  "CPH:RBREW": {
+   "end": "2025-12-31",
+   "referenz": 31.3,
+   "roic": 31.29999974317949,
+   "abweichung": -0.0
+  },
+  "CPH:RILBA": {
+   "end": "2025-12-31",
+   "referenz": 92.86,
+   "roic": 92.86000138883927,
+   "abweichung": 0.0
+  },
+  "CPH:VWS": {
+   "end": "2025-12-31",
+   "referenz": 0.77,
+   "roic": 0.7750202926561698,
+   "abweichung": 0.00652
+  },
+  "CPH:ZEAL": {
+   "end": "2025-12-31",
+   "referenz": 90.22,
+   "roic": 90.22118335131488,
+   "abweichung": 1e-05
+  },
+  "EPI-A.ST": {
+   "end": "2025-12-31",
+   "referenz": 7.12,
+   "roic": 7.1144296711912745,
+   "abweichung": -0.00078
+  },
+  "ERIC-B.ST": {
+   "end": "2025-12-31",
+   "referenz": 8.51,
+   "roic": 8.466385521471565,
+   "abweichung": -0.00513
+  },
+  "ESSITY-B.ST": {
+   "end": "2025-12-31",
+   "referenz": 18.37,
+   "roic": 18.349906697076506,
+   "abweichung": -0.00109
+  },
+  "EURONEXT:AALB": {
+   "end": "2025-12-31",
+   "referenz": 1.36,
+   "roic": 1.3630035732190655,
+   "abweichung": 0.00221
+  },
+  "EURONEXT:ABI": {
+   "end": "2025-12-31",
+   "referenz": 3.39,
+   "roic": 3.38800792864222,
+   "abweichung": -0.00059
+  },
+  "EURONEXT:ABVX": {
+   "end": "2025-12-31",
+   "referenz": -4.83,
+   "roic": -4.834100094329833,
+   "abweichung": 0.00085
+  },
+  "EURONEXT:AD": {
+   "end": "2025-12-31",
+   "referenz": 2.5,
+   "roic": 2.501657458563536,
+   "abweichung": 0.00066
+  },
+  "EURONEXT:ADP": {
+   "end": "2025-12-31",
+   "referenz": 3.86,
+   "roic": 3.859999983226178,
+   "abweichung": -0.0
+  },
+  "EURONEXT:ADYEN": {
+   "end": "2025-12-31",
+   "referenz": 33.61,
+   "roic": 33.61274622355406,
+   "abweichung": 8e-05
+  },
+  "EURONEXT:AED": {
+   "end": "2025-12-31",
+   "referenz": 5.14,
+   "roic": 5.140554958442901,
+   "abweichung": 0.00011
+  },
+  "EURONEXT:AGS": {
+   "end": "2025-12-31",
+   "referenz": 9.09,
+   "roic": 9.094627688678994,
+   "abweichung": 0.00051
+  },
+  "EURONEXT:AI": {
+   "end": "2025-12-31",
+   "referenz": 6.08,
+   "roic": 6.079999996681656,
+   "abweichung": -0.0
+  },
+  "EURONEXT:AIR": {
+   "end": "2025-12-31",
+   "referenz": 6.6,
+   "roic": 6.6014059505217375,
+   "abweichung": 0.00021
+  },
+  "EURONEXT:AKZA": {
+   "end": "2025-12-31",
+   "referenz": 3.69,
+   "roic": 3.691539859171998,
+   "abweichung": 0.00042
+  },
+  "EURONEXT:ALLFG": {
+   "end": "2025-12-31",
+   "referenz": 0.0039,
+   "roic": 0.003907766707160795,
+   "abweichung": 0.00199
+  },
+  "EURONEXT:AM": {
+   "end": "2025-12-31",
+   "referenz": 12.52,
+   "roic": 12.52187051181123,
+   "abweichung": 0.00015
+  },
+  "EURONEXT:AMUN": {
+   "end": "2025-12-31",
+   "referenz": 7.74,
+   "roic": 7.744289470383123,
+   "abweichung": 0.00055
+  },
+  "EURONEXT:ARCAD": {
+   "end": "2025-12-31",
+   "referenz": 2.33,
+   "roic": 2.334455667789001,
+   "abweichung": 0.00191
+  },
+  "EURONEXT:ARGX": {
+   "end": "2025-12-31",
+   "referenz": 19.57,
+   "roic": 19.567626239385095,
+   "abweichung": -0.00012
+  },
+  "EURONEXT:ASM": {
+   "end": "2025-12-31",
+   "referenz": 14.7,
+   "roic": 14.702177799447425,
+   "abweichung": 0.00015
+  },
+  "EURONEXT:ASML": {
+   "end": "2025-12-31",
+   "referenz": 24.71,
+   "roic": 24.70917973772178,
+   "abweichung": -3e-05
+  },
+  "EURONEXT:BAMNB": {
+   "end": "2025-12-31",
+   "referenz": 0.8,
+   "roic": 0.8007544906998015,
+   "abweichung": 0.00094
+  },
+  "EURONEXT:BESI": {
+   "end": "2025-12-31",
+   "referenz": 1.66,
+   "roic": 1.6507662078986807,
+   "abweichung": -0.00556
+  },
+  "EURONEXT:BIM": {
+   "end": "2025-12-31",
+   "referenz": 3.34,
+   "roic": 3.3400000013444027,
+   "abweichung": 0.0
+  },
+  "EURONEXT:BN": {
+   "end": "2025-12-31",
+   "referenz": 2.82,
+   "roic": 2.8288848112128995,
+   "abweichung": 0.00315
+  },
+  "EURONEXT:BNP": {
+   "end": "2025-12-31",
+   "referenz": 10.29,
+   "roic": 10.290000001994871,
+   "abweichung": 0.0
+  },
+  "EURONEXT:BOL": {
+   "end": "2025-12-31",
+   "referenz": 0.124564,
+   "roic": 0.12459955417828508,
+   "abweichung": 0.00029
+  },
+  "EURONEXT:CAP": {
+   "end": "2025-12-31",
+   "referenz": 9.13,
+   "roic": 9.128227634529507,
+   "abweichung": -0.00019
+  },
+  "EURONEXT:COV": {
+   "end": "2025-12-31",
+   "referenz": 6.63,
+   "roic": 6.628833171912377,
+   "abweichung": -0.00018
+  },
+  "EURONEXT:CS": {
+   "end": "2025-12-31",
+   "referenz": 4.766533,
+   "roic": 4.766532902550985,
+   "abweichung": -0.0
+  },
+  "EURONEXT:CSG": {
+   "end": "2025-12-31",
+   "referenz": 0.694063,
+   "roic": 0.694063,
+   "abweichung": 0.0
+  },
+  "EURONEXT:DG": {
+   "end": "2025-12-31",
+   "referenz": 8.65,
+   "roic": 8.650000003793085,
+   "abweichung": 0.0
+  },
+  "EURONEXT:DIM": {
+   "end": "2025-12-31",
+   "referenz": 2.73,
+   "roic": 2.729802419552563,
+   "abweichung": -7e-05
+  },
+  "EURONEXT:DSY": {
+   "end": "2025-12-31",
+   "referenz": 0.9,
+   "roic": 0.9002969845644752,
+   "abweichung": 0.00033
+  },
+  "EURONEXT:EDP": {
+   "end": "2025-12-31",
+   "referenz": 0.28,
+   "roic": 0.2777324392970853,
+   "abweichung": -0.0081
+  },
+  "EURONEXT:EL": {
+   "end": "2025-12-31",
+   "referenz": 4.98,
+   "roic": 4.982035865463141,
+   "abweichung": 0.00041
+  },
+  "EURONEXT:EN": {
+   "end": "2025-12-31",
+   "referenz": 2.99,
+   "roic": 2.9769053202482807,
+   "abweichung": -0.00438
+  },
+  "EURONEXT:ENX": {
+   "end": "2025-12-31",
+   "referenz": 6.29,
+   "roic": 6.2378660767350365,
+   "abweichung": -0.00829
+  },
+  "EURONEXT:ERF": {
+   "end": "2025-12-31",
+   "referenz": 2.55,
+   "roic": 2.545844504021448,
+   "abweichung": -0.00163
+  },
+  "EURONEXT:FDJU": {
+   "end": "2025-12-31",
+   "referenz": 0.95,
+   "roic": 0.948963123185135,
+   "abweichung": -0.00109
+  },
+  "EURONEXT:FGR": {
+   "end": "2025-12-31",
+   "referenz": 10.7,
+   "roic": 10.697508875713694,
+   "abweichung": -0.00023
+  },
+  "EURONEXT:FR": {
+   "end": "2025-12-31",
+   "referenz": 0.81,
+   "roic": 0.8143057229406209,
+   "abweichung": 0.00532
+  },
+  "EURONEXT:GALP": {
+   "end": "2025-12-31",
+   "referenz": 1.51,
+   "roic": 1.5119050141139168,
+   "abweichung": 0.00126
+  },
+  "EURONEXT:GET": {
+   "end": "2025-12-31",
+   "referenz": 0.590614,
+   "roic": 0.5906141424010786,
+   "abweichung": 0.0
+  },
+  "EURONEXT:GFC": {
+   "end": "2025-12-31",
+   "referenz": 6.03,
+   "roic": 6.033925236499668,
+   "abweichung": 0.00065
+  },
+  "EURONEXT:GL9": {
+   "end": "2025-12-31",
+   "referenz": 0.7244,
+   "roic": 0.7244211286318357,
+   "abweichung": 3e-05
+  },
+  "EURONEXT:GTT": {
+   "end": "2025-12-31",
+   "referenz": 11.1,
+   "roic": 11.125453693096505,
+   "abweichung": 0.00229
+  },
+  "EURONEXT:HEIA": {
+   "end": "2025-12-31",
+   "referenz": 3.38,
+   "roic": 3.384050757300113,
+   "abweichung": 0.0012
+  },
+  "EURONEXT:HEIO": {
+   "end": "2025-12-31",
+   "referenz": 3.39,
+   "roic": 3.386562193784254,
+   "abweichung": -0.00101
+  },
+  "EURONEXT:HO": {
+   "end": "2025-12-31",
+   "referenz": 8.13,
+   "roic": 8.133418172810243,
+   "abweichung": 0.00042
+  },
+  "EURONEXT:INGA": {
+   "end": "2025-12-31",
+   "referenz": 2.12,
+   "roic": 2.1162658460715122,
+   "abweichung": -0.00176
+  },
+  "EURONEXT:IPN": {
+   "end": "2025-12-31",
+   "referenz": 5.32,
+   "roic": 5.3192570718983045,
+   "abweichung": -0.00014
+  },
+  "EURONEXT:JMT": {
+   "end": "2025-12-31",
+   "referenz": 1.0287,
+   "roic": 1.0279516605572496,
+   "abweichung": -0.00073
+  },
+  "EURONEXT:KBCA": {
+   "end": "2026-06-30",
+   "referenz": 5.056013,
+   "roic": 5.05601295561758,
+   "abweichung": -0.0
+  },
+  "EURONEXT:KER": {
+   "end": "2025-12-31",
+   "referenz": 0.59,
+   "roic": 0.5866605323703149,
+   "abweichung": -0.00566
+  },
+  "EURONEXT:KPN": {
+   "end": "2025-12-31",
+   "referenz": 0.223526,
+   "roic": 0.22352579520499663,
+   "abweichung": -0.0
+  },
+  "EURONEXT:KRX": {
+   "end": "2025-12-31",
+   "referenz": 3.674,
+   "roic": 3.6742044788946733,
+   "abweichung": 6e-05
+  },
+  "EURONEXT:KRZ": {
+   "end": "2025-12-31",
+   "referenz": 3.993,
+   "roic": 3.9933292904790783,
+   "abweichung": 8e-05
+  },
+  "EURONEXT:LI": {
+   "end": "2025-12-31",
+   "referenz": 4.54,
+   "roic": 4.535600164443256,
+   "abweichung": -0.00097
+  },
+  "EURONEXT:LR": {
+   "end": "2025-12-31",
+   "referenz": 4.705,
+   "roic": 4.671304113896978,
+   "abweichung": -0.00716
+  },
+  "EURONEXT:MC": {
+   "end": "2025-12-31",
+   "referenz": 21.85,
+   "roic": 21.844421061172255,
+   "abweichung": -0.00026
+  },
+  "EURONEXT:MICC": {
+   "end": "2025-12-31",
+   "referenz": 0.48,
+   "roic": 0.47564935064935066,
+   "abweichung": -0.00906
+  },
+  "EURONEXT:ML": {
+   "end": "2025-12-31",
+   "referenz": 2.33,
+   "roic": 2.3348988140396836,
+   "abweichung": 0.0021
+  },
+  "EURONEXT:MT": {
+   "end": "2025-12-31",
+   "referenz": 4.11,
+   "roic": 4.114882506527415,
+   "abweichung": 0.00119
+  },
+  "EURONEXT:NEX": {
+   "end": "2025-12-31",
+   "referenz": 7.84,
+   "roic": 7.840000032072727,
+   "abweichung": 0.0
+  },
+  "EURONEXT:OR": {
+   "end": "2025-12-31",
+   "referenz": 11.44,
+   "roic": 11.44486714500777,
+   "abweichung": 0.00043
+  },
+  "EURONEXT:PHIA": {
+   "end": "2025-12-31",
+   "referenz": 0.93,
+   "roic": 0.9298670750756453,
+   "abweichung": -0.00014
+  },
+  "EURONEXT:PUB": {
+   "end": "2025-12-31",
+   "referenz": 6.52,
+   "roic": 6.524746341900766,
+   "abweichung": 0.00073
+  },
+  "EURONEXT:RAND": {
+   "end": "2025-12-31",
+   "referenz": 1.66,
+   "roic": 1.6581196581196582,
+   "abweichung": -0.00113
+  },
+  "EURONEXT:RMS": {
+   "end": "2025-12-31",
+   "referenz": 43.07,
+   "roic": 43.070658424316136,
+   "abweichung": 2e-05
+  },
+  "EURONEXT:RNO": {
+   "end": "2025-12-31",
+   "referenz": -39.99,
+   "roic": -39.98463676933206,
+   "abweichung": -0.00013
+  },
+  "EURONEXT:RUI": {
+   "end": "2025-12-31",
+   "referenz": 2.98,
+   "roic": 2.980000000964895,
+   "abweichung": 0.0
+  },
+  "EURONEXT:RXL": {
+   "end": "2025-12-31",
+   "referenz": 1.99,
+   "roic": 1.992738297865141,
+   "abweichung": 0.00138
+  },
+  "EURONEXT:RYA": {
+   "end": "2026-03-31",
+   "referenz": 2.0422,
+   "roic": 2.042183389703119,
+   "abweichung": -1e-05
+  },
+  "EURONEXT:SAF": {
+   "end": "2025-12-31",
+   "referenz": 17.17,
+   "roic": 17.174660187131863,
+   "abweichung": 0.00027
+  },
+  "EURONEXT:SAN": {
+   "end": "2025-12-31",
+   "referenz": 6.4,
+   "roic": 6.401999344477221,
+   "abweichung": 0.00031
+  },
+  "EURONEXT:SBMO": {
+   "end": "2025-12-31",
+   "referenz": 5.25,
+   "roic": 5.248540837336494,
+   "abweichung": -0.00028
+  },
+  "EURONEXT:SGO": {
+   "end": "2025-12-31",
+   "referenz": 5.78,
+   "roic": 5.784812859317541,
+   "abweichung": 0.00083
+  },
+  "EURONEXT:SHELL": {
+   "end": "2025-12-31",
+   "referenz": 3.0,
+   "roic": 2.9985206603234373,
+   "abweichung": -0.00049
+  },
+  "EURONEXT:SOF": {
+   "end": "2025-12-31",
+   "referenz": 3.2571,
+   "roic": 3.257098682875537,
+   "abweichung": -0.0
+  },
+  "EURONEXT:SOI": {
+   "end": "2026-03-31",
+   "referenz": -6.17,
+   "roic": -6.16751668587367,
+   "abweichung": -0.0004
+  },
+  "EURONEXT:SOP": {
+   "end": "2025-12-31",
+   "referenz": 15.16,
+   "roic": 15.158701079097264,
+   "abweichung": -9e-05
+  },
+  "EURONEXT:SPIE": {
+   "end": "2025-12-31",
+   "referenz": 1.04,
+   "roic": 1.040834651679639,
+   "abweichung": 0.0008
+  },
+  "EURONEXT:SW": {
+   "end": "2026-08-31",
+   "referenz": 2.07,
+   "roic": 2.0649936789796284,
+   "abweichung": -0.00242
+  },
+  "EURONEXT:TE": {
+   "end": "2025-12-31",
+   "referenz": 2.04,
+   "roic": 2.037866026687855,
+   "abweichung": -0.00105
+  },
+  "EURONEXT:TEP": {
+   "end": "2025-12-31",
+   "referenz": 8.4,
+   "roic": 8.40299804768091,
+   "abweichung": 0.00036
+  },
+  "EURONEXT:TUB": {
+   "end": "2025-12-31",
+   "referenz": 2.094419,
+   "roic": 2.0944186632287787,
+   "abweichung": -0.0
+  },
+  "EURONEXT:UCB": {
+   "end": "2025-12-31",
+   "referenz": 8.03,
+   "roic": 8.023359408393114,
+   "abweichung": -0.00083
+  },
+  "EURONEXT:UMG": {
+   "end": "2025-12-31",
+   "referenz": 0.83,
+   "roic": 0.8273070696168375,
+   "abweichung": -0.00324
+  },
+  "EURONEXT:UMI": {
+   "end": "2025-12-31",
+   "referenz": 1.59,
+   "roic": 1.5936153936049504,
+   "abweichung": 0.00227
+  },
+  "EURONEXT:URW": {
+   "end": "2025-12-31",
+   "referenz": 8.72,
+   "roic": 8.716193974999987,
+   "abweichung": -0.00044
+  },
+  "EURONEXT:VPK": {
+   "end": "2025-12-31",
+   "referenz": 5.22,
+   "roic": 5.215695384875532,
+   "abweichung": -0.00082
+  },
+  "EURONEXT:WDP": {
+   "end": "2025-12-31",
+   "referenz": 1.54,
+   "roic": 1.5352381727572868,
+   "abweichung": -0.00309
+  },
+  "EURONEXT:WKL": {
+   "end": "2025-12-31",
+   "referenz": 5.64,
+   "roic": 5.642795513373598,
+   "abweichung": 0.0005
+  },
+  "FRA:AIR": {
+   "end": "2025-12-31",
+   "referenz": 6.6,
+   "roic": 6.6014059505217375,
+   "abweichung": 0.00021
+  },
+  "FRA:QIA": {
+   "end": "2025-12-31",
+   "referenz": 2.042105,
+   "roic": 2.043321021852878,
+   "abweichung": 0.0006
+  },
+  "GETI-B.ST": {
+   "end": "2025-12-31",
+   "referenz": 8.29,
+   "roic": 8.290193486801043,
+   "abweichung": 2e-05
+  },
+  "GPW:ACP": {
+   "end": "2025-12-31",
+   "referenz": 15.97,
+   "roic": 15.971340175533824,
+   "abweichung": 8e-05
+  },
+  "GPW:ALE": {
+   "end": "2025-12-31",
+   "referenz": 1.45,
+   "roic": 1.4482799276378977,
+   "abweichung": -0.00119
+  },
+  "GPW:BFT": {
+   "end": "2025-12-31",
+   "referenz": 178.64,
+   "roic": 178.64368494495483,
+   "abweichung": 2e-05
+  },
+  "GPW:CDR": {
+   "end": "2025-12-31",
+   "referenz": 5.9,
+   "roic": 5.897818646688097,
+   "abweichung": -0.00037
+  },
+  "GPW:DNP": {
+   "end": "2025-12-31",
+   "referenz": 1.59,
+   "roic": 1.5895144838841289,
+   "abweichung": -0.00031
+  },
+  "GPW:EBP": {
+   "end": "2025-12-31",
+   "referenz": 63.4,
+   "roic": 63.40011246185682,
+   "abweichung": 0.0
+  },
+  "GPW:ING": {
+   "end": "2025-12-31",
+   "referenz": 35.59,
+   "roic": 35.58649567379819,
+   "abweichung": -0.0001
+  },
+  "GPW:KGH": {
+   "end": "2025-12-31",
+   "referenz": 18.44,
+   "roic": 18.435,
+   "abweichung": -0.00027
+  },
+  "GPW:KTY": {
+   "end": "2025-12-31",
+   "referenz": 57.45,
+   "roic": 57.44989620583893,
+   "abweichung": -0.0
+  },
+  "GPW:LPP": {
+   "end": "2026-01-31",
+   "referenz": 807.01,
+   "roic": 807.0121826559093,
+   "abweichung": 0.0
+  },
+  "GPW:MBK": {
+   "end": "2025-12-31",
+   "referenz": 83.26,
+   "roic": 83.25588950941584,
+   "abweichung": -5e-05
+  },
+  "GPW:MIL": {
+   "end": "2025-12-31",
+   "referenz": 0.99,
+   "roic": 0.9906622534493231,
+   "abweichung": 0.00067
+  },
+  "GPW:PEO": {
+   "end": "2025-12-31",
+   "referenz": 26.73,
+   "roic": 26.72686056039449,
+   "abweichung": -0.00012
+  },
+  "GPW:PKN": {
+   "end": "2025-12-31",
+   "referenz": 2.18,
+   "roic": 2.18012604692898,
+   "abweichung": 6e-05
+  },
+  "GPW:PKO": {
+   "end": "2025-12-31",
+   "referenz": 8.55,
+   "roic": 8.5456,
+   "abweichung": -0.00051
+  },
+  "GPW:PZU": {
+   "end": "2025-12-31",
+   "referenz": 7.76,
+   "roic": 7.7594447764328764,
+   "abweichung": -7e-05
+  },
+  "GPW:XTB": {
+   "end": "2025-12-31",
+   "referenz": 5.48,
+   "roic": 5.479272807479227,
+   "abweichung": -0.00013
+  },
+  "GPW:ZAB": {
+   "end": "2025-12-31",
+   "referenz": 1.1,
+   "roic": 1.0996020677316591,
+   "abweichung": -0.00036
+  },
+  "HEL:ELISA": {
+   "end": "2025-12-31",
+   "referenz": 2.13,
+   "roic": 2.1288250379702713,
+   "abweichung": -0.00055
+  },
+  "HEL:FORTUM": {
+   "end": "2025-12-31",
+   "referenz": 0.85,
+   "roic": 0.8525918793131119,
+   "abweichung": 0.00305
+  },
+  "HEL:HIAB": {
+   "end": "2025-12-31",
+   "referenz": 2.55,
+   "roic": 2.5435426586224543,
+   "abweichung": -0.00253
+  },
+  "HEL:HUH1V": {
+   "end": "2025-12-31",
+   "referenz": 1.83,
+   "roic": 1.82755433591554,
+   "abweichung": -0.00134
+  },
+  "HEL:KCR": {
+   "end": "2025-12-31",
+   "referenz": 1.676667,
+   "roic": 1.6752355930996048,
+   "abweichung": -0.00085
+  },
+  "HEL:KNEBV": {
+   "end": "2025-12-31",
+   "referenz": 1.89,
+   "roic": 1.8881228002242398,
+   "abweichung": -0.00099
+  },
+  "HEL:MANTA": {
+   "end": "2025-12-31",
+   "referenz": 0.31,
+   "roic": 0.31032625410716796,
+   "abweichung": 0.00105
+  },
+  "HEL:METSO": {
+   "end": "2025-12-31",
+   "referenz": 0.51,
+   "roic": 0.5105464657632126,
+   "abweichung": 0.00107
+  },
+  "HEL:ORNBV": {
+   "end": "2025-12-31",
+   "referenz": 3.56,
+   "roic": 3.5872734751094644,
+   "abweichung": 0.00766
+  },
+  "HEL:SAMPO": {
+   "end": "2025-12-31",
+   "referenz": 0.74,
+   "roic": 0.7441340782122905,
+   "abweichung": 0.00559
+  },
+  "HEL:STERV": {
+   "end": "2025-12-31",
+   "referenz": 0.88,
+   "roic": 0.8728614917503096,
+   "abweichung": -0.00811
+  },
+  "HEL:UPM": {
+   "end": "2025-12-31",
+   "referenz": 0.91,
+   "roic": 0.9081380521195563,
+   "abweichung": -0.00205
+  },
+  "HEL:VALMT": {
+   "end": "2025-12-31",
+   "referenz": 1.52,
+   "roic": 1.5200563371965727,
+   "abweichung": 4e-05
+  },
+  "HEL:WRT1V": {
+   "end": "2025-12-31",
+   "referenz": 1.06,
+   "roic": 1.0572958930264902,
+   "abweichung": -0.00255
+  },
+  "HEXA-B.ST": {
+   "end": "2025-12-31",
+   "referenz": 0.228,
+   "roic": 0.2282036667827275,
+   "abweichung": 0.00089
+  },
+  "HOLM-B.ST": {
+   "end": "2025-12-31",
+   "referenz": 18.5,
+   "roic": 18.3554251823501,
+   "abweichung": -0.00781
+  },
+  "INDU-C.ST": {
+   "end": "2025-12-31",
+   "referenz": 81.97,
+   "roic": 81.7460701707956,
+   "abweichung": -0.00273
+  },
+  "LAGR-B.ST": {
+   "end": "2026-03-31",
+   "referenz": 5.81,
+   "roic": 5.809632855410341,
+   "abweichung": -6e-05
+  },
+  "LATO-B.ST": {
+   "end": "2025-12-31",
+   "referenz": 7.67,
+   "roic": 7.670120822981595,
+   "abweichung": 2e-05
+  },
+  "LIFCO-B.ST": {
+   "end": "2025-12-31",
+   "referenz": 8.0,
+   "roic": 7.998391955550693,
+   "abweichung": -0.0002
+  },
+  "LSE:AAF": {
+   "end": "2026-03-31",
+   "referenz": 0.186,
+   "roic": 0.18565097272129286,
+   "abweichung": -0.00188
+  },
+  "LSE:ABF": {
+   "end": "2026-08-31",
+   "referenz": 1.319,
+   "roic": 1.3191489361702127,
+   "abweichung": 0.00011
+  },
+  "LSE:ADM": {
+   "end": "2025-12-31",
+   "referenz": 2.417,
+   "roic": 2.417395329386488,
+   "abweichung": 0.00016
+  },
+  "LSE:ANTO": {
+   "end": "2025-12-31",
+   "referenz": 1.348,
+   "roic": 1.347964675535322,
+   "abweichung": -3e-05
+  },
+  "LSE:AUTO": {
+   "end": "2026-03-31",
+   "referenz": 0.3407,
+   "roic": 0.34068795435082805,
+   "abweichung": -4e-05
+  },
+  "LSE:BA.": {
+   "end": "2025-12-31",
+   "referenz": 0.68,
+   "roic": 0.6803035301880568,
+   "abweichung": 0.00045
+  },
+  "LSE:BAB": {
+   "end": "2026-03-31",
+   "referenz": 0.413,
+   "roic": 0.4131927297166257,
+   "abweichung": 0.00047
+  },
+  "LSE:BBOX": {
+   "end": "2025-12-31",
+   "referenz": 0.1438,
+   "roic": 0.14385509479864642,
+   "abweichung": 0.00038
+  },
+  "LSE:BBY": {
+   "end": "2025-12-31",
+   "referenz": 0.52,
+   "roic": 0.5207920792079208,
+   "abweichung": 0.00152
+  },
+  "LSE:BEZ": {
+   "end": "2025-12-31",
+   "referenz": 1.448,
+   "roic": 1.4475435816164817,
+   "abweichung": -0.00032
+  },
+  "LSE:BGEO": {
+   "end": "2025-12-31",
+   "referenz": 49.5161,
+   "roic": 49.51609792266341,
+   "abweichung": -0.0
+  },
+  "LSE:BKG": {
+   "end": "2026-04-30",
+   "referenz": 3.311,
+   "roic": 3.308731808731809,
+   "abweichung": -0.00069
+  },
+  "LSE:BLND": {
+   "end": "2026-03-31",
+   "referenz": 0.453,
+   "roic": 0.4530938123752495,
+   "abweichung": 0.00021
+  },
+  "LSE:BNZL": {
+   "end": "2025-12-31",
+   "referenz": 1.409,
+   "roic": 1.4085889570552148,
+   "abweichung": -0.00029
+  },
+  "LSE:BPT": {
+   "end": "2025-12-31",
+   "referenz": 0.049,
+   "roic": 0.04862901335833138,
+   "abweichung": -0.00757
+  },
+  "LSE:BWY": {
+   "end": "2026-07-31",
+   "referenz": 1.646,
+   "roic": 1.645937695556164,
+   "abweichung": -4e-05
+  },
+  "LSE:CCC": {
+   "end": "2025-12-31",
+   "referenz": 1.455,
+   "roic": 1.4554924242424243,
+   "abweichung": 0.00034
+  },
+  "LSE:CCH": {
+   "end": "2025-12-31",
+   "referenz": 2.59,
+   "roic": 2.5892329265295246,
+   "abweichung": -0.0003
+  },
+  "LSE:CNA": {
+   "end": "2025-12-31",
+   "referenz": -0.015,
+   "roic": -0.015047021943573668,
+   "abweichung": 0.00313
+  },
+  "LSE:CPG": {
+   "end": "2025-09-30",
+   "referenz": 1.099,
+   "roic": 1.0994702766333138,
+   "abweichung": 0.00043
+  },
+  "LSE:CRDA": {
+   "end": "2025-12-31",
+   "referenz": 0.444,
+   "roic": 0.44399999885419356,
+   "abweichung": -0.0
+  },
+  "LSE:CTEC": {
+   "end": "2025-12-31",
+   "referenz": 0.086,
+   "roic": 0.08602525232447729,
+   "abweichung": 0.00029
+  },
+  "LSE:CWK": {
+   "end": "2026-03-31",
+   "referenz": 2.902,
+   "roic": 2.9017652558062803,
+   "abweichung": -8e-05
+  },
+  "LSE:DCC": {
+   "end": "2026-03-31",
+   "referenz": 0.1412,
+   "roic": 0.14119462619045103,
+   "abweichung": -4e-05
+  },
+  "LSE:DGE": {
+   "end": "2026-06-30",
+   "referenz": 0.779,
+   "roic": 0.7785746302106679,
+   "abweichung": -0.00055
+  },
+  "LSE:DLN": {
+   "end": "2025-12-31",
+   "referenz": 1.4351,
+   "roic": 1.4351381687957667,
+   "abweichung": 3e-05
+  },
+  "LSE:DPLM": {
+   "end": "2025-09-30",
+   "referenz": 1.373,
+   "roic": 1.373104560597852,
+   "abweichung": 8e-05
+  },
+  "LSE:DRX": {
+   "end": "2025-12-31",
+   "referenz": 0.202,
+   "roic": 0.20199999978416439,
+   "abweichung": -0.0
+  },
+  "LSE:EDV": {
+   "end": "2025-12-31",
+   "referenz": 2.74,
+   "roic": 2.744242424242424,
+   "abweichung": 0.00155
+  },
+  "LSE:EMG": {
+   "end": "2025-12-31",
+   "referenz": 0.15,
+   "roic": 0.1502304060559274,
+   "abweichung": 0.00154
+  },
+  "LSE:EXPN": {
+   "end": "2026-03-31",
+   "referenz": 1.634,
+   "roic": 1.6343852013057671,
+   "abweichung": 0.00024
+  },
+  "LSE:EZJ": {
+   "end": "2025-09-30",
+   "referenz": 0.647,
+   "roic": 0.6465968586387435,
+   "abweichung": -0.00062
+  },
+  "LSE:FRES": {
+   "end": "2025-12-31",
+   "referenz": 1.878,
+   "roic": 1.8781382015796042,
+   "abweichung": 7e-05
+  },
+  "LSE:GAW": {
+   "end": "2026-05-31",
+   "referenz": 6.225,
+   "roic": 6.224881394856919,
+   "abweichung": -2e-05
+  },
+  "LSE:GLEN": {
+   "end": "2025-12-31",
+   "referenz": 0.03,
+   "roic": 0.03009688710301128,
+   "abweichung": 0.00323
+  },
+  "LSE:HIK": {
+   "end": "2025-12-31",
+   "referenz": 1.81,
+   "roic": 1.805247306958338,
+   "abweichung": -0.00263
+  },
+  "LSE:HLMA": {
+   "end": "2026-03-31",
+   "referenz": 0.9817,
+   "roic": 0.9818037974683544,
+   "abweichung": 0.00011
+  },
+  "LSE:HOC": {
+   "end": "2025-12-31",
+   "referenz": 0.39,
+   "roic": 0.3924518619595769,
+   "abweichung": 0.00629
+  },
+  "LSE:HSX": {
+   "end": "2025-12-31",
+   "referenz": 1.75,
+   "roic": 1.749548928578669,
+   "abweichung": -0.00026
+  },
+  "LSE:HWDN": {
+   "end": "2025-12-31",
+   "referenz": 0.49,
+   "roic": 0.489575713240673,
+   "abweichung": -0.00087
+  },
+  "LSE:ICG": {
+   "end": "2026-03-31",
+   "referenz": 1.639,
+   "roic": 1.6391084197206685,
+   "abweichung": 7e-05
+  },
+  "LSE:IHG": {
+   "end": "2025-12-31",
+   "referenz": 4.865,
+   "roic": 4.865211810012837,
+   "abweichung": 4e-05
+  },
+  "LSE:III": {
+   "end": "2026-03-31",
+   "referenz": 5.386,
+   "roic": 5.3859516158744025,
+   "abweichung": -1e-05
+  },
+  "LSE:IMB": {
+   "end": "2025-09-30",
+   "referenz": 2.493,
+   "roic": 2.4933782807608957,
+   "abweichung": 0.00015
+  },
+  "LSE:IMI": {
+   "end": "2025-12-31",
+   "referenz": 1.238,
+   "roic": 1.2381142628845385,
+   "abweichung": 9e-05
+  },
+  "LSE:INCH": {
+   "end": "2025-12-31",
+   "referenz": 0.716,
+   "roic": 0.7161326293637252,
+   "abweichung": 0.00019
+  },
+  "LSE:ITRK": {
+   "end": "2025-12-31",
+   "referenz": 2.16,
+   "roic": 2.160377358490566,
+   "abweichung": 0.00017
+  },
+  "LSE:JMAT": {
+   "end": "2026-03-31",
+   "referenz": -0.762667,
+   "roic": -0.7573667107367311,
+   "abweichung": -0.00695
+  },
+  "LSE:KGF": {
+   "end": "2026-01-31",
+   "referenz": 0.138,
+   "roic": 0.13795045045045046,
+   "abweichung": -0.00036
+  },
+  "LSE:LAND": {
+   "end": "2026-03-31",
+   "referenz": 0.459,
+   "roic": 0.45917001338688085,
+   "abweichung": 0.00037
+  },
+  "LSE:LGEN": {
+   "end": "2025-12-31",
+   "referenz": 0.0974,
+   "roic": 0.09743252139565503,
+   "abweichung": 0.00033
+  },
+  "LSE:LMP": {
+   "end": "2026-03-31",
+   "referenz": 0.13,
+   "roic": 0.12985245037765678,
+   "abweichung": -0.00113
+  },
+  "LSE:LSEG": {
+   "end": "2025-12-31",
+   "referenz": 2.37,
+   "roic": 2.3700189753320684,
+   "abweichung": 1e-05
+  },
+  "LSE:MKS": {
+   "end": "2026-03-31",
+   "referenz": 0.123,
+   "roic": 0.12263035975984495,
+   "abweichung": -0.00301
+  },
+  "LSE:MNDI": {
+   "end": "2025-12-31",
+   "referenz": 0.374,
+   "roic": 0.37431941923774953,
+   "abweichung": 0.00085
+  },
+  "LSE:MNG": {
+   "end": "2025-12-31",
+   "referenz": 0.123,
+   "roic": 0.12276422764227642,
+   "abweichung": -0.00192
+  },
+  "LSE:MRO": {
+   "end": "2025-12-31",
+   "referenz": 0.29,
+   "roic": 0.28996865203761757,
+   "abweichung": -0.00011
+  },
+  "LSE:MTLN": {
+   "end": "2025-12-31",
+   "referenz": 2.198,
+   "roic": 2.1979999953030007,
+   "abweichung": -0.0
+  },
+  "LSE:MTO": {
+   "end": "2026-03-31",
+   "referenz": 0.061,
+   "roic": 0.061289604511389775,
+   "abweichung": 0.00475
+  },
+  "LSE:NG.": {
+   "end": "2026-03-31",
+   "referenz": 0.652,
+   "roic": 0.651981492657413,
+   "abweichung": -3e-05
+  },
+  "LSE:NXT": {
+   "end": "2026-01-31",
+   "referenz": 7.454,
+   "roic": 7.454000011040478,
+   "abweichung": 0.0
+  },
+  "LSE:PHP": {
+   "end": "2025-12-31",
+   "referenz": 0.066,
+   "roic": 0.06636921360847742,
+   "abweichung": 0.00559
+  },
+  "LSE:PLUS": {
+   "end": "2025-12-31",
+   "referenz": 3.79,
+   "roic": 3.7866680343363157,
+   "abweichung": -0.00088
+  },
+  "LSE:PNN": {
+   "end": "2026-03-31",
+   "referenz": 0.193,
+   "roic": 0.19332347348404819,
+   "abweichung": 0.00168
+  },
+  "LSE:PRU": {
+   "end": "2025-12-31",
+   "referenz": 1.535,
+   "roic": 1.5347222222222223,
+   "abweichung": -0.00018
+  },
+  "LSE:PSN": {
+   "end": "2025-12-31",
+   "referenz": 0.882,
+   "roic": 0.8823347745521927,
+   "abweichung": 0.00038
+  },
+  "LSE:PSON": {
+   "end": "2025-12-31",
+   "referenz": 0.507,
+   "roic": 0.5073451461456914,
+   "abweichung": 0.00068
+  },
+  "LSE:QLT": {
+   "end": "2025-12-31",
+   "referenz": 0.086,
+   "roic": 0.08602150537634409,
+   "abweichung": 0.00025
+  },
+  "LSE:QQ.": {
+   "end": "2026-03-31",
+   "referenz": 0.198,
+   "roic": 0.19786489968709736,
+   "abweichung": -0.00068
+  },
+  "LSE:REL": {
+   "end": "2025-12-31",
+   "referenz": 1.12,
+   "roic": 1.120151885001356,
+   "abweichung": 0.00014
+  },
+  "LSE:RKT": {
+   "end": "2025-12-31",
+   "referenz": 4.866667,
+   "roic": 4.866209778709722,
+   "abweichung": -9e-05
+  },
+  "LSE:RMV": {
+   "end": "2025-12-31",
+   "referenz": 0.28,
+   "roic": 0.27995764942002943,
+   "abweichung": -0.00015
+  },
+  "LSE:ROR": {
+   "end": "2025-12-31",
+   "referenz": 0.137,
+   "roic": 0.13746277546158428,
+   "abweichung": 0.00338
+  },
+  "LSE:RR.": {
+   "end": "2025-12-31",
+   "referenz": 0.6914,
+   "roic": 0.69140625,
+   "abweichung": 1e-05
+  },
+  "LSE:RS1": {
+   "end": "2026-03-31",
+   "referenz": 0.345,
+   "roic": 0.3449462099104431,
+   "abweichung": -0.00016
+  },
+  "LSE:RTO": {
+   "end": "2025-12-31",
+   "referenz": 0.1854,
+   "roic": 0.1854043392504931,
+   "abweichung": 2e-05
+  },
+  "LSE:SBRY": {
+   "end": "2026-02-28",
+   "referenz": 0.169,
+   "roic": 0.16933815925542917,
+   "abweichung": 0.002
+  },
+  "LSE:SCT": {
+   "end": "2026-07-31",
+   "referenz": 0.753,
+   "roic": 0.753006012024048,
+   "abweichung": 1e-05
+  },
+  "LSE:SDR": {
+   "end": "2025-12-31",
+   "referenz": 0.336,
+   "roic": 0.33619830592924765,
+   "abweichung": 0.00059
+  },
+  "LSE:SGE": {
+   "end": "2025-09-30",
+   "referenz": 0.3716,
+   "roic": 0.3716012084592145,
+   "abweichung": 0.0
+  },
+  "LSE:SGRO": {
+   "end": "2025-12-31",
+   "referenz": 0.407,
+   "roic": 0.4065520548955951,
+   "abweichung": -0.0011
+  },
+  "LSE:SHC": {
+   "end": "2025-12-31",
+   "referenz": 0.185,
+   "roic": 0.1851529334929792,
+   "abweichung": 0.00083
+  },
+  "LSE:SMIN": {
+   "end": "2026-07-31",
+   "referenz": 6.262,
+   "roic": 6.262710421149187,
+   "abweichung": 0.00011
+  },
+  "LSE:SN.": {
+   "end": "2025-12-31",
+   "referenz": 0.716,
+   "roic": 0.7159999999450112,
+   "abweichung": -0.0
+  },
+  "LSE:SPX": {
+   "end": "2025-12-31",
+   "referenz": 2.212,
+   "roic": 2.2110960757780784,
+   "abweichung": -0.00041
+  },
+  "LSE:SRP": {
+   "end": "2025-12-31",
+   "referenz": 0.1407,
+   "roic": 0.14071711607229148,
+   "abweichung": 0.00012
+  },
+  "LSE:SSE": {
+   "end": "2026-03-31",
+   "referenz": 1.054,
+   "roic": 1.0536087866108788,
+   "abweichung": -0.00037
+  },
+  "LSE:STAN": {
+   "end": "2025-12-31",
+   "referenz": 1.896,
+   "roic": 1.8960066555740434,
+   "abweichung": 0.0
+  },
+  "LSE:STJ": {
+   "end": "2025-12-31",
+   "referenz": 0.988,
+   "roic": 0.9875418371141689,
+   "abweichung": -0.00046
+  },
+  "LSE:SVT": {
+   "end": "2026-03-31",
+   "referenz": 1.231,
+   "roic": 1.230514096185738,
+   "abweichung": -0.00039
+  },
+  "LSE:TBCG": {
+   "end": "2025-12-31",
+   "referenz": 24.96,
+   "roic": 24.955797635682504,
+   "abweichung": -0.00017
+  },
+  "LSE:TCAP": {
+   "end": "2025-12-31",
+   "referenz": 0.242,
+   "roic": 0.2422821414615084,
+   "abweichung": 0.00117
+  },
+  "LSE:TSCO": {
+   "end": "2026-02-28",
+   "referenz": 0.271,
+   "roic": 0.2705116560702392,
+   "abweichung": -0.0018
+  },
+  "LSE:UTG": {
+   "end": "2025-12-31",
+   "referenz": 0.199,
+   "roic": 0.1991771697250702,
+   "abweichung": 0.00089
+  },
+  "LSE:UU.": {
+   "end": "2026-03-31",
+   "referenz": 0.858,
+   "roic": 0.8583967232299591,
+   "abweichung": 0.00046
+  },
+  "LSE:WEIR": {
+   "end": "2025-12-31",
+   "referenz": 0.951,
+   "roic": 0.9507123604158645,
+   "abweichung": -0.0003
+  },
+  "LSE:WISE": {
+   "end": "2026-03-31",
+   "referenz": 0.4843,
+   "roic": 0.48431582014178887,
+   "abweichung": 3e-05
+  },
+  "LSE:WTB": {
+   "end": "2026-02-28",
+   "referenz": 1.224,
+   "roic": 1.2242668200115008,
+   "abweichung": 0.00022
+  },
+  "LUND-B.ST": {
+   "end": "2025-12-31",
+   "referenz": 48.7,
+   "roic": 48.70000008507078,
+   "abweichung": 0.0
+  },
+  "MIL:A2A": {
+   "end": "2025-12-31",
+   "referenz": 0.239712,
+   "roic": 0.2397117177022875,
+   "abweichung": -0.0
+  },
+  "MIL:AZM": {
+   "end": "2025-12-31",
+   "referenz": 3.71,
+   "roic": 3.709999994424406,
+   "abweichung": -0.0
+  },
+  "MIL:BAMI": {
+   "end": "2025-12-31",
+   "referenz": 1.384877,
+   "roic": 1.3848766497299763,
+   "abweichung": -0.0
+  },
+  "MIL:BC": {
+   "end": "2025-12-31",
+   "referenz": 1.9865,
+   "roic": 1.9864999970504225,
+   "abweichung": -0.0
+  },
+  "MIL:BGN": {
+   "end": "2025-12-31",
+   "referenz": 3.91,
+   "roic": 3.908726679758732,
+   "abweichung": -0.00033
+  },
+  "MIL:BMED": {
+   "end": "2025-12-31",
+   "referenz": 1.674604,
+   "roic": 1.6746038439340611,
+   "abweichung": -0.0
+  },
+  "MIL:BMPS": {
+   "end": "2025-12-31",
+   "referenz": 1.537,
+   "roic": 1.536966341775201,
+   "abweichung": -2e-05
+  },
+  "MIL:BPE": {
+   "end": "2025-12-31",
+   "referenz": 1.089,
+   "roic": 1.0889999999496955,
+   "abweichung": -0.0
+  },
+  "MIL:BZU": {
+   "end": "2025-12-31",
+   "referenz": 5.089,
+   "roic": 5.089000012958456,
+   "abweichung": 0.0
+  },
+  "MIL:CPR": {
+   "end": "2025-12-31",
+   "referenz": 0.288876,
+   "roic": 0.28887573672426253,
+   "abweichung": -0.0
+  },
+  "MIL:DLG": {
+   "end": "2025-12-31",
+   "referenz": 2.11539,
+   "roic": 2.1155576474193736,
+   "abweichung": 8e-05
+  },
+  "MIL:FBK": {
+   "end": "2025-12-31",
+   "referenz": 1.058132,
+   "roic": 1.0581320208958052,
+   "abweichung": 0.0
+  },
+  "MIL:G": {
+   "end": "2025-12-31",
+   "referenz": 2.775453,
+   "roic": 2.7754530734217773,
+   "abweichung": 0.0
+  },
+  "MIL:HER": {
+   "end": "2025-12-31",
+   "referenz": 0.317,
+   "roic": 0.31657927986458667,
+   "abweichung": -0.00133
+  },
+  "MIL:IG": {
+   "end": "2025-12-31",
+   "referenz": 0.661818,
+   "roic": 0.6619365964495801,
+   "abweichung": 0.00018
+  },
+  "MIL:IP": {
+   "end": "2025-12-31",
+   "referenz": 1.955,
+   "roic": 1.9503856351036353,
+   "abweichung": -0.00236
+  },
+  "MIL:ISP": {
+   "end": "2025-12-31",
+   "referenz": 0.536068,
+   "roic": 0.536067612877764,
+   "abweichung": -0.0
+  },
+  "MIL:IVG": {
+   "end": "2025-12-31",
+   "referenz": 1.07,
+   "roic": 1.078358208955224,
+   "abweichung": 0.00781
+  },
+  "MIL:LDO": {
+   "end": "2025-12-31",
+   "referenz": 2.122,
+   "roic": 2.122155721845027,
+   "abweichung": 7e-05
+  },
+  "MIL:LTMC": {
+   "end": "2025-12-31",
+   "referenz": 0.7,
+   "roic": 0.6963958443513435,
+   "abweichung": -0.00515
+  },
+  "MIL:MONC": {
+   "end": "2025-12-31",
+   "referenz": 2.307341,
+   "roic": 2.3073413935212406,
+   "abweichung": 0.0
+  },
+  "MIL:PIRC": {
+   "end": "2025-12-31",
+   "referenz": 0.5,
+   "roic": 0.500027135678392,
+   "abweichung": 5e-05
+  },
+  "MIL:PST": {
+   "end": "2025-12-31",
+   "referenz": 1.71,
+   "roic": 1.7100000001390243,
+   "abweichung": 0.0
+  },
+  "MIL:RACE": {
+   "end": "2025-12-31",
+   "referenz": 8.96,
+   "roic": 8.955305320181022,
+   "abweichung": -0.00052
+  },
+  "MIL:REC": {
+   "end": "2025-12-31",
+   "referenz": 2.121,
+   "roic": 2.121000003710115,
+   "abweichung": 0.0
+  },
+  "MIL:REY": {
+   "end": "2025-12-31",
+   "referenz": 6.73,
+   "roic": 6.730173605854096,
+   "abweichung": 3e-05
+  },
+  "MIL:SPM": {
+   "end": "2025-12-31",
+   "referenz": 0.159771,
+   "roic": 0.15977053257215615,
+   "abweichung": -0.0
+  },
+  "MIL:STLAM": {
+   "end": "2025-12-31",
+   "referenz": -7.75,
+   "roic": -7.748683264257536,
+   "abweichung": -0.00017
+  },
+  "MIL:STMMI": {
+   "end": "2025-12-31",
+   "referenz": 0.18,
+   "roic": 0.17983825384283716,
+   "abweichung": -0.0009
+  },
+  "MIL:TEN": {
+   "end": "2025-12-31",
+   "referenz": 1.83,
+   "roic": 1.8304384101582587,
+   "abweichung": 0.00024
+  },
+  "MIL:UNI": {
+   "end": "2025-12-31",
+   "referenz": 2.015024,
+   "roic": 2.0150241971706127,
+   "abweichung": 0.0
+  },
+  "NDA-FI.HE": {
+   "end": "2025-12-31",
+   "referenz": 1.39,
+   "roic": 1.399652978600347,
+   "abweichung": 0.00694
+  },
+  "NG.L": {
+   "end": "2026-03-31",
+   "referenz": 0.655,
+   "roic": 0.651981492657413,
+   "abweichung": -0.00461
+  },
+  "NIBE-B.ST": {
+   "end": "2025-12-31",
+   "referenz": 1.13,
+   "roic": 1.1294270370313302,
+   "abweichung": -0.00051
+  },
+  "NOVO-B.CO": {
+   "end": "2025-12-31",
+   "referenz": 23.03,
+   "roic": 23.030779953683925,
+   "abweichung": 3e-05
+  },
+  "NSIS-B.CO": {
+   "end": "2025-12-31",
+   "referenz": 1.25,
+   "roic": 1.248192107835722,
+   "abweichung": -0.00145
+  },
+  "OSL:AKER": {
+   "end": "2025-12-31",
+   "referenz": 52.91,
+   "roic": 52.90603778646146,
+   "abweichung": -7e-05
+  },
+  "OSL:AKRBP": {
+   "end": "2025-12-31",
+   "referenz": 0.21,
+   "roic": 0.20955758203281233,
+   "abweichung": -0.00211
+  },
+  "OSL:EQNR": {
+   "end": "2025-12-31",
+   "referenz": 1.94,
+   "roic": 1.9388696655132642,
+   "abweichung": -0.00058
+  },
+  "OSL:FRO": {
+   "end": "2025-12-31",
+   "referenz": 1.7,
+   "roic": 1.702793511901286,
+   "abweichung": 0.00164
+  },
+  "OSL:KOG": {
+   "end": "2025-12-31",
+   "referenz": 9.04,
+   "roic": 9.042021010505252,
+   "abweichung": 0.00022
+  },
+  "OSL:MOWI": {
+   "end": "2025-12-31",
+   "referenz": 1.38,
+   "roic": 1.3835035652341492,
+   "abweichung": 0.00254
+  },
+  "OSL:NHY": {
+   "end": "2025-12-31",
+   "referenz": 3.41,
+   "roic": 3.409459795987377,
+   "abweichung": -0.00016
+  },
+  "OSL:ORK": {
+   "end": "2025-12-31",
+   "referenz": 11.48,
+   "roic": 11.482174257231527,
+   "abweichung": 0.00019
+  },
+  "OSL:SALM": {
+   "end": "2025-12-31",
+   "referenz": 8.24,
+   "roic": 8.235022320264116,
+   "abweichung": -0.0006
+  },
+  "OSL:STB": {
+   "end": "2025-12-31",
+   "referenz": 11.69,
+   "roic": 11.762237762237762,
+   "abweichung": 0.00618
+  },
+  "OSL:SUBC": {
+   "end": "2025-12-31",
+   "referenz": 1.38,
+   "roic": 1.3817895142200736,
+   "abweichung": 0.0013
+  },
+  "OSL:TEL": {
+   "end": "2025-12-31",
+   "referenz": 5.14,
+   "roic": 5.141019915787843,
+   "abweichung": 0.0002
+  },
+  "OSL:VEND": {
+   "end": "2025-12-31",
+   "referenz": -0.85,
+   "roic": -0.8506323522315457,
+   "abweichung": 0.00074
+  },
+  "OSL:YAR": {
+   "end": "2025-12-31",
+   "referenz": 5.37,
+   "roic": 5.370484376116582,
+   "abweichung": 9e-05
+  },
+  "RR.L": {
+   "end": "2025-12-31",
+   "referenz": 0.6914,
+   "roic": 0.69140625,
+   "abweichung": 1e-05
+  },
+  "SAAB-B.ST": {
+   "end": "2025-12-31",
+   "referenz": 11.7,
+   "roic": 11.697098141506357,
+   "abweichung": -0.00025
+  },
+  "SCA-B.ST": {
+   "end": "2025-12-31",
+   "referenz": 4.56,
+   "roic": 4.5450538499865845,
+   "abweichung": -0.00328
+  },
+  "SEB-A.ST": {
+   "end": "2025-12-31",
+   "referenz": 15.43,
+   "roic": 15.423535253227408,
+   "abweichung": -0.00042
+  },
+  "SECT-B.ST": {
+   "end": "2026-04-30",
+   "referenz": 2.93,
+   "roic": 2.9261709016200443,
+   "abweichung": -0.00131
+  },
+  "SECU-B.ST": {
+   "end": "2025-12-31",
+   "referenz": 8.93,
+   "roic": 8.927986203501757,
+   "abweichung": -0.00023
+  },
+  "SET:ETE": {
+   "end": "2025-12-31",
+   "referenz": -0.03,
+   "roic": -0.02995513214285714,
+   "abweichung": -0.0015
+  },
+  "SHB-A.ST": {
+   "end": "2025-12-31",
+   "referenz": 11.98,
+   "roic": 11.983333333333333,
+   "abweichung": 0.00028
+  },
+  "SIX:ABBN": {
+   "end": "2025-12-31",
+   "referenz": 2.59,
+   "roic": 2.5854724194429273,
+   "abweichung": -0.00175
+  },
+  "SIX:ACLN": {
+   "end": "2025-12-31",
+   "referenz": 2.48,
+   "roic": 2.476628381300017,
+   "abweichung": -0.00136
+  },
+  "SIX:ADEN": {
+   "end": "2025-12-31",
+   "referenz": 1.75,
+   "roic": 1.7441623405557534,
+   "abweichung": -0.00334
+  },
+  "SIX:ALC": {
+   "end": "2025-12-31",
+   "referenz": 1.98,
+   "roic": 1.9750100765820233,
+   "abweichung": -0.00252
+  },
+  "SIX:ALLN": {
+   "end": "2025-12-31",
+   "referenz": 13.28,
+   "roic": 13.280083810469648,
+   "abweichung": 1e-05
+  },
+  "SIX:AVOL": {
+   "end": "2025-12-31",
+   "referenz": 1.36,
+   "roic": 1.3630603787800952,
+   "abweichung": 0.00225
+  },
+  "SIX:BAER": {
+   "end": "2025-12-31",
+   "referenz": 3.71,
+   "roic": 3.716054743748733,
+   "abweichung": 0.00163
+  },
+  "SIX:BARN": {
+   "end": "2026-08-31",
+   "referenz": 28.54,
+   "roic": 28.54348361200322,
+   "abweichung": 0.00012
+  },
+  "SIX:BCVN": {
+   "end": "2025-12-31",
+   "referenz": 5.003106,
+   "roic": 5.0031057795000065,
+   "abweichung": -0.0
+  },
+  "SIX:BEAN": {
+   "end": "2025-12-31",
+   "referenz": 14.77,
+   "roic": 14.766409027212957,
+   "abweichung": -0.00024
+  },
+  "SIX:BKW": {
+   "end": "2025-12-31",
+   "referenz": 6.77,
+   "roic": 6.767792560784755,
+   "abweichung": -0.00033
+  },
+  "SIX:CFR": {
+   "end": "2026-03-31",
+   "referenz": 5.909,
+   "roic": 5.909090909090909,
+   "abweichung": 2e-05
+  },
+  "SIX:CMBN": {
+   "end": "2025-12-31",
+   "referenz": 6.11,
+   "roic": 6.112215437868566,
+   "abweichung": 0.00036
+  },
+  "SIX:COTN": {
+   "end": "2025-12-31",
+   "referenz": 1.57,
+   "roic": 1.571834902228341,
+   "abweichung": 0.00117
+  },
+  "SIX:DKSH": {
+   "end": "2025-12-31",
+   "referenz": 3.12,
+   "roic": 3.117602129127116,
+   "abweichung": -0.00077
+  },
+  "SIX:EMSN": {
+   "end": "2025-12-31",
+   "referenz": 19.966627,
+   "roic": 19.945463317244307,
+   "abweichung": -0.00106
+  },
+  "SIX:FHZN": {
+   "end": "2025-12-31",
+   "referenz": 11.28,
+   "roic": 11.285114660184679,
+   "abweichung": 0.00045
+  },
+  "SIX:GALE": {
+   "end": "2025-12-31",
+   "referenz": 3.63,
+   "roic": 3.6301815239097084,
+   "abweichung": 5e-05
+  },
+  "SIX:GEBN": {
+   "end": "2025-12-31",
+   "referenz": 18.04,
+   "roic": 18.037535453503107,
+   "abweichung": -0.00014
+  },
+  "SIX:GF": {
+   "end": "2025-12-31",
+   "referenz": 1.26,
+   "roic": 1.2563589449219557,
+   "abweichung": -0.00289
+  },
+  "SIX:GIVN": {
+   "end": "2025-12-31",
+   "referenz": 115.46,
+   "roic": 115.45806721470619,
+   "abweichung": -2e-05
+  },
+  "SIX:HOLN": {
+   "end": "2025-12-31",
+   "referenz": 23.79,
+   "roic": 23.78592228123249,
+   "abweichung": -0.00017
+  },
+  "SIX:HUBN": {
+   "end": "2025-12-31",
+   "referenz": 4.03,
+   "roic": 4.027883841093701,
+   "abweichung": -0.00053
+  },
+  "SIX:IFCN": {
+   "end": "2025-12-31",
+   "referenz": 3.51,
+   "roic": 3.5105655685744983,
+   "abweichung": 0.00016
+  },
+  "SIX:KNIN": {
+   "end": "2025-12-31",
+   "referenz": 7.42,
+   "roic": 7.415107548526519,
+   "abweichung": -0.00066
+  },
+  "SIX:LOGN": {
+   "end": "2026-03-31",
+   "referenz": 4.8,
+   "roic": 4.798573626254993,
+   "abweichung": -0.0003
+  },
+  "SIX:LONN": {
+   "end": "2025-12-31",
+   "referenz": -3.93,
+   "roic": -3.9154328022601645,
+   "abweichung": -0.00371
+  },
+  "SIX:MOBN": {
+   "end": "2025-12-31",
+   "referenz": 26.34,
+   "roic": 26.33564582205548,
+   "abweichung": -0.00017
+  },
+  "SIX:NESN": {
+   "end": "2025-12-31",
+   "referenz": 3.51,
+   "roic": 3.5065993788819876,
+   "abweichung": -0.00097
+  },
+  "SIX:NOVN": {
+   "end": "2025-12-31",
+   "referenz": 7.15,
+   "roic": 7.152941176470589,
+   "abweichung": 0.00041
+  },
+  "SIX:PGHN": {
+   "end": "2025-12-31",
+   "referenz": 48.45,
+   "roic": 48.44829417579794,
+   "abweichung": -4e-05
+  },
+  "SIX:PSPN": {
+   "end": "2025-12-31",
+   "referenz": 8.91,
+   "roic": 8.905423621940674,
+   "abweichung": -0.00051
+  },
+  "SIX:SCMN": {
+   "end": "2025-12-31",
+   "referenz": 24.54,
+   "roic": 24.535969509299335,
+   "abweichung": -0.00016
+  },
+  "SIX:SDZ": {
+   "end": "2025-12-31",
+   "referenz": 2.09,
+   "roic": 2.0924908424908426,
+   "abweichung": 0.00119
+  },
+  "SIX:SFSN": {
+   "end": "2025-12-31",
+   "referenz": 5.63,
+   "roic": 5.635658825758244,
+   "abweichung": 0.00101
+  },
+  "SIX:SFZN": {
+   "end": "2025-12-31",
+   "referenz": 3.84,
+   "roic": 3.854181989355164,
+   "abweichung": 0.00369
+  },
+  "SIX:SGSN": {
+   "end": "2025-12-31",
+   "referenz": 3.46,
+   "roic": 3.461139896373057,
+   "abweichung": 0.00033
+  },
+  "SIX:SIKA": {
+   "end": "2025-12-31",
+   "referenz": 6.5,
+   "roic": 6.502966810427081,
+   "abweichung": 0.00046
+  },
+  "SIX:SLHN": {
+   "end": "2025-12-31",
+   "referenz": 43.47,
+   "roic": 43.48352871484802,
+   "abweichung": 0.00031
+  },
+  "SIX:SOON": {
+   "end": "2026-03-31",
+   "referenz": 7.22,
+   "roic": 7.22170761452591,
+   "abweichung": 0.00024
+  },
+  "SIX:SPSN": {
+   "end": "2025-12-31",
+   "referenz": 4.79,
+   "roic": 4.793753586215696,
+   "abweichung": 0.00078
+  },
+  "SIX:SQN": {
+   "end": "2025-12-31",
+   "referenz": 2.422,
+   "roic": 2.4221545443174843,
+   "abweichung": 6e-05
+  },
+  "SIX:SREN": {
+   "end": "2025-12-31",
+   "referenz": 16.146774,
+   "roic": 16.072177776867548,
+   "abweichung": -0.00462
+  },
+  "SIX:STMN": {
+   "end": "2025-12-31",
+   "referenz": 2.23,
+   "roic": 2.229361411877114,
+   "abweichung": -0.00029
+  },
+  "SIX:SUN": {
+   "end": "2025-12-31",
+   "referenz": 8.57,
+   "roic": 8.570193720916441,
+   "abweichung": 2e-05
+  },
+  "SIX:TEMN": {
+   "end": "2025-12-31",
+   "referenz": 4.0,
+   "roic": 3.9972364672364673,
+   "abweichung": -0.00069
+  },
+  "SIX:UBSG": {
+   "end": "2025-12-31",
+   "referenz": 2.36,
+   "roic": 2.36061426644353,
+   "abweichung": 0.00026
+  },
+  "SIX:UHR": {
+   "end": "2025-12-31",
+   "referenz": 0.05,
+   "roic": 0.05,
+   "abweichung": 0.0
+  },
+  "SIX:VATN": {
+   "end": "2025-12-31",
+   "referenz": 9.8,
+   "roic": 9.796383223615369,
+   "abweichung": -0.00037
+  },
+  "SIX:VZN": {
+   "end": "2025-12-31",
+   "referenz": 5.95,
+   "roic": 5.949267658612775,
+   "abweichung": -0.00012
+  },
+  "SIX:ZURN": {
+   "end": "2025-12-31",
+   "referenz": 47.2,
+   "roic": 47.20256871962845,
+   "abweichung": 5e-05
+  },
+  "SKA-B.ST": {
+   "end": "2025-12-31",
+   "referenz": 13.76,
+   "roic": 13.759980305322332,
+   "abweichung": -0.0
+  },
+  "SKF-B.ST": {
+   "end": "2025-12-31",
+   "referenz": 8.62,
+   "roic": 8.604514791650823,
+   "abweichung": -0.0018
+  },
+  "SN.L": {
+   "end": "2025-12-31",
+   "referenz": 0.716,
+   "roic": 0.7159999999450112,
+   "abweichung": -0.0
+  },
+  "STO:AAK": {
+   "end": "2025-12-31",
+   "referenz": 13.16,
+   "roic": 13.158376782486616,
+   "abweichung": -0.00012
+  },
+  "STO:ADDT_B": {
+   "end": "2026-03-31",
+   "referenz": 7.95,
+   "roic": 7.946112992468403,
+   "abweichung": -0.00049
+  },
+  "STO:ALFA": {
+   "end": "2025-12-31",
+   "referenz": 20.01,
+   "roic": 20.013243047445457,
+   "abweichung": 0.00016
+  },
+  "STO:ASSA_B": {
+   "end": "2025-12-31",
+   "referenz": 13.23,
+   "roic": 13.234891643319624,
+   "abweichung": 0.00037
+  },
+  "STO:ATCO_A": {
+   "end": "2025-12-31",
+   "referenz": 5.42,
+   "roic": 5.421699172693894,
+   "abweichung": 0.00031
+  },
+  "STO:AXFO": {
+   "end": "2025-12-31",
+   "referenz": 10.79,
+   "roic": 10.787419201642152,
+   "abweichung": -0.00024
+  },
+  "STO:AZA": {
+   "end": "2025-12-31",
+   "referenz": 16.53,
+   "roic": 16.67317211890485,
+   "abweichung": 0.00866
+  },
+  "STO:BEIJ_B": {
+   "end": "2025-12-31",
+   "referenz": 4.59,
+   "roic": 4.58862624433098,
+   "abweichung": -0.0003
+  },
+  "STO:BOL": {
+   "end": "2025-12-31",
+   "referenz": 33.39,
+   "roic": 33.39086214815489,
+   "abweichung": 3e-05
+  },
+  "STO:CAST": {
+   "end": "2025-12-31",
+   "referenz": 1.91,
+   "roic": 1.9056171009834852,
+   "abweichung": -0.00229
+  },
+  "STO:EPI_A": {
+   "end": "2025-12-31",
+   "referenz": 7.12,
+   "roic": 7.1144296711912745,
+   "abweichung": -0.00078
+  },
+  "STO:EQT": {
+   "end": "2025-12-31",
+   "referenz": 0.618,
+   "roic": 0.6175332101032435,
+   "abweichung": -0.00076
+  },
+  "STO:ERIC_B": {
+   "end": "2025-12-31",
+   "referenz": 8.51,
+   "roic": 8.466385521471565,
+   "abweichung": -0.00513
+  },
+  "STO:ESSITY_B": {
+   "end": "2025-12-31",
+   "referenz": 18.37,
+   "roic": 18.349906697076506,
+   "abweichung": -0.00109
+  },
+  "STO:EVO": {
+   "end": "2025-12-31",
+   "referenz": 5.23,
+   "roic": 5.23751683386462,
+   "abweichung": 0.00144
+  },
+  "STO:GETI_B": {
+   "end": "2025-12-31",
+   "referenz": 8.29,
+   "roic": 8.290193486801043,
+   "abweichung": 2e-05
+  },
+  "STO:HEXA_B": {
+   "end": "2025-12-31",
+   "referenz": 0.228,
+   "roic": 0.2282036667827275,
+   "abweichung": 0.00089
+  },
+  "STO:HM_B": {
+   "end": "2025-11-30",
+   "referenz": 7.58,
+   "roic": 7.579644558434895,
+   "abweichung": -5e-05
+  },
+  "STO:HOLM_B": {
+   "end": "2025-12-31",
+   "referenz": 18.5,
+   "roic": 18.3554251823501,
+   "abweichung": -0.00781
+  },
+  "STO:INDT": {
+   "end": "2025-12-31",
+   "referenz": 7.03,
+   "roic": 7.025632581371096,
+   "abweichung": -0.00062
+  },
+  "STO:INDU_C": {
+   "end": "2025-12-31",
+   "referenz": 81.97,
+   "roic": 81.7460701707956,
+   "abweichung": -0.00273
+  },
+  "STO:LAGR_B": {
+   "end": "2026-03-31",
+   "referenz": 5.81,
+   "roic": 5.809632855410341,
+   "abweichung": -6e-05
+  },
+  "STO:LATO_B": {
+   "end": "2025-12-31",
+   "referenz": 7.67,
+   "roic": 7.670120822981595,
+   "abweichung": 2e-05
+  },
+  "STO:LIFCO_B": {
+   "end": "2025-12-31",
+   "referenz": 8.0,
+   "roic": 7.998391955550693,
+   "abweichung": -0.0002
+  },
+  "STO:LOOMIS": {
+   "end": "2025-12-31",
+   "referenz": 23.21,
+   "roic": 23.212360303078302,
+   "abweichung": 0.0001
+  },
+  "STO:LUND_B": {
+   "end": "2025-12-31",
+   "referenz": 48.7,
+   "roic": 48.70000008507078,
+   "abweichung": 0.0
+  },
+  "STO:MYCR": {
+   "end": "2025-12-31",
+   "referenz": 7.99,
+   "roic": 7.988488383406476,
+   "abweichung": -0.00019
+  },
+  "STO:NIBE_B": {
+   "end": "2025-12-31",
+   "referenz": 1.13,
+   "roic": 1.1294270370313302,
+   "abweichung": -0.00051
+  },
+  "STO:SAAB_B": {
+   "end": "2025-12-31",
+   "referenz": 11.7,
+   "roic": 11.697098141506357,
+   "abweichung": -0.00025
+  },
+  "STO:SAND": {
+   "end": "2025-12-31",
+   "referenz": 11.7,
+   "roic": 11.701477699882986,
+   "abweichung": 0.00013
+  },
+  "STO:SCA_B": {
+   "end": "2025-12-31",
+   "referenz": 4.56,
+   "roic": 4.5450538499865845,
+   "abweichung": -0.00328
+  },
+  "STO:SEB_A": {
+   "end": "2025-12-31",
+   "referenz": 15.43,
+   "roic": 15.423535253227408,
+   "abweichung": -0.00042
+  },
+  "STO:SECT_B": {
+   "end": "2026-04-30",
+   "referenz": 2.93,
+   "roic": 2.9261709016200443,
+   "abweichung": -0.00131
+  },
+  "STO:SECU_B": {
+   "end": "2025-12-31",
+   "referenz": 8.93,
+   "roic": 8.927986203501757,
+   "abweichung": -0.00023
+  },
+  "STO:SHB_A": {
+   "end": "2025-12-31",
+   "referenz": 11.98,
+   "roic": 11.983333333333333,
+   "abweichung": 0.00028
+  },
+  "STO:SKA_B": {
+   "end": "2025-12-31",
+   "referenz": 13.76,
+   "roic": 13.759980305322332,
+   "abweichung": -0.0
+  },
+  "STO:SKF_B": {
+   "end": "2025-12-31",
+   "referenz": 8.62,
+   "roic": 8.604514791650823,
+   "abweichung": -0.0018
+  },
+  "STO:SOBI": {
+   "end": "2025-12-31",
+   "referenz": 1.37,
+   "roic": 1.3751108542882224,
+   "abweichung": 0.00373
+  },
+  "STO:SWEC_B": {
+   "end": "2025-12-31",
+   "referenz": 6.16,
+   "roic": 6.15712775441662,
+   "abweichung": -0.00047
+  },
+  "STO:SWED_A": {
+   "end": "2025-12-31",
+   "referenz": 28.98,
+   "roic": 28.984452764131905,
+   "abweichung": 0.00015
+  },
+  "STO:TEL2_B": {
+   "end": "2025-12-31",
+   "referenz": 6.58,
+   "roic": 6.5843617528906595,
+   "abweichung": 0.00066
+  },
+  "STO:TELIA": {
+   "end": "2025-12-31",
+   "referenz": 0.9,
+   "roic": 0.8964698163063409,
+   "abweichung": -0.00392
+  },
+  "STO:VOLV_B": {
+   "end": "2025-12-31",
+   "referenz": 16.94,
+   "roic": 16.938130022303874,
+   "abweichung": -0.00011
+  },
+  "SWEC-B.ST": {
+   "end": "2025-12-31",
+   "referenz": 6.16,
+   "roic": 6.15712775441662,
+   "abweichung": -0.00047
+  },
+  "SWED-A.ST": {
+   "end": "2025-12-31",
+   "referenz": 28.98,
+   "roic": 28.984452764131905,
+   "abweichung": 0.00015
+  },
+  "TEL2-B.ST": {
+   "end": "2025-12-31",
+   "referenz": 6.58,
+   "roic": 6.5843617528906595,
+   "abweichung": 0.00066
+  },
+  "UU.L": {
+   "end": "2026-03-31",
+   "referenz": 0.858,
+   "roic": 0.8583967232299591,
+   "abweichung": 0.00046
+  },
+  "VIE:ANDR": {
+   "end": "2025-12-31",
+   "referenz": 4.65,
+   "roic": 4.650115685767582,
+   "abweichung": 2e-05
+  },
+  "VIE:BG": {
+   "end": "2025-12-31",
+   "referenz": 10.87,
+   "roic": 10.869999958031864,
+   "abweichung": -0.0
+  },
+  "VIE:VER": {
+   "end": "2025-12-31",
+   "referenz": 4.29,
+   "roic": 4.28708909821648,
+   "abweichung": -0.00068
+  },
+  "VIE:VOE": {
+   "end": "2026-03-31",
+   "referenz": 2.44,
+   "roic": 2.440000000689428,
+   "abweichung": 0.0
+  },
+  "VOLV-B.ST": {
+   "end": "2025-12-31",
+   "referenz": 16.94,
+   "roic": 16.938130022303874,
+   "abweichung": -0.00011
+  },
+  "XETR:ADS": {
+   "end": "2025-12-31",
+   "referenz": 7.51,
+   "roic": 7.504256285360658,
+   "abweichung": -0.00076
+  },
+  "XETR:AIR": {
+   "end": "2025-12-31",
+   "referenz": 6.6,
+   "roic": 6.6014059505217375,
+   "abweichung": 0.00021
+  },
+  "XETR:AIXA": {
+   "end": "2025-12-31",
+   "referenz": 0.76,
+   "roic": 0.7556532486546319,
+   "abweichung": -0.00572
+  },
+  "XETR:BAS": {
+   "end": "2025-12-31",
+   "referenz": 1.81,
+   "roic": 1.8108465120232826,
+   "abweichung": 0.00047
+  },
+  "XETR:BAYN": {
+   "end": "2025-12-31",
+   "referenz": -3.68,
+   "roic": -3.6847784043484455,
+   "abweichung": 0.0013
+  },
+  "XETR:BC8": {
+   "end": "2025-12-31",
+   "referenz": 1.82,
+   "roic": 1.8191349206349205,
+   "abweichung": -0.00048
+  },
+  "XETR:BEI": {
+   "end": "2025-12-31",
+   "referenz": 4.25,
+   "roic": 4.248322417105253,
+   "abweichung": -0.00039
+  },
+  "XETR:BNR": {
+   "end": "2025-12-31",
+   "referenz": 1.83,
+   "roic": 1.832409972299169,
+   "abweichung": 0.00132
+  },
+  "XETR:CBK": {
+   "end": "2025-12-31",
+   "referenz": 2.39393,
+   "roic": 2.3939295309497264,
+   "abweichung": -0.0
+  },
+  "XETR:CON": {
+   "end": "2025-12-31",
+   "referenz": -0.83,
+   "roic": -0.825,
+   "abweichung": -0.00602
+  },
+  "XETR:DB1": {
+   "end": "2025-12-31",
+   "referenz": 10.9,
+   "roic": 10.89568541780448,
+   "abweichung": -0.0004
+  },
+  "XETR:DHER": {
+   "end": "2025-12-31",
+   "referenz": -2.62,
+   "roic": -2.621489584693635,
+   "abweichung": 0.00057
+  },
+  "XETR:DHL": {
+   "end": "2025-12-31",
+   "referenz": 3.04,
+   "roic": 3.04377666801211,
+   "abweichung": 0.00124
+  },
+  "XETR:DTE": {
+   "end": "2025-12-31",
+   "referenz": 1.97,
+   "roic": 1.9726955450626156,
+   "abweichung": 0.00137
+  },
+  "XETR:DTG": {
+   "end": "2025-12-31",
+   "referenz": 2.56,
+   "roic": 2.5617685305591675,
+   "abweichung": 0.00069
+  },
+  "XETR:ENR": {
+   "end": "2026-09-30",
+   "referenz": 4.37,
+   "roic": 4.370000001051203,
+   "abweichung": 0.0
+  },
+  "XETR:EOAN": {
+   "end": "2025-12-31",
+   "referenz": 0.66,
+   "roic": 0.6636050516647531,
+   "abweichung": 0.00546
+  },
+  "XETR:EVD": {
+   "end": "2025-12-31",
+   "referenz": 2.89,
+   "roic": 2.888438848103943,
+   "abweichung": -0.00054
+  },
+  "XETR:EVK": {
+   "end": "2025-12-31",
+   "referenz": 0.57,
+   "roic": 0.5686695278969958,
+   "abweichung": -0.00233
+  },
+  "XETR:FME": {
+   "end": "2025-12-31",
+   "referenz": 3.36,
+   "roic": 3.3598855320094065,
+   "abweichung": -3e-05
+  },
+  "XETR:FNTN": {
+   "end": "2025-12-31",
+   "referenz": 2.3,
+   "roic": 2.2998847048214968,
+   "abweichung": -5e-05
+  },
+  "XETR:FRE": {
+   "end": "2025-12-31",
+   "referenz": 2.24,
+   "roic": 2.244169645042865,
+   "abweichung": 0.00186
+  },
+  "XETR:FTK": {
+   "end": "2025-12-31",
+   "referenz": 1.5,
+   "roic": 1.4953359966846052,
+   "abweichung": -0.00311
+  },
+  "XETR:G1A": {
+   "end": "2025-12-31",
+   "referenz": 2.54,
+   "roic": 2.538399754751686,
+   "abweichung": -0.00063
+  },
+  "XETR:G24": {
+   "end": "2025-12-31",
+   "referenz": 3.33,
+   "roic": 3.328451739079046,
+   "abweichung": -0.00046
+  },
+  "XETR:GBF": {
+   "end": "2025-12-31",
+   "referenz": 4.7,
+   "roic": 4.702710789458756,
+   "abweichung": 0.00058
+  },
+  "XETR:HAG": {
+   "end": "2025-12-31",
+   "referenz": 0.77,
+   "roic": 0.7672413793103449,
+   "abweichung": -0.00358
+  },
+  "XETR:HEI": {
+   "end": "2025-12-31",
+   "referenz": 10.92,
+   "roic": 10.923570463755066,
+   "abweichung": 0.00033
+  },
+  "XETR:HNR1": {
+   "end": "2025-12-31",
+   "referenz": 21.9,
+   "roic": 21.903529393678216,
+   "abweichung": 0.00016
+  },
+  "XETR:HOT": {
+   "end": "2025-12-31",
+   "referenz": 11.99,
+   "roic": 11.993048725378133,
+   "abweichung": 0.00025
+  },
+  "XETR:KBX": {
+   "end": "2025-12-31",
+   "referenz": 3.31,
+   "roic": 3.3126550868486353,
+   "abweichung": 0.0008
+  },
+  "XETR:KGX": {
+   "end": "2025-12-31",
+   "referenz": 1.75,
+   "roic": 1.7551487414187643,
+   "abweichung": 0.00294
+  },
+  "XETR:LHA": {
+   "end": "2025-12-31",
+   "referenz": 1.12,
+   "roic": 1.1173769262389066,
+   "abweichung": -0.00234
+  },
+  "XETR:MBG": {
+   "end": "2025-12-31",
+   "referenz": 5.34,
+   "roic": 5.341853699085619,
+   "abweichung": 0.00035
+  },
+  "XETR:MRK": {
+   "end": "2025-12-31",
+   "referenz": 6.0,
+   "roic": 5.998465266901183,
+   "abweichung": -0.00026
+  },
+  "XETR:MTX": {
+   "end": "2025-12-31",
+   "referenz": 18.49,
+   "roic": 18.436906040373195,
+   "abweichung": -0.00287
+  },
+  "XETR:MUV2": {
+   "end": "2025-12-31",
+   "referenz": 47.15,
+   "roic": 47.15388390232842,
+   "abweichung": 8e-05
+  },
+  "XETR:NDA": {
+   "end": "2025-09-30",
+   "referenz": 12.34,
+   "roic": 12.345679012345679,
+   "abweichung": 0.00046
+  },
+  "XETR:NDX1": {
+   "end": "2025-12-31",
+   "referenz": 1.13,
+   "roic": 1.1300000004940756,
+   "abweichung": 0.0
+  },
+  "XETR:NEM": {
+   "end": "2025-12-31",
+   "referenz": 1.88,
+   "roic": 1.8813288019368963,
+   "abweichung": 0.00071
+  },
+  "XETR:P911": {
+   "end": "2025-12-31",
+   "referenz": 0.47,
+   "roic": 0.47310647639956094,
+   "abweichung": 0.00661
+  },
+  "XETR:PUM": {
+   "end": "2025-12-31",
+   "referenz": -4.38,
+   "roic": -4.375288125940463,
+   "abweichung": -0.00108
+  },
+  "XETR:QIA": {
+   "end": "2025-12-31",
+   "referenz": 2.042105,
+   "roic": 2.043321021852878,
+   "abweichung": 0.0006
+  },
+  "XETR:R3NK": {
+   "end": "2025-12-31",
+   "referenz": 1.0,
+   "roic": 1.0026073926073926,
+   "abweichung": 0.00261
+  },
+  "XETR:RAA": {
+   "end": "2025-12-31",
+   "referenz": 22.33,
+   "roic": 22.32603342128408,
+   "abweichung": -0.00018
+  },
+  "XETR:RWE": {
+   "end": "2025-12-31",
+   "referenz": 4.3,
+   "roic": 4.302910614624949,
+   "abweichung": 0.00068
+  },
+  "XETR:SAP": {
+   "end": "2025-12-31",
+   "referenz": 6.1,
+   "roic": 6.094468085106383,
+   "abweichung": -0.00091
+  },
+  "XETR:SDF": {
+   "end": "2025-12-31",
+   "referenz": -6.01,
+   "roic": -6.006700167504188,
+   "abweichung": -0.00055
+  },
+  "XETR:SY1": {
+   "end": "2025-12-31",
+   "referenz": 1.78,
+   "roic": 1.7838544463258728,
+   "abweichung": 0.00217
+  },
+  "XETR:TKA": {
+   "end": "2025-09-30",
+   "referenz": 0.75,
+   "roic": 0.7469498651635821,
+   "abweichung": -0.00407
+  },
+  "XETR:TLX": {
+   "end": "2025-12-31",
+   "referenz": 9.6,
+   "roic": 9.60387906251781,
+   "abweichung": 0.0004
+  },
+  "XETR:VNA": {
+   "end": "2025-12-31",
+   "referenz": 4.33,
+   "roic": 4.35973866337612,
+   "abweichung": 0.00687
+  },
+  "XETR:ZAL": {
+   "end": "2025-12-31",
+   "referenz": 0.82,
+   "roic": 0.8172492401215805,
+   "abweichung": -0.00335
+  }
+ },
+ "lauf": "https://github.com/daisyscalling-ux/ValueApp/actions/runs/47140455990",
+ "messung": "eps_zweitquelle_messung_2026-12-03.json"
+}

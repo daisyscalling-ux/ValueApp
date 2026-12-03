@@ -1,0 +1,6271 @@
+{
+"method": "eps_zweitquelle_messung_v1",
+"gemessen": "2026-12-03T15:47:03.873449+00:00",
+"lauf": "https://github.com/daisyscalling-ux/ValueApp/actions/runs/47140455990",
+"referenz": "EPS des Jahresabschlusses (Yahoo oder eps_frueherer_abruf_v1)",
+"ergebnis": {
+"edinet": {
+"≤1 %": 204,
+"Quelle offen: EDINET: Titel nicht erfasst": 9,
+">5 %": 2,
+"fehlt": 2,
+"Quelle offen: EDINET: Jahresgewinn weicht vom Abschluss ab (andere Abgrenzung)": 4,
+"≤5 %": 2,
+"Quelle offen: EDINET: kein Bericht zum Stichtag": 1
+},
+"roic": {
+"Quelle offen: ROIC: kein Jahr zum Stichtag": 26,
+"≤1 %": 492,
+">5 %": 49,
+"≤5 %": 65,
+"Quelle offen: ROIC: verwässertes EPS fehlt": 9,
+"fehlt": 23,
+"Quelle offen: ROIC: Währung EUR statt USD": 1,
+"Quelle offen: ROIC: Währung GBP statt USD": 1
+}
+},
+"roic_eps_felder": {
+"is_avg_num_sh_for_eps": 1919,
+"eps": 1919,
+"eps_cont_ops": 1919,
+"is_sh_for_diluted_eps": 1919,
+"diluted_eps": 1919,
+"dil_eps_cont_ops": 1919
+},
+"titel": {
+"edinet": {
+"TSE:1332": {
+"band": "≤1 %",
+"referenz": 90.17,
+"zweitquelle": 90.17,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:1605": {
+"band": "≤1 %",
+"referenz": 330.56,
+"zweitquelle": 330.56,
+"end": "2025-12-31",
+"currency": "JPY"
+},
+"TSE:1721": {
+"band": "≤1 %",
+"referenz": 309.71,
+"zweitquelle": 309.71,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:1801": {
+"band": "≤1 %",
+"referenz": 1025.53,
+"zweitquelle": 1025.53,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:1802": {
+"band": "≤1 %",
+"referenz": 249.42,
+"zweitquelle": 249.42,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:1803": {
+"band": "≤1 %",
+"referenz": 186.68,
+"zweitquelle": 186.68,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:1808": {
+"band": "≤1 %",
+"referenz": 204.54,
+"zweitquelle": 204.54,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:1812": {
+"band": "≤1 %",
+"referenz": 379.81,
+"zweitquelle": 379.81,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:1925": {
+"band": "≤1 %",
+"referenz": 283.235,
+"zweitquelle": 283.235,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:1928": {
+"band": "≤1 %",
+"referenz": 357.98,
+"zweitquelle": 357.98,
+"end": "2026-01-31",
+"currency": "JPY"
+},
+"TSE:1963": {
+"band": "≤1 %",
+"referenz": 172.94,
+"zweitquelle": 172.94,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:2002": {
+"band": "≤1 %",
+"referenz": 113.33,
+"zweitquelle": 113.33,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:2269": {
+"band": "≤1 %",
+"referenz": 129.42,
+"zweitquelle": 129.42,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:2282": {
+"band": "≤1 %",
+"referenz": 120.376667,
+"zweitquelle": 120.37666666666667,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:2413": {
+"band": "≤1 %",
+"referenz": 72.5,
+"zweitquelle": 72.5,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:2432": {
+"band": "≤1 %",
+"referenz": 170.95,
+"zweitquelle": 170.95,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:2501": {
+"band": "≤1 %",
+"referenz": 49.99,
+"zweitquelle": 49.99,
+"end": "2025-12-31",
+"currency": "JPY"
+},
+"TSE:2502": {
+"band": "≤1 %",
+"referenz": 81.26,
+"zweitquelle": 81.26,
+"end": "2025-12-31",
+"currency": "JPY"
+},
+"TSE:2503": {
+"band": "≤1 %",
+"referenz": 182.13,
+"zweitquelle": 182.13,
+"end": "2025-12-31",
+"currency": "JPY"
+},
+"TSE:2768": {
+"band": "≤1 %",
+"referenz": 494.84,
+"zweitquelle": 494.84,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:2801": {
+"band": "≤1 %",
+"referenz": 65.99,
+"zweitquelle": 65.99,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:2802": {
+"band": "≤1 %",
+"referenz": 138.36,
+"zweitquelle": 138.36,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:285A": {
+"band": "≤1 %",
+"referenz": 336.383333,
+"zweitquelle": 336.3833333333333,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:2871": {
+"band": "≤1 %",
+"referenz": 109.07,
+"zweitquelle": 109.07,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:2914": {
+"band": "≤1 %",
+"referenz": 287.33,
+"zweitquelle": 287.33,
+"end": "2025-12-31",
+"currency": "JPY"
+},
+"TSE:3086": {
+"band": "≤1 %",
+"referenz": 112.8,
+"zweitquelle": 112.8,
+"end": "2026-02-28",
+"currency": "JPY"
+},
+"TSE:3092": {
+"band": "≤1 %",
+"referenz": 54.11,
+"zweitquelle": 54.11,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:3099": {
+"band": "≤1 %",
+"referenz": 106.895,
+"zweitquelle": 106.895,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:3289": {
+"band": "≤1 %",
+"referenz": 135.45,
+"zweitquelle": 135.45,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:3382": {
+"band": "≤1 %",
+"referenz": 118.81,
+"zweitquelle": 118.8,
+"end": "2026-02-28",
+"currency": "JPY"
+},
+"TSE:3401": {
+"band": "≤1 %",
+"referenz": -456.33,
+"zweitquelle": -456.33,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:3402": {
+"band": "≤1 %",
+"referenz": 52.87,
+"zweitquelle": 52.87,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:3405": {
+"band": "≤1 %",
+"referenz": 23.6,
+"zweitquelle": 23.6,
+"end": "2025-12-31",
+"currency": "JPY"
+},
+"TSE:3407": {
+"band": "≤1 %",
+"referenz": 116.97,
+"zweitquelle": 116.97,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:3436": {
+"band": "≤1 %",
+"referenz": -33.6,
+"zweitquelle": -33.6,
+"end": "2025-12-31",
+"currency": "JPY"
+},
+"TSE:3659": {
+"band": "≤1 %",
+"referenz": 114.11,
+"zweitquelle": 114.11,
+"end": "2025-12-31",
+"currency": "JPY"
+},
+"TSE:3697": {
+"band": "≤1 %",
+"referenz": 33.9,
+"zweitquelle": 33.9,
+"end": "2025-08-31",
+"currency": "JPY"
+},
+"TSE:3861": {
+"band": "≤1 %",
+"referenz": 61.09,
+"zweitquelle": 61.09,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:4004": {
+"band": "≤1 %",
+"referenz": 160.49,
+"zweitquelle": 160.49,
+"end": "2025-12-31",
+"currency": "JPY"
+},
+"TSE:4005": {
+"band": "≤1 %",
+"referenz": 37.15,
+"zweitquelle": 37.15,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:4021": {
+"band": "≤1 %",
+"referenz": 368.26,
+"zweitquelle": 368.26,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:4042": {
+"band": "≤1 %",
+"referenz": 132.38,
+"zweitquelle": 132.38,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:4043": {
+"band": "≤1 %",
+"referenz": 308.64,
+"zweitquelle": 308.64,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:4061": {
+"band": "≤1 %",
+"referenz": 182.1,
+"zweitquelle": 182.1,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:4062": {
+"band": "≤1 %",
+"referenz": 107.455,
+"zweitquelle": 107.455,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:4063": {
+"band": "≤1 %",
+"referenz": 252.49,
+"zweitquelle": 252.49,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:4151": {
+"band": "≤1 %",
+"referenz": 128.07,
+"zweitquelle": 128.07,
+"end": "2025-12-31",
+"currency": "JPY"
+},
+"TSE:4183": {
+"band": "≤1 %",
+"referenz": 91.62,
+"zweitquelle": 91.62,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:4188": {
+"band": "≤1 %",
+"referenz": 8.63,
+"zweitquelle": 8.63,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:4208": {
+"band": "≤1 %",
+"referenz": 245.73,
+"zweitquelle": 245.73,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:4307": {
+"band": "≤1 %",
+"referenz": 26.62,
+"zweitquelle": 26.62,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:4324": {
+"band": "≤1 %",
+"referenz": -1262.04,
+"zweitquelle": -1262.04,
+"end": "2025-12-31",
+"currency": "JPY"
+},
+"TSE:4385": {
+"band": "Quelle offen: EDINET: Titel nicht erfasst",
+"referenz": 209.06,
+"zweitquelle": null,
+"end": "2026-06-30",
+"currency": "JPY"
+},
+"TSE:4452": {
+"band": "≤1 %",
+"referenz": 130.151302,
+"zweitquelle": 130.15,
+"end": "2025-12-31",
+"currency": "JPY"
+},
+"TSE:4502": {
+"band": ">5 %",
+"referenz": 119.64,
+"zweitquelle": -96.75,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:4503": {
+"band": "≤1 %",
+"referenz": 162.22,
+"zweitquelle": 162.22,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:4506": {
+"band": "≤1 %",
+"referenz": 268.99,
+"zweitquelle": 268.99,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:4507": {
+"band": "≤1 %",
+"referenz": 241.04,
+"zweitquelle": 241.04,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:4519": {
+"band": "fehlt",
+"referenz": null,
+"zweitquelle": 263.72,
+"end": "2025-12-31",
+"currency": "JPY"
+},
+"TSE:4523": {
+"band": "≤1 %",
+"referenz": 136.78,
+"zweitquelle": 136.78,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:4543": {
+"band": "≤1 %",
+"referenz": 92.12,
+"zweitquelle": 92.12,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:4568": {
+"band": "Quelle offen: EDINET: Jahresgewinn weicht vom Abschluss ab (andere Abgrenzung)",
+"referenz": 140.37,
+"zweitquelle": null,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:4578": {
+"band": "≤1 %",
+"referenz": 685.06,
+"zweitquelle": 685.06,
+"end": "2025-12-31",
+"currency": "JPY"
+},
+"TSE:4661": {
+"band": "≤1 %",
+"referenz": 74.34,
+"zweitquelle": 74.34,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:4689": {
+"band": "fehlt",
+"referenz": null,
+"zweitquelle": 27.85,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:4704": {
+"band": "≤1 %",
+"referenz": 260.9,
+"zweitquelle": 260.9,
+"end": "2025-12-31",
+"currency": "JPY"
+},
+"TSE:4751": {
+"band": "≤1 %",
+"referenz": 58.96,
+"zweitquelle": 58.96,
+"end": "2025-09-30",
+"currency": "JPY"
+},
+"TSE:4755": {
+"band": "≤1 %",
+"referenz": -82.26,
+"zweitquelle": -82.26,
+"end": "2025-12-31",
+"currency": "JPY"
+},
+"TSE:4901": {
+"band": "≤1 %",
+"referenz": 229.45,
+"zweitquelle": 229.45,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:4902": {
+"band": "≤1 %",
+"referenz": 61.06,
+"zweitquelle": 61.06,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:4911": {
+"band": "≤1 %",
+"referenz": -101.83,
+"zweitquelle": -101.83,
+"end": "2025-12-31",
+"currency": "JPY"
+},
+"TSE:5019": {
+"band": "≤1 %",
+"referenz": 140.38,
+"zweitquelle": 140.38,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:5020": {
+"band": "≤1 %",
+"referenz": 96.0,
+"zweitquelle": 96.0,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:5101": {
+"band": "≤1 %",
+"referenz": 668.55,
+"zweitquelle": 666.55,
+"end": "2025-12-31",
+"currency": "JPY"
+},
+"TSE:5108": {
+"band": "≤5 %",
+"referenz": 256.364431,
+"zweitquelle": 245.77,
+"end": "2025-12-31",
+"currency": "JPY"
+},
+"TSE:5201": {
+"band": "≤1 %",
+"referenz": 325.67,
+"zweitquelle": 325.67,
+"end": "2025-12-31",
+"currency": "JPY"
+},
+"TSE:5214": {
+"band": "≤1 %",
+"referenz": 382.33,
+"zweitquelle": 382.33,
+"end": "2025-12-31",
+"currency": "JPY"
+},
+"TSE:5233": {
+"band": "≤1 %",
+"referenz": 227.86,
+"zweitquelle": 227.86,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:5301": {
+"band": "≤1 %",
+"referenz": 94.05,
+"zweitquelle": 94.05,
+"end": "2025-12-31",
+"currency": "JPY"
+},
+"TSE:5332": {
+"band": "≤1 %",
+"referenz": 242.91,
+"zweitquelle": 242.91,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:5333": {
+"band": "≤1 %",
+"referenz": 206.02,
+"zweitquelle": 206.02,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:5401": {
+"band": "≤1 %",
+"referenz": 3.28,
+"zweitquelle": 3.28,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:5406": {
+"band": "≤1 %",
+"referenz": 237.8,
+"zweitquelle": 237.8,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:5411": {
+"band": "≤1 %",
+"referenz": 105.47,
+"zweitquelle": 105.47,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:543A": {
+"band": "Quelle offen: EDINET: Titel nicht erfasst",
+"referenz": 145.48,
+"zweitquelle": null,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:5631": {
+"band": "≤1 %",
+"referenz": 261.38,
+"zweitquelle": 261.38,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:5706": {
+"band": "≤1 %",
+"referenz": 159.545,
+"zweitquelle": 159.54500000000002,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:5711": {
+"band": "≤1 %",
+"referenz": 310.56,
+"zweitquelle": 310.56,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:5713": {
+"band": "≤1 %",
+"referenz": 649.53,
+"zweitquelle": 649.53,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:5714": {
+"band": "≤1 %",
+"referenz": 1049.83,
+"zweitquelle": 1049.83,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:5801": {
+"band": "≤1 %",
+"referenz": 103.017,
+"zweitquelle": 103.01700000000001,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:5802": {
+"band": "≤1 %",
+"referenz": 118.445,
+"zweitquelle": 118.445,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:5803": {
+"band": "≤1 %",
+"referenz": 94.93,
+"zweitquelle": 94.93,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:5831": {
+"band": "≤1 %",
+"referenz": 167.64,
+"zweitquelle": 167.64,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6098": {
+"band": "≤1 %",
+"referenz": 347.59,
+"zweitquelle": 347.59,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6103": {
+"band": "≤1 %",
+"referenz": 208.03,
+"zweitquelle": 208.03,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6113": {
+"band": "≤5 %",
+"referenz": 98.72,
+"zweitquelle": 96.67,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6146": {
+"band": "≤1 %",
+"referenz": 1249.84,
+"zweitquelle": 1245.9,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6178": {
+"band": "≤1 %",
+"referenz": 129.14,
+"zweitquelle": 129.14,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6273": {
+"band": "≤1 %",
+"referenz": 2640.04,
+"zweitquelle": 2640.04,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6301": {
+"band": "≤1 %",
+"referenz": 413.9,
+"zweitquelle": 413.9,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6302": {
+"band": ">5 %",
+"referenz": 5331.01,
+"zweitquelle": 257.42,
+"end": "2025-12-31",
+"currency": "JPY"
+},
+"TSE:6305": {
+"band": "≤1 %",
+"referenz": 344.06,
+"zweitquelle": 344.06,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6326": {
+"band": "≤1 %",
+"referenz": 163.44,
+"zweitquelle": 163.44,
+"end": "2025-12-31",
+"currency": "JPY"
+},
+"TSE:6361": {
+"band": "≤1 %",
+"referenz": 166.15,
+"zweitquelle": 166.15,
+"end": "2025-12-31",
+"currency": "JPY"
+},
+"TSE:6367": {
+"band": "≤1 %",
+"referenz": 939.14,
+"zweitquelle": 939.14,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6471": {
+"band": "≤1 %",
+"referenz": 46.53,
+"zweitquelle": 46.53,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6472": {
+"band": "≤1 %",
+"referenz": 23.4,
+"zweitquelle": 23.4,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6473": {
+"band": "≤1 %",
+"referenz": 37.6,
+"zweitquelle": 37.6,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6479": {
+"band": "≤1 %",
+"referenz": 246.59,
+"zweitquelle": 246.59,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6501": {
+"band": "≤1 %",
+"referenz": 176.63,
+"zweitquelle": 176.63,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6503": {
+"band": "≤1 %",
+"referenz": 198.31,
+"zweitquelle": 198.31,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6504": {
+"band": "≤1 %",
+"referenz": 665.18,
+"zweitquelle": 665.18,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6506": {
+"band": "≤1 %",
+"referenz": 135.71,
+"zweitquelle": 135.71,
+"end": "2026-02-28",
+"currency": "JPY"
+},
+"TSE:6526": {
+"band": "≤1 %",
+"referenz": 49.44,
+"zweitquelle": 49.44,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6532": {
+"band": "≤1 %",
+"referenz": 249.16,
+"zweitquelle": 249.16,
+"end": "2026-02-28",
+"currency": "JPY"
+},
+"TSE:6645": {
+"band": "≤1 %",
+"referenz": 144.8,
+"zweitquelle": 144.8,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6701": {
+"band": "≤1 %",
+"referenz": 202.95,
+"zweitquelle": 202.95,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6702": {
+"band": "≤1 %",
+"referenz": 254.05,
+"zweitquelle": 254.05,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6723": {
+"band": "≤1 %",
+"referenz": -28.65,
+"zweitquelle": -28.65,
+"end": "2025-12-31",
+"currency": "JPY"
+},
+"TSE:6724": {
+"band": "≤1 %",
+"referenz": 56.81,
+"zweitquelle": 56.81,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6752": {
+"band": "≤1 %",
+"referenz": 81.17,
+"zweitquelle": 81.17,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6753": {
+"band": "≤1 %",
+"referenz": 73.05,
+"zweitquelle": 73.05,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6758": {
+"band": "≤1 %",
+"referenz": -54.7,
+"zweitquelle": -54.36,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6762": {
+"band": "≤1 %",
+"referenz": 102.97,
+"zweitquelle": 102.97,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6770": {
+"band": "≤1 %",
+"referenz": 134.77,
+"zweitquelle": 134.77,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6841": {
+"band": "≤1 %",
+"referenz": 227.72,
+"zweitquelle": 227.72,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6857": {
+"band": "≤1 %",
+"referenz": 513.3,
+"zweitquelle": 513.3,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6861": {
+"band": "Quelle offen: EDINET: kein Bericht zum Stichtag",
+"referenz": 1835.63,
+"zweitquelle": null,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6902": {
+"band": "≤1 %",
+"referenz": 162.96,
+"zweitquelle": 162.96,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6920": {
+"band": "≤1 %",
+"referenz": 862.26,
+"zweitquelle": 862.26,
+"end": "2026-06-30",
+"currency": "JPY"
+},
+"TSE:6954": {
+"band": "≤1 %",
+"referenz": 178.47,
+"zweitquelle": 178.47,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6963": {
+"band": "≤1 %",
+"referenz": -410.387586,
+"zweitquelle": -410.46,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6971": {
+"band": "≤1 %",
+"referenz": 102.7,
+"zweitquelle": 102.7,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6976": {
+"band": "≤1 %",
+"referenz": 107.55,
+"zweitquelle": 107.55,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6981": {
+"band": "≤1 %",
+"referenz": 127.65,
+"zweitquelle": 127.65,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:6988": {
+"band": "≤1 %",
+"referenz": 197.11,
+"zweitquelle": 197.11,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:7004": {
+"band": "≤1 %",
+"referenz": 66.2,
+"zweitquelle": 66.2,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:7011": {
+"band": "Quelle offen: EDINET: Jahresgewinn weicht vom Abschluss ab (andere Abgrenzung)",
+"referenz": 98.84,
+"zweitquelle": null,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:7012": {
+"band": "≤1 %",
+"referenz": 129.41,
+"zweitquelle": 129.41,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:7013": {
+"band": "≤1 %",
+"referenz": 151.86,
+"zweitquelle": 151.86,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:7186": {
+"band": "Quelle offen: EDINET: Titel nicht erfasst",
+"referenz": 94.02,
+"zweitquelle": null,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:7201": {
+"band": "≤1 %",
+"referenz": -152.58,
+"zweitquelle": -152.58,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:7202": {
+"band": "≤1 %",
+"referenz": 193.07,
+"zweitquelle": 193.07,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:7203": {
+"band": "≤1 %",
+"referenz": 295.25,
+"zweitquelle": 295.25,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:7211": {
+"band": "≤1 %",
+"referenz": 7.48,
+"zweitquelle": 7.48,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:7261": {
+"band": "≤1 %",
+"referenz": 55.6,
+"zweitquelle": 55.6,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:7267": {
+"band": "≤1 %",
+"referenz": -106.06,
+"zweitquelle": -106.06,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:7269": {
+"band": "≤1 %",
+"referenz": 227.66,
+"zweitquelle": 227.66,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:7270": {
+"band": "≤1 %",
+"referenz": 125.49,
+"zweitquelle": 125.49,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:7272": {
+"band": "Quelle offen: EDINET: Titel nicht erfasst",
+"referenz": 160.58,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "JPY"
+},
+"TSE:7453": {
+"band": "≤1 %",
+"referenz": 143.84,
+"zweitquelle": 143.84,
+"end": "2026-08-31",
+"currency": "JPY"
+},
+"TSE:7532": {
+"band": "≤1 %",
+"referenz": 36.84,
+"zweitquelle": 36.71,
+"end": "2026-06-30",
+"currency": "JPY"
+},
+"TSE:7731": {
+"band": "≤1 %",
+"referenz": -261.57,
+"zweitquelle": -261.57,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:7733": {
+"band": "≤1 %",
+"referenz": 61.2,
+"zweitquelle": 61.2,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:7735": {
+"band": "≤1 %",
+"referenz": 486.63,
+"zweitquelle": 486.63,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:7741": {
+"band": "≤1 %",
+"referenz": 743.82,
+"zweitquelle": 743.82,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:7751": {
+"band": "≤1 %",
+"referenz": 367.25,
+"zweitquelle": 367.25,
+"end": "2025-12-31",
+"currency": "JPY"
+},
+"TSE:7752": {
+"band": "≤1 %",
+"referenz": 97.66,
+"zweitquelle": 97.66,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:7832": {
+"band": "≤1 %",
+"referenz": 217.49,
+"zweitquelle": 217.49,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:7911": {
+"band": "≤1 %",
+"referenz": 113.535,
+"zweitquelle": 113.535,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:7912": {
+"band": "≤1 %",
+"referenz": 235.45,
+"zweitquelle": 235.45,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:7951": {
+"band": "≤1 %",
+"referenz": 52.7,
+"zweitquelle": 52.7,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:7974": {
+"band": "≤1 %",
+"referenz": 364.51,
+"zweitquelle": 364.51,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:8001": {
+"band": "≤1 %",
+"referenz": 128.0,
+"zweitquelle": 128.0,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:8002": {
+"band": "≤1 %",
+"referenz": 330.09,
+"zweitquelle": 330.09,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:8015": {
+"band": "Quelle offen: EDINET: Titel nicht erfasst",
+"referenz": 350.95,
+"zweitquelle": null,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:8031": {
+"band": "≤1 %",
+"referenz": 290.86,
+"zweitquelle": 290.86,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:8035": {
+"band": "≤1 %",
+"referenz": 250.176,
+"zweitquelle": 250.17600000000002,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:8053": {
+"band": "≤1 %",
+"referenz": 124.665,
+"zweitquelle": 124.665,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:8058": {
+"band": "≤1 %",
+"referenz": 209.78,
+"zweitquelle": 209.78,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:8233": {
+"band": "≤1 %",
+"referenz": -27.44,
+"zweitquelle": -27.44,
+"end": "2026-02-28",
+"currency": "JPY"
+},
+"TSE:8252": {
+"band": "≤1 %",
+"referenz": 158.35,
+"zweitquelle": 158.35,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:8253": {
+"band": "≤1 %",
+"referenz": 424.61,
+"zweitquelle": 424.61,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:8267": {
+"band": "≤1 %",
+"referenz": 26.85,
+"zweitquelle": 26.85,
+"end": "2026-02-28",
+"currency": "JPY"
+},
+"TSE:8304": {
+"band": "≤1 %",
+"referenz": 185.41,
+"zweitquelle": 185.41,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:8306": {
+"band": "≤1 %",
+"referenz": 212.33,
+"zweitquelle": 212.33,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:8308": {
+"band": "≤1 %",
+"referenz": 113.81,
+"zweitquelle": 113.81,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:8309": {
+"band": "≤1 %",
+"referenz": 112.89,
+"zweitquelle": 112.89,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:8316": {
+"band": "≤1 %",
+"referenz": 205.94,
+"zweitquelle": 205.94,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:8331": {
+"band": "≤1 %",
+"referenz": 133.75,
+"zweitquelle": 133.75,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:8354": {
+"band": "≤1 %",
+"referenz": 451.99,
+"zweitquelle": 451.99,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:8411": {
+"band": "≤1 %",
+"referenz": 502.92,
+"zweitquelle": 502.92,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:8591": {
+"band": "≤1 %",
+"referenz": 399.4,
+"zweitquelle": 399.4,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:8601": {
+"band": "≤1 %",
+"referenz": 124.15,
+"zweitquelle": 124.15,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:8604": {
+"band": "≤1 %",
+"referenz": 118.99,
+"zweitquelle": 118.99,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:8630": {
+"band": "Quelle offen: EDINET: Jahresgewinn weicht vom Abschluss ab (andere Abgrenzung)",
+"referenz": 701.03,
+"zweitquelle": null,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:8697": {
+"band": "Quelle offen: EDINET: Jahresgewinn weicht vom Abschluss ab (andere Abgrenzung)",
+"referenz": 76.81,
+"zweitquelle": null,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:8725": {
+"band": "Quelle offen: EDINET: Titel nicht erfasst",
+"referenz": 528.8,
+"zweitquelle": null,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:8750": {
+"band": "≤1 %",
+"referenz": 119.82,
+"zweitquelle": 119.82,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:8766": {
+"band": "Quelle offen: EDINET: Titel nicht erfasst",
+"referenz": 18.61,
+"zweitquelle": null,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:8795": {
+"band": "Quelle offen: EDINET: Titel nicht erfasst",
+"referenz": 289.597616,
+"zweitquelle": null,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:8801": {
+"band": "≤1 %",
+"referenz": 101.0,
+"zweitquelle": 101.0,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:8802": {
+"band": "≤1 %",
+"referenz": 181.8,
+"zweitquelle": 181.8,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:8804": {
+"band": "≤1 %",
+"referenz": 283.08,
+"zweitquelle": 283.08,
+"end": "2025-12-31",
+"currency": "JPY"
+},
+"TSE:8830": {
+"band": "≤1 %",
+"referenz": 228.42,
+"zweitquelle": 228.42,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:9001": {
+"band": "≤1 %",
+"referenz": 282.92,
+"zweitquelle": 282.92,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:9005": {
+"band": "≤1 %",
+"referenz": 152.25,
+"zweitquelle": 152.25,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:9007": {
+"band": "Quelle offen: EDINET: Titel nicht erfasst",
+"referenz": 108.25,
+"zweitquelle": null,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:9008": {
+"band": "≤1 %",
+"referenz": 73.0,
+"zweitquelle": 73.0,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:9009": {
+"band": "≤1 %",
+"referenz": 99.59,
+"zweitquelle": 99.59,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:9020": {
+"band": "≤1 %",
+"referenz": 219.42,
+"zweitquelle": 219.42,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:9021": {
+"band": "≤1 %",
+"referenz": 277.73,
+"zweitquelle": 277.73,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:9022": {
+"band": "≤1 %",
+"referenz": 570.84,
+"zweitquelle": 570.84,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:9064": {
+"band": "≤1 %",
+"referenz": 43.07,
+"zweitquelle": 43.07,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:9101": {
+"band": "≤1 %",
+"referenz": 504.85,
+"zweitquelle": 504.85,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:9104": {
+"band": "≤1 %",
+"referenz": 618.8,
+"zweitquelle": 618.8,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:9107": {
+"band": "≤1 %",
+"referenz": 210.42,
+"zweitquelle": 210.42,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:9147": {
+"band": "≤1 %",
+"referenz": 10.79,
+"zweitquelle": 10.79,
+"end": "2025-12-31",
+"currency": "JPY"
+},
+"TSE:9201": {
+"band": "≤1 %",
+"referenz": 306.96,
+"zweitquelle": 306.96,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:9202": {
+"band": "≤1 %",
+"referenz": 321.17,
+"zweitquelle": 321.17,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:9432": {
+"band": "≤1 %",
+"referenz": 12.61,
+"zweitquelle": 12.61,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:9433": {
+"band": "≤1 %",
+"referenz": 183.55,
+"zweitquelle": 183.55,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:9434": {
+"band": "≤1 %",
+"referenz": 11.27,
+"zweitquelle": 11.27,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:9501": {
+"band": "≤1 %",
+"referenz": -283.51,
+"zweitquelle": -283.51,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:9502": {
+"band": "≤1 %",
+"referenz": 301.56,
+"zweitquelle": 301.56,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:9503": {
+"band": "≤1 %",
+"referenz": 341.14,
+"zweitquelle": 341.14,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:9531": {
+"band": "≤1 %",
+"referenz": 654.76,
+"zweitquelle": 654.76,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:9532": {
+"band": "≤1 %",
+"referenz": 391.15,
+"zweitquelle": 391.15,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:9602": {
+"band": "≤1 %",
+"referenz": 61.2,
+"zweitquelle": 61.2,
+"end": "2026-02-28",
+"currency": "JPY"
+},
+"TSE:9735": {
+"band": "≤1 %",
+"referenz": 276.17,
+"zweitquelle": 276.17,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:9766": {
+"band": "≤1 %",
+"referenz": 737.8,
+"zweitquelle": 737.8,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:9843": {
+"band": "≤1 %",
+"referenz": 157.98,
+"zweitquelle": 157.98,
+"end": "2026-03-31",
+"currency": "JPY"
+},
+"TSE:9984": {
+"band": "≤1 %",
+"referenz": 872.47,
+"zweitquelle": 872.47,
+"end": "2026-03-31",
+"currency": "JPY"
+}
+},
+"roic": {
+"1COV.DE": {
+"band": "Quelle offen: ROIC: kein Jahr zum Stichtag",
+"referenz": null,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"ADDT-B.ST": {
+"band": "≤1 %",
+"referenz": 7.95,
+"zweitquelle": 7.946112992468403,
+"end": "2026-03-31",
+"currency": "SEK"
+},
+"ALK-B.CO": {
+"band": "≤1 %",
+"referenz": 5.4,
+"zweitquelle": 5.396487341181929,
+"end": "2025-12-31",
+"currency": "DKK"
+},
+"ASSA-B.ST": {
+"band": "≤1 %",
+"referenz": 13.23,
+"zweitquelle": 13.234891643319624,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"ATCO-A.ST": {
+"band": "≤1 %",
+"referenz": 5.42,
+"zweitquelle": 5.421699172693894,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"ATHEX:ALPHA": {
+"band": ">5 %",
+"referenz": 0.3776,
+"zweitquelle": 0.40792960437288633,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"ATHEX:BELA": {
+"band": "≤1 %",
+"referenz": 2.3839,
+"zweitquelle": 2.3838654385553455,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"ATHEX:ETE": {
+"band": "≤1 %",
+"referenz": 1.28,
+"zweitquelle": 1.2768411211314912,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"ATHEX:EUROB": {
+"band": "≤1 %",
+"referenz": 0.37,
+"zweitquelle": 0.37111612364925484,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"ATHEX:GEKTERNA": {
+"band": "≤1 %",
+"referenz": 1.38842,
+"zweitquelle": 1.3884170444587807,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"ATHEX:HTO": {
+"band": ">5 %",
+"referenz": 1.808,
+"zweitquelle": 1.2376000458922152,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"ATHEX:MOH": {
+"band": "≤1 %",
+"referenz": 5.98,
+"zweitquelle": 5.970486431196747,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"ATHEX:MTLN": {
+"band": "≤1 %",
+"referenz": 2.198,
+"zweitquelle": 2.1979999953030007,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"ATHEX:PPC": {
+"band": "≤1 %",
+"referenz": 0.85,
+"zweitquelle": 0.8460494352307251,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"ATHEX:TPEIR": {
+"band": "≤1 %",
+"referenz": 0.86,
+"zweitquelle": 0.8594829660211587,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"AV.L": {
+"band": ">5 %",
+"referenz": 0.265,
+"zweitquelle": 0.35395782924300034,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"AVIKF": {
+"band": "Quelle offen: ROIC: kein Jahr zum Stichtag",
+"referenz": 16.1,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "THB"
+},
+"AZN": {
+"band": "≤1 %",
+"referenz": 6.54,
+"zweitquelle": 6.546094750320102,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"BAC-PB": {
+"band": "Quelle offen: ROIC: kein Jahr zum Stichtag",
+"referenz": null,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"BAC-PE": {
+"band": "Quelle offen: ROIC: kein Jahr zum Stichtag",
+"referenz": null,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"BAC-PK": {
+"band": "Quelle offen: ROIC: kein Jahr zum Stichtag",
+"referenz": null,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"BALD-B.ST": {
+"band": "≤5 %",
+"referenz": 5.86,
+"zweitquelle": 6.027368433328901,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"BAMGF": {
+"band": "Quelle offen: ROIC: verwässertes EPS fehlt",
+"referenz": null,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"BEIJ-B.ST": {
+"band": "≤1 %",
+"referenz": 4.59,
+"zweitquelle": 4.58862624433098,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"BME:ACS": {
+"band": "≤1 %",
+"referenz": 3.619456,
+"zweitquelle": 3.6205895813578337,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"BME:ACX": {
+"band": "≤1 %",
+"referenz": -0.16,
+"zweitquelle": -0.1607395479233306,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"BME:AENA": {
+"band": "≤1 %",
+"referenz": 1.42,
+"zweitquelle": 1.4244506666666668,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"BME:AMS": {
+"band": "≤1 %",
+"referenz": 3.01,
+"zweitquelle": 3.010404776587645,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"BME:ANA": {
+"band": "≤1 %",
+"referenz": 14.74,
+"zweitquelle": 14.738120033673392,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"BME:BBVA": {
+"band": "≤5 %",
+"referenz": 1.76,
+"zweitquelle": 1.8286360473208072,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"BME:BKT": {
+"band": "≤5 %",
+"referenz": 1.17,
+"zweitquelle": 1.2126123359877892,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"BME:CABK": {
+"band": "fehlt",
+"referenz": null,
+"zweitquelle": 0.8300000000521304,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"BME:CLNX": {
+"band": "≤1 %",
+"referenz": -0.53,
+"zweitquelle": -0.5254508635186255,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"BME:ELE": {
+"band": "≤1 %",
+"referenz": 2.1,
+"zweitquelle": 2.096816521004728,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"BME:ENG": {
+"band": "≤1 %",
+"referenz": 1.2928,
+"zweitquelle": 1.2927614022781684,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"BME:FER": {
+"band": "≤1 %",
+"referenz": 1.24,
+"zweitquelle": 1.235536707127711,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"BME:GRF": {
+"band": "≤1 %",
+"referenz": 0.59,
+"zweitquelle": 0.5898119709514082,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"BME:IBE": {
+"band": "≤5 %",
+"referenz": 0.899,
+"zweitquelle": 0.9314710932256193,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"BME:IDR": {
+"band": "≤1 %",
+"referenz": 2.481,
+"zweitquelle": 2.4810431004735953,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"BME:ITX": {
+"band": "≤1 %",
+"referenz": 1.995,
+"zweitquelle": 1.995000000137918,
+"end": "2026-01-31",
+"currency": "EUR"
+},
+"BME:MAP": {
+"band": "≤1 %",
+"referenz": 0.37,
+"zweitquelle": 0.36965958419008454,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"BME:MRL": {
+"band": "≤1 %",
+"referenz": 1.4,
+"zweitquelle": 1.3970609665506788,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"BME:NTGY": {
+"band": "≤1 %",
+"referenz": 2.17,
+"zweitquelle": 2.174308866853485,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"BME:PUIG": {
+"band": "fehlt",
+"referenz": null,
+"zweitquelle": 1.0539599176786607,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"BME:RED": {
+"band": "≤5 %",
+"referenz": 0.9,
+"zweitquelle": 0.9345069121017224,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"BME:REP": {
+"band": "≤5 %",
+"referenz": 1.62,
+"zweitquelle": 1.6775618374558303,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"BME:SAB": {
+"band": ">5 %",
+"referenz": 0.32,
+"zweitquelle": 0.34461899008632324,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"BME:SAN": {
+"band": ">5 %",
+"referenz": 0.9,
+"zweitquelle": 0.9831342372061082,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"BME:SCYR": {
+"band": "≤5 %",
+"referenz": 0.11,
+"zweitquelle": 0.10862482668675728,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"BME:TEF": {
+"band": ">5 %",
+"referenz": -0.81,
+"zweitquelle": -0.7639618089865475,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"BME:UNI": {
+"band": "≤5 %",
+"referenz": 0.243,
+"zweitquelle": 0.24614246817421903,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"BML-PG": {
+"band": "Quelle offen: ROIC: kein Jahr zum Stichtag",
+"referenz": null,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"BML-PH": {
+"band": "Quelle offen: ROIC: kein Jahr zum Stichtag",
+"referenz": null,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"BML-PJ": {
+"band": "Quelle offen: ROIC: kein Jahr zum Stichtag",
+"referenz": null,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"BML-PL": {
+"band": "Quelle offen: ROIC: kein Jahr zum Stichtag",
+"referenz": null,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"CARL-B.CO": {
+"band": ">5 %",
+"referenz": 44.9,
+"zweitquelle": 39.923365453016885,
+"end": "2025-12-31",
+"currency": "DKK"
+},
+"CBOE": {
+"band": "Quelle offen: ROIC: kein Jahr zum Stichtag",
+"referenz": 10.42,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"CPH:ALK_B": {
+"band": "≤1 %",
+"referenz": 5.4,
+"zweitquelle": 5.396487341181929,
+"end": "2025-12-31",
+"currency": "DKK"
+},
+"CPH:ALSYDB": {
+"band": "≤5 %",
+"referenz": 34.8,
+"zweitquelle": 36.19381483840867,
+"end": "2025-12-31",
+"currency": "DKK"
+},
+"CPH:CARL_B": {
+"band": ">5 %",
+"referenz": 44.9,
+"zweitquelle": 39.923365453016885,
+"end": "2025-12-31",
+"currency": "DKK"
+},
+"CPH:COLO_B": {
+"band": "≤1 %",
+"referenz": 13.64,
+"zweitquelle": 13.637976929902395,
+"end": "2026-09-30",
+"currency": "DKK"
+},
+"CPH:DANSKE": {
+"band": "≤1 %",
+"referenz": 27.9,
+"zweitquelle": 27.86586893116239,
+"end": "2025-12-31",
+"currency": "DKK"
+},
+"CPH:DEMANT": {
+"band": "fehlt",
+"referenz": null,
+"zweitquelle": 7.311532819080971,
+"end": "2025-12-31",
+"currency": "DKK"
+},
+"CPH:DSV": {
+"band": "≤1 %",
+"referenz": 34.3,
+"zweitquelle": 34.27775354739815,
+"end": "2025-12-31",
+"currency": "DKK"
+},
+"CPH:FLS": {
+"band": "fehlt",
+"referenz": 0.0,
+"zweitquelle": 0,
+"end": "2025-12-31",
+"currency": "DKK"
+},
+"CPH:GMAB": {
+"band": "fehlt",
+"referenz": null,
+"zweitquelle": 15.360902244845125,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"CPH:ISS": {
+"band": "≤1 %",
+"referenz": 15.4,
+"zweitquelle": 15.414406518700996,
+"end": "2025-12-31",
+"currency": "DKK"
+},
+"CPH:JYSK": {
+"band": ">5 %",
+"referenz": 85.49,
+"zweitquelle": 89.86936241555036,
+"end": "2025-12-31",
+"currency": "DKK"
+},
+"CPH:MAERSK_B": {
+"band": "≤5 %",
+"referenz": 178.0,
+"zweitquelle": 181.68709249393595,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"CPH:NKT": {
+"band": "≤5 %",
+"referenz": 4.9,
+"zweitquelle": 5.12689455532747,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"CPH:NOVO_B": {
+"band": "≤1 %",
+"referenz": 23.03,
+"zweitquelle": 23.030779953683925,
+"end": "2025-12-31",
+"currency": "DKK"
+},
+"CPH:NSIS_B": {
+"band": "≤1 %",
+"referenz": 1.25,
+"zweitquelle": 1.248192107835722,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"CPH:ORSTED": {
+"band": ">5 %",
+"referenz": 1.9,
+"zweitquelle": 2.753546319388803,
+"end": "2025-12-31",
+"currency": "DKK"
+},
+"CPH:PNDORA": {
+"band": "≤1 %",
+"referenz": 67.9,
+"zweitquelle": 67.898142836161,
+"end": "2025-12-31",
+"currency": "DKK"
+},
+"CPH:RBREW": {
+"band": "≤1 %",
+"referenz": 31.3,
+"zweitquelle": 31.29999974317949,
+"end": "2025-12-31",
+"currency": "DKK"
+},
+"CPH:RILBA": {
+"band": "≤1 %",
+"referenz": 92.86,
+"zweitquelle": 92.86000138883927,
+"end": "2025-12-31",
+"currency": "DKK"
+},
+"CPH:ROCK_B": {
+"band": ">5 %",
+"referenz": 0.1,
+"zweitquelle": 0.12043219637283756,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"CPH:TRYG": {
+"band": "≤5 %",
+"referenz": 8.8,
+"zweitquelle": 8.914758089256438,
+"end": "2025-12-31",
+"currency": "DKK"
+},
+"CPH:VWS": {
+"band": "≤1 %",
+"referenz": 0.77,
+"zweitquelle": 0.7750202926561698,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"CPH:ZEAL": {
+"band": "≤1 %",
+"referenz": 90.22,
+"zweitquelle": 90.22118335131488,
+"end": "2025-12-31",
+"currency": "DKK"
+},
+"DLEGF": {
+"band": "Quelle offen: ROIC: kein Jahr zum Stichtag",
+"referenz": 1.99,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "THB"
+},
+"EPI-A.ST": {
+"band": "≤1 %",
+"referenz": 7.12,
+"zweitquelle": 7.1144296711912745,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"ERIC-B.ST": {
+"band": "≤1 %",
+"referenz": 8.51,
+"zweitquelle": 8.466385521471565,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"ESSITY-B.ST": {
+"band": "≤1 %",
+"referenz": 18.37,
+"zweitquelle": 18.349906697076506,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"EURONEXT:A5G": {
+"band": "≤5 %",
+"referenz": 0.933,
+"zweitquelle": 0.971900676381134,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:AALB": {
+"band": "≤1 %",
+"referenz": 1.36,
+"zweitquelle": 1.3630035732190655,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:ABI": {
+"band": "≤1 %",
+"referenz": 3.39,
+"zweitquelle": 3.38800792864222,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"EURONEXT:ABN": {
+"band": ">5 %",
+"referenz": 2.45,
+"zweitquelle": 2.7132530120481926,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:ABVX": {
+"band": "≤1 %",
+"referenz": -4.83,
+"zweitquelle": -4.834100094329833,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:AC": {
+"band": ">5 %",
+"referenz": 1.61,
+"zweitquelle": 1.872669993443361,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:ACA": {
+"band": ">5 %",
+"referenz": 2.18,
+"zweitquelle": 2.336788587536532,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:ACKB": {
+"band": "fehlt",
+"referenz": null,
+"zweitquelle": 18.097518205086637,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:AD": {
+"band": "≤1 %",
+"referenz": 2.5,
+"zweitquelle": 2.501657458563536,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:ADP": {
+"band": "≤1 %",
+"referenz": 3.86,
+"zweitquelle": 3.859999983226178,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:ADYEN": {
+"band": "≤1 %",
+"referenz": 33.61,
+"zweitquelle": 33.61274622355406,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:AED": {
+"band": "≤1 %",
+"referenz": 5.14,
+"zweitquelle": 5.140554958442901,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:AGN": {
+"band": ">5 %",
+"referenz": 0.59,
+"zweitquelle": 0.5147523709167545,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:AGS": {
+"band": "≤1 %",
+"referenz": 9.09,
+"zweitquelle": 9.094627688678994,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:AI": {
+"band": "≤1 %",
+"referenz": 6.08,
+"zweitquelle": 6.079999996681656,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:AIR": {
+"band": "≤1 %",
+"referenz": 6.6,
+"zweitquelle": 6.6014059505217375,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:AKE": {
+"band": ">5 %",
+"referenz": 0.51,
+"zweitquelle": 0.8293090126223202,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:AKZA": {
+"band": "≤1 %",
+"referenz": 3.69,
+"zweitquelle": 3.691539859171998,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:ALLFG": {
+"band": "≤1 %",
+"referenz": 0.0039,
+"zweitquelle": 0.003907766707160795,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:ALO": {
+"band": ">5 %",
+"referenz": 0.6,
+"zweitquelle": 0.6962311153111898,
+"end": "2026-03-31",
+"currency": "EUR"
+},
+"EURONEXT:AM": {
+"band": "≤1 %",
+"referenz": 12.52,
+"zweitquelle": 12.52187051181123,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:AMUN": {
+"band": "≤1 %",
+"referenz": 7.74,
+"zweitquelle": 7.744289470383123,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:ARCAD": {
+"band": "≤1 %",
+"referenz": 2.33,
+"zweitquelle": 2.334455667789001,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:ARGX": {
+"band": "≤1 %",
+"referenz": 19.57,
+"zweitquelle": 19.567626239385095,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"EURONEXT:ASM": {
+"band": "≤1 %",
+"referenz": 14.7,
+"zweitquelle": 14.702177799447425,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:ASML": {
+"band": "≤1 %",
+"referenz": 24.71,
+"zweitquelle": 24.70917973772178,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:ASRNL": {
+"band": ">5 %",
+"referenz": 2.16,
+"zweitquelle": 2.402575729537736,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:AYV": {
+"band": ">5 %",
+"referenz": 1.11,
+"zweitquelle": 1.2243021809217183,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:BAMNB": {
+"band": "≤1 %",
+"referenz": 0.8,
+"zweitquelle": 0.8007544906998015,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:BCP": {
+"band": "≤5 %",
+"referenz": 0.066,
+"zweitquelle": 0.06818893436677607,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:BESI": {
+"band": "≤1 %",
+"referenz": 1.66,
+"zweitquelle": 1.6507662078986807,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:BIM": {
+"band": "≤1 %",
+"referenz": 3.34,
+"zweitquelle": 3.3400000013444027,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:BIRG": {
+"band": ">5 %",
+"referenz": 1.148,
+"zweitquelle": 1.2368692070030896,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:BN": {
+"band": "≤1 %",
+"referenz": 2.82,
+"zweitquelle": 2.8288848112128995,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:BNP": {
+"band": "≤1 %",
+"referenz": 10.29,
+"zweitquelle": 10.290000001994871,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:BOL": {
+"band": "≤1 %",
+"referenz": 0.124564,
+"zweitquelle": 0.12459955417828508,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:BVI": {
+"band": "fehlt",
+"referenz": null,
+"zweitquelle": 1.3089384019821066,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:CA": {
+"band": "≤5 %",
+"referenz": 0.47,
+"zweitquelle": 0.46516213536822415,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:CAP": {
+"band": "≤1 %",
+"referenz": 9.13,
+"zweitquelle": 9.128227634529507,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:COV": {
+"band": "≤1 %",
+"referenz": 6.63,
+"zweitquelle": 6.628833171912377,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:CS": {
+"band": "≤1 %",
+"referenz": 4.766533,
+"zweitquelle": 4.766532902550985,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:CSG": {
+"band": "≤1 %",
+"referenz": 0.694063,
+"zweitquelle": 0.694063,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:CVC": {
+"band": ">5 %",
+"referenz": 0.77,
+"zweitquelle": 1.0807818934552325,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:DG": {
+"band": "≤1 %",
+"referenz": 8.65,
+"zweitquelle": 8.650000003793085,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:DIE": {
+"band": "≤5 %",
+"referenz": 7.87,
+"zweitquelle": 8.0359679703922,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:DIM": {
+"band": "≤1 %",
+"referenz": 2.73,
+"zweitquelle": 2.729802419552563,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:DSFIR": {
+"band": "≤5 %",
+"referenz": -4.27,
+"zweitquelle": -4.167309175019275,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:DSY": {
+"band": "≤1 %",
+"referenz": 0.9,
+"zweitquelle": 0.9002969845644752,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:EDEN": {
+"band": "≤5 %",
+"referenz": 2.212614,
+"zweitquelle": 2.1164765710512152,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:EDP": {
+"band": "≤1 %",
+"referenz": 0.28,
+"zweitquelle": 0.2777324392970853,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:EDPR": {
+"band": "≤5 %",
+"referenz": 0.21,
+"zweitquelle": 0.2060531670011129,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:EL": {
+"band": "≤1 %",
+"referenz": 4.98,
+"zweitquelle": 4.982035865463141,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:ELI": {
+"band": ">5 %",
+"referenz": 5.56,
+"zweitquelle": 5.852684134443157,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:ELIS": {
+"band": "≤5 %",
+"referenz": 1.46,
+"zweitquelle": 1.4150197608320167,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:EN": {
+"band": "≤1 %",
+"referenz": 2.99,
+"zweitquelle": 2.9769053202482807,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:ENGI": {
+"band": "≤5 %",
+"referenz": 1.51,
+"zweitquelle": 1.566516577977896,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:ENX": {
+"band": "≤1 %",
+"referenz": 6.29,
+"zweitquelle": 6.2378660767350365,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:ERF": {
+"band": "≤1 %",
+"referenz": 2.55,
+"zweitquelle": 2.545844504021448,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:FDJU": {
+"band": "≤1 %",
+"referenz": 0.95,
+"zweitquelle": 0.948963123185135,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:FGR": {
+"band": "≤1 %",
+"referenz": 10.7,
+"zweitquelle": 10.697508875713694,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:FR": {
+"band": "≤1 %",
+"referenz": 0.81,
+"zweitquelle": 0.8143057229406209,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:GALP": {
+"band": "≤1 %",
+"referenz": 1.51,
+"zweitquelle": 1.5119050141139168,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:GBLB": {
+"band": "≤5 %",
+"referenz": -4.94,
+"zweitquelle": -4.775885465316529,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:GET": {
+"band": "≤1 %",
+"referenz": 0.590614,
+"zweitquelle": 0.5906141424010786,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:GFC": {
+"band": "≤1 %",
+"referenz": 6.03,
+"zweitquelle": 6.033925236499668,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:GL9": {
+"band": "≤1 %",
+"referenz": 0.7244,
+"zweitquelle": 0.7244211286318357,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"EURONEXT:GLE": {
+"band": ">5 %",
+"referenz": 6.8,
+"zweitquelle": 7.731991649423254,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:GTT": {
+"band": "≤1 %",
+"referenz": 11.1,
+"zweitquelle": 11.125453693096505,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:HEIA": {
+"band": "≤1 %",
+"referenz": 3.38,
+"zweitquelle": 3.384050757300113,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:HEIO": {
+"band": "≤1 %",
+"referenz": 3.39,
+"zweitquelle": 3.386562193784254,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:HO": {
+"band": "≤1 %",
+"referenz": 8.13,
+"zweitquelle": 8.133418172810243,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:IMCD": {
+"band": "fehlt",
+"referenz": null,
+"zweitquelle": 3.6806509456304766,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:INGA": {
+"band": "≤1 %",
+"referenz": 2.12,
+"zweitquelle": 2.1162658460715122,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:IPN": {
+"band": "≤1 %",
+"referenz": 5.32,
+"zweitquelle": 5.3192570718983045,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:JMT": {
+"band": "≤1 %",
+"referenz": 1.0287,
+"zweitquelle": 1.0279516605572496,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:KBC": {
+"band": "≤5 %",
+"referenz": 8.7,
+"zweitquelle": 8.987405541561714,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:KBCA": {
+"band": "≤1 %",
+"referenz": 5.056013,
+"zweitquelle": 5.05601295561758,
+"end": "2026-06-30",
+"currency": "EUR"
+},
+"EURONEXT:KER": {
+"band": "≤1 %",
+"referenz": 0.59,
+"zweitquelle": 0.5866605323703149,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:KPN": {
+"band": "≤1 %",
+"referenz": 0.223526,
+"zweitquelle": 0.22352579520499663,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:KRX": {
+"band": "≤1 %",
+"referenz": 3.674,
+"zweitquelle": 3.6742044788946733,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:KRZ": {
+"band": "≤1 %",
+"referenz": 3.993,
+"zweitquelle": 3.9933292904790783,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:LI": {
+"band": "≤1 %",
+"referenz": 4.54,
+"zweitquelle": 4.535600164443256,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:LR": {
+"band": "≤1 %",
+"referenz": 4.705,
+"zweitquelle": 4.671304113896978,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:MC": {
+"band": "≤1 %",
+"referenz": 21.85,
+"zweitquelle": 21.844421061172255,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:MICC": {
+"band": "≤1 %",
+"referenz": 0.48,
+"zweitquelle": 0.47564935064935066,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:ML": {
+"band": "≤1 %",
+"referenz": 2.33,
+"zweitquelle": 2.3348988140396836,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:MT": {
+"band": "≤1 %",
+"referenz": 4.11,
+"zweitquelle": 4.114882506527415,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"EURONEXT:NEX": {
+"band": "≤1 %",
+"referenz": 7.84,
+"zweitquelle": 7.840000032072727,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:NN": {
+"band": ">5 %",
+"referenz": 4.17,
+"zweitquelle": 4.479638009049774,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:OR": {
+"band": "≤1 %",
+"referenz": 11.44,
+"zweitquelle": 11.44486714500777,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:ORA": {
+"band": ">5 %",
+"referenz": 0.14,
+"zweitquelle": 0.2022349517546589,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:PHIA": {
+"band": "≤1 %",
+"referenz": 0.93,
+"zweitquelle": 0.9298670750756453,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:PRX": {
+"band": "fehlt",
+"referenz": null,
+"zweitquelle": 5.280377009735231,
+"end": "2026-03-31",
+"currency": "USD"
+},
+"EURONEXT:PUB": {
+"band": "≤1 %",
+"referenz": 6.52,
+"zweitquelle": 6.524746341900766,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:RAND": {
+"band": "≤1 %",
+"referenz": 1.66,
+"zweitquelle": 1.6581196581196582,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:RI": {
+"band": "fehlt",
+"referenz": null,
+"zweitquelle": 4.767336918043098,
+"end": "2026-06-30",
+"currency": "EUR"
+},
+"EURONEXT:RMS": {
+"band": "≤1 %",
+"referenz": 43.07,
+"zweitquelle": 43.070658424316136,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:RNO": {
+"band": "≤1 %",
+"referenz": -39.99,
+"zweitquelle": -39.98463676933206,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:RUI": {
+"band": "≤1 %",
+"referenz": 2.98,
+"zweitquelle": 2.980000000964895,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:RXL": {
+"band": "≤1 %",
+"referenz": 1.99,
+"zweitquelle": 1.992738297865141,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:RYA": {
+"band": "≤1 %",
+"referenz": 2.0422,
+"zweitquelle": 2.042183389703119,
+"end": "2026-03-31",
+"currency": "EUR"
+},
+"EURONEXT:SAF": {
+"band": "≤1 %",
+"referenz": 17.17,
+"zweitquelle": 17.174660187131863,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:SAN": {
+"band": "≤1 %",
+"referenz": 6.4,
+"zweitquelle": 6.401999344477221,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:SBMO": {
+"band": "≤1 %",
+"referenz": 5.25,
+"zweitquelle": 5.248540837336494,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"EURONEXT:SCR": {
+"band": "fehlt",
+"referenz": null,
+"zweitquelle": 4.686794364831969,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:SGO": {
+"band": "≤1 %",
+"referenz": 5.78,
+"zweitquelle": 5.784812859317541,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:SHELL": {
+"band": "≤1 %",
+"referenz": 3.0,
+"zweitquelle": 2.9985206603234373,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"EURONEXT:SOF": {
+"band": "≤1 %",
+"referenz": 3.2571,
+"zweitquelle": 3.257098682875537,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:SOI": {
+"band": "≤1 %",
+"referenz": -6.17,
+"zweitquelle": -6.16751668587367,
+"end": "2026-03-31",
+"currency": "EUR"
+},
+"EURONEXT:SOP": {
+"band": "≤1 %",
+"referenz": 15.16,
+"zweitquelle": 15.158701079097264,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:SPIE": {
+"band": "≤1 %",
+"referenz": 1.04,
+"zweitquelle": 1.040834651679639,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:SU": {
+"band": "≤5 %",
+"referenz": 7.33,
+"zweitquelle": 7.405022537025113,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:SW": {
+"band": "≤1 %",
+"referenz": 2.07,
+"zweitquelle": 2.0649936789796284,
+"end": "2026-08-31",
+"currency": "EUR"
+},
+"EURONEXT:SYENS": {
+"band": ">5 %",
+"referenz": -0.6,
+"zweitquelle": -0.060273525731677095,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:TE": {
+"band": "≤1 %",
+"referenz": 2.04,
+"zweitquelle": 2.037866026687855,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:TEP": {
+"band": "≤1 %",
+"referenz": 8.4,
+"zweitquelle": 8.40299804768091,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:TTE": {
+"band": "≤5 %",
+"referenz": 5.78,
+"zweitquelle": 5.839999998967868,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"EURONEXT:TUB": {
+"band": "≤1 %",
+"referenz": 2.094419,
+"zweitquelle": 2.0944186632287787,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:UCB": {
+"band": "≤1 %",
+"referenz": 8.03,
+"zweitquelle": 8.023359408393114,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:UMG": {
+"band": "≤1 %",
+"referenz": 0.83,
+"zweitquelle": 0.8273070696168375,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:UMI": {
+"band": "≤1 %",
+"referenz": 1.59,
+"zweitquelle": 1.5936153936049504,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:URW": {
+"band": "≤1 %",
+"referenz": 8.72,
+"zweitquelle": 8.716193974999987,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:VIE": {
+"band": ">5 %",
+"referenz": 1.54,
+"zweitquelle": 1.6625683060109289,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:VK": {
+"band": "Quelle offen: ROIC: Währung EUR statt USD",
+"referenz": 1.4,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"EURONEXT:VPK": {
+"band": "≤1 %",
+"referenz": 5.22,
+"zweitquelle": 5.215695384875532,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:WDP": {
+"band": "≤1 %",
+"referenz": 1.54,
+"zweitquelle": 1.5352381727572868,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"EURONEXT:WKL": {
+"band": "≤1 %",
+"referenz": 5.64,
+"zweitquelle": 5.642795513373598,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"FRA:AIR": {
+"band": "≤1 %",
+"referenz": 6.6,
+"zweitquelle": 6.6014059505217375,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"FRA:FPE3": {
+"band": "Quelle offen: ROIC: verwässertes EPS fehlt",
+"referenz": 2.33,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"FRA:HEN3": {
+"band": "Quelle offen: ROIC: verwässertes EPS fehlt",
+"referenz": 4.92,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"FRA:QIA": {
+"band": "≤1 %",
+"referenz": 2.042105,
+"zweitquelle": 2.043321021852878,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"FRA:SRT3": {
+"band": "Quelle offen: ROIC: verwässertes EPS fehlt",
+"referenz": 2.24,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"FRA:VOW3": {
+"band": "Quelle offen: ROIC: verwässertes EPS fehlt",
+"referenz": 13.29,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"GETI-B.ST": {
+"band": "≤1 %",
+"referenz": 8.29,
+"zweitquelle": 8.290193486801043,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"GPW:ACP": {
+"band": "≤1 %",
+"referenz": 15.97,
+"zweitquelle": 15.971340175533824,
+"end": "2025-12-31",
+"currency": "PLN"
+},
+"GPW:ALE": {
+"band": "≤1 %",
+"referenz": 1.45,
+"zweitquelle": 1.4482799276378977,
+"end": "2025-12-31",
+"currency": "PLN"
+},
+"GPW:BFT": {
+"band": "≤1 %",
+"referenz": 178.64,
+"zweitquelle": 178.64368494495483,
+"end": "2025-12-31",
+"currency": "PLN"
+},
+"GPW:CDR": {
+"band": "≤1 %",
+"referenz": 5.9,
+"zweitquelle": 5.897818646688097,
+"end": "2025-12-31",
+"currency": "PLN"
+},
+"GPW:DNP": {
+"band": "≤1 %",
+"referenz": 1.59,
+"zweitquelle": 1.5895144838841289,
+"end": "2025-12-31",
+"currency": "PLN"
+},
+"GPW:EBP": {
+"band": "≤1 %",
+"referenz": 63.4,
+"zweitquelle": 63.40011246185682,
+"end": "2025-12-31",
+"currency": "PLN"
+},
+"GPW:ING": {
+"band": "≤1 %",
+"referenz": 35.59,
+"zweitquelle": 35.58649567379819,
+"end": "2025-12-31",
+"currency": "PLN"
+},
+"GPW:KGH": {
+"band": "≤1 %",
+"referenz": 18.44,
+"zweitquelle": 18.435,
+"end": "2025-12-31",
+"currency": "PLN"
+},
+"GPW:KTY": {
+"band": "≤1 %",
+"referenz": 57.45,
+"zweitquelle": 57.44989620583893,
+"end": "2025-12-31",
+"currency": "PLN"
+},
+"GPW:LPP": {
+"band": "≤1 %",
+"referenz": 807.01,
+"zweitquelle": 807.0121826559093,
+"end": "2026-01-31",
+"currency": "PLN"
+},
+"GPW:MBK": {
+"band": "≤1 %",
+"referenz": 83.26,
+"zweitquelle": 83.25588950941584,
+"end": "2025-12-31",
+"currency": "PLN"
+},
+"GPW:MIL": {
+"band": "≤1 %",
+"referenz": 0.99,
+"zweitquelle": 0.9906622534493231,
+"end": "2025-12-31",
+"currency": "PLN"
+},
+"GPW:PEO": {
+"band": "≤1 %",
+"referenz": 26.73,
+"zweitquelle": 26.72686056039449,
+"end": "2025-12-31",
+"currency": "PLN"
+},
+"GPW:PKN": {
+"band": "≤1 %",
+"referenz": 2.18,
+"zweitquelle": 2.18012604692898,
+"end": "2025-12-31",
+"currency": "PLN"
+},
+"GPW:PKO": {
+"band": "≤1 %",
+"referenz": 8.55,
+"zweitquelle": 8.5456,
+"end": "2025-12-31",
+"currency": "PLN"
+},
+"GPW:PZU": {
+"band": "≤1 %",
+"referenz": 7.76,
+"zweitquelle": 7.7594447764328764,
+"end": "2025-12-31",
+"currency": "PLN"
+},
+"GPW:XTB": {
+"band": "≤1 %",
+"referenz": 5.48,
+"zweitquelle": 5.479272807479227,
+"end": "2025-12-31",
+"currency": "PLN"
+},
+"GPW:ZAB": {
+"band": "≤1 %",
+"referenz": 1.1,
+"zweitquelle": 1.0996020677316591,
+"end": "2025-12-31",
+"currency": "PLN"
+},
+"GS-PA": {
+"band": "Quelle offen: ROIC: kein Jahr zum Stichtag",
+"referenz": null,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"GS-PD": {
+"band": "Quelle offen: ROIC: kein Jahr zum Stichtag",
+"referenz": null,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"HEL:ELISA": {
+"band": "≤1 %",
+"referenz": 2.13,
+"zweitquelle": 2.1288250379702713,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"HEL:FORTUM": {
+"band": "≤1 %",
+"referenz": 0.85,
+"zweitquelle": 0.8525918793131119,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"HEL:HIAB": {
+"band": "≤1 %",
+"referenz": 2.55,
+"zweitquelle": 2.5435426586224543,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"HEL:HUH1V": {
+"band": "≤1 %",
+"referenz": 1.83,
+"zweitquelle": 1.82755433591554,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"HEL:KCR": {
+"band": "≤1 %",
+"referenz": 1.676667,
+"zweitquelle": 1.6752355930996048,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"HEL:KESKOB": {
+"band": "≤5 %",
+"referenz": 1.02,
+"zweitquelle": 1.030857870195076,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"HEL:KNEBV": {
+"band": "≤1 %",
+"referenz": 1.89,
+"zweitquelle": 1.8881228002242398,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"HEL:MANTA": {
+"band": "≤1 %",
+"referenz": 0.31,
+"zweitquelle": 0.31032625410716796,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"HEL:METSB": {
+"band": "fehlt",
+"referenz": null,
+"zweitquelle": -0.35150024716035205,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"HEL:METSO": {
+"band": "≤1 %",
+"referenz": 0.51,
+"zweitquelle": 0.5105464657632126,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"HEL:NESTE": {
+"band": "≤5 %",
+"referenz": 0.19,
+"zweitquelle": 0.1873275513297004,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"HEL:NOKIA": {
+"band": "≤5 %",
+"referenz": 0.12,
+"zweitquelle": 0.11830381765147477,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"HEL:ORNBV": {
+"band": "≤1 %",
+"referenz": 3.56,
+"zweitquelle": 3.5872734751094644,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"HEL:SAMPO": {
+"band": "≤1 %",
+"referenz": 0.74,
+"zweitquelle": 0.7441340782122905,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"HEL:STERV": {
+"band": "≤1 %",
+"referenz": 0.88,
+"zweitquelle": 0.8728614917503096,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"HEL:UPM": {
+"band": "≤1 %",
+"referenz": 0.91,
+"zweitquelle": 0.9081380521195563,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"HEL:VALMT": {
+"band": "≤1 %",
+"referenz": 1.52,
+"zweitquelle": 1.5200563371965727,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"HEL:WRT1V": {
+"band": "≤1 %",
+"referenz": 1.06,
+"zweitquelle": 1.0572958930264902,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"HEXA-B.ST": {
+"band": "≤1 %",
+"referenz": 0.228,
+"zweitquelle": 0.2282036667827275,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"HM-B.ST": {
+"band": "fehlt",
+"referenz": null,
+"zweitquelle": 7.579644558434895,
+"end": "2025-11-30",
+"currency": "SEK"
+},
+"HOLM-B.ST": {
+"band": "≤1 %",
+"referenz": 18.5,
+"zweitquelle": 18.3554251823501,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"INDU-C.ST": {
+"band": "≤1 %",
+"referenz": 81.97,
+"zweitquelle": 81.7460701707956,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"INVE-B.ST": {
+"band": "≤5 %",
+"referenz": 51.39,
+"zweitquelle": 52.08910232765933,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"ISE:BIRG": {
+"band": "Quelle offen: ROIC: kein Jahr zum Stichtag",
+"referenz": 1.148,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"ISE:RYA": {
+"band": "Quelle offen: ROIC: kein Jahr zum Stichtag",
+"referenz": 2.0422,
+"zweitquelle": null,
+"end": "2026-03-31",
+"currency": "EUR"
+},
+"JPM-PC": {
+"band": "Quelle offen: ROIC: kein Jahr zum Stichtag",
+"referenz": null,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"JPM-PD": {
+"band": "Quelle offen: ROIC: kein Jahr zum Stichtag",
+"referenz": null,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"LAGR-B.ST": {
+"band": "≤1 %",
+"referenz": 5.81,
+"zweitquelle": 5.809632855410341,
+"end": "2026-03-31",
+"currency": "SEK"
+},
+"LATO-B.ST": {
+"band": "≤1 %",
+"referenz": 7.67,
+"zweitquelle": 7.670120822981595,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"LIFCO-B.ST": {
+"band": "≤1 %",
+"referenz": 8.0,
+"zweitquelle": 7.998391955550693,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"LSE:AAF": {
+"band": "≤1 %",
+"referenz": 0.186,
+"zweitquelle": 0.18565097272129286,
+"end": "2026-03-31",
+"currency": "USD"
+},
+"LSE:ABDN": {
+"band": "≤5 %",
+"referenz": 0.212,
+"zweitquelle": 0.21815199562602516,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:ABF": {
+"band": "≤1 %",
+"referenz": 1.319,
+"zweitquelle": 1.3191489361702127,
+"end": "2026-08-31",
+"currency": "GBP"
+},
+"LSE:ADM": {
+"band": "≤1 %",
+"referenz": 2.417,
+"zweitquelle": 2.417395329386488,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:ANTO": {
+"band": "≤1 %",
+"referenz": 1.348,
+"zweitquelle": 1.347964675535322,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"LSE:AUTO": {
+"band": "≤1 %",
+"referenz": 0.3407,
+"zweitquelle": 0.34068795435082805,
+"end": "2026-03-31",
+"currency": "GBP"
+},
+"LSE:AV.": {
+"band": ">5 %",
+"referenz": 0.265,
+"zweitquelle": 0.35395782924300034,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:BA.": {
+"band": "≤1 %",
+"referenz": 0.68,
+"zweitquelle": 0.6803035301880568,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:BAB": {
+"band": "≤1 %",
+"referenz": 0.413,
+"zweitquelle": 0.4131927297166257,
+"end": "2026-03-31",
+"currency": "GBP"
+},
+"LSE:BARC": {
+"band": ">5 %",
+"referenz": 0.423,
+"zweitquelle": 0.4910983292248699,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:BATS": {
+"band": "≤5 %",
+"referenz": 3.491,
+"zweitquelle": 3.530695770804911,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:BBOX": {
+"band": "≤1 %",
+"referenz": 0.1438,
+"zweitquelle": 0.14385509479864642,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:BBY": {
+"band": "≤1 %",
+"referenz": 0.52,
+"zweitquelle": 0.5207920792079208,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:BEZ": {
+"band": "≤1 %",
+"referenz": 1.448,
+"zweitquelle": 1.4475435816164817,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"LSE:BGEO": {
+"band": "≤1 %",
+"referenz": 49.5161,
+"zweitquelle": 49.51609792266341,
+"end": "2025-12-31",
+"currency": "GEL"
+},
+"LSE:BKG": {
+"band": "≤1 %",
+"referenz": 3.311,
+"zweitquelle": 3.308731808731809,
+"end": "2026-04-30",
+"currency": "GBP"
+},
+"LSE:BLND": {
+"band": "≤1 %",
+"referenz": 0.453,
+"zweitquelle": 0.4530938123752495,
+"end": "2026-03-31",
+"currency": "GBP"
+},
+"LSE:BNZL": {
+"band": "≤1 %",
+"referenz": 1.409,
+"zweitquelle": 1.4085889570552148,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:BPT": {
+"band": "≤1 %",
+"referenz": 0.049,
+"zweitquelle": 0.04862901335833138,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:BRBY": {
+"band": "≤5 %",
+"referenz": 0.059,
+"zweitquelle": 0.058284762697751874,
+"end": "2026-03-31",
+"currency": "GBP"
+},
+"LSE:BTRW": {
+"band": "fehlt",
+"referenz": null,
+"zweitquelle": 0.16838606937616837,
+"end": "2026-06-30",
+"currency": "GBP"
+},
+"LSE:BWY": {
+"band": "≤1 %",
+"referenz": 1.646,
+"zweitquelle": 1.645937695556164,
+"end": "2026-07-31",
+"currency": "GBP"
+},
+"LSE:CCC": {
+"band": "≤1 %",
+"referenz": 1.455,
+"zweitquelle": 1.4554924242424243,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:CCH": {
+"band": "≤1 %",
+"referenz": 2.59,
+"zweitquelle": 2.5892329265295246,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"LSE:CNA": {
+"band": "≤1 %",
+"referenz": -0.015,
+"zweitquelle": -0.015047021943573668,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:CPG": {
+"band": "≤1 %",
+"referenz": 1.099,
+"zweitquelle": 1.0994702766333138,
+"end": "2025-09-30",
+"currency": "USD"
+},
+"LSE:CRDA": {
+"band": "≤1 %",
+"referenz": 0.444,
+"zweitquelle": 0.44399999885419356,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:CTEC": {
+"band": "≤1 %",
+"referenz": 0.086,
+"zweitquelle": 0.08602525232447729,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"LSE:CWK": {
+"band": "≤1 %",
+"referenz": 2.902,
+"zweitquelle": 2.9017652558062803,
+"end": "2026-03-31",
+"currency": "GBP"
+},
+"LSE:DCC": {
+"band": "≤1 %",
+"referenz": 0.1412,
+"zweitquelle": 0.14119462619045103,
+"end": "2026-03-31",
+"currency": "GBP"
+},
+"LSE:DGE": {
+"band": "≤1 %",
+"referenz": 0.779,
+"zweitquelle": 0.7785746302106679,
+"end": "2026-06-30",
+"currency": "USD"
+},
+"LSE:DLN": {
+"band": "≤1 %",
+"referenz": 1.4351,
+"zweitquelle": 1.4351381687957667,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:DPLM": {
+"band": "≤1 %",
+"referenz": 1.373,
+"zweitquelle": 1.373104560597852,
+"end": "2025-09-30",
+"currency": "GBP"
+},
+"LSE:DRX": {
+"band": "≤1 %",
+"referenz": 0.202,
+"zweitquelle": 0.20199999978416439,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:EDV": {
+"band": "≤1 %",
+"referenz": 2.74,
+"zweitquelle": 2.744242424242424,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"LSE:EMG": {
+"band": "≤1 %",
+"referenz": 0.15,
+"zweitquelle": 0.1502304060559274,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"LSE:ENT": {
+"band": "≤5 %",
+"referenz": -1.043,
+"zweitquelle": -1.0323629606689377,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:EXPN": {
+"band": "≤1 %",
+"referenz": 1.634,
+"zweitquelle": 1.6343852013057671,
+"end": "2026-03-31",
+"currency": "USD"
+},
+"LSE:EZJ": {
+"band": "≤1 %",
+"referenz": 0.647,
+"zweitquelle": 0.6465968586387435,
+"end": "2025-09-30",
+"currency": "GBP"
+},
+"LSE:FRES": {
+"band": "≤1 %",
+"referenz": 1.878,
+"zweitquelle": 1.8781382015796042,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"LSE:GAW": {
+"band": "≤1 %",
+"referenz": 6.225,
+"zweitquelle": 6.224881394856919,
+"end": "2026-05-31",
+"currency": "GBP"
+},
+"LSE:GLEN": {
+"band": "≤1 %",
+"referenz": 0.03,
+"zweitquelle": 0.03009688710301128,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"LSE:HIK": {
+"band": "≤1 %",
+"referenz": 1.81,
+"zweitquelle": 1.805247306958338,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"LSE:HLMA": {
+"band": "≤1 %",
+"referenz": 0.9817,
+"zweitquelle": 0.9818037974683544,
+"end": "2026-03-31",
+"currency": "GBP"
+},
+"LSE:HLN": {
+"band": "fehlt",
+"referenz": null,
+"zweitquelle": 0.18468867715488588,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:HOC": {
+"band": "≤1 %",
+"referenz": 0.39,
+"zweitquelle": 0.3924518619595769,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"LSE:HSX": {
+"band": "≤1 %",
+"referenz": 1.75,
+"zweitquelle": 1.749548928578669,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"LSE:HWDN": {
+"band": "≤1 %",
+"referenz": 0.49,
+"zweitquelle": 0.489575713240673,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:IAG": {
+"band": "≤5 %",
+"referenz": 0.695,
+"zweitquelle": 0.6641520832753707,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"LSE:ICG": {
+"band": "≤1 %",
+"referenz": 1.639,
+"zweitquelle": 1.6391084197206685,
+"end": "2026-03-31",
+"currency": "GBP"
+},
+"LSE:IHG": {
+"band": "≤1 %",
+"referenz": 4.865,
+"zweitquelle": 4.865211810012837,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"LSE:III": {
+"band": "≤1 %",
+"referenz": 5.386,
+"zweitquelle": 5.3859516158744025,
+"end": "2026-03-31",
+"currency": "GBP"
+},
+"LSE:IMB": {
+"band": "≤1 %",
+"referenz": 2.493,
+"zweitquelle": 2.4933782807608957,
+"end": "2025-09-30",
+"currency": "GBP"
+},
+"LSE:IMI": {
+"band": "≤1 %",
+"referenz": 1.238,
+"zweitquelle": 1.2381142628845385,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:INCH": {
+"band": "≤1 %",
+"referenz": 0.716,
+"zweitquelle": 0.7161326293637252,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:INF": {
+"band": "≤5 %",
+"referenz": 0.008,
+"zweitquelle": 0.008396681075931172,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:INVP": {
+"band": ">5 %",
+"referenz": 0.75,
+"zweitquelle": 0.829155235292853,
+"end": "2026-03-31",
+"currency": "GBP"
+},
+"LSE:ITRK": {
+"band": "≤1 %",
+"referenz": 2.16,
+"zweitquelle": 2.160377358490566,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:ITV": {
+"band": "fehlt",
+"referenz": null,
+"zweitquelle": 0.05824728620598359,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:JMAT": {
+"band": "≤1 %",
+"referenz": -0.762667,
+"zweitquelle": -0.7573667107367311,
+"end": "2026-03-31",
+"currency": "GBP"
+},
+"LSE:KGF": {
+"band": "≤1 %",
+"referenz": 0.138,
+"zweitquelle": 0.13795045045045046,
+"end": "2026-01-31",
+"currency": "GBP"
+},
+"LSE:LAND": {
+"band": "≤1 %",
+"referenz": 0.459,
+"zweitquelle": 0.45917001338688085,
+"end": "2026-03-31",
+"currency": "GBP"
+},
+"LSE:LGEN": {
+"band": "≤1 %",
+"referenz": 0.0974,
+"zweitquelle": 0.09743252139565503,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:LLOY": {
+"band": ">5 %",
+"referenz": 0.069,
+"zweitquelle": 0.07661367969481976,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:LMP": {
+"band": "≤1 %",
+"referenz": 0.13,
+"zweitquelle": 0.12985245037765678,
+"end": "2026-03-31",
+"currency": "GBP"
+},
+"LSE:LSEG": {
+"band": "≤1 %",
+"referenz": 2.37,
+"zweitquelle": 2.3700189753320684,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:MKS": {
+"band": "≤1 %",
+"referenz": 0.123,
+"zweitquelle": 0.12263035975984495,
+"end": "2026-03-31",
+"currency": "GBP"
+},
+"LSE:MNDI": {
+"band": "≤1 %",
+"referenz": 0.374,
+"zweitquelle": 0.37431941923774953,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"LSE:MNG": {
+"band": "≤1 %",
+"referenz": 0.123,
+"zweitquelle": 0.12276422764227642,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:MRO": {
+"band": "≤1 %",
+"referenz": 0.29,
+"zweitquelle": 0.28996865203761757,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:MTLN": {
+"band": "≤1 %",
+"referenz": 2.198,
+"zweitquelle": 2.1979999953030007,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"LSE:MTO": {
+"band": "≤1 %",
+"referenz": 0.061,
+"zweitquelle": 0.061289604511389775,
+"end": "2026-03-31",
+"currency": "GBP"
+},
+"LSE:NG.": {
+"band": "≤1 %",
+"referenz": 0.652,
+"zweitquelle": 0.651981492657413,
+"end": "2026-03-31",
+"currency": "GBP"
+},
+"LSE:NWG": {
+"band": ">5 %",
+"referenz": 0.674,
+"zweitquelle": 0.7175732217573222,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:NXT": {
+"band": "≤1 %",
+"referenz": 7.454,
+"zweitquelle": 7.454000011040478,
+"end": "2026-01-31",
+"currency": "GBP"
+},
+"LSE:PAF": {
+"band": "fehlt",
+"referenz": null,
+"zweitquelle": 0.17600447053079643,
+"end": "2026-06-30",
+"currency": "USD"
+},
+"LSE:PHP": {
+"band": "≤1 %",
+"referenz": 0.066,
+"zweitquelle": 0.06636921360847742,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:PLUS": {
+"band": "≤1 %",
+"referenz": 3.79,
+"zweitquelle": 3.7866680343363157,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"LSE:PNN": {
+"band": "≤1 %",
+"referenz": 0.193,
+"zweitquelle": 0.19332347348404819,
+"end": "2026-03-31",
+"currency": "GBP"
+},
+"LSE:PRU": {
+"band": "≤1 %",
+"referenz": 1.535,
+"zweitquelle": 1.5347222222222223,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"LSE:PSN": {
+"band": "≤1 %",
+"referenz": 0.882,
+"zweitquelle": 0.8823347745521927,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:PSON": {
+"band": "≤1 %",
+"referenz": 0.507,
+"zweitquelle": 0.5073451461456914,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:QLT": {
+"band": "≤1 %",
+"referenz": 0.086,
+"zweitquelle": 0.08602150537634409,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:QQ.": {
+"band": "≤1 %",
+"referenz": 0.198,
+"zweitquelle": 0.19786489968709736,
+"end": "2026-03-31",
+"currency": "GBP"
+},
+"LSE:REL": {
+"band": "≤1 %",
+"referenz": 1.12,
+"zweitquelle": 1.120151885001356,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:RKT": {
+"band": "≤1 %",
+"referenz": 4.866667,
+"zweitquelle": 4.866209778709722,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:RMV": {
+"band": "≤1 %",
+"referenz": 0.28,
+"zweitquelle": 0.27995764942002943,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:ROR": {
+"band": "≤1 %",
+"referenz": 0.137,
+"zweitquelle": 0.13746277546158428,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:ROSE": {
+"band": "Quelle offen: ROIC: Währung GBP statt USD",
+"referenz": null,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"LSE:RR.": {
+"band": "≤1 %",
+"referenz": 0.6914,
+"zweitquelle": 0.69140625,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:RS1": {
+"band": "≤1 %",
+"referenz": 0.345,
+"zweitquelle": 0.3449462099104431,
+"end": "2026-03-31",
+"currency": "GBP"
+},
+"LSE:RTO": {
+"band": "≤1 %",
+"referenz": 0.1854,
+"zweitquelle": 0.1854043392504931,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"LSE:SBRY": {
+"band": "≤1 %",
+"referenz": 0.169,
+"zweitquelle": 0.16933815925542917,
+"end": "2026-02-28",
+"currency": "GBP"
+},
+"LSE:SCT": {
+"band": "≤1 %",
+"referenz": 0.753,
+"zweitquelle": 0.753006012024048,
+"end": "2026-07-31",
+"currency": "GBP"
+},
+"LSE:SDLF": {
+"band": "fehlt",
+"referenz": null,
+"zweitquelle": -0.44255744255744256,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:SDR": {
+"band": "≤1 %",
+"referenz": 0.336,
+"zweitquelle": 0.33619830592924765,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:SGE": {
+"band": "≤1 %",
+"referenz": 0.3716,
+"zweitquelle": 0.3716012084592145,
+"end": "2025-09-30",
+"currency": "GBP"
+},
+"LSE:SGRO": {
+"band": "≤1 %",
+"referenz": 0.407,
+"zweitquelle": 0.4065520548955951,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:SHC": {
+"band": "≤1 %",
+"referenz": 0.185,
+"zweitquelle": 0.1851529334929792,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:SMIN": {
+"band": "≤1 %",
+"referenz": 6.262,
+"zweitquelle": 6.262710421149187,
+"end": "2026-07-31",
+"currency": "GBP"
+},
+"LSE:SN.": {
+"band": "≤1 %",
+"referenz": 0.716,
+"zweitquelle": 0.7159999999450112,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"LSE:SPX": {
+"band": "≤1 %",
+"referenz": 2.212,
+"zweitquelle": 2.2110960757780784,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:SRP": {
+"band": "≤1 %",
+"referenz": 0.1407,
+"zweitquelle": 0.14071711607229148,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:SSE": {
+"band": "≤1 %",
+"referenz": 1.054,
+"zweitquelle": 1.0536087866108788,
+"end": "2026-03-31",
+"currency": "GBP"
+},
+"LSE:STAN": {
+"band": "≤1 %",
+"referenz": 1.896,
+"zweitquelle": 1.8960066555740434,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"LSE:STJ": {
+"band": "≤1 %",
+"referenz": 0.988,
+"zweitquelle": 0.9875418371141689,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:SVT": {
+"band": "≤1 %",
+"referenz": 1.231,
+"zweitquelle": 1.230514096185738,
+"end": "2026-03-31",
+"currency": "GBP"
+},
+"LSE:TBCG": {
+"band": "≤1 %",
+"referenz": 24.96,
+"zweitquelle": 24.955797635682504,
+"end": "2025-12-31",
+"currency": "GEL"
+},
+"LSE:TCAP": {
+"band": "≤1 %",
+"referenz": 0.242,
+"zweitquelle": 0.2422821414615084,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:TSCO": {
+"band": "≤1 %",
+"referenz": 0.271,
+"zweitquelle": 0.2705116560702392,
+"end": "2026-02-28",
+"currency": "GBP"
+},
+"LSE:TW.": {
+"band": "≤5 %",
+"referenz": 0.028,
+"zweitquelle": 0.028292847883672433,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:UTG": {
+"band": "≤1 %",
+"referenz": 0.199,
+"zweitquelle": 0.1991771697250702,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:UU.": {
+"band": "≤1 %",
+"referenz": 0.858,
+"zweitquelle": 0.8583967232299591,
+"end": "2026-03-31",
+"currency": "GBP"
+},
+"LSE:WEIR": {
+"band": "≤1 %",
+"referenz": 0.951,
+"zweitquelle": 0.9507123604158645,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"LSE:WISE": {
+"band": "≤1 %",
+"referenz": 0.4843,
+"zweitquelle": 0.48431582014178887,
+"end": "2026-03-31",
+"currency": "USD"
+},
+"LSE:WTB": {
+"band": "≤1 %",
+"referenz": 1.224,
+"zweitquelle": 1.2242668200115008,
+"end": "2026-02-28",
+"currency": "GBP"
+},
+"LSE:ZEG": {
+"band": "≤5 %",
+"referenz": -0.3,
+"zweitquelle": -0.29634881049011047,
+"end": "2026-03-31",
+"currency": "EUR"
+},
+"LUND-B.ST": {
+"band": "≤1 %",
+"referenz": 48.7,
+"zweitquelle": 48.70000008507078,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"MAERSK-B.CO": {
+"band": "≤5 %",
+"referenz": 178.0,
+"zweitquelle": 181.68709249393595,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"MIL:A2A": {
+"band": "≤1 %",
+"referenz": 0.239712,
+"zweitquelle": 0.2397117177022875,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:AZM": {
+"band": "≤1 %",
+"referenz": 3.71,
+"zweitquelle": 3.709999994424406,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:BAMI": {
+"band": "≤1 %",
+"referenz": 1.384877,
+"zweitquelle": 1.3848766497299763,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:BC": {
+"band": "≤1 %",
+"referenz": 1.9865,
+"zweitquelle": 1.9864999970504225,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:BGN": {
+"band": "≤1 %",
+"referenz": 3.91,
+"zweitquelle": 3.908726679758732,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:BMED": {
+"band": "≤1 %",
+"referenz": 1.674604,
+"zweitquelle": 1.6746038439340611,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:BMPS": {
+"band": "≤1 %",
+"referenz": 1.537,
+"zweitquelle": 1.536966341775201,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:BPE": {
+"band": "≤1 %",
+"referenz": 1.089,
+"zweitquelle": 1.0889999999496955,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:BZU": {
+"band": "≤1 %",
+"referenz": 5.089,
+"zweitquelle": 5.089000012958456,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:CPR": {
+"band": "≤1 %",
+"referenz": 0.288876,
+"zweitquelle": 0.28887573672426253,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:DLG": {
+"band": "≤1 %",
+"referenz": 2.11539,
+"zweitquelle": 2.1155576474193736,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:ENEL": {
+"band": ">5 %",
+"referenz": 0.39,
+"zweitquelle": 0.4174686739703272,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:ENI": {
+"band": ">5 %",
+"referenz": 0.78,
+"zweitquelle": 0.8445322366503676,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:FBK": {
+"band": "≤1 %",
+"referenz": 1.058132,
+"zweitquelle": 1.0581320208958052,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:G": {
+"band": "≤1 %",
+"referenz": 2.775453,
+"zweitquelle": 2.7754530734217773,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:HER": {
+"band": "≤1 %",
+"referenz": 0.317,
+"zweitquelle": 0.31657927986458667,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:IG": {
+"band": "≤1 %",
+"referenz": 0.661818,
+"zweitquelle": 0.6619365964495801,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:IP": {
+"band": "≤1 %",
+"referenz": 1.955,
+"zweitquelle": 1.9503856351036353,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:ISP": {
+"band": "≤1 %",
+"referenz": 0.536068,
+"zweitquelle": 0.536067612877764,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:IVG": {
+"band": "≤1 %",
+"referenz": 1.07,
+"zweitquelle": 1.078358208955224,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:LDO": {
+"band": "≤1 %",
+"referenz": 2.122,
+"zweitquelle": 2.122155721845027,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:LTMC": {
+"band": "≤1 %",
+"referenz": 0.7,
+"zweitquelle": 0.6963958443513435,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:MONC": {
+"band": "≤1 %",
+"referenz": 2.307341,
+"zweitquelle": 2.3073413935212406,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:NEXI": {
+"band": ">5 %",
+"referenz": -2.81,
+"zweitquelle": -2.6318496673753513,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:PIRC": {
+"band": "≤1 %",
+"referenz": 0.5,
+"zweitquelle": 0.500027135678392,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:PRY": {
+"band": "≤5 %",
+"referenz": 4.3,
+"zweitquelle": 4.414305129283527,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:PST": {
+"band": "≤1 %",
+"referenz": 1.71,
+"zweitquelle": 1.7100000001390243,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:RACE": {
+"band": "≤1 %",
+"referenz": 8.96,
+"zweitquelle": 8.955305320181022,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:REC": {
+"band": "≤1 %",
+"referenz": 2.121,
+"zweitquelle": 2.121000003710115,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:REY": {
+"band": "≤1 %",
+"referenz": 6.73,
+"zweitquelle": 6.730173605854096,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:SPM": {
+"band": "≤1 %",
+"referenz": 0.159771,
+"zweitquelle": 0.15977053257215615,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:SRG": {
+"band": "≤5 %",
+"referenz": 0.368,
+"zweitquelle": 0.37810070567783854,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:STLAM": {
+"band": "≤1 %",
+"referenz": -7.75,
+"zweitquelle": -7.748683264257536,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:STMMI": {
+"band": "≤1 %",
+"referenz": 0.18,
+"zweitquelle": 0.17983825384283716,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"MIL:TEN": {
+"band": "≤1 %",
+"referenz": 1.83,
+"zweitquelle": 1.8304384101582587,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"MIL:TIT": {
+"band": ">5 %",
+"referenz": 0.1,
+"zweitquelle": 0.13968955454541404,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:TPRO": {
+"band": "≤5 %",
+"referenz": 0.154368,
+"zweitquelle": 0.15252076999553665,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:UCG": {
+"band": "≤5 %",
+"referenz": 6.914,
+"zweitquelle": 7.046308090813746,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MIL:UNI": {
+"band": "≤1 %",
+"referenz": 2.015024,
+"zweitquelle": 2.0150241971706127,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"MS-PA": {
+"band": "Quelle offen: ROIC: kein Jahr zum Stichtag",
+"referenz": null,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"MS-PE": {
+"band": "Quelle offen: ROIC: kein Jahr zum Stichtag",
+"referenz": null,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"NDA-FI.HE": {
+"band": "≤1 %",
+"referenz": 1.39,
+"zweitquelle": 1.399652978600347,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"NG.L": {
+"band": "≤1 %",
+"referenz": 0.655,
+"zweitquelle": 0.651981492657413,
+"end": "2026-03-31",
+"currency": "GBP"
+},
+"NIBE-B.ST": {
+"band": "≤1 %",
+"referenz": 1.13,
+"zweitquelle": 1.1294270370313302,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"NOVO-B.CO": {
+"band": "≤1 %",
+"referenz": 23.03,
+"zweitquelle": 23.030779953683925,
+"end": "2025-12-31",
+"currency": "DKK"
+},
+"NSIS-B.CO": {
+"band": "≤1 %",
+"referenz": 1.25,
+"zweitquelle": 1.248192107835722,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"OSL:AKER": {
+"band": "≤1 %",
+"referenz": 52.91,
+"zweitquelle": 52.90603778646146,
+"end": "2025-12-31",
+"currency": "NOK"
+},
+"OSL:AKRBP": {
+"band": "≤1 %",
+"referenz": 0.21,
+"zweitquelle": 0.20955758203281233,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"OSL:DNB": {
+"band": "≤5 %",
+"referenz": 28.45,
+"zweitquelle": 29.53872994382167,
+"end": "2025-12-31",
+"currency": "NOK"
+},
+"OSL:EQNR": {
+"band": "≤1 %",
+"referenz": 1.94,
+"zweitquelle": 1.9388696655132642,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"OSL:FRO": {
+"band": "≤1 %",
+"referenz": 1.7,
+"zweitquelle": 1.702793511901286,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"OSL:GJF": {
+"band": "≤5 %",
+"referenz": 12.83,
+"zweitquelle": 13.108765293752793,
+"end": "2025-12-31",
+"currency": "NOK"
+},
+"OSL:KOG": {
+"band": "≤1 %",
+"referenz": 9.04,
+"zweitquelle": 9.042021010505252,
+"end": "2025-12-31",
+"currency": "NOK"
+},
+"OSL:MOWI": {
+"band": "≤1 %",
+"referenz": 1.38,
+"zweitquelle": 1.3835035652341492,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"OSL:NHY": {
+"band": "≤1 %",
+"referenz": 3.41,
+"zweitquelle": 3.409459795987377,
+"end": "2025-12-31",
+"currency": "NOK"
+},
+"OSL:NOD": {
+"band": "≤5 %",
+"referenz": 0.08,
+"zweitquelle": 0.08335580234729126,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"OSL:ORK": {
+"band": "≤1 %",
+"referenz": 11.48,
+"zweitquelle": 11.482174257231527,
+"end": "2025-12-31",
+"currency": "NOK"
+},
+"OSL:SALM": {
+"band": "≤1 %",
+"referenz": 8.24,
+"zweitquelle": 8.235022320264116,
+"end": "2025-12-31",
+"currency": "NOK"
+},
+"OSL:SBNOR": {
+"band": ">5 %",
+"referenz": 16.78,
+"zweitquelle": 37.94889096011352,
+"end": "2025-12-31",
+"currency": "NOK"
+},
+"OSL:STB": {
+"band": "≤1 %",
+"referenz": 11.69,
+"zweitquelle": 11.762237762237762,
+"end": "2025-12-31",
+"currency": "NOK"
+},
+"OSL:SUBC": {
+"band": "≤1 %",
+"referenz": 1.38,
+"zweitquelle": 1.3817895142200736,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"OSL:TEL": {
+"band": "≤1 %",
+"referenz": 5.14,
+"zweitquelle": 5.141019915787843,
+"end": "2025-12-31",
+"currency": "NOK"
+},
+"OSL:TGS": {
+"band": "≤5 %",
+"referenz": 0.09,
+"zweitquelle": 0.09195979899497488,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"OSL:TOM": {
+"band": "≤5 %",
+"referenz": 0.31,
+"zweitquelle": 0.3145890510034298,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"OSL:VAR": {
+"band": ">5 %",
+"referenz": 0.31,
+"zweitquelle": 0.3391025641025641,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"OSL:VEND": {
+"band": "≤1 %",
+"referenz": -0.85,
+"zweitquelle": -0.8506323522315457,
+"end": "2025-12-31",
+"currency": "NOK"
+},
+"OSL:YAR": {
+"band": "≤1 %",
+"referenz": 5.37,
+"zweitquelle": 5.370484376116582,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"PSBKF": {
+"band": "Quelle offen: ROIC: kein Jahr zum Stichtag",
+"referenz": 0.73,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "CNY"
+},
+"QQ.L": {
+"band": "fehlt",
+"referenz": null,
+"zweitquelle": 0.19786489968709736,
+"end": "2026-03-31",
+"currency": "GBP"
+},
+"ROCK-B.CO": {
+"band": ">5 %",
+"referenz": 0.1,
+"zweitquelle": 0.12043219637283756,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"RR.L": {
+"band": "≤1 %",
+"referenz": 0.6914,
+"zweitquelle": 0.69140625,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"SAAB-B.ST": {
+"band": "≤1 %",
+"referenz": 11.7,
+"zweitquelle": 11.697098141506357,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"SAGA-B.ST": {
+"band": ">5 %",
+"referenz": 11.22,
+"zweitquelle": 11.931184850377885,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"SCA-B.ST": {
+"band": "≤1 %",
+"referenz": 4.56,
+"zweitquelle": 4.5450538499865845,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"SEB-A.ST": {
+"band": "≤1 %",
+"referenz": 15.43,
+"zweitquelle": 15.423535253227408,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"SECT-B.ST": {
+"band": "≤1 %",
+"referenz": 2.93,
+"zweitquelle": 2.9261709016200443,
+"end": "2026-04-30",
+"currency": "SEK"
+},
+"SECU-B.ST": {
+"band": "≤1 %",
+"referenz": 8.93,
+"zweitquelle": 8.927986203501757,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"SET:ETE": {
+"band": "≤1 %",
+"referenz": -0.03,
+"zweitquelle": -0.02995513214285714,
+"end": "2025-12-31",
+"currency": "THB"
+},
+"SHB-A.ST": {
+"band": "≤1 %",
+"referenz": 11.98,
+"zweitquelle": 11.983333333333333,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"SIX:ABBN": {
+"band": "≤1 %",
+"referenz": 2.59,
+"zweitquelle": 2.5854724194429273,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"SIX:ACLN": {
+"band": "≤1 %",
+"referenz": 2.48,
+"zweitquelle": 2.476628381300017,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"SIX:ADEN": {
+"band": "≤1 %",
+"referenz": 1.75,
+"zweitquelle": 1.7441623405557534,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"SIX:ALC": {
+"band": "≤1 %",
+"referenz": 1.98,
+"zweitquelle": 1.9750100765820233,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"SIX:ALLN": {
+"band": "≤1 %",
+"referenz": 13.28,
+"zweitquelle": 13.280083810469648,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:AVOL": {
+"band": "≤1 %",
+"referenz": 1.36,
+"zweitquelle": 1.3630603787800952,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:BAER": {
+"band": "≤1 %",
+"referenz": 3.71,
+"zweitquelle": 3.716054743748733,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:BARN": {
+"band": "≤1 %",
+"referenz": 28.54,
+"zweitquelle": 28.54348361200322,
+"end": "2026-08-31",
+"currency": "CHF"
+},
+"SIX:BCVN": {
+"band": "≤1 %",
+"referenz": 5.003106,
+"zweitquelle": 5.0031057795000065,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:BEAN": {
+"band": "≤1 %",
+"referenz": 14.77,
+"zweitquelle": 14.766409027212957,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:BKW": {
+"band": "≤1 %",
+"referenz": 6.77,
+"zweitquelle": 6.767792560784755,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:CFR": {
+"band": "≤1 %",
+"referenz": 5.909,
+"zweitquelle": 5.909090909090909,
+"end": "2026-03-31",
+"currency": "EUR"
+},
+"SIX:CMBN": {
+"band": "≤1 %",
+"referenz": 6.11,
+"zweitquelle": 6.112215437868566,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:COTN": {
+"band": "≤1 %",
+"referenz": 1.57,
+"zweitquelle": 1.571834902228341,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:DKSH": {
+"band": "≤1 %",
+"referenz": 3.12,
+"zweitquelle": 3.117602129127116,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:EMSN": {
+"band": "≤1 %",
+"referenz": 19.966627,
+"zweitquelle": 19.945463317244307,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:FHZN": {
+"band": "≤1 %",
+"referenz": 11.28,
+"zweitquelle": 11.285114660184679,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:GALD": {
+"band": "fehlt",
+"referenz": null,
+"zweitquelle": 2.5865408246903137,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"SIX:GALE": {
+"band": "≤1 %",
+"referenz": 3.63,
+"zweitquelle": 3.6301815239097084,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:GEBN": {
+"band": "≤1 %",
+"referenz": 18.04,
+"zweitquelle": 18.037535453503107,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:GF": {
+"band": "≤1 %",
+"referenz": 1.26,
+"zweitquelle": 1.2563589449219557,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:GIVN": {
+"band": "≤1 %",
+"referenz": 115.46,
+"zweitquelle": 115.45806721470619,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:HBAN": {
+"band": "≤5 %",
+"referenz": 10.32,
+"zweitquelle": 10.443861464891219,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:HOLN": {
+"band": "≤1 %",
+"referenz": 23.79,
+"zweitquelle": 23.78592228123249,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:HUBN": {
+"band": "≤1 %",
+"referenz": 4.03,
+"zweitquelle": 4.027883841093701,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:IFCN": {
+"band": "≤1 %",
+"referenz": 3.51,
+"zweitquelle": 3.5105655685744983,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"SIX:KNIN": {
+"band": "≤1 %",
+"referenz": 7.42,
+"zweitquelle": 7.415107548526519,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:LISP": {
+"band": "≤5 %",
+"referenz": 313.68,
+"zweitquelle": 302.7371718549166,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:LOGN": {
+"band": "≤1 %",
+"referenz": 4.8,
+"zweitquelle": 4.798573626254993,
+"end": "2026-03-31",
+"currency": "USD"
+},
+"SIX:LONN": {
+"band": "≤1 %",
+"referenz": -3.93,
+"zweitquelle": -3.9154328022601645,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:MOBN": {
+"band": "≤1 %",
+"referenz": 26.34,
+"zweitquelle": 26.33564582205548,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:NESN": {
+"band": "≤1 %",
+"referenz": 3.51,
+"zweitquelle": 3.5065993788819876,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:NOVN": {
+"band": "≤1 %",
+"referenz": 7.15,
+"zweitquelle": 7.152941176470589,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"SIX:PGHN": {
+"band": "≤1 %",
+"referenz": 48.45,
+"zweitquelle": 48.44829417579794,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:PSPN": {
+"band": "≤1 %",
+"referenz": 8.91,
+"zweitquelle": 8.905423621940674,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:ROP": {
+"band": "≤5 %",
+"referenz": 16.04,
+"zweitquelle": 15.64779915847135,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:SCHP": {
+"band": "≤5 %",
+"referenz": 9.46,
+"zweitquelle": 9.704569154813656,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:SCMN": {
+"band": "≤1 %",
+"referenz": 24.54,
+"zweitquelle": 24.535969509299335,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:SDZ": {
+"band": "≤1 %",
+"referenz": 2.09,
+"zweitquelle": 2.0924908424908426,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"SIX:SFSN": {
+"band": "≤1 %",
+"referenz": 5.63,
+"zweitquelle": 5.635658825758244,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:SFZN": {
+"band": "≤1 %",
+"referenz": 3.84,
+"zweitquelle": 3.854181989355164,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:SGSN": {
+"band": "≤1 %",
+"referenz": 3.46,
+"zweitquelle": 3.461139896373057,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:SIGN": {
+"band": "≤5 %",
+"referenz": -0.23,
+"zweitquelle": -0.22761228162907132,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"SIX:SIKA": {
+"band": "≤1 %",
+"referenz": 6.5,
+"zweitquelle": 6.502966810427081,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:SLHN": {
+"band": "≤1 %",
+"referenz": 43.47,
+"zweitquelle": 43.48352871484802,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:SOON": {
+"band": "≤1 %",
+"referenz": 7.22,
+"zweitquelle": 7.22170761452591,
+"end": "2026-03-31",
+"currency": "CHF"
+},
+"SIX:SPSN": {
+"band": "≤1 %",
+"referenz": 4.79,
+"zweitquelle": 4.793753586215696,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:SQN": {
+"band": "≤1 %",
+"referenz": 2.422,
+"zweitquelle": 2.4221545443174843,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:SREN": {
+"band": "≤1 %",
+"referenz": 16.146774,
+"zweitquelle": 16.072177776867548,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"SIX:STMN": {
+"band": "≤1 %",
+"referenz": 2.23,
+"zweitquelle": 2.229361411877114,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:SUN": {
+"band": "≤1 %",
+"referenz": 8.57,
+"zweitquelle": 8.570193720916441,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:SUNN": {
+"band": ">5 %",
+"referenz": -1.6,
+"zweitquelle": -1.176732845303837,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:TEMN": {
+"band": "≤1 %",
+"referenz": 4.0,
+"zweitquelle": 3.9972364672364673,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"SIX:UBSG": {
+"band": "≤1 %",
+"referenz": 2.36,
+"zweitquelle": 2.36061426644353,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"SIX:UHR": {
+"band": "≤1 %",
+"referenz": 0.05,
+"zweitquelle": 0.05,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:VACN": {
+"band": "fehlt",
+"referenz": null,
+"zweitquelle": 7.143857309551592,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:VATN": {
+"band": "≤1 %",
+"referenz": 9.8,
+"zweitquelle": 9.796383223615369,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:VZN": {
+"band": "≤1 %",
+"referenz": 5.95,
+"zweitquelle": 5.949267658612775,
+"end": "2025-12-31",
+"currency": "CHF"
+},
+"SIX:ZURN": {
+"band": "≤1 %",
+"referenz": 47.2,
+"zweitquelle": 47.20256871962845,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"SKA-B.ST": {
+"band": "≤1 %",
+"referenz": 13.76,
+"zweitquelle": 13.759980305322332,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"SKF-B.ST": {
+"band": "≤1 %",
+"referenz": 8.62,
+"zweitquelle": 8.604514791650823,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"SN.L": {
+"band": "≤1 %",
+"referenz": 0.716,
+"zweitquelle": 0.7159999999450112,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"SSAB-B.ST": {
+"band": "≤5 %",
+"referenz": 4.92,
+"zweitquelle": 5.0043126220988094,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"SSNLF": {
+"band": "Quelle offen: ROIC: kein Jahr zum Stichtag",
+"referenz": 6603.0,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "KRW"
+},
+"STO:AAK": {
+"band": "≤1 %",
+"referenz": 13.16,
+"zweitquelle": 13.158376782486616,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:ADDT_B": {
+"band": "≤1 %",
+"referenz": 7.95,
+"zweitquelle": 7.946112992468403,
+"end": "2026-03-31",
+"currency": "SEK"
+},
+"STO:ALFA": {
+"band": "≤1 %",
+"referenz": 20.01,
+"zweitquelle": 20.013243047445457,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:ASSA_B": {
+"band": "≤1 %",
+"referenz": 13.23,
+"zweitquelle": 13.234891643319624,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:ATCO_A": {
+"band": "≤1 %",
+"referenz": 5.42,
+"zweitquelle": 5.421699172693894,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:AXFO": {
+"band": "≤1 %",
+"referenz": 10.79,
+"zweitquelle": 10.787419201642152,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:AZA": {
+"band": "≤1 %",
+"referenz": 16.53,
+"zweitquelle": 16.67317211890485,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:BALD_B": {
+"band": "≤5 %",
+"referenz": 5.86,
+"zweitquelle": 6.027368433328901,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:BEIJ_B": {
+"band": "≤1 %",
+"referenz": 4.59,
+"zweitquelle": 4.58862624433098,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:BOL": {
+"band": "≤1 %",
+"referenz": 33.39,
+"zweitquelle": 33.39086214815489,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:CAST": {
+"band": "≤1 %",
+"referenz": 1.91,
+"zweitquelle": 1.9056171009834852,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:EPI_A": {
+"band": "≤1 %",
+"referenz": 7.12,
+"zweitquelle": 7.1144296711912745,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:EQT": {
+"band": "≤1 %",
+"referenz": 0.618,
+"zweitquelle": 0.6175332101032435,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"STO:ERIC_B": {
+"band": "≤1 %",
+"referenz": 8.51,
+"zweitquelle": 8.466385521471565,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:ESSITY_B": {
+"band": "≤1 %",
+"referenz": 18.37,
+"zweitquelle": 18.349906697076506,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:EVO": {
+"band": "≤1 %",
+"referenz": 5.23,
+"zweitquelle": 5.23751683386462,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"STO:GETI_B": {
+"band": "≤1 %",
+"referenz": 8.29,
+"zweitquelle": 8.290193486801043,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:HEXA_B": {
+"band": "≤1 %",
+"referenz": 0.228,
+"zweitquelle": 0.2282036667827275,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"STO:HM_B": {
+"band": "≤1 %",
+"referenz": 7.58,
+"zweitquelle": 7.579644558434895,
+"end": "2025-11-30",
+"currency": "SEK"
+},
+"STO:HOLM_B": {
+"band": "≤1 %",
+"referenz": 18.5,
+"zweitquelle": 18.3554251823501,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:INDT": {
+"band": "≤1 %",
+"referenz": 7.03,
+"zweitquelle": 7.025632581371096,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:INDU_C": {
+"band": "≤1 %",
+"referenz": 81.97,
+"zweitquelle": 81.7460701707956,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:INVE_B": {
+"band": "≤5 %",
+"referenz": 51.39,
+"zweitquelle": 52.08910232765933,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:LAGR_B": {
+"band": "≤1 %",
+"referenz": 5.81,
+"zweitquelle": 5.809632855410341,
+"end": "2026-03-31",
+"currency": "SEK"
+},
+"STO:LATO_B": {
+"band": "≤1 %",
+"referenz": 7.67,
+"zweitquelle": 7.670120822981595,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:LIFCO_B": {
+"band": "≤1 %",
+"referenz": 8.0,
+"zweitquelle": 7.998391955550693,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:LOOMIS": {
+"band": "≤1 %",
+"referenz": 23.21,
+"zweitquelle": 23.212360303078302,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:LUND_B": {
+"band": "≤1 %",
+"referenz": 48.7,
+"zweitquelle": 48.70000008507078,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:MYCR": {
+"band": "≤1 %",
+"referenz": 7.99,
+"zweitquelle": 7.988488383406476,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:NIBE_B": {
+"band": "≤1 %",
+"referenz": 1.13,
+"zweitquelle": 1.1294270370313302,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:SAAB_B": {
+"band": "≤1 %",
+"referenz": 11.7,
+"zweitquelle": 11.697098141506357,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:SAGA_B": {
+"band": ">5 %",
+"referenz": 11.22,
+"zweitquelle": 11.931184850377885,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:SAND": {
+"band": "≤1 %",
+"referenz": 11.7,
+"zweitquelle": 11.701477699882986,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:SAVE": {
+"band": "≤5 %",
+"referenz": 11.82,
+"zweitquelle": 12.05830349316494,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:SCA_B": {
+"band": "≤1 %",
+"referenz": 4.56,
+"zweitquelle": 4.5450538499865845,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:SEB_A": {
+"band": "≤1 %",
+"referenz": 15.43,
+"zweitquelle": 15.423535253227408,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:SECT_B": {
+"band": "≤1 %",
+"referenz": 2.93,
+"zweitquelle": 2.9261709016200443,
+"end": "2026-04-30",
+"currency": "SEK"
+},
+"STO:SECU_B": {
+"band": "≤1 %",
+"referenz": 8.93,
+"zweitquelle": 8.927986203501757,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:SHB_A": {
+"band": "≤1 %",
+"referenz": 11.98,
+"zweitquelle": 11.983333333333333,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:SKA_B": {
+"band": "≤1 %",
+"referenz": 13.76,
+"zweitquelle": 13.759980305322332,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:SKF_B": {
+"band": "≤1 %",
+"referenz": 8.62,
+"zweitquelle": 8.604514791650823,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:SOBI": {
+"band": "≤1 %",
+"referenz": 1.37,
+"zweitquelle": 1.3751108542882224,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:SSAB_B": {
+"band": "≤5 %",
+"referenz": 4.92,
+"zweitquelle": 5.0043126220988094,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:SWEC_B": {
+"band": "≤1 %",
+"referenz": 6.16,
+"zweitquelle": 6.15712775441662,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:SWED_A": {
+"band": "≤1 %",
+"referenz": 28.98,
+"zweitquelle": 28.984452764131905,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:TEL2_B": {
+"band": "≤1 %",
+"referenz": 6.58,
+"zweitquelle": 6.5843617528906595,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:TELIA": {
+"band": "≤1 %",
+"referenz": 0.9,
+"zweitquelle": 0.8964698163063409,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"STO:VOLV_B": {
+"band": "≤1 %",
+"referenz": 16.94,
+"zweitquelle": 16.938130022303874,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"SWEC-B.ST": {
+"band": "≤1 %",
+"referenz": 6.16,
+"zweitquelle": 6.15712775441662,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"SWED-A.ST": {
+"band": "≤1 %",
+"referenz": 28.98,
+"zweitquelle": 28.984452764131905,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"TEL2-B.ST": {
+"band": "≤1 %",
+"referenz": 6.58,
+"zweitquelle": 6.5843617528906595,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"TW.L": {
+"band": "≤5 %",
+"referenz": 0.028,
+"zweitquelle": 0.028292847883672433,
+"end": "2025-12-31",
+"currency": "GBP"
+},
+"USB-PH": {
+"band": "Quelle offen: ROIC: kein Jahr zum Stichtag",
+"referenz": null,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"UU.L": {
+"band": "≤1 %",
+"referenz": 0.858,
+"zweitquelle": 0.8583967232299591,
+"end": "2026-03-31",
+"currency": "GBP"
+},
+"VIE:ANDR": {
+"band": "≤1 %",
+"referenz": 4.65,
+"zweitquelle": 4.650115685767582,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"VIE:ATS": {
+"band": ">5 %",
+"referenz": -1.11,
+"zweitquelle": -0.6586872586872586,
+"end": "2026-03-31",
+"currency": "EUR"
+},
+"VIE:BG": {
+"band": "≤1 %",
+"referenz": 10.87,
+"zweitquelle": 10.869999958031864,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"VIE:EBS": {
+"band": "≤5 %",
+"referenz": 8.24,
+"zweitquelle": 8.576778805842235,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"VIE:OMV": {
+"band": ">5 %",
+"referenz": 3.11,
+"zweitquelle": 3.2908333360756945,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"VIE:RBI": {
+"band": ">5 %",
+"referenz": 3.82,
+"zweitquelle": 4.179878048780488,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"VIE:VER": {
+"band": "≤1 %",
+"referenz": 4.29,
+"zweitquelle": 4.28708909821648,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"VIE:VOE": {
+"band": "≤1 %",
+"referenz": 2.44,
+"zweitquelle": 2.440000000689428,
+"end": "2026-03-31",
+"currency": "EUR"
+},
+"VOLV-B.ST": {
+"band": "≤1 %",
+"referenz": 16.94,
+"zweitquelle": 16.938130022303874,
+"end": "2025-12-31",
+"currency": "SEK"
+},
+"WFC-PC": {
+"band": "Quelle offen: ROIC: kein Jahr zum Stichtag",
+"referenz": null,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"WFC-PL": {
+"band": "Quelle offen: ROIC: kein Jahr zum Stichtag",
+"referenz": null,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"WFC-PY": {
+"band": "Quelle offen: ROIC: kein Jahr zum Stichtag",
+"referenz": null,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"XETR:1COV": {
+"band": "Quelle offen: ROIC: kein Jahr zum Stichtag",
+"referenz": null,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:ADS": {
+"band": "≤1 %",
+"referenz": 7.51,
+"zweitquelle": 7.504256285360658,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:AG1": {
+"band": "≤5 %",
+"referenz": 0.35,
+"zweitquelle": 0.3561966212294996,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:AIR": {
+"band": "≤1 %",
+"referenz": 6.6,
+"zweitquelle": 6.6014059505217375,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:AIXA": {
+"band": "≤1 %",
+"referenz": 0.76,
+"zweitquelle": 0.7556532486546319,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:ALV": {
+"band": "≤5 %",
+"referenz": 27.67,
+"zweitquelle": 28.13619393742914,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:BAS": {
+"band": "≤1 %",
+"referenz": 1.81,
+"zweitquelle": 1.8108465120232826,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:BAYN": {
+"band": "≤1 %",
+"referenz": -3.68,
+"zweitquelle": -3.6847784043484455,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:BC8": {
+"band": "≤1 %",
+"referenz": 1.82,
+"zweitquelle": 1.8191349206349205,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:BEI": {
+"band": "≤1 %",
+"referenz": 4.25,
+"zweitquelle": 4.248322417105253,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:BMW": {
+"band": ">5 %",
+"referenz": 11.89,
+"zweitquelle": 10.83598599410304,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:BNR": {
+"band": "≤1 %",
+"referenz": 1.83,
+"zweitquelle": 1.832409972299169,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:CBK": {
+"band": "≤1 %",
+"referenz": 2.39393,
+"zweitquelle": 2.3939295309497264,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:CON": {
+"band": "≤1 %",
+"referenz": -0.83,
+"zweitquelle": -0.825,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:DB1": {
+"band": "≤1 %",
+"referenz": 10.9,
+"zweitquelle": 10.89568541780448,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:DBK": {
+"band": ">5 %",
+"referenz": 3.156364,
+"zweitquelle": 3.5734664571041437,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:DHER": {
+"band": "≤1 %",
+"referenz": -2.62,
+"zweitquelle": -2.621489584693635,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:DHL": {
+"band": "≤1 %",
+"referenz": 3.04,
+"zweitquelle": 3.04377666801211,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:DTE": {
+"band": "≤1 %",
+"referenz": 1.97,
+"zweitquelle": 1.9726955450626156,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:DTG": {
+"band": "≤1 %",
+"referenz": 2.56,
+"zweitquelle": 2.5617685305591675,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:ENR": {
+"band": "≤1 %",
+"referenz": 4.37,
+"zweitquelle": 4.370000001051203,
+"end": "2026-09-30",
+"currency": "EUR"
+},
+"XETR:EOAN": {
+"band": "≤1 %",
+"referenz": 0.66,
+"zweitquelle": 0.6636050516647531,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:EVD": {
+"band": "≤1 %",
+"referenz": 2.89,
+"zweitquelle": 2.888438848103943,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:EVK": {
+"band": "≤1 %",
+"referenz": 0.57,
+"zweitquelle": 0.5686695278969958,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:FME": {
+"band": "≤1 %",
+"referenz": 3.36,
+"zweitquelle": 3.3598855320094065,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:FNTN": {
+"band": "≤1 %",
+"referenz": 2.3,
+"zweitquelle": 2.2998847048214968,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:FPE3": {
+"band": "Quelle offen: ROIC: verwässertes EPS fehlt",
+"referenz": 2.33,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:FRE": {
+"band": "≤1 %",
+"referenz": 2.24,
+"zweitquelle": 2.244169645042865,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:FTK": {
+"band": "≤1 %",
+"referenz": 1.5,
+"zweitquelle": 1.4953359966846052,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:G1A": {
+"band": "≤1 %",
+"referenz": 2.54,
+"zweitquelle": 2.538399754751686,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:G24": {
+"band": "≤1 %",
+"referenz": 3.33,
+"zweitquelle": 3.328451739079046,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:GBF": {
+"band": "≤1 %",
+"referenz": 4.7,
+"zweitquelle": 4.702710789458756,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:HAG": {
+"band": "≤1 %",
+"referenz": 0.77,
+"zweitquelle": 0.7672413793103449,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:HEI": {
+"band": "≤1 %",
+"referenz": 10.92,
+"zweitquelle": 10.923570463755066,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:HEN3": {
+"band": "Quelle offen: ROIC: verwässertes EPS fehlt",
+"referenz": 4.92,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:HNR1": {
+"band": "≤1 %",
+"referenz": 21.9,
+"zweitquelle": 21.903529393678216,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:HOT": {
+"band": "≤1 %",
+"referenz": 11.99,
+"zweitquelle": 11.993048725378133,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:IFX": {
+"band": "≤5 %",
+"referenz": 0.76,
+"zweitquelle": 0.7763500076487686,
+"end": "2025-09-30",
+"currency": "EUR"
+},
+"XETR:KBX": {
+"band": "≤1 %",
+"referenz": 3.31,
+"zweitquelle": 3.3126550868486353,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:KGX": {
+"band": "≤1 %",
+"referenz": 1.75,
+"zweitquelle": 1.7551487414187643,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:LEG": {
+"band": "≤5 %",
+"referenz": 16.748906,
+"zweitquelle": 17.043922112478548,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:LHA": {
+"band": "≤1 %",
+"referenz": 1.12,
+"zweitquelle": 1.1173769262389066,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:MBG": {
+"band": "≤1 %",
+"referenz": 5.34,
+"zweitquelle": 5.341853699085619,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:MRK": {
+"band": "≤1 %",
+"referenz": 6.0,
+"zweitquelle": 5.998465266901183,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:MTX": {
+"band": "≤1 %",
+"referenz": 18.49,
+"zweitquelle": 18.436906040373195,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:MUV2": {
+"band": "≤1 %",
+"referenz": 47.15,
+"zweitquelle": 47.15388390232842,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:NDA": {
+"band": "≤1 %",
+"referenz": 12.34,
+"zweitquelle": 12.345679012345679,
+"end": "2025-09-30",
+"currency": "EUR"
+},
+"XETR:NDX1": {
+"band": "≤1 %",
+"referenz": 1.13,
+"zweitquelle": 1.1300000004940756,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:NEM": {
+"band": "≤1 %",
+"referenz": 1.88,
+"zweitquelle": 1.8813288019368963,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:P911": {
+"band": "≤1 %",
+"referenz": 0.47,
+"zweitquelle": 0.47310647639956094,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:PAH3": {
+"band": ">5 %",
+"referenz": 8.65,
+"zweitquelle": 17.31265306122449,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:PUM": {
+"band": "≤1 %",
+"referenz": -4.38,
+"zweitquelle": -4.375288125940463,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:QIA": {
+"band": "≤1 %",
+"referenz": 2.042105,
+"zweitquelle": 2.043321021852878,
+"end": "2025-12-31",
+"currency": "USD"
+},
+"XETR:R3NK": {
+"band": "≤1 %",
+"referenz": 1.0,
+"zweitquelle": 1.0026073926073926,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:RAA": {
+"band": "≤1 %",
+"referenz": 22.33,
+"zweitquelle": 22.32603342128408,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:RHM": {
+"band": "≤5 %",
+"referenz": 15.16,
+"zweitquelle": 14.916416630947278,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:RWE": {
+"band": "≤1 %",
+"referenz": 4.3,
+"zweitquelle": 4.302910614624949,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:SAP": {
+"band": "≤1 %",
+"referenz": 6.1,
+"zweitquelle": 6.094468085106383,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:SDF": {
+"band": "≤1 %",
+"referenz": -6.01,
+"zweitquelle": -6.006700167504188,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:SHL": {
+"band": "fehlt",
+"referenz": null,
+"zweitquelle": 1.9706485516534222,
+"end": "2026-09-30",
+"currency": "EUR"
+},
+"XETR:SIE": {
+"band": "fehlt",
+"referenz": null,
+"zweitquelle": 10.939328484011156,
+"end": "2026-09-30",
+"currency": "EUR"
+},
+"XETR:SRT3": {
+"band": "Quelle offen: ROIC: verwässertes EPS fehlt",
+"referenz": 2.24,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:SY1": {
+"band": "≤1 %",
+"referenz": 1.78,
+"zweitquelle": 1.7838544463258728,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:TEG": {
+"band": ">5 %",
+"referenz": 0.51,
+"zweitquelle": 0.4420893656910738,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:TKA": {
+"band": "≤1 %",
+"referenz": 0.75,
+"zweitquelle": 0.7469498651635821,
+"end": "2025-09-30",
+"currency": "EUR"
+},
+"XETR:TLX": {
+"band": "≤1 %",
+"referenz": 9.6,
+"zweitquelle": 9.60387906251781,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:TUI1": {
+"band": "≤5 %",
+"referenz": 1.17,
+"zweitquelle": 1.139278653582392,
+"end": "2025-09-30",
+"currency": "EUR"
+},
+"XETR:VNA": {
+"band": "≤1 %",
+"referenz": 4.33,
+"zweitquelle": 4.35973866337612,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:VOW3": {
+"band": "Quelle offen: ROIC: verwässertes EPS fehlt",
+"referenz": 13.29,
+"zweitquelle": null,
+"end": "2025-12-31",
+"currency": "EUR"
+},
+"XETR:ZAL": {
+"band": "≤1 %",
+"referenz": 0.82,
+"zweitquelle": 0.8172492401215805,
+"end": "2025-12-31",
+"currency": "EUR"
+}
+}
+}
+}

@@ -145,3 +145,26 @@ Bei 19 der wiederhergestellten Werte weicht EPS × Aktienzahl um mehr als 20 % v
 **App:** Fehlt das EPS trotzdem und tragen die Kurs-Gewinn-Methoden mehr als ein Drittel des Playbook-Gewichts, bleibt der Fair Value offen statt neu gewichtet (`fv_kernausfall_v1`, valueapp-cf `valuation.ts`). Im Normalbetrieb (Universum vom 01.12. vor dem Ausfall) betrifft das 3 Titel: Prosus, SCOR, Schroders Capital Global Innovation Trust.
 
 **Grenze:** Ob Yahoo die Zeilen wieder liefert, ist offen. Für das nächste Geschäftsjahr gibt es ohne Anbieter kein EPS. Bis zu den Abschlüssen 2026 (ab Februar 2027) ist eine zweite Quelle nötig.
+
+## Zweite EPS-Quelle außerhalb der USA (`eps_zweitquelle.py`, seit 03.12.2026)
+**Entscheidung des Nutzers:** EDINET für Japan, ROIC für die übrigen Titel, ROIC erst nach einer Messung.
+
+**Japan** (`eps_edinet_v1`, `edinet_einsetzen`):
+- Quelle: das verwässerte EPS aus dem amtlichen EDINET-Bericht desselben Geschäftsjahres (`daten/cf_edinet_je_aktie.json`). Ohne ausgewiesene Verwässerung gilt das unverwässerte EPS, gekennzeichnet.
+- Bereinigt um Aktiensplits nach dem Stichtag (Splitliste der Datei).
+- Nur bei gleichem Jahresgewinn (±2 %), damit EPS und übriger Abschluss zusammenpassen.
+- Vorrang: Anbieter-EPS, dann EDINET (auch statt eines gehaltenen Yahoo-Werts), dann gehaltener Wert.
+- **Messung** (03.12.2026, 224 Japan-Abschlüsse): mit Split-Bereinigung stimmt EDINET bei 204 auf 1 % mit dem bisherigen Wert überein.
+- **Probelauf:** EDINET wird bei 208 Titeln eingesetzt. Vier bisherige Yahoo-Werte werden dabei korrigiert:
+  - TSE:6302: 5.331 → 257 JPY
+  - Takeda: +119,64 → −96,75 JPY bei Jahresverlust
+  - TSE:5108: −4 %
+  - TSE:6113: −2 %
+- Offen bleiben: 9 Titel ohne EDINET-Daten, 4 mit anderem Jahresgewinn (z. B. Daiichi Sankyo 279,7 gegen 259,9 Mrd. JPY), 1 ohne Bericht zum Stichtag. Bei ihnen gilt weiter der gehaltene Wert.
+
+**Übrige** (`eps_roic_v1`, `roic_eps`):
+- Quelle: verwässertes EPS der ROIC-Jahreszeile, Stichtag ±7 Tage, gleiche Währung, Jahresgewinn ±2 %. Nur unverwässertes EPS genügt nicht.
+- Noch nicht eingesetzt. Der Workflow `eps-zweitquelle-messung` vergleicht ROIC mit dem EPS des Jahresabschlusses (666 Titel); das Ergebnis steht im Artefakt.
+- Bei hoher Übereinstimmung folgt der Einbau mit derselben Vorrangregel.
+
+**Grenze:** Schweiz, Großbritannien und das übrige Europa haben bis dahin für neue Geschäftsjahre kein EPS. Die Abschlüsse 2026 kommen ab Februar 2027.

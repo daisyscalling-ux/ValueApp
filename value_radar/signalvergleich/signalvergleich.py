@@ -48,6 +48,27 @@ def _zahl(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
 
 
+VT_METHODE = 'value_trap_signale_v1'
+VT_MIN_GRUPPE = 10
+
+
+def vt_felder(v):
+    if not isinstance(v, dict) or v.get('method') != VT_METHODE or v.get('scoreContribution') != 0 or not isinstance(v.get('anzahl'), int):
+        return {'vt_verdacht': None, 'vt_billig': None, 'vt_n': None}
+    return {'vt_verdacht': v.get('verdacht') if v.get('verdacht') in (True, False) else None,
+            'vt_billig': v.get('billig') if v.get('billig') in (True, False) else None, 'vt_n': v['anzahl']}
+
+
+def _value_trap_messung(paare):
+    """Überrendite gegen den Median der Region: billige Titel mit Verdacht gegen billige Titel ohne Verdacht (seit 03.12.2026)."""
+    mit = [ex for a, ex in paare if a.get('vt_billig') is True and a.get('vt_verdacht') is True]
+    ohne = [ex for a, ex in paare if a.get('vt_billig') is True and a.get('vt_verdacht') is False]
+    if len(mit) < VT_MIN_GRUPPE or len(ohne) < VT_MIN_GRUPPE:
+        return {'mit_verdacht': len(mit), 'ohne_verdacht': len(ohne), 'grund': f'zu wenige Werte (je Gruppe mindestens {VT_MIN_GRUPPE})'}
+    a, b = st.mean(mit), st.mean(ohne)
+    return {'mit_verdacht': len(mit), 'ohne_verdacht': len(ohne), 'mittel_mit': round(a, 4), 'mittel_ohne': round(b, 4), 'abstand': round(a - b, 4)}
+
+
 def stand_aus_universum(u):
     """Kompakter Tagesstand aus cf_universum.json; ep_rang je Sektor berechnet."""
     zeilen = []
@@ -64,7 +85,10 @@ def stand_aus_universum(u):
                        'composite': c if _zahl(c) and 0 <= c <= 100 else None, 'quantum': q if _zahl(q) and 0 <= q <= 100 else None,
                        'urteil': r.get('kauf_urteil'), 'konf': r.get('fv_confidence'),
                        # Seit 30.11.2026 (Long/Short): Abschluss- und Kurswährung ohne Umrechnung, die Gewinnrendite ist dann nicht vergleichbar.
-                       'fx_offen': 'Umrechnung offen' in str(r.get('report_fx_status') or '')})
+                       'fx_offen': 'Umrechnung offen' in str(r.get('report_fx_status') or ''),
+                       # Seit 03.12.2026 (Value-Trap-Prüfung, value_trap_signale_v1): Verdacht und Anzahl der Warnsignale je Stand,
+                       # nur aus einer gültigen Zeile; Messung in _value_trap_messung.
+                       **vt_felder(r.get('value_trap_pruefung'))})
     je = {}
     for z in zeilen:
         if z['ep'] is not None and z['sektor']:
@@ -154,6 +178,7 @@ def _horizonte(staende, splits_von, splits, kursart_pruefen=True):
         res = {'paare': len(paare), 'starttage': len(starts),
                'unabhaengige_zeitraeume': (starts[-1] - starts[0]).days // h + 1 if starts else 0}
         res['vorlaeufig'] = res['unabhaengige_zeitraeume'] < MIN_ZEITRAEUME
+        res['value_trap'] = _value_trap_messung(paare)
         if len(paare) < MIN_PAARE:
             res['grund'] = f'zu wenige Daten (unter {MIN_PAARE} Titelpaare)'
         else:

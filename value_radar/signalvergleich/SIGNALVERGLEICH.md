@@ -98,3 +98,10 @@ Das Signal `fv_abstand_neue_regeln` zählt nur Stände ab den neuen Fair-Value-R
 - **Ende Februar 2027:** erster Quartalsbericht (3M, dann etwa 3 unabhängige 1M-Zeiträume).
 - **Frühestens Ende 2027:** Entscheidung über eine Änderung am Fair Value, und nur bei klarem Abstand über mehrere unabhängige
   Zeiträume.
+
+## Value-Trap-Verdacht im Tagesstand (03.12.2026)
+- Jeder Tagesstand speichert aus der Universumszeile `value_trap_pruefung` (Methode `value_trap_signale_v1`, valueapp-cf `VALUE-TRAP.md`) die Felder `vt_verdacht`, `vt_billig` und `vt_n`.
+- Gelesen werden nur gültige Zeilen: Methode, `scoreContribution` 0, ganzzahlige Anzahl. Sonst steht dort `null`.
+- `_value_trap_messung` vergleicht je Horizont die Überrendite gegen den Median der Region: billige Titel mit Verdacht gegen billige Titel ohne Verdacht. Je Gruppe mindestens 10 Werte (`VT_MIN_GRUPPE`), sonst mit Grund offen.
+- Ergebnis unter `horizonte.<Zeitraum>.value_trap`.
+- Erste Monatswerte etwa ab dem 03.01.2027. Erst danach entscheidet der Nutzer über eine Wirkung aufs Urteil.

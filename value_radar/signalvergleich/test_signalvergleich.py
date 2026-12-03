@@ -129,3 +129,28 @@ class FairValueRegeln(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ValueTrap(unittest.TestCase):
+    """Seit 03.12.2026: Value-Trap-Verdacht im Tagesstand und Messung billig mit gegen ohne Verdacht."""
+    def test_felder_nur_aus_gueltiger_zeile(self):
+        ok = {'method': 'value_trap_signale_v1', 'scoreContribution': 0, 'anzahl': 2, 'billig': True, 'verdacht': True}
+        self.assertEqual(sv.vt_felder(ok), {'vt_verdacht': True, 'vt_billig': True, 'vt_n': 2})
+        for kaputt in [None, {**ok, 'method': 'alt'}, {**ok, 'scoreContribution': 3}, {**ok, 'anzahl': '2'}]:
+            self.assertEqual(sv.vt_felder(kaputt), {'vt_verdacht': None, 'vt_billig': None, 'vt_n': None})
+        self.assertIsNone(sv.vt_felder({**ok, 'verdacht': None})['vt_verdacht'])
+
+    @mock.patch.object(sv, 'kursart', return_value=SCHLUSS)
+    def test_stand_traegt_verdacht(self, _):
+        u = {'stand': '2026-12-03 20:00 UTC', 'kandidaten': [zeile(1, value_trap_pruefung={'method': 'value_trap_signale_v1', 'scoreContribution': 0, 'anzahl': 3, 'billig': True, 'verdacht': True}), zeile(2)]}
+        z = {r['s']: r for r in sv.stand_aus_universum(u)['zeilen']}
+        self.assertEqual((z['NYSE:T1']['vt_verdacht'], z['NYSE:T1']['vt_n']), (True, 3))
+        self.assertIsNone(z['NYSE:T2']['vt_verdacht'])
+
+    def test_messung_mit_gegen_ohne_verdacht(self):
+        mit = [({'vt_billig': True, 'vt_verdacht': True}, -0.02)] * 10
+        ohne = [({'vt_billig': True, 'vt_verdacht': False}, 0.01)] * 12
+        teuer = [({'vt_billig': False, 'vt_verdacht': False}, 0.5)] * 20
+        r = sv._value_trap_messung(mit + ohne + teuer)
+        self.assertEqual((r['mit_verdacht'], r['ohne_verdacht'], r['mittel_mit'], r['mittel_ohne'], r['abstand']), (10, 12, -0.02, 0.01, -0.03))
+        self.assertIn('zu wenige', sv._value_trap_messung(mit[:9] + ohne)['grund'])

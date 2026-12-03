@@ -656,7 +656,29 @@ const MARGIN_OF_SAFETY: Record<Playbook, number> = {
   quality: 0.18, cyclical: 0.25, inflection: 0.25, financial: 0.20,
 };
 
+/** Kernmethoden-Ausfall (fv_kernausfall_v1, seit 03.12.2026, Entscheidung des Nutzers): Fehlt das berichtete EPS (Datenlücke, nicht
+ *  Verlust), fallen die Kurs-Gewinn-Methoden aus. Tragen sie im Playbook mehr als KERN_AUSFALL_ANTEIL des Gewichts, bleibt der
+ *  Fair Value offen statt aus den übrigen Methoden neu gewichtet. Anlass: Yahoo lieferte ab 01.12.2026 kein EPS für Titel außerhalb
+ *  der USA; der FV sprang bei 239 Titeln um mehr als 15 % (Median +21 %, Henkel 67,84 → 175,85 EUR). */
+export const KERN_AUSFALL_ANTEIL = 1 / 3, KERN_AUSFALL_METHODE = "fv_kernausfall_v1";
+export const EPS_METHODEN = ["justified_pe", "hist_pe", "fwd_pe", "fwd_composite"] as const;
+export function kernAusfall(fund: Fund, weights: Record<string, number>, methods: Record<string, number | null>): { methoden: string[]; anteil: number; offen: boolean; grund: string } | null {
+  const eps = fund.eps_trailing;
+  if (eps !== null && eps !== undefined && Number.isFinite(eps)) return null;
+  const summe = Object.values(weights).reduce((a, b) => a + b, 0);
+  const methoden = EPS_METHODEN.filter((k) => k in weights && !((methods[k] ?? 0) > 0));
+  if (!methoden.length || !(summe > 0)) return null;
+  const anteil = methoden.reduce((a, k) => a + weights[k], 0) / summe;
+  const offen = anteil > KERN_AUSFALL_ANTEIL;
+  const pct = Math.round(anteil * 100);
+  return { methoden, anteil: Math.round(anteil * 1000) / 1000, offen,
+    grund: offen ? `Fair Value offen: berichtetes EPS fehlt, die Kurs-Gewinn-Methoden (${methoden.join(", ")}) tragen ${pct} % des Gewichts; keine Neugewichtung aus den übrigen Methoden`
+      : `Berichtetes EPS fehlt: Kurs-Gewinn-Methoden (${methoden.join(", ")}, ${pct} % des Gewichts) fehlen; Fair Value aus den übrigen Methoden` };
+}
+
 export interface FairValueResult {
+  /** Kernmethoden-Ausfall (kernAusfall); bei offen=true ist fair_value null. */
+  kern_ausfall: ReturnType<typeof kernAusfall>;
   lifecycle: PhaseResult;
   method_weights: Record<string, number>;
   core_methods: Record<string, number>;
@@ -831,6 +853,8 @@ export function fairValue(
 
   // Inconsistent inputs cannot become a valuation recommendation.
   if (dataCheck.blocked) { fv = null; avail = {}; core = {}; capped = false; for (const k of Object.keys(gewicht)) delete gewicht[k]; }
+  const ausfall = kernAusfall(fund, weights, methods);
+  if (ausfall?.offen && !dataCheck.blocked) { fv = null; avail = {}; core = {}; capped = false; for (const k of Object.keys(gewicht)) delete gewicht[k]; }
 
   // Margin of Safety mit Risikoaufschlag
   let mos = MARGIN_OF_SAFETY[preset] ?? 0.20;
@@ -861,6 +885,7 @@ export function fairValue(
   const analystAbstand = hasAnchor && eigenMed && core.analyst ? Math.round((core.analyst / eigenMed) * 100) / 100 : null;
   let { confidence, reliable } = fvVerlaesslichkeit(eigeneWerte, hasAnchor, usedFallback, capped);
   if (dataCheck.blocked) { confidence = "niedrig"; reliable = false; }
+  if (ausfall?.offen) { confidence = "niedrig"; reliable = false; }
 
   // Phasenregel nicht im Finanzmodell (seit 17.11.2026, Entscheidung des Nutzers): Bei Banken und Versicherern spiegelt
   // "Umsatz" Zins- und Bilanzeffekte (KeyCorp +66 %); das Finanzmodell nutzt die Phase sonst nirgends (phaseWeights).
@@ -869,6 +894,7 @@ export function fairValue(
   // Titel nur wegen der Phase „niedrig“; bei 100 davon stimmen die eigenen Methoden überein.
   if (preset !== 'financial' && PHASE_HOECHSTENS_MITTEL.includes(phase.id) && confidence === 'hoch') confidence = 'mittel';
   return {
+    kern_ausfall: ausfall,
     lifecycle: phase, method_weights: weights, core_methods: core, used_fallback: usedFallback,
     fair_value: fv ? Math.round(fv * 100) / 100 : null,
     upside_pct: upside !== null ? Math.round(upside * 10) / 10 : null,

@@ -40,11 +40,14 @@ def annual_supply_status(data, now):
     annual=data.get('annual') or {}
     observed=data.get('annual_retrieved_at') or data.get('retrieved_at')
     retrieved=timestamp(observed);period=timestamp(annual.get('end'))
-    field_dates={k:timestamp(v.get('retrieved_at')) for k,v in (annual.get('field_sources') or {}).items() if isinstance(v,dict) and v.get('retrieved_at')}
+    # Seit 03.12.2026: gehaltene Werte (eps_frueherer_abruf_v1) tragen absichtlich ihr ursprüngliches Abrufdatum; ein berichteter
+    # Jahreswert veraltet nicht. Sie zählen deshalb nicht gegen die 7-Tage-Frische des Abschlusses.
+    field_dates={k:timestamp(v.get('retrieved_at')) for k,v in (annual.get('field_sources') or {}).items() if isinstance(v,dict) and v.get('retrieved_at') and v.get('derivation')!='eps_frueherer_abruf_v1'}
     expires=min([retrieved+7*86400,period+550*86400]+[v+7*86400 for v in field_dates.values() if v]) if retrieved and period else None
     retained=bool(retrieved and timestamp(data.get('retrieved_at'))>retrieved)
     fresh=bool(annual and expires and retrieved<=now and period<=now and now<=expires and all(0<v<=now for v in field_dates.values()))
     return {'state':'current' if fresh else 'retained_stale' if annual and retained else 'annual_invalid_or_stale' if annual else 'annual_missing',
             'annualObservedAt':observed if annual else None,'period':annual.get('end'),
             'expiresAt':dt.datetime.fromtimestamp(expires,dt.timezone.utc).isoformat() if expires else None,
-            'retained':retained,'freshAnnualReturned':fresh and not retained and not any(v<retrieved for v in field_dates.values()),'retainedFields':sorted(k for k,v in field_dates.items() if v<retrieved)}
+            'retained':retained,'freshAnnualReturned':fresh and not retained and not any(v<retrieved for v in field_dates.values()),'retainedFields':sorted(k for k,v in field_dates.items() if v<retrieved),
+            'heldFields':sorted(k for k,v in (annual.get('field_sources') or {}).items() if isinstance(v,dict) and v.get('derivation')=='eps_frueherer_abruf_v1')}

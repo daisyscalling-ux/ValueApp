@@ -5,6 +5,7 @@ from listing_identity import listing_matches,SUFFIXES
 from reference_data import fetch_ecb,fetch_sec_listings
 from queue_policy import order_rows, due, failed as queue_failed, annual_supply_status
 from operating_lease import operating_lease
+from eps_zweitquelle import edinet_einsetzen,EDINET_DATEI
 UTC=dt.timezone.utc
 def stamp(): return dt.datetime.now(UTC).isoformat()
 def number(x):
@@ -61,6 +62,13 @@ def _eps_wiederherstellung():
   try:d=json.loads(EPS_WIEDERHERSTELLUNG.read_text(encoding='utf-8'));_EPS_WH=d.get('titel',{}) if d.get('method')=='eps_wiederherstellung_v1' else {}
   except (OSError,ValueError):_EPS_WH={}
  return _EPS_WH
+_EDINET=None
+def _edinet_doc():
+ global _EDINET
+ if _EDINET is None:
+  try:_EDINET=json.loads(EDINET_DATEI.read_text(encoding='utf-8'))
+  except (OSError,ValueError):_EDINET={}
+ return _EDINET
 def eps_halten(data,old,wiederherstellung=None):
  a=data.get('annual')
  if not a or number(a.get('fields',{}).get('eps_trailing')) is not None:return data
@@ -1097,6 +1105,7 @@ def main():
    # Never overwrite a newer retained annual block with an older/missing one.
    data=preserve_annual(data,old)
    data=eps_halten(data,old)
+   data=edinet_einsetzen(data,_edinet_doc())
    data=per_share_archivieren(data,old)
    index['annualSupply'][symbol]={**annual_supply_status(data,time.time()),'checkedAt':stamp()}
    save(dest,data);index['listings'][symbol]=filename;index['failures'].pop(symbol,None);success+=1

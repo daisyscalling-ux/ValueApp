@@ -1,0 +1,36 @@
+name: eps-zweitquelle-messung
+# Messung der zweiten EPS-Quelle (seit 03.12.2026, Entscheidung des Nutzers): ROIC gegen das EPS des Jahresabschlusses desselben
+# Geschäftsjahres (Yahoo bzw. gehaltener Wert), EDINET für Japan. Nur Messung, schreibt keine Daten; Ergebnis als Artefakt
+# und in der Zusammenfassung des Laufs. ROIC wird erst nach dieser Messung als EPS-Quelle eingesetzt.
+on:
+  workflow_dispatch: {}
+  pull_request:
+    paths: ['value_radar/fundamental_export/eps_zweitquelle.py', '.github/workflows/eps-zweitquelle-messung.yml']
+permissions:
+  contents: read
+jobs:
+  messen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Tests
+        working-directory: value_radar/fundamental_export
+        run: python -m unittest -v test_eps_zweitquelle
+      - name: ROIC und EDINET gegen das Abschluss-EPS messen
+        working-directory: value_radar/fundamental_export
+        env:
+          ROIC_API_KEY: ${{ secrets.ROIC_API_KEY }}
+        run: |
+          mkdir -p ../../eps-messung
+          python eps_zweitquelle.py messen ../../eps-messung/eps_zweitquelle_messung.json | tee ../../eps-messung/zusammenfassung.txt
+          { echo '### EPS-Zweitquelle: Messung'; echo '```'; cat ../../eps-messung/zusammenfassung.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eps-zweitquelle-messung-${{ github.run_id }}
+          path: eps-messung/
+          retention-days: 30

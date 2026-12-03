@@ -12,5 +12,11 @@ class Supply(unittest.TestCase):
  def test_retained_field_age_is_not_hidden(self):
   d={'retrieved_at':'2026-10-26T11:00:00Z','annual':{'end':'2026-06-30','field_sources':{'capex':{'retrieved_at':'2026-10-16T00:00:00Z'}}}}
   r=annual_supply_status(d,NOW);self.assertFalse(r['freshAnnualReturned']);self.assertEqual(r['retainedFields'],['capex']);self.assertNotEqual(r['state'],'current')
+ def test_gehaltenes_eps_zaehlt_nicht_gegen_frische(self):
+  held={'derivation':'eps_frueherer_abruf_v1','retrieved_at':'2026-09-01T00:00:00Z'}
+  d={'retrieved_at':'2026-10-26T11:00:00Z','annual':{'end':'2026-06-30','field_sources':{'eps_trailing':held,'weighted_shares':held}}}
+  r=annual_supply_status(d,NOW);self.assertEqual(r['state'],'current');self.assertEqual(r['heldFields'],['eps_trailing','weighted_shares']);self.assertEqual(r['retainedFields'],[])
+  d['annual']['field_sources']['capex']={'retrieved_at':'2026-10-16T00:00:00Z'}
+  self.assertNotEqual(annual_supply_status(d,NOW)['state'],'current','andere alte Felder zählen weiter')
  def test_dates_use_utc(self):self.assertEqual(timestamp('2026-10-26'),timestamp('2026-10-26T00:00:00Z'))
 if __name__=='__main__':unittest.main()

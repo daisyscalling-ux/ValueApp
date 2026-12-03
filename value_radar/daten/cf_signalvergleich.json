@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "signal_comparison_v1",
- "ausgewertet": "2026-12-02T20:12:40.588627+00:00",
+ "ausgewertet": "2026-12-03T15:30:16.124988+00:00",
  "staende": 48,
  "erster_stand": "2026-10-13",
  "scoreContribution": 0,
@@ -28,6 +28,11 @@
    "starttage": 0,
    "unabhaengige_zeitraeume": 0,
    "vorlaeufig": true,
+   "value_trap": {
+    "mit_verdacht": 0,
+    "ohne_verdacht": 0,
+    "grund": "zu wenige Werte (je Gruppe mindestens 10)"
+   },
    "grund": "zu wenige Daten (unter 200 Titelpaare)"
   },
   "3M": {
@@ -35,6 +40,11 @@
    "starttage": 0,
    "unabhaengige_zeitraeume": 0,
    "vorlaeufig": true,
+   "value_trap": {
+    "mit_verdacht": 0,
+    "ohne_verdacht": 0,
+    "grund": "zu wenige Werte (je Gruppe mindestens 10)"
+   },
    "grund": "zu wenige Daten (unter 200 Titelpaare)"
   },
   "6M": {
@@ -42,6 +52,11 @@
    "starttage": 0,
    "unabhaengige_zeitraeume": 0,
    "vorlaeufig": true,
+   "value_trap": {
+    "mit_verdacht": 0,
+    "ohne_verdacht": 0,
+    "grund": "zu wenige Werte (je Gruppe mindestens 10)"
+   },
    "grund": "zu wenige Daten (unter 200 Titelpaare)"
   },
   "12M": {
@@ -49,6 +64,11 @@
    "starttage": 0,
    "unabhaengige_zeitraeume": 0,
    "vorlaeufig": true,
+   "value_trap": {
+    "mit_verdacht": 0,
+    "ohne_verdacht": 0,
+    "grund": "zu wenige Werte (je Gruppe mindestens 10)"
+   },
    "grund": "zu wenige Daten (unter 200 Titelpaare)"
   }
  },
@@ -58,6 +78,11 @@
    "starttage": 28,
    "unabhaengige_zeitraeume": 2,
    "vorlaeufig": true,
+   "value_trap": {
+    "mit_verdacht": 0,
+    "ohne_verdacht": 0,
+    "grund": "zu wenige Werte (je Gruppe mindestens 10)"
+   },
    "fv_abstand": {
     "n": 28924,
     "rangkorrelation": 0.0237,
@@ -92,6 +117,11 @@
    "starttage": 0,
    "unabhaengige_zeitraeume": 0,
    "vorlaeufig": true,
+   "value_trap": {
+    "mit_verdacht": 0,
+    "ohne_verdacht": 0,
+    "grund": "zu wenige Werte (je Gruppe mindestens 10)"
+   },
    "grund": "zu wenige Daten (unter 200 Titelpaare)"
   },
   "6M": {
@@ -99,6 +129,11 @@
    "starttage": 0,
    "unabhaengige_zeitraeume": 0,
    "vorlaeufig": true,
+   "value_trap": {
+    "mit_verdacht": 0,
+    "ohne_verdacht": 0,
+    "grund": "zu wenige Werte (je Gruppe mindestens 10)"
+   },
    "grund": "zu wenige Daten (unter 200 Titelpaare)"
   },
   "12M": {
@@ -106,6 +141,11 @@
    "starttage": 0,
    "unabhaengige_zeitraeume": 0,
    "vorlaeufig": true,
+   "value_trap": {
+    "mit_verdacht": 0,
+    "ohne_verdacht": 0,
+    "grund": "zu wenige Werte (je Gruppe mindestens 10)"
+   },
    "grund": "zu wenige Daten (unter 200 Titelpaare)"
   }
  },

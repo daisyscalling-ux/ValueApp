@@ -36,8 +36,8 @@ export function expectationGap(fund:Fund&Row,profile:string|null,blocked:boolean
 
 /** Kauf-Urteil wie bisher in der Pipeline: Abschlag UND Qualitaet UND keine Value-Trap, nur auf geprueften Daten. */
 /** Seit 29.11.2026 (Entscheidung des Nutzers): widersprechen sich die Methoden (streuungWarnung), höchstens „beobachten“. */
-export function kaufUrteil(x:{blocked:boolean;fallback:boolean;upside:number|null;quality:number|null;composite:number|null;valueTrap:boolean;streuungWarnung?:boolean}):'kauf'|'beobachten'|'meiden'|'Daten prüfen'{
- if(x.blocked)return 'Daten prüfen';
+export function kaufUrteil(x:{blocked:boolean;fvOffen?:boolean;fallback:boolean;upside:number|null;quality:number|null;composite:number|null;valueTrap:boolean;streuungWarnung?:boolean}):'kauf'|'beobachten'|'meiden'|'Daten prüfen'{
+ if(x.blocked||x.fvOffen)return 'Daten prüfen';
  const belastbar=!x.fallback,comp=x.composite??0;
  const kauf=belastbar&&x.upside!==null&&x.upside>=10&&(x.quality??0)>=55&&comp>=55&&!x.valueTrap;
  const knapp=belastbar&&x.upside!==null&&x.upside>=0&&comp>=50&&!kauf;
@@ -63,7 +63,8 @@ export function scannerFields(input:Fund&Row,peerRows:Row[]|null=null,riskCovera
   composite:composite===null?null:Math.round(composite),
   fair_value:blocked?null:r2(fv.fair_value),upside:r1(upside),entry:blocked?null:r2(fv.entry_price),
   quantum:blocked?null:e.q.score,target_12m:blocked?null:r2(e.kz?.ziel),
-  valuation_issues:blocked?check.issues:[],
+  valuation_issues:blocked?check.issues:fv.kern_ausfall?.offen?[fv.kern_ausfall.grund]:[],
+  fv_kern_ausfall:fv.kern_ausfall?{methode:'fv_kernausfall_v1',...fv.kern_ausfall}:null,
   market_cap:r2(norm.market_cap),market_cap_source:norm.market_cap_source??null,share_count_basis:norm.share_count_basis??null,
   annual_supplement_applied:!!norm.annual_supplement_applied,supplement_annual_end:norm.supplement_annual_end??null,supplement_retained_fields:norm.supplement_retained_fields??null,
   expectation_gap:expectationGap(norm,(e.scores as Row)._health_profile??null,blocked),
@@ -107,7 +108,7 @@ export function scannerFields(input:Fund&Row,peerRows:Row[]|null=null,riskCovera
   risk_free:fv.risk_free?{value:fv.risk_free.value,source:fv.risk_free.source,currency:fv.risk_free.currency,as_of:fv.risk_free.as_of}:null,
   momentum:r1(cats.momentum),quality:r1(cats.quality),value:r1(cats.valuation),growth:r1(cats.growth),catalyst:r1(cats.catalyst),health:r1(cats.health),
   cat_neutral:(e.scores as Row).cat_neutral??{},value_trap:!!e.scores.value_trap,vt_warnung:e.q.value_trap_warnung??[],
-  kauf_urteil:kaufUrteil({blocked,fallback:fv.used_fallback,upside,quality:cats.quality??null,composite,valueTrap:!!e.scores.value_trap,streuungWarnung:fv.streuung_warnung===true}),
+  kauf_urteil:kaufUrteil({blocked,fvOffen:!!fv.kern_ausfall?.offen,fallback:fv.used_fallback,upside,quality:cats.quality??null,composite,valueTrap:!!e.scores.value_trap,streuungWarnung:fv.streuung_warnung===true}),
   // Seit 29.11.2026: Streuung der Methoden (höchster ÷ niedrigster Wert ohne Analystenziel), ab 4 Hinweis und kein „kauf“.
   fv_streuung:fv.methoden_streuung??null,fv_streuung_warnung:fv.streuung_warnung===true,
  };

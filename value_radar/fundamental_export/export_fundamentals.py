@@ -45,6 +45,57 @@ def preserve_annual(data,old):
       diagnostics['state']='partial' if diagnostics['missing_fields'] else 'available'
    except (ValueError,TypeError,AttributeError):pass
  return data
+# EPS halten (eps_frueherer_abruf_v1, seit 03.12.2026, Entscheidung des Nutzers): Yahoo liefert seit dem 01.12.2026 für Titel
+# außerhalb der USA kein verwässertes EPS und keine verwässerte Aktienzahl im Jahresabschluss mehr (825 Abschlüsse). Ohne EPS
+# war die Prognose-EPS nicht prüfbar, die KGV-Methoden fielen weg (Henkel FV 67,84 -> 175,85 EUR). Übernommen wird der Wert
+# desselben Abschlusses aus dem letzten Abruf mit Wert (vorige Datei, sonst die einmalige Wiederherstellung vom Stand
+# 01.12.2026), nur bei gleichem Stichtag, gleicher Währung, gleichem Jahresgewinn (0,1 %) und ohne Split seit jenem Abruf.
+# Kein 7-Tage-Limit: ein berichteter Jahreswert ändert sich nicht; er gilt, bis ein neuerer Abschluss kommt. Gekennzeichnet mit
+# ursprünglichem Abrufzeitpunkt und Herkunft. Ein Wert, den der Anbieter wieder liefert, hat immer Vorrang.
+EPS_HALTEN_METHODE='eps_frueherer_abruf_v1'
+EPS_WIEDERHERSTELLUNG=pathlib.Path(__file__).with_name('eps_wiederherstellung_2026-12-01.json')
+_EPS_WH=None
+def _eps_wiederherstellung():
+ global _EPS_WH
+ if _EPS_WH is None:
+  try:d=json.loads(EPS_WIEDERHERSTELLUNG.read_text(encoding='utf-8'));_EPS_WH=d.get('titel',{}) if d.get('method')=='eps_wiederherstellung_v1' else {}
+  except (OSError,ValueError):_EPS_WH={}
+ return _EPS_WH
+def eps_halten(data,old,wiederherstellung=None):
+ a=data.get('annual')
+ if not a or number(a.get('fields',{}).get('eps_trailing')) is not None:return data
+ f=a['fields'];kandidaten=[]
+ oa=(old or {}).get('annual')
+ if isinstance(oa,dict) and number(oa.get('fields',{}).get('eps_trailing')) is not None:
+  q=(oa.get('field_sources') or {}).get('eps_trailing') or {}
+  gehalten=q.get('derivation')==EPS_HALTEN_METHODE
+  kandidaten.append({'end':oa.get('end'),'currency':oa.get('currency'),'net_income':oa['fields'].get('net_income'),'eps_trailing':oa['fields']['eps_trailing'],
+   'weighted_shares':oa['fields'].get('weighted_shares'),'retrieved_at':q.get('retrieved_at') if gehalten else (q.get('retrieved_at') or old.get('annual_retrieved_at') or old.get('retrieved_at')),
+   'source':q.get('source',oa.get('source')) if gehalten else oa.get('source'),'source_url':q.get('source_url',oa.get('source_url')) if gehalten else oa.get('source_url'),
+   'herkunft':q.get('herkunft','vorheriger Abruf') if gehalten else 'vorheriger Abruf'})
+ w=(_eps_wiederherstellung() if wiederherstellung is None else wiederherstellung).get(data.get('symbol'))
+ if isinstance(w,dict):kandidaten.append({**w,'herkunft':f"Wiederherstellung aus Daten-Commit {w.get('commit')}"})
+ for c in kandidaten:
+  try:
+   if c.get('end')!=a.get('end') or c.get('currency')!=a.get('currency'):continue
+   x,y=number(c.get('net_income')),number(f.get('net_income'))
+   if x is None or y is None or abs(x-y)>max(abs(x),abs(y),1)*0.001:continue
+   eps=number(c.get('eps_trailing'))
+   if eps is None or not isinstance(c.get('retrieved_at'),str):continue
+   abruf=c['retrieved_at'][:10]
+   if any(isinstance(s,dict) and str(s.get('date',''))>abruf for s in (data.get('splits') or [])):continue
+  except (TypeError,ValueError):continue
+  quelle={'derivation':EPS_HALTEN_METHODE,'source':c.get('source'),'source_url':c.get('source_url'),'end':a['end'],'currency':a.get('currency'),'retrieved_at':c['retrieved_at'],
+          'herkunft':c['herkunft'],'matched_fields':['net_income'],'grund':'Anbieter liefert das verwässerte EPS seit 01.12.2026 nicht mehr; Wert desselben Abschlusses aus einem früheren Abruf'}
+  f['eps_trailing']=eps;a.setdefault('field_sources',{})['eps_trailing']=quelle
+  if number(f.get('weighted_shares')) is None and number(c.get('weighted_shares')):f['weighted_shares']=c['weighted_shares'];a['field_sources']['weighted_shares']=dict(quelle)
+  a['missing_fields']=[k for k in ('eps_trailing','total_debt','operating_cashflow','capex') if f.get(k) is None]
+  data['issues']=[i for i in data.get('issues',[]) if 'diluted EPS missing' not in i]+[f"Verwässertes EPS aus früherem Abruf ({c['retrieved_at'][:10]}, {c['herkunft']}); Anbieter liefert es nicht mehr"]
+  d=data.get('annual_diagnostics')
+  if d and d.get('selected_annual_end')==a['end']:
+   d['missing_fields']=[k for k in d.get('missing_fields',[]) if k!='eps_trailing'];d['state']='partial' if d['missing_fields'] else 'available'
+  break
+ return data
 def yahoo_symbol(row):
  symbol=row.get('listing_symbol') or row.get('ticker','')
  if not re.fullmatch(r'[A-Za-z0-9:._^-]+',symbol): raise ValueError('invalid symbol')
@@ -1045,6 +1096,7 @@ def main():
     data['marktreaktion']=index_einrechnen(data['marktreaktion'],eintrag,lgrund,schl or {})
    # Never overwrite a newer retained annual block with an older/missing one.
    data=preserve_annual(data,old)
+   data=eps_halten(data,old)
    data=per_share_archivieren(data,old)
    index['annualSupply'][symbol]={**annual_supply_status(data,time.time()),'checkedAt':stamp()}
    save(dest,data);index['listings'][symbol]=filename;index['failures'].pop(symbol,None);success+=1

@@ -117,3 +117,31 @@ Livetest 17.11.2026: AAPL 4 Quartale, jüngstes 2026-09-30 mit +5,80 %; Toyota (
 - **Rechnen:** KGV, KBV, Graham-Zahl, Rendite und Wachstum rechnet und prüft die App (`kennzahlen-je-aktie.ts`).
 - **Tests:** `test_per_share.py` (im Workflow `fundamentals-daily`).
 - **Live-Probe ADI:** GJ 2022–2025 vollständig, z. B. GJ 2025: EPS 4,56 $, Dividende 3,89 $, Kurs zum Stichtag 234,13 $.
+
+## EPS halten bei Anbieterausfall (`eps_frueherer_abruf_v1`, seit 03.12.2026)
+**Befund:** Seit dem Lauf vom 01.12.2026 (ab etwa 13 Uhr UTC) liefert Yahoo für Titel außerhalb der USA in der Jahres-Gewinn- und Verlustrechnung keine Zeilen „Diluted EPS“, „Basic EPS“ und „Diluted Average Shares“ mehr.
+- Geprüft am 03.12.: Henkel, SAP, Toyota, Nestlé und Shell ohne diese Zeilen, Apple mit. `yfinance` war unverändert 0.2.66, und der Export-Code hatte sich nicht geändert.
+- **Folge:** 825 Yahoo-Abschlüsse ohne EPS (vorher 57). Die Prognose-EPS wurde „nicht prüfbar“, die Kurs-Gewinn-Methoden fielen weg.
+- Am 02.12. änderte sich der Fair Value bei 239 Titeln um mehr als 15 %, im Median um +21 %. Henkel: 67,84 → 175,85 EUR, Urteil „meiden“ → „beobachten“.
+
+**Regel** (Entscheidung des Nutzers, `eps_halten`):
+- Fehlt das verwässerte EPS, übernimmt der Export EPS und verwässerte Aktienzahl desselben Abschlusses aus dem letzten Abruf mit Wert:
+  - zuerst aus der vorigen Datei;
+  - sonst aus der einmaligen Wiederherstellung `eps_wiederherstellung_2026-12-01.json` (Daten-Commit 880d4e5f7c vom 01.12.2026 14:32 UTC, für 2 Titel 380857774b vom 30.11.).
+- Bedingungen: gleicher Stichtag, gleiche Währung, gleicher Jahresgewinn (0,1 %), kein Split nach dem damaligen Abruf.
+- Kein 7-Tage-Limit, weil sich ein berichteter Jahreswert nicht ändert. Er gilt, bis ein neuerer Abschluss kommt. Liefert der Anbieter wieder ein EPS, hat dieses Vorrang.
+- Kennzeichnung in `field_sources`: Methode, ursprünglicher Abrufzeitpunkt, Herkunft, Grund. Dazu ein Hinweis in `issues`.
+
+**Probelauf** (Dateien von main, 03.12.):
+
+| | Abschlüsse |
+|---|---|
+| ohne EPS | 832 |
+| wiederhergestellt | 775 |
+| bleiben offen | 57 (hatten schon vor dem 01.12. kein EPS) |
+
+Bei 19 der wiederhergestellten Werte weicht EPS × Aktienzahl um mehr als 20 % vom Jahresgewinn ab (u. a. Syensqo, Mazda, Takeda; Minderheiten, Hybridkapital, Einheiten). Das war schon vor dem Ausfall so und bleibt ein eigener Prüfpunkt.
+
+**App:** Fehlt das EPS trotzdem und tragen die Kurs-Gewinn-Methoden mehr als ein Drittel des Playbook-Gewichts, bleibt der Fair Value offen statt neu gewichtet (`fv_kernausfall_v1`, valueapp-cf `valuation.ts`). Im Normalbetrieb (Universum vom 01.12. vor dem Ausfall) betrifft das 3 Titel: Prosus, SCOR, Schroders Capital Global Innovation Trust.
+
+**Grenze:** Ob Yahoo die Zeilen wieder liefert, ist offen. Für das nächste Geschäftsjahr gibt es ohne Anbieter kein EPS. Bis zu den Abschlüssen 2026 (ab Februar 2027) ist eine zweite Quelle nötig.

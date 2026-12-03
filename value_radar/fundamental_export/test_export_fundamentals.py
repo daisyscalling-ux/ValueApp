@@ -1,6 +1,6 @@
 import unittest,datetime as dt
 from export_fundamentals import native_risk_annual
-from export_fundamentals import yahoo_annual,sec_annual,yahoo_symbol,preserve_annual,enrich_matching_annual,select_registered_rows,annual_diagnostics,corrected_london_retry
+from export_fundamentals import eps_halten,EPS_HALTEN_METHODE,_eps_wiederherstellung,yahoo_annual,sec_annual,yahoo_symbol,preserve_annual,enrich_matching_annual,select_registered_rows,annual_diagnostics,corrected_london_retry
 NOW=dt.date(2026,10,15)
 class Tests(unittest.TestCase):
  def test_native_risk_statement_is_independent_of_valuation_changes(self):
@@ -212,6 +212,33 @@ class Tests(unittest.TestCase):
   for bad,grund in [({**y,'fields':{**y['fields'],'revenue':a['fields']['revenue']*1.09}},'≤10 %'),({**y,'fields':{**y['fields'],'eps_trailing':3.70}},'EPS'),
                     ({**y,'fields':{**y['fields'],'net_income':400e6}},'Gewinn'),({**y,'end':'2026-01-09'},'Stichtag')]:
    self.assertEqual(enrich_matching_annual(copy.deepcopy(a),bad)['fields']['revenue'],12.967e6,grund)
+ def test_eps_halten_seit_03_12_2026(self):
+  import copy
+  neu=lambda **o:{'symbol':'XETR:HEN3','splits':[],'issues':['Current annual statements available; diluted EPS missing, earnings multiple excluded'],
+   'annual_diagnostics':{'selected_annual_end':'2025-12-31','missing_fields':['eps_trailing'],'state':'partial'},
+   'annual':{'end':'2025-12-31','currency':'EUR','source':'Yahoo annual statements','fields':{'net_income':2035e6,'revenue':20.5e9}},**o}
+  alt={'retrieved_at':'2026-12-01T13:59:35+00:00','annual_retrieved_at':'2026-12-01T13:59:35+00:00','annual':{'end':'2025-12-31','currency':'EUR','source':'Yahoo annual statements','source_url':'https://finance.yahoo.com/quote/HEN3.DE/financials/','fields':{'net_income':2035e6,'eps_trailing':4.92,'weighted_shares':414407280}}}
+  d=eps_halten(neu(),alt,{})
+  self.assertEqual((d['annual']['fields']['eps_trailing'],d['annual']['fields']['weighted_shares']),(4.92,414407280))
+  q=d['annual']['field_sources']['eps_trailing'];self.assertEqual((q['derivation'],q['retrieved_at'],q['herkunft']),(EPS_HALTEN_METHODE,'2026-12-01T13:59:35+00:00','vorheriger Abruf'))
+  self.assertNotIn('eps_trailing',d['annual']['missing_fields']);self.assertEqual(d['annual_diagnostics']['state'],'available')
+  self.assertFalse(any('diluted EPS missing' in i for i in d['issues']))
+  # Weitergabe: der gehaltene Wert behält Abrufzeit und Herkunft im nächsten Lauf
+  d2=eps_halten(neu(),{'annual':copy.deepcopy(d['annual']),'retrieved_at':'2026-12-02T20:00:00+00:00'},{})
+  self.assertEqual(d2['annual']['field_sources']['eps_trailing']['retrieved_at'],'2026-12-01T13:59:35+00:00')
+  # Wiederherstellung, wenn die vorige Datei kein EPS mehr hat
+  wh={'XETR:HEN3':{'end':'2025-12-31','currency':'EUR','net_income':2035e6,'eps_trailing':4.92,'weighted_shares':414407280,'retrieved_at':'2026-12-01T13:59:35+00:00','source':'Yahoo annual statements','source_url':'https://x','commit':'880d4e5f7c'}}
+  ohne={'annual':{**alt['annual'],'fields':{'net_income':2035e6}}}
+  self.assertEqual(eps_halten(neu(),ohne,wh)['annual']['field_sources']['eps_trailing']['herkunft'],'Wiederherstellung aus Daten-Commit 880d4e5f7c')
+  # Negativfälle: anderer Stichtag, andere Währung, anderer Gewinn, Split nach dem Abruf, Anbieter liefert wieder EPS
+  for kaputt,grund in [({'annual':{**alt['annual'],'end':'2024-12-31'}},'Stichtag'),({'annual':{**alt['annual'],'currency':'USD'}},'Währung'),
+                       ({'annual':{**alt['annual'],'fields':{**alt['annual']['fields'],'net_income':2100e6}}},'Gewinn')]:
+   self.assertNotIn('eps_trailing',eps_halten(neu(),{**alt,**kaputt},{})['annual']['fields'],grund)
+  self.assertNotIn('eps_trailing',eps_halten(neu(splits=[{'date':'2026-12-02','ratio':2.0}]),alt,{})['annual']['fields'],'Split nach Abruf')
+  self.assertEqual(eps_halten(neu(splits=[{'date':'2024-06-10','ratio':2.0}]),alt,{})['annual']['fields']['eps_trailing'],4.92,'alter Split stört nicht')
+  frisch=neu();frisch['annual']['fields']['eps_trailing']=5.0
+  self.assertEqual(eps_halten(frisch,alt,{})['annual']['fields']['eps_trailing'],5.0,'Anbieterwert hat Vorrang')
+  self.assertGreater(len(_eps_wiederherstellung()),700,'Wiederherstellungsdatei geladen')
  def test_enrichment_preserves_existing_debt_and_rejects_negative_debt(self):
   import copy
   a={'end':'2026-06-30','period_type':'annual','currency':'USD','fields':{'revenue':100,'net_income':20,'total_debt':0}}

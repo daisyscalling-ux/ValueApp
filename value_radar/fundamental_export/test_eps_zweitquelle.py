@@ -4,7 +4,7 @@ import pathlib
 import tempfile
 import unittest
 
-from eps_zweitquelle import edinet_eps, roic_eps, edinet_einsetzen, roic_einsetzen, split_faktor, messen, EDINET_METHODE, ROIC_METHODE
+from eps_zweitquelle import edinet_eps, roic_eps, edinet_einsetzen, roic_einsetzen, freigabe_bauen, freigegeben, FREIGABE_METHODE, split_faktor, messen, EDINET_METHODE, ROIC_METHODE
 
 ED = {'stocks': {'TSE:1925': {'inputIdentity': {'listing_symbol': 'TSE:1925', 'isin': 'JP3505000004'}, 'berichte': [
     {'docID': 'S1', 'edinetCode': 'E1', 'submitDateTime': '2026-06-20 10:00', 'jahre': [{'end': '2026-03-31', 'fields': {'eps_diluted': 566.47, 'eps_basic': 567.0}}]},
@@ -62,6 +62,9 @@ class Roic(unittest.TestCase):
         self.assertIn('fehlt', roic_eps([{'period_end_date': '2025-12-31', 'currency': 'EUR', 'eps': 4.9}], '2025-12-31', 'EUR', None)[1], 'nur unverwässert: offen')
 
 
+FG = {'method': 'roic_eps_freigabe_v1', 'review_expires': '2099-12-31', 'titel': {'XETR:HEN3': {'end': '2025-12-31', 'abweichung': 0.0}}}
+
+
 class RoicEinsetzen(unittest.TestCase):
     def setUp(self):
         import eps_zweitquelle
@@ -74,7 +77,7 @@ class RoicEinsetzen(unittest.TestCase):
     def test_ausgeschaltet_bis_zur_messung(self):
         import eps_zweitquelle
         eps_zweitquelle.ROIC_EINSATZ = False
-        self.assertNotIn('eps_trailing', roic_einsetzen(self.daten(), lambda s: [{'period_end_date': '2025-12-31', 'currency': 'EUR', 'diluted_eps': 4.92}])['annual']['fields'])
+        self.assertNotIn('eps_trailing', roic_einsetzen(self.daten(), lambda s: [{'period_end_date': '2025-12-31', 'currency': 'EUR', 'diluted_eps': 4.92}], FG)['annual']['fields'])
 
     def daten(self, sym='XETR:HEN3', eps=None, derivation=None, src='Yahoo annual statements', **f):
         a = {'end': '2025-12-31', 'currency': 'EUR', 'source': src, 'fields': {'net_income': 2035e6, **({'eps_trailing': eps} if eps is not None else {}), **f}}
@@ -86,22 +89,45 @@ class RoicEinsetzen(unittest.TestCase):
         aufrufe = []
         def z(s):
             aufrufe.append(s); return [{'period_end_date': '2025-12-31', 'currency': 'EUR', 'diluted_eps': 4.92, 'is_net_income': 2035e6, 'is_sh_for_diluted_eps': 414e6}]
-        d = roic_einsetzen(self.daten(), z)
+        d = roic_einsetzen(self.daten(), z, FG)
         self.assertEqual((d['annual']['fields']['eps_trailing'], d['annual']['fields']['weighted_shares']), (4.92, 414e6))
         self.assertEqual(d['annual']['field_sources']['eps_trailing']['derivation'], ROIC_METHODE)
         self.assertFalse(any('diluted EPS missing' in i for i in d['issues']))
-        self.assertEqual(roic_einsetzen(self.daten(eps=4.9, derivation='eps_frueherer_abruf_v1'), z)['annual']['fields']['eps_trailing'], 4.9, 'gehaltener Wert hat Vorrang')
-        self.assertEqual(roic_einsetzen(self.daten(eps=5.0), z)['annual']['fields']['eps_trailing'], 5.0)
+        self.assertEqual(roic_einsetzen(self.daten(eps=4.9, derivation='eps_frueherer_abruf_v1'), z, FG)['annual']['fields']['eps_trailing'], 4.9, 'gehaltener Wert hat Vorrang')
+        self.assertEqual(roic_einsetzen(self.daten(eps=5.0), z, FG)['annual']['fields']['eps_trailing'], 5.0)
         for s in ('TSE:1925', 'NYSE:X'):
-            self.assertNotIn('eps_trailing', roic_einsetzen(self.daten(sym=s), z)['annual']['fields'])
-        self.assertNotIn('eps_trailing', roic_einsetzen(self.daten(src='SEC companyfacts / US-GAAP'), z)['annual']['fields'])
+            self.assertNotIn('eps_trailing', roic_einsetzen(self.daten(sym=s), z, FG)['annual']['fields'])
+        self.assertNotIn('eps_trailing', roic_einsetzen(self.daten(src='SEC companyfacts / US-GAAP'), z, FG)['annual']['fields'])
         self.assertEqual(aufrufe, ['XETR:HEN3'], 'Abruf nur, wenn nötig')
 
     def test_offen_mit_grund_und_fehler_robust(self):
-        d = roic_einsetzen(self.daten(), lambda s: [{'period_end_date': '2025-12-31', 'currency': 'USD', 'diluted_eps': 4.92}])
+        d = roic_einsetzen(self.daten(), lambda s: [{'period_end_date': '2025-12-31', 'currency': 'USD', 'diluted_eps': 4.92}], FG)
         self.assertNotIn('eps_trailing', d['annual']['fields']);self.assertTrue(any('Währung' in i for i in d['issues']))
         def kaputt(s): raise RuntimeError('ROIC nicht erreichbar')
-        self.assertNotIn('eps_trailing', roic_einsetzen(self.daten(), kaputt)['annual']['fields'])
+        self.assertNotIn('eps_trailing', roic_einsetzen(self.daten(), kaputt, FG)['annual']['fields'])
+
+
+class Freigabe(unittest.TestCase):
+    Z = staticmethod(lambda s: [{'period_end_date': '2025-12-31', 'currency': 'EUR', 'diluted_eps': 4.92, 'is_net_income': 2035e6}])
+
+    def daten(self, sym='XETR:HEN3'):
+        return {'symbol': sym, 'annual': {'end': '2025-12-31', 'currency': 'EUR', 'source': 'Yahoo annual statements', 'fields': {'net_income': 2035e6}}, 'issues': []}
+
+    def test_nur_freigegebene_titel(self):
+        d = roic_einsetzen(self.daten(), self.Z, FG)
+        self.assertEqual(d['annual']['fields']['eps_trailing'], 4.92);self.assertEqual(d['annual']['field_sources']['eps_trailing']['freigabe']['messjahr'], '2025-12-31')
+        aufrufe = []
+        d = roic_einsetzen(self.daten('EURONEXT:GLE'), lambda s: aufrufe.append(s) or [], FG)
+        self.assertNotIn('eps_trailing', d['annual']['fields']);self.assertTrue(any('nicht belegt' in i for i in d['issues']));self.assertEqual(aufrufe, [], 'kein Abruf ohne Freigabe')
+        abgelaufen = {**FG, 'review_expires': '2026-01-01'}
+        self.assertTrue(any('abgelaufen' in i for i in roic_einsetzen(self.daten(), self.Z, abgelaufen)['issues']))
+        self.assertFalse(freigegeben('XETR:HEN3', {})[0], 'ohne Datei keine Freigabe')
+
+    def test_bauen_aus_messung(self):
+        m = {'gemessen': '2026-12-03T15:40:00+00:00', 'titel': {'roic': {'XETR:HEN3': {'referenz': 4.92, 'zweitquelle': 4.95, 'end': '2025-12-31'},
+             'EURONEXT:GLE': {'referenz': 6.8, 'zweitquelle': 7.73, 'end': '2025-12-31'}, 'XETR:X': {'referenz': 1.0, 'zweitquelle': None}}}}
+        f = freigabe_bauen(m, heute='2026-12-03')
+        self.assertEqual(list(f['titel']), ['XETR:HEN3']);self.assertEqual((f['method'], f['review_expires']), (FREIGABE_METHODE, '2027-12-03'))
 
 
 class Messung(unittest.TestCase):
@@ -116,6 +142,7 @@ class Messung(unittest.TestCase):
             d = messen(o, o / 'ed.json', lambda s: zeilen.get(s, []))
             self.assertEqual(d['ergebnis']['roic'], {'≤1 %': 1, '>5 %': 1});self.assertEqual(d['abweichungen']['roic'][0]['symbol'], 'XETR:SAP')
             self.assertEqual(d['roic_eps_felder'], {'diluted_eps': 3})
+            self.assertEqual(d['titel']['roic']['XETR:HEN3']['band'], '≤1 %')
             self.assertEqual(d['ergebnis']['edinet'], {'≤1 %': 1}, 'EDINET splitfrei gleich')
 
 

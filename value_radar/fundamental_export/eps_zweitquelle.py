@@ -117,13 +117,59 @@ def edinet_einsetzen(data, edinet):
     return data
 
 
-# ROIC wird erst nach dem Messlauf eingeschaltet (Entscheidung des Nutzers); bis dahin bleibt das EPS ohne andere Quelle offen.
-ROIC_EINSATZ = False
+# ROIC nur je Titel belegt (Entscheidung des Nutzers nach Messung 03.12.2026: 492 von 606 auf 1 % gleich, 49 über 5 %, ROIC
+# meist höher, vor allem Banken, Versicherer, Telekoms; ROIC rechnet das EPS offenbar ohne Abzug von Hybrid- und AT1-Kupons).
+# Freigegeben ist ein Titel, wenn ROIC im letzten bekannten Jahr auf FREIGABE_TOLERANZ mit dem berichteten EPS übereinstimmte.
+# Die Freigabe gilt FREIGABE_TAGE und wird jährlich neu gemessen (python eps_zweitquelle.py messen …, dann freigabe …).
+ROIC_EINSATZ = True
+FREIGABE_METHODE = 'roic_eps_freigabe_v1'
+FREIGABE_DATEI = pathlib.Path(__file__).with_name('roic_eps_freigabe.json')
+FREIGABE_TOLERANZ = 0.01
+FREIGABE_TAGE = 365
+_FREIGABE = None
+
+
+def freigabe_laden(pfad=None):
+    global _FREIGABE
+    if pfad is None and _FREIGABE is not None:
+        return _FREIGABE
+    try:
+        d = json.loads(pathlib.Path(pfad or FREIGABE_DATEI).read_text(encoding='utf-8'))
+        d = d if d.get('method') == FREIGABE_METHODE else {}
+    except (OSError, ValueError):
+        d = {}
+    if pfad is None:
+        _FREIGABE = d
+    return d
+
+
+def freigegeben(symbol, freigabe, heute=None):
+    heute = heute or dt.date.today().isoformat()
+    if not freigabe or not isinstance(freigabe.get('review_expires'), str) or freigabe['review_expires'] < heute:
+        return False, 'ROIC-Freigabe fehlt oder ist abgelaufen'
+    e = (freigabe.get('titel') or {}).get(symbol)
+    if not isinstance(e, dict):
+        return False, 'ROIC für diesen Titel nicht belegt (Abweichung zum berichteten EPS im Messjahr)'
+    return True, e
+
+
+def freigabe_bauen(messung, heute=None):
+    """Freigabeliste aus einem Messlauf: Titel mit ROIC auf FREIGABE_TOLERANZ gleich dem berichteten EPS."""
+    heute = dt.date.fromisoformat(heute) if heute else dt.date.today()
+    titel = {}
+    for s, t in ((messung.get('titel') or {}).get('roic') or {}).items():
+        r, w = t.get('referenz'), t.get('zweitquelle')
+        if _zahl(r) and _zahl(w) and r != 0 and abs(w / r - 1) <= FREIGABE_TOLERANZ:
+            titel[s] = {'end': t.get('end'), 'referenz': r, 'roic': w, 'abweichung': round(w / r - 1, 5)}
+    return {'method': FREIGABE_METHODE, 'gemessen': messung.get('gemessen'), 'reviewed_on': heute.isoformat(),
+            'review_expires': (heute + dt.timedelta(days=FREIGABE_TAGE)).isoformat(), 'toleranz': FREIGABE_TOLERANZ,
+            'quelle': 'Workflow eps-zweitquelle-messung (ROIC gegen das EPS des Jahresabschlusses desselben Geschäftsjahres)', 'titel': titel}
+
 ROIC_AKTIEN_FELDER = ('is_sh_for_diluted_eps',)
 US_BOERSEN = ('NYSE', 'NASDAQ', 'AMEX', 'OTC')
 
 
-def roic_einsetzen(data, zeilen_fn):
+def roic_einsetzen(data, zeilen_fn, freigabe=None):
     """Übrige Nicht-US-Titel (nicht Japan): ROIC-EPS desselben Geschäftsjahres nur, wenn kein anderes EPS vorliegt
     (Anbieter, EDINET oder gehaltener Wert haben Vorrang). Dazu die verwässerte Aktienzahl derselben Zeile, falls sie fehlt.
     zeilen_fn(symbol) liefert die ROIC-Jahreszeilen; ein Abruf nur, wenn wirklich nötig."""
@@ -134,6 +180,10 @@ def roic_einsetzen(data, zeilen_fn):
     f = a.setdefault('fields', {})
     if _zahl(f.get('eps_trailing')):
         return data
+    ok, info = freigegeben(s, freigabe if freigabe is not None else freigabe_laden())
+    if not ok:
+        data.setdefault('issues', []).append(f'EPS weiter offen: {info}')
+        return data
     try:
         zeilen = zeilen_fn(s) or []
     except Exception:
@@ -143,6 +193,7 @@ def roic_einsetzen(data, zeilen_fn):
         data.setdefault('issues', []).append(f'EPS weiter offen: {quelle}')
         return data
     f['eps_trailing'] = w
+    quelle['freigabe'] = {'messjahr': info.get('end'), 'abweichung': info.get('abweichung')}
     a.setdefault('field_sources', {})['eps_trailing'] = {**quelle, 'end': a.get('end')}
     z = next((z for z in zeilen if str(z.get('period_end_date') or '')[:10] == quelle['period_end_date']), {})
     sh = next((z[k] for k in ROIC_AKTIEN_FELDER if _zahl(z.get(k)) and z[k] > 0), None)
@@ -183,6 +234,7 @@ def messen(ordner=FUND, edinet_pfad=EDINET_DATEI, roic_zeilen=None):
         roic_zeilen = globals()['roic_zeilen']
     erg = {'edinet': {}, 'roic': {}}
     bsp = {'edinet': [], 'roic': []}
+    titel = {'edinet': {}, 'roic': {}}
     felder = {}
     for p in sorted(pathlib.Path(ordner).glob('*.json')):
         try:
@@ -206,10 +258,11 @@ def messen(ordner=FUND, edinet_pfad=EDINET_DATEI, roic_zeilen=None):
             art = 'roic'
         b = _band(ref, w) if w is not None else 'Quelle offen: ' + str(q)
         erg[art][b] = erg[art].get(b, 0) + 1
+        titel[art][s] = {'band': b, 'referenz': ref, 'zweitquelle': w, 'end': a.get('end'), 'currency': a.get('currency')}
         if b == '>5 %' and len(bsp[art]) < 40:
             bsp[art].append({'symbol': s, 'referenz': ref, 'zweitquelle': w, 'quelle': q})
     return {'method': 'eps_zweitquelle_messung_v1', 'gemessen': dt.datetime.now(dt.timezone.utc).isoformat(), 'ergebnis': erg,
-            'abweichungen': bsp, 'roic_eps_felder': felder, 'referenz': 'EPS des Jahresabschlusses (Yahoo oder eps_frueherer_abruf_v1)'}
+            'abweichungen': bsp, 'titel': titel, 'roic_eps_felder': felder, 'referenz': 'EPS des Jahresabschlusses (Yahoo oder eps_frueherer_abruf_v1)'}
 
 
 if __name__ == '__main__':
@@ -221,3 +274,7 @@ if __name__ == '__main__':
             ziel.parent.mkdir(parents=True, exist_ok=True)
             ziel.write_text(text + '\n', encoding='utf-8')
         print(json.dumps({'ergebnis': doc['ergebnis'], 'roic_eps_felder': doc['roic_eps_felder']}, ensure_ascii=False, indent=1))
+    elif len(sys.argv) > 3 and sys.argv[1] == 'freigabe':
+        doc = freigabe_bauen(json.loads(pathlib.Path(sys.argv[2]).read_text(encoding='utf-8')))
+        pathlib.Path(sys.argv[3]).write_text(json.dumps(doc, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+        print(f"{len(doc['titel'])} Titel freigegeben bis {doc['review_expires']}")

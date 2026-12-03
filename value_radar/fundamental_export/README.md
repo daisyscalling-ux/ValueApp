@@ -162,6 +162,22 @@ Bei 19 der wiederhergestellten Werte weicht EPS × Aktienzahl um mehr als 20 % v
   - TSE:6113: −2 %
 - Offen bleiben: 9 Titel ohne EDINET-Daten, 4 mit anderem Jahresgewinn (z. B. Daiichi Sankyo 279,7 gegen 259,9 Mrd. JPY), 1 ohne Bericht zum Stichtag. Bei ihnen gilt weiter der gehaltene Wert.
 
+**Messlauf ROIC** (03.12.2026, 666 Titel, Vergleich mit dem EPS des Jahresabschlusses 2025):
+
+| Ergebnis | Titel |
+|---|---|
+| auf 1 % gleich | 492 |
+| auf 5 % gleich | 65 |
+| über 5 % abweichend | 49 |
+| ohne ROIC-Wert | 60 |
+
+Bei den Abweichungen liegt ROIC fast immer höher (36 von 40 Beispielen), oft bei Banken, Versicherern und Telekoms (ABN Amro, Société Générale, NN, Orange). ROIC rechnet das EPS offenbar aus Gewinn und Aktien ohne Abzug von Hybrid- und AT1-Kupons. Diese Titel sähen damit zu günstig aus.
+
+**Freigabe je Titel** (Entscheidung des Nutzers, `roic_eps_freigabe_v1`):
+- ROIC gilt nur für Titel, bei denen es im letzten bekannten Jahr auf 1 % mit dem berichteten EPS übereinstimmte.
+- Die Liste steht in `roic_eps_freigabe.json`, mit `reviewed_on` und `review_expires` (1 Jahr). Gebaut wird sie aus dem Messlauf: `python eps_zweitquelle.py freigabe <messung.json> roic_eps_freigabe.json`.
+- Ohne Liste oder nach Ablauf bleibt das EPS offen mit Grund. Für nicht freigegebene Titel wird ROIC gar nicht erst abgerufen.
+
 **Übrige** (`eps_roic_v1`, `roic_eps`):
 - Quelle: verwässertes EPS der ROIC-Jahreszeile, Stichtag ±7 Tage, gleiche Währung, Jahresgewinn ±2 %. Nur unverwässertes EPS genügt nicht.
 - Noch nicht eingesetzt. Der Workflow `eps-zweitquelle-messung` vergleicht ROIC mit dem EPS des Jahresabschlusses (666 Titel); das Ergebnis steht im Artefakt.

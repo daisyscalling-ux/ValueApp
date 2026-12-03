@@ -117,6 +117,54 @@ def edinet_einsetzen(data, edinet):
     return data
 
 
+# ROIC wird erst nach dem Messlauf eingeschaltet (Entscheidung des Nutzers); bis dahin bleibt das EPS ohne andere Quelle offen.
+ROIC_EINSATZ = False
+ROIC_AKTIEN_FELDER = ('is_sh_for_diluted_eps',)
+US_BOERSEN = ('NYSE', 'NASDAQ', 'AMEX', 'OTC')
+
+
+def roic_einsetzen(data, zeilen_fn):
+    """Übrige Nicht-US-Titel (nicht Japan): ROIC-EPS desselben Geschäftsjahres nur, wenn kein anderes EPS vorliegt
+    (Anbieter, EDINET oder gehaltener Wert haben Vorrang). Dazu die verwässerte Aktienzahl derselben Zeile, falls sie fehlt.
+    zeilen_fn(symbol) liefert die ROIC-Jahreszeilen; ein Abruf nur, wenn wirklich nötig."""
+    a = data.get('annual')
+    s = data.get('symbol') or ''
+    if not ROIC_EINSATZ or not isinstance(a, dict) or s.startswith('TSE:') or s.split(':')[0] in US_BOERSEN or 'SEC' in str(a.get('source')):
+        return data
+    f = a.setdefault('fields', {})
+    if _zahl(f.get('eps_trailing')):
+        return data
+    try:
+        zeilen = zeilen_fn(s) or []
+    except Exception:
+        return data
+    w, quelle = roic_eps(zeilen, a.get('end'), a.get('currency'), f.get('net_income'))
+    if w is None:
+        data.setdefault('issues', []).append(f'EPS weiter offen: {quelle}')
+        return data
+    f['eps_trailing'] = w
+    a.setdefault('field_sources', {})['eps_trailing'] = {**quelle, 'end': a.get('end')}
+    z = next((z for z in zeilen if str(z.get('period_end_date') or '')[:10] == quelle['period_end_date']), {})
+    sh = next((z[k] for k in ROIC_AKTIEN_FELDER if _zahl(z.get(k)) and z[k] > 0), None)
+    if sh and not _zahl(f.get('weighted_shares')):
+        f['weighted_shares'] = sh
+        a['field_sources']['weighted_shares'] = {**quelle, 'feld': 'is_sh_for_diluted_eps', 'end': a.get('end')}
+    a['missing_fields'] = [k for k in ('eps_trailing', 'total_debt', 'operating_cashflow', 'capex') if f.get(k) is None]
+    data['issues'] = [i for i in data.get('issues', []) if 'diluted EPS missing' not in i] + ['EPS aus ROIC (verwässert, gleiches Geschäftsjahr)']
+    d = data.get('annual_diagnostics')
+    if d and d.get('selected_annual_end') == a.get('end'):
+        d['missing_fields'] = [k for k in d.get('missing_fields', []) if k != 'eps_trailing']
+        d['state'] = 'partial' if d['missing_fields'] else 'available'
+    return data
+
+
+def roic_zeilen(symbol):
+    """ROIC-Jahreszeilen (Gewinn- und Verlustrechnung) mit dem Schlüssel der Pipeline; ohne Schlüssel leer."""
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+    import roic
+    return roic.income_annual(symbol, limit=3) or []
+
+
 def _band(a, b):
     if not _zahl(a) or not _zahl(b) or a == 0:
         return 'fehlt'
@@ -132,8 +180,7 @@ def messen(ordner=FUND, edinet_pfad=EDINET_DATEI, roic_zeilen=None):
         edinet = {}
     if roic_zeilen is None:
         sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-        import roic
-        roic_zeilen = lambda s: roic.income_annual(s, limit=3) or []
+        roic_zeilen = globals()['roic_zeilen']
     erg = {'edinet': {}, 'roic': {}}
     bsp = {'edinet': [], 'roic': []}
     felder = {}

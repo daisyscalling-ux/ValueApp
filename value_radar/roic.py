@@ -788,8 +788,10 @@ def bundle(t: str) -> dict:
         out["book_value_ps"] = eq / sh
 
     # --- Gewinn je Aktie
+    # Seit 03.12.2026: verwässert zuerst, wie die App (src/lib/roic.ts) und der Rückblick (backtest.py). Vorher las die
+    # Pipeline zuerst das unverwässerte EPS; App und Universum konnten für denselben Titel verschiedene Gewinnbasen haben.
     if inc:
-        out["eps_trailing"] = _num(_g(inc[0], "eps", "diluted_eps"))
+        out["eps_trailing"] = _num(_g(inc[0], "diluted_eps", "eps"))
 
     # --- Umsatzwachstum aus zwei Geschaeftsjahren
     if len(inc) >= 2:
@@ -804,8 +806,8 @@ def bundle(t: str) -> dict:
         # Qualitaetstitel ein - der Fair Value bricht dann ein, ohne dass
         # sich am Unternehmen etwas geaendert hat. Die Daten liegen hier
         # ohnehin vor, es kostet keinen zusaetzlichen Abruf.
-        e0 = _num(_g(inc[0], "eps", "diluted_eps"))
-        e1 = _num(_g(inc[1], "eps", "diluted_eps"))
+        e0 = _num(_g(inc[0], "diluted_eps", "eps"))
+        e1 = _num(_g(inc[1], "diluted_eps", "eps"))
         if e0 is not None and e1 and e1 > 0:
             _eg = (e0 / e1) - 1.0
             if -0.95 < _eg < 10.0:
@@ -2024,8 +2026,8 @@ def bundle_light(t: str) -> dict:
         r0, r1 = _yr(inc[0]), _yr(inc[1])
         if r0 and r1 and r1 > 0:
             out["revenue_growth"] = (r0 / r1) - 1.0
-        e0 = _num(_g(inc[0], "eps", "diluted_eps"))
-        e1 = _num(_g(inc[1], "eps", "diluted_eps"))
+        e0 = _num(_g(inc[0], "diluted_eps", "eps"))
+        e1 = _num(_g(inc[1], "diluted_eps", "eps"))
         if e0 is not None and e1 and e1 > 0:
             _eg = (e0 / e1) - 1.0
             if -0.95 < _eg < 10.0:

@@ -81,6 +81,9 @@ jobs:
         run: python -m unittest discover -s tests -p test_ts_bewertung.py -v
       - working-directory: value_radar
         run: python -m unittest discover -s tests -p test_roic_52w.py -v
+      - name: ROIC-EPS verwässert zuerst (seit 03.12.2026)
+        working-directory: value_radar
+        run: python -m unittest discover -s tests -p test_roic_eps.py -v
       - working-directory: value_radar
         run: python -m unittest discover -s tests -p 'test_*continuity.py' -v
       - working-directory: value_radar

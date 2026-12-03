@@ -53,6 +53,8 @@ jobs:
         working-directory: value_radar
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          # Seit 03.12.2026: ROIC als zweite EPS-Quelle außerhalb der USA und Japans (eps_zweitquelle.roic_einsetzen).
+          ROIC_API_KEY: ${{ secrets.ROIC_API_KEY }}
           REQUESTED_SYMBOLS: ${{ inputs.symbols }}
         run: python fundamental_export/export_fundamentals.py --symbols "$REQUESTED_SYMBOLS" --budget-min 120
       - name: Heimatnotierungen von ADRs ausserhalb des Universums (ROIC-ISIN, Yahoo-Kurs)

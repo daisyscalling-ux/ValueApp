@@ -4,7 +4,7 @@ import pathlib
 import tempfile
 import unittest
 
-from eps_zweitquelle import edinet_eps, roic_eps, edinet_einsetzen, split_faktor, messen, EDINET_METHODE, ROIC_METHODE
+from eps_zweitquelle import edinet_eps, roic_eps, edinet_einsetzen, roic_einsetzen, split_faktor, messen, EDINET_METHODE, ROIC_METHODE
 
 ED = {'stocks': {'TSE:1925': {'inputIdentity': {'listing_symbol': 'TSE:1925', 'isin': 'JP3505000004'}, 'berichte': [
     {'docID': 'S1', 'edinetCode': 'E1', 'submitDateTime': '2026-06-20 10:00', 'jahre': [{'end': '2026-03-31', 'fields': {'eps_diluted': 566.47, 'eps_basic': 567.0}}]},
@@ -60,6 +60,48 @@ class Roic(unittest.TestCase):
         self.assertIn('Jahresgewinn', roic_eps(self.Z, '2025-12-31', 'EUR', 2200e6)[1])
         self.assertIn('kein Jahr', roic_eps(self.Z, '2023-12-31', 'EUR', None)[1])
         self.assertIn('fehlt', roic_eps([{'period_end_date': '2025-12-31', 'currency': 'EUR', 'eps': 4.9}], '2025-12-31', 'EUR', None)[1], 'nur unverwässert: offen')
+
+
+class RoicEinsetzen(unittest.TestCase):
+    def setUp(self):
+        import eps_zweitquelle
+        self.alt = eps_zweitquelle.ROIC_EINSATZ;eps_zweitquelle.ROIC_EINSATZ = True
+
+    def tearDown(self):
+        import eps_zweitquelle
+        eps_zweitquelle.ROIC_EINSATZ = self.alt
+
+    def test_ausgeschaltet_bis_zur_messung(self):
+        import eps_zweitquelle
+        eps_zweitquelle.ROIC_EINSATZ = False
+        self.assertNotIn('eps_trailing', roic_einsetzen(self.daten(), lambda s: [{'period_end_date': '2025-12-31', 'currency': 'EUR', 'diluted_eps': 4.92}])['annual']['fields'])
+
+    def daten(self, sym='XETR:HEN3', eps=None, derivation=None, src='Yahoo annual statements', **f):
+        a = {'end': '2025-12-31', 'currency': 'EUR', 'source': src, 'fields': {'net_income': 2035e6, **({'eps_trailing': eps} if eps is not None else {}), **f}}
+        if derivation:
+            a['field_sources'] = {'eps_trailing': {'derivation': derivation}}
+        return {'symbol': sym, 'annual': a, 'issues': ['Current annual statements available; diluted EPS missing, earnings multiple excluded']}
+
+    def test_nur_wenn_kein_anderes_eps(self):
+        aufrufe = []
+        def z(s):
+            aufrufe.append(s); return [{'period_end_date': '2025-12-31', 'currency': 'EUR', 'diluted_eps': 4.92, 'is_net_income': 2035e6, 'is_sh_for_diluted_eps': 414e6}]
+        d = roic_einsetzen(self.daten(), z)
+        self.assertEqual((d['annual']['fields']['eps_trailing'], d['annual']['fields']['weighted_shares']), (4.92, 414e6))
+        self.assertEqual(d['annual']['field_sources']['eps_trailing']['derivation'], ROIC_METHODE)
+        self.assertFalse(any('diluted EPS missing' in i for i in d['issues']))
+        self.assertEqual(roic_einsetzen(self.daten(eps=4.9, derivation='eps_frueherer_abruf_v1'), z)['annual']['fields']['eps_trailing'], 4.9, 'gehaltener Wert hat Vorrang')
+        self.assertEqual(roic_einsetzen(self.daten(eps=5.0), z)['annual']['fields']['eps_trailing'], 5.0)
+        for s in ('TSE:1925', 'NYSE:X'):
+            self.assertNotIn('eps_trailing', roic_einsetzen(self.daten(sym=s), z)['annual']['fields'])
+        self.assertNotIn('eps_trailing', roic_einsetzen(self.daten(src='SEC companyfacts / US-GAAP'), z)['annual']['fields'])
+        self.assertEqual(aufrufe, ['XETR:HEN3'], 'Abruf nur, wenn nötig')
+
+    def test_offen_mit_grund_und_fehler_robust(self):
+        d = roic_einsetzen(self.daten(), lambda s: [{'period_end_date': '2025-12-31', 'currency': 'USD', 'diluted_eps': 4.92}])
+        self.assertNotIn('eps_trailing', d['annual']['fields']);self.assertTrue(any('Währung' in i for i in d['issues']))
+        def kaputt(s): raise RuntimeError('ROIC nicht erreichbar')
+        self.assertNotIn('eps_trailing', roic_einsetzen(self.daten(), kaputt)['annual']['fields'])
 
 
 class Messung(unittest.TestCase):

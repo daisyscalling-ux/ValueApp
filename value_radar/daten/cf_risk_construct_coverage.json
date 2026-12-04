@@ -2,7 +2,7 @@
  "schema": 1,
  "method": "offline-input-availability-v2",
  "constructVersion": "0.8",
- "generatedAt": "2026-12-03T09:40:44.327853+00:00",
+ "generatedAt": "2026-12-04T00:35:38.859854+00:00",
  "listings": 1342,
  "overallAverageWeight": {
   "filled": 82.1,
@@ -73,11 +73,11 @@
    "blocks": {
     "Kursrisiko": {
      "weight": 30,
-     "filled": 29.62,
-     "missing": 0.38,
+     "filled": 29.64,
+     "missing": 0.36,
      "app_only": 0.0,
      "by_design": 0.0,
-     "filledShareOfMeasurable": 0.987
+     "filledShareOfMeasurable": 0.988
     },
     "Finanzielle Verwundbarkeit": {
      "weight": 25,
@@ -222,12 +222,12 @@
    "block": "Kursrisiko",
    "metric": "Expected Shortfall",
    "weight": 15,
-   "missingListings": 13,
-   "filledListings": 1114,
-   "weightedGap": 195,
+   "missingListings": 12,
+   "filledListings": 1115,
+   "weightedGap": 180,
    "reasons": {
     "Keine Kurshistorie": 11,
-    "Weniger als ein Handelsjahr (Neuemission)": 2
+    "Weniger als ein Handelsjahr (Neuemission)": 1
    }
   },
   {
@@ -249,12 +249,12 @@
    "block": "Kursrisiko",
    "metric": "Volatilität",
    "weight": 10,
-   "missingListings": 13,
-   "filledListings": 1114,
-   "weightedGap": 130,
+   "missingListings": 12,
+   "filledListings": 1115,
+   "weightedGap": 120,
    "reasons": {
     "Keine Kurshistorie": 11,
-    "Weniger als ein Handelsjahr (Neuemission)": 2
+    "Weniger als ein Handelsjahr (Neuemission)": 1
    }
   },
   {
@@ -294,8 +294,8 @@
    "weightedGap": 105,
    "reasons": {
     "Keine Kurshistorie": 11,
-    "Verkürzte Historie: größter Rückgang erst ab zwei Handelsjahren": 7,
-    "Weniger als ein Handelsjahr (Neuemission)": 2,
+    "Verkürzte Historie: größter Rückgang erst ab zwei Handelsjahren": 8,
+    "Weniger als ein Handelsjahr (Neuemission)": 1,
     "Kennzahl in der Vorberechnung noch nicht vorhanden": 1
    }
   },

@@ -118,6 +118,7 @@ class Eingabe(unittest.TestCase):
 
     def test_value_inputs_reach_the_universe_row(self):
         # Peers lesen Forward-KGV, PEG und FCF-Rendite aus der Zeile (value-inputs.ts, seit 17.11.2026).
+        self.assertIn('value_trap_pruefung',T.FELDER,'Value-Trap-Prüfung in der Zeile (04.12.2026)');self.assertIn('fv_kern_ausfall',T.FELDER)
         self.assertIn('value_inputs',T.FELDER);self.assertIn('eps_forward_no_profit',T.FELDER)
 
     def test_json_safe_and_private_fields(self):

@@ -211,3 +211,51 @@ Deshalb bleibt die Kennzeichnung „nicht geprüft“.
 - **Start durch den Worker:** Der Cloudflare-Worker startet `ki-portfolio` jetzt Dienstag bis Samstag um 6:30 Uhr Berliner Zeit (valueapp-cf `worker/laufplan.ts`).
 - **Rückfall:** Der GitHub-Zeitplan steht auf 7:17 UTC und dient nur als Rückfall. Ein zweiter Lauf am selben Tag endet mit „Heute schon gelaufen“, ohne KI-Aufruf.
 - **Erster Kauf:** Die Aufträge vom 24.11. (8 Titel je 10 %, Entscheidung auf Kursen vom 23.11.) führt der nächste Lauf zum Schlusskurs vom 24.11. aus.
+
+## News-Briefing: Anrisse des Verlags statt nur Schlagzeilen (05.12.2026)
+**Entscheidung des Nutzers:** Die KI liest zu jeder Schlagzeile den kurzen Anrisstext mit, den der Verlag selbst im öffentlichen RSS-Feed liefert. Vollständige Artikel liest sie nicht.
+
+**Warum keine Artikeltexte:**
+- **Bezahlschranke:** FT, WSJ, Bloomberg und Nikkei stehen hinter einer Bezahlschranke. Ihren Text abzurufen würde sie umgehen (Grundsatz 9).
+- **Schiefe Gewichtung:** Frei lesbar wären nur einzelne Quellen; das Briefing würde dadurch schief gewichtet.
+- **Kosten:** Etwa 460.000 Tokens je Lauf, weit über der Grenze von 90.000 je Aufruf; rund 4 $ im Monat nur für das Briefing.
+
+**Umsetzung:**
+- **Einlesen (`scripts/export_market_news.py`):** Das Feld `anriss` kommt aus `description` (RSS 2.0 und RDF). HTML wird entfernt, maskiertes HTML ebenfalls. Gekürzt wird an der Wortgrenze auf höchstens 400 Zeichen (`ANRISS_MAX`), gekennzeichnet mit „…“.
+- **Ohne Anriss:**
+  - Ist die Beschreibung leer, fehlt das Feld; es wird nicht als leerer Text gespeichert.
+  - Beginnt sie nur mit der Schlagzeile (Google-News-Index für Yahoo), fehlt das Feld ebenfalls.
+  - Kein Abruf von Artikelseiten.
+- **Briefing (`ki/news_briefing.py`):**
+  - Zeile `ID | Verlag | Region | Schlagzeile ¦ Anriss: …`.
+  - Der Systemprompt erlaubt in einem Punkt nur, was in Schlagzeile oder Anriss der zitierten IDs steht.
+  - Belege bleiben Schlagzeile und Originallink.
+  - Neu in der Ausgabe: `eingabe.art = schlagzeile_und_anriss_v1` und `eingabe.anrisse` (Anzahl).
+  - Die Methode `news_briefing_ki_v1` bleibt, weil das Ausgabeformat gleich ist und die App sie prüft.
+- **Unternehmensnachrichten** (`cf_company_news.json`, ROIC und Google News) haben keinen Anriss und bleiben Schlagzeilen.
+
+**Messung vor der Änderung (Feeds 05.12.):**
+
+| Quelle | Anriss | Ø Zeichen |
+|---|---|---|
+| MarketWatch, Motley Fool, FT (alle Rubriken), Bloomberg, WSJ, BBC, DW, Euronews, FAZ, FT Asia | alle Artikel | 82–274 |
+| tagesschau, Economic Times | 34 von 36, 36 von 50 | 214, 334 |
+| Investing.com, Nikkei Asia | keiner | – |
+| Yahoo (Google-News-Index) | nur Schlagzeile wiederholt, verworfen | – |
+
+**Probelauf auf einer Kopie von main (05.12.):**
+- **Eingabe:** 417 Zeilen, davon 250 mit Anriss (USA 120, Europa 116, Asien 92, Welt 89).
+- **Prompt:** 85.391 statt 43.740 Zeichen, geschätzt rund 42.000 statt 21.500 Tokens (hochgerechnet am Lauf vom 05.12. mit 21.472 Tokens). Damit unter der Grenze von 90.000.
+
+**Kosten:**
+- **Je Lauf:** etwa +0,002 $.
+- **Im Monat:** bei drei Läufen am Tag etwa +0,18 $. Das Briefing kostet dann rund 0,55 $ und bleibt im Anteil von 0,70 $. Der Anteil bleibt unverändert.
+
+**Grenzen und Verzerrung:**
+- **Weniger Zusammenhang bei manchen Quellen:** Für Nikkei Asia, Investing.com, Yahoo und die Unternehmensnachrichten sieht die KI weiter nur die Schlagzeile. Zusammenhänge zu diesen Quellen können im Briefing knapper ausfallen.
+- **Werbliche Anrisse:** Anrisse sind Werbetexte des Verlags (Motley Fool: „This is the wrong question…“). Sie können zuspitzen.
+- **Ungeprüft:** Das Briefing bleibt „nicht geprüft“ und trägt `scoreContribution: 0`.
+
+**Tests:**
+- `test_export_market_news.py`: Anriss aus RSS und RDF, maskiertes HTML, fehlender Anriss, Google-News-Wiederholung, Kürzung.
+- `test_ki.py`: Anriss im Prompt, Zählung, nie in den Belegen, Grenzen ≤ 300 Zeichen.

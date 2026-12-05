@@ -89,3 +89,20 @@ class Rdf(unittest.TestCase):
         with mock.patch.object(M.urllib.request,'urlopen',lambda req,timeout=0:io.BytesIO(self.rdf(ohne))):
             _,r3=M.retrieve('n',r1,now+8*86400,quellen)
         self.assertEqual(r3['items'],[],'nach 7 Tagen weg')
+
+class Anriss(unittest.TestCase):
+    """Anrisstext des Verlags (seit 05.12.2026): nur aus dem Feed, gekürzt, nie die wiederholte Schlagzeile."""
+    def test_rss_und_rdf(self):
+        now=time.time();d=time.strftime("%a, %d %b %Y %H:%M:%S GMT",time.gmtime(now-600))
+        raw=feed(f'<item><title>Stocks rise</title><link>https://x.com/a</link><pubDate>{d}</pubDate><description><![CDATA[<p>Indexes gained <b>2%</b> after the Fed &amp; jobs data.</p>]]></description></item>',
+                 f'<item><title>Ohne</title><link>https://x.com/b</link><pubDate>{d}</pubDate></item>',
+                 f'<item><title>Bitcoin crashes below $42,000</title><link>https://news.google.com/c</link><pubDate>{d}</pubDate><description>&lt;a href="x"&gt;Bitcoin crashes below $42,000&lt;/a&gt;&amp;nbsp;&amp;nbsp;&lt;font&gt;Yahoo Finance&lt;/font&gt;</description></item>',
+                 f'<item><title>Lang</title><link>https://x.com/d</link><pubDate>{d}</pubDate><description>{"wort "*200}</description></item>')
+        a=M.parse_rss(raw,'Q','via',now)
+        self.assertEqual(a[0]['anriss'],'Indexes gained 2% after the Fed & jobs data.')
+        self.assertNotIn('anriss',a[1],'kein Anriss im Feed: Feld fehlt statt leer')
+        self.assertNotIn('anriss',a[2],'Google-News-Index wiederholt nur die Schlagzeile')
+        self.assertLessEqual(len(a[3]['anriss']),M.ANRISS_MAX+2);self.assertTrue(a[3]['anriss'].endswith(' …'))
+        rdf=('<?xml version="1.0"?><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/">'
+             '<item><title>DW story</title><link>https://dw.com/x</link><description>Lagarde to head WEF.</description><dc:date>'+time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime(now-60))+'</dc:date></item></rdf:RDF>').encode()
+        self.assertEqual(M.parse_rss(rdf,'DW','via',now)[0]['anriss'],'Lagarde to head WEF.')

@@ -1,4 +1,4 @@
-"""Export public general RSS feeds for Cloudflare. No keys or full article bodies."""
+"""Export public general RSS feeds for Cloudflare. No keys or full article bodies; only the publisher's own feed teaser (anriss)."""
 import concurrent.futures, datetime as dt, email.utils, html, json, os, re, time
 import urllib.request, urllib.parse, xml.etree.ElementTree as ET
 from pathlib import Path
@@ -35,6 +35,19 @@ REGIONAL_SOURCES = {
 }
 def clean(value):
  return html.unescape(re.sub(r'<[^>]*>', '', value or '')).strip()
+# Anrisstext (seit 05.12.2026, Entscheidung des Nutzers): die Beschreibung, die der Verlag selbst im öffentlichen Feed mitliefert,
+# für das KI-Briefing. Kein Abruf der Artikelseite, kein Artikeltext. Höchstens ANRISS_MAX Zeichen, an der Wortgrenze gekürzt.
+# Weggelassen, wenn leer oder nur die Schlagzeile wiederholt (Google-News-Index: Schlagzeile + Verlag).
+ANRISS_MAX = 400
+def anriss(value, title):
+ t=' '.join(clean(clean(value)).split())   # zweimal: Feeds mit maskiertem HTML (&lt;p&gt;)
+ if not t or t.casefold().startswith(' '.join(title.split()).casefold()[:60]): return None
+ if len(t)>ANRISS_MAX: t=t[:ANRISS_MAX].rsplit(' ',1)[0].rstrip(',;:')+' …'
+ return t
+def mit_anriss(article, value):
+ a=anriss(value, article['title'])
+ if a: article['anriss']=a
+ return article
 def parse_date(value):
  # Investing RSS omits the zone. Interpret its ISO-like timestamps as UTC,
  # consistently with the Worker; never use the runner's local timezone.
@@ -55,9 +68,9 @@ def parse_rdf(root, name, via, now):
    try: stamp=parse_date(d)
    except (ValueError,TypeError,OverflowError): continue
    if stamp>now+300 or now-stamp>7*86400: continue
-   articles.append({'title':title,'url':url,'publishedAt':dt.datetime.fromtimestamp(stamp,dt.timezone.utc).isoformat(),'publisher':name,'via':via})
+   articles.append(mit_anriss({'title':title,'url':url,'publishedAt':dt.datetime.fromtimestamp(stamp,dt.timezone.utc).isoformat(),'publisher':name,'via':via},item.findtext(RSS1+'description')))
   else:
-   articles.append({'title':title,'url':url,'publishedAt':None,'publisher':name,'via':via})
+   articles.append(mit_anriss({'title':title,'url':url,'publishedAt':None,'publisher':name,'via':via},item.findtext(RSS1+'description')))
  return articles[:80]
 def parse_rss(raw, name, via, now):
  if len(raw)>2000000 or b'<!DOCTYPE' in raw.upper() or b'<!ENTITY' in raw.upper():
@@ -73,7 +86,7 @@ def parse_rss(raw, name, via, now):
    stamp=parse_date(item.findtext('pubDate') or '')
   except (ValueError,TypeError,OverflowError): continue
   if stamp>now+300 or now-stamp>7*86400: continue
-  articles.append({'title':title,'url':url,'publishedAt':dt.datetime.fromtimestamp(stamp,dt.timezone.utc).isoformat(),'publisher':clean(item.findtext('source')) or name,'via':via})
+  articles.append(mit_anriss({'title':title,'url':url,'publishedAt':dt.datetime.fromtimestamp(stamp,dt.timezone.utc).isoformat(),'publisher':clean(item.findtext('source')) or name,'via':via},item.findtext('description')))
  return articles[:80]
 def retrieve(key, old, now, quellen=None):
  name,url,via=(quellen or SOURCES)[key]

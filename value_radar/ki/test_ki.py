@@ -57,9 +57,9 @@ class Kosten(unittest.TestCase):
    m['funktionen']['risiko_ereignisse']['usd'] = 0.8999; m['usd'] = 0.9; p.write_text(json.dumps({'schema': 1, 'monate': {'2026-11': m}}))
    self.assertFalse(KO.passt(p, '2026-11', 10_000, 8000, 'risiko_ereignisse')); self.assertTrue(KO.passt(p, '2026-11', 10_000, 8000, 'ki_portfolio'))
    self.assertTrue(KO.passt(p, '2026-12', 10_000, 8000, 'risiko_ereignisse'), 'neuer Monat')
-   m['usd'] = 2.3499; p.write_text(json.dumps({'schema': 1, 'monate': {'2026-11': m}}))
+   m['usd'] = 2.5499; p.write_text(json.dumps({'schema': 1, 'monate': {'2026-11': m}}))
    self.assertFalse(KO.passt(p, '2026-11', 10_000, 8000, 'ki_portfolio'), 'Summe erschöpft')
-   self.assertAlmostEqual(KO.KI_BUDGET_USD, 2.35)
+   self.assertAlmostEqual(KO.KI_BUDGET_USD, 2.55)
    self.assertFalse(KO.passt(p, '2026-12', 1, 1, 'themen_des_tages'), 'abgelöste Funktion hat kein Budget mehr')
 
 
@@ -194,6 +194,9 @@ class NewsBriefing(unittest.TestCase):
    self.assertEqual((r['eingabe']['art'], r['eingabe']['anrisse']), ('schlagzeile_und_anriss_v1', 5), 'US, FT, EU, AS, W je einer')
    self.assertNotIn('anriss', json.dumps(r['regionen']))
    self.assertTrue(all(len(g) <= 300 for g in r['grenzen']), 'App kürzt Grenzen auf 300 Zeichen')
+   # Ausführlichere Punkte (seit 05.12.2026): Auftrag im Prompt, Längengrenzen 1.200/900 Zeichen
+   self.assertIn('zwei bis fünf sachliche Sätze', NB.SYSTEM); self.assertIn('zwei bis vier Sätze', NB.SYSTEM)
+   self.assertEqual((NB.PUNKT_MAX_ZEICHEN, NB.LAGE_MAX_ZEICHEN), (1200, 900))
 
  def test_offene_regionen_und_abbrueche(self):
   with tempfile.TemporaryDirectory() as tmp:
@@ -209,7 +212,7 @@ class NewsBriefing(unittest.TestCase):
   with tempfile.TemporaryDirectory() as tmp:
    d = nb_daten(tmp)
    self.assertIn('max_tokens', NB.ausfuehren(d, FakeClient(nb_antwort, stop='max_tokens'), JETZT)[1])
-   KO.buchen(d / 'ki_kosten.json', '2026-11', 'news_briefing', 6_990_000, 0)
+   KO.buchen(d / 'ki_kosten.json', '2026-11', 'news_briefing', 8_990_000, 0)
    c = FakeClient(nb_antwort); self.assertIn('Monatsbudget', NB.ausfuehren(d, c, JETZT)[1]); self.assertEqual(c.aufrufe, [])
 
 

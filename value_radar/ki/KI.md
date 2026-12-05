@@ -259,3 +259,39 @@ Deshalb bleibt die Kennzeichnung „nicht geprüft“.
 **Tests:**
 - `test_export_market_news.py`: Anriss aus RSS und RDF, maskiertes HTML, fehlender Anriss, Google-News-Wiederholung, Kürzung.
 - `test_ki.py`: Anriss im Prompt, Zählung, nie in den Belegen, Grenzen ≤ 300 Zeichen.
+
+## News-Briefing: ausführlichere Punkte, Budgetanteil 0,90 $ (05.12.2026)
+**Entscheidung des Nutzers:**
+- Punkte werden länger, ihre Zahl bleibt gleich: bis zu 4 je Abschnitt.
+- Der Budgetanteil steigt von 0,70 auf 0,90 $.
+
+**Befund (erster Lauf mit Anrissen, 05.12. 21:01 UTC):**
+- **Eingabe:** 341 Schlagzeilen, davon 198 mit Anriss; 29.492 Tokens Eingabe, 2.304 Tokens Antwort, 0,0041 $.
+- **Ausgabe:** Nur 13 Punkte, im Mittel 165 Zeichen (höchstens 287); der Lagesatz im Mittel 201 Zeichen.
+
+**Änderung:**
+- **Prompt:**
+  - Punkte haben 2–5 statt 1–3 Sätze: Was ist passiert, welche Zahlen nennen die Quellen, welcher Grund oder Hintergrund wird berichtet, wer ist betroffen, welche Folgen deuten die Quellen für Anleger an.
+  - Die Lage umfasst 2–4 statt 1–2 Sätze.
+  - Ausdrücklich: Kein Satz wird mit Vermutungen gefüllt. Gibt das Material wenig her, bleibt der Punkt kürzer. Die Regel bleibt: nur Inhalte aus Schlagzeile oder Anriss der zitierten IDs.
+- **Längengrenzen:**
+  - Punkt 1.200 statt 700 Zeichen, Lage 900 statt 500 Zeichen (`PUNKT_MAX_ZEICHEN`, `LAGE_MAX_ZEICHEN`).
+  - Die App (valueapp-cf `src/lib/news-briefing.ts`) kürzt gleich, eigener PR.
+  - Reihenfolge: Erst die App deployen, sonst schneidet sie die längeren Punkte bei 700 Zeichen ab.
+- **Budget (`kosten.py`):**
+  - Das News-Briefing erhält 0,90 $; die Pipeline zusammen 2,55 $.
+  - Mit der Fair-Value-Erklärung in Cloudflare sind es 2,85 $, unter der Console-Grenze von 3 $.
+
+**Erwartung (Schätzung, nicht gemessen):**
+- **Antwort:** etwa doppelt so lang, rund 4.500 statt 2.300 Tokens.
+- **Kosten:** etwa +0,001 $ je Lauf. Mit Anrissen rund 0,005–0,007 $ je Lauf, also 0,45–0,65 $ im Monat.
+- **Prüfen:** Nach dem nächsten Lauf `kosten.output_tokens` und die Zeichen je Punkt in `cf_news_briefing.json` gegen diese Erwartung vergleichen.
+
+**Grenze:** Längere Texte erhöhen das Risiko, dass das Modell über die Quellen hinaus deutet. Dagegen helfen:
+- **Prompt:** Er verbietet Vermutungen.
+- **Belege:** Jeder Punkt verlinkt seine Quellen.
+- **Kennzeichnung:** Das Briefing bleibt „nicht geprüft“ mit `scoreContribution: 0`.
+
+Eine automatische inhaltliche Prüfung gibt es nicht.
+
+**Tests:** `test_ki.py` prüft den Prompt-Auftrag, die Grenzen 1.200 und 900 Zeichen und das Budget von 2,55 $ (Summe und Anteil).

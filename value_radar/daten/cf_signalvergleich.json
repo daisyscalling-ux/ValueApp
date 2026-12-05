@@ -1,8 +1,8 @@
 {
  "schema": 1,
  "method": "signal_comparison_v1",
- "ausgewertet": "2026-12-04T00:09:16.404588+00:00",
- "staende": 49,
+ "ausgewertet": "2026-12-05T05:13:35.709596+00:00",
+ "staende": 50,
  "erster_stand": "2026-10-13",
  "scoreContribution": 0,
  "regeln": {
@@ -74,8 +74,8 @@
  },
  "horizonte_kursart_ungeprueft": {
   "1M": {
-   "paare": 31591,
-   "starttage": 30,
+   "paare": 32921,
+   "starttage": 31,
    "unabhaengige_zeitraeume": 2,
    "vorlaeufig": true,
    "value_trap": {
@@ -84,32 +84,32 @@
     "grund": "zu wenige Werte (je Gruppe mindestens 10)"
    },
    "fv_abstand": {
-    "n": 31530,
-    "rangkorrelation": 0.0033,
-    "oberes_fuenftel": -0.011,
-    "unteres_fuenftel": -0.0193
+    "n": 32848,
+    "rangkorrelation": 0.0034,
+    "oberes_fuenftel": -0.0118,
+    "unteres_fuenftel": -0.0201
    },
    "fv_abstand_neue_regeln": {
     "n": 0,
     "grund": "zu wenige Werte"
    },
    "ep_rang": {
-    "n": 31299,
-    "rangkorrelation": 0.0745,
-    "oberes_fuenftel": 0.004,
-    "unteres_fuenftel": -0.0205
+    "n": 32625,
+    "rangkorrelation": 0.0831,
+    "oberes_fuenftel": 0.0044,
+    "unteres_fuenftel": -0.0219
    },
    "composite": {
-    "n": 31530,
-    "rangkorrelation": -0.0837,
-    "oberes_fuenftel": -0.0182,
-    "unteres_fuenftel": -0.0002
+    "n": 32848,
+    "rangkorrelation": -0.093,
+    "oberes_fuenftel": -0.0204,
+    "unteres_fuenftel": -0.0011
    },
    "quantum": {
-    "n": 31530,
-    "rangkorrelation": -0.0345,
-    "oberes_fuenftel": -0.0061,
-    "unteres_fuenftel": 0.0001
+    "n": 32848,
+    "rangkorrelation": -0.0425,
+    "oberes_fuenftel": -0.0078,
+    "unteres_fuenftel": 0.0006
    }
   },
   "3M": {

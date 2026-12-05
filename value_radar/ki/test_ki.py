@@ -129,7 +129,8 @@ import news_briefing as NB
 def nb_daten(tmp, n_markt=8, n_europa=8, n_asien=8, n_welt=8):
  d = Path(tmp)
  def items(prefix, n, alt=True):
-  out = [{'title': f'{prefix} story {i}', 'url': f'https://x.com/{prefix}{i}', 'publisher': 'Q', 'publishedAt': (JETZT - dt.timedelta(hours=1, minutes=i)).isoformat()} for i in range(n)]
+  out = [{'title': f'{prefix} story {i}', 'url': f'https://x.com/{prefix}{i}', 'publisher': 'Q', 'publishedAt': (JETZT - dt.timedelta(hours=1, minutes=i)).isoformat(),
+          **({'anriss': f'{prefix} Anriss {i} mit Zahl 3 %'} if i == 0 else {})} for i in range(n)]
   return out + ([{'title': 'alt', 'url': f'https://x.com/{prefix}alt', 'publishedAt': (JETZT - dt.timedelta(hours=30)).isoformat()}] if alt else [])
  (d / 'cf_news.json').write_text(json.dumps({'version': 1, 'sources': {'wsj': {'name': 'WSJ', 'items': items('US', n_markt)}, 'ft': {'name': 'FT', 'items': items('FT', 3)}}}))
  (d / 'cf_regional_news.json').write_text(json.dumps({'version': 1, 'sources': {'dw': {'name': 'DW', 'via': 'Europa · RSS', 'items': items('EU', n_europa)},
@@ -186,6 +187,13 @@ class NewsBriefing(unittest.TestCase):
    self.assertEqual(c.aufrufe[0]['output_config']['format']['type'], 'json_schema')
    self.assertEqual(list(c.aufrufe[0]['output_config']['format']['schema']['properties']), ['regionen'], 'flaches Schema')
    self.assertIn('news_briefing', json.loads((d / 'ki_kosten.json').read_text())['monate']['2026-11']['funktionen'])
+   # Anrisse (seit 05.12.2026): in der Eingabe, gezählt, nie in den Belegen; Unternehmenszeilen ohne Anriss
+   text = c.aufrufe[0]['messages'][0]['content']
+   self.assertIn('u1 | Q | USA | US story 0 ¦ Anriss: US Anriss 0 mit Zahl 3 %', text)
+   self.assertIn('u2 | Q | USA | US story 1\n', text)
+   self.assertEqual((r['eingabe']['art'], r['eingabe']['anrisse']), ('schlagzeile_und_anriss_v1', 5), 'US, FT, EU, AS, W je einer')
+   self.assertNotIn('anriss', json.dumps(r['regionen']))
+   self.assertTrue(all(len(g) <= 300 for g in r['grenzen']), 'App kürzt Grenzen auf 300 Zeichen')
 
  def test_offene_regionen_und_abbrueche(self):
   with tempfile.TemporaryDirectory() as tmp:

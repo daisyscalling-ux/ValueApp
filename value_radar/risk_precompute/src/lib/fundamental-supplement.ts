@@ -78,6 +78,24 @@ export function pruefeSchuldenErsatz(a:Row,now=Date.now()):{verworfen:boolean;hi
  return ok?{verworfen:false,hinweis:`Gesamtschulden 0: geprüft schuldenfrei laut Geschäftsbericht zum ${q.geschaeftsjahr_ende} (keine Kredite oder Anleihen; Leasing nicht enthalten), geprüft am ${q.reviewed_on}, gültig bis ${q.review_expires}.`}
   :{verworfen:true,hinweis:'Gesamtschulden offen: geprüfte Schuldenfreiheit nicht belegt (Geschäftsjahr, Betrag oder Quelle)'};
 }
+/**
+ * Jahresgewinn aus EDINET (gewinn_edinet_v1, seit 06.12.2026, Entscheidung des Nutzers „Gewinn aus EDINET, gekennzeichnet“).
+ * Yahoo liefert bei einigen japanischen Titeln den Vorjahresgewinn (Mitsubishi Heavy, JPX) oder eine andere Abgrenzung (Sompo).
+ * Die Pipeline setzt dann den EDINET-Gewinn desselben Stichtags ein, wenn das EPS beider Quellen gleich ist. Die App prüft:
+ * Stichtag, JPY, Bericht (docID), Prüfsumme, Quelle und dass Gewinn ÷ Aktienzahl zum EPS passt (±5 %). Sonst bleibt der Gewinn offen.
+ */
+export const GEWINN_EDINET_METHODE='gewinn_edinet_v1',GEWINN_JE_AKTIE_TOLERANZ=0.05;
+export function pruefeGewinnErsatz(a:Row):{verworfen:boolean;hinweis:string|null}{
+ const q=a?.field_sources?.net_income,f=a?.fields??{};
+ if(!q||q.derivation!==GEWINN_EDINET_METHODE)return {verworfen:false,hinweis:null};
+ const ni=f.net_income,eps=f.eps_trailing,sh=f.weighted_shares;
+ const passt=!(finite(eps)&&finite(sh)&&sh>0)||Math.abs(ni/sh-eps)<=Math.max(Math.abs(eps),1e-9)*GEWINN_JE_AKTIE_TOLERANZ;
+ const ok=finite(ni)&&a.currency==='JPY'&&q.end===a.end&&typeof q.docID==='string'&&q.docID.length>0&&typeof q.sha256==='string'&&/^[0-9a-f]{64}$/.test(q.sha256)
+  &&/^https:\/\/disclosure2?\.edinet-fsa\.go\.jp\//.test(String(q.source_url??''))&&passt;
+ if(!ok)return {verworfen:true,hinweis:'Jahresgewinn offen: Ersatz aus EDINET nicht belegt (Stichtag, Bericht, Prüfsumme oder Gewinn je Aktie)'};
+ const mrd=(x:number)=>(x/1e9).toLocaleString('de-DE',{maximumFractionDigits:1});
+ return {verworfen:false,hinweis:`Jahresgewinn ${mrd(ni)} Mrd ¥ aus dem EDINET-Bericht ${q.docID}${finite(q.ersetzter_wert)?` statt ${mrd(q.ersetzter_wert)} Mrd ¥ (Anbieter)`:''}; EPS beider Quellen gleich.${typeof q.grund==='string'?' '+q.grund+'.':''}`};
+}
 export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  const s=raw.fundamental_supplement;
  f.data_sources=[];
@@ -126,10 +144,13 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  const ersatz=pruefeUmsatzErsatz(a);
  const schulden=pruefeSchuldenErsatz(a,now);
  if(schulden.verworfen)delete fields.total_debt;
+ const gewinn=pruefeGewinnErsatz(a);
+ if(gewinn.verworfen)delete fields.net_income;
  if(ersatz.zuruecksetzen){fields.revenue=ersatz.zuruecksetzen;delete fields.revenue_growth;}
  if(!finite(fields.revenue)||fields.revenue<=0)return;
  if(ersatz.hinweis)f.umsatz_ersatz=ersatz.hinweis;
  if(schulden.hinweis){f.schulden_ersatz=schulden.hinweis;f.supplement_status+=' · '+schulden.hinweis;}
+ if(gewinn.hinweis){f.gewinn_ersatz=gewinn.hinweis;f.supplement_status+=' · '+gewinn.hinweis;}
  for(const key of ['eps_trailing','revenue','net_income','gross_profit','ebit','ebitda','cash','total_debt','total_assets','equity','operating_cashflow','capex'])if(finite(fields[key]))fields[key]*=annualScale;
  // Gewinn je Aktie gilt je Stammaktie; je ADR-Einheit mal Verhältnis. Firmenweite Beträge bleiben, die Aktienzahl ist bereits in ADR-Einheiten.
  // Einheit des Abschlusses je ADR wird gegen die Aktienzahlen geprüft (annualUnitsPerListingUnit), nicht nur behauptet.
@@ -216,12 +237,13 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  // Formeln wie roic.ts; was der Abschluss nicht liefert (kurzfristige Verbindlichkeiten, langfristige Schulden, Forderungen),
  // bleibt offen. Aus den unumgerechneten Abschlusswerten (a.fields, eine Währung): `fields` rechnet total_liabilities und
  // interest_expense nicht mit um, gemischte Faktoren würden die Verhältnisse verfälschen.
- { const af:Row={...a.fields};if(ersatz.zuruecksetzen)af.revenue=ersatz.zuruecksetzen;if(schulden.verworfen)delete af.total_debt;f._finanzlage=finanzlageAusAbschluss(af);}
+ { const af:Row={...a.fields};if(ersatz.zuruecksetzen)af.revenue=ersatz.zuruecksetzen;if(schulden.verworfen)delete af.total_debt;if(gewinn.verworfen)delete af.net_income;f._finanzlage=finanzlageAusAbschluss(af);}
  f.data_sources.push({source:a.source,url:a.source_url,period_end:a.end,published_at:a.published_at,retrieved_at:s.annual_retrieved_at??s.retrieved_at,basis:'Jahresabschluss; CFO − Capex separat, kein bestätigter FCFF'});
  const labels:Record<string,string>={revenue:'Umsatz (Gesamtumsatz)',total_debt:'Finanzschulden',cash:'Liquide Mittel',capex:'Investitionsausgaben',operating_cashflow:'Operativer Cashflow',ebit:'EBIT',ebitda:'EBITDA',gross_profit:'Bruttogewinn',net_income:'Jahresüberschuss',total_assets:'Bilanzsumme',equity:'Eigenkapital',revenue_growth:'Umsatzwachstum',weighted_shares:'Verwässerte Aktienzahl'};
  const additions=new Map<string,{source:Row,fields:string[]}>();
  for(const [key,src] of Object.entries(a.field_sources??{}) as [string,Row][]){
   if(key==='total_debt'&&schulden.verworfen)continue;
+  if(key==='net_income'&&gewinn.verworfen)continue;
   if(key==='total_debt'&&src?.derivation===SCHULDEN_FREI_METHODE&&!schulden.verworfen){f.data_sources.push({source:'Geschäftsbericht · geprüfte Schuldenfreiheit',url:src.source_url,period_end:src.geschaeftsjahr_ende,observed_at:src.reviewed_on,retrieved_at:src.reviewed_on,basis:`Gesamtschulden 0 (Kredite, Anleihen) · Seite ${src.seite??'–'} · Prüfung gültig bis ${src.review_expires}`});continue;}
   if(!src||src.end!==a.end||!finite(a.fields?.[key])||!labels[key]||!String(src.source_url??'').startsWith('https://'))continue;
   const id=JSON.stringify([src.source,src.source_url,src.end]);

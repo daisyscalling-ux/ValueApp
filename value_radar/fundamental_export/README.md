@@ -208,3 +208,32 @@ Echte Anbieterschulden werden nie überschrieben. `schulden_nachtragen` wendet d
 **Offen:** 34 Titel; weitere Belege für Schuldenfreiheit zu prüfen (u. a. Kyowa Kirin, Chugai, Trend Micro, Disco, Lasertec, Tokyo Electron, ISRG, ANET, MNST, Belimo, Huber+Suhner), je Firma etwa 10 Minuten. Liste je Geschäftsjahr neu prüfen (Ablauf 31.07.2027).
 
 **Tests:** `test_schulden.py` (im Workflow `fundamentals-daily`), App `tests/schulden-ersatz.test.mjs`.
+
+## Jahresgewinn aus EDINET (`gewinn_edinet_v1`, seit 06.12.2026)
+
+**Befund (06.12.2026):** 214 japanische Titel haben einen EDINET-Bericht zum selben Stichtag. Bei 6 weicht der Yahoo-Jahresgewinn um mehr als 2 % ab:
+
+| Titel | Yahoo | EDINET | Ursache |
+|---|---|---|---|
+| Mitsubishi Heavy (7011) | 245,4 Mrd. ¥ | 332,1 Mrd. ¥ | Yahoo-Wert ist der Vorjahresgewinn |
+| JPX (8697) | 61,1 Mrd. ¥ | 79,1 Mrd. ¥ | Yahoo-Wert ist der Vorjahresgewinn |
+| Sompo (8630) | 243,1 Mrd. ¥ | 640,1 Mrd. ¥ | andere Abgrenzung |
+| Chugai (4519) | fehlt | 434,0 Mrd. ¥ | kein Yahoo-Wert |
+| Daiichi Sankyo (4568) | 259,9 Mrd. ¥ | 279,7 Mrd. ¥ | auch EPS abweichend, bleibt unverändert |
+| Hoya (7741) | 253,1 Mrd. ¥ | fehlt | bleibt unverändert |
+
+Das EPS ist in allen ersetzten Fällen in beiden Quellen gleich. Eigenkapital und EPS sind also aktuell, nur der Gewinn stammt aus einem anderen Jahr oder fehlt.
+
+**Regel (Entscheidung des Nutzers „Gewinn aus EDINET, gekennzeichnet“):** Der EDINET-Gewinn gilt nur, wenn alle Bedingungen erfüllt sind:
+- gleiche Notierung und ISIN;
+- gleicher Stichtag;
+- EPS ±1 % gleich EDINET;
+- EDINET-Gewinn ÷ Aktienzahl ±5 % gleich dem EPS.
+
+Die Herkunft nennt Bericht (`docID`), Prüfsumme, den ersetzten Wert und den Grund. Die App prüft beim Lesen erneut.
+
+**Grenze:** Ist der Yahoo-Gewinn aus dem Vorjahr, können auch andere Felder der Yahoo-Gewinnrechnung (Umsatz, EBIT) aus dem Vorjahr stammen. Das lässt sich mit der EDINET-Übersicht nicht prüfen, sie enthält keinen Umsatz. Der Hinweis nennt den Vorjahresbefund.
+
+**Probelauf auf einer Kopie von main:** 4 Titel ersetzt (Chugai, Mitsubishi Heavy, Sompo, JPX).
+
+**Tests:** `test_gewinn_edinet.py` (Workflow `fundamentals-daily`), App `tests/gewinn-edinet.test.mjs`.

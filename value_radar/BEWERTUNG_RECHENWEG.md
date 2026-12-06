@@ -1155,3 +1155,7 @@ Details und Verzerrungen: valueapp-cf `BEWERTUNG-RISIKODATEN.md`.
 - **Neu:** ROIC-Schulden und -Nettoschulden nur noch, wenn ROIC Schulden > 0 meldet. Sonst bleiben die Nettoschulden offen; EBITDA/EBIT und damit die EV-Methoden entfallen (wie bisher ohne Nettoschulden).
 - Fehlende Gesamtschulden setzt die Pipeline nur gekennzeichnet ein (`sec_finanzschulden_v1`, `gepruefte_schuldenfreiheit_v1`, Details `fundamental_export/README.md`). Die App prüft beim Lesen Methode, Stichtag, Herkunft, Prüfsumme und Prüfdatum erneut; sonst offen. Der Hinweis steht unter „Berechnung und Datenqualität“.
 - **Probelauf:** 11 Dateien ergänzt (8 SEC, 3 schuldenfrei), ohne Gesamtschulden 45 → 34.
+
+## 06.12.2026 · Jahresgewinn aus EDINET (gewinn_edinet_v1, Entscheidung des Nutzers)
+
+- Japan: Weicht der Yahoo-Jahresgewinn vom EDINET-Bericht desselben Stichtags ab und ist das EPS in beiden gleich, gilt der EDINET-Gewinn, gekennzeichnet. Probelauf: 4 Titel (Mitsubishi Heavy und JPX hatten den Vorjahresgewinn, Sompo eine andere Abgrenzung, Chugai keinen Wert). Wirkt auf Gewinnmarge, Eigenkapitalrendite und KGV-Plausibilität. Details `fundamental_export/README.md`.

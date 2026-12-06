@@ -5,7 +5,7 @@ from listing_identity import listing_matches,SUFFIXES
 from reference_data import fetch_ecb,fetch_sec_listings
 from queue_policy import order_rows, due, failed as queue_failed, annual_supply_status
 from operating_lease import operating_lease
-from eps_zweitquelle import edinet_einsetzen,roic_einsetzen,roic_zeilen,EDINET_DATEI
+from eps_zweitquelle import edinet_einsetzen,roic_einsetzen,roic_zeilen,gewinn_edinet_einsetzen,EDINET_DATEI
 import schulden as SCHULDEN
 UTC=dt.timezone.utc
 def stamp(): return dt.datetime.now(UTC).isoformat()
@@ -1064,9 +1064,9 @@ def schulden_nachtragen(rows,out,index):
   try:data=json.loads((out/fn).read_text(encoding='utf-8'))
   except ValueError:continue
   vorher=json.dumps(data,sort_keys=True)
-  data=schulden_einsetzen(data,row)
+  data=schulden_einsetzen(gewinn_edinet_einsetzen(data,_edinet_doc(),row.get('isin')),row)
   if json.dumps(data,sort_keys=True)!=vorher:save(out/fn,data);n+=1
- print(f'Gesamtschulden nachgetragen: {n}')
+ print(f'Gesamtschulden und EDINET-Gewinn nachgetragen: {n}')
  return n
 def main():
  ap=argparse.ArgumentParser(); ap.add_argument('--universe',default='daten/cf_universum.json');ap.add_argument('--out',default='daten/fundamentals');ap.add_argument('--symbols',default='');ap.add_argument('--budget-min',type=float,default=120);ap.add_argument('--child');ap.add_argument('--result');args=ap.parse_args()
@@ -1123,6 +1123,7 @@ def main():
    data=preserve_annual(data,old)
    data=eps_halten(data,old)
    data=edinet_einsetzen(data,_edinet_doc())
+   data=gewinn_edinet_einsetzen(data,_edinet_doc(),row.get('isin'))
    data=roic_einsetzen(data,roic_zeilen)
    data=schulden_einsetzen(data,row)
    data=per_share_archivieren(data,old)

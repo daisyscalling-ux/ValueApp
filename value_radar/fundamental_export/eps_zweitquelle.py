@@ -278,3 +278,53 @@ if __name__ == '__main__':
         doc = freigabe_bauen(json.loads(pathlib.Path(sys.argv[2]).read_text(encoding='utf-8')))
         pathlib.Path(sys.argv[3]).write_text(json.dumps(doc, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
         print(f"{len(doc['titel'])} Titel freigegeben bis {doc['review_expires']}")
+
+
+# Jahresgewinn aus EDINET (gewinn_edinet_v1, seit 06.12.2026, Entscheidung des Nutzers „Gewinn aus EDINET, gekennzeichnet“).
+# Befund 06.12.2026: Bei 214 japanischen Titeln mit EDINET-Bericht zum selben Stichtag weicht der Yahoo-Jahresgewinn bei 6 ab.
+# Bei Mitsubishi Heavy (245,4 statt 332,1 Mrd. ¥) und JPX (61,1 statt 79,1 Mrd. ¥) ist es genau der Vorjahresgewinn,
+# bei Sompo (243,1 statt 640,1 Mrd. ¥) eine andere Abgrenzung; bei Chugai fehlt er. Das EPS des Abschlusses stimmt jeweils
+# mit EDINET überein. Regel: gleiche Notierung und ISIN, gleicher Stichtag, EPS ±1 % gleich EDINET, EDINET-Gewinn ÷ Aktienzahl
+# ±GEWINN_JE_AKTIE_TOLERANZ gleich dem EPS (falls die Aktienzahl vorliegt). Dann gilt der EDINET-Gewinn, gekennzeichnet; der
+# ersetzte Wert bleibt in der Herkunft. Weicht auch das EPS ab (Daiichi Sankyo), bleibt alles, wie es ist.
+GEWINN_METHODE = 'gewinn_edinet_v1'
+EPS_TOLERANZ = 0.01
+GEWINN_JE_AKTIE_TOLERANZ = 0.05
+
+
+def gewinn_edinet_einsetzen(data, edinet, isin=None):
+    a = data.get('annual')
+    s = data.get('symbol') or ''
+    if not s.startswith('TSE:') or not isinstance(a, dict) or not isinstance(a.get('fields'), dict):
+        return data
+    f = a['fields']
+    eps, ni, sh = f.get('eps_trailing'), f.get('net_income'), f.get('weighted_shares')
+    e = ((edinet or {}).get('stocks') or {}).get(s)
+    if not _zahl(eps) or not e:
+        return data
+    ident = e.get('inputIdentity') or {}
+    if ident.get('listing_symbol') != s or (isin and ident.get('isin') != isin):
+        return data
+    w, q = edinet_eps(edinet, s, a.get('end'), data.get('splits'))
+    if w is None or abs(w - eps) > max(abs(w), abs(eps), 1e-9) * EPS_TOLERANZ:
+        return data
+    treffer = [(b, j) for b in e.get('berichte') or [] for j in b.get('jahre') or [] if j.get('end') == str(a.get('end'))[:10]]
+    b, j = max(treffer, key=lambda x: str(x[0].get('submitDateTime', '')))
+    neu = (j.get('fields') or {}).get('net_income')
+    if not _zahl(neu) or (_zahl(ni) and abs(ni - neu) <= max(abs(ni), abs(neu), 1) * GEWINN_TOLERANZ):
+        return data
+    if _zahl(sh) and sh > 0 and abs(neu / sh - eps) > max(abs(eps), 1e-9) * GEWINN_JE_AKTIE_TOLERANZ:
+        return data
+    vorjahr = [jj.get('end') for bb in e.get('berichte') or [] for jj in bb.get('jahre') or []
+               if jj.get('end', '') < str(a.get('end')) and _zahl(ni) and _zahl((jj.get('fields') or {}).get('net_income'))
+               and abs(jj['fields']['net_income'] - ni) <= max(abs(ni), 1) * 0.001]
+    grund = (f"Anbieterwert entspricht dem Vorjahresgewinn (Stichtag {max(vorjahr)})" if vorjahr
+             else 'Anbieter lieferte keinen Jahresgewinn' if not _zahl(ni) else 'Anbieterwert weicht ab (andere Abgrenzung)')
+    f['net_income'] = float(neu)
+    a.setdefault('field_sources', {})['net_income'] = {
+        'derivation': GEWINN_METHODE, 'source': 'EDINET (Finanzbehörde Japan)', 'source_url': e.get('source_url'), 'docID': b.get('docID'),
+        'edinetCode': b.get('edinetCode'), 'eingereicht': b.get('submitDateTime'), 'sha256': b.get('fileSha256'), 'standard': b.get('standard'),
+        'end': str(a.get('end'))[:10], 'currency': a.get('currency'), 'ersetzter_wert': ni if _zahl(ni) else None, 'grund': grund,
+        'hinweis': f"Jahresgewinn aus dem EDINET-Bericht {b.get('docID')}; EPS beider Quellen gleich. {grund}."}
+    data['issues'] = [i for i in data.get('issues', []) if not i.startswith('Jahresgewinn aus EDINET')] + [f"Jahresgewinn aus EDINET ({grund})"]
+    return data

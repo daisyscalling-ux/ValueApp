@@ -184,3 +184,27 @@ Bei den Abweichungen liegt ROIC fast immer höher (36 von 40 Beispielen), oft be
 - Bei hoher Übereinstimmung folgt der Einbau mit derselben Vorrangregel.
 
 **Grenze:** Schweiz, Großbritannien und das übrige Europa haben bis dahin für neue Geschäftsjahre kein EPS. Die Abschlüsse 2026 kommen ab Februar 2027.
+
+## Gesamtschulden ohne Anbieterwert (`schulden.py`, seit 06.12.2026)
+
+**Befund (06.12.2026):** 45 Ergänzungsdateien ohne Gesamtschulden im Jahresabschluss. Bei 21 Titeln rechnete die App mit den ROIC-Nettoschulden desselben Jahres; ROIC setzt fehlende Schulden auf 0, die Nettoschulden waren dort nur −Kasse. Für Keyence, Fanuc und Nintendo stimmt das, für E.ON, Knorr-Bremse, Novonesis oder Siegfried nicht. Fehler im eigenen Code (App), jetzt behoben.
+
+**Regel (Entscheidung des Nutzers „Offen, außer geprüft schuldenfrei“):**
+
+| Fall | Ergebnis | Kennzeichnung |
+|---|---|---|
+| US-Abschluss, SEC-Finanzschulden desselben 10-K vollständig (Gesamtposten oder lang- plus kurzfristiger Teil) | Gesamtschulden = Finanzschulden, ohne Operating-Leasing; Leasing-Einordnung „nicht enthalten“ | `sec_finanzschulden_v1` |
+| SEC-Posten unvollständig (nur langfristiger Teil, z. B. BDX) | offen, Hinweis „SEC-Finanzschulden unvollständig“ | – |
+| Eintrag in `schuldenfrei.json` (Notierung, ISIN, Geschäftsjahr ±15 Tage, Beleg mit Quelle, Prüfsumme, Seite, Prüfung gültig) | Gesamtschulden 0 (Kredite, Anleihen; Leasing nicht enthalten) | `gepruefte_schuldenfreiheit_v1` |
+| ISIN abweichend, anderes Geschäftsjahr, Prüfung abgelaufen | offen, mit Grund | – |
+| sonst | offen; die App rechnet ohne Nettoschulden, EV-Methoden entfallen | – |
+
+Echte Anbieterschulden werden nie überschrieben. `schulden_nachtragen` wendet die Regel nach jedem Lauf auf alle gespeicherten Dateien an, ohne Abruf.
+
+**Verzerrung:** Ein fehlender Schulden-Tag im 10-K ist kein Beleg für Schuldenfreiheit (45 US-Titel mit Yahoo-Schulden haben keinen der geprüften Tags, z. B. Cisco 29,5 Mrd. $). Deshalb nur kuratierte Belege. Schuldenfreiheit ohne Leasing beschönigt leasingintensive Firmen leicht; der Hinweis nennt das.
+
+**Probelauf auf einer Kopie von main (06.12.2026):** 11 Dateien ergänzt: SEC 8 (ADI 13,11 Mrd., COR 11,27, CRH 17,65, EIX 40,39, FISV 29,00, HPQ 9,30, MET 15,18, WDC 1,05 Mrd. $), geprüft schuldenfrei 3 (Keyence, Fanuc, Nintendo). BDX erhält nur den Hinweis. Ohne Gesamtschulden: 45 → 34.
+
+**Offen:** 34 Titel; weitere Belege für Schuldenfreiheit zu prüfen (u. a. Kyowa Kirin, Chugai, Trend Micro, Disco, Lasertec, Tokyo Electron, ISRG, ANET, MNST, Belimo, Huber+Suhner), je Firma etwa 10 Minuten. Liste je Geschäftsjahr neu prüfen (Ablauf 31.07.2027).
+
+**Tests:** `test_schulden.py` (im Workflow `fundamentals-daily`), App `tests/schulden-ersatz.test.mjs`.

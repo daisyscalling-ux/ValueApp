@@ -78,6 +78,27 @@ export function pruefeSchuldenErsatz(a:Row,now=Date.now()):{verworfen:boolean;hi
  return ok?{verworfen:false,hinweis:`Gesamtschulden 0: geprüft schuldenfrei laut Geschäftsbericht zum ${q.geschaeftsjahr_ende} (keine Kredite oder Anleihen; Leasing nicht enthalten), geprüft am ${q.reviewed_on}, gültig bis ${q.review_expires}.`}
   :{verworfen:true,hinweis:'Gesamtschulden offen: geprüfte Schuldenfreiheit nicht belegt (Geschäftsjahr, Betrag oder Quelle)'};
 }
+/**
+ * EPS-Plausibilität (eps_plausibel_v1, seit 06.12.2026, Entscheidung des Nutzers „Prüfregel + Zweitquelle“).
+ * Weicht das Jahres-EPS um mehr als Faktor 2 von Jahresgewinn ÷ verwässerter Aktienzahl ab, gilt es nur, wenn die Pipeline
+ * eine Bestätigung durch SEC, EDINET oder die freigegebene ROIC-Zeile vermerkt und der vermerkte Faktor zum Abschluss passt.
+ * Sonst bleibt das EPS offen (Airbnb 1,03 statt rund 4,03 $, Yamaha Motor 160,58 statt 16,58 ¥). Die App rechnet den Faktor
+ * selbst nach, auch für Dateien ohne Prüfvermerk.
+ */
+export const EPS_PRUEF_METHODE='eps_plausibel_v1',EPS_FAKTOR_MIN=0.5,EPS_FAKTOR_MAX=2;
+export function pruefeEps(a:Row):{verworfen:boolean;hinweis:string|null}{
+ const f=a?.fields??{},e=f.eps_trailing,ni=f.net_income,sh=f.weighted_shares,p=a?.eps_pruefung;
+ const offen=p?.method===EPS_PRUEF_METHODE&&p.status==='offen'&&typeof p.grund==='string'?p.grund:null;
+ if(!finite(e))return {verworfen:false,hinweis:offen};
+ if(!finite(ni)||!finite(sh)||sh<=0||ni===0)return {verworfen:false,hinweis:null};
+ const r=e/(ni/sh);
+ if(r>=EPS_FAKTOR_MIN&&r<=EPS_FAKTOR_MAX)return {verworfen:false,hinweis:null};
+ const ok=p?.method===EPS_PRUEF_METHODE&&p.status==='bestaetigt'&&typeof p.bestaetigt_durch==='string'&&/^(SEC 10-K|EDINET|ROIC)/.test(p.bestaetigt_durch)
+  &&p.end===a.end&&finite(p.faktor)&&Math.abs(p.faktor-r)<=Math.max(Math.abs(r),1)*0.01;
+ const fk=r.toLocaleString('de-DE',{maximumFractionDigits:2});
+ return ok?{verworfen:false,hinweis:`EPS weicht um Faktor ${fk} von Gewinn ÷ Aktien ab, bestätigt durch ${p.bestaetigt_durch} (z. B. Vorzugsdividenden, Minderheitsanteile, mehrere Aktiengattungen).`}
+  :{verworfen:true,hinweis:`EPS offen: ${e} weicht um Faktor ${fk} von Gewinn ÷ Aktien ab, keine Zweitquelle bestätigt den Wert. KGV-Modelle entfallen.`};
+}
 export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  const s=raw.fundamental_supplement;
  f.data_sources=[];
@@ -126,10 +147,13 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  const ersatz=pruefeUmsatzErsatz(a);
  const schulden=pruefeSchuldenErsatz(a,now);
  if(schulden.verworfen)delete fields.total_debt;
+ const epsPruefung=pruefeEps(a);
+ if(epsPruefung.verworfen)delete fields.eps_trailing;
  if(ersatz.zuruecksetzen){fields.revenue=ersatz.zuruecksetzen;delete fields.revenue_growth;}
  if(!finite(fields.revenue)||fields.revenue<=0)return;
  if(ersatz.hinweis)f.umsatz_ersatz=ersatz.hinweis;
  if(schulden.hinweis){f.schulden_ersatz=schulden.hinweis;f.supplement_status+=' · '+schulden.hinweis;}
+ if(epsPruefung.hinweis){f.eps_pruefung=epsPruefung.hinweis;f.supplement_status+=' · '+epsPruefung.hinweis;}
  for(const key of ['eps_trailing','revenue','net_income','gross_profit','ebit','ebitda','cash','total_debt','total_assets','equity','operating_cashflow','capex'])if(finite(fields[key]))fields[key]*=annualScale;
  // Gewinn je Aktie gilt je Stammaktie; je ADR-Einheit mal Verhältnis. Firmenweite Beträge bleiben, die Aktienzahl ist bereits in ADR-Einheiten.
  // Einheit des Abschlusses je ADR wird gegen die Aktienzahlen geprüft (annualUnitsPerListingUnit), nicht nur behauptet.
@@ -184,7 +208,7 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  if(finite(f.price)&&f.price>0){if(finite(f.eps_trailing)&&f.eps_trailing>0)f.pe_trailing=f.price/f.eps_trailing;if(finite(f.book_value_ps)&&f.book_value_ps>0)f.pb=f.price/f.book_value_ps;}
  // CFO-capex is not unlevered FCFF. Never insert it in the existing EV-DCF.
  if(ersatz.hinweis)f.supplement_status+=' · '+ersatz.hinweis;
- f.eps_trailing_basis=finite(fields.eps_trailing)?`Jahresabschluss ${a.end} · verwässert · ${a.source}`:`Jahresabschluss ${a.end} · verwässertes EPS nicht gemeldet`;
+ f.eps_trailing_basis=finite(fields.eps_trailing)?`Jahresabschluss ${a.end} · verwässert · ${a.source}`:epsPruefung.verworfen?`Jahresabschluss ${a.end} · EPS offen (Plausibilitätsprüfung)`:`Jahresabschluss ${a.end} · verwässertes EPS nicht gemeldet`;
  f.eps_trailing_comparable=finite(fields.eps_trailing);
  if(!finite(fields.eps_trailing))f.supplement_status+=' · Jahreszahlen übernommen; EPS fehlt, KGV-Modell nicht verfügbar';
  if(unitScale===null){

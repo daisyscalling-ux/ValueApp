@@ -208,3 +208,28 @@ Echte Anbieterschulden werden nie überschrieben. `schulden_nachtragen` wendet d
 **Offen:** 34 Titel; weitere Belege für Schuldenfreiheit zu prüfen (u. a. Kyowa Kirin, Chugai, Trend Micro, Disco, Lasertec, Tokyo Electron, ISRG, ANET, MNST, Belimo, Huber+Suhner), je Firma etwa 10 Minuten. Liste je Geschäftsjahr neu prüfen (Ablauf 31.07.2027).
 
 **Tests:** `test_schulden.py` (im Workflow `fundamentals-daily`), App `tests/schulden-ersatz.test.mjs`.
+
+## EPS-Plausibilität (`eps_pruefung.py`, `eps_plausibel_v1`, seit 06.12.2026)
+
+**Befund (06.12.2026):** Von 1.663 Jahresabschlüssen mit EPS weichen 13 um mehr als Faktor 2 von Jahresgewinn ÷ verwässerter Aktienzahl ab. Ursachen getrennt:
+- **falscher Anbieterwert:** Airbnb (1,03 statt rund 4,03 $), Yamaha Motor (160,58 statt 16,58 ¥), Takeda-ADR (positiv bei Jahresverlust);
+- **erklärbar, vom 10-K belegt:** Vorzugsdividenden (HPE, Invesco), Minderheitsanteile (Live Nation, TKO), Aktienzahl im 10-K ohne Mio.-Skalierung gemeldet (McDonald's: 716,4 Aktien);
+- **EPS amtlich belegt, Gewinn aus anderem Jahr:** Sompo (EDINET 701,03 ¥), eigener PR;
+- **unklar ohne Zweitquelle:** Porsche SE (Aktienzahl nur einer Gattung), Sparebanken Norge (Fusion), Syensqo.
+
+**Regel (Entscheidung des Nutzers „Prüfregel + Zweitquelle“):**
+
+| Fall | Ergebnis |
+|---|---|
+| EPS ÷ (Gewinn ÷ Aktien) zwischen 0,5 und 2 | gilt (`plausibel`) |
+| außerhalb, aber SEC-10-K, EDINET oder freigegebene ROIC-Zeile nennen denselben Wert (±1 %) für dasselbe Geschäftsjahr | gilt (`bestaetigt`, mit Quelle) |
+| außerhalb ohne Bestätigung | EPS offen, verworfener Wert und Grund bleiben sichtbar (`offen`) |
+| Gewinn oder Aktienzahl fehlen | keine Prüfung möglich (`nicht_pruefbar`) |
+
+SEC gilt als Bestätigung, wenn der Abschluss selbst aus SEC companyfacts stammt (EPS dort Pflichtfeld) oder der Abgleich der SEC-Jahre je Aktie den Stichtag enthält (`abgleich.je_jahr`, neu) bzw. alle Yahoo-Jahre ≤ 1 % abgeglichen hat. EDINET ohne Gewinnabgleich (geprüft wird nur das EPS). Die App rechnet den Faktor beim Lesen selbst nach.
+
+**Verzerrung:** Die Regel entfernt nur Werte und setzt keine ein, sie kann keinen Titel besser aussehen lassen. Sie kann richtige Werte offen lassen (Porsche SE, zwei Gattungen); das ist der Preis für „offen statt falsch“.
+
+**Probelauf auf einer Kopie von main:** 1.309 Universumsdateien: 1.293 plausibel, 6 bestätigt (5 × SEC, 1 × EDINET), 5 offen (ABNB, TSE:7272, SYENS, SBNOR, PAH3), 5 nicht prüfbar.
+
+**Tests:** `test_eps_pruefung.py` (Workflow `fundamentals-daily`), App `tests/eps-pruefung.test.mjs`.

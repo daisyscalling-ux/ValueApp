@@ -1155,3 +1155,8 @@ Details und Verzerrungen: valueapp-cf `BEWERTUNG-RISIKODATEN.md`.
 - **Neu:** ROIC-Schulden und -Nettoschulden nur noch, wenn ROIC Schulden > 0 meldet. Sonst bleiben die Nettoschulden offen; EBITDA/EBIT und damit die EV-Methoden entfallen (wie bisher ohne Nettoschulden).
 - Fehlende Gesamtschulden setzt die Pipeline nur gekennzeichnet ein (`sec_finanzschulden_v1`, `gepruefte_schuldenfreiheit_v1`, Details `fundamental_export/README.md`). Die App prüft beim Lesen Methode, Stichtag, Herkunft, Prüfsumme und Prüfdatum erneut; sonst offen. Der Hinweis steht unter „Berechnung und Datenqualität“.
 - **Probelauf:** 11 Dateien ergänzt (8 SEC, 3 schuldenfrei), ohne Gesamtschulden 45 → 34.
+
+## 06.12.2026 · EPS-Plausibilität (eps_plausibel_v1, Entscheidung des Nutzers)
+
+- Jahres-EPS außerhalb Faktor 0,5–2 von Gewinn ÷ Aktien gilt nur mit Bestätigung durch SEC, EDINET oder die freigegebene ROIC-Zeile (±1 %). Sonst offen; das KGV und das begründete KGV entfallen, der Grund steht unter „Berechnung und Datenqualität“.
+- Probelauf: 5 von 1.309 offen (Airbnb, Yamaha Motor, Syensqo, Sparebanken Norge, Porsche SE), 6 bestätigt. Details `fundamental_export/README.md`.

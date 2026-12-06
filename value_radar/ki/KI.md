@@ -295,3 +295,45 @@ Deshalb bleibt die Kennzeichnung „nicht geprüft“.
 Eine automatische inhaltliche Prüfung gibt es nicht.
 
 **Tests:** `test_ki.py` prüft den Prompt-Auftrag, die Grenzen 1.200 und 900 Zeichen und das Budget von 2,55 $ (Summe und Anteil).
+
+## News-Briefing: Abschnitt „Ausblick“ (`briefing_ausblick_v1`, 06.12.2026)
+**Entscheidung des Nutzers:**
+- Das Briefing bekommt einen Blick nach vorn: je Region einen Abschnitt „Ausblick“ mit Prognosen, Erwartungen, Marktausblicken und Guidance aus Schlagzeilen und Anrissen.
+- Prognosen von Anlage-Ratgebern bleiben drin, aber gekennzeichnet.
+- Terminkalender, Gewinnerwartungen je Region und Konjunkturprognosen der Institutionen wurden nicht gewählt.
+
+**Regeln:**
+- **Urheber:** Jeder Ausblick-Punkt nennt, von wem die Erwartung stammt (`prognose_von`, höchstens 80 Zeichen).
+- **Art des Urhebers** (`prognose_art`): `notenbank`, `regierung`, `institution`, `unternehmen` (eigene Guidance), `bank_analyst`, `ratgeber` oder `medien`.
+- **Verwerfen:** Ohne Urheber, mit Art `keine` oder mit unbekannter Art wird der Punkt verworfen und gezählt.
+- **Formulierung:** Indirekte Rede („Goldman Sachs erwartet …“), nie als Tatsache. Die KI gibt selbst keine Prognose ab.
+- **Ratgeber:** Zitiert ein Punkt einen Verlag aus `RATGEBER_VERLAGE` (zurzeit The Motley Fool), stuft die Pipeline ihn als `ratgeber` ein, auch wenn die KI etwas anderes sagt (`umgestuft: true`). Die App prüft das beim Lesen erneut.
+- **Hinweis je Punkt:**
+  - Ratgeber: „Meinung eines Anlage-Ratgebers, keine unabhängige Prognose“.
+  - Alle anderen: „Erwartung laut Quelle, nicht eingetreten und nicht geprüft“.
+- **Ausgabe:** Jeder Ausblick-Punkt trägt `prognose: {method, von, art, hinweis, umgestuft}`. Andere Punkte tragen nie eine Prognose.
+- **Methode:** `news_briefing_ki_v1` bleibt; der Ausblick hat eine eigene Unter-Methode. Die App muss vor der Pipeline deployt werden (valueapp-cf-PR), sonst zeigt die alte App Ausblick-Punkte ohne Kennzeichnung.
+
+**Messung vor der Änderung (Eingabe vom 06.12., Sonntag; Stichwortsuche nach forecast, outlook, expect, guidance, prediction, will, 2027, Prognose, erwartet):**
+
+| Region | Schlagzeilen | vorausschauend | davon Motley Fool |
+|---|---|---|---|
+| USA | 99 | 24 | 18 |
+| Europa | 80 | 10 | 0 |
+| Asien | 43 | 2 | 0 |
+| Welt | 52 | 14 | 0 |
+
+**Verzerrung:**
+- **USA:** Im US-Ausblick stammen drei Viertel der vorausschauenden Schlagzeilen von einem Ratgeber, der überwiegend optimistische Kursprognosen schreibt. Daher die Pflichtkennzeichnung, die die Pipeline erzwingt.
+- **Asien:** Der Ausblick wird oft leer bleiben, weil es zu wenig vorausschauende Schlagzeilen gibt. Die App zeigt dann „Keine belegte Entwicklung“.
+- **Fehlende Gegenposition:** Prognosen Dritter sind Meinungen. Ein einzelner Ausblick-Punkt zeigt keine Gegenposition, wenn die Quellen keine nennen.
+
+**Kosten:**
+- **Erwartung:** etwa 500–800 Tokens mehr Antwort je Lauf, also rund +0,0004 $ je Lauf und etwa +0,04 $ im Monat. Das liegt im Anteil von 0,90 $.
+- **Ungemessen:** Hier ist kein Probelauf gegen die API möglich, weil kein API-Schlüssel vorhanden ist.
+
+**Tests:** `test_ki.py` (Klasse `Ausblick`):
+- Urheber ist Pflicht; die Arten `keine` und unbekannt werden verworfen.
+- Ratgeber-Umstufung bei Motley Fool, auch gegen die KI.
+- Nur Ausblick-Punkte tragen eine Prognose.
+- Gliederung, Schema und Prompt.

@@ -216,6 +216,44 @@ class NewsBriefing(unittest.TestCase):
    c = FakeClient(nb_antwort); self.assertIn('Monatsbudget', NB.ausfuehren(d, c, JETZT)[1]); self.assertEqual(c.aufrufe, [])
 
 
+class Ausblick(unittest.TestCase):
+ """Ausblick (briefing_ausblick_v1, seit 06.12.2026): Urheber Pflicht, Ratgeber gekennzeichnet, auch gegen die KI."""
+ def test_prognose_regeln(self):
+  z = [{'publisher': 'Reuters'}]
+  g = NB.prognose({'prognose_von': ' Goldman  Sachs ', 'prognose_art': 'bank_analyst'}, z)
+  self.assertEqual((g['von'], g['art'], g['umgestuft'], g['method']), ('Goldman Sachs', 'bank_analyst', False, 'briefing_ausblick_v1'))
+  self.assertIn('nicht eingetreten', g['hinweis'])
+  self.assertIsNone(NB.prognose({'prognose_von': '', 'prognose_art': 'notenbank'}, z), 'ohne Urheber')
+  self.assertIsNone(NB.prognose({'prognose_von': 'Fed', 'prognose_art': 'keine'}, z), 'Art keine im Ausblick')
+  self.assertIsNone(NB.prognose({'prognose_von': 'Fed', 'prognose_art': 'orakel'}, z), 'unbekannte Art')
+  f = NB.prognose({'prognose_von': 'Analyst', 'prognose_art': 'bank_analyst'}, [{'publisher': 'Reuters'}, {'publisher': 'The Motley Fool'}])
+  self.assertEqual((f['art'], f['umgestuft']), ('ratgeber', True)); self.assertIn('Anlage-Ratgebers', f['hinweis'])
+  r = NB.prognose({'prognose_von': 'The Motley Fool', 'prognose_art': 'ratgeber'}, z)
+  self.assertEqual((r['art'], r['umgestuft']), ('ratgeber', False))
+
+ def test_ablauf_mit_ausblick(self):
+  def antwort(text):
+   a = nb_antwort(text)
+   a['regionen'][0]['punkte'] += [
+    {'abschnitt': 'ausblick', 'text': 'Die Fed erwartet zwei Zinssenkungen.', 'belege': ['u3'], 'aktien': [], 'prognose_von': 'Federal Reserve', 'prognose_art': 'notenbank'},
+    {'abschnitt': 'ausblick', 'text': 'Ohne Urheber.', 'belege': ['u4'], 'aktien': [], 'prognose_von': '', 'prognose_art': 'medien'}]
+   a['regionen'][3]['punkte'].append({'abschnitt': 'ausblick', 'text': 'IWF senkt Prognose.', 'belege': ['w2'], 'aktien': [], 'prognose_von': 'IWF', 'prognose_art': 'institution'})
+   return a
+  with tempfile.TemporaryDirectory() as tmp:
+   d = nb_daten(tmp); c = FakeClient(antwort)
+   r, g = NB.ausfuehren(d, c, JETZT)
+   self.assertEqual(g, '')
+   us = r['regionen']['usa']['abschnitte']['ausblick']
+   self.assertEqual(len(us), 1); self.assertEqual(us[0]['prognose']['von'], 'Federal Reserve')
+   self.assertEqual(r['regionen']['welt']['abschnitte']['ausblick'][0]['prognose']['art'], 'institution')
+   self.assertNotIn('prognose', r['regionen']['usa']['abschnitte']['maerkte'][0], 'nur Ausblick-Punkte tragen eine Prognose')
+   self.assertEqual(r['verworfen'], 1 + 1 + 1 + 2 + 1, 'wie bisher plus Ausblick ohne Urheber')
+   self.assertEqual(r['gliederung']['usa']['abschnitte'][-1], ['ausblick', 'Ausblick']); self.assertEqual(r['gliederung']['welt']['abschnitte'][-1], ['ausblick', 'Ausblick'])
+   sch = c.aufrufe[0]['output_config']['format']['schema']['properties']['regionen']['items']['properties']['punkte']['items']
+   self.assertIn('prognose_art', sch['required']); self.assertIn('ratgeber', sch['properties']['prognose_art']['enum'])
+   self.assertIn('indirekter Rede', NB.SYSTEM)
+
+
 class ApiFehler(unittest.TestCase):
  def test_meldung_der_api_im_protokoll(self):
   e = SimpleNamespace(status_code=400, body={'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'output_config.format.schema: too   complex'}})

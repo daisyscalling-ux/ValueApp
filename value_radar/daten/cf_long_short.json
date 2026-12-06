@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "long_short_ep_sector_v1",
- "erstellt": "2026-12-06T05:03:06+00:00",
+ "erstellt": "2026-12-06T23:54:51+00:00",
  "scoreContribution": 0,
  "regeln": {
   "termin_tage": 14,
@@ -29,7 +29,7 @@
  },
  "grundlage": "Rückblick 2008–2025: Gewinnrendite bestes Fünftel +9,9 % gegen schlechtestes +3,8 % Überrendite im Jahr; Momentum und Qualität ohne Vorteil.",
  "heute": {
-  "stand": "2026-12-06 05:00 UTC",
+  "stand": "2026-12-06 23:52 UTC",
   "fv_regeln": "stetig_ausreisser_v1",
   "long": [
    {
@@ -37,7 +37,7 @@
     "sektor": "Finance",
     "ep": 0.239491,
     "rang": 1.0,
-    "sektor_n": 115,
+    "sektor_n": 114,
     "price": 18.08,
     "kind": "schluss",
     "region": "Europa ohne GB",
@@ -72,7 +72,7 @@
     "sektor": "Finance",
     "ep": 0.142339,
     "rang": 1.0,
-    "sektor_n": 97,
+    "sektor_n": 96,
     "price": 267.39,
     "kind": "schluss",
     "region": "USA",
@@ -80,8 +80,8 @@
     "isin": "US0200021014",
     "currency": "USD",
     "country": "US",
-    "fair_value": 400.58,
-    "target_12m": 290.9,
+    "fair_value": 400.42,
+    "target_12m": 290.87,
     "kauf_urteil": "kauf",
     "fv_confidence": "hoch",
     "value_trap": false,
@@ -295,7 +295,7 @@
     "isin": "US2810201077",
     "currency": "USD",
     "country": "US",
-    "fair_value": 91.46,
+    "fair_value": 91.47,
     "target_12m": 69.08,
     "kauf_urteil": "kauf",
     "fv_confidence": "mittel",
@@ -437,8 +437,8 @@
     "isin": "US5500211090",
     "currency": "USD",
     "country": "US",
-    "fair_value": 160.05,
-    "target_12m": 117.51,
+    "fair_value": 160.02,
+    "target_12m": 117.5,
     "kauf_urteil": "beobachten",
     "fv_confidence": "mittel",
     "value_trap": false,
@@ -495,43 +495,6 @@
       "boersenwert_eur": 28434766105
      },
      "groesse": 0.94
-    }
-   },
-   {
-    "s": "NASDAQ:CHTR",
-    "sektor": "Consumer services",
-    "ep": 0.240934,
-    "rang": 1.0,
-    "sektor_n": 27,
-    "price": 150.29,
-    "kind": "schluss",
-    "region": "USA",
-    "name": "Charter Communications, Inc.",
-    "isin": "US16119P1084",
-    "currency": "USD",
-    "country": "US",
-    "fair_value": 245.62,
-    "target_12m": 171.04,
-    "kauf_urteil": "beobachten",
-    "fv_confidence": "mittel",
-    "value_trap": false,
-    "health": 18.9,
-    "lifecycle_phase": "mature",
-    "price_day": "2026-12-04",
-    "pe": 4.2,
-    "umsetzbarkeit": {
-     "ampel": "gelb",
-     "gruende": [
-      "Schwankung über 50 % pro Jahr"
-     ],
-     "eingaben": {
-      "vol": 0.5617,
-      "sma200_abstand": -0.0339,
-      "risiko_abruf": "2026-12-06T00:07:19.126Z",
-      "termin": "2027-01-29",
-      "boersenwert_eur": 15925677922
-     },
-     "groesse": 0.53
     }
    },
    {
@@ -605,6 +568,43 @@
     }
    },
    {
+    "s": "NASDAQ:CHTR",
+    "sektor": "Consumer services",
+    "ep": 0.240934,
+    "rang": 1.0,
+    "sektor_n": 23,
+    "price": 150.29,
+    "kind": "schluss",
+    "region": "USA",
+    "name": "Charter Communications, Inc.",
+    "isin": "US16119P1084",
+    "currency": "USD",
+    "country": "US",
+    "fair_value": 245.69,
+    "target_12m": 171.14,
+    "kauf_urteil": "beobachten",
+    "fv_confidence": "mittel",
+    "value_trap": false,
+    "health": 18.9,
+    "lifecycle_phase": "mature",
+    "price_day": "2026-12-04",
+    "pe": 4.2,
+    "umsetzbarkeit": {
+     "ampel": "gelb",
+     "gruende": [
+      "Schwankung über 50 % pro Jahr"
+     ],
+     "eingaben": {
+      "vol": 0.5617,
+      "sma200_abstand": -0.0339,
+      "risiko_abruf": "2026-12-06T00:07:19.126Z",
+      "termin": "2027-01-29",
+      "boersenwert_eur": 15925677922
+     },
+     "groesse": 0.53
+    }
+   },
+   {
     "s": "NASDAQ:PDD",
     "sektor": "Retail trade",
     "ep": 0.117822,
@@ -617,8 +617,8 @@
     "isin": "US7223041028",
     "currency": "USD",
     "country": "US",
-    "fair_value": 213.41,
-    "target_12m": 117.33,
+    "fair_value": 213.37,
+    "target_12m": 117.32,
     "kauf_urteil": "kauf",
     "fv_confidence": "mittel",
     "value_trap": false,
@@ -637,44 +637,6 @@
       "boersenwert_eur": 110619293603
      },
      "groesse": 0.86
-    }
-   },
-   {
-    "s": "TSE:6753",
-    "sektor": "Consumer durables",
-    "ep": 0.169097,
-    "rang": 1.0,
-    "sektor_n": 22,
-    "price": 432.0,
-    "kind": "schluss",
-    "region": "Japan",
-    "name": "Sharp Corporation",
-    "isin": "JP3359600008",
-    "currency": "JPY",
-    "country": "JP",
-    "fair_value": 801.58,
-    "target_12m": 565.64,
-    "kauf_urteil": "meiden",
-    "fv_confidence": "mittel",
-    "value_trap": false,
-    "health": 18.3,
-    "lifecycle_phase": "unknown",
-    "price_day": "2026-12-04",
-    "pe": 5.9,
-    "umsetzbarkeit": {
-     "ampel": "gelb",
-     "gruende": [
-      "fallendes Messer: mehr als 15 % unter dem 200-Tage-Schnitt",
-      "Börsenwert unter 2 Mrd EUR"
-     ],
-     "eingaben": {
-      "vol": 0.4341,
-      "sma200_abstand": -0.288,
-      "risiko_abruf": "2026-12-06T00:10:40.203Z",
-      "termin": "2027-02-10",
-      "boersenwert_eur": 1612533937
-     },
-     "groesse": 0.69
     }
    },
    {
@@ -713,38 +675,76 @@
     }
    },
    {
-    "s": "OSL:YAR",
-    "sektor": "Process industries",
-    "ep": 0.136536,
+    "s": "TSE:6753",
+    "sektor": "Consumer durables",
+    "ep": 0.169097,
     "rang": 1.0,
     "sektor_n": 21,
-    "price": 391.4,
+    "price": 432.0,
     "kind": "schluss",
-    "region": "Europa ohne GB",
-    "name": "Yara International ASA",
-    "isin": "NO0010208051",
-    "currency": "NOK",
-    "country": "NO",
-    "fair_value": 632.25,
-    "target_12m": 456.83,
-    "kauf_urteil": "beobachten",
+    "region": "Japan",
+    "name": "Sharp Corporation",
+    "isin": "JP3359600008",
+    "currency": "JPY",
+    "country": "JP",
+    "fair_value": 801.58,
+    "target_12m": 565.64,
+    "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
-    "health": 51.6,
+    "health": 18.3,
+    "lifecycle_phase": "unknown",
+    "price_day": "2026-12-04",
+    "pe": 5.9,
+    "umsetzbarkeit": {
+     "ampel": "gelb",
+     "gruende": [
+      "fallendes Messer: mehr als 15 % unter dem 200-Tage-Schnitt",
+      "Börsenwert unter 2 Mrd EUR"
+     ],
+     "eingaben": {
+      "vol": 0.4341,
+      "sma200_abstand": -0.288,
+      "risiko_abruf": "2026-12-06T00:10:40.203Z",
+      "termin": "2027-02-10",
+      "boersenwert_eur": 1612533937
+     },
+     "groesse": 0.69
+    }
+   },
+   {
+    "s": "TSE:6861",
+    "sektor": "Electronic technology",
+    "ep": 0.119197,
+    "rang": 1.0,
+    "sektor_n": 21,
+    "price": 15400.0,
+    "kind": "schluss",
+    "region": "Japan",
+    "name": "Keyence Corporation",
+    "isin": "JP3236200006",
+    "currency": "JPY",
+    "country": "JP",
+    "fair_value": 36447.04,
+    "target_12m": 20250.76,
+    "kauf_urteil": "kauf",
+    "fv_confidence": "mittel",
+    "value_trap": false,
+    "health": 89.5,
     "lifecycle_phase": "mature",
     "price_day": "2026-12-04",
-    "pe": 7.3,
+    "pe": 8.4,
     "umsetzbarkeit": {
      "ampel": "gruen",
      "gruende": [],
      "eingaben": {
-      "vol": 0.3392,
-      "sma200_abstand": -0.1421,
-      "risiko_abruf": "2026-12-06T00:17:31.857Z",
-      "termin": "2027-02-12",
-      "boersenwert_eur": 9273520912
+      "vol": 0.4124,
+      "sma200_abstand": 0.0545,
+      "risiko_abruf": "2026-12-06T00:10:44.034Z",
+      "termin": "2027-01-28",
+      "boersenwert_eur": 107355123702
      },
-     "groesse": 0.88
+     "groesse": 0.73
     }
    }
   ],
@@ -754,7 +754,7 @@
     "sektor": "Finance",
     "ep": -0.24563,
     "rang": 0.0,
-    "sektor_n": 115,
+    "sektor_n": 114,
     "price": 75.25,
     "kind": "schluss",
     "region": "Europa ohne GB",
@@ -789,7 +789,7 @@
     "sektor": "Finance",
     "ep": -0.236491,
     "rang": 0.0,
-    "sektor_n": 97,
+    "sektor_n": 96,
     "price": 64.4,
     "kind": "schluss",
     "region": "USA",
@@ -1225,43 +1225,6 @@
     }
    },
    {
-    "s": "NYSE:SKYD",
-    "sektor": "Consumer services",
-    "ep": -0.00312,
-    "rang": 0.0,
-    "sektor_n": 27,
-    "price": 6.41,
-    "kind": "schluss",
-    "region": "USA",
-    "name": "Skydance Corporation",
-    "isin": "US69932A2042",
-    "currency": "USD",
-    "country": "US",
-    "fair_value": 6.46,
-    "target_12m": 7.78,
-    "kauf_urteil": "meiden",
-    "fv_confidence": "mittel",
-    "value_trap": false,
-    "health": 7.5,
-    "lifecycle_phase": "startup",
-    "price_day": "2026-12-04",
-    "pe": null,
-    "umsetzbarkeit": {
-     "ampel": "gelb",
-     "gruende": [
-      "Schwankung über 50 % pro Jahr"
-     ],
-     "eingaben": {
-      "vol": 0.5761,
-      "sma200_abstand": -0.332,
-      "risiko_abruf": "2026-12-06T00:09:22.405Z",
-      "termin": "2027-02-24",
-      "boersenwert_eur": 29748680512
-     },
-     "groesse": 0.52
-    }
-   },
-   {
     "s": "XETR:PUM",
     "sektor": "Consumer non-durables",
     "ep": -0.184421,
@@ -1367,38 +1330,40 @@
     }
    },
    {
-    "s": "TSE:7731",
-    "sektor": "Consumer durables",
-    "ep": -0.162972,
+    "s": "NYSE:SKYD",
+    "sektor": "Consumer services",
+    "ep": -0.00312,
     "rang": 0.0,
-    "sektor_n": 22,
-    "price": 1605.0,
+    "sektor_n": 23,
+    "price": 6.41,
     "kind": "schluss",
-    "region": "Japan",
-    "name": "Nikon Corp.",
-    "isin": "JP3657400002",
-    "currency": "JPY",
-    "country": "JP",
-    "fair_value": 2615.98,
-    "target_12m": 1821.29,
+    "region": "USA",
+    "name": "Skydance Corporation",
+    "isin": "US69932A2042",
+    "currency": "USD",
+    "country": "US",
+    "fair_value": 6.46,
+    "target_12m": 7.78,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
-    "health": 58.3,
+    "health": 7.5,
     "lifecycle_phase": "startup",
     "price_day": "2026-12-04",
     "pe": null,
     "umsetzbarkeit": {
-     "ampel": "gruen",
-     "gruende": [],
+     "ampel": "gelb",
+     "gruende": [
+      "Schwankung über 50 % pro Jahr"
+     ],
      "eingaben": {
-      "vol": 0.4397,
-      "sma200_abstand": -0.1601,
-      "risiko_abruf": "2026-12-06T00:10:58.169Z",
-      "termin": "2027-02-04",
-      "boersenwert_eur": 3039977824
+      "vol": 0.5761,
+      "sma200_abstand": -0.332,
+      "risiko_abruf": "2026-12-06T00:09:22.405Z",
+      "termin": "2027-02-24",
+      "boersenwert_eur": 29748680512
      },
-     "groesse": 0.68
+     "groesse": 0.52
     }
    },
    {
@@ -1437,40 +1402,75 @@
     }
    },
    {
-    "s": "SIX:SIGN",
-    "sektor": "Process industries",
-    "ep": -0.013035,
+    "s": "TSE:6963",
+    "sektor": "Electronic technology",
+    "ep": -0.136365,
     "rang": 0.0,
     "sektor_n": 21,
-    "price": 16.11,
+    "price": 3010.0,
     "kind": "schluss",
-    "region": "Europa ohne GB",
-    "name": "SIG Group AG",
-    "isin": "CH0435377954",
-    "currency": "CHF",
-    "country": "CH",
-    "fair_value": 13.64,
-    "target_12m": 15.89,
+    "region": "Japan",
+    "name": "ROHM Company Limited",
+    "isin": "JP3982800009",
+    "currency": "JPY",
+    "country": "JP",
+    "fair_value": 4235.41,
+    "target_12m": 4137.57,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
-    "value_trap": true,
-    "health": 9.5,
+    "value_trap": false,
+    "health": 26.2,
     "lifecycle_phase": "startup",
     "price_day": "2026-12-04",
     "pe": null,
     "umsetzbarkeit": {
      "ampel": "gelb",
      "gruende": [
-      "starker Aufwärtstrend: mehr als 15 % über dem 200-Tage-Schnitt"
+      "Schwankung über 50 % pro Jahr"
      ],
      "eingaben": {
-      "vol": 0.3835,
-      "sma200_abstand": 0.2133,
-      "risiko_abruf": "2026-12-06T00:18:07.381Z",
-      "termin": "2027-03-02",
-      "boersenwert_eur": 6674167725
+      "vol": 0.6617,
+      "sma200_abstand": -0.2707,
+      "risiko_abruf": "2026-12-06T00:10:46.531Z",
+      "termin": "2027-02-09",
+      "boersenwert_eur": 6680439699
      },
-     "groesse": 0.78
+     "groesse": 0.45
+    }
+   },
+   {
+    "s": "TSE:7731",
+    "sektor": "Consumer durables",
+    "ep": -0.162972,
+    "rang": 0.0,
+    "sektor_n": 21,
+    "price": 1605.0,
+    "kind": "schluss",
+    "region": "Japan",
+    "name": "Nikon Corp.",
+    "isin": "JP3657400002",
+    "currency": "JPY",
+    "country": "JP",
+    "fair_value": 2615.98,
+    "target_12m": 1821.29,
+    "kauf_urteil": "meiden",
+    "fv_confidence": "mittel",
+    "value_trap": false,
+    "health": 58.3,
+    "lifecycle_phase": "startup",
+    "price_day": "2026-12-04",
+    "pe": null,
+    "umsetzbarkeit": {
+     "ampel": "gruen",
+     "gruende": [],
+     "eingaben": {
+      "vol": 0.4397,
+      "sma200_abstand": -0.1601,
+      "risiko_abruf": "2026-12-06T00:10:58.169Z",
+      "termin": "2027-02-04",
+      "boersenwert_eur": 3039977824
+     },
+     "groesse": 0.68
     }
    }
   ],
@@ -1548,12 +1548,6 @@
     "region": "Europa ohne GB"
    },
    {
-    "long": "NASDAQ:CHTR",
-    "short": "NYSE:SKYD",
-    "sektor": "Consumer services",
-    "region": "USA"
-   },
-   {
     "long": "OSL:ORK",
     "short": "XETR:PUM",
     "sektor": "Consumer non-durables",
@@ -1566,16 +1560,16 @@
     "region": "Europa ohne GB"
    },
    {
+    "long": "NASDAQ:CHTR",
+    "short": "NYSE:SKYD",
+    "sektor": "Consumer services",
+    "region": "USA"
+   },
+   {
     "long": "NASDAQ:PDD",
     "short": "NYSE:CVS",
     "sektor": "Retail trade",
     "region": "USA"
-   },
-   {
-    "long": "TSE:6753",
-    "short": "TSE:7731",
-    "sektor": "Consumer durables",
-    "region": "Japan"
    },
    {
     "long": "EURONEXT:SBMO",
@@ -1584,10 +1578,16 @@
     "region": "Europa ohne GB"
    },
    {
-    "long": "OSL:YAR",
-    "short": "SIX:SIGN",
-    "sektor": "Process industries",
-    "region": "Europa ohne GB"
+    "long": "TSE:6753",
+    "short": "TSE:7731",
+    "sektor": "Consumer durables",
+    "region": "Japan"
+   },
+   {
+    "long": "TSE:6861",
+    "short": "TSE:6963",
+    "sektor": "Electronic technology",
+    "region": "Japan"
    }
   ],
   "paar_partner": [
@@ -1595,8 +1595,8 @@
     "s": "NYSE:ARE",
     "sektor": "Finance",
     "ep": -0.213024,
-    "rang": 0.0104,
-    "sektor_n": 97,
+    "rang": 0.0105,
+    "sektor_n": 96,
     "price": 39.62,
     "kind": "schluss",
     "region": "USA",
@@ -1772,14 +1772,14 @@
    }
   ],
   "fuenftel": {
-   "long": 249,
-   "short": 249
+   "long": 247,
+   "short": 247
   },
-  "bewertet": 1142,
+  "bewertet": 1133,
   "offen": {
-   "ohne Gewinn je Aktie": 23,
+   "ohne Gewinn je Aktie": 33,
    "Währungskonflikt: Abschluss- und Kurswährung ohne Umrechnung": 2,
-   "Gewinnrendite außerhalb von ±25 %: Einmaleffekt oder Datenfehler wahrscheinlich": 16,
+   "Gewinnrendite außerhalb von ±25 %: Einmaleffekt oder Datenfehler wahrscheinlich": 15,
    "Gruppe aus Sektor und Region mit weniger als 10 auswertbaren Titeln": 157
   }
  },
@@ -2065,7 +2065,7 @@
     "4W": 28
    }
   },
-  "stand": "2026-12-06 05:00 UTC",
+  "stand": "2026-12-06 23:52 UTC",
   "long": [
    {
     "s": "NYSE:TGT",
@@ -2240,7 +2240,7 @@
     },
     "kontext": {
      "fair_value": 1334.82,
-     "target_12m": 1771.69,
+     "target_12m": 1771.96,
      "kauf_urteil": "meiden",
      "fv_confidence": "niedrig",
      "value_trap": false,
@@ -2361,8 +2361,8 @@
      }
     },
     "kontext": {
-     "fair_value": 6228.06,
-     "target_12m": 5217.77,
+     "fair_value": 6228.2,
+     "target_12m": 5217.8,
      "kauf_urteil": "beobachten",
      "fv_confidence": "hoch",
      "value_trap": false,
@@ -2421,8 +2421,8 @@
      }
     },
     "kontext": {
-     "fair_value": 171.57,
-     "target_12m": 392.19,
+     "fair_value": 172.02,
+     "target_12m": 392.77,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -2721,7 +2721,7 @@
      }
     },
     "kontext": {
-     "fair_value": 70.28,
+     "fair_value": 70.29,
      "target_12m": 85.13,
      "kauf_urteil": "meiden",
      "fv_confidence": "hoch",
@@ -2781,7 +2781,7 @@
      }
     },
     "kontext": {
-     "fair_value": 38.11,
+     "fair_value": 38.1,
      "target_12m": 35.63,
      "kauf_urteil": "beobachten",
      "fv_confidence": "mittel",
@@ -2906,7 +2906,7 @@
     },
     "kontext": {
      "fair_value": 166.37,
-     "target_12m": 201.45,
+     "target_12m": 201.49,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -3628,7 +3628,7 @@
     },
     "kontext": {
      "fair_value": 8639.64,
-     "target_12m": 9073.65,
+     "target_12m": 9074.1,
      "kauf_urteil": "beobachten",
      "fv_confidence": "niedrig",
      "value_trap": false,
@@ -3864,8 +3864,8 @@
      }
     },
     "kontext": {
-     "fair_value": 1716.79,
-     "target_12m": 1386,
+     "fair_value": 1716.82,
+     "target_12m": 1386.01,
      "kauf_urteil": "beobachten",
      "fv_confidence": "hoch",
      "value_trap": false,
@@ -4092,7 +4092,7 @@
      }
     },
     "kontext": {
-     "fair_value": 61.23,
+     "fair_value": 61.24,
      "target_12m": 91.18,
      "kauf_urteil": "meiden",
      "fv_confidence": "hoch",

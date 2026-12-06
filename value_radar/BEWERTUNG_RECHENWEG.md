@@ -1160,3 +1160,7 @@ Details und Verzerrungen: valueapp-cf `BEWERTUNG-RISIKODATEN.md`.
 
 - Jahres-EPS außerhalb Faktor 0,5–2 von Gewinn ÷ Aktien gilt nur mit Bestätigung durch SEC, EDINET oder die freigegebene ROIC-Zeile (±1 %). Sonst offen; das KGV und das begründete KGV entfallen, der Grund steht unter „Berechnung und Datenqualität“.
 - Probelauf: 5 von 1.309 offen (Airbnb, Yamaha Motor, Syensqo, Sparebanken Norge, Porsche SE), 6 bestätigt. Details `fundamental_export/README.md`.
+
+## 06.12.2026 · Jahresgewinn aus EDINET (gewinn_edinet_v1, Entscheidung des Nutzers)
+
+- Japan: Weicht der Yahoo-Jahresgewinn vom EDINET-Bericht desselben Stichtags ab und ist das EPS in beiden gleich, gilt der EDINET-Gewinn, gekennzeichnet. Probelauf: 4 Titel (Mitsubishi Heavy und JPX hatten den Vorjahresgewinn, Sompo eine andere Abgrenzung, Chugai keinen Wert). Wirkt auf Gewinnmarge, Eigenkapitalrendite und KGV-Plausibilität. Details `fundamental_export/README.md`.

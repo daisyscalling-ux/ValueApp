@@ -1148,3 +1148,10 @@ Eine bessere KBV-Methode ist offen.
 - kein Richtungswechsel.
 
 Details und Verzerrungen: valueapp-cf `BEWERTUNG-RISIKODATEN.md`.
+
+## 06.12.2026 · Gesamtschulden ohne Anbieterwert: offen, außer belegt (Entscheidung des Nutzers)
+
+- **Fehler im eigenen Code:** Bei gleichem Geschäftsjahr übernahm die App Schulden und Nettoschulden aus der ROIC-Zeile, auch wenn ROIC die Schulden mangels Angabe auf 0 setzte. 21 Titel rechneten dadurch mit Nettoschulden = −Kasse (z. B. E.ON, Knorr-Bremse).
+- **Neu:** ROIC-Schulden und -Nettoschulden nur noch, wenn ROIC Schulden > 0 meldet. Sonst bleiben die Nettoschulden offen; EBITDA/EBIT und damit die EV-Methoden entfallen (wie bisher ohne Nettoschulden).
+- Fehlende Gesamtschulden setzt die Pipeline nur gekennzeichnet ein (`sec_finanzschulden_v1`, `gepruefte_schuldenfreiheit_v1`, Details `fundamental_export/README.md`). Die App prüft beim Lesen Methode, Stichtag, Herkunft, Prüfsumme und Prüfdatum erneut; sonst offen. Der Hinweis steht unter „Berechnung und Datenqualität“.
+- **Probelauf:** 11 Dateien ergänzt (8 SEC, 3 schuldenfrei), ohne Gesamtschulden 45 → 34.

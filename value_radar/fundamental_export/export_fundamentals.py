@@ -6,6 +6,7 @@ from reference_data import fetch_ecb,fetch_sec_listings
 from queue_policy import order_rows, due, failed as queue_failed, annual_supply_status
 from operating_lease import operating_lease
 from eps_zweitquelle import edinet_einsetzen,roic_einsetzen,roic_zeilen,EDINET_DATEI
+import schulden as SCHULDEN
 UTC=dt.timezone.utc
 def stamp(): return dt.datetime.now(UTC).isoformat()
 def number(x):
@@ -1051,6 +1052,22 @@ def select_registered_rows(universe,index,symbols):
   return list(selected.values())
  return list(all_rows.values())
 
+def schulden_einsetzen(data,row):
+ """Fehlende Gesamtschulden (seit 06.12.2026, schulden.py): SEC-Finanzschulden desselben 10-K, sonst geprüfte Schuldenfreiheit."""
+ return SCHULDEN.frei_einsetzen(SCHULDEN.sec_einsetzen(data),row)
+def schulden_nachtragen(rows,out,index):
+ """Ohne Abruf auf alle gespeicherten Dateien anwenden, damit die Regel nicht erst beim nächsten Abruf des Titels greift."""
+ n=0
+ for row in rows:
+  fn=index['listings'].get(row.get('listing_symbol') or row['ticker'])
+  if not fn or not (out/fn).exists():continue
+  try:data=json.loads((out/fn).read_text(encoding='utf-8'))
+  except ValueError:continue
+  vorher=json.dumps(data,sort_keys=True)
+  data=schulden_einsetzen(data,row)
+  if json.dumps(data,sort_keys=True)!=vorher:save(out/fn,data);n+=1
+ print(f'Gesamtschulden nachgetragen: {n}')
+ return n
 def main():
  ap=argparse.ArgumentParser(); ap.add_argument('--universe',default='daten/cf_universum.json');ap.add_argument('--out',default='daten/fundamentals');ap.add_argument('--symbols',default='');ap.add_argument('--budget-min',type=float,default=120);ap.add_argument('--child');ap.add_argument('--result');args=ap.parse_args()
  if args.child:
@@ -1107,6 +1124,7 @@ def main():
    data=eps_halten(data,old)
    data=edinet_einsetzen(data,_edinet_doc())
    data=roic_einsetzen(data,roic_zeilen)
+   data=schulden_einsetzen(data,row)
    data=per_share_archivieren(data,old)
    index['annualSupply'][symbol]={**annual_supply_status(data,time.time()),'checkedAt':stamp()}
    save(dest,data);index['listings'][symbol]=filename;index['failures'].pop(symbol,None);success+=1
@@ -1118,6 +1136,7 @@ def main():
    except ValueError:pass
   finally:
    temp.unlink(missing_ok=True);index['attempts'][symbol]=stamp();index['generated_at']=stamp();index['last_run']={'success':success,'failed':failed};save(index_path,index)
+ schulden_nachtragen(rows,out,index)
  report={'generated_at':stamp(),'requested_unique':len(rows),'covered':0,'missing':[],'without_annual':[],'annual_currency_mismatch':[],'missing_analyst':[],'missing_debt':[],'missing_eps':[],'minor_unit_difference':[],'annual_gap_reasons':{},'annual_overdue':[],'annual_due':0,'annual_overdue_rule':f'{ABSCHLUSS_FRIST_METHOD}: Geschaeftsjahr seit mehr als {ABSCHLUSS_FRIST_TAGE} Tagen beendet, kein Abschluss dafuer'}
  for row in rows:
   symbol=row.get('listing_symbol') or row['ticker']; filename=index['listings'].get(symbol)

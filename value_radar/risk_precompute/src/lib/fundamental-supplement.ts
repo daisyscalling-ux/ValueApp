@@ -53,6 +53,31 @@ export function pruefeUmsatzErsatz(a:Row):{hinweis:string|null;zuruecksetzen:num
  if(!ok)return {hinweis:finite(alt)&&alt>0?'Umsatz-Ersatz nicht belegt: ersetzter SEC-Umsatz gilt, Umsatzwachstum offen':null,zuruecksetzen:finite(alt)&&alt>0?alt:null};
  return {hinweis:`Umsatz: Gesamtumsatz ${mrd(neu)} Mrd (${q.source}) statt SEC-Umsatz ${mrd(alt)} Mrd (${((alt/neu-1)*100).toLocaleString('de-DE',{maximumFractionDigits:0})} %, Teilumsatz oder andere Abgrenzung); Gewinn und EPS beider Quellen gleich`,zuruecksetzen:null};
 }
+/**
+ * Gesamtschulden ohne Anbieterwert (seit 06.12.2026, Entscheidung des Nutzers „Offen, außer geprüft schuldenfrei“).
+ * Die Pipeline (fundamental_export/schulden.py) setzt fehlende Gesamtschulden nur gekennzeichnet ein:
+ * – sec_finanzschulden_v1: Finanzschulden aus demselben 10-K (vollständiger Posten), USD, gleicher Stichtag, SEC-Herkunft mit Prüfsumme;
+ * – gepruefte_schuldenfreiheit_v1: 0 laut Geschäftsbericht, Prüfung nicht abgelaufen, Geschäftsjahr ±15 Tage, Quelle mit Prüfsumme.
+ * Die App prüft die Kennzeichnung beim Lesen erneut. Fehlt etwas, bleiben Gesamt- und Nettoschulden offen (EV-Methoden entfallen).
+ * Andere Herkunftsangaben (z. B. Summe gemeldeter Posten) bleiben unberührt.
+ */
+export const SCHULDEN_SEC_METHODE='sec_finanzschulden_v1',SCHULDEN_FREI_METHODE='gepruefte_schuldenfreiheit_v1',SCHULDEN_STICHTAG_TOLERANZ_TAGE=15;
+export function pruefeSchuldenErsatz(a:Row,now=Date.now()):{verworfen:boolean;hinweis:string|null}{
+ const q=a?.field_sources?.total_debt,w=a?.fields?.total_debt;
+ if(!q||(q.derivation!==SCHULDEN_SEC_METHODE&&q.derivation!==SCHULDEN_FREI_METHODE))return {verworfen:false,hinweis:null};
+ const sha=typeof q.sha256==='string'&&/^[0-9a-f]{64}$/.test(q.sha256);
+ if(q.derivation===SCHULDEN_SEC_METHODE){
+  const ok=finite(w)&&w>=0&&a.currency==='USD'&&q.end===a.end&&sha&&/^https:\/\/data\.sec\.gov\//.test(String(q.source_url??''))&&typeof q.tag==='string'&&q.tag.length>0;
+  return ok?{verworfen:false,hinweis:`Gesamtschulden: Finanzschulden aus dem 10-K zum ${a.end} (${q.tag}; ohne Operating-Leasing). Der Anbieter lieferte keine Gesamtschulden.`}
+   :{verworfen:true,hinweis:'Gesamtschulden offen: Ersatz aus dem 10-K nicht belegt (Stichtag, Währung oder Herkunft)'};
+ }
+ const tag=(x:unknown)=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)?Date.parse(x):NaN;
+ const rv=tag(q.reviewed_on),ab=tag(q.review_expires),gj=tag(q.geschaeftsjahr_ende),ende=Date.parse(a.end);
+ if(!(finite(rv)&&finite(ab)&&rv<=now&&now<ab+DAY))return {verworfen:true,hinweis:'Gesamtschulden offen: Prüfung der Schuldenfreiheit abgelaufen oder ungültig datiert'};
+ const ok=w===0&&finite(gj)&&finite(ende)&&Math.abs(gj-ende)<=SCHULDEN_STICHTAG_TOLERANZ_TAGE*DAY&&sha&&String(q.source_url??'').startsWith('https://')&&typeof q.beleg==='string'&&q.beleg.trim().length>0;
+ return ok?{verworfen:false,hinweis:`Gesamtschulden 0: geprüft schuldenfrei laut Geschäftsbericht zum ${q.geschaeftsjahr_ende} (keine Kredite oder Anleihen; Leasing nicht enthalten), geprüft am ${q.reviewed_on}, gültig bis ${q.review_expires}.`}
+  :{verworfen:true,hinweis:'Gesamtschulden offen: geprüfte Schuldenfreiheit nicht belegt (Geschäftsjahr, Betrag oder Quelle)'};
+}
 export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  const s=raw.fundamental_supplement;
  f.data_sources=[];
@@ -99,9 +124,12 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  if(primaryDate!==null&&candidate<primaryDate)return;
  const fields:Row={...a.fields};
  const ersatz=pruefeUmsatzErsatz(a);
+ const schulden=pruefeSchuldenErsatz(a,now);
+ if(schulden.verworfen)delete fields.total_debt;
  if(ersatz.zuruecksetzen){fields.revenue=ersatz.zuruecksetzen;delete fields.revenue_growth;}
  if(!finite(fields.revenue)||fields.revenue<=0)return;
  if(ersatz.hinweis)f.umsatz_ersatz=ersatz.hinweis;
+ if(schulden.hinweis){f.schulden_ersatz=schulden.hinweis;f.supplement_status+=' · '+schulden.hinweis;}
  for(const key of ['eps_trailing','revenue','net_income','gross_profit','ebit','ebitda','cash','total_debt','total_assets','equity','operating_cashflow','capex'])if(finite(fields[key]))fields[key]*=annualScale;
  // Gewinn je Aktie gilt je Stammaktie; je ADR-Einheit mal Verhältnis. Firmenweite Beträge bleiben, die Aktienzahl ist bereits in ADR-Einheiten.
  // Einheit des Abschlusses je ADR wird gegen die Aktienzahlen geprüft (annualUnitsPerListingUnit), nicht nur behauptet.
@@ -141,7 +169,10 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
   if(annualScale===1||(unitScale!==null&&roicScale===unitScale)){
    const sc=annualScale===1?1:roicScale as number;
    const keepScaled=(k:string)=>{if(!finite(f[k])&&finite(before[k])){f[k]=before[k]*sc;kept.push(k);}};
-   for(const k of ['free_cashflow','cash','total_debt','net_debt'])keepScaled(k);
+   // Seit 06.12.2026: Schulden und Nettoschulden aus ROIC nur, wenn ROIC Schulden > 0 meldet. ROIC setzt fehlende Schulden auf 0,
+   // die Nettoschulden waren dann nur −Kasse (21 Titel, z. B. E.ON, Knorr-Bremse). Schuldenfreiheit gilt nur geprüft (schulden.py).
+   for(const k of ['free_cashflow','cash'])keepScaled(k);
+   if(!schulden.verworfen&&finite(before.total_debt)&&before.total_debt>0)for(const k of ['total_debt','net_debt'])keepScaled(k);
    // Seit 02.12.2026: Kommen die Nettoschulden aus der ROIC-Zeile desselben Jahres, gilt wieder das EBIT/EBITDA des Abschlusses
    // (oben nur mangels Nettoschulden entfernt). Vorher kam das ROIC-EBIT zurück, die operative Marge aber aus dem Abschluss
    // (QA F3, 24 US-Titel, z. B. Diamondback: Marge 8,4 %, EBIT 32,7 % vom Umsatz).
@@ -185,11 +216,13 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  // Formeln wie roic.ts; was der Abschluss nicht liefert (kurzfristige Verbindlichkeiten, langfristige Schulden, Forderungen),
  // bleibt offen. Aus den unumgerechneten Abschlusswerten (a.fields, eine Währung): `fields` rechnet total_liabilities und
  // interest_expense nicht mit um, gemischte Faktoren würden die Verhältnisse verfälschen.
- f._finanzlage=finanzlageAusAbschluss(ersatz.zuruecksetzen?{...a.fields,revenue:ersatz.zuruecksetzen}:a.fields);
+ { const af:Row={...a.fields};if(ersatz.zuruecksetzen)af.revenue=ersatz.zuruecksetzen;if(schulden.verworfen)delete af.total_debt;f._finanzlage=finanzlageAusAbschluss(af);}
  f.data_sources.push({source:a.source,url:a.source_url,period_end:a.end,published_at:a.published_at,retrieved_at:s.annual_retrieved_at??s.retrieved_at,basis:'Jahresabschluss; CFO − Capex separat, kein bestätigter FCFF'});
  const labels:Record<string,string>={revenue:'Umsatz (Gesamtumsatz)',total_debt:'Finanzschulden',cash:'Liquide Mittel',capex:'Investitionsausgaben',operating_cashflow:'Operativer Cashflow',ebit:'EBIT',ebitda:'EBITDA',gross_profit:'Bruttogewinn',net_income:'Jahresüberschuss',total_assets:'Bilanzsumme',equity:'Eigenkapital',revenue_growth:'Umsatzwachstum',weighted_shares:'Verwässerte Aktienzahl'};
  const additions=new Map<string,{source:Row,fields:string[]}>();
  for(const [key,src] of Object.entries(a.field_sources??{}) as [string,Row][]){
+  if(key==='total_debt'&&schulden.verworfen)continue;
+  if(key==='total_debt'&&src?.derivation===SCHULDEN_FREI_METHODE&&!schulden.verworfen){f.data_sources.push({source:'Geschäftsbericht · geprüfte Schuldenfreiheit',url:src.source_url,period_end:src.geschaeftsjahr_ende,observed_at:src.reviewed_on,retrieved_at:src.reviewed_on,basis:`Gesamtschulden 0 (Kredite, Anleihen) · Seite ${src.seite??'–'} · Prüfung gültig bis ${src.review_expires}`});continue;}
   if(!src||src.end!==a.end||!finite(a.fields?.[key])||!labels[key]||!String(src.source_url??'').startsWith('https://'))continue;
   const id=JSON.stringify([src.source,src.source_url,src.end]);
   if(!additions.has(id))additions.set(id,{source:src,fields:[]});

@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "method": "gepruefte_schuldenfreiheit_v1",
+  "regel": "Nur mit Beleg aus dem Geschäftsbericht (konsolidierte Bilanz ohne Kredite, Anleihen oder Commercial Paper). Je Geschäftsjahr neu prüfen; Ablauf etwa vier Monate nach dem nächsten Bilanzstichtag. Leasingverbindlichkeiten zählen nicht als Finanzschulden.",
+  "eintraege": [
+    {
+      "method": "gepruefte_schuldenfreiheit_v1",
+      "listing_symbol": "TSE:6861",
+      "isin": "JP3236200006",
+      "name": "Keyence",
+      "geschaeftsjahr_ende": "2026-03-20",
+      "source_url": "https://www.keyence.co.jp/pdf/AnnualReport_2026_en.pdf",
+      "sha256": "1795f49e69f3b46468c919ba2061c3a80e061019bd86fa4e2eca985d50aecd69",
+      "seite": "10",
+      "beleg": "Consolidated Balance Sheet 20.03.2026: Current liabilities nur Notes and accounts payable, Income taxes payable, Accrued bonuses, Other (zusammen 187.831 Mio. ¥); Long-term liabilities nur Other (11.351 Mio. ¥). Keine Kredite, Anleihen oder Commercial Paper.",
+      "reviewed_on": "2026-12-06",
+      "review_expires": "2027-07-31"
+    },
+    {
+      "method": "gepruefte_schuldenfreiheit_v1",
+      "listing_symbol": "TSE:6954",
+      "isin": "JP3802400006",
+      "name": "Fanuc",
+      "geschaeftsjahr_ende": "2026-03-31",
+      "source_url": "https://www.fanuc.co.jp/en/ir/announce/pdf/2026/financialresult202603_e.pdf",
+      "sha256": "93dc3d39046045279f84e712d3739c4f40d9b367318ef6633ea0ecbfc4149d7b",
+      "seite": "9",
+      "beleg": "Consolidated Balance Sheet 31.03.2026: Current liabilities Notes and accounts payables, Accrued income taxes, Warranty reserves, Other (179.457 Mio. ¥); Long-term liabilities Net defined benefit liability, Other (28.296 Mio. ¥). Keine Kredite oder Anleihen.",
+      "reviewed_on": "2026-12-06",
+      "review_expires": "2027-07-31"
+    },
+    {
+      "method": "gepruefte_schuldenfreiheit_v1",
+      "listing_symbol": "TSE:7974",
+      "isin": "JP3756600007",
+      "name": "Nintendo",
+      "geschaeftsjahr_ende": "2026-03-31",
+      "source_url": "https://www.nintendo.co.jp/ir/pdf/2026/annual2603e.pdf",
+      "sha256": "adf1d61bfa20412235535f3689e3a52805e46947214f874377d428ffeb878d16",
+      "seite": "Consolidated balance sheets",
+      "beleg": "Consolidated balance sheets 31.03.2026: Current liabilities Notes and accounts payable - trade, Provision for bonuses, Income taxes payable, Other (760.148 Mio. ¥); Non-current liabilities Retirement benefit liability, Other (89.984 Mio. ¥). Keine Kredite oder Anleihen.",
+      "reviewed_on": "2026-12-06",
+      "review_expires": "2027-07-31"
+    }
+  ]
+}

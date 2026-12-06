@@ -7,6 +7,8 @@ from queue_policy import order_rows, due, failed as queue_failed, annual_supply_
 from operating_lease import operating_lease
 from eps_zweitquelle import edinet_einsetzen,roic_einsetzen,roic_zeilen,EDINET_DATEI
 import schulden as SCHULDEN
+import eps_pruefung as EPS_PRUEFUNG
+import eps_zweitquelle as EPS_ZWEIT
 UTC=dt.timezone.utc
 def stamp(): return dt.datetime.now(UTC).isoformat()
 def number(x):
@@ -293,8 +295,9 @@ def sec_jahre_je_aktie(data,cik,kurse,splits,yahoo_jahre,info,sha,stand,heute=No
    'sec':{'accession':quelle['accn'],'filed':quelle['filed'].isoformat(),'form':quelle['form'],'split_faktor':round(faktor(quelle['filed']),6),
     'source_url':f'https://www.sec.gov/Archives/edgar/data/{int(cik)}/{quelle["accn"].replace("-","")}/'}})
  out.sort(key=lambda x:x['end'])
+ # je_jahr (seit 06.12.2026): SEC-Wert je abgeglichenem Yahoo-Stichtag, für die EPS-Prüfung (eps_pruefung.py).
  block={'method':SEC_PER_SHARE_METHOD,'cik':str(cik),'sha256':sha,'abgerufen':stand,'jahre':len(out),
-  'abgleich':{'jahre':len(vergleich),'max_abweichung':round(max(v[1] for v in vergleich),6)},'source':'SEC companyfacts / US-GAAP (10-K)'}
+  'abgleich':{'jahre':len(vergleich),'max_abweichung':round(max(v[1] for v in vergleich),6),'je_jahr':{e.isoformat():round(sv,6) for e,_,sv,_ in vergleich}},'source':'SEC companyfacts / US-GAAP (10-K)'}
  return out,block,None
 # Ältere japanische Geschäftsjahre aus EDINET (seit 27.11.2026, Entscheidung des Nutzers; Schritt 2 nach edinet_je_aktie.py).
 # Quelle: daten/cf_edinet_je_aktie.json (berichtete Fünfjahresübersichten, edinet_summary_per_share_v1). Aktienbasis je Jahr aus
@@ -1055,6 +1058,9 @@ def select_registered_rows(universe,index,symbols):
 def schulden_einsetzen(data,row):
  """Fehlende Gesamtschulden (seit 06.12.2026, schulden.py): SEC-Finanzschulden desselben 10-K, sonst geprüfte Schuldenfreiheit."""
  return SCHULDEN.frei_einsetzen(SCHULDEN.sec_einsetzen(data),row)
+def eps_pruefen(data):
+ """EPS-Plausibilität (seit 06.12.2026, eps_pruefung.py): Ausreißer gegen Gewinn ÷ Aktien nur mit Zweitquelle."""
+ return EPS_PRUEFUNG.pruefen(data,_edinet_doc(),EPS_ZWEIT.freigabe_laden())
 def schulden_nachtragen(rows,out,index):
  """Ohne Abruf auf alle gespeicherten Dateien anwenden, damit die Regel nicht erst beim nächsten Abruf des Titels greift."""
  n=0
@@ -1064,9 +1070,9 @@ def schulden_nachtragen(rows,out,index):
   try:data=json.loads((out/fn).read_text(encoding='utf-8'))
   except ValueError:continue
   vorher=json.dumps(data,sort_keys=True)
-  data=schulden_einsetzen(data,row)
+  data=eps_pruefen(schulden_einsetzen(data,row))
   if json.dumps(data,sort_keys=True)!=vorher:save(out/fn,data);n+=1
- print(f'Gesamtschulden nachgetragen: {n}')
+ print(f'Gesamtschulden und EPS-Prüfung nachgetragen: {n}')
  return n
 def main():
  ap=argparse.ArgumentParser(); ap.add_argument('--universe',default='daten/cf_universum.json');ap.add_argument('--out',default='daten/fundamentals');ap.add_argument('--symbols',default='');ap.add_argument('--budget-min',type=float,default=120);ap.add_argument('--child');ap.add_argument('--result');args=ap.parse_args()
@@ -1125,6 +1131,7 @@ def main():
    data=edinet_einsetzen(data,_edinet_doc())
    data=roic_einsetzen(data,roic_zeilen)
    data=schulden_einsetzen(data,row)
+   data=eps_pruefen(data)
    data=per_share_archivieren(data,old)
    index['annualSupply'][symbol]={**annual_supply_status(data,time.time()),'checkedAt':stamp()}
    save(dest,data);index['listings'][symbol]=filename;index['failures'].pop(symbol,None);success+=1

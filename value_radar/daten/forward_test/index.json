@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "fv_vs_target_forward_v2",
- "erstellt": "2026-12-06T23:56:41+00:00",
+ "erstellt": "2026-12-07T05:20:07+00:00",
  "regeln": {
   "min_abstand": 0.05,
   "unentschieden": 0.02,
@@ -215,6 +215,15 @@
    "eintraege": 197,
    "gleichlaeufig": 547,
    "sha256": "6fcfc684c3384ea600a1cb39189d9fdd58cde30625c3d5fec749c1937c33b750"
+  },
+  {
+   "datei": "2026-12-07T0515.json",
+   "stand": "2026-12-07 05:15 UTC",
+   "kohorte": "aktuell",
+   "method": "fv_vs_target_forward_v2",
+   "eintraege": 162,
+   "gleichlaeufig": 430,
+   "sha256": "49c1ef856315f457c038a7cc52db1e357f5dcd1d4778abc062a73c040f47fcdf"
   }
  ],
  "splits_ab": "2026-11-13",

@@ -78,6 +78,8 @@ export function pruefeScannerStand(row: Row | null | undefined, fund: {ticker?: 
   now = Date.now()): {stand: ScannerStand | null; grund: string | null} {
   const nein = (grund: string) => ({stand: null, grund});
   if (!row || typeof row !== 'object' || !Object.keys(row).length) return nein('Keine Scannerzeile für diese Notierung');
+  // Seit 07.12.2026: Abruf von /api/peers gescheitert (z. B. Rechenzeitgrenze des Workers) – das ist kein fehlender Scannerstand.
+  if (typeof row._abruffehler === 'string') return nein(`Scannerstand nicht abrufbar (${row._abruffehler}); auch Peer-Methoden fehlen`);
   if (!('fair_value' in row) || !('scanner_method' in row)) return nein('Scannerzeile ohne Bewertungsfelder');
   if (row.scanner_method !== SCANNER_STAND_METHOD) return nein('Scannerzeile mit unbekannter Methode');
   const sym = String(fund.ticker ?? '').toUpperCase();

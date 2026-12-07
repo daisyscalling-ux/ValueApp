@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "gov_10y_v1",
- "generated_at": "2026-12-05T14:33:18.340461+00:00",
+ "generated_at": "2026-12-07T17:19:23.534441+00:00",
  "max_age_days": 7,
  "rates": {
   "USD": {
@@ -10,31 +10,31 @@
    "source": "U.S. Treasury, Daily Treasury Par Yield Curve, 10 Yr",
    "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026",
    "sha256": "05511e054e7953cd0dec90d113bc66b82119ebadfacb7746a80efe64b6993d7a",
-   "retrieved_at": "2026-12-05T14:33:18.340461+00:00"
+   "retrieved_at": "2026-12-07T17:19:23.534441+00:00"
   },
   "EUR": {
-   "value": 0.033089,
-   "as_of": "2026-12-03",
+   "value": 0.03265,
+   "as_of": "2026-12-04",
    "source": "EZB, Zinsstrukturkurve Euroraum AAA, 10 Jahre (YC)",
    "source_url": "https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y?lastNObservations=3&format=csvdata",
-   "sha256": "0004249cc9695c1fc8eb01284b43b723a68dfb9cbb6897dda5768aa19cbe6cd0",
-   "retrieved_at": "2026-12-05T14:33:18.340461+00:00"
+   "sha256": "7be6c2011b4b9c5f19bcf482811a57938347a381c1ea73374ca128e0bebec9a7",
+   "retrieved_at": "2026-12-07T17:19:23.534441+00:00"
   },
   "JPY": {
-   "value": 0.0281,
-   "as_of": "2026-12-03",
+   "value": 0.02783,
+   "as_of": "2026-12-04",
    "source": "Japanisches Finanzministerium, JGB Interest Rate, 10Y",
    "source_url": "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme.csv",
-   "sha256": "560a7c2cbae47615a86569928e5a0ce7b5fb22d5c0e0c28cd9cf8cadcaa7fba8",
-   "retrieved_at": "2026-12-05T14:33:18.340461+00:00"
+   "sha256": "74093a0812491c078d86196dfd9789b5116e37cb92c09e0f411926318aba22f9",
+   "retrieved_at": "2026-12-07T17:19:23.534441+00:00"
   },
   "GBP": {
-   "value": 0.052299,
-   "as_of": "2026-12-02",
+   "value": 0.05235,
+   "as_of": "2026-12-03",
    "source": "Bank of England, IUDMNZC (10 Jahre nominal, Nullkupon)",
-   "source_url": "https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=15/Nov/2026&Dateto=now&SeriesCodes=IUDMNZC&CSVF=TN&UsingCodes=Y",
-   "sha256": "fe6dd674e29a3341e49aa064af69332c2f029d60582b44eda449bd54e5fa8e22",
-   "retrieved_at": "2026-12-05T14:33:18.340461+00:00"
+   "source_url": "https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=17/Nov/2026&Dateto=now&SeriesCodes=IUDMNZC&CSVF=TN&UsingCodes=Y",
+   "sha256": "570d9ecaa6ca889408059b81cdbcdbe32e0a3dfd48632b03638112e635f76cd5",
+   "retrieved_at": "2026-12-07T17:19:23.534441+00:00"
   },
   "SEK": {
    "value": 0.02999,
@@ -42,15 +42,15 @@
    "source": "Sveriges Riksbank, SEGVB10YC (Staatsanleihe 10 Jahre)",
    "source_url": "https://api.riksbank.se/swea/v1/Observations/Latest/SEGVB10YC",
    "sha256": "cc3ee04932a71a14581eac341a1a176c983a8ae890f990a3173ad50a3d866498",
-   "retrieved_at": "2026-12-05T14:33:18.340461+00:00"
+   "retrieved_at": "2026-12-07T17:19:23.534441+00:00"
   },
   "NOK": {
-   "value": 0.04204,
-   "as_of": "2026-12-03",
+   "value": 0.04196,
+   "as_of": "2026-12-04",
    "source": "Norges Bank, GOVT_GENERIC_RATES 10Y (Staatsanleihe)",
    "source_url": "https://data.norges-bank.no/api/data/GOVT_GENERIC_RATES/B.10Y.GBON?format=csv&lastNObservations=3&locale=en",
-   "sha256": "de1e2070be775a6a11bb82511956f19ed66586b70f16d5bd37d2936a90fc2672",
-   "retrieved_at": "2026-12-05T14:33:18.340461+00:00"
+   "sha256": "74c5833006e1ff2282b78f434fe5b3fa180a4c7f8619ae7a20330888499676ba",
+   "retrieved_at": "2026-12-07T17:19:23.534441+00:00"
   },
   "DKK": {
    "value": 0.03228,
@@ -60,7 +60,7 @@
    "source": "EZB, Langfristige Zinssaetze Daenemark (IRS, Monatswert)",
    "source_url": "https://data-api.ecb.europa.eu/service/data/IRS/M.DK.L.L40.CI.0000.DKK.N.Z?lastNObservations=3&format=csvdata",
    "sha256": "3ab2dabb152508dee553db6390102dfc13e5362e41bd20ac14298743edb61e4b",
-   "retrieved_at": "2026-12-05T14:33:18.340461+00:00"
+   "retrieved_at": "2026-12-07T17:19:23.534441+00:00"
   },
   "PLN": {
    "value": 0.0632,
@@ -70,7 +70,7 @@
    "source": "EZB, Langfristige Zinssaetze Polen (IRS, Monatswert)",
    "source_url": "https://data-api.ecb.europa.eu/service/data/IRS/M.PL.L.L40.CI.0000.PLN.N.Z?lastNObservations=3&format=csvdata",
    "sha256": "5e315d7126bd20c85767f5eaf05b586b824dc909276c384ce8bf8224dbe48f0c",
-   "retrieved_at": "2026-12-05T14:33:18.340461+00:00"
+   "retrieved_at": "2026-12-07T17:19:23.534441+00:00"
   }
  },
  "issues": {

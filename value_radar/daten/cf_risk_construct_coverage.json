@@ -2,7 +2,7 @@
  "schema": 1,
  "method": "offline-input-availability-v2",
  "constructVersion": "0.8",
- "generatedAt": "2026-12-07T21:36:37.880171+00:00",
+ "generatedAt": "2026-12-07T23:52:00.665148+00:00",
  "listings": 1342,
  "overallAverageWeight": {
   "filled": 82.1,
@@ -63,7 +63,7 @@
    }
   },
   "corporate": {
-   "listings": 1128,
+   "listings": 1127,
    "averageWeight": {
     "filled": 84.3,
     "missing": 0.7,
@@ -165,10 +165,10 @@
    }
   },
   "specialist_financial": {
-   "listings": 73,
+   "listings": 74,
    "averageWeight": {
-    "filled": 72.1,
-    "missing": 3.2,
+    "filled": 71.7,
+    "missing": 3.6,
     "app_only": 10.0,
     "by_design": 14.7
    },
@@ -183,27 +183,27 @@
     },
     "Finanzielle Verwundbarkeit": {
      "weight": 25,
-     "filled": 18.84,
-     "missing": 1.44,
+     "filled": 18.58,
+     "missing": 1.76,
      "app_only": 0.0,
-     "by_design": 4.73,
-     "filledShareOfMeasurable": 0.929
+     "by_design": 4.66,
+     "filledShareOfMeasurable": 0.914
     },
     "Umfeldstress": {
      "weight": 15,
-     "filled": 14.79,
-     "missing": 0.21,
+     "filled": 14.8,
+     "missing": 0.2,
      "app_only": 0.0,
      "by_design": 0.0,
      "filledShareOfMeasurable": 0.986
     },
     "Bewertungsrisiko": {
      "weight": 15,
-     "filled": 8.49,
-     "missing": 1.51,
+     "filled": 8.38,
+     "missing": 1.62,
      "app_only": 5.0,
      "by_design": 0.0,
-     "filledShareOfMeasurable": 0.849
+     "filledShareOfMeasurable": 0.838
     },
     "Wettbewerbsanfälligkeit": {
      "weight": 15,
@@ -223,7 +223,7 @@
    "metric": "Expected Shortfall",
    "weight": 15,
    "missingListings": 12,
-   "filledListings": 1116,
+   "filledListings": 1115,
    "weightedGap": 180,
    "reasons": {
     "Keine Kurshistorie": 11,
@@ -236,7 +236,7 @@
    "metric": "Erwartungslücke Reverse DCF",
    "weight": 10,
    "missingListings": 18,
-   "filledListings": 1110,
+   "filledListings": 1109,
    "weightedGap": 180,
    "reasons": {
     "Kein positiver Cashflow und kein positives EV/EBITDA": 13,
@@ -250,11 +250,25 @@
    "metric": "Volatilität",
    "weight": 10,
    "missingListings": 12,
-   "filledListings": 1116,
+   "filledListings": 1115,
    "weightedGap": 120,
    "reasons": {
     "Keine Kurshistorie": 11,
     "Weniger als ein Handelsjahr (Neuemission)": 1
+   }
+  },
+  {
+   "profile": "specialist_financial",
+   "block": "Bewertungsrisiko",
+   "metric": "Erwartungslücke Gewinnwachstum",
+   "weight": 10,
+   "missingListings": 12,
+   "filledListings": 62,
+   "weightedGap": 120,
+   "reasons": {
+    "Verlust oder Jahresergebnis fehlt": 7,
+    "Umsatzsprung über ±50 %": 4,
+    "Umsatzwachstum fehlt": 1
    }
   },
   {
@@ -263,25 +277,11 @@
    "metric": "FCFF-Marge",
    "weight": 10,
    "missingListings": 11,
-   "filledListings": 1117,
+   "filledListings": 1116,
    "weightedGap": 110,
    "reasons": {
     "ROIC liefert keinen FCFF oder Umsatz (TTM)": 10,
     "Cashflow, Investitionen oder Umsatz fehlen (Näherung über den Ersatzabschluss)": 1
-   }
-  },
-  {
-   "profile": "specialist_financial",
-   "block": "Bewertungsrisiko",
-   "metric": "Erwartungslücke Gewinnwachstum",
-   "weight": 10,
-   "missingListings": 11,
-   "filledListings": 62,
-   "weightedGap": 110,
-   "reasons": {
-    "Verlust oder Jahresergebnis fehlt": 6,
-    "Umsatzsprung über ±50 %": 4,
-    "Umsatzwachstum fehlt": 1
    }
   },
   {
@@ -290,13 +290,25 @@
    "metric": "Größter Rückgang",
    "weight": 5,
    "missingListings": 21,
-   "filledListings": 1107,
+   "filledListings": 1106,
    "weightedGap": 105,
    "reasons": {
     "Keine Kurshistorie": 11,
     "Verkürzte Historie: größter Rückgang erst ab zwei Handelsjahren": 8,
     "Weniger als ein Handelsjahr (Neuemission)": 1,
     "Kennzahl in der Vorberechnung noch nicht vorhanden": 1
+   }
+  },
+  {
+   "profile": "specialist_financial",
+   "block": "Finanzielle Verwundbarkeit",
+   "metric": "Nettofinanzschulden / Eigenkapital",
+   "weight": 15,
+   "missingListings": 6,
+   "filledListings": 45,
+   "weightedGap": 90,
+   "reasons": {
+    "Eigenkapital, Schulden, Kasse oder Bilanzsumme fehlen oder Währungskonflikt": 6
    }
   },
   {
@@ -324,18 +336,6 @@
    }
   },
   {
-   "profile": "specialist_financial",
-   "block": "Finanzielle Verwundbarkeit",
-   "metric": "Nettofinanzschulden / Eigenkapital",
-   "weight": 15,
-   "missingListings": 5,
-   "filledListings": 45,
-   "weightedGap": 75,
-   "reasons": {
-    "Eigenkapital, Schulden, Kasse oder Bilanzsumme fehlen oder Währungskonflikt": 5
-   }
-  },
-  {
    "profile": "bank",
    "block": "Finanzielle Verwundbarkeit",
    "metric": "Kernkapital-Puffer (CET1)",
@@ -353,10 +353,22 @@
    "metric": "EBITDA-Marge gegenüber Peers",
    "weight": 5,
    "missingListings": 13,
-   "filledListings": 1115,
+   "filledListings": 1114,
    "weightedGap": 65,
    "reasons": {
     "Eigene EBITDA-Marge oder mindestens drei Peers mit Marge fehlen": 13
+   }
+  },
+  {
+   "profile": "specialist_financial",
+   "block": "Finanzielle Verwundbarkeit",
+   "metric": "Eigenkapitalrendite",
+   "weight": 10,
+   "missingListings": 4,
+   "filledListings": 70,
+   "weightedGap": 40,
+   "reasons": {
+    "Jahresergebnis oder Eigenkapital fehlt": 4
    }
   },
   {
@@ -365,22 +377,10 @@
    "metric": "Nettoschulden / EBITDA",
    "weight": 15,
    "missingListings": 2,
-   "filledListings": 1126,
+   "filledListings": 1125,
    "weightedGap": 30,
    "reasons": {
     "EBITDA, Schulden oder Kasse fehlen": 2
-   }
-  },
-  {
-   "profile": "specialist_financial",
-   "block": "Finanzielle Verwundbarkeit",
-   "metric": "Eigenkapitalrendite",
-   "weight": 10,
-   "missingListings": 3,
-   "filledListings": 70,
-   "weightedGap": 30,
-   "reasons": {
-    "Jahresergebnis oder Eigenkapital fehlt": 3
    }
   },
   {
@@ -413,7 +413,7 @@
    "metric": "Peer-Stress",
    "weight": 5,
    "missingListings": 3,
-   "filledListings": 70,
+   "filledListings": 71,
    "weightedGap": 15,
    "reasons": {
     "Weniger als drei Peers ausgewählt": 3
@@ -474,7 +474,7 @@
    "metric": "Peer-Stress",
    "weight": 5,
    "missingListings": 2,
-   "filledListings": 1126,
+   "filledListings": 1125,
    "weightedGap": 10,
    "reasons": {
     "Keine Peers ausgewählt (keine Geschäftsfamilie oder Unterbranche)": 2
@@ -510,7 +510,7 @@
    "metric": "Größter Rückgang",
    "weight": 5,
    "missingListings": 1,
-   "filledListings": 72,
+   "filledListings": 73,
    "weightedGap": 5,
    "reasons": {
     "Kennzahl in der Vorberechnung noch nicht vorhanden": 1

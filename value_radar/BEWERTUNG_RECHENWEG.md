@@ -1205,3 +1205,34 @@ Details und Verzerrungen: valueapp-cf `BEWERTUNG-RISIKODATEN.md`.
 - Die Rampen glätten Sprünge, sie sind nicht kalibriert.
 - Die Gewichte der Methoden ab 0,5 Faktor („tragend“) und die Konfidenzstufen bleiben Schwellen. Sie verschieben aber nur Verlässlichkeit und Konfidenz, nicht mehr den Fair Value.
 - Die tatsächlichen Zahlen nach dem nächsten precompute-Lauf gegen diesen Probelauf prüfen.
+
+## 08.12.2026 · Begründetes KGV anteilig in den Medianen (zusatz_anteilig_median_v1, Entscheidung des Nutzers)
+
+**Anlass.** Seit methodenkanten_glatt_v1 zählt das begründete KGV zwischen KGV 60 und 90 mit verringertem Gewicht (Faktor z). In den beiden Medianen von `methodenFaktoren` zählte es aber voll mit. Dadurch entschied eine Methode mit z. B. 36 % Gewicht ganz, ob der Kurs als Anker taugt und welche anderen Methoden als Ausreißer gelten. Im Probelauf fiel der Fair Value von ARES (Finanzwert, KGV 78) deshalb um 63 %.
+
+**Regel.** Methoden mit Zusatzfaktor unter 1 (heute nur das begründete KGV) zählen in beiden Medianen anteilig:
+
+| Größe | vorher | jetzt |
+|---|---|---|
+| Kursanker-Stärke | aus dem Median aller Methoden | ohne die Methode + z × (mit − ohne) |
+| Medianabstand der übrigen Methoden | Abstand zum Median aller Methoden | Faktor ohne + z × (Faktor mit − Faktor ohne) |
+| Medianabstand der Methode selbst | Median aller Methoden | unverändert |
+
+z ist der kleinste Zusatzfaktor. Bei z = 1 gilt die alte Rechnung, bei z = 0 die Rechnung ganz ohne die Methode, dazwischen ein stetiger Übergang. Zusatzfaktoren außerhalb von 0–1 werden begrenzt, sodass kein Faktor negativ werden kann.
+
+**Verzerrung.** Die Regel schont keine Firmengruppe. Sie verhindert nur, dass ein schwach gewichteter Gewinnwert bei eingebrochenem Gewinn andere niedrige Methoden zurückholt und den Fair Value nach unten zieht. Umgekehrt kann er hohe Ausreißer auch nicht mehr voll zurückholen.
+
+**Probelauf** auf dem Stand vom 08.12.2026 13:04 UTC (1.319 Titel). Code und Simulation stimmen bei allen Titeln überein. Gegenüber main ändert sich der Fair Value bei 6 Titeln um mehr als 0,1 %. Bei vier Titeln wurde das begründete KGV wie im ersten Probelauf aus dem mittleren fairen KGV des Playbooks geschätzt.
+
+| Titel | vor methodenkanten_glatt_v1 | main | neu (gegenüber vor glatt_v1) |
+|---|---|---|---|
+| ARES | 147,86 | 54,30 | 102,12 (−31 %) |
+| BPT.L | 3,20 | 2,51 | 3,00 (−6 %) |
+| CDNS | 217,34 | 208,38 | 215,83 (−1 %) |
+| CAST.ST | 214,25 | 207,63 | 211,07 (−1 %) |
+| DIM.PA | 216,29 | 208,06 | 206,32 (−5 %) |
+| IR | 73,98 | 64,26 | 64,45 (−13 %) |
+
+**Grenzen.** ARES bleibt deutlich unter dem alten Wert, weil das begründete KGV und die Buchwert-Methode beide niedrig liegen. Ob 102 näher an der Wahrheit liegt als 148, misst der Probelauf nicht. Er zeigt nur, dass eine Methode mit 36 % Gewicht nicht mehr allein über den Wert entscheidet.
+
+Tests: `tests/kgv-anteilig-median.test.mjs` (5 Fälle: z = 0, z = 1, Stetigkeit, Medianabstand, Randfälle).

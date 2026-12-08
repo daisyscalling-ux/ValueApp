@@ -768,12 +768,24 @@ export function methodenFaktoren(raw: Record<string, number>, price: number | nu
   faktoren: Record<string, number>; verworfen: FairValueResult["verworfen"]; median: number | null } {
   const untergrenze = preset === "cyclical" ? 0.12 : 0.25;
   const obergrenze = preset === "cyclical" ? 5.0 : 4.0;
-  const rohWerte = Object.values(raw).filter((v) => isFinite(v) && v > 0).sort((a, b) => a - b);
-  const medianRoh = rohWerte.length ? rohWerte[Math.floor(rohWerte.length / 2)] : null;
+  // Methoden mit Zusatzfaktor unter 1 (heute nur das begründete KGV bei KGV 60–90) zählen in beiden Medianen nur anteilig
+  // (zusatz_anteilig_median_v1, seit 08.12.2026, Entscheidung des Nutzers): Wirkung = ohne sie + z × (mit ihnen − ohne sie),
+  // z = kleinster Zusatzfaktor. Vorher bestimmte eine Methode mit z. B. 36 % Gewicht voll, ob der Kurs als Anker taugt und
+  // welche anderen Methoden als Ausreißer gelten (ARES im Probelauf: Fair Value −63 % statt −31 %).
+  const teil = Object.keys(raw).filter((k) => (zusatz[k] ?? 1) < 1);
+  const z = teil.length ? Math.max(0, Math.min(...teil.map((k) => zusatz[k]))) : 1;
+  const ohne = Object.fromEntries(Object.entries(raw).filter(([k]) => !teil.includes(k)));
+  const hatOhne = teil.length > 0 && Object.keys(ohne).length > 0;
+  const oberMedian = (x: Record<string, number>): number | null => {
+    const w = Object.values(x).filter((v) => isFinite(v) && v > 0).sort((a, b) => a - b);
+    return w.length ? w[Math.floor(w.length / 2)] : null;
+  };
   // Stetiger Kursanker (methodenkanten_glatt_v1, seit 08.12.2026, Entscheidung des Nutzers): Das Kursband wirkt voll, wenn
   // der Median der Methoden mindestens KURSANKER_VOLL × Kurs beträgt, gar nicht ab KURSANKER_NULL × Kurs, dazwischen anteilig.
   // Vorher schaltete es bei 0,30 × Kurs hart um (P am 08.12.: Median 0,302 × Kurs, ±2 % Kurs änderten den Fair Value um 38 %).
-  const ankerStaerke = price && medianRoh ? fvRampe(price / medianRoh, 1 / KURSANKER_VOLL, 1 / KURSANKER_NULL) : 1;
+  const anker = (m: number | null): number => price && m ? fvRampe(price / m, 1 / KURSANKER_VOLL, 1 / KURSANKER_NULL) : 1;
+  const ankerMit = anker(oberMedian(raw));
+  const ankerStaerke = hatOhne ? anker(oberMedian(ohne)) + z * (ankerMit - anker(oberMedian(ohne))) : ankerMit;
   const bandFaktor = (v: number): number => {
     if (!price || ankerStaerke <= 0) return 1;
     const lo = untergrenze * price, hi = obergrenze * price;
@@ -784,10 +796,13 @@ export function methodenFaktoren(raw: Record<string, number>, price: number | nu
   const verworfen: FairValueResult["verworfen"] = {};
   const faktoren: Record<string, number> = {};
   const med0 = median(Object.values(raw));
+  const med0Ohne = hatOhne ? median(Object.values(ohne)) : med0;
+  const abstand = (v: number, m: number | null): number => !m ? 1 : fvRampe(Math.max(v / m, m / v), FV_MEDIAN_VOLL, FV_MEDIAN_NULL);
   for (const [k, v] of Object.entries(raw)) {
     const b = bandFaktor(v);
-    const m = k === "analyst" || !med0 ? 1 : fvRampe(Math.max(v / med0, med0 / v), FV_MEDIAN_VOLL, FV_MEDIAN_NULL);
-    faktoren[k] = Math.round(b * m * (zusatz[k] ?? 1) * 1000) / 1000;
+    const m = k === "analyst" ? 1
+      : hatOhne && !teil.includes(k) ? abstand(v, med0Ohne) + z * (abstand(v, med0) - abstand(v, med0Ohne)) : abstand(v, med0);
+    faktoren[k] = Math.round(b * m * Math.max(0, Math.min(1, zusatz[k] ?? 1)) * 1000) / 1000 || 0;
     if (faktoren[k] <= 0) verworfen[k] = {
       wert: Math.round(v * 100) / 100,
       vs_kurs: price ? Math.round((v / price - 1) * 1000) / 10 : null,

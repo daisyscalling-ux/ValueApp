@@ -212,7 +212,7 @@
   {
    "app": "src/lib/fundamental-supplement.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/fundamental-supplement.ts",
-   "sha256": "673294b25bbaa21472a76c373c5a977643d63a1eb7a4ca3d1af48e354a143921"
+   "sha256": "56993e62285c28c994a01c97e8c404ac881cd7f14866c4b233d128aa46d10633"
   },
   {
    "app": "src/lib/phase-data.ts",

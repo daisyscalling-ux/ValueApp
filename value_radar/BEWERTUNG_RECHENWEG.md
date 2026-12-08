@@ -1164,3 +1164,44 @@ Details und Verzerrungen: valueapp-cf `BEWERTUNG-RISIKODATEN.md`.
 ## 06.12.2026 · Jahresgewinn aus EDINET (gewinn_edinet_v1, Entscheidung des Nutzers)
 
 - Japan: Weicht der Yahoo-Jahresgewinn vom EDINET-Bericht desselben Stichtags ab und ist das EPS in beiden gleich, gilt der EDINET-Gewinn, gekennzeichnet. Probelauf: 4 Titel (Mitsubishi Heavy und JPX hatten den Vorjahresgewinn, Sompo eine andere Abgrenzung, Chugai keinen Wert). Wirkt auf Gewinnmarge, Eigenkapitalrendite und KGV-Plausibilität. Details `fundamental_export/README.md`.
+
+## 08.12.2026 · Stetige Methodenkanten (methodenkanten_glatt_v1, Entscheidung des Nutzers)
+
+**Anlass:** Bei GLW, P, HSIC und SYY sprangen Fair Value oder 12M-Ziel ohne neue Daten, weil sie an harten Schaltern lagen. Das einmalige EPS-Flackern vom 02. und 04.12. ist eine andere Ursache und hier nicht betroffen (436 der 505 KGV-Wechsel in der Änderungsliste).
+
+| Kante | vorher | jetzt | Konstanten | gemessen am 08.12. |
+|---|---|---|---|---|
+| Begründetes KGV | fällt bei KGV > 60 ganz weg | volles Gewicht bis KGV 60, abnehmend (`fvRampe`, logarithmisch) bis null bei KGV 90 | `KGV_GEWINNEINBRUCH` 60, `KGV_GEWINNEINBRUCH_NULL` 90 | 8 Titel mit KGV 54–60, Sprung im Median 22 % (GLW, WST bis 40 %) |
+| Kursanker | Kursband aus, wenn Median der Methoden < 0,30 × Kurs | Band wirkt voll ab Median 0,35 × Kurs, gar nicht ab 0,25 × Kurs, dazwischen anteilig | `KURSANKER_VOLL` 0,35, `KURSANKER_NULL` 0,25 | 11 Titel nahe der Kante, spürbar nur P (±2 % Kurs → ±38 % Fair Value) |
+| 12M-Ziel, fundamentaler Teil | Drittel-Weg zum Fair Value bei Spanne ≤ 90 %, sonst Gewinn × KGV | Gewicht g des Fair Value: 1 bei verlässlichem Fair Value; ist er nur wegen der Spanne nicht verlässlich, `fvRampe(Spanne, 90, 200)`; Teil = g × Drittel-Weg + (1 − g) × Gewinn × KGV | `KZ_FV_SPANNE_VOLL` 90, `KZ_FV_SPANNE_NULL` 200 | 67 Titel mit 81–99 % Spanne, Sprung im Median 24,5 % vom Kurs; 69 Ziele zeigten gegen den Fair Value |
+
+**Ohne Gewinn × KGV:** Fehlt dieser Teil, zählt der Drittel-Weg in der Mischung mit g × 50 % statt 50 %. So springt auch dort nichts.
+
+**Weitergabe:** g steht als `ziel_fv_gewicht` mit `eigene_spanne` in `score_diagnostics.fv_check`. Die App prüft beim Lesen:
+- Wertebereich 0–1;
+- genau 1 bei verlässlichem Fair Value;
+- über 0 bei nicht verlässlichem nur mit Spanne über 90 %.
+
+Ältere Zeilen ohne Feld rechnen wie bisher: 1 bei verlässlich, sonst 0.
+
+**Verzerrung:**
+- Die KGV-Rampe liegt bewusst oberhalb von 60. Eine symmetrische Rampe 45–75 hätte 25 von 41 Titeln mit KGV 45–60 einen höheren Fair Value gegeben (bis +9 %) und keinem einen niedrigeren; teure Titel sähen besser aus.
+- 60–90 senkt eher: 35 Titel mit KGV 60–90 bekommen das begründete KGV anteilig zurück.
+- Über die Kursanker-Rampe kann das Kursband dabei mit abschalten, wenn das begründete KGV den Median der Methoden unter 0,35 × Kurs zieht. Beispiel ARES, Finanzwert mit KGV 78: Schätzung −63 %, weil das Buchwert-Verfahren zurückkehrt.
+
+**Probelauf** (gespeicherte Zeilen vom 08.12., 13:04 UTC):
+- Grundlage: Alte Regeln rechnen den Fair Value bei 1.318 von 1.319 Titeln und das 12M-Ziel bei 1.311 von 1.319 auf ±1 % nach. Ein voller Lauf braucht Live-Daten.
+- Das begründete KGV der Titel mit KGV 60–90 fehlt in den Zeilen. Es ist mit dem Median (Spanne: 1. bis 3. Quartil) der fairen KGVs je Playbook geschätzt.
+- Fair Value ändert sich um mehr als 1 % bei 16 Titeln (17–21 je nach Schätzung), 14 davon nach unten, Median 5,7 %:
+  - KGV-Rampe (geschätzt): ARES −63 %, BPT.L −22 %, IR −18 % (−15 bis −30 %), HLT −11 % (−4 bis −25 %), EQIX −11 %, CDNS −11 %, HWM −7 % (0 bis −30 %);
+  - Kursanker: P −25 %, SECT-B −5 %, GE +5 %, TKA −3 %, ARM −3 %, STX +3 %, NBIS −2 %, BCP −1 %.
+- 12M-Ziel ändert sich um mehr als 1 % bei 116 Titeln (35 höher, 81 niedriger, Median 9,2 %). 113 Titel haben jetzt ein Gewicht zwischen 0 und 1. Beispiele:
+  - HSIC 116,95 → 88,42 (g 0,89);
+  - SYY 102,67 → 88,31 (g 0,71);
+  - größte Änderung SSAB-B +39 % (g 0,84).
+- Urteil (Schätzung bei unverändertem Composite): P beobachten → meiden; TER nur in der hohen Schätzung beobachten → meiden.
+
+**Grenzen:**
+- Die Rampen glätten Sprünge, sie sind nicht kalibriert.
+- Die Gewichte der Methoden ab 0,5 Faktor („tragend“) und die Konfidenzstufen bleiben Schwellen. Sie verschieben aber nur Verlässlichkeit und Konfidenz, nicht mehr den Fair Value.
+- Die tatsächlichen Zahlen nach dem nächsten precompute-Lauf gegen diesen Probelauf prüfen.

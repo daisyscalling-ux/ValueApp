@@ -62,12 +62,17 @@ export function pruefeUmsatzErsatz(a:Row):{hinweis:string|null;zuruecksetzen:num
  * Andere Herkunftsangaben (z. B. Summe gemeldeter Posten) bleiben unberührt.
  */
 export const SCHULDEN_SEC_METHODE='sec_finanzschulden_v1',SCHULDEN_FREI_METHODE='gepruefte_schuldenfreiheit_v1',SCHULDEN_STICHTAG_TOLERANZ_TAGE=15;
+/** Zulässige SEC-Herkunft der Finanzschulden (seit 08.12.2026): Datenschnittstelle (companyfacts) oder das Einreichungsarchiv
+ *  des 10-K (EDGAR, mit Accession). Vorher nur data.sec.gov; die Pipeline schreibt bei 8 von 9 Titeln die Archiv-Adresse.
+ *  Dadurch verwarf die App alle diese Ersatzwerte, Nettoschulden und EV-Methoden fielen weg (WDC: Fair Value nur aus dem
+ *  Analystenziel, Urteil „kauf“). Fehler im eigenen Code vom 06.12.2026. */
+export const SCHULDEN_SEC_QUELLE=/^https:\/\/(data\.sec\.gov\/|www\.sec\.gov\/Archives\/edgar\/data\/)/;
 export function pruefeSchuldenErsatz(a:Row,now=Date.now()):{verworfen:boolean;hinweis:string|null}{
  const q=a?.field_sources?.total_debt,w=a?.fields?.total_debt;
  if(!q||(q.derivation!==SCHULDEN_SEC_METHODE&&q.derivation!==SCHULDEN_FREI_METHODE))return {verworfen:false,hinweis:null};
  const sha=typeof q.sha256==='string'&&/^[0-9a-f]{64}$/.test(q.sha256);
  if(q.derivation===SCHULDEN_SEC_METHODE){
-  const ok=finite(w)&&w>=0&&a.currency==='USD'&&q.end===a.end&&sha&&/^https:\/\/data\.sec\.gov\//.test(String(q.source_url??''))&&typeof q.tag==='string'&&q.tag.length>0;
+  const ok=finite(w)&&w>=0&&a.currency==='USD'&&q.end===a.end&&sha&&SCHULDEN_SEC_QUELLE.test(String(q.source_url??''))&&typeof q.tag==='string'&&q.tag.length>0;
   return ok?{verworfen:false,hinweis:`Gesamtschulden: Finanzschulden aus dem 10-K zum ${a.end} (${q.tag}; ohne Operating-Leasing). Der Anbieter lieferte keine Gesamtschulden.`}
    :{verworfen:true,hinweis:'Gesamtschulden offen: Ersatz aus dem 10-K nicht belegt (Stichtag, Währung oder Herkunft)'};
  }

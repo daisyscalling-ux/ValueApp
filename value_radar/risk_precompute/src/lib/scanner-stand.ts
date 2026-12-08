@@ -42,6 +42,8 @@ export interface ScannerStand {
   fair_value: number; entry: number; price: number; target_12m: number | null;
   core: Record<string, number>; values: Record<string, number>; weights: Record<string, number>;
   confidence: 'hoch' | 'mittel' | 'niedrig'; reliable: boolean; fallback: boolean;
+  /** Gewicht des Fair Value im fundamentalen 12M-Teil (methodenkanten_glatt_v1, seit 08.12.2026); null in älteren Zeilen. */
+  ziel_fv_gewicht: number | null; eigene_spanne: number | null;
   ziel_teile: {fundamental: number | null; analyst: number | null; momentum: number | null; eps: number | null; kgv: number | null} | null;
   kauf_urteil: string; zeit: string;
   /** Faktor Scanner-Einheit → Einheit der Einzelanalyse (1, oder 100 bei Pfund → Pence). */
@@ -104,6 +106,13 @@ export function pruefeScannerStand(row: Row | null | undefined, fund: {ticker?: 
   for (const k of Object.keys(core)) if (k !== 'fallback' && !(k in values)) return nein(`Kernmethode ${k} ohne Rohwert`);
   if (!check || !['hoch', 'mittel', 'niedrig'].includes(check.confidence) || typeof check.reliable !== 'boolean' || typeof check.fallback !== 'boolean')
     return nein('Verlässlichkeit der Scannerzeile fehlt');
+  // Gewicht im 12M-Ziel (seit 08.12.2026): optional; wenn vorhanden 0–1 und bei verlässlichem Fair Value genau 1.
+  const zg = check.ziel_fv_gewicht, sp = check.eigene_spanne;
+  if (zg !== undefined && zg !== null && !(typeof zg === 'number' && Number.isFinite(zg) && zg >= 0 && zg <= 1))
+    return nein('Gewicht des Fair Value im 12M-Ziel außerhalb 0–1');
+  if (typeof zg === 'number' && check.reliable && zg !== 1) return nein('Gewicht im 12M-Ziel widerspricht der Verlässlichkeit');
+  if (typeof zg === 'number' && !check.reliable && zg > 0 && !(typeof sp === 'number' && sp > 90))
+    return nein('Gewicht im 12M-Ziel ohne Spanne über 90 %');
   // Doppelte Prüfung: Fair Value aus Kernmethoden und Gewichten nachrechnen (gleicher Schnitt und Deckel wie fairValue).
   const ks = Object.keys(core), wsum = ks.reduce((s, k) => s + (weights[k] ?? STANDARD_GEWICHT), 0);
   if (!(wsum > 0)) return nein('Gewichte der Scannerzeile ergeben null');
@@ -115,6 +124,7 @@ export function pruefeScannerStand(row: Row | null | undefined, fund: {ticker?: 
   return {grund: null, stand: {
     fair_value: fv, entry, price, target_12m: positiv(row.target_12m) ? row.target_12m : null, core, values, weights,
     confidence: check.confidence, reliable: check.reliable, fallback: check.fallback,
+    ziel_fv_gewicht: typeof zg === 'number' ? zg : null, eigene_spanne: typeof sp === 'number' && Number.isFinite(sp) ? sp : null,
     ziel_teile: tg && typeof tg === 'object' ? {fundamental: opt(tg.fundamental), analyst: opt(tg.analyst), momentum: opt(tg.momentum), eps: opt(tg.eps), kgv: opt(tg.kgv)} : null,
     kauf_urteil: row.kauf_urteil, zeit: String(row.export_observed_at), einheit,
   }};
@@ -155,6 +165,8 @@ export function fvAusScannerStand(live: FairValueResult, s: ScannerStand, faktor
     upside_pct: preis && preis > 0 ? Math.round((fv / preis - 1) * 1000) / 10 : null,
     methods: Object.fromEntries(naechste), method_values: map(s.values), verworfen,
     confidence: s.confidence, reliable: s.reliable,
+    // Ältere Zeilen ohne Gewicht: wie vor dem 08.12.2026 (1 bei verlässlich, sonst 0).
+    ziel_fv_gewicht: s.ziel_fv_gewicht ?? (s.reliable ? 1 : 0), eigene_spanne: s.eigene_spanne,
     spread_pct: med ? Math.round((hi - lo) / med * 100) : null, n_methods: naechste.length,
     capped, margin_of_safety: Math.round((1 - s.entry / s.fair_value) * 1000) / 1000, nach_herkunft: nachHerkunft,
   };

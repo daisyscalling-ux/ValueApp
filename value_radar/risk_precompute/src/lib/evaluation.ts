@@ -142,7 +142,8 @@ export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=n
  const fv=stand&&Number.isFinite(faktor)&&faktor>0?fvAusScannerStand(fvLive,stand,faktor,display.price??null,METHODEN_HERKUNFT):display.currency===fund.currency?nativeValue:fvLive;
  const targetFund={...display};
  // 12M-Ziel: fundamentaler Teil Richtung Fair Value, nur wenn dieser verlässlich ist (seit 17.11.2026).
- targetFund._fv_anker={value:fv.fair_value,reliable:fv.reliable};
+ // Seit 08.12.2026 (methodenkanten_glatt_v1) mit stetigem Gewicht statt hartem Schalter bei 90 % Spanne.
+ targetFund._fv_anker={value:fv.fair_value,reliable:fv.reliable,gewicht:fv.ziel_fv_gewicht};
  // Rückfall für das historische KGV: das KGV zum letzten Geschäftsjahresende (ROIC), nicht das heutige (seit 20.11.2026).
  if(!targetFund.hist_pe_median&&targetFund.pe_year_end)targetFund.hist_pe_median=targetFund.pe_year_end;
  const kzLive=kursziel12m(targetFund,playbook);

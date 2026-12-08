@@ -496,12 +496,26 @@ export function justifiedPeNumber(fund: Fund, preset: Playbook = "quality"): num
  *  (Nettoschulden 70–100 % des Unternehmenswerts: Kroger, Grifols) bleiben offen. Ein KBV aus der Eigenkapitalrendite wurde
  *  gemessen und verworfen: Er rückte den KBV im Schnitt weiter von den übrigen Methoden weg (Zykliker über Faktor 3: 36 → 74). */
 export const KGV_GEWINNEINBRUCH = 60, DCF_HEBEL_MAX = 0.7;
-/** Grund, warum das begründete KGV nicht zählt (heutiges KGV über KGV_GEWINNEINBRUCH), sonst null. */
-export function kgvSperre(fund: Fund): string | null {
+/** Stetige KGV-Kante (methodenkanten_glatt_v1, seit 08.12.2026, Entscheidung des Nutzers): Das begründete KGV zählt bis
+ *  KGV_GEWINNEINBRUCH voll, darüber mit abnehmendem Gewicht (fvRampe, logarithmisch) und ab KGV_GEWINNEINBRUCH_NULL nicht mehr.
+ *  Vorher fiel es bei 60 ganz heraus: GLW (KGV 58,5) verlor so bei 3 % Kursplus bis zu 40 % Fair Value; 8 Titel lagen am
+ *  08.12. zwischen KGV 54 und 60 (Sprung im Median 22 %). Die Rampe liegt oberhalb von 60, damit kein Titel bis KGV 60
+ *  besser aussieht (eine Rampe 45–75 hätte 25 von 41 Titeln mit KGV 45–60 einen höheren Fair Value gegeben, keinem einen
+ *  niedrigeren). */
+export const KGV_GEWINNEINBRUCH_NULL = 90;
+export function kgvIst(fund: Fund): number | null {
   const eps = epsIst(fund), p = fund.price;
-  if (!eps || eps <= 0 || !p || p <= 0) return null;
-  const kgv = p / eps;
-  return kgv > KGV_GEWINNEINBRUCH ? `Gewinn eingebrochen: KGV ${Math.round(kgv)} über ${KGV_GEWINNEINBRUCH}, Gewinn × faires KGV wäre keine Bewertungsbasis` : null;
+  return eps && eps > 0 && p && p > 0 ? p / eps : null;
+}
+/** Grund, warum das begründete KGV nicht zählt (heutiges KGV ab KGV_GEWINNEINBRUCH_NULL), sonst null. */
+export function kgvSperre(fund: Fund): string | null {
+  const kgv = kgvIst(fund);
+  return kgv !== null && kgv >= KGV_GEWINNEINBRUCH_NULL ? `Gewinn eingebrochen: KGV ${Math.round(kgv)} ab ${KGV_GEWINNEINBRUCH_NULL}, Gewinn × faires KGV wäre keine Bewertungsbasis` : null;
+}
+/** Gewichtsfaktor des begründeten KGV (0–1): 1 bis KGV_GEWINNEINBRUCH, 0 ab KGV_GEWINNEINBRUCH_NULL. */
+export function kgvFaktor(fund: Fund): number {
+  const kgv = kgvIst(fund);
+  return kgv === null ? 1 : fvRampe(kgv, KGV_GEWINNEINBRUCH, KGV_GEWINNEINBRUCH_NULL);
 }
 
 /** justifiedPe = faires KGV x laufendes EPS. 1:1 aus valuation.justified_pe; offen bei Gewinneinbruch (kgvSperre). */
@@ -625,6 +639,12 @@ export function fwdComposite(fund: Fund, preset: Playbook = "quality"): number |
  *  Kante; Abstand zum Median aller Methoden mit vollem Gewicht bis Faktor 1,5, auf 0 bei Faktor 3. Simuliert über 9 Tage:
  *  Sprünge ≥ 10 % ohne neue Daten 30 → 5. */
 export const FV_BAND_VOLL = 1.4, FV_MEDIAN_VOLL = 1.5, FV_MEDIAN_NULL = 3.0;
+/** Stetiger Kursanker (methodenkanten_glatt_v1, seit 08.12.2026): Median der Methoden ÷ Kurs, ab dem das Kursband voll bzw.
+ *  nicht mehr wirkt (vorher harte Kante bei 0,30). */
+export const KURSANKER_VOLL = 0.35, KURSANKER_NULL = 0.25;
+/** Stetiger Übergang im 12M-Ziel (methodenkanten_glatt_v1, seit 08.12.2026): Spanne der eigenen Methoden in %, bis zu der der
+ *  fundamentale Teil voll den Weg zum Fair Value nimmt bzw. ab der nur noch Gewinn × KGV zählt. */
+export const KZ_FV_SPANNE_VOLL = 90, KZ_FV_SPANNE_NULL = 200;
 /** Ab diesem Verhältnis höchster ÷ niedrigster Methodenwert (ohne Analystenziel) widersprechen sich die Methoden: Hinweis,
  *  Urteil höchstens „beobachten“ (Entscheidung des Nutzers 29.11.2026; gemessen: 212 von 1.337 Titeln). */
 export const FV_STREUUNG_WARNUNG = 4;
@@ -712,6 +732,10 @@ export interface FairValueResult {
   analyst_abstand: number | null;
   confidence: "hoch" | "mittel" | "niedrig";
   reliable: boolean;
+  /** Gewicht des Fair Value im fundamentalen Teil des 12M-Ziels (0–1; methodenkanten_glatt_v1). 1 bei verlässlichem Fair Value. */
+  ziel_fv_gewicht: number;
+  /** Spanne der eigenen tragenden Methoden in % des Medians (ohne Analystenziel); null bei weniger als zwei. */
+  eigene_spanne: number | null;
   spread_pct: number | null;
   n_methods: number;
   capped: boolean;
@@ -739,18 +763,23 @@ export function fvVerlaesslichkeit(eigeneWerte: number[], hasAnchor: boolean, us
 }
 
 /** Faktoren je Methode aus Kursband und Abstand zum Median aller Methoden (fv_stetig_v1); rein, für fairValue und Tests. */
-export function methodenFaktoren(raw: Record<string, number>, price: number | null, preset: Playbook): {
+export function methodenFaktoren(raw: Record<string, number>, price: number | null, preset: Playbook,
+  zusatz: Record<string, number> = {}): {
   faktoren: Record<string, number>; verworfen: FairValueResult["verworfen"]; median: number | null } {
   const untergrenze = preset === "cyclical" ? 0.12 : 0.25;
   const obergrenze = preset === "cyclical" ? 5.0 : 4.0;
   const rohWerte = Object.values(raw).filter((v) => isFinite(v) && v > 0).sort((a, b) => a - b);
   const medianRoh = rohWerte.length ? rohWerte[Math.floor(rohWerte.length / 2)] : null;
-  const kursTaugtAlsAnker = !(price && medianRoh && medianRoh < 0.30 * price);
+  // Stetiger Kursanker (methodenkanten_glatt_v1, seit 08.12.2026, Entscheidung des Nutzers): Das Kursband wirkt voll, wenn
+  // der Median der Methoden mindestens KURSANKER_VOLL × Kurs beträgt, gar nicht ab KURSANKER_NULL × Kurs, dazwischen anteilig.
+  // Vorher schaltete es bei 0,30 × Kurs hart um (P am 08.12.: Median 0,302 × Kurs, ±2 % Kurs änderten den Fair Value um 38 %).
+  const ankerStaerke = price && medianRoh ? fvRampe(price / medianRoh, 1 / KURSANKER_VOLL, 1 / KURSANKER_NULL) : 1;
   const bandFaktor = (v: number): number => {
-    if (!price || !kursTaugtAlsAnker) return 1;
+    if (!price || ankerStaerke <= 0) return 1;
     const lo = untergrenze * price, hi = obergrenze * price;
-    if (v <= lo || v >= hi) return 0;
-    return Math.min(fvRampe((lo * FV_BAND_VOLL) / v, 1, FV_BAND_VOLL), fvRampe(v / (hi / FV_BAND_VOLL), 1, FV_BAND_VOLL));
+    const b = v <= lo || v >= hi ? 0
+      : Math.min(fvRampe((lo * FV_BAND_VOLL) / v, 1, FV_BAND_VOLL), fvRampe(v / (hi / FV_BAND_VOLL), 1, FV_BAND_VOLL));
+    return 1 - ankerStaerke * (1 - b);
   };
   const verworfen: FairValueResult["verworfen"] = {};
   const faktoren: Record<string, number> = {};
@@ -758,11 +787,11 @@ export function methodenFaktoren(raw: Record<string, number>, price: number | nu
   for (const [k, v] of Object.entries(raw)) {
     const b = bandFaktor(v);
     const m = k === "analyst" || !med0 ? 1 : fvRampe(Math.max(v / med0, med0 / v), FV_MEDIAN_VOLL, FV_MEDIAN_NULL);
-    faktoren[k] = Math.round(b * m * 1000) / 1000;
+    faktoren[k] = Math.round(b * m * (zusatz[k] ?? 1) * 1000) / 1000;
     if (faktoren[k] <= 0) verworfen[k] = {
       wert: Math.round(v * 100) / 100,
       vs_kurs: price ? Math.round((v / price - 1) * 1000) / 10 : null,
-      grund: b <= 0 ? (price && v <= untergrenze * price ? `unter ${untergrenze.toFixed(2)}x Kurs` : `ueber ${obergrenze.toFixed(0)}x Kurs`)
+      grund: (zusatz[k] ?? 1) <= 0 ? 'Gewicht null (Zusatzfaktor)' : b <= 0 ? (price && v <= untergrenze * price ? `unter ${untergrenze.toFixed(2)}x Kurs` : `ueber ${obergrenze.toFixed(0)}x Kurs`)
         : `mehr als Faktor ${FV_MEDIAN_NULL} vom Median (${med0?.toFixed(0)}) entfernt`,
     };
   }
@@ -800,7 +829,7 @@ export function fairValue(
   }
 
   // 2)+3) Kursband und Abstand zum Median als stetige Faktoren (methodenFaktoren, fv_stetig_v1).
-  const { faktoren, verworfen } = methodenFaktoren(raw, price, preset);
+  const { faktoren, verworfen } = methodenFaktoren(raw, price, preset, { justified_pe: kgvFaktor(fund) });
   let core: Record<string, number> = {};
   const gewicht: Record<string, number> = {};
   for (const [k, v] of Object.entries(raw)) if (faktoren[k] > 0) { core[k] = v; gewicht[k] = (weights[k] ?? 0.15) * faktoren[k]; }
@@ -886,6 +915,14 @@ export function fairValue(
   let { confidence, reliable } = fvVerlaesslichkeit(eigeneWerte, hasAnchor, usedFallback, capped);
   if (dataCheck.blocked) { confidence = "niedrig"; reliable = false; }
   if (ausfall?.offen) { confidence = "niedrig"; reliable = false; }
+  // Gewicht des Fair Value im fundamentalen Teil des 12M-Ziels (methodenkanten_glatt_v1, seit 08.12.2026, Entscheidung des
+  // Nutzers): 1 bei verlässlichem Fair Value; ist er nur wegen der Spanne der eigenen Methoden (über KZ_FV_SPANNE_VOLL) nicht
+  // verlässlich, stetig abnehmend bis 0 bei KZ_FV_SPANNE_NULL; sonst 0. Vorher sprang der Teil bei 90 % Spanne zwischen
+  // „Drittel-Weg zum Fair Value“ und Gewinn × KGV (67 Titel mit 81–99 % Spanne, Sprung im Median 24,5 % vom Kurs).
+  const eigeneSpanne = eigeneWerte.length >= 2 && eigenMed ? ((Math.max(...eigeneWerte) - Math.min(...eigeneWerte)) / eigenMed) * 100 : null;
+  let zielFvGewicht = reliable ? 1 : 0;
+  if (!reliable && !usedFallback && !dataCheck.blocked && !ausfall?.offen && eigeneSpanne !== null && eigeneSpanne > KZ_FV_SPANNE_VOLL)
+    zielFvGewicht = Math.round(fvRampe(eigeneSpanne, KZ_FV_SPANNE_VOLL, KZ_FV_SPANNE_NULL) * 1000) / 1000;
 
   // Phasenregel nicht im Finanzmodell (seit 17.11.2026, Entscheidung des Nutzers): Bei Banken und Versicherern spiegelt
   // "Umsatz" Zins- und Bilanzeffekte (KeyCorp +66 %); das Finanzmodell nutzt die Phase sonst nirgends (phaseWeights).
@@ -913,6 +950,8 @@ export function fairValue(
     analyst_abstand: analystAbstand,
     streuung_warnung: streuung !== null && streuung >= FV_STREUUNG_WARNUNG,
     confidence, reliable,
+    ziel_fv_gewicht: zielFvGewicht,
+    eigene_spanne: eigeneSpanne !== null ? Math.round(eigeneSpanne * 10) / 10 : null,
     spread_pct: spread,
     n_methods: Object.keys(avail).length,
     capped,
@@ -1089,10 +1128,26 @@ export function kursziel12m(fund: Fund, _preset: Playbook = "quality"): Kursziel
   // Teilziel ein Drittel (KURSZIEL_FV_ANTEIL) der Lücke zwischen Kurs und Fair Value, statt das heutige KGV zu halten.
   // Vorher zeigten Fair Value (Median −9 %) und 12M-Ziel (Median +13 %) bei 29 von 100 Titeln in verschiedene Richtungen.
   // Ohne verlässlichen Fair Value bleibt die KGV-Rechnung oben. Der Anker kommt aus evaluateStock (_fv_anker).
-  const anker = (fund as Record<string, unknown>)._fv_anker as { value?: number | null; reliable?: boolean } | undefined;
-  if (anker && anker.reliable === true && typeof anker.value === "number" && anker.value > 0) {
-    zielFund = kurs + (anker.value - kurs) * KURSZIEL_FV_ANTEIL;
-    herleitung.push(`Fundamental: ein Drittel des Wegs zum Fair Value ${anker.value.toFixed(2)} -> ${zielFund.toFixed(2)}`);
+  // Seit 08.12.2026 (methodenkanten_glatt_v1, Entscheidung des Nutzers) stetig: Gewicht g des Fair Value (_fv_anker.gewicht,
+  // ziel_fv_gewicht). Teil = g × Drittel-Weg + (1 − g) × Gewinn × KGV. Fehlt Gewinn × KGV, zählt der Drittel-Weg in der Mischung
+  // mit g × 50 % statt 50 %, damit auch hier nichts springt. Ältere Anker ohne Gewicht: 1 bei verlässlich, sonst 0 (wie bisher).
+  const anker = (fund as Record<string, unknown>)._fv_anker as { value?: number | null; reliable?: boolean; gewicht?: number | null } | undefined;
+  const ankerG = !(anker && typeof anker.value === "number" && anker.value > 0) ? 0
+    : typeof anker.gewicht === "number" && Number.isFinite(anker.gewicht) ? Math.max(0, Math.min(1, anker.gewicht))
+    : anker.reliable === true ? 1 : 0;
+  let fundGewicht = 0.50;
+  if (ankerG > 0 && anker && typeof anker.value === "number") {
+    const zielFv = kurs + (anker.value - kurs) * KURSZIEL_FV_ANTEIL;
+    if (ankerG >= 1 || zielFund === null) {
+      if (ankerG < 1) fundGewicht = 0.50 * ankerG;
+      zielFund = zielFv;
+      herleitung.push(`Fundamental: ein Drittel des Wegs zum Fair Value ${anker.value.toFixed(2)} -> ${zielFund.toFixed(2)}` +
+        (ankerG < 1 ? ` (Gewicht ${Math.round(fundGewicht * 100)} % statt 50 %: Fair Value nur eingeschränkt verlässlich, kein Gewinn × KGV)` : ""));
+    } else {
+      const kgvTeil = zielFund;
+      zielFund = ankerG * zielFv + (1 - ankerG) * kgvTeil;
+      herleitung.push(`Fundamental: ${Math.round(ankerG * 100)} % Weg zum Fair Value (${zielFv.toFixed(2)}) + ${Math.round((1 - ankerG) * 100)} % Gewinn × KGV (${kgvTeil.toFixed(2)}) -> ${zielFund.toFixed(2)}`);
+    }
   }
 
   // B) ANALYSTEN
@@ -1118,7 +1173,7 @@ export function kursziel12m(fund: Fund, _preset: Playbook = "quality"): Kursziel
   if (basis.note) herleitung.push(basis.note);
   // MISCHUNG
   const schaetzungen: { wert: number; gewicht: number }[] = [];
-  if (zielFund) schaetzungen.push({ wert: zielFund, gewicht: 0.50 });
+  if (zielFund && fundGewicht > 0) schaetzungen.push({ wert: zielFund, gewicht: fundGewicht });
   if (zielAnalyst) schaetzungen.push({ wert: zielAnalyst, gewicht: Math.min(0.40, 0.20 + nAnalyst * 0.012) });
   if (zielMom) schaetzungen.push({ wert: zielMom, gewicht: 0.15 });
   if (!schaetzungen.length) return null;
@@ -1154,7 +1209,8 @@ export function kursziel12m(fund: Fund, _preset: Playbook = "quality"): Kursziel
     }
     if (target && target > kurs * 1.6 && hi && kurs < hi * 0.6)
       konfidenzGruende.push(`Analystenziel ${pz(target)} zum Kurs, der Kurs liegt ${Math.round((1 - kurs / hi) * 100)} % unter dem 52-Wochen-Hoch: Das Ziel ist vermutlich noch nicht an den Kursrückgang angepasst (die Quelle nennt kein Datum).`);
-    if (!(anker && anker.reliable === true) && zielFund !== null) konfidenzGruende.push("Fair Value nicht verlässlich: Die fundamentale Schätzung rechnet über Gewinn × KGV statt über den Fair Value.");
+    if (ankerG <= 0 && zielFund !== null) konfidenzGruende.push("Fair Value nicht verlässlich: Die fundamentale Schätzung rechnet über Gewinn × KGV statt über den Fair Value.");
+    else if (ankerG < 1 && zielFund !== null) konfidenzGruende.push(`Fair Value eingeschränkt verlässlich (Methoden uneinig): Die fundamentale Schätzung stützt sich zu ${Math.round(ankerG * 100)} % auf den Weg zum Fair Value.`);
   }
   const upside = (ziel / kurs - 1) * 100;
   const vsAnalyst = target && target > 0 ? (ziel / target - 1) * 100 : null;

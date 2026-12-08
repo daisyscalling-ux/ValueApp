@@ -102,7 +102,7 @@ export function scannerFields(input:Fund&Row,peerRows:Row[]|null=null,riskCovera
     return {wert:n(z.wert,100),grund:z.grund,fcf_basis:m(z.fcf_basis),fcf_quelle:z.fcf_quelle,conversion:n(z.conversion),g1:n(z.g1),g1_quelle:z.g1_quelle,g_term:n(z.g_term),g_term_quelle:z.g_term_quelle,
      rf:n(z.rf),rf_quelle:z.rf_quelle,beta:n(z.beta),re:n(z.re),wacc_roh:n(z.wacc_roh),untergrenze:n(z.untergrenze),r:n(z.r),r_bindung:z.r_bindung,fremdanteil:n(z.fremdanteil),
      pv_explizit:m(z.pv_explizit),pv_endwert:m(z.pv_endwert),nettoschulden:m(z.nettoschulden),aktien:m(z.aktien)}})(),
-   fv_check:{reliable:fv.reliable??null,confidence:fv.confidence??null,n_core:Object.keys(fv.core_methods??{}).length,fallback:fv.used_fallback??null},
+   fv_check:{reliable:fv.reliable??null,confidence:fv.confidence??null,ziel_fv_gewicht:typeof fv.ziel_fv_gewicht==='number'?fv.ziel_fv_gewicht:null,eigene_spanne:fv.eigene_spanne??null,n_core:Object.keys(fv.core_methods??{}).length,fallback:fv.used_fallback??null},
    target:e.kz?{fundamental:r2(e.kz.ziel_fundamental),analyst:r2(e.kz.ziel_analyst),momentum:r2(e.kz.ziel_momentum),eps:r2(e.kz.eps_annahme),kgv:r1(e.kz.kgv_annahme),kgv_hist:r1(e.kz.kgv_hist)}:null},
   roic_history_status:(e.fund as Row).roic_history_status??null,
   eps_basis:fv.eps_basis?.source??null,

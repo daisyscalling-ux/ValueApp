@@ -1,0 +1,49 @@
+name: sec-8k
+# SEC-Meldungen 8-K zu Management und Strategie für den Halte-Check der App (sec_8k_items_v1, value_radar/sec_ereignisse,
+# seit 09.12.2026). Täglich und manuell; data.sec.gov mit SEC_USER_AGENT, höchstens 5 Abrufe je Sekunde (~520 Titel).
+on:
+  schedule:
+    - cron: '41 12 * * *'
+  workflow_dispatch: {}
+  pull_request:
+    paths: ['.github/workflows/sec-8k.yml', 'value_radar/sec_ereignisse/**']
+concurrency:
+  group: sec-8k
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  sec:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || 'main' }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Tests
+        run: python -m unittest -v value_radar/sec_ereignisse/test_sec_8k.py
+      - name: Meldungen abrufen
+        if: github.event_name != 'pull_request'
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python value_radar/sec_ereignisse/sec_8k.py value_radar/daten
+      - name: Speichern
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          git config user.name "value-radar-bot"
+          git config user.email "bot@value-radar"
+          git add value_radar/daten/cf_sec_8k.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "SEC-Meldungen 8-K [skip ci]"
+          for attempt in 1 2 3 4; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep $((attempt * 10))
+          done
+          echo "::error::Push der SEC-Meldungen nach 4 Versuchen abgelehnt"
+          exit 1

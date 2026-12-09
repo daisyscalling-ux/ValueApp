@@ -281,6 +281,7 @@ Deshalb bleibt die Kennzeichnung „nicht geprüft“.
 - **Budget (`kosten.py`):**
   - Das News-Briefing erhält 0,90 $; die Pipeline zusammen 2,55 $.
   - Mit der Fair-Value-Erklärung in Cloudflare sind es 2,85 $, unter der Console-Grenze von 3 $.
+  - Seit 09.12.2026 kommt die Story des Unternehmens dazu (`story_beschreibung`, 0,15 $, `story/STORY.md`): zusammen 3,00 $, genau die Console-Grenze.
 
 **Erwartung (Schätzung, nicht gemessen):**
 - **Antwort:** etwa doppelt so lang, rund 4.500 statt 2.300 Tokens.

@@ -17,7 +17,9 @@ PROMPT_MAX_TOKENS = 90_000
 # Summe 2,35 $ + 0,30 $ Cloudflare = 2,65 $ unter 3 $.
 # News-Briefing seit 05.12.2026 0,90 $ (Entscheidung des Nutzers): Anrisse (~42.000 statt ~21.500 Tokens) und längere Punkte;
 # Summe 2,55 $ + 0,30 $ Cloudflare = 2,85 $ unter 3 $.
-ANTEILE = {'risiko_ereignisse': 0.90, 'news_briefing': 0.90, 'ki_portfolio': 0.55, 'trends_einordnung': 0.20}
+# Story des Unternehmens (story_ki_v1, seit 09.12.2026, Wunsch des Nutzers): 0,15 $; Summe 2,70 $ + 0,30 $ Cloudflare = 3,00 $,
+# genau die Console-Grenze. Der Rückstand (rund 1.300 Beschreibungen) wird über mehrere Läufe abgearbeitet.
+ANTEILE = {'risiko_ereignisse': 0.90, 'news_briefing': 0.90, 'ki_portfolio': 0.55, 'trends_einordnung': 0.20, 'story_beschreibung': 0.15}
 KI_BUDGET_USD = round(sum(ANTEILE.values()), 2)
 
 

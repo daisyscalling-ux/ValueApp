@@ -1,0 +1,55 @@
+name: story
+# Story des Unternehmens, Baustein 1 (story_beschreibung_v1, value_radar/story/beschreibung.py, seit 09.12.2026):
+# Firmenbeschreibung aus dem ROIC-Profil je Notierung (Identität, Prüfsumme) und deutsche KI-Zusammenfassung (story_ki_v1,
+# Claude Haiku 5.5, Anteil 0,15 $/Monat in value_radar/ki/kosten.py). Wöchentlich sonntags und manuell.
+on:
+  schedule:
+    - cron: '37 3 * * 0'
+  workflow_dispatch: {}
+concurrency:
+  group: story
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  story:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: SDK installieren
+        run: pip install anthropic==2.12.0
+      - name: Regeln testen (ohne Netz und API)
+        run: |
+          python -m unittest -v value_radar/story/test_beschreibung.py
+          python -m unittest discover -s value_radar/ki -p 'test_*.py'
+      - name: Beschreibungen holen und zusammenfassen
+        env:
+          ROIC_API_KEY: ${{ secrets.ROIC_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          set -o pipefail
+          python value_radar/story/beschreibung.py value_radar/daten | tee lauf.json
+          { echo '## Story: Messung'; echo '```json'; cat lauf.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Ergebnis und Kostenprotokoll speichern
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s value_radar/daten/cf_story.json || { echo '::error::cf_story.json fehlt oder ist leer'; exit 1; }
+          git config user.name 'value-radar-bot'
+          git config user.email 'bot@value-radar'
+          git add value_radar/daten/cf_story.json
+          if test -s value_radar/daten/ki_kosten.json; then git add value_radar/daten/ki_kosten.json; fi
+          git diff --cached --quiet && exit 0
+          git commit -m 'Story: Firmenbeschreibungen [skip ci]'
+          for attempt in 1 2 3 4; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep $((attempt * 10))
+          done
+          echo '::error::Push nach 4 Versuchen abgelehnt'
+          exit 1

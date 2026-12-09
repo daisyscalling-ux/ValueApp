@@ -16,9 +16,11 @@ Nur Kontext: scoreContribution 0.
 CEO-Wechsel aus dem Meldungstext (ceo_wechsel_text_v1, seit 09.12.2026, Entscheidung des Nutzers nach der ersten Messung):
 Item 5.02 stand am 09.12.2026 in 2.566 Meldungen bei 498 von 510 Titeln, weil es auch Vergütung und einzelne Aufsichtsräte
 umfasst. Ein Wechsel an der Spitze steht nur im Text. Deshalb wird das Hauptdokument jeder 5.02-Meldung einmal geladen
-(Ergebnis je Zugangsnummer in daten/sec_8k_texte.json, nie erneut geladen) und der Abschnitt zu Item 5.02 satzweise geprüft:
-CEO-Begriff (CEO_MUSTER) und Wechselwort (WECHSEL_MUSTER) im selben Satz. Der Satz wird als Beleg (höchstens 300 Zeichen)
-mitgeführt; die App prüft ihn mit denselben Mustern nach. Suchregel, nicht geprüft; gekennzeichnet.
+(Ergebnis je Zugangsnummer in daten/sec_8k_texte.json, erneut geladen nur bei Methodenwechsel) und der Abschnitt zu Item 5.02 satzweise geprüft:
+v2 (ceo_wechsel_text_v2, 09.12.2026): Der CEO-Titel muss Gegenstand des Wechsels sein (CEO_POSITIV), Vergütungs- und
+Lebenslaufsätze fallen heraus (CEO_AUSSCHLUSS), ebenso Titel bei Töchtern, Regionen oder fremden Firmen (ceo_tochter, mit dem
+SEC-Firmennamen). Ergebnis bei Methodenwechsel neu geladen. Der Satz (bei Überlänge ein Ausschnitt von 300 Zeichen) wird als
+Beleg mitgeführt; die App prüft ihn mit denselben Regeln nach. Suchregel, keine Auslegung; gekennzeichnet.
 """
 import datetime as dt
 import html
@@ -48,11 +50,99 @@ ITEMS = {
     '5.02': 'Wechsel in Vorstand oder Aufsichtsrat, oder Vergütung der Führung',
 }
 AUSLAND = {'20-F', '6-K', '40-F', '20-F/A', '6-K/A'}
-TEXT_METHODE = 'ceo_wechsel_text_v1'
-# Gleiche Muster in der App (src/lib/sec-8k.ts), Groß-/Kleinschreibung egal.
-CEO_MUSTER = r'chief executive officer|principal executive officer|\bceo\b'
-WECHSEL_MUSTER = (r'resign|retire|step(?:s|ped|ping)? down|depart|terminat|separation|appoint|\bnamed\b|succeed|successor|'
-                  r'transition|\binterim\b|no longer serve|will serve as|has been elected|was elected|elected as')
+TEXT_METHODE = 'ceo_wechsel_text_v2'
+# ceo_wechsel_text_v2 (09.12.2026): v1 (CEO-Begriff und Wechselwort im selben Satz) traf in einer Stichprobe von 60 Belegen
+# nur etwa 24 echte CEO-Wechsel (Vergütung, Lebensläufe, Töchter, „Berater des CEO“). v2 verlangt, dass der CEO-Titel
+# Gegenstand des Wechsels ist, schließt Vergütungs- und Lebenslaufsätze sowie Titel bei Töchtern oder Regionen aus.
+# Gleiche Muster und gleiche Regeln in der App (src/lib/sec-8k.ts); Groß-/Kleinschreibung egal, nur ASCII-Klassen.
+CEO_TITEL = (r"(?:(?:president|chair(?:man|woman|person)?(?:\s+of\s+the\s+board)?|acting|interim|co-|sole|group|global)\s*"
+             r"(?:and\s+|&\s*|,\s*)?)*(?:chief\s+executive\s+officers?|ceos?)\b")
+CEO_DET = r"(?:the\s+)?(?:new\s+|next\s+|permanent\s+)?(?:[\w.&-]+[’']s\s+)?(?:new\s+|next\s+)?"
+_T = CEO_DET + CEO_TITEL
+CEO_POSITIV = [
+    r"\b(?:retir|resign|step(?:s|ped|ping)?\s+down|depart|transition)\w*\s+(?:from\s+(?:(?:his|her|their|the)\s+)?(?:roles?|positions?|offices?|duties)\s+)?as\s+" + _T,
+    r"\b(?:retir|resign|step(?:s|ped|ping)?\s+down|depart)\w*\s+from\s+(?:(?:his|her|their|the)\s+)?" + CEO_TITEL,
+    r"\b(?:appoint\w*|named?\b(?!\s+executive)|elect\w*|promot\w*|hired?)\s+(?:[^;]{0,100}?\s)?as\s+" + _T,
+    r"\b(?:appoint\w*|named?\b(?!\s+executive)|elect\w*|promot\w*)\s+(?:to\s+)?" + _T,
+    r"\b(?:appoint\w*|named?|elect\w*|promot\w*|transition\w*)\s+(?:[^;]{0,100}?\s)?to\s+(?:the\s+)?(?:role|position|office)s?\s+of\s+" + _T,
+    r"\bsucceed\w*\s+[^;]{0,100}?\s+as\s+" + _T,
+    r"\b" + CEO_TITEL + r"\s+(?:succession|transition)\b",
+    r"\b(?:appointment|election|departure|retirement|resignation|succession)\s+of\s+" + _T,
+    r"\b(?:no\s+longer\s+serv\w*|ceas\w*\s+(?:to\s+serve|serving))\s+as\s+" + _T,
+    r"\bsuccessor\s+(?:to\s+[^;]{0,60}?\s+)?as\s+" + _T,
+    r"\b" + CEO_TITEL + r"(?:\s*\([^)]{0,20}\))?\s*,\s+(?:has\s+|will\s+|intends\s+to\s+|plans\s+to\s+|is\s+expected\s+to\s+)?(?:retire|resign|step\s+down|depart)\w*",
+]
+CEO_AUSSCHLUSS = (r"\b(?:awards?|grants?|granted|compensation|salary|bonus|incentive|severance|equity|rsus?|psus?|stock\s+options?|perquisites?)\b"
+                  r"|\bfrom\s+(?:[a-z]+\s+)?(?:\d{1,2},\s+)?\d{4}\s+(?:to|until|through)\b|\bprior\s+to\b|\bformerly\b"
+                  r"|\bwhere\s+(?:he|she|they)\s+served\b|\bsuccession\s+planning\b|\bjoined\b")
+# Wörter, die nach „CEO,“ oder „CEO “ folgen dürfen, ohne eine Tochter oder Region zu bezeichnen.
+CEO_FOLGE_OK = ['effective', 'and', 'age', 'who', 'which', 'in', 'on', 'with', 'to', 'as', 'until', 'following', 'upon', 'subject',
+                'replacing', 'succeeding', 'mr', 'ms', 'mrs', 'dr', 'the', 'a', 'an', 'his', 'her', 'their', 'its', 'will', 'has', 'was',
+                'is', 'by', 'for', 'from', 'at', 'date', 'plan', 'this', 'transition', 'succession', 'elect', 'designate']
+CEO_FIRMA_OK = ['company', 'corporation', 'registrant']
+CEO_FIRMA_FUELL = ['inc', 'corp', 'corporation', 'company', 'the', 'group', 'holdings', 'holding', 'plc', 'ltd', 'co', 'incorporated', 'and', 'n.v', 'nv', 'sa', 'ag', 'se', 'llc', 'lp']
+_FL = re.I | re.A
+_POS_RE = re.compile('|'.join('(?:%s)' % x for x in CEO_POSITIV), _FL)
+_AUS_RE = re.compile(CEO_AUSSCHLUSS, _FL)
+_ABK_RE = re.compile(r"(?:\b(?:Mr|Mrs|Ms|Dr|Jr|Sr|Inc|Corp|Co|Ltd|No|St|Messrs|U\.S|L\.P|N\.A|N\.V|Ph\.D)\.|(?:^|\s)[A-Z]\.)$")
+
+
+def firma_woerter(name, ticker):
+    """Wörter des SEC-Firmennamens (ohne Rechtsform) und das Kürzel, klein geschrieben."""
+    w = [x for x in re.findall(r"[a-z0-9&!.-]+", str(name or '').lower()) if x.strip('.') not in CEO_FIRMA_FUELL and len(x.strip('.')) >= 2]
+    return sorted({x.strip('.') for x in w} | ({str(ticker).lower()} if ticker else set()))
+
+
+def ceo_tochter(rest, firma):
+    """True, wenn der CEO-Titel zu einer Tochter, Region oder fremden Firma gehört (Text direkt nach dem Titel)."""
+    rest = re.sub(r"^\s*\([^)]{0,40}\)", '', rest, flags=re.A)
+    m = re.match(r"\s*,\s*([A-Za-z]+)", rest, re.A)
+    if m and m.group(1)[0].isupper() and m.group(1).lower() not in CEO_FOLGE_OK:
+        return True
+    if re.match(r"\s*[-–—]\s*[A-Z]", rest, re.A):
+        return True
+    m = re.match(r"\s+(?:and\s+(?:[Pp]resident|[Cc]hair\w*)\s+)?(?:of|at)\s+(?:the\s+)?([A-Za-z0-9][\w&!.-]*)(?:\s+([A-Z][\w&-]*))?", rest, re.A)
+    if m:
+        w1 = m.group(1).lower().rstrip('.')
+        if w1 not in CEO_FIRMA_OK and w1 not in firma:
+            return True
+        w2 = (m.group(2) or '').lower()
+        if w1 in firma and w2 and w2 not in firma and w2 not in CEO_FIRMA_FUELL:
+            return True
+    m = re.match(r"\s+([A-Z][a-z]+)\b", rest, re.A)
+    if m and m.group(1).lower() not in CEO_FOLGE_OK:
+        return True
+    return False
+
+
+def ceo_satz(satz, firma):
+    """Treffer (re.Match), wenn der Satz einen CEO-Wechsel der Firma selbst beschreibt; sonst None."""
+    if _AUS_RE.search(satz):
+        return None
+    for m in _POS_RE.finditer(satz):
+        if not ceo_tochter(satz[m.end():], firma):
+            return m
+    return None
+
+
+def saetze(text):
+    """Satztrennung an . und ; ohne Trennung nach Abkürzungen (Mr., Inc., Initialen)."""
+    out = []
+    for teil in re.split(r'(?<=[.;])\s+', text):
+        if out and _ABK_RE.search(out[-1]):
+            out[-1] += ' ' + teil
+        else:
+            out.append(teil)
+    return out
+
+
+def beleg_aus(satz, m):
+    """Satz, bei Überlänge ein Ausschnitt von BELEG_LAENGE Zeichen ab kurz vor dem Treffer."""
+    satz = satz.strip()
+    if len(satz) <= BELEG_LAENGE:
+        return satz
+    start = max(0, min(m.start() - 20, len(satz) - BELEG_LAENGE))
+    return satz[start:start + BELEG_LAENGE]
 MAX_TEXTE_JE_LAUF = 3000
 BELEG_LAENGE = 300
 UTC = dt.timezone.utc
@@ -87,18 +177,19 @@ def auswerten(sub, cik, ticker, jetzt):
     return {'meldungen': meldungen, 'erfasstAb': max(aeltestes, grenze)}
 
 
-def ceo_wechsel(text):
-    """(True, Satz) wenn im Abschnitt zu Item 5.02 ein Satz CEO-Begriff und Wechselwort enthält; sonst (False, None).
-    (None, None), wenn der Abschnitt nicht gefunden wird."""
+def ceo_wechsel(text, firma=()):
+    """(True, Beleg), wenn im Abschnitt zu Item 5.02 ein Satz einen CEO-Wechsel der Firma beschreibt (ceo_satz);
+    sonst (False, None). (None, None), wenn der Abschnitt nicht gefunden wird."""
     t = ' '.join(html.unescape(re.sub(r'<[^>]+>', ' ', text or '')).split())
     m = re.search(r'item\s*5\.02', t, re.I)
     if not m:
         return None, None
     ende = re.search(r'item\s*(?!5\.02)\d\.\d\d', t[m.end():], re.I)
     abschnitt = t[m.end(): m.end() + ende.start()] if ende else t[m.end():]
-    for satz in re.split(r'(?<=[.;])\s+', abschnitt):
-        if re.search(CEO_MUSTER, satz, re.I) and re.search(WECHSEL_MUSTER, satz, re.I):
-            return True, satz.strip()[:BELEG_LAENGE]
+    for satz in saetze(abschnitt):
+        t = ceo_satz(satz.strip(), firma)
+        if t:
+            return True, beleg_aus(satz.strip(), t)
     return False, None
 
 
@@ -106,6 +197,8 @@ def texte_ergaenzen(out, cache, laden, jetzt):
     """Ergänzt jede 5.02-Meldung um ceo/beleg aus dem Cache; lädt fehlende Texte (höchstens MAX_TEXTE_JE_LAUF)."""
     zahl = {'geladen': 0, 'aus_cache': 0, 'fehler': 0, 'ausstehend': 0, 'ceo': 0}
     for t in out['titel'].values():
+        ident = t.get('identity') or {}
+        firma = firma_woerter(ident.get('sec_name'), str(ident.get('listing_symbol', '')).split(':')[-1])
         for m in t.get('meldungen') or []:
             if '5.02' not in m['items']:
                 continue
@@ -116,7 +209,7 @@ def texte_ergaenzen(out, cache, laden, jetzt):
                     m['ceo'], m['beleg'] = None, None
                     continue
                 try:
-                    ceo, beleg = ceo_wechsel(laden(m['url']))
+                    ceo, beleg = ceo_wechsel(laden(m['url']), firma)
                     zahl['geladen'] += 1
                 except Exception:  # noqa: BLE001 - Text nicht abrufbar: offen, nächster Lauf versucht erneut
                     zahl['fehler'] += 1
@@ -129,7 +222,8 @@ def texte_ergaenzen(out, cache, laden, jetzt):
             m['ceo'], m['beleg'] = c['ceo'], c['beleg']
             zahl['ceo'] += 1 if c['ceo'] else 0
     out['textMethode'] = TEXT_METHODE
-    out['textMuster'] = {'ceo': CEO_MUSTER, 'wechsel': WECHSEL_MUSTER}
+    out['textMuster'] = {'titel': CEO_TITEL, 'det': CEO_DET, 'positiv': CEO_POSITIV, 'ausschluss': CEO_AUSSCHLUSS,
+                         'folgeOk': CEO_FOLGE_OK, 'firmaOk': CEO_FIRMA_OK, 'firmaFuell': CEO_FIRMA_FUELL}
     out['lauf']['texte'] = zahl
     out['messung']['ceo_wechsel_meldungen'] = zahl['ceo']
     out['messung']['titel_mit_ceo_wechsel'] = sum(1 for t in out['titel'].values() if any(m.get('ceo') for m in t.get('meldungen') or []))
@@ -182,6 +276,8 @@ def berechne(universum, abruf, jetzt):
             zahl['ohne_meldungsliste'] += 1
             titel[ls] = {'identity': ident, 'offen': 'Keine SEC-Meldungsliste zu dieser CIK'}
             continue
+        if isinstance(sub.get('name'), str) and sub['name'].strip():
+            ident['sec_name'] = sub['name'].strip()[:120]
         e = auswerten(sub, cik, r.get('ticker') or ls.split(':')[-1], jetzt)
         if e.pop('verworfen', False):
             zahl['verworfen'] += 1

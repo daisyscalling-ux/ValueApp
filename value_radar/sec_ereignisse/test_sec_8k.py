@@ -94,7 +94,7 @@ class Auswertung(unittest.TestCase):
         self.assertEqual((m['ceo'], m['beleg']), (True, 'Julie Sweet will step down as CEO.'))
         self.assertNotIn('ceo', o1['titel']['NYSE:ACN']['meldungen'][1], 'nur 5.02-Meldungen')
         self.assertEqual(o1['messung']['titel_mit_ceo_wechsel'], 1)
-        self.assertEqual(o1['textMethode'], 'ceo_wechsel_text_v1')
+        self.assertEqual(o1['textMethode'], 'ceo_wechsel_text_v2')
         out2 = S.berechne([{'listing_symbol': 'NYSE:ACN', 'ticker': 'ACN', 'cik': '1467373'}], lambda c: sub(ROWS), JETZT)
         S.texte_ergaenzen(out2, cache, laden, JETZT)
         self.assertEqual(len(geladen), 1, 'jede Meldung nur einmal laden')
@@ -109,6 +109,68 @@ class Auswertung(unittest.TestCase):
         self.assertEqual(cache, {}, 'Fehler nicht gespeichert, nächster Lauf versucht erneut')
         with self.assertRaises(ValueError):
             S.holen_text('https://evil.example/x', 'ua')
+
+    # Echte Sätze aus 8-K-Meldungen (Stichprobe der v1-Belege vom 09.12.2026), von Hand eingeordnet
+    POSITIV = [
+        ('Stice stepped down as Chief Executive Officer of the Company and became Executive Chairman of the Board.', 'Diamondback Energy, Inc.', 'FANG'),
+        ('Lico retired as President and Chief Executive Officer of Fortive and as a member of the Board.', 'FORTIVE CORP', 'FTV'),
+        ('Guldner will retire from his positions as Chairman of the Board, President, Chief Executive Officer and member of the Board of Directors of Pinnacle West.', 'PINNACLE WEST CAPITAL CORP', 'PNW'),
+        ('Salingan Sahin will report to Henrique Braun, who was elected Chief Executive Officer of the Company effective March 31, 2026.', 'COCA COLA CO', 'KO'),
+        ('Reilly stepped down from the chief executive officer (“CEO”) role and was appointed Executive Chair of the Board of Directors.', 'RAYMOND JAMES FINANCIAL INC', 'RJF'),
+        ('Margolis, the Company’s Chief Executive Officer, will retire effective as of December 31, 2026.', 'Extra Space Storage Inc.', 'EXR'),
+        ('Meghan Frank and Andre Maestrini ceased serving as interim co-Chief Executive Officers as of such date.', 'lululemon athletica inc.', 'LULU'),
+        ('Tobin will assume the role of Chief Financial Officer in March 2027, effective with Lynne Fitzpatrick’s transition to the role of Chief Executive Officer.', 'CME GROUP INC.', 'CME'),
+        ('Chief Executive Officer Succession On February 25, 2026, the Board of Directors of The Cigna Group appointed Mr. Cordani.', 'Cigna Group', 'CI'),
+        ('Menezes will succeed Seifollah Ghasemi as the Company’s Chief Executive Officer effective February 7, 2025.', 'AIR PRODUCTS & CHEMICALS, INC.', 'APD'),
+        ('Edwin Roks has retired as Teledyne’s Chief Executive Officer and will continue as a special advisor to the Executive Chairman through August 31, 2025.', 'TELEDYNE TECHNOLOGIES INC', 'TDY'),
+        ('The Board appointed Patrick Dumont, President and Chief Operating Officer of the Company, as Chairman, Chief Executive Officer and President, effective March 1, 2026.', 'LAS VEGAS SANDS CORP', 'LVS'),
+    ]
+    NEGATIV = [
+        ('Montoya has been appointed as F5’s Chief Technology Operations Officer, effective October 13, 2025, reporting directly to the Chief Executive Officer (CEO).', 'F5, INC.', 'FFIV'),
+        ('On September 21, 2026, Rob Gehring, currently the Chief Executive Officer, Americas of Monster Energy Company, provided notice that he will resign as Chief Executive Officer, Americas.', 'Monster Beverage Corp', 'MNST'),
+        ('Etheredge retired as Chief Executive Officer - North America of Accenture plc, a position he had held since 2019.', 'SOUTHERN CO', 'SO'),
+        ('Sedgwick, who has been appointed as the Chief Executive Officer and President of Southern California Gas Company, a subsidiary of Sempra.', 'SEMPRA', 'SRE'),
+        ('Bauduin was appointed as interim chief financial officer and designated as interim principal executive officer.', 'STARBUCKS CORP', 'SBUX'),
+        ('Wren is also expected to focus on succession planning, working with the Board to identify his successor as Chief Executive Officer.', 'OMNICOM GROUP INC.', 'OMC'),
+        ('Annual incentive awards were granted on March 3, 2026, to the Chief Executive Officer and each of the other named executive officers.', 'Waste Management, Inc.', 'WM'),
+        ('Prior to his appointment as CEO in 2023, Mr. Barry served as Chief Operating Officer.', 'BEST BUY CO INC', 'BBY'),
+        ('He served as President and Chief Executive Officer of the Company from March 2011 to March 2022.', 'HUNTINGTON INGALLS INDUSTRIES', 'HII'),
+        ('Henry will transition to the role of Executive Advisor to the CEO, focused on cybersecurity advocacy.', 'CrowdStrike Holdings, Inc.', 'CRWD'),
+        ('The Company appointed X as Special Advisor to the Chief Executive Officer.', 'Example Corp', 'EX'),
+        ('Udit Batra, President and Chief Executive Officer of Waters Corporation, has been appointed to serve as an Independent Director.', 'Honeywell International Inc.', 'HON'),
+        ("Greco's resignation was due to his recent appointment as chief executive officer of FleetPride, Inc., a privately-held company.", 'CENTENE CORP', 'CNC'),
+        ('Jeffery was named CEO of the Year at the Mobile Industry Awards.', 'Charter Communications, Inc.', 'CHTR'),
+        ('Hamid Akhavan’s appointment as Chief Executive Officer, EchoStar Capital, Mr. Akhavan will lead the unit.', 'EchoStar CORP', 'ECHO'),
+        ('The Board has appointed Haviv Ilan, the Company’s president and chief executive officer, as the Company’s new chairman.', 'TEXAS INSTRUMENTS INC', 'TXN'),
+        ('Miller will serve as CEO of the Company with a term scheduled to end on January 1, 2029.', 'UNIVERSAL HEALTH SERVICES INC', 'UHS'),
+        ('Henry Smith, Chief Executive Officer of Entergy Louisiana, LLC, will retire.', 'ENTERGY CORP /DE/', 'ETR'),
+        ('He joined Dollar Tree as Chief Operating Officer in 2022 and was appointed Chief Executive Officer in 2024.', "DOMINO'S PIZZA, INC.", 'DPZ'),
+    ]
+
+    def test_ceo_v2_echte_saetze(self):
+        for satz, name, t in self.POSITIV:
+            self.assertTrue(S.ceo_satz(satz, S.firma_woerter(name, t)), t)
+        for satz, name, t in self.NEGATIV:
+            self.assertIsNone(S.ceo_satz(satz, S.firma_woerter(name, t)), t)
+
+    def test_saetze_abkuerzungen(self):
+        self.assertEqual(S.saetze('Mr. John D. Smith resigned as CEO of Acme Inc. today. Next one; and more.'),
+                         ['Mr. John D. Smith resigned as CEO of Acme Inc. today.', 'Next one;', 'and more.'])
+
+    def test_beleg_ausschnitt(self):
+        satz = 'x ' * 300 + 'Mr. Doe will retire as Chief Executive Officer effective May 1.'
+        ok, beleg = S.ceo_wechsel('<p>Item 5.02</p><p>' + satz + '</p>', S.firma_woerter('Acme Corp', 'ACM'))
+        self.assertTrue(ok)
+        self.assertLessEqual(len(beleg), S.BELEG_LAENGE)
+        self.assertIn('retire as Chief Executive Officer', beleg)
+        self.assertTrue(S.ceo_satz(beleg, S.firma_woerter('Acme Corp', 'ACM')), 'Beleg allein muss die Regel erfüllen')
+
+    def test_firma_woerter_und_identitaet(self):
+        self.assertEqual(S.firma_woerter('FORTIVE CORP', 'FTV'), ['fortive', 'ftv'])
+        out = S.berechne([{'listing_symbol': 'NYSE:ACN', 'ticker': 'ACN', 'cik': '1467373'}], lambda c: {**sub(ROWS), 'name': 'Accenture plc'}, JETZT)
+        self.assertEqual(out['titel']['NYSE:ACN']['identity']['sec_name'], 'Accenture plc')
+        self.assertTrue(S.ceo_satz('Julie Sweet will step down as CEO of Accenture.', S.firma_woerter('Accenture plc', 'ACN')))
+        self.assertIsNone(S.ceo_satz('Julie Sweet will step down as CEO of Avanade.', S.firma_woerter('Accenture plc', 'ACN')))
 
     def test_ohne_user_agent(self):
         import os

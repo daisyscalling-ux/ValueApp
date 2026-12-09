@@ -1,0 +1,48 @@
+name: geschaeft-trend
+# Geschäftsentwicklung über mehrere Jahre für den Halte-Check der App (geschaeft_trend_v1, value_radar/geschaeft, seit 09.12.2026).
+# Läuft nach precompute-3tage (Universum, ROIC-Archiv) und daily-risk (Finanzhistorie) sowie manuell.
+on:
+  workflow_run:
+    workflows: [precompute-3tage, daily-risk]
+    types: [completed]
+  workflow_dispatch: {}
+  pull_request:
+    paths: ['.github/workflows/geschaeft-trend.yml', 'value_radar/geschaeft/**']
+concurrency:
+  group: geschaeft-trend
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  trend:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event != 'pull_request')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || 'main' }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Tests
+        run: python -m unittest -v value_radar/geschaeft/test_geschaeft_trend.py
+      - name: Geschäftsentwicklung bestimmen
+        if: github.event_name != 'pull_request'
+        run: python value_radar/geschaeft/geschaeft_trend.py value_radar/daten
+      - name: Speichern
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          git config user.name "value-radar-bot"
+          git config user.email "bot@value-radar"
+          git add value_radar/daten/cf_geschaeft_trend.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Geschäftsentwicklung aktualisiert [skip ci]"
+          for attempt in 1 2 3 4; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep $((attempt * 10))
+          done
+          echo "::error::Push der Geschäftsentwicklung nach 4 Versuchen abgelehnt"
+          exit 1

@@ -7,7 +7,23 @@ Stand 22.11.2026. Testmonat des Nutzers mit eigenem API-Schlüssel (Secret `ANTH
 - Eingaben aus fremden Quellen stehen als Daten im Prompt, mit der Anweisung, darin enthaltene Anweisungen nicht zu befolgen. Antworten sind an ein JSON-Schema gebunden.
 - Jede Antwort wird gegen die Eingabe geprüft: nur vorhandene IDs, nur bekannte Kategorien. Der Rest wird verworfen und gezählt. Die App prüft beim Lesen erneut.
 - **Kosten:** `count_tokens` vor jedem Aufruf. Abbruch, wenn der Anteil der Funktion oder die Summe in `daten/ki_kosten.json` mit der Höchstschätzung überschritten würde. Jeder Aufruf wird gebucht (`kosten.py`).
-- **Feste Anteile (seit 22.11.2026, Entscheidung des Nutzers):**
+- **Feste Anteile, Stand 09.12.2026 (Entscheidung des Nutzers, Neuaufteilung nach Messung):**
+
+  | Funktion | Anteil pro Monat | Verbrauch hochgerechnet (01.–09.12.) |
+  |---|---:|---:|
+  | Ereignis-Vorprüfung | 0,70 $ (bis 09.12.: 0,90 $) | ~0,55 $ |
+  | News-Briefing | 0,70 $ (bis 09.12.: 0,90 $) | ~0,47 $ |
+  | KI-Portfolio | 0,55 $ | ~0,22 $ |
+  | Trends-Einordnung | 0,25 $ (bis 09.12.: 0,20 $) | ~0,19 $ |
+  | Story des Unternehmens (neu) | 0,15 $ | – |
+  | **Pipeline zusammen** | **2,35 $** | **~1,43 $** |
+  | Fair-Value-Erklärung (Cloudflare) | 0,30 $ | |
+
+  Zusammen 2,65 $, 0,35 $ unter der Console-Grenze von 3 $. Davon sind 0,20 $ für Story Baustein 2 vorgesehen (Guidance aus Earnings Calls).
+  Begründung: Die Anteile sind Obergrenzen. Ereignisse und Briefing lagen 0,35–0,43 $ über dem Verbrauch, die Trends am Anteil, sodass
+  ein Lauf von Hand den Anteil gesprengt hätte. Wird ein Anteil erreicht, setzt nur diese Funktion bis Monatsende aus.
+
+- **Frühere Anteile (22.11.–09.12.2026):**
 
   | Funktion | Anteil pro Monat |
   |---|---:|
@@ -281,6 +297,7 @@ Deshalb bleibt die Kennzeichnung „nicht geprüft“.
 - **Budget (`kosten.py`):**
   - Das News-Briefing erhält 0,90 $; die Pipeline zusammen 2,55 $.
   - Mit der Fair-Value-Erklärung in Cloudflare sind es 2,85 $, unter der Console-Grenze von 3 $.
+  - Seit 09.12.2026 neu aufgeteilt (siehe oben): Pipeline 2,35 $, mit Cloudflare 2,65 $.
 
 **Erwartung (Schätzung, nicht gemessen):**
 - **Antwort:** etwa doppelt so lang, rund 4.500 statt 2.300 Tokens.

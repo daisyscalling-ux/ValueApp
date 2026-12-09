@@ -54,12 +54,12 @@ class Kosten(unittest.TestCase):
    m = json.loads(p.read_text())['monate']['2026-11']
    self.assertEqual((m['laeufe'], m['tokens']['ein'], sorted(m['funktionen'])), (2, 20_000, ['ki_portfolio', 'risiko_ereignisse']))
    # Anteil der Funktion erschöpft, die anderen laufen weiter
-   m['funktionen']['risiko_ereignisse']['usd'] = 0.8999; m['usd'] = 0.9; p.write_text(json.dumps({'schema': 1, 'monate': {'2026-11': m}}))
+   m['funktionen']['risiko_ereignisse']['usd'] = 0.6999; m['usd'] = 0.7; p.write_text(json.dumps({'schema': 1, 'monate': {'2026-11': m}}))
    self.assertFalse(KO.passt(p, '2026-11', 10_000, 8000, 'risiko_ereignisse')); self.assertTrue(KO.passt(p, '2026-11', 10_000, 8000, 'ki_portfolio'))
    self.assertTrue(KO.passt(p, '2026-12', 10_000, 8000, 'risiko_ereignisse'), 'neuer Monat')
-   m['usd'] = 2.5499; p.write_text(json.dumps({'schema': 1, 'monate': {'2026-11': m}}))
+   m['usd'] = 2.3499; p.write_text(json.dumps({'schema': 1, 'monate': {'2026-11': m}}))
    self.assertFalse(KO.passt(p, '2026-11', 10_000, 8000, 'ki_portfolio'), 'Summe erschöpft')
-   self.assertAlmostEqual(KO.KI_BUDGET_USD, 2.55)
+   self.assertAlmostEqual(KO.KI_BUDGET_USD, 2.35)
    self.assertFalse(KO.passt(p, '2026-12', 1, 1, 'themen_des_tages'), 'abgelöste Funktion hat kein Budget mehr')
 
 
@@ -97,7 +97,7 @@ class Ereignisse(unittest.TestCase):
    self.assertEqual(len(c.aufrufe), E.MAX_AUFRUFE); self.assertIn('nächsten Lauf', g); self.assertEqual(len(e['geprueft']), E.BATCH * E.MAX_AUFRUFE)
   with tempfile.TemporaryDirectory() as tmp:
    d = daten(tmp, n=3)
-   (d / 'ki_kosten.json').write_text(json.dumps({'schema': 1, 'monate': {'2026-11': {'usd': 0.9, 'laeufe': 1, 'funktionen': {'risiko_ereignisse': {'usd': 0.8999, 'laeufe': 1}}, 'tokens': {'ein': 0, 'aus': 0}}}}))
+   (d / 'ki_kosten.json').write_text(json.dumps({'schema': 1, 'monate': {'2026-11': {'usd': 0.7, 'laeufe': 1, 'funktionen': {'risiko_ereignisse': {'usd': 0.6999, 'laeufe': 1}}, 'tokens': {'ein': 0, 'aus': 0}}}}))
    c = FakeClient(alle_negativ); e, g = E.ausfuehren(d, c, JETZT)
    self.assertEqual(c.aufrufe, []); self.assertEqual(g, 'Monatsbudget erreicht'); self.assertEqual(e['treffer'], [], 'nichts geprüft, nichts behauptet')
   with tempfile.TemporaryDirectory() as tmp:

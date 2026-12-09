@@ -2,7 +2,7 @@ name: news-trends-ki
 # KI-Einordnung der Nachrichten-Trends (news_trends_ki_v1, NACHRICHTEN_TRENDS.md): ein Aufruf von Claude Haiku 5.5 je Lauf.
 # Täglich um 9 Uhr Berliner Zeit (seit 23.11.2026, vorher wöchentlich): gestartet vom Cloudflare-Worker (worker/laufplan.ts in
 # valueapp-cf, pünktlich). Der Zeitplan hier ist nur Rückfall und überspringt, wenn heute schon eine Einordnung entstand
-# (value_radar/ki/laufwache.py). Kosten rund 0,0055 $ je Lauf, Budgetanteil 0,20 $/Monat (value_radar/ki/kosten.py).
+# (value_radar/ki/laufwache.py). Kosten rund 0,0063 $ je Lauf (gemessen 12/2026), Budgetanteil 0,25 $/Monat seit 09.12.2026 (value_radar/ki/kosten.py).
 on:
   schedule:
     - cron: '17 10 * * *'    # Rückfall, 11:17 bzw. 12:17 Berliner Zeit

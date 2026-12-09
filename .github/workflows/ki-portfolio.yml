@@ -1,7 +1,7 @@
 name: ki-portfolio
 # KI-Papierdepot (ki_paper_portfolio_v1, value_radar/ki/portfolio.py): Simulation mit 50.000 € virtuell.
 # Dienstag bis Samstag 04:31 UTC (nach dem Universum-Export mit den Schlusskursen des Vortags) und manuell.
-# Aufträge vom Vortag zum neuen Schlusskurs, Stop-Loss/Take-Profit, dann eine KI-Entscheidung (Claude Haiku 5.5, Anteil 0,40 $/Monat).
+# Aufträge vom Vortag zum neuen Schlusskurs, Stop-Loss/Take-Profit, dann eine KI-Entscheidung (Claude Haiku 5.5, Anteil 0,55 $/Monat).
 # Ohne Secret laufen Aufträge, Stops und Bewertung trotzdem. Kein echter Handel.
 on:
   schedule:

@@ -67,6 +67,49 @@ class Auswertung(unittest.TestCase):
         self.assertNotIn('XETRA:SAP', out['titel'])
         self.assertEqual(out['titel']['NYSE:ACN']['identity']['cik'], 1467373)
 
+    def test_ceo_wechsel_text(self):
+        doc = ('<html><p>Item 1.01 Something. The Chief Executive Officer signed it.</p><p>Item 5.02 Departure of Directors or Certain '
+               'Officers.</p><p>On December 5, 2026, Mr. John Doe notified the Board of his decision to retire as Chief Executive Officer '
+               'effective March 1, 2027.</p><p>Item 9.01 Financial Statements and Exhibits.</p></html>')
+        ceo, beleg = S.ceo_wechsel(doc)
+        self.assertTrue(ceo)
+        self.assertIn('retire as Chief Executive Officer', beleg)
+        verguetung = ('<p>Item 5.02 Compensatory Arrangements.</p><p>The Compensation Committee approved a base salary increase for the '
+                      'Chief Executive Officer.</p><p>Mr. Smith was elected to the Board as an independent director.</p>')
+        self.assertEqual(S.ceo_wechsel(verguetung), (False, None), 'Vergütung und Aufsichtsrat ohne CEO-Wechsel')
+        self.assertEqual(S.ceo_wechsel('<p>Item 9.01 Exhibits</p>'), (None, None), 'Abschnitt fehlt: offen')
+        self.assertEqual(S.ceo_wechsel('<p>Item 5.02 x.</p><p>In a separate agreement the CEO received shares.</p>'), (False, None))
+        self.assertTrue(S.ceo_wechsel('<p>ITEM 5.02.</p><p>The Board appointed Jane Roe as interim CEO.</p>')[0])
+
+    def test_texte_cache(self):
+        out = S.berechne([{'listing_symbol': 'NYSE:ACN', 'ticker': 'ACN', 'cik': '1467373'}], lambda c: sub(ROWS), JETZT)
+        geladen = []
+
+        def laden(url):
+            geladen.append(url)
+            return '<p>Item 5.02</p><p>Julie Sweet will step down as CEO.</p><p>Item 9.01</p>'
+        cache = {}
+        o1 = S.texte_ergaenzen(out, cache, laden, JETZT)
+        m = o1['titel']['NYSE:ACN']['meldungen'][0]
+        self.assertEqual((m['ceo'], m['beleg']), (True, 'Julie Sweet will step down as CEO.'))
+        self.assertNotIn('ceo', o1['titel']['NYSE:ACN']['meldungen'][1], 'nur 5.02-Meldungen')
+        self.assertEqual(o1['messung']['titel_mit_ceo_wechsel'], 1)
+        self.assertEqual(o1['textMethode'], 'ceo_wechsel_text_v1')
+        out2 = S.berechne([{'listing_symbol': 'NYSE:ACN', 'ticker': 'ACN', 'cik': '1467373'}], lambda c: sub(ROWS), JETZT)
+        S.texte_ergaenzen(out2, cache, laden, JETZT)
+        self.assertEqual(len(geladen), 1, 'jede Meldung nur einmal laden')
+
+    def test_text_fehler_offen(self):
+        out = S.berechne([{'listing_symbol': 'NYSE:ACN', 'ticker': 'ACN', 'cik': '1467373'}], lambda c: sub(ROWS), JETZT)
+        def laden(url):
+            raise OSError('x')
+        cache = {}
+        o = S.texte_ergaenzen(out, cache, laden, JETZT)
+        self.assertIsNone(o['titel']['NYSE:ACN']['meldungen'][0]['ceo'])
+        self.assertEqual(cache, {}, 'Fehler nicht gespeichert, nächster Lauf versucht erneut')
+        with self.assertRaises(ValueError):
+            S.holen_text('https://evil.example/x', 'ua')
+
     def test_ohne_user_agent(self):
         import os
         alt = os.environ.pop('SEC_USER_AGENT', None)

@@ -11,11 +11,20 @@ Regeln:
 - Reicht die Meldungsliste nicht so weit zurück (viele andere Formulare), steht das älteste enthaltene Datum in erfasstAb.
 - Ausländische Emittenten (20-F/6-K, keine 8-K-Pflicht) bleiben offen mit Grund.
 - Jede Meldung trägt Zugangsnummer und Link zum Original; die Items sind Angaben der Firma, keine Auslegung.
-Nur Kontext: scoreContribution 0. Wie die Meldungen im Halte-Check wirken, entscheidet der Nutzer nach der ersten Messung.
+Nur Kontext: scoreContribution 0.
+
+CEO-Wechsel aus dem Meldungstext (ceo_wechsel_text_v1, seit 09.12.2026, Entscheidung des Nutzers nach der ersten Messung):
+Item 5.02 stand am 09.12.2026 in 2.566 Meldungen bei 498 von 510 Titeln, weil es auch Vergütung und einzelne Aufsichtsräte
+umfasst. Ein Wechsel an der Spitze steht nur im Text. Deshalb wird das Hauptdokument jeder 5.02-Meldung einmal geladen
+(Ergebnis je Zugangsnummer in daten/sec_8k_texte.json, nie erneut geladen) und der Abschnitt zu Item 5.02 satzweise geprüft:
+CEO-Begriff (CEO_MUSTER) und Wechselwort (WECHSEL_MUSTER) im selben Satz. Der Satz wird als Beleg (höchstens 300 Zeichen)
+mitgeführt; die App prüft ihn mit denselben Mustern nach. Suchregel, nicht geprüft; gekennzeichnet.
 """
 import datetime as dt
+import html
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -39,6 +48,13 @@ ITEMS = {
     '5.02': 'Wechsel in Vorstand oder Aufsichtsrat, oder Vergütung der Führung',
 }
 AUSLAND = {'20-F', '6-K', '40-F', '20-F/A', '6-K/A'}
+TEXT_METHODE = 'ceo_wechsel_text_v1'
+# Gleiche Muster in der App (src/lib/sec-8k.ts), Groß-/Kleinschreibung egal.
+CEO_MUSTER = r'chief executive officer|principal executive officer|\bceo\b'
+WECHSEL_MUSTER = (r'resign|retire|step(?:s|ped|ping)? down|depart|terminat|separation|appoint|\bnamed\b|succeed|successor|'
+                  r'transition|\binterim\b|no longer serve|will serve as|has been elected|was elected|elected as')
+MAX_TEXTE_JE_LAUF = 3000
+BELEG_LAENGE = 300
 UTC = dt.timezone.utc
 
 
@@ -69,6 +85,69 @@ def auswerten(sub, cik, ticker, jetzt):
     meldungen.sort(key=lambda m: (m['datum'], m['accession']), reverse=True)
     aeltestes = min(r['filingDate'])
     return {'meldungen': meldungen, 'erfasstAb': max(aeltestes, grenze)}
+
+
+def ceo_wechsel(text):
+    """(True, Satz) wenn im Abschnitt zu Item 5.02 ein Satz CEO-Begriff und Wechselwort enthält; sonst (False, None).
+    (None, None), wenn der Abschnitt nicht gefunden wird."""
+    t = ' '.join(html.unescape(re.sub(r'<[^>]+>', ' ', text or '')).split())
+    m = re.search(r'item\s*5\.02', t, re.I)
+    if not m:
+        return None, None
+    ende = re.search(r'item\s*(?!5\.02)\d\.\d\d', t[m.end():], re.I)
+    abschnitt = t[m.end(): m.end() + ende.start()] if ende else t[m.end():]
+    for satz in re.split(r'(?<=[.;])\s+', abschnitt):
+        if re.search(CEO_MUSTER, satz, re.I) and re.search(WECHSEL_MUSTER, satz, re.I):
+            return True, satz.strip()[:BELEG_LAENGE]
+    return False, None
+
+
+def texte_ergaenzen(out, cache, laden, jetzt):
+    """Ergänzt jede 5.02-Meldung um ceo/beleg aus dem Cache; lädt fehlende Texte (höchstens MAX_TEXTE_JE_LAUF)."""
+    zahl = {'geladen': 0, 'aus_cache': 0, 'fehler': 0, 'ausstehend': 0, 'ceo': 0}
+    for t in out['titel'].values():
+        for m in t.get('meldungen') or []:
+            if '5.02' not in m['items']:
+                continue
+            c = cache.get(m['accession'])
+            if c is None or c.get('methode') != TEXT_METHODE:
+                if zahl['geladen'] + zahl['fehler'] >= MAX_TEXTE_JE_LAUF:
+                    zahl['ausstehend'] += 1
+                    m['ceo'], m['beleg'] = None, None
+                    continue
+                try:
+                    ceo, beleg = ceo_wechsel(laden(m['url']))
+                    zahl['geladen'] += 1
+                except Exception:  # noqa: BLE001 - Text nicht abrufbar: offen, nächster Lauf versucht erneut
+                    zahl['fehler'] += 1
+                    m['ceo'], m['beleg'] = None, None
+                    continue
+                c = {'methode': TEXT_METHODE, 'ceo': ceo, 'beleg': beleg, 'geprueft_am': jetzt.date().isoformat()}
+                cache[m['accession']] = c
+            else:
+                zahl['aus_cache'] += 1
+            m['ceo'], m['beleg'] = c['ceo'], c['beleg']
+            zahl['ceo'] += 1 if c['ceo'] else 0
+    out['textMethode'] = TEXT_METHODE
+    out['textMuster'] = {'ceo': CEO_MUSTER, 'wechsel': WECHSEL_MUSTER}
+    out['lauf']['texte'] = zahl
+    out['messung']['ceo_wechsel_meldungen'] = zahl['ceo']
+    out['messung']['titel_mit_ceo_wechsel'] = sum(1 for t in out['titel'].values() if any(m.get('ceo') for m in t.get('meldungen') or []))
+    return out
+
+
+def holen_text(url, ua, versuche=4):
+    if not url.startswith('https://www.sec.gov/Archives/edgar/data/'):
+        raise ValueError('kein SEC-Archiv')
+    for v in range(versuche):
+        req = urllib.request.Request(url, headers={'User-Agent': ua, 'Accept-Encoding': 'identity'})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                return resp.read(3_000_000).decode('utf-8', 'replace')
+        except urllib.error.HTTPError as e:
+            if e.code not in (403, 429, 503) or v == versuche - 1:
+                raise
+            time.sleep(5 * (v + 1))
 
 
 def holen(url, ua, versuche=4):
@@ -141,7 +220,17 @@ def main(daten):
         time.sleep(pause)
         return holen(SUBMISSIONS.format(cik), ua)
 
-    out = berechne(uni.get('kandidaten') or [], abruf, dt.datetime.now(UTC))
+    jetzt = dt.datetime.now(UTC)
+    out = berechne(uni.get('kandidaten') or [], abruf, jetzt)
+    cp = d / 'sec_8k_texte.json'
+    cache = json.loads(cp.read_text()) if cp.exists() else {}
+
+    def laden(url):
+        time.sleep(pause)
+        return holen_text(url, ua)
+
+    out = texte_ergaenzen(out, cache, laden, jetzt)
+    ctmp = cp.with_suffix('.tmp'); ctmp.write_text(json.dumps(dict(sorted(cache.items())), ensure_ascii=False, separators=(',', ':'))); ctmp.replace(cp)
     p = d / 'cf_sec_8k.json'
     tmp = p.with_suffix('.tmp'); tmp.write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':'))); tmp.replace(p)
     print(json.dumps({'lauf': out['lauf'], 'messung': out['messung']}, ensure_ascii=False))

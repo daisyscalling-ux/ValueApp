@@ -84,3 +84,42 @@ Tests: `tests/sec-8k.test.mjs` (7 Fälle) und `value_radar/sec_ereignisse/test_s
 **Tests:**
 - `tests/sec-8k.test.mjs`: 12 Fälle (+5).
 - `value_radar/sec_ereignisse/test_sec_8k.py`: 10 Fälle (+3).
+
+### Nachtrag 09.12.2026 · CEO-Erkennung v2 (ceo_wechsel_text_v2), eigener Fehler behoben
+
+**Messung nach dem ersten Lauf mit v1:**
+- 2.554 Texte gelesen, 0 Fehler.
+- 400 Treffer bei 238 Titeln (730 Tage), davon 151 Titel in den letzten 365 Tagen.
+
+**v1 war zu grob.** In einer Stichprobe von 60 Beleg-Sätzen beschrieben nur etwa 24 einen CEO-Wechsel der Firma selbst (rund 40 %). Die Fehltreffer:
+- Vergütung („awards granted to the Chief Executive Officer“);
+- Lebensläufe („Prior to his appointment as CEO“);
+- Töchter und Regionen („CEO, North America“, „CEO of Southern California Gas“);
+- Berichtslinien („reporting to the CEO“, „Advisor to the CEO“).
+
+Dazu kam ein Fehler in der Satztrennung: Sie trennte nach „Mr.“ und schnitt den Satz ab. Weil die App-PR noch offen war, kam v1 nie in die App.
+
+**Regeln v2** (gleich in Pipeline und App, Konstanten byte-gleich geprüft):
+
+| Regel | Inhalt |
+|---|---|
+| Titel als Gegenstand | „retire/resign/step down … as CEO“, „appointed/elected/named … (as) CEO“, „succeed … as CEO“, „CEO Succession/Transition“, „Appointment/Departure of CEO“, „ceased serving as CEO“, „the Company’s CEO, will retire“ |
+| Ausschluss im Satz | Vergütungswörter (award, grant, salary, bonus, incentive, severance, equity …), Lebenslauf („from 2019 to 2022“, „prior to“, „formerly“, „joined“, „where he served“), „succession planning“ |
+| Tochter oder fremde Firma | Nach dem Titel folgt „, Region“, „– Region“, „of X“ mit X nicht die eigene Firma (Wörter des SEC-Firmennamens oder Kürzel), oder ein großgeschriebenes Fremdwort („CEO Americas“) |
+| Satztrennung | Keine Trennung nach Mr., Inc., Corp., Initialen |
+| Beleg | Der Satz, bei mehr als 300 Zeichen ein Ausschnitt ab kurz vor dem Treffer. Die App prüft den Beleg mit derselben Regel und dem SEC-Firmennamen (`identity.sec_name`). |
+| „principal executive officer“ | Zählt nicht mehr: Er wird auch Finanzchefs zugewiesen. |
+
+**Prüfung auf echten Sätzen:**
+- 31 von Hand eingeordnete Sätze aus echten Meldungen (12 positiv, 19 negativ) stehen als Tests in beiden Repos.
+- Python und App liefern auf 430 Sätzen dasselbe Ergebnis (0 Abweichungen).
+- Auf den 400 v1-Belegen gilt v2 bei 116 (81 Titel, davon 49 in 365 Tagen). Das ist eine Untergrenze: Den Belegen fehlt der Firmenname, und sie sind nach „Mr.“ abgeschnitten.
+- In einer Nachprüfung von 40 v2-Treffern waren 38 echte CEO-Wechsel. Ein Lebenslauf ist inzwischen ausgeschlossen („joined“). Ein Fall betrifft einen früheren Wechsel der eigenen Firma.
+
+**Verzerrung:** v2 übersieht CEO-Wechsel mit ungewöhnlicher Wortwahl. Solche Meldungen bleiben Hinweis, und der Titel wirkt ruhiger. Bewusst gewählt, weil ein falscher Prüfanlass bei vielen Titeln die Stufe entwertet.
+
+**Wirkung:** Der Methodenwechsel lädt die rund 2.560 Texte einmal neu. Bis dahin erkennt die App v1 nicht an, und der CEO-Wechsel bleibt offen. Die echten v2-Zahlen kommen nach dem nächsten Lauf.
+
+**Tests:**
+- `tests/sec-8k.test.mjs`: 14 Fälle.
+- `test_sec_8k.py`: 14 Fälle.

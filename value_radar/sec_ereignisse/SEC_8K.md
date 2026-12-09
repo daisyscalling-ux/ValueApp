@@ -123,3 +123,24 @@ Dazu kam ein Fehler in der Satztrennung: Sie trennte nach „Mr.“ und schnitt 
 **Tests:**
 - `tests/sec-8k.test.mjs`: 14 Fälle.
 - `test_sec_8k.py`: 14 Fälle.
+
+### Messung nach dem Lauf mit v2 (09.12.2026, 20:01 UTC)
+
+**Lauf:**
+- 2.554 Texte neu gelesen, 12 aus dem Cache, 0 Fehler, 0 ausstehend.
+- Alle Titel mit Meldungsliste tragen den SEC-Firmennamen.
+
+| Kennzahl | v1 | v2 |
+|---|---|---|
+| CEO-Treffer (730 Tage) | 400 | 165 |
+| Titel mit CEO-Wechsel (730 Tage) | 238 | 113 |
+| Titel mit CEO-Wechsel (365 Tage) | 151 | 61 |
+| Titel mit Prüfanlass gesamt (2.01, 5.01, CEO; 365 Tage) | – | 106 |
+| Titel mit Warnsignal (4.02, 1.03; 365 Tage) | 2 | 2 |
+
+**Treffsicherheit:** In einer Stichprobe von 60 v2-Belegen beschreiben alle 60 einen CEO-Wechsel der Firma selbst. Davon sind einige Folgemeldungen zum selben Wechsel (Angebotsschreiben, „as previously disclosed“). v1 lag bei etwa 24 von 60.
+
+**Übersehene Wechsel:** Geprüft an 36 Titeln, deren CEO-Wechsel aus den v1-Belegen bekannt ist. Die Liste ist nicht zufällig gewählt.
+- v2 erkennt 32 davon.
+- 3 der 4 übrigen sind richtig offen. Ihr eigentlicher Wechsel lag vor dem Zeitraum, die Belege betrafen Vergütung oder einen Finanzchef als „principal executive officer“ (CMG, SBUX, NKE).
+- 1 Wechsel ist übersehen: LEN, Co-CEO tritt zurück. Der Satz enthält „joined Lennar in 1983“ und fällt unter den Lebenslauf-Ausschluss. Dieses Risiko ist bekannt und bewusst in Kauf genommen.

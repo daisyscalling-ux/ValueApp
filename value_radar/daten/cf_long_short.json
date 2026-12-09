@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "long_short_ep_sector_v1",
- "erstellt": "2026-12-09T00:34:33+00:00",
+ "erstellt": "2026-12-09T08:11:42+00:00",
  "scoreContribution": 0,
  "regeln": {
   "termin_tage": 14,
@@ -29,7 +29,7 @@
  },
  "grundlage": "Rückblick 2008–2025: Gewinnrendite bestes Fünftel +9,9 % gegen schlechtestes +3,8 % Überrendite im Jahr; Momentum und Qualität ohne Vorteil.",
  "heute": {
-  "stand": "2026-12-09 00:32 UTC",
+  "stand": "2026-12-09 08:09 UTC",
   "fv_regeln": "stetig_ausreisser_v1",
   "long": [
    {
@@ -80,8 +80,8 @@
     "isin": "US0200021014",
     "currency": "USD",
     "country": "US",
-    "fair_value": 400.44,
-    "target_12m": 289.85,
+    "fair_value": 400.41,
+    "target_12m": 289.84,
     "kauf_urteil": "kauf",
     "fv_confidence": "hoch",
     "value_trap": false,
@@ -97,7 +97,7 @@
       "sma200_abstand": 0.1427,
       "risiko_abruf": "2026-12-08T20:15:52.912Z",
       "termin": "2027-02-03",
-      "boersenwert_eur": 60315956993
+      "boersenwert_eur": 60421618360
      },
      "groesse": 1.15
     }
@@ -135,7 +135,7 @@
       "sma200_abstand": -0.2786,
       "risiko_abruf": "2026-12-08T20:14:16.968Z",
       "termin": "2027-02-02",
-      "boersenwert_eur": 13430582036
+      "boersenwert_eur": 13454109701
      },
      "groesse": 0.31
     }
@@ -170,7 +170,7 @@
       "sma200_abstand": 0.0288,
       "risiko_abruf": "2026-12-08T20:15:23.782Z",
       "termin": "2027-02-09",
-      "boersenwert_eur": 15965417364
+      "boersenwert_eur": 15993385549
      },
      "groesse": 0.82
     }
@@ -240,7 +240,7 @@
       "sma200_abstand": -0.0437,
       "risiko_abruf": "2026-12-08T20:16:27.598Z",
       "termin": "2027-02-11",
-      "boersenwert_eur": 31351600721
+      "boersenwert_eur": 31406522390
      },
      "groesse": 0.78
     }
@@ -252,7 +252,7 @@
     "rang": 1.0,
     "sektor_n": 34,
     "price": 564.8,
-    "kind": "schluss",
+    "kind": "handel",
     "region": "Japan",
     "name": "Konica Minolta, Inc.",
     "isin": "JP3300600008",
@@ -265,7 +265,7 @@
     "value_trap": false,
     "health": 20.3,
     "lifecycle_phase": "mature",
-    "price_day": "2026-12-08",
+    "price_day": "2026-12-09",
     "pe": 9.2,
     "umsetzbarkeit": {
      "ampel": "gelb",
@@ -277,7 +277,7 @@
       "sma200_abstand": -0.0346,
       "risiko_abruf": "2026-12-08T20:16:49.426Z",
       "termin": "2027-02-04",
-      "boersenwert_eur": 1604985362
+      "boersenwert_eur": 1605538011
      },
      "groesse": 0.67
     }
@@ -314,7 +314,7 @@
       "sma200_abstand": -0.187,
       "risiko_abruf": "2026-12-08T20:15:25.780Z",
       "termin": "2027-02-03",
-      "boersenwert_eur": 11326753116
+      "boersenwert_eur": 11346595298
      },
      "groesse": 0.72
     }
@@ -349,7 +349,7 @@
       "sma200_abstand": -0.0333,
       "risiko_abruf": "2026-12-08T20:14:57.178Z",
       "termin": "2027-02-17",
-      "boersenwert_eur": 22584336018
+      "boersenwert_eur": 22623899210
      },
      "groesse": 0.83
     }
@@ -384,7 +384,7 @@
       "sma200_abstand": 0.0288,
       "risiko_abruf": "2026-12-08T20:20:47.963Z",
       "termin": "2027-02-03",
-      "boersenwert_eur": 166063505056
+      "boersenwert_eur": 166052395494
      },
      "groesse": 0.68
     }
@@ -419,7 +419,7 @@
       "sma200_abstand": -0.0474,
       "risiko_abruf": "2026-12-08T20:24:22.297Z",
       "termin": "2027-05-20",
-      "boersenwert_eur": 4328726742
+      "boersenwert_eur": 4338059246
      },
      "groesse": 1.24
     }
@@ -437,7 +437,7 @@
     "isin": "US5500211090",
     "currency": "USD",
     "country": "US",
-    "fair_value": 159.91,
+    "fair_value": 159.9,
     "target_12m": 114.93,
     "kauf_urteil": "beobachten",
     "fv_confidence": "mittel",
@@ -455,8 +455,8 @@
       "vol": 0.4695,
       "sma200_abstand": -0.2204,
       "risiko_abruf": "2026-12-08T20:14:05.838Z",
-      "termin": "2026-12-08",
-      "boersenwert_eur": 9295970752
+      "termin": null,
+      "boersenwert_eur": 9312255414
      },
      "groesse": 0.64
     }
@@ -474,7 +474,7 @@
     "isin": "NL0015073TS8",
     "currency": "EUR",
     "country": "NL",
-    "fair_value": 25.17,
+    "fair_value": 25.16,
     "target_12m": 13.68,
     "kauf_urteil": "kauf",
     "fv_confidence": "mittel",
@@ -490,8 +490,8 @@
      ],
      "eingaben": {
       "vol": null,
-      "sma200_abstand": -0.5117,
-      "risiko_abruf": "2026-12-08T20:55:07.182Z",
+      "sma200_abstand": -0.4999,
+      "risiko_abruf": "2026-12-09T00:35:53.178Z",
       "termin": null,
       "boersenwert_eur": 8550000000
      }
@@ -510,8 +510,8 @@
     "isin": "NO0003733800",
     "currency": "NOK",
     "country": "NO",
-    "fair_value": 117.06,
-    "target_12m": 112.51,
+    "fair_value": 117.07,
+    "target_12m": 112.52,
     "kauf_urteil": "beobachten",
     "fv_confidence": "mittel",
     "value_trap": false,
@@ -527,7 +527,7 @@
       "sma200_abstand": 0.0624,
       "risiko_abruf": "2026-12-08T20:23:50.354Z",
       "termin": "2027-02-10",
-      "boersenwert_eur": 9640903365
+      "boersenwert_eur": 9684621172
      },
      "groesse": 1.4
     }
@@ -564,7 +564,7 @@
       "sma200_abstand": 0.0309,
       "risiko_abruf": "2026-12-08T20:13:43.146Z",
       "termin": "2027-01-29",
-      "boersenwert_eur": 18909438344
+      "boersenwert_eur": 18942563859
      },
      "groesse": 0.53
     }
@@ -617,7 +617,7 @@
     "isin": "US7223041028",
     "currency": "USD",
     "country": "US",
-    "fair_value": 229.84,
+    "fair_value": 229.85,
     "target_12m": 121.93,
     "kauf_urteil": "kauf",
     "fv_confidence": "mittel",
@@ -634,7 +634,7 @@
       "sma200_abstand": -0.02,
       "risiko_abruf": "2026-12-08T20:16:22.591Z",
       "termin": "2027-03-25",
-      "boersenwert_eur": 117277125854
+      "boersenwert_eur": 117482571677
      },
      "groesse": 0.86
     }
@@ -677,11 +677,11 @@
    {
     "s": "TSE:6753",
     "sektor": "Consumer durables",
-    "ep": 0.172695,
+    "ep": 0.171882,
     "rang": 1.0,
     "sektor_n": 21,
-    "price": 423.0,
-    "kind": "schluss",
+    "price": 425.0,
+    "kind": "handel",
     "region": "Japan",
     "name": "Sharp Corporation",
     "isin": "JP3359600008",
@@ -694,7 +694,7 @@
     "value_trap": false,
     "health": 18.1,
     "lifecycle_phase": "unknown",
-    "price_day": "2026-12-08",
+    "price_day": "2026-12-09",
     "pe": 5.8,
     "umsetzbarkeit": {
      "ampel": "gelb",
@@ -707,7 +707,7 @@
       "sma200_abstand": -0.2977,
       "risiko_abruf": "2026-12-08T20:17:02.629Z",
       "termin": "2027-02-10",
-      "boersenwert_eur": 1575678519
+      "boersenwert_eur": 1576221077
      },
      "groesse": 0.69
     }
@@ -715,11 +715,11 @@
    {
     "s": "TSE:6861",
     "sektor": "Electronic technology",
-    "ep": 0.120054,
+    "ep": 0.120845,
     "rang": 1.0,
     "sektor_n": 21,
-    "price": 15290.0,
-    "kind": "schluss",
+    "price": 15190.0,
+    "kind": "handel",
     "region": "Japan",
     "name": "Keyence Corporation",
     "isin": "JP3236200006",
@@ -732,7 +732,7 @@
     "value_trap": false,
     "health": 89.9,
     "lifecycle_phase": "mature",
-    "price_day": "2026-12-08",
+    "price_day": "2026-12-09",
     "pe": 8.3,
     "umsetzbarkeit": {
      "ampel": "gruen",
@@ -742,7 +742,7 @@
       "sma200_abstand": 0.0454,
       "risiko_abruf": "2026-12-08T20:17:05.903Z",
       "termin": "2027-01-28",
-      "boersenwert_eur": 106368166065
+      "boersenwert_eur": 106404792119
      },
      "groesse": 0.73
     }
@@ -816,7 +816,7 @@
       "sma200_abstand": -0.496,
       "risiko_abruf": "2026-12-08T20:20:46.969Z",
       "termin": "2027-02-04",
-      "boersenwert_eur": 24615728527
+      "boersenwert_eur": 24658850308
      },
      "groesse": 0.35
     }
@@ -853,7 +853,7 @@
       "sma200_abstand": -0.2906,
       "risiko_abruf": "2026-12-08T20:20:59.192Z",
       "termin": "2027-02-25",
-      "boersenwert_eur": 33052396125
+      "boersenwert_eur": 33110297243
      },
      "groesse": 0.31
     }
@@ -890,7 +890,7 @@
       "sma200_abstand": -0.4721,
       "risiko_abruf": "2026-12-08T20:16:36.566Z",
       "termin": "2027-02-25",
-      "boersenwert_eur": 19461416066
+      "boersenwert_eur": 19495508534
      },
      "groesse": 0.29
     }
@@ -964,7 +964,7 @@
       "sma200_abstand": 0.2496,
       "risiko_abruf": "2026-12-08T20:14:25.651Z",
       "termin": "2027-02-25",
-      "boersenwert_eur": 21720911732
+      "boersenwert_eur": 21758962379
      },
      "groesse": 0.96
     }
@@ -972,11 +972,11 @@
    {
     "s": "TSE:3436",
     "sektor": "Producer manufacturing",
-    "ep": -0.014695,
+    "ep": -0.015242,
     "rang": 0.0,
     "sektor_n": 34,
-    "price": 2286.5,
-    "kind": "schluss",
+    "price": 2204.5,
+    "kind": "handel",
     "region": "Japan",
     "name": "SUMCO Corporation",
     "isin": "JP3322930003",
@@ -989,7 +989,7 @@
     "value_trap": false,
     "health": 16.3,
     "lifecycle_phase": "startup",
-    "price_day": "2026-12-08",
+    "price_day": "2026-12-09",
     "pe": null,
     "umsetzbarkeit": {
      "ampel": "rot",
@@ -1001,7 +1001,7 @@
       "sma200_abstand": -0.2329,
       "risiko_abruf": "2026-12-08T20:18:34.265Z",
       "termin": "2027-02-10",
-      "boersenwert_eur": 4587590706
+      "boersenwert_eur": 4589170364
      },
      "groesse": 0.33
     }
@@ -1038,7 +1038,7 @@
       "sma200_abstand": -0.3214,
       "risiko_abruf": "2026-12-08T20:20:23.788Z",
       "termin": "2027-02-02",
-      "boersenwert_eur": 46815617361
+      "boersenwert_eur": 46897628861
      },
      "groesse": 0.3
     }
@@ -1075,7 +1075,7 @@
       "sma200_abstand": -0.1335,
       "risiko_abruf": "2026-12-08T20:16:07.864Z",
       "termin": "2027-02-25",
-      "boersenwert_eur": 40786713078
+      "boersenwert_eur": 40858163156
      },
      "groesse": 0.56
     }
@@ -1147,7 +1147,7 @@
       "sma200_abstand": 0.0871,
       "risiko_abruf": "2026-12-08T20:13:47.902Z",
       "termin": "2027-06-15",
-      "boersenwert_eur": 4921170815
+      "boersenwert_eur": 4931780598
      },
      "groesse": 0.82
     }
@@ -1182,7 +1182,7 @@
       "sma200_abstand": 0.1046,
       "risiko_abruf": "2026-12-08T20:15:21.773Z",
       "termin": "2027-02-10",
-      "boersenwert_eur": 27648098946
+      "boersenwert_eur": 27696532828
      },
      "groesse": 1.04
     }
@@ -1291,7 +1291,7 @@
       "sma200_abstand": -0.3274,
       "risiko_abruf": "2026-12-08T20:15:48.905Z",
       "termin": "2027-02-24",
-      "boersenwert_eur": 29919469850
+      "boersenwert_eur": 29971882715
      },
      "groesse": 0.52
     }
@@ -1326,7 +1326,7 @@
       "sma200_abstand": -0.0004,
       "risiko_abruf": "2026-12-08T20:23:18.544Z",
       "termin": "2027-02-04",
-      "boersenwert_eur": 25392800640
+      "boersenwert_eur": 25391101875
      },
      "groesse": 0.85
     }
@@ -1361,7 +1361,7 @@
       "sma200_abstand": -0.0553,
       "risiko_abruf": "2026-12-08T20:19:53.636Z",
       "termin": "2027-02-09",
-      "boersenwert_eur": 98589580322
+      "boersenwert_eur": 98762289341
      },
      "groesse": 0.87
     }
@@ -1404,11 +1404,11 @@
    {
     "s": "TSE:6963",
     "sektor": "Electronic technology",
-    "ep": -0.135331,
+    "ep": -0.138086,
     "rang": 0.0,
     "sektor_n": 21,
-    "price": 3033.0,
-    "kind": "schluss",
+    "price": 2972.5,
+    "kind": "handel",
     "region": "Japan",
     "name": "ROHM Company Limited",
     "isin": "JP3982800009",
@@ -1421,7 +1421,7 @@
     "value_trap": false,
     "health": 26.2,
     "lifecycle_phase": "startup",
-    "price_day": "2026-12-08",
+    "price_day": "2026-12-09",
     "pe": null,
     "umsetzbarkeit": {
      "ampel": "gelb",
@@ -1433,7 +1433,7 @@
       "sma200_abstand": -0.2896,
       "risiko_abruf": "2026-12-08T20:17:08.411Z",
       "termin": "2027-02-09",
-      "boersenwert_eur": 6717583804
+      "boersenwert_eur": 6719896889
      },
      "groesse": 0.45
     }
@@ -1441,11 +1441,11 @@
    {
     "s": "TSE:7731",
     "sektor": "Consumer durables",
-    "ep": -0.164509,
+    "ep": -0.165185,
     "rang": 0.0,
     "sektor_n": 21,
-    "price": 1590.0,
-    "kind": "schluss",
+    "price": 1583.5,
+    "kind": "handel",
     "region": "Japan",
     "name": "Nikon Corp.",
     "isin": "JP3657400002",
@@ -1458,7 +1458,7 @@
     "value_trap": false,
     "health": 58.3,
     "lifecycle_phase": "startup",
-    "price_day": "2026-12-08",
+    "price_day": "2026-12-09",
     "pe": null,
     "umsetzbarkeit": {
      "ampel": "gruen",
@@ -1468,7 +1468,7 @@
       "sma200_abstand": -0.1652,
       "risiko_abruf": "2026-12-08T20:17:21.477Z",
       "termin": "2027-02-04",
-      "boersenwert_eur": 3005347070
+      "boersenwert_eur": 3006381910
      },
      "groesse": 0.68
     }
@@ -1621,7 +1621,7 @@
       "sma200_abstand": -0.1862,
       "risiko_abruf": "2026-12-08T20:14:23.152Z",
       "termin": "2027-01-25",
-      "boersenwert_eur": 6298796636
+      "boersenwert_eur": 6309830855
      },
      "groesse": 0.68
     }
@@ -1629,11 +1629,11 @@
    {
     "s": "TSE:6473",
     "sektor": "Producer manufacturing",
-    "ep": 0.018386,
+    "ep": 0.018427,
     "rang": 0.0303,
     "sektor_n": 34,
-    "price": 2045.0,
-    "kind": "schluss",
+    "price": 2040.5,
+    "kind": "handel",
     "region": "Japan",
     "name": "JTEKT Corporation",
     "isin": "JP3292200007",
@@ -1646,7 +1646,7 @@
     "value_trap": false,
     "health": 40.3,
     "lifecycle_phase": "mature",
-    "price_day": "2026-12-08",
+    "price_day": "2026-12-09",
     "pe": 54.4,
     "umsetzbarkeit": {
      "ampel": "gruen",
@@ -1656,7 +1656,7 @@
       "sma200_abstand": 0.02,
       "risiko_abruf": "2026-12-08T20:19:18.217Z",
       "termin": "2027-02-02",
-      "boersenwert_eur": 3735241985
+      "boersenwert_eur": 3736528152
      },
      "groesse": 0.76
     }
@@ -1693,7 +1693,7 @@
       "sma200_abstand": -0.0248,
       "risiko_abruf": "2026-12-08T20:15:09.033Z",
       "termin": "2027-02-10",
-      "boersenwert_eur": 11613472798
+      "boersenwert_eur": 11633817255
      },
      "groesse": 0.49
     }
@@ -1765,7 +1765,7 @@
       "sma200_abstand": 0.0548,
       "risiko_abruf": "2026-12-08T20:21:18.728Z",
       "termin": "2027-02-09",
-      "boersenwert_eur": 41087028268
+      "boersenwert_eur": 41159004438
      },
      "groesse": 0.81
     }
@@ -1800,7 +1800,7 @@
       "sma200_abstand": 0.0522,
       "risiko_abruf": "2026-12-08T20:24:56.992Z",
       "termin": "2027-02-05",
-      "boersenwert_eur": 3341383359
+      "boersenwert_eur": 3356535254
      },
      "groesse": 0.71
     }
@@ -2100,7 +2100,7 @@
     "4W": 28
    }
   },
-  "stand": "2026-12-09 00:32 UTC",
+  "stand": "2026-12-09 08:09 UTC",
   "long": [
    {
     "s": "NYSE:TGT",
@@ -2169,7 +2169,7 @@
     "region": "Japan",
     "currency": "JPY",
     "yahoo": "3402.T",
-    "price": 1463.0,
+    "price": 1442.5,
     "score": 96,
     "eingaben": {
      "abruf": "2026-12-08T20:18:28.825Z",
@@ -2229,7 +2229,7 @@
     "region": "Japan",
     "currency": "JPY",
     "yahoo": "8253.T",
-    "price": 4742.0,
+    "price": 4776.0,
     "score": 92,
     "eingaben": {
      "abruf": "2026-12-08T20:17:25.128Z",
@@ -2276,8 +2276,8 @@
      }
     },
     "kontext": {
-     "fair_value": 6228.54,
-     "target_12m": 5230.27,
+     "fair_value": 6228.59,
+     "target_12m": 5230.28,
      "kauf_urteil": "beobachten",
      "fv_confidence": "hoch",
      "value_trap": false,
@@ -2711,7 +2711,7 @@
     "region": "Japan",
     "currency": "JPY",
     "yahoo": "5108.T",
-    "price": 4358.0,
+    "price": 4365.0,
     "score": 86,
     "eingaben": {
      "abruf": "2026-12-08T20:18:56.370Z",
@@ -2953,7 +2953,7 @@
     "region": "Japan",
     "currency": "JPY",
     "yahoo": "1802.T",
-    "price": 3378.0,
+    "price": 3381.0,
     "score": 84,
     "eingaben": {
      "abruf": "2026-12-08T20:18:26.323Z",
@@ -3013,7 +3013,7 @@
     "region": "Japan",
     "currency": "JPY",
     "yahoo": "5101.T",
-    "price": 7391.0,
+    "price": 7372.0,
     "score": 84,
     "eingaben": {
      "abruf": "2026-12-08T20:18:55.907Z",
@@ -3299,7 +3299,7 @@
      }
     },
     "kontext": {
-     "fair_value": 469.58,
+     "fair_value": 469.57,
      "target_12m": 554.58,
      "kauf_urteil": "meiden",
      "fv_confidence": "hoch",
@@ -3316,7 +3316,7 @@
     "region": "Japan",
     "currency": "JPY",
     "yahoo": "7201.T",
-    "price": 231.8,
+    "price": 237.9,
     "score": 92,
     "eingaben": {
      "abruf": "2026-12-08T20:17:11.623Z",
@@ -3498,7 +3498,7 @@
     "region": "Japan",
     "currency": "JPY",
     "yahoo": "4021.T",
-    "price": 6603.0,
+    "price": 6557.0,
     "score": 80,
     "eingaben": {
      "abruf": "2026-12-08T20:18:39.747Z",
@@ -3557,7 +3557,7 @@
     "region": "Japan",
     "currency": "JPY",
     "yahoo": "5713.T",
-    "price": 6464.0,
+    "price": 6334.0,
     "score": 80,
     "eingaben": {
      "abruf": "2026-12-08T20:17:48.670Z",
@@ -3602,7 +3602,7 @@
     },
     "kontext": {
      "fair_value": 8603.37,
-     "target_12m": 8962.67,
+     "target_12m": 8962.78,
      "kauf_urteil": "beobachten",
      "fv_confidence": "niedrig",
      "value_trap": false,
@@ -3616,7 +3616,7 @@
     "region": "Japan",
     "currency": "JPY",
     "yahoo": "7012.T",
-    "price": 1798.5,
+    "price": 1800.5,
     "score": 80,
     "eingaben": {
      "abruf": "2026-12-08T20:19:20.722Z",
@@ -3675,7 +3675,7 @@
     "region": "Japan",
     "currency": "JPY",
     "yahoo": "7261.T",
-    "price": 1044.0,
+    "price": 1039.5,
     "score": 80,
     "eingaben": {
      "abruf": "2026-12-08T20:17:16.861Z",
@@ -3793,7 +3793,7 @@
     "region": "Japan",
     "currency": "JPY",
     "yahoo": "6326.T",
-    "price": 2431.0,
+    "price": 2427.5,
     "score": 79,
     "eingaben": {
      "abruf": "2026-12-08T20:19:15.209Z",
@@ -3852,7 +3852,7 @@
     "region": "Japan",
     "currency": "JPY",
     "yahoo": "5706.T",
-    "price": 1285.5,
+    "price": 1240.5,
     "score": 78,
     "eingaben": {
      "abruf": "2026-12-08T20:19:04.442Z",
@@ -3956,8 +3956,8 @@
      }
     },
     "kontext": {
-     "fair_value": 78.65,
-     "target_12m": 61.04,
+     "fair_value": 78.83,
+     "target_12m": 61.06,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -4126,7 +4126,7 @@
     },
     "kontext": {
      "fair_value": 78.82,
-     "target_12m": 136.08,
+     "target_12m": 136.07,
      "kauf_urteil": "meiden",
      "fv_confidence": "niedrig",
      "value_trap": false,
@@ -4180,7 +4180,7 @@
      }
     },
     "kontext": {
-     "fair_value": 61.26,
+     "fair_value": 61.27,
      "target_12m": 91.33,
      "kauf_urteil": "meiden",
      "fv_confidence": "hoch",
@@ -4267,8 +4267,12 @@
      "r5": -0.0413,
      "vol20": 0.4852,
      "hoch52": -0.5512,
-     "meldung": null,
-     "termin": "2026-12-08"
+     "meldung": {
+      "datum": "2026-12-08",
+      "ueberraschung_pct": 66.43,
+      "gegen_markt": null
+     },
+     "termin": null
     },
     "bewertung": {
      "score": 70,
@@ -4294,7 +4298,7 @@
      }
     },
     "kontext": {
-     "fair_value": 159.91,
+     "fair_value": 159.9,
      "target_12m": 114.93,
      "kauf_urteil": "beobachten",
      "fv_confidence": "mittel",

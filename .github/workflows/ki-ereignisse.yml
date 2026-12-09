@@ -1,5 +1,6 @@
 name: ki-ereignisse
 # KI-Vorprüfung neuer Unternehmensschlagzeilen auf negative Ereignisse (risk_event_ki_v1, value_radar/ki/ereignisse.py).
+# Danach Archiv je Notierung für den Halte-Check der App (risk_event_archive_v1, value_radar/ki/ereignis_archiv.py).
 # Täglich und manuell; Claude Haiku 5.5, höchstens 8 Aufrufe je Lauf, Monatsbudget 1 $ über alle KI-Funktionen (ki_kosten.json).
 # Ohne Secret ANTHROPIC_API_KEY wird nichts aufgerufen. Gleiche Gruppe wie die übrigen KI-Läufe (gemeinsames Kostenprotokoll).
 on:
@@ -29,13 +30,15 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: python value_radar/ki/ereignisse.py value_radar/daten
+      - name: Ereignisse archivieren (risk_event_archive_v1, seit 09.12.2026)
+        run: python value_radar/ki/ereignis_archiv.py value_radar/daten
       - name: Ergebnis und Kostenprotokoll speichern
         shell: bash
         run: |
           set -euo pipefail
           git config user.name 'value-radar-bot'
           git config user.email 'bot@value-radar'
-          for f in cf_risk_event_ki.json ki_kosten.json; do
+          for f in cf_risk_event_ki.json ki_kosten.json cf_ereignis_archiv.json; do
             if test -s "value_radar/daten/$f"; then git add "value_radar/daten/$f"; fi
           done
           git diff --cached --quiet && exit 0

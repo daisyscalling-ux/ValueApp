@@ -337,3 +337,29 @@ Eine automatische inhaltliche Prüfung gibt es nicht.
 - Ratgeber-Umstufung bei Motley Fool, auch gegen die KI.
 - Nur Ausblick-Punkte tragen eine Prognose.
 - Gliederung, Schema und Prompt.
+
+## 09.12.2026 · Ereignisarchiv für den Halte-Check (risk_event_archive_v1, Wunsch des Nutzers)
+
+**Anlass.** Der Halte-Check soll zeigen, ob sich seit dem Kauf etwas an Management oder Strategie geändert hat. Die KI-Vorprüfung der Schlagzeilen (risk_event_ki_v1) hält aber nur 7 Tage vor.
+
+**Pipeline** (`value_radar/ki/ereignis_archiv.py`, Schritt im Workflow ki-ereignisse): Nach jedem Lauf werden die neuen Treffer mit Einstufung `negatives_ereignis` an `daten/cf_ereignis_archiv.json` angehängt.
+- **Quelle erneut geprüft:** Methode, scoreContribution 0, Kennzeichnung „nicht geprüft“, Kategorie aus der festen Liste, Link http(s), Datum.
+- **Identität:** Notierung, ISIN und Währung aus dem Universum bei der Aufnahme. Weicht die ISIN später ab, wird das Archiv der Notierung verworfen und gezählt.
+- **Aufbewahrung:** Eine ID wird nur einmal aufgenommen und nie überschrieben (Feld `erfasst`). Ereignisse älter als 730 Tage fallen heraus; je Notierung bleiben höchstens 200.
+
+**App:**
+- Die App prüft beim Lesen erneut: Schema, Methode, Kennzeichnung, Alter ≤ 72 h, Startdatum, Identität und jedes Ereignis.
+- Im Halte-Check stehen die Kategorien Management/Governance, Wettbewerb und Finanzierung/Liquidität, gezählt seit dem Kaufdatum. Ohne Kaufdatum gelten die letzten 90 Tage.
+- Meldungen werden je Tag und Kategorie gebündelt, weil mehrere Medien dieselbe Nachricht bringen. Jede Meldung hat einen Link zur Quelle.
+- **Nur Hinweis, kein Warnsignal:** Die Einstufung ist eine nicht geprüfte KI-Vorprüfung, und Kontextdaten zählen nach dem Arbeitsstandard erst mit geprüftem Modell. Die Skydance-Entlassungen nach der Fusion etwa stehen unter Management/Governance.
+
+**Grenzen.**
+- Das Archiv beginnt am 09.12.2026. Bei einem früheren Kaufdatum steht „erfasst erst seit 2026-12-09“.
+- Die KI meldet nur negative Ereignisse. Einen geordneten CEO-Wechsel oder eine Strategieänderung ohne negativen Anlass erfasst sie nicht; dafür folgen die SEC-Meldungen 8-K.
+
+**Messung** beim ersten Lauf (Fenster 02.–09.12.2026):
+- 239 negative Ereignisse bei 97 Titeln.
+- Davon in den Halte-Kategorien: 41 Schlagzeilen bei 23 Titeln, gebündelt 33 Meldungen. Am meisten bei NVDA (6), dazu je 2 bei ANT, TSLA, BAC, NKE und SKYD.
+
+Tests: `tests/ereignis-archiv.test.mjs` (8 Fälle) und `value_radar/ki/test_ereignis_archiv.py` (7 Fälle).
+

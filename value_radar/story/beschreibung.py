@@ -37,7 +37,10 @@ ORIGINAL_MAX = 4000            # Zeichen; ROIC-Beschreibungen sind meist 1.000 b
 ORIGINAL_MIN = 80              # kürzer: keine verwertbare Beschreibung
 QUELLE_MAX_ALTER_TAGE = 45     # gleiche Grenze in der App
 STAPEL = 15                    # Beschreibungen je KI-Aufruf
-MAX_STAPEL_JE_LAUF = 8
+# Seit 10.12.2026 40 statt 8 Stapel (600 statt 120 Titel; Entscheidung des Nutzers): Der erste Lauf kostete 0,0002 $ je Titel,
+# 600 Titel also ~0,12 $, innerhalb des Anteils von 0,15 $. Zeitgrenze, damit der Job (Timeout 60 min) immer speichert.
+MAX_STAPEL_JE_LAUF = 40
+KI_ZEIT_MAX_S = 1800
 MAX_TOKENS = 14000
 # Längen je Feld (Zeichen), gleich in der App
 LAENGEN = {'kurz': 220, 'geschaeft': 700, 'kunden_regionen': 400, 'angebot': 80, 'besonderheiten': 260}
@@ -139,7 +142,8 @@ def quelle_holen(kandidat, aufloesen, profil, jetzt):
     if str(r['symbol']).upper() != str(ls).upper():
         return {'identity': ident, 'offen': f"Identität verworfen: ROIC-Notierung {r['symbol']} statt {ls}"}
     if ident['isin'] and r.get('isin') and r['isin'] != ident['isin']:
-        return {'identity': ident, 'offen': 'Identität verworfen: ISIN weicht ab'}
+        # ROIC-ISIN mitführen (seit 10.12.2026), um zu klären, ob Universum oder ROIC die andere Gattung führt; nicht übernommen.
+        return {'identity': ident, 'offen': 'Identität verworfen: ISIN weicht ab', 'roic_isin': str(r['isin'])[:12]}
     p = profil(ticker) or {}
     text = sauber(p.get('description') or p.get('short_description'))
     if len(text) < ORIGINAL_MIN:
@@ -185,11 +189,17 @@ def nachricht(stapel):
         f"<firma id=\"{i}\">{e['identity'].get('name') or ''} | {e['original']}</firma>" for i, e in stapel)
 
 
-def ki_ergaenzen(titel, reihe, client, kosten_pfad, jetzt):
+def ki_ergaenzen(titel, reihe, client, kosten_pfad, jetzt, uhr=None):
     offen = [ls for ls in reihe if ls in titel and 'original' in titel[ls] and 'zusammenfassung' not in titel[ls]]
     zahl = {'aufrufe': 0, 'zusammengefasst': 0, 'verworfen_felder': 0, 'verworfen_firmen': 0, 'ausstehend': len(offen), 'usd': 0.0, 'grund': ''}
     monat = jetzt.strftime('%Y-%m')
+    import time
+    uhr = uhr or time.monotonic
+    start = uhr()
     for n in range(MAX_STAPEL_JE_LAUF):
+        if uhr() - start > KI_ZEIT_MAX_S:
+            zahl['grund'] = f'Zeitgrenze {KI_ZEIT_MAX_S // 60} min erreicht; Rest im nächsten Lauf'
+            break
         teil = offen[n * STAPEL:(n + 1) * STAPEL]
         if not teil:
             break

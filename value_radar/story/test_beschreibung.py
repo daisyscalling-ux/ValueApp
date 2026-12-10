@@ -41,7 +41,10 @@ class Quelle(unittest.TestCase):
 
     def test_identitaet(self):
         self.assertIn('ROIC-Notierung', B.quelle_holen(KAND, aufl(sym='LSE:TPR'), prof(), JETZT)['offen'])
-        self.assertIn('ISIN', B.quelle_holen(KAND, aufl(isin='US0000000000'), prof(), JETZT)['offen'])
+        e = B.quelle_holen(KAND, aufl(isin='US0000000000'), prof(), JETZT)
+        self.assertIn('ISIN', e['offen'])
+        self.assertEqual(e['roic_isin'], 'US0000000000')
+        self.assertNotIn('original', e)
         self.assertIn('nicht eindeutig', B.quelle_holen(KAND, lambda t: None, prof(), JETZT)['offen'])
 
     def test_kurz_oder_fehlend(self):
@@ -145,6 +148,13 @@ class Ki(unittest.TestCase):
         c = Client([], tokens=10_000_000)
         z = B.ki_ergaenzen(self.titel, ['NYSE:TPR', 'NYSE:X'], c, self.kosten, JETZT)
         self.assertIn('Monatsbudget', z['grund'])
+        self.assertEqual(c.aufrufe, [])
+
+    def test_zeitgrenze(self):
+        zeiten = iter([0, B.KI_ZEIT_MAX_S + 1])
+        c = Client([])
+        z = B.ki_ergaenzen(self.titel, ['NYSE:TPR', 'NYSE:X'], c, self.kosten, JETZT, uhr=lambda: next(zeiten))
+        self.assertIn('Zeitgrenze', z['grund'])
         self.assertEqual(c.aufrufe, [])
 
     def test_unvollstaendig(self):

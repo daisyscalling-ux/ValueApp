@@ -66,3 +66,26 @@ Die Anzeige steht ganz oben in der Einzelanalyse unter „Das Unternehmen“, vo
 **Tests:**
 - `value_radar/story/test_beschreibung.py`: 16 Fälle.
 - valueapp-cf `tests/story.test.mjs`: 9 Fälle.
+
+### Messung nach dem ersten Lauf (09.12.2026, 21:10 UTC)
+
+- **Beschreibungen:** 1.308 von 1.340 Titeln (97,6 %). Offen sind 31 wegen ISIN-Abweichung und 1 ohne Beschreibung bei ROIC.
+- **KI:** 8 Aufrufe, 120 Titel zusammengefasst (alle 99 Kaufkandidaten), 0 Firmen und 49 einzelne Angaben verworfen.
+- **Kosten:** 0,024 $, rund 0,0002 $ je Titel. Alle Titel kosten etwa 0,25 $.
+- **Laufzeit:** 14 min, davon etwa 11 min ROIC-Abrufe.
+
+**Stichprobe** von 7 Zusammenfassungen gegen das Original (Tapestry, Novo Nordisk, Adobe, Fujikura, Shionogi, Bureau Veritas, Aedifica): Sie geben den Text sachlich wieder, ohne Zusätze.
+
+**Schwächen der Quelle:**
+- 239 von 243 „Besonderheiten“ sind nur Gründung und Sitz.
+- 71 von 120 Titeln nennen keine Kunden oder Regionen.
+- Bei Tapestry steht noch Stuart Weitzman, 2025 verkauft. Der Text ist teils älter als die Kennzahlen.
+
+Die App zeigt den Abschnitt deshalb seit 10.12.2026 als „Eckdaten laut Firma“. Stärken, Strategie und Aktualität folgen aus 10-K und Calls (Bausteine 2 und 3).
+
+**ISIN-Abweichungen (31):** Es geht um Aktiengattungen und ADRs (B-Aktien in Schweden und Dänemark, BRK.B, GOOG, HEN3, BF.B, US-Notierungen von BP, GSK, HSBC, Rio Tinto, Unilever, WPP).
+- Nach den bekannten ISINs führt das Universum bei einigen die ISIN der anderen Gattung, etwa STO:ERIC_B mit der A-Aktie, BRK.B mit BRK.A, GOOG mit GOOGL.
+- Bei SIX:ROP und MIL:ISP wirkt die Universum-ISIN dagegen richtig.
+- Seit 10.12.2026 wird die von ROIC gelieferte ISIN mitgeführt (`roic_isin`), nicht übernommen. Die Klärung folgt als eigene PR.
+
+**Seit 10.12.2026:** je Lauf bis 40 Stapel (600 Titel, etwa 0,12 $), Zeitgrenze 30 min für die KI, Timeout 60 min. Der Rückstand von 1.188 Titeln ist damit nach 2 Läufen abgebaut.

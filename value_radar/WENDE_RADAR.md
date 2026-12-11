@@ -6,39 +6,42 @@ Stand: 11.12.2026. Entscheidung des Nutzers: **erst messen, dann bauen**, und zw
 
 Micron stieg Anfang 2026 stark. Unser Werkzeug konnte das nicht erkennen. Bei Zyklikern und Wendefällen ist die Bewertung im Tal hoch (hohes oder negatives KGV, schwache Margen) und am Gipfel niedrig. Der Value-Score belohnt das Billige und ist damit für den Einstieg blind. Die Zyklusmitte (`zyklus_mitte_v1`) korrigiert nur den Gipfel.
 
-## Schritt 1: Daten (`wende_daten_v1`)
+## Schritt 1: Daten (`wende_daten_v2`, seit 12.12.2026)
 
-`risk_precompute/wende_daten.py`, Workflow `wende-daten.yml` (nur manuell). Je Titel aus ROIC v3:
+**v1 (11.12.2026) gescheitert.** ROIC lehnte den Quartals-Endpunkt beim ersten Titel mit HTTP 402 ab; Quartale sind nicht im Tarif. Der Lauf brach wie vorgesehen nach einem Versuch ab. Der Endpunkt wird nicht erneut angefragt.
 
-| Reihe | Umfang | Felder |
+**v2 (Entscheidung des Nutzers): SEC für US-Titel.** `risk_precompute/wende_daten.py`, Workflow `wende-daten.yml` (nur manuell, `SEC_USER_AGENT` und `ROIC_API_KEY`).
+
+| Reihe | Quelle | Umfang |
 |---|---|---|
-| Quartals-GuV | bis zu 24 Quartale, neuestes zuerst | Periodenende, Geschäftsjahr/-quartal, Währung, Umsatz, Bruttogewinn, operatives Ergebnis, EBITDA, Nettogewinn, EPS, verwässerte Aktien; Veröffentlichungsdatum, falls ROIC es liefert |
-| Wochenkurse | rund 6 Jahre | letzter `adj_close` je ISO-Woche |
+| Quartale | SEC companyfacts (US-GAAP, Formulare 10-Q/10-K) | bis zu 28 Quartale: Umsatz (Konzept in Rangfolge, mitgeschrieben), Bruttogewinn, operatives Ergebnis, Nettogewinn, verwässertes EPS |
+| Wochenkurse | ROIC v3 stock-prices | rund 6 Jahre, letzter `adj_close` je ISO-Woche |
 
-Prüfungen:
-- Identität aus dem Universum (`inputIdentity`), nur Titel mit geprüfter Identität in `cf_risk_coverage.json`.
-- Verworfen werden fremdes Symbol, umgerechnete Währung (`fx_applied`), Jahreszeilen und Zeilen ohne Periodenende.
-- Widersprüchliche Zeilen zu einer Periode oder ein Währungswechsel in der Reihe führen zu einem Fehler.
-- Fehlende Werte bleiben offen, nie 0.
-- Je Titel wird die `sha256` der Rohantworten gespeichert.
-- Erneuerung nach 30 Tagen. Fehler bekommen eine Abkühlzeit; bei 401/402/403/429 bricht der Lauf ab.
-- Ablage in `daten/wende/wende_daten.json.gz` (deterministisch komprimiert).
-- Aufwand: 3 bis 4 ROIC-Abrufe je Titel, rund 4.500 insgesamt, etwa 0,3 s Abstand. Voraussichtlich ein Lauf mit 55 Minuten Budget, sonst setzt der nächste fort.
+Regeln:
+- **Erster Stand.** Je Quartal gilt der zuerst eingereichte Wert mit Einreichungsdatum und Accession. Spätere Änderungen zählen nicht; so sieht der Backtest, was damals bekannt war.
+- **Q4 abgeleitet.** Q4 wird aus Geschäftsjahr minus drei lückenlose Einzelquartale gebildet, gekennzeichnet `q4_abgeleitet` und mit dem Einreichungsdatum des Jahresberichts. Das EPS für Q4 bleibt offen.
+- **Widersprüche verworfen.** Haben die Fakten eines Quartals am selben ersten Einreichungstag zwei verschiedene Werte, wird die Periode verworfen. Ebenso werden vor Periodenende datierte Fakten verworfen.
+- **Identität.** Geprüfte Identität aus `cf_risk_coverage.json`. CIK aus der SEC-Tickerliste (mehrdeutige Notierungen ausgeschlossen); sie muss zur CIK im Universum passen, sonst gilt `cikConflict`. Die CIK gehört zu `inputIdentity`.
+- **Offen statt 0.** Fehlende Werte bleiben offen.
+- **Herkunft und Abbruch.** Je Titel `sha256` für SEC- und Kursantwort. Fehler werden mit Stufe protokolliert (`sec` oder `kurse`); bei 401/402/403/429 bricht der Lauf ab.
+- **Abstände.** SEC mindestens 0,6 s, ROIC mindestens 0,3 s zwischen Anfragen.
 
-Tests: `test_wende_daten.py` (6 Fälle: Identität, fremdes Symbol, fx, Konflikt, Währungswechsel, keine Null, Wochenbildung, Erneuerung, Identitätswechsel, ungültige ISIN, Duplikat, veraltete Abdeckung, Abkühlung, Abbruch bei 429, deterministische Ablage).
+**Umfang:** 517 von 1.342 Titeln haben eine CIK, darunter 109 Zykliker. Nicht-US-Titel bleiben im Backtest offen.
+
+Tests: `test_wende_daten.py` mit 7 Fällen: erster Stand statt späterer Änderung, Q4-Ableitung und Lücke, Halbjahreswerte ausgeschlossen, Widerspruch am selben Tag, Konzept-Rangfolge, fremde CIK, fehlende Zuordnung, CIK-Konflikt, v1-Cache verworfen, Fehlerstufe mit Abbruch und Abkühlung, Wochenbildung, Ablage.
 
 ## Schritt 2: Messplan (vor Sicht der Daten festgelegt)
 
 Damit die Regeln nicht an die Ergebnisse angepasst werden, stehen Signale, Zielgröße und Aufteilung hier **vor** dem ersten Datenabruf.
 
-**Zeitpunkt der Kenntnis.** ROIC liefert kein Veröffentlichungsdatum. Ein Quartal gilt erst **60 Tage nach Periodenende** als bekannt. Gegenprobe mit 90 Tagen; ändert sich das Ergebnis deutlich, gilt der vorsichtigere Wert. Liefert ROIC doch ein Datum, wird es verwendet.
+**Zeitpunkt der Kenntnis.** Ein Quartal gilt ab dem **Einreichungsdatum bei der SEC** als bekannt, genauer ab dem spätesten Einreichungsdatum seiner verwendeten Werte. Gegenprobe: Kenntnis erst eine Woche später.
 
 **Signale je Titel und Stichtag** (Stichtage: jedes Quartalsende, Kurse zum Freitag davor):
 
 | Kürzel | Signal | Regel |
 |---|---|---|
-| M | Marge dreht | EBITDA-Marge der letzten vier Quartale (TTM) steigt zweimal in Folge, nachdem sie zuvor gefallen war |
-| T | Marge im Tal | TTM-EBITDA-Marge unter dem Mittel der verfügbaren Quartale (mindestens 12) |
+| M | Marge dreht | **operative** Marge der letzten vier Quartale (TTM) steigt zweimal in Folge, nachdem sie zuvor gefallen war |
+| T | Marge im Tal | operative TTM-Marge unter dem Mittel der verfügbaren Quartale (mindestens 12) |
 | U | Umsatz beschleunigt | Wachstum gegenüber dem Vorjahresquartal zweimal in Folge höher als im Quartal davor, zuletzt über 0 |
 | G | Gewinn dreht | TTM-EPS steigt zweimal in Folge nach vorherigem Rückgang |
 | K | Kurs stark | Kurs über dem 40-Wochen-Schnitt und 26-Wochen-Rendite über dem Median des Universums |
@@ -57,8 +60,11 @@ Gemessen werden die Einzelsignale und vorab festgelegte Kombinationen: M+U, M+T,
 
 **Aufteilung.** Signale vor dem 01.01.2024 dienen der Entwicklung, Signale ab 2024 der Prüfung. Ein Signal kommt nur in den Radar, wenn es **in beiden Zeiträumen** über der Basisrate liegt. Ein Signal, das nur in der Entwicklung trägt, gilt als Zufall.
 
+**Änderung am Plan vom 12.12.2026, vor Sicht der Daten.** Die SEC weist kein EBITDA aus, daher gilt für M und T die operative Marge statt der EBITDA-Marge. Statt 60 Tagen Verzug gilt das echte Einreichungsdatum. Gemessen wird nur an US-Titeln. Die Basisrate („oberstes Fünftel“) bezieht sich auf das US-Universum.
+
 **Verzerrungen, die das Ergebnis schöner machen können:**
 - **Überlebende:** Gemessen wird das heutige Universum. Firmen, die nach einer vermeintlichen Wende verschwunden sind, fehlen. Treffer werden dadurch überschätzt. Das wird im Ergebnis genannt und nicht herausgerechnet.
-- **Nachträglich geänderte Zahlen:** ROIC liefert den heutigen Stand der Abschlüsse, nicht den damals veröffentlichten.
+- **Nachträglich geänderte Zahlen:** Kein Problem bei den Quartalen; sie stehen mit dem ersten Einreichungsstand. Die Kurse sind nachträglich um Dividenden und Splits bereinigt, was für Renditen gewollt ist.
+- **Nur US:** Ergebnisse gelten zunächst nur für US-Titel und sind nicht ohne Weiteres auf Europa oder Japan übertragbar.
 - **Keine Analystenrevisionen:** Revisionen sind vermutlich das stärkste Wendesignal, liegen aber erst seit 13.10.2026 als Tagesstände vor. Sie werden ab dann vorwärts gemessen und nicht rückwirkend geschätzt.
 - **Mehrfachtests:** Bei 11 Signalen und Kombinationen ist ein Zufallstreffer wahrscheinlich. Deshalb die Prüfung im zweiten Zeitraum.

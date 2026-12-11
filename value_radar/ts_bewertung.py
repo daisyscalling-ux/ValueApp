@@ -52,6 +52,7 @@ DIAGNOSE = ("price", "currency", "shares_out", "market_cap", "enterprise_value",
 
 
 ZYKLIK_METHODE = "margin_cv_v1"
+JAHRESREIHE_METHODE = "zyklus_jahresreihe_v1"
 
 
 def zyklik(diagnose):
@@ -59,8 +60,12 @@ def zyklik(diagnose):
     und defensive Sektoren aus). Nur mit Margenreihe; das alte Flag _ist_zyklisch wird nicht mehr weitergegeben."""
     if not isinstance(diagnose, dict) or not isinstance(diagnose.get("margen"), list):
         return None
-    return {"method": ZYKLIK_METHODE, "margins": _sauber(diagnose["margen"]), "cv": _sauber(diagnose.get("variationskoeffizient")),
-            "cyclical": bool(diagnose.get("zyklisch")), "years": diagnose.get("jahre")}
+    out = {"method": ZYKLIK_METHODE, "margins": _sauber(diagnose["margen"]), "cv": _sauber(diagnose.get("variationskoeffizient")),
+           "cyclical": bool(diagnose.get("zyklisch")), "years": diagnose.get("jahre")}
+    # Seit 11.12.2026 (zyklus_jahresreihe_v1): Jahresreihe mit Umsatz, EBITDA und Margen fuer die Zyklusmitte.
+    if isinstance(diagnose.get("jahresreihe"), list) and diagnose["jahresreihe"]:
+        out["history"] = {"method": JAHRESREIHE_METHODE, "rows": _sauber(diagnose["jahresreihe"])}
+    return out
 
 
 # Seit 17.11.2026 (Entscheidung des Nutzers): Diese Felder nimmt die App nur von ROIC. Fehlen sie dort, fuellt

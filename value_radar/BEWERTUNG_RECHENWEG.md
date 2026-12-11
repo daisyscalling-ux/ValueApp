@@ -1236,3 +1236,20 @@ z ist der kleinste Zusatzfaktor. Bei z = 1 gilt die alte Rechnung, bei z = 0 die
 **Grenzen.** ARES bleibt deutlich unter dem alten Wert, weil das begründete KGV und die Buchwert-Methode beide niedrig liegen. Ob 102 näher an der Wahrheit liegt als 148, misst der Probelauf nicht. Er zeigt nur, dass eine Methode mit 36 % Gewicht nicht mehr allein über den Wert entscheidet.
 
 Tests: `tests/kgv-anteilig-median.test.mjs` (5 Fälle: z = 0, z = 1, Stetigkeit, Medianabstand, Randfälle).
+
+## 11.12.2026 · Jahresreihe für die Zyklusmitte (zyklus_jahresreihe_v1, Schritt A, ohne Wirkung)
+
+**Anlass.** Der Nutzer hat entschieden, dass der Fair Value von Zyklikern zur Zyklusmitte gerechnet wird statt auf dem aktuellen EBITDA. Bisher begrenzt das Zykliker-Playbook nur das Multiple auf 8,5 × EBITDA; das EBITDA selbst bleibt das aktuelle. Micron: Nettomarge 63,8 % gegen 16,1 % im Fünfjahresmittel, Fair Value 818 $ bei 710 $ Kurs, Urteil „kauf“. Insgesamt laufen 292 Titel im Zykliker-Playbook; bei 44 liegt die aktuelle Nettomarge beim Doppelten des Mittels oder darüber.
+
+**Warum zuerst nur Daten.** Ein Probelauf mit der Nettomargenreihe (`margin_cv_v1`) zeigte zwei Fehler dieser Basis:
+
+1. Abschreibungen auf Firmenwerte und Sonderjahre verzerren das Mittel. Take-Two hat −79,5 % und −70 % Nettomarge, Boeing liegt fünf Jahre unter null. Die Verschiebung strich dort EV/EBITDA und Ertragskraftwert. Der Fair Value stieg dann, weil Analystenziel und Buchwert übrig blieben: Take-Two +268 %, Boeing +238 %, DoorDash +212 %.
+2. Bei 15 Titeln liegt die Nettomarge über der EBITDA-Marge, etwa durch Veräußerungsgewinne. Die Nettomarge taugt dann nicht als Maß für das operative Geschäft.
+
+Die passende Basis ist die EBITDA-Marge je Jahr. Sie kommt aus demselben ROIC-Abruf (`kennzahl_historie`), wurde bisher aber nicht weitergegeben.
+
+**Regel.** `valuation.zyklus_jahresreihe` legt je Geschäftsjahr folgende Felder an: Jahr, Stichtag, Umsatz, EBITDA, EBITDA-Marge (nur bei positivem Umsatz, sonst offen, nie 0), operative Marge und Nettomarge. Das neueste Jahr steht zuerst, höchstens zehn Jahre; bei doppelten Jahren gilt das erste. Die Reihe geht als `cyclicality.history` (`zyklus_jahresreihe_v1`) in Scanner-Eingabe und Universum. Nettomargenreihe, Variationskoeffizient und Playbook-Zuordnung bleiben unverändert. Es entstehen keine zusätzlichen Abrufe.
+
+**Wirkung.** Keine auf Fair Value, Score oder Urteil. Schritt B (Fair Value zur Zyklusmitte auf der EBITDA-Margenreihe, mit Schutz gegen steigende Werte durch wegfallende Methoden) folgt nach dem nächsten Lauf von `precompute-3tage`, mit Probelauf auf den echten Reihen.
+
+Tests: `tests/test_ts_bewertung.py`, `test_zyklus_jahresreihe_exported_with_cyclicality` (Reihenfolge, Duplikat, Umsatz 0, NaN, Begrenzung auf zehn Jahre, Export nur mit Reihe).

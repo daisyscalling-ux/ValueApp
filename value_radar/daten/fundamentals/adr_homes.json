@@ -92,7 +92,7 @@
    ],
    "market": {
     "currency": "GBP",
-    "quote_at": "2026-12-10T17:15:45+00:00",
+    "quote_at": "2026-12-11T07:20:00+00:00",
     "source": "Yahoo Finance",
     "source_url": "https://finance.yahoo.com/quote/ULVR.L/",
     "name": "Unilever PLC",
@@ -215,7 +215,7 @@
    }
   }
  },
- "generatedAt": "2026-12-11T00:47:01.276467+00:00",
+ "generatedAt": "2026-12-11T07:52:58.238076+00:00",
  "report": {
   "targets": 4,
   "resolved": 4,

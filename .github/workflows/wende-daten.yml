@@ -1,0 +1,47 @@
+name: wende-daten
+# Wende-Radar, Datengrundlage (wende_daten_v1, value_radar/risk_precompute/wende_daten.py, seit 11.12.2026): je Titel bis zu
+# 24 Quartals-GuVs und Wochenkurse (6 Jahre) aus ROIC v3 fuer den Backtest. Aendert keine Bewertung und keinen Score.
+# Fortsetzbar: Jeder Lauf arbeitet hoechstens 55 Minuten und setzt beim naechsten fort; Erneuerung nach 30 Tagen.
+# Nur manuell, bis die Messung entschieden ist.
+on:
+  workflow_dispatch: {}
+concurrency:
+  group: wende-daten
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  daten:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Regeln testen (ohne Netz)
+        run: python -m unittest discover -s value_radar/risk_precompute -p 'test_wende_daten.py' -v
+      - name: Quartale und Wochenkurse holen
+        env:
+          ROIC_API_KEY: ${{ secrets.ROIC_API_KEY }}
+          WENDE_DATEN_BUDGET_S: '3300'
+        run: python value_radar/risk_precompute/wende_daten.py
+      - name: Ergebnis speichern
+        if: always() && !cancelled()
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s value_radar/daten/wende/wende_daten.json.gz || { echo 'Keine Daten geschrieben'; exit 0; }
+          git config user.name 'value-radar-bot'
+          git config user.email 'bot@value-radar'
+          git add value_radar/daten/wende/wende_daten.json.gz
+          git diff --cached --quiet && exit 0
+          git commit -m 'Wende-Radar: Quartale und Wochenkurse [skip ci]'
+          for attempt in 1 2 3 4; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep $((attempt * 10))
+          done
+          echo '::error::Push nach 4 Versuchen abgelehnt'
+          exit 1

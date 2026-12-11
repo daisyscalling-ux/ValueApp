@@ -1130,6 +1130,10 @@ def get_fundamentals(ticker: str, deep: bool = False) -> dict[str, Any]:
                     if merged.get("net_income") and merged.get("revenue"):
                         _akt = merged["net_income"] / merged["revenue"]
                     _z = _v2.zyklisch_aus_margen(_margen, _akt)
+                    # Jahresreihe fuer die Zyklusmitte (seit 11.12.2026, Schritt A): Umsatz, EBITDA und Margen je
+                    # Geschaeftsjahr aus demselben Abruf. EBITDA-Margen sind frei von Firmenwert-Abschreibungen, die
+                    # die Nettomarge verzerren (Take-Two: -80 %). Noch ohne Wirkung auf Bewertung oder Score.
+                    _z["jahresreihe"] = _v2.zyklus_jahresreihe(_hist)
                     merged["_zyklus_diagnose"] = _z
                     if _z.get("zyklisch"):
                         merged["_ist_zyklisch"] = True

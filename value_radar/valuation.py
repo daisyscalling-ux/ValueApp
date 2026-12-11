@@ -220,6 +220,41 @@ def zyklisch_aus_margen(margen, aktuelle_marge=None,
     }
 
 
+def zyklus_jahresreihe(historie) -> list:
+    """Jahresreihe fuer die Zyklusmitte (zyklus_jahresreihe_v1): je Geschaeftsjahr Umsatz, EBITDA und die Margen,
+    neuestes Jahr zuerst, hoechstens zehn Jahre. EBITDA-Marge nur bei positivem Umsatz, sonst None (nie 0).
+    Doppelte Jahre: das erste (neueste) gilt."""
+    def _z(x):
+        try:
+            v = float(x)
+        except (TypeError, ValueError):
+            return None
+        return v if math.isfinite(v) else None
+    out, gesehen = [], set()
+    for z in historie or []:
+        if not isinstance(z, dict):
+            continue
+        try:
+            jahr = int(z.get("jahr"))
+        except (TypeError, ValueError):
+            continue
+        if jahr in gesehen:
+            continue
+        gesehen.add(jahr)
+        umsatz, ebitda = _z(z.get("revenue")), _z(z.get("ebitda"))
+        out.append({
+            "year": jahr,
+            "end": (str(z.get("datum") or "")[:10] or None),
+            "revenue": umsatz,
+            "ebitda": ebitda,
+            "ebitda_margin": (round(ebitda / umsatz, 6) if (ebitda is not None and umsatz and umsatz > 0) else None),
+            "operating_margin": (round(_z(z.get("oper_margin")), 6) if _z(z.get("oper_margin")) is not None else None),
+            "net_margin": (round(_z(z.get("profit_margin")), 6) if _z(z.get("profit_margin")) is not None else None),
+        })
+    out.sort(key=lambda r: -r["year"])
+    return out[:10]
+
+
 def wacc(beta, market_cap, total_debt, tax_rate=None) -> float:
     tax_rate = V["tax_rate"] if tax_rate is None else tax_rate
     re = V["risk_free_rate"] + (beta or V["default_beta"]) * V["equity_risk_premium"]

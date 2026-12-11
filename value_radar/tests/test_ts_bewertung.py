@@ -330,4 +330,24 @@ class AppRechenweg(unittest.TestCase):
         T.anwenden(a,risiko={});T.anwenden(b,risiko={})
         self.assertEqual(a[0]['playbook'],'cyclical');self.assertEqual(b[0]['playbook'],'quality','defensive sector excluded')
 
+    def test_zyklus_jahresreihe_exported_with_cyclicality(self):
+        import valuation
+        hist=[{'jahr':2024,'datum':'2024-08-29','revenue':25e9,'ebitda':8e9,'oper_margin':0.05,'profit_margin':0.031},
+              {'jahr':2026,'datum':'2026-09-03','revenue':100e9,'ebitda':81.7e9,'oper_margin':0.70,'profit_margin':0.638},
+              {'jahr':2025,'datum':'2025-08-28','revenue':37e9,'ebitda':15e9,'oper_margin':0.26,'profit_margin':0.228},
+              {'jahr':2026,'datum':'2026-01-01','revenue':1.0,'ebitda':1.0},           # doppeltes Jahr: erstes gilt
+              {'jahr':2023,'revenue':0,'ebitda':-1e9,'profit_margin':-0.375},          # Umsatz 0: keine Marge, nie 0
+              {'jahr':None,'revenue':1e9},                                              # ohne Jahr verworfen
+              {'jahr':2022,'revenue':30e9,'ebitda':float('nan'),'profit_margin':0.28}]
+        r=valuation.zyklus_jahresreihe(hist)
+        self.assertEqual([z['year'] for z in r],[2026,2025,2024,2023,2022],'neuestes Jahr zuerst, Duplikat und Jahr ohne Wert verworfen')
+        self.assertAlmostEqual(r[0]['ebitda_margin'],0.817);self.assertEqual(r[0]['end'],'2026-09-03')
+        self.assertIsNone(r[3]['ebitda_margin']);self.assertIsNone(r[4]['ebitda']);self.assertIsNone(r[4]['ebitda_margin'])
+        self.assertEqual(len(valuation.zyklus_jahresreihe([{'jahr':2000+i,'revenue':1,'ebitda':1} for i in range(15)])),10)
+        diag={**valuation.zyklisch_aus_margen([0.638,0.228,0.031,-0.375,0.28]),'jahresreihe':r}
+        z=T.zyklik(diag)
+        self.assertEqual(z['history']['method'],'zyklus_jahresreihe_v1');self.assertEqual(z['history']['rows'][0]['year'],2026)
+        self.assertEqual(z['margins'],diag['margen'],'Nettomargenreihe und cv unverändert')
+        self.assertNotIn('history',T.zyklik(valuation.zyklisch_aus_margen([0.28,-0.15,0.05,0.30,0.10])),'ohne Jahresreihe kein Feld')
+
 if __name__=='__main__':unittest.main()

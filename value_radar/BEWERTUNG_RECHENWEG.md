@@ -1253,3 +1253,63 @@ Die passende Basis ist die EBITDA-Marge je Jahr. Sie kommt aus demselben ROIC-Ab
 **Wirkung.** Keine auf Fair Value, Score oder Urteil. Schritt B (Fair Value zur Zyklusmitte auf der EBITDA-Margenreihe, mit Schutz gegen steigende Werte durch wegfallende Methoden) folgt nach dem nächsten Lauf von `precompute-3tage`, mit Probelauf auf den echten Reihen.
 
 Tests: `tests/test_ts_bewertung.py`, `test_zyklus_jahresreihe_exported_with_cyclicality` (Reihenfolge, Duplikat, Umsatz 0, NaN, Begrenzung auf zehn Jahre, Export nur mit Reihe).
+
+## 11.12.2026 · Fair Value zur Zyklusmitte (zyklus_mitte_v1, Schritt B, Entscheidung des Nutzers)
+
+**Anlass.** Zykliker wurden auf ihrem aktuellen EBITDA bewertet; das Playbook begrenzte nur das Multiple auf 8,5. Am Gipfel sahen sie dadurch billig aus. Micron: EBITDA-Marge 81,7 % gegen 46,8 % im Schnitt 2022–2026, Urteil „kauf“.
+
+**Regel** (`zyklusMitte`, `zyklusFund` in `valuation.ts`, App und Pipeline identisch):
+
+| Schritt | Regel |
+|---|---|
+| Geltung | nur Playbook „cyclical“ |
+| Basis | EBITDA-Marge der jüngsten bis zu 5 **aufeinanderfolgenden** Geschäftsjahre aus `cyclicality.history` (`zyklus_jahresreihe_v1`); ein Loch beendet die Reihe |
+| Mindestens | 4 Jahre; das jüngste Jahr höchstens 2 Kalenderjahre alt; jede Marge innerhalb ±100 % |
+| Verschiebung | d = EBITDA-Marge heute (EBITDA ÷ Umsatz) − Schnitt |
+| Wirkung | EBITDA_mitte = EBITDA − d × Umsatz; operative Marge − d. Gilt für EV/EBITDA, Ertragskraftwert und Forward-EV/EBITDA |
+| Abwärts (d > 0) | immer |
+| Aufwärts (d < 0) | nur bei schwankender Nettomarge (`dataCyclical`) **und** zyklischer Branche nach der Playbook-Liste (`branchenZyklisch`) |
+| Schutzregel | Senkt die Verschiebung das EBITDA, darf der Fair Value nicht über dem Wert ohne Verschiebung liegen; bei Anhebung nicht darunter. Greift sie, gilt der Wert ohne Verschiebung (`geschuetzt`) |
+| Offen | fehlende, kurze, lückenhafte, veraltete oder unplausible Reihe, fehlender Umsatz oder fehlendes EBITDA: keine Verschiebung, gelber Hinweis „Zyklusmitte offen“ mit Grund |
+
+Die Einzelanalyse zeigt unter „Berechnung und Datenqualität“ Marge heute, Schnitt mit Jahren, Verschiebung und gegebenenfalls die Schutzregel. Scanner und Universum führen das Feld `fv_zyklus_mitte`.
+
+**Warum die EBITDA-Marge.** Ein erster Probelauf mit der Nettomarge hob den Fair Value bei Take-Two (+268 %), Boeing (+238 %) und DoorDash (+212 %). Der Grund waren Firmenwert-Abschreibungen: Durch sie fielen EV/EBITDA und Ertragskraftwert weg, übrig blieben Analystenziel und Buchwert. Die EBITDA-Marge enthält diese Abschreibungen nicht.
+
+**Warum die Schutzregel.** Die Gewichtung der Methoden ist nicht monoton. Fällt eine Methode weg oder rückt sie an den Median, bekommen Analystenziel und Buchwert mehr Gewicht. Dann kann eine Absenkung des EBITDA den Fair Value heben. Das geschah im Probelauf bei 25 Absenkungen und 9 Anhebungen. Die Regel lässt den Wert in diesen Fällen unverändert, statt ihn in die falsche Richtung zu bewegen.
+
+**Verzerrungen.**
+- **Anhebung.** Ohne die Branchenbedingung hob die Regel Firmen, deren Marge strukturell sinkt: WPP +45 %, Telefónica +28 %, Hasbro +24 %. Mit der Bedingung entfallen diese Fälle. Die Kehrseite: Zykliker außerhalb der Branchenliste werden im Tal nicht angehoben, z. B. Halbleiter, deren Branchenbezeichnung „Semiconductors“ nicht auf der Liste steht. Der Fehler geht damit in die vorsichtige Richtung.
+- **Fünf Jahre.** Ein Schnitt über fünf Jahre enthält Sonderphasen. Airlines tragen die Coronajahre, japanische Reedereien den Frachtboom 2021/22. Bei den Reedereien war das jüngste Fünfjahresfenster schon weitgehend normal: Kawasaki Kisen −3 %, Mitsui O.S.K. unverändert (Schutzregel), Nippon Yusen +4 %. Längere Reihen hat ROIC für die meisten Titel nicht (1.281 Titel mit 5 Jahren, 40 mit 4).
+- **Ausgangspunkt.** Die heutige Marge stammt aus den letzten zwölf Monaten, der Schnitt aus Geschäftsjahren. Fällt der Gipfel in die letzten Quartale, ist er im Schnitt noch kaum enthalten.
+
+**Probelauf** auf dem Universum vom 11.12.2026, 18:37 UTC. Der Fair Value wurde aus den exportierten Methodenwerten, EV/EBITDA, Nettoschulden/EBITDA und EBITDA-Marge nachgerechnet; die Nachrechnung trifft den heutigen Fair Value bei 288 von 288 Zyklikern auf 1 %. Die Rohdaten der Pipeline brauchen den ROIC-Schlüssel und liegen lokal nicht vor.
+
+| Wirkung auf 288 Zykliker | Anzahl |
+|---|---:|
+| Zyklusmitte offen (2 ohne Reihe, 2 zu kurz, 3 Marge außerhalb ±100 %, 9 EBITDA nicht nachrechenbar) | 16 |
+| Fair Value ≥ 30 % niedriger | 9 |
+| 10–30 % niedriger | 38 |
+| 1–10 % niedriger | 61 |
+| unverändert (±1 %) | 146 |
+| 1–10 % höher | 6 |
+| 10–30 % höher | 11 |
+| ≥ 30 % höher | 1 |
+
+| Titel | Urteil heute | Fair Value vorher | nachher | Kurs | EBITDA-Marge heute / Schnitt |
+|---|---|---:|---:|---:|---|
+| Micron | kauf | 817,87 | 518,39 | 761,72 | 81,7 % / 46,8 % |
+| SanDisk | beobachten | 112,71 | 88,74 | 85,99 | 61,9 % / 3,9 % |
+| Hochschild | kauf | 5,05 | 3,69 | 4,32 | 47,2 % / 34,4 % |
+| Mitsui Kinzoku | kauf | 1.603,96 | 1.159,82 | 1.161,50 | 21,2 % / 13,7 % |
+| IAG | beobachten | 9,11 | 5,08 | 4,71 | 23,0 % / 13,5 % |
+| Newmont | meiden | 93,47 | 61,30 | 108,94 | 59,4 % / 30,1 % |
+| Take-Two | meiden | 78,89 | 78,89 (Schutzregel) | 233,29 | 17,6 % / −7,7 % |
+| ArcelorMittal | beobachten | 78,52 | 91,38 | 54,90 | 10,7 % / 13,8 % |
+| Mosaic | beobachten | 50,10 | 57,22 | 21,11 | 15,5 % / 20,7 % |
+
+Von 11 Zyklikern mit Urteil „kauf“ haben nachher 4 keinen positiven Abstand zum Fair Value mehr: Micron, Hochschild, Mitsui Kinzoku (0 %) und Palantir (unverändert −70 %). Bei Zyklikern mit „kauf“ oder „beobachten“ sinkt die Zahl mit positivem Abstand von 65 auf 59. Das Urteil selbst berechnet die App aus weiteren Bausteinen. Den tatsächlichen Wechsel zeigt der nächste Lauf.
+
+**Grenzen.** Der Python-Rechenweg (`python-v1`, nur bei Ausfall der TS-Rechnung; am 11.12.2026 bei 0 von 1.342 Titeln) kennt die Zyklusmitte nicht. Das 12-Monats-Ziel aus Gewinn × KGV und der Konsens-EPS bleiben unverändert; bei Micron erwartet der Konsens 183 $ EPS. Die Lage im Zyklus geht noch nicht in den Risikoscore ein (nächster Schritt).
+
+Tests: `tests/zyklus-mitte.test.mjs` in valueapp-cf (6 Fälle, darunter Gipfel, Tal mit und ohne Branche, Lücke, veraltete Reihe, Werte außerhalb des Bereichs, Schutzregel); Pipeline `test_ts_bewertung.py` mit gebautem Scanner (23 Tests).

@@ -67,6 +67,8 @@ export function scannerFields(input:Fund&Row,peerRows:Row[]|null=null,riskCovera
   quantum:blocked?null:e.q.score,target_12m:blocked?null:r2(e.kz?.ziel),
   valuation_issues:blocked?check.issues:fv.kern_ausfall?.offen?[fv.kern_ausfall.grund]:[],
   fv_kern_ausfall:fv.kern_ausfall?{methode:'fv_kernausfall_v1',...fv.kern_ausfall}:null,
+  // Zyklusmitte (zyklus_mitte_v1, seit 11.12.2026): Basis, Verschiebung und Schutzregel für Scanner und Messung.
+  fv_zyklus_mitte:fv.zyklus_mitte??null,
   market_cap:r2(norm.market_cap),market_cap_source:norm.market_cap_source??null,share_count_basis:norm.share_count_basis??null,
   annual_supplement_applied:!!norm.annual_supplement_applied,supplement_annual_end:norm.supplement_annual_end??null,supplement_retained_fields:norm.supplement_retained_fields??null,
   expectation_gap:expectationGap(norm,(e.scores as Row)._health_profile??null,blocked),

@@ -48,7 +48,11 @@ export interface Fund {
   '52w_high'?: number | null; '52w_low'?: number | null;
   _ist_zyklisch?: boolean; currency?: string;
   /** Datenbasierte Zyklik der Pipeline (cf_universum.json: cyclicality), Pruefung in dataCyclical. */
-  _cyclicality?: { method?: string; margins?: number[]; cv?: number; cyclical?: boolean } | null;
+  _cyclicality?: { method?: string; margins?: number[]; cv?: number; cyclical?: boolean;
+    /** Jahresreihe (zyklus_jahresreihe_v1, seit 11.12.2026), Basis der Zyklusmitte. */
+    history?: { method?: string; rows?: { year: number; revenue?: number | null; ebitda?: number | null; ebitda_margin?: number | null }[] } | null } | null;
+  /** Intern: Fair Value ohne Zyklusmitte (Schutzregel in fairValue). */
+  _zyklus_roh?: boolean;
   /** Gepruefte Volatilitaet (letzte 252 Handelstage, annualisiert) aus der bereinigten Kurshistorie des Risikoscores. */
   _measured_vol?: { vol: number; last: string; observations: number; short: boolean } | null;
   /** Herkunft der Cash-Conversion (cash-conversion.ts), z. B. '5 Geschaeftsjahre bis 2025-12-31, ROIC'. */
@@ -158,6 +162,92 @@ export function dataCyclical(fund: Fund): boolean {
   if (!((robustMarginCv(xs) ?? 0) > CYCLICALITY_THRESHOLD)) return false;
   const sector = normalisierenSektor(fund.sector, fund.industry);
   return sector !== "Financial Services" && !DEFENSIVE_SECTORS.has(sector);
+}
+
+/** Fair Value zur Zyklusmitte (zyklus_mitte_v1, seit 11.12.2026, Entscheidung des Nutzers). Bei Zyklikern rechneten
+ *  EV/EBITDA und Ertragskraftwert mit dem aktuellen (Gipfel-)EBITDA; nur das Multiple war auf 8,5 begrenzt. Micron hatte
+ *  so 81,7 % EBITDA-Marge gegen 46,8 % im Fünfjahresmittel. Jetzt wird EBITDA (und EBIT) um den Abstand der heutigen
+ *  EBITDA-Marge zum Mittel der letzten bis zu ZM_JAHRE aufeinanderfolgenden Geschäftsjahre verschoben:
+ *    EBITDA_mitte = EBITDA − (EBITDA-Marge heute − Schnitt) × Umsatz;  operative Marge entsprechend.
+ *  Basis ist die EBITDA-Marge (zyklus_jahresreihe_v1), nicht die Nettomarge: Firmenwert-Abschreibungen und Sondergewinne
+ *  verzerrten die Nettomarge (Probelauf: Take-Two +268 %). Abwärts bei jedem Zykliker mit prüfbarer Reihe; aufwärts nur bei
+ *  nachgewiesener Margenschwankung (dataCyclical) und zyklischer Branche (branchenZyklisch), sonst würde struktureller
+ *  Niedergang als Tal gelesen. Schutz in
+ *  fairValue: Eine Absenkung darf den Fair Value nicht erhöhen (wegfallende Methoden), eine Anhebung ihn nicht senken. */
+export const ZYKLUS_MITTE_METHODE = "zyklus_mitte_v1", ZYKLUS_REIHE_METHODE = "zyklus_jahresreihe_v1";
+/** Höchstens so viele Jahre im Schnitt, mindestens ZM_MIN_JAHRE; jüngstes Jahr höchstens ZM_MAX_ALTER Jahre alt. */
+export const ZM_JAHRE = 5, ZM_MIN_JAHRE = 4, ZM_MAX_ALTER = 2;
+export interface ZyklusMitte {
+  methode: string; angewandt: boolean; grund: string | null;
+  marge_heute: number | null; marge_schnitt: number | null; jahre: number | null; von: number | null; bis: number | null;
+  verschiebung: number | null; richtung: "abwaerts" | "aufwaerts" | "keine" | null;
+  ebitda_gemeldet: number | null; ebitda_mitte: number | null;
+  /** fairValue: Fair Value ohne Zyklusmitte und ob der Schutz gegriffen hat. */
+  fv_ohne?: number | null; geschuetzt?: boolean;
+}
+function zmOffen(grund: string, extra: Partial<ZyklusMitte> = {}): ZyklusMitte {
+  return { methode: ZYKLUS_MITTE_METHODE, angewandt: false, grund, marge_heute: null, marge_schnitt: null, jahre: null, von: null, bis: null,
+    verschiebung: null, richtung: null, ebitda_gemeldet: null, ebitda_mitte: null, ...extra };
+}
+export function zyklusMitte(fund: Fund, preset: Playbook, heute = new Date()): ZyklusMitte | null {
+  if (preset !== "cyclical" || fund._zyklus_roh) return null;
+  const h = fund._cyclicality?.history;
+  if (!h || h.method !== ZYKLUS_REIHE_METHODE || !Array.isArray(h.rows)) return zmOffen("EBITDA-Jahresreihe fehlt");
+  // Jüngste aufeinanderfolgende Jahre mit EBITDA-Marge, neuestes zuerst; ein Loch beendet die Reihe.
+  const rows = [...h.rows].filter((r) => r && Number.isInteger(r.year)).sort((a, b) => b.year - a.year);
+  const xs: number[] = []; const jahre: number[] = [];
+  for (const r of rows) {
+    if (jahre.length && r.year !== jahre[jahre.length - 1] - 1) break;
+    const m = r.ebitda_margin;
+    if (typeof m !== "number" || !Number.isFinite(m)) break;
+    if (Math.abs(m) > 1) return zmOffen(`EBITDA-Marge ${r.year} außerhalb von ±100 %`);
+    xs.push(m); jahre.push(r.year);
+    if (xs.length >= ZM_JAHRE) break;
+  }
+  if (xs.length < ZM_MIN_JAHRE) return zmOffen(`EBITDA-Marge für weniger als ${ZM_MIN_JAHRE} aufeinanderfolgende Jahre`);
+  if (jahre[0] < heute.getUTCFullYear() - ZM_MAX_ALTER) return zmOffen(`jüngstes Geschäftsjahr der Reihe (${jahre[0]}) älter als ${ZM_MAX_ALTER} Jahre`);
+  const schnitt = xs.reduce((a, b) => a + b, 0) / xs.length;
+  const periode = { marge_schnitt: schnitt, jahre: xs.length, von: jahre[jahre.length - 1], bis: jahre[0] };
+  const rev = fund.revenue, ebitda = fund.ebitda;
+  if (!(typeof rev === "number" && rev > 0) || typeof ebitda !== "number" || !Number.isFinite(ebitda)) return zmOffen("Umsatz oder EBITDA fehlt", periode);
+  const heuteM = ebitda / rev;
+  const basis = { ...periode, marge_heute: heuteM, ebitda_gemeldet: ebitda };
+  if (Math.abs(heuteM) > 1) return zmOffen("EBITDA-Marge heute außerhalb von ±100 %", basis);
+  let d = heuteM - schnitt;
+  let richtung: ZyklusMitte["richtung"] = d > 0 ? "abwaerts" : d < 0 ? "aufwaerts" : "keine";
+  let grund: string | null = null;
+  // Anhebung nur bei nachgewiesener Margenschwankung UND zyklischer Branche: Probelauf 11.12.2026 hob sonst Werbeagentur,
+  // Telekom und Spielwaren (WPP +45 %, Telefónica +28 %, Hasbro +24 %), deren Marge strukturell sinkt.
+  if (d < 0 && !(dataCyclical(fund) && branchenZyklisch(fund))) { d = 0; richtung = "keine"; grund = "Marge unter dem Schnitt, aber nicht nachweislich zyklisch (Margenschwankung und zyklische Branche verlangt): keine Anhebung"; }
+  return { methode: ZYKLUS_MITTE_METHODE, angewandt: true, grund, ...basis, verschiebung: d, richtung, ebitda_mitte: ebitda - d * rev };
+}
+/** Satz für „Berechnung und Datenqualität“; amber, wenn die Verschiebung den Wert senkt oder die Zyklusmitte offen ist. */
+export function zyklusMitteText(z: ZyklusMitte | null): { text: string; amber: boolean } | null {
+  if (!z) return null;
+  const p = (x: number | null) => x === null ? "–" : (x * 100).toLocaleString("de-DE", { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + " %";
+  if (!z.angewandt) return { text: `Zyklusmitte offen: ${z.grund}. EV/EBITDA und Ertragskraftwert rechnen mit dem gemeldeten EBITDA; ein Gipfel oder Tal ist nicht bereinigt.`, amber: true };
+  const kopf = `Zyklusmitte (${z.methode}): EBITDA-Marge heute ${p(z.marge_heute)}, Schnitt ${z.von}–${z.bis} (${z.jahre} Jahre) ${p(z.marge_schnitt)}.`;
+  if (z.richtung === "keine" || !z.verschiebung) return { text: `${kopf} ${z.grund ?? "Keine Verschiebung."}`, amber: false };
+  const pp = Math.abs(z.verschiebung * 100).toLocaleString("de-DE", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+  const ab = z.richtung === "abwaerts";
+  const ohne = !(typeof z.ebitda_mitte === "number" && z.ebitda_mitte > 0) ? " Zur Zyklusmitte bleibt kein positives EBITDA; EV/EBITDA und Ertragskraftwert entfallen." : "";
+  const schutz = z.geschuetzt && z.fv_ohne ? ` Schutzregel: Ohne die wegfallenden Methoden läge der Wert ${ab ? "über" : "unter"} dem ungeglätteten Fair Value; es gilt dieser (${z.fv_ohne.toLocaleString("de-DE", { maximumFractionDigits: 2 })}).` : "";
+  return { text: `${kopf} EV/EBITDA und Ertragskraftwert rechnen mit einer um ${pp} Prozentpunkte vom Umsatz ${ab ? "gesenkten" : "angehobenen"} Marge statt mit dem ${ab ? "Gipfel" : "Tal"}.${ohne}${schutz}`, amber: ab };
+}
+/** Fund mit EBITDA und operativer Marge zur Zyklusmitte (nur wenn angewandt), sonst unverändert. */
+export function zyklusFund(fund: Fund, preset: Playbook): Fund {
+  const z = zyklusMitte(fund, preset);
+  if (!z?.angewandt || !z.verschiebung) return fund;
+  const om = fund.operating_margin;
+  return { ...fund, ebitda: z.ebitda_mitte, operating_margin: typeof om === "number" && Number.isFinite(om) ? om - z.verschiebung : om };
+}
+
+/** Zykliker nach Branche oder Sektor (dieselbe Regel wie im Playbook, ohne die Margenschwankung). */
+export function branchenZyklisch(fund: Fund): boolean {
+  const sector = normalisierenSektor(fund.sector, fund.industry);
+  const industry = (fund.industry ?? "").toLowerCase();
+  return !DEFENSIVE_SECTORS.has(sector) && sector !== "Financial Services" &&
+    (CYCLICAL_SECTORS.has(sector) || CYCLICAL_INDUSTRIES.some((k) => industry.includes(k)));
 }
 
 export function classifyPlaybook(fund: Fund): Playbook {
@@ -553,10 +643,11 @@ export function evEbitdaAnchor(fund: Fund, peerFunds: Fund[] | null): { source: 
 export function multipleEvEbitda(
   fund: Fund, peerFunds: Fund[] | null, preset: Playbook = "quality",
 ): number | null {
+  const cyclical = preset === "cyclical";
+  if (cyclical) fund = zyklusFund(fund, preset);
   const shares = fund.shares_out, ebitda = fund.ebitda;
   if (fund.net_debt == null) return null;
   if (!shares || !ebitda || ebitda <= 0) return null;
-  const cyclical = preset === "cyclical";
   let target = evEbitdaAnchor(fund, peerFunds).value;
   if (!cyclical) {
     const g = fund.revenue_growth ?? 0;
@@ -572,6 +663,7 @@ export function multipleEvEbitda(
 
 /** epv - Earnings Power Value (Greenwald). 1:1 aus valuation.epv. */
 export function epv(fund: Fund, _preset: Playbook = "quality"): number | null {
+  if (_preset === "cyclical") fund = zyklusFund(fund, _preset);
   if (fund.net_debt == null) return null;
   const ebit = ebitEstimate(fund);
   const shares = fund.shares_out;
@@ -617,6 +709,7 @@ export function fwdComposite(fund: Fund, preset: Playbook = "quality"): number |
   const parts: number[] = [];
   const a = fwdPe(fund, preset);
   if (a) parts.push(a);
+  if (preset === "cyclical") fund = zyklusFund(fund, preset);
   const ebitda = fund.ebitda, shares = fund.shares_out;
   if (ebitda && ebitda > 0 && shares) {
     let g = fund.revenue_growth;
@@ -699,6 +792,8 @@ export function kernAusfall(fund: Fund, weights: Record<string, number>, methods
 export interface FairValueResult {
   /** Kernmethoden-Ausfall (kernAusfall); bei offen=true ist fair_value null. */
   kern_ausfall: ReturnType<typeof kernAusfall>;
+  /** Zyklusmitte (zyklus_mitte_v1): nur bei Zyklikern, sonst null. */
+  zyklus_mitte: ZyklusMitte | null;
   lifecycle: PhaseResult;
   method_weights: Record<string, number>;
   core_methods: Record<string, number>;
@@ -874,6 +969,14 @@ export function fairValue(
       else if (fv < price * FAIR_VALUE_MIN_MULT) { fv = price * FAIR_VALUE_MIN_MULT; capped = true; }
     }
   }
+  // Zyklusmitte-Schutz (zyklus_mitte_v1): Fallen EV/EBITDA oder Ertragskraftwert durch die Absenkung weg, dürfen die
+  // übrigen Methoden (Analystenziel, Buchwert) den Wert nicht über den ungeglätteten Fair Value heben; umgekehrt bei Anhebung.
+  const zm = zyklusMitte(fund, preset);
+  if (zm?.angewandt && zm.verschiebung) {
+    const ohne = fairValue({ ...fund, _zyklus_roh: true }, peerFunds, preset, phase).fair_value;
+    zm.fv_ohne = ohne; zm.geschuetzt = false;
+    if (fv !== null && ohne !== null && ((zm.richtung === "abwaerts" && fv > ohne) || (zm.richtung === "aufwaerts" && fv < ohne))) { fv = ohne; zm.geschuetzt = true; }
+  }
   const ohneAnalyst = Object.entries(raw).filter(([k]) => k !== "analyst").map(([, v]) => v);
   const streuung = ohneAnalyst.length >= 2 ? Math.max(...ohneAnalyst) / Math.min(...ohneAnalyst) : null;
 
@@ -947,6 +1050,7 @@ export function fairValue(
   if (preset !== 'financial' && PHASE_HOECHSTENS_MITTEL.includes(phase.id) && confidence === 'hoch') confidence = 'mittel';
   return {
     kern_ausfall: ausfall,
+    zyklus_mitte: zm,
     lifecycle: phase, method_weights: weights, core_methods: core, used_fallback: usedFallback,
     fair_value: fv ? Math.round(fv * 100) / 100 : null,
     upside_pct: upside !== null ? Math.round(upside * 10) / 10 : null,

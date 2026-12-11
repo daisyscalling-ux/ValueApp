@@ -1,7 +1,8 @@
 name: wende-daten
-# Wende-Radar, Datengrundlage (wende_daten_v2, value_radar/risk_precompute/wende_daten.py, seit 12.12.2026): je US-Titel
+# Wende-Radar, Datengrundlage (wende_daten_v3, value_radar/risk_precompute/wende_daten.py, seit 12.12.2026): je US-Titel
 # bis zu 28 Quartale aus SEC companyfacts (erster Einreichungsstand, mit Einreichungsdatum) und Wochenkurse (6 Jahre) aus
-# ROIC v3 fuer den Backtest. ROIC-Quartale sind nicht im Tarif (HTTP 402 am 11.12.2026). Aendert keine Bewertung, keinen Score.
+# Yahoo chart fuer den Backtest. ROIC-Quartale und ROIC-Kurse sind nicht im Tarif (HTTP 402 am 11.12.2026) und werden nicht
+# mehr angefragt. Aendert keine Bewertung, keinen Score.
 # Fortsetzbar: Jeder Lauf arbeitet hoechstens 55 Minuten und setzt beim naechsten fort; Erneuerung nach 30 Tagen.
 # Nur manuell, bis die Messung entschieden ist.
 on:
@@ -22,13 +23,15 @@ jobs:
         with:
           python-version: '3.12'
       - name: Regeln testen (ohne Netz)
-        run: python -m unittest discover -s value_radar/risk_precompute -p 'test_wende_daten.py' -v
-      - name: SEC-Quartale und Wochenkurse holen
+        run: python -m unittest discover -s value_radar/risk_precompute -p 'test_wende_*.py' -v
+      - name: SEC-Quartale und Yahoo-Wochenkurse holen
         env:
-          ROIC_API_KEY: ${{ secrets.ROIC_API_KEY }}
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
           WENDE_DATEN_BUDGET_S: '3300'
         run: python value_radar/risk_precompute/wende_daten.py
+      - name: Backtest nach Messplan rechnen (wende_backtest_v1)
+        if: always() && !cancelled()
+        run: python value_radar/risk_precompute/wende_backtest.py
       - name: Ergebnis speichern
         if: always() && !cancelled()
         shell: bash
@@ -38,8 +41,9 @@ jobs:
           git config user.name 'value-radar-bot'
           git config user.email 'bot@value-radar'
           git add value_radar/daten/wende/wende_daten.json.gz
+          test -s value_radar/daten/wende/wende_backtest.json && git add value_radar/daten/wende/wende_backtest.json
           git diff --cached --quiet && exit 0
-          git commit -m 'Wende-Radar: Quartale und Wochenkurse [skip ci]'
+          git commit -m 'Wende-Radar: Quartale, Wochenkurse und Backtest [skip ci]'
           for attempt in 1 2 3 4; do
             git pull --rebase origin main
             if git push origin HEAD:main; then exit 0; fi

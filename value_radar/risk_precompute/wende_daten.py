@@ -1,17 +1,15 @@
-"""Datengrundlage fuer den Wende-Radar (wende_daten_v1, seit 11.12.2026, Entscheidung des Nutzers: erst messen, dann bauen).
+"""Datengrundlage fuer den Wende-Radar (wende_daten_v2, seit 12.12.2026; Entscheidung des Nutzers: erst messen, dann bauen).
 
-Je Titel des Universums aus ROIC v3: bis zu 24 Quartals-GuVs und Wochenschlusskurse (adj_close, letzter Handelstag je
-ISO-Woche) ueber rund sechs Jahre. Nur fuer den Backtest und spaeter den Radar; aendert keine Bewertung, keinen Score.
+v1 holte Quartale von ROIC; ROIC lehnte den Quartals-Endpunkt am 11.12.2026 mit HTTP 402 ab (nicht im Tarif) und wird
+nicht erneut angefragt. Seit v2 (Entscheidung des Nutzers): Quartale aus SEC companyfacts (10-Q/10-K, US-GAAP) fuer
+US-Titel mit eindeutiger CIK, mit echtem Einreichungsdatum je Zahl; Wochenkurse weiter aus ROIC stock-prices.
 
-Regeln wie history_backfill.py: Identitaet aus dem Universum (listing_symbol, isin, currency, security_type, share_class),
-nur Titel mit gepruefter Identitaet in cf_risk_coverage.json, Datensatz verworfen bei fremdem Symbol, umgerechneter
-Waehrung (fx_applied) oder widerspruechlichen Perioden. Fortsetzbar mit Zeitbudget; Erneuerung nach 30 Tagen; Fehler mit
-Abkuehlzeit. Je Titel sha256 der Rohantworten. Kein Feld wird zu 0 aufgefuellt.
-
-Grenzen (siehe WENDE_RADAR.md): ROIC liefert kein Veroeffentlichungsdatum je Quartal; der Backtest rechnet mit
-festem Verzug nach Periodenende. Das Universum ist das heutige (Ueberlebende), nicht das historische.
+Je Quartal gilt der ZUERST eingereichte Wert (Stand der damaligen Veroeffentlichung) mit Einreichungsdatum und Accession.
+Q4 ist bei der SEC nicht einzeln ausgewiesen: Geschaeftsjahr minus die drei Einzelquartale desselben Jahres, gekennzeichnet
+(q4_abgeleitet), eingereicht mit dem Jahresbericht; EPS fuer Q4 bleibt offen. Kein Feld wird zu 0 aufgefuellt.
+Aendert keine Bewertung und keinen Score.
 """
-import datetime as dt, gzip, hashlib, json, math, os, re, time, urllib.parse, urllib.request
+import datetime as dt, gzip, hashlib, json, math, os, re, time, urllib.error, urllib.parse, urllib.request
 from collections import Counter
 from pathlib import Path
 from roic_risk_annual import identity, safe_error
@@ -19,21 +17,24 @@ from news_identity import valid_isin
 from market_priority import fetch_priority
 from yahoo_sector import recent
 
-METHODE = "wende_daten_v1"
-QUARTALE = 24
+METHODE = "wende_daten_v2"
+QUARTALE = 28
 KURS_JAHRE = 6
 ERNEUERN_TAGE = 30
-FELDER = {  # Zielfeld: ROIC-Felder in Reihenfolge
-    "revenue": ("is_sales_revenue_turnover", "is_sales_and_services_revenues"),
-    "gross_profit": ("is_gross_profit",),
-    "operating_income": ("is_oper_income",),
-    "ebitda": ("ebitda",),
-    "net_income": ("is_net_income",),
-    "eps": ("eps",),
-    "diluted_shares": ("is_sh_for_diluted_eps",),
+QUARTALS_FORMEN = {"10-Q", "10-Q/A"}
+JAHRES_FORMEN = {"10-K", "10-K/A"}
+# Zielfeld: US-GAAP-Konzepte in Rangfolge; je Quartal gilt das erste Konzept mit Wert, das Konzept wird mitgeschrieben.
+KONZEPTE = {
+    "revenue": ("Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet",
+                "RevenueFromContractWithCustomerIncludingAssessedTax"),
+    "gross_profit": ("GrossProfit",),
+    "operating_income": ("OperatingIncomeLoss",),
+    "net_income": ("NetIncomeLoss",),
+    "eps_diluted": ("EarningsPerShareDiluted",),
 }
-# Moegliche Veroeffentlichungsfelder: werden mitgeschrieben, falls ROIC sie liefert (bisher nicht dokumentiert).
-DATUMSFELDER = ("filing_date", "report_date", "published_at", "publish_date", "release_date", "accepted_date")
+EINHEIT = {"eps_diluted": "USD/shares"}
+QUARTAL_TAGE = (80, 100)
+JAHR_TAGE = (350, 380)
 
 
 def zahl(v):
@@ -46,39 +47,84 @@ def zahl(v):
     return x if math.isfinite(x) else None
 
 
-def quartale(payload, symbol):
-    """Quartalszeilen pruefen und normalisieren, neueste zuerst. Fremdes Symbol, Jahreszeilen, fx_applied und Zeilen
-    ohne Periodenende werden verworfen; zwei verschiedene Zeilen fuer dasselbe Periodenende sind ein Fehler."""
-    data = payload.get("data") if isinstance(payload, dict) else payload
-    if not isinstance(data, list):
-        raise ValueError("invalid_schema")
-    out = {}
-    for r in data:
-        if not isinstance(r, dict) or r.get("symbol") != symbol:
-            continue
-        if r.get("period_type") not in ("quarterly", "quarter"):
-            continue
-        if r.get("fx_applied") is not False or not re.fullmatch("[A-Z]{3}", str(r.get("currency") or "")):
-            continue
+def _fakten(facts, konzept, einheit, heute):
+    """Gepruefte Fakten eines Konzepts: Datum, Form, Accession, endlicher Wert, eingereicht nach Periodenende."""
+    out = []
+    for f in facts.get("us-gaap", {}).get(konzept, {}).get("units", {}).get(einheit, []):
         try:
-            ende = dt.date.fromisoformat(str(r.get("period_end_date"))[:10]).isoformat()
-        except ValueError:
+            ende = dt.date.fromisoformat(f["end"]); start = dt.date.fromisoformat(f["start"])
+            filed = dt.date.fromisoformat(f["filed"])
+        except (KeyError, TypeError, ValueError):
             continue
-        zeile = {"end": ende, "fiscal_year": r.get("fiscal_year"), "fiscal_quarter": r.get("fiscal_quarter"),
-                 "currency": r["currency"]}
-        for ziel, quellen in FELDER.items():
-            zeile[ziel] = next((zahl(r.get(q)) for q in quellen if zahl(r.get(q)) is not None), None)
-        for f in DATUMSFELDER:
-            if r.get(f):
-                zeile[f] = str(r[f])[:10]
-        if ende in out and out[ende] != zeile:
-            raise ValueError("conflicting_statement_period")
-        out[ende] = zeile
-    zeilen = sorted(out.values(), key=lambda z: z["end"], reverse=True)[:QUARTALE]
-    waehrungen = {z["currency"] for z in zeilen}
-    if len(waehrungen) > 1:
-        raise ValueError("currency_changed")
-    return zeilen
+        v = zahl(f.get("val"))
+        if v is None or not (ende <= filed <= heute) or not re.fullmatch(r"\d{10}-\d{2}-\d{6}", str(f.get("accn", ""))):
+            continue
+        if f.get("form") not in QUARTALS_FORMEN | JAHRES_FORMEN:
+            continue
+        out.append({"start": start, "end": ende, "filed": filed, "accn": f["accn"], "form": f["form"], "val": v, "tage": (ende - start).days})
+    return out
+
+
+def _erste(fakten, lo, hi):
+    """Je Periodenende (und Start) der zuerst eingereichte Wert mit passender Dauer. Zwei verschiedene Werte am selben
+    ersten Einreichungstag sind ein Widerspruch: Periode verworfen."""
+    gruppen = {}
+    for f in fakten:
+        if lo <= f["tage"] <= hi:
+            gruppen.setdefault((f["start"], f["end"]), []).append(f)
+    out = {}
+    for (start, ende), fs in gruppen.items():
+        erst = min(f["filed"] for f in fs)
+        werte = {f["val"] for f in fs if f["filed"] == erst}
+        if len(werte) != 1:
+            continue
+        f = min((f for f in fs if f["filed"] == erst), key=lambda f: f["accn"])
+        out[(start, ende)] = f
+    return out
+
+
+def sec_quartale(data, cik, heute):
+    """SEC companyfacts -> Quartale, neuestes zuerst (hoechstens QUARTALE). Wirft cik_mismatch bei fremder CIK."""
+    if str(data.get("cik", "")).lstrip("0") != str(cik).lstrip("0"):
+        raise ValueError("cik_mismatch")
+    facts = data.get("facts") or {}
+    zeilen = {}
+    for feld, konzepte in KONZEPTE.items():
+        einheit = EINHEIT.get(feld, "USD")
+        for konzept in konzepte:
+            fakten = _fakten(facts, konzept, einheit, heute)
+            quartal = _erste(fakten, *QUARTAL_TAGE)
+            for (start, ende), f in quartal.items():
+                z = zeilen.setdefault(ende, {"end": ende.isoformat(), "start": start.isoformat(), "q4_abgeleitet": False, "werte": {}})
+                if feld not in z["werte"] and z["start"] == start.isoformat():
+                    z["werte"][feld] = (f["val"], konzept, f["filed"], f["accn"], f["form"])
+            if feld == "eps_diluted":
+                continue
+            # Q4 = Geschaeftsjahr minus drei Einzelquartale im selben Jahr (alle mit demselben Konzept).
+            for (start, ende), j in _erste(fakten, *JAHR_TAGE).items():
+                drei = sorted((q for (qs, qe), q in quartal.items() if start <= qs and qe < ende), key=lambda q: q["end"])
+                if len(drei) != 3 or drei[0]["start"] != start:
+                    continue
+                q4_start = drei[-1]["end"] + dt.timedelta(days=1)
+                if not (QUARTAL_TAGE[0] <= (ende - q4_start).days + 1 <= QUARTAL_TAGE[1]):
+                    continue
+                z = zeilen.setdefault(ende, {"end": ende.isoformat(), "start": q4_start.isoformat(), "q4_abgeleitet": True, "werte": {}})
+                if z["q4_abgeleitet"] and feld not in z["werte"]:
+                    z["werte"][feld] = (j["val"] - sum(q["val"] for q in drei), konzept, max(j["filed"], drei[-1]["filed"]), j["accn"], j["form"])
+    out = []
+    for ende in sorted(zeilen, reverse=True)[:QUARTALE]:
+        z = zeilen[ende]
+        w = z.pop("werte")
+        if "revenue" not in w and "operating_income" not in w and "net_income" not in w:
+            continue
+        z["filed"] = max(v[2] for v in w.values()).isoformat()
+        for feld in KONZEPTE:
+            v = w.get(feld)
+            z[feld] = round(v[0], 6) if v else None
+            if v:
+                z[feld + "_quelle"] = {"concept": v[1], "filed": v[2].isoformat(), "accession": v[3], "form": v[4]}
+        out.append(z)
+    return out
 
 
 def wochenkurse(reihen, symbol):
@@ -101,13 +147,16 @@ def wochenkurse(reihen, symbol):
     return [list(v) for _, v in sorted(woche.items())]
 
 
-def run(universe, coverage, state, fetch_income, fetch_prices, now=None, budget=3300, checkpoint=None):
+def run(universe, coverage, state, listing_map, fetch_facts, fetch_prices, now=None, budget=3300, checkpoint=None):
+    """listing_map: SEC-Notierung (BOERSE:TICKER) -> CIK. Kandidaten: gepruefte Identitaet, eindeutige CIK, die zur CIK im
+    Universum passt (sonst cik_conflict). Fehler halten die Stufe fest (sec oder kurse)."""
     now = now or dt.datetime.now(dt.timezone.utc)
     start = time.monotonic()
-    if state and (state.get("schema") != 1 or state.get("method") != METHODE):
-        raise ValueError("unsupported_cache")
-    state = state or {"schema": 1, "method": METHODE, "stocks": {}, "attempts": {}}
     counts, rows, doppelt = Counter(), {}, set()
+    if state and (state.get("schema") != 1 or state.get("method") != METHODE):
+        state = None
+        counts["cacheReset"] += 1
+    state = state or {"schema": 1, "method": METHODE, "stocks": {}, "attempts": {}}
     for row in universe.get("kandidaten", []):
         s = row.get("listing_symbol")
         if s in rows:
@@ -124,8 +173,16 @@ def run(universe, coverage, state, fetch_income, fetch_prices, now=None, budget=
                 or not re.fullmatch("[A-Z0-9._-]+:[A-Z0-9._-]+", str(s))):
             counts["identityBlocked"] += 1
             continue
+        cik = listing_map.get(s)
+        if not str(cik or "").isdigit():
+            counts["secMappingMissing"] += 1
+            continue
+        if row.get("cik") and str(row["cik"]).lstrip("0") != str(cik).lstrip("0"):
+            counts["cikConflict"] += 1
+            continue
+        ident = {**identity(row), "cik": str(cik).lstrip("0")}
         alt = state["stocks"].get(s, {})
-        if alt and alt.get("inputIdentity") != identity(row):
+        if alt and alt.get("inputIdentity") != ident:
             state["stocks"].pop(s, None)
             alt = {}
             counts["identityChanged"] += 1
@@ -133,48 +190,56 @@ def run(universe, coverage, state, fetch_income, fetch_prices, now=None, budget=
         if alt and recent(alt.get("retrievedAt"), now, ERNEUERN_TAGE):
             counts["cached"] += 1
             continue
-        if versuch.get("error") and versuch.get("inputIdentity") == identity(row) and recent(
+        if versuch.get("error") and versuch.get("inputIdentity") == ident and recent(
                 versuch.get("at"), now, 7 if versuch["error"] in ("http_401", "http_402", "http_403") else min(7, 2 ** min(versuch.get("failures", 0), 3))):
             counts["cooldown"] += 1
             continue
-        kandidaten.append(row)
-    kandidaten.sort(key=lambda r: fetch_priority(r["listing_symbol"], state["attempts"].get(r["listing_symbol"], {}).get("at"), now))
+        kandidaten.append((row, ident))
+    kandidaten.sort(key=lambda t: fetch_priority(t[0]["listing_symbol"], state["attempts"].get(t[0]["listing_symbol"], {}).get("at"), now))
     von = (now.date() - dt.timedelta(days=int(KURS_JAHRE * 365.25))).isoformat()
-    for row in kandidaten:
+    for row, ident in kandidaten:
         if time.monotonic() - start >= budget:
             counts["budgetReached"] += 1
             break
         s = row["listing_symbol"]
         alt_versuch = state["attempts"].get(s, {})
-        versuch = {"at": now.isoformat(), "inputIdentity": identity(row)}
+        versuch = {"at": now.isoformat(), "inputIdentity": ident}
         counts["attempted"] += 1
+        stufe = "sec"
         try:
-            roh_q = fetch_income(s)
-            q = quartale(roh_q, s)
+            roh = fetch_facts(ident["cik"])
+            q = sec_quartale(roh, ident["cik"], now.date())
+            sha_sec = hashlib.sha256(json.dumps(roh, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+            del roh
+            stufe = "kurse"
             roh_k = fetch_prices(s, von, now.date().isoformat())
             w = wochenkurse(roh_k, s)
-            if not q and not w:
+            if not q:
                 raise ValueError("empty_statement_values")
-            sha = hashlib.sha256(json.dumps([roh_q, roh_k], sort_keys=True, ensure_ascii=False).encode()).hexdigest()
-            state["stocks"][s] = {"inputIdentity": identity(row), "retrievedAt": now.isoformat(), "sha256": sha,
-                                  "source": "ROIC v3 income-statement (quarterly), stock-prices (adj_close)",
-                                  "quarters": q, "weeklyPrices": w, "pointInTimeUsable": False}
+            state["stocks"][s] = {"inputIdentity": ident, "retrievedAt": now.isoformat(),
+                                  "sha256": {"sec": sha_sec, "kurse": hashlib.sha256(json.dumps(roh_k, sort_keys=True).encode()).hexdigest()},
+                                  "source": {"quartale": f"SEC companyfacts CIK{int(ident['cik']):010d} (10-Q/10-K, US-GAAP, erster Einreichungsstand)",
+                                             "quartale_url": f"https://data.sec.gov/api/xbrl/companyfacts/CIK{int(ident['cik']):010d}.json",
+                                             "kurse": "ROIC v3 stock-prices (adj_close, letzter Handelstag je ISO-Woche)"},
+                                  "quarters": q, "weeklyPrices": w}
             counts["updated"] += 1
             counts["quarters"] += len(q)
+            counts["q4Derived"] += sum(1 for z in q if z["q4_abgeleitet"])
             if len(q) < 12:
                 counts["shortQuarterHistory"] += 1
             if len(w) < 52 * 3:
                 counts["shortPriceHistory"] += 1
         except Exception as e:
-            versuch.update(error=safe_error(e) if not (isinstance(e, ValueError) and str(e) == "currency_changed") else "currency_changed",
-                           failures=min(7, alt_versuch.get("failures", 0) + 1))
-            counts[versuch["error"]] += 1
+            fehler = str(e) if isinstance(e, ValueError) and str(e) == "cik_mismatch" else safe_error(e)
+            versuch.update(error=fehler, stage=stufe, failures=min(7, alt_versuch.get("failures", 0) + 1))
+            counts[stufe + ":" + fehler] += 1
         state["attempts"][s] = versuch
         state["generatedAt"] = now.isoformat()
         state["report"] = dict(counts)
         if checkpoint and counts["attempted"] % 25 == 0:
             checkpoint(state)
         if versuch.get("error") in ("http_401", "http_402", "http_403", "http_429"):
+            counts["stoppedAt:" + versuch["stage"]] += 1
             break
     counts["remainingCandidates"] = len(kandidaten) - counts["attempted"]
     state.update(generatedAt=now.isoformat(), report=dict(counts))
@@ -202,26 +267,29 @@ def lesen(path):
 def main():
     folder = Path(os.getenv("RISK_DATA_DIR", str(Path(__file__).resolve().parents[1] / "daten")))
     ziel = folder / "wende" / "wende_daten.json.gz"
-    key = os.getenv("ROIC_API_KEY")
-    if not key:
-        print("Wende-Daten: ROIC-Schluessel fehlt; Bestand bleibt.")
+    key, ua = os.getenv("ROIC_API_KEY"), os.getenv("SEC_USER_AGENT", "")
+    if not key or not ua:
+        print("Wende-Daten: ROIC-Schluessel oder SEC-Kontakt fehlt; Bestand bleibt.")
         return
-    zuletzt = [0.0]
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "fundamental_export"))
+    from reference_data import fetch_sec_listings
+    listings = fetch_sec_listings(ua)
+    zuletzt = {"sec": 0.0, "roic": 0.0}
 
-    def holen(pfad, params, timeout=15):
-        time.sleep(max(0, .3 - (time.monotonic() - zuletzt[0])))
-        zuletzt[0] = time.monotonic()
-        url = "https://api.roic.ai/v3.0.0/" + pfad + "?" + urllib.parse.urlencode({**params, "apikey": key})
-        req = urllib.request.Request(url, headers={"User-Agent": "value-radar", "Accept": "application/json"})
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            raw = r.read(8000001)
-        if len(raw) > 8000000:
+    def warten(quelle, abstand):
+        time.sleep(max(0, abstand - (time.monotonic() - zuletzt[quelle])))
+        zuletzt[quelle] = time.monotonic()
+
+    def facts(cik):
+        warten("sec", .6)  # SEC: hoechstens 10 Anfragen je Sekunde; wir bleiben deutlich darunter
+        req = urllib.request.Request(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{int(cik):010d}.json",
+                                     headers={"User-Agent": ua, "Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            raw = r.read(40000001)
+        if len(raw) > 40000000:
             raise ValueError("response_too_large")
         return json.loads(raw)
-
-    def income(s):
-        return holen("fundamental/income-statement/" + urllib.parse.quote(s, safe=":"),
-                     {"period_type": "quarterly", "order": "desc", "limit": QUARTALE})
 
     def kurse(s, von, bis):
         # ROIC liefert hoechstens 1000 Kurse je Abruf: in Bloecken von drei Jahren.
@@ -229,8 +297,15 @@ def main():
         ende = dt.date.fromisoformat(bis)
         while a <= ende:
             b = min(a + dt.timedelta(days=3 * 365), ende + dt.timedelta(days=1))
-            d = holen("stock-prices/" + urllib.parse.quote(s, safe=":"),
-                      {"limit": 1000, "order": "asc", "date.gte": a.isoformat(), "date.lt": b.isoformat()})
+            warten("roic", .3)
+            url = "https://api.roic.ai/v3.0.0/stock-prices/" + urllib.parse.quote(s, safe=":") + "?" + urllib.parse.urlencode(
+                {"limit": 1000, "order": "asc", "date.gte": a.isoformat(), "date.lt": b.isoformat(), "apikey": key})
+            req = urllib.request.Request(url, headers={"User-Agent": "value-radar", "Accept": "application/json"})
+            with urllib.request.urlopen(req, timeout=15) as r:
+                raw = r.read(8000001)
+            if len(raw) > 8000000:
+                raise ValueError("response_too_large")
+            d = json.loads(raw)
             reihen = d if isinstance(d, list) else (d or {}).get("data")
             out.extend(reihen if isinstance(reihen, list) else [])
             a = b
@@ -241,13 +316,13 @@ def main():
         return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
     budget = min(3300, max(0, int(os.getenv("WENDE_DATEN_BUDGET_S", "3300"))))
-    ergebnis = run(lies("cf_universum.json"), lies("cf_risk_coverage.json"), lesen(ziel), income, kurse,
+    ergebnis = run(lies("cf_universum.json"), lies("cf_risk_coverage.json"), lesen(ziel), listings, facts, kurse,
                    budget=budget, checkpoint=lambda s: speichern(ziel, s))
     speichern(ziel, ergebnis)
     print(json.dumps(ergebnis["report"]))
     if os.getenv("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
-            f.write("\n## Wende-Radar: Quartale und Wochenkurse\n\n```json\n" + json.dumps(ergebnis["report"]) + "\n```\n")
+            f.write("\n## Wende-Radar: SEC-Quartale und Wochenkurse\n\n```json\n" + json.dumps(ergebnis["report"]) + "\n```\n")
 
 
 if __name__ == "__main__":

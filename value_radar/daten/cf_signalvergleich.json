@@ -1,8 +1,8 @@
 {
  "schema": 1,
  "method": "signal_comparison_v1",
- "ausgewertet": "2026-12-10T00:09:40.619471+00:00",
- "staende": 55,
+ "ausgewertet": "2026-12-11T00:11:45.648695+00:00",
+ "staende": 56,
  "erster_stand": "2026-10-13",
  "scoreContribution": 0,
  "regeln": {
@@ -24,16 +24,43 @@
  ],
  "horizonte": {
   "1M": {
-   "paare": 0,
-   "starttage": 0,
-   "unabhaengige_zeitraeume": 0,
+   "paare": 1332,
+   "starttage": 1,
+   "unabhaengige_zeitraeume": 1,
    "vorlaeufig": true,
    "value_trap": {
     "mit_verdacht": 0,
     "ohne_verdacht": 0,
     "grund": "zu wenige Werte (je Gruppe mindestens 10)"
    },
-   "grund": "zu wenige Daten (unter 200 Titelpaare)"
+   "fv_abstand": {
+    "n": 1320,
+    "rangkorrelation": 0.0546,
+    "oberes_fuenftel": 0.0135,
+    "unteres_fuenftel": 0.0077
+   },
+   "fv_abstand_neue_regeln": {
+    "n": 0,
+    "grund": "zu wenige Werte"
+   },
+   "ep_rang": {
+    "n": 1303,
+    "rangkorrelation": -0.0064,
+    "oberes_fuenftel": 0.0118,
+    "unteres_fuenftel": 0.0162
+   },
+   "composite": {
+    "n": 1320,
+    "rangkorrelation": 0.1173,
+    "oberes_fuenftel": 0.025,
+    "unteres_fuenftel": 0.0006
+   },
+   "quantum": {
+    "n": 1320,
+    "rangkorrelation": 0.0711,
+    "oberes_fuenftel": 0.0159,
+    "unteres_fuenftel": -0.0007
+   }
   },
   "3M": {
    "paare": 0,
@@ -74,8 +101,8 @@
  },
  "horizonte_kursart_ungeprueft": {
   "1M": {
-   "paare": 39580,
-   "starttage": 36,
+   "paare": 40904,
+   "starttage": 37,
    "unabhaengige_zeitraeume": 2,
    "vorlaeufig": true,
    "value_trap": {
@@ -84,32 +111,32 @@
     "grund": "zu wenige Werte (je Gruppe mindestens 10)"
    },
    "fv_abstand": {
-    "n": 39455,
-    "rangkorrelation": 0.002,
-    "oberes_fuenftel": -0.0102,
-    "unteres_fuenftel": -0.0159
+    "n": 40767,
+    "rangkorrelation": 0.0109,
+    "oberes_fuenftel": -0.0095,
+    "unteres_fuenftel": -0.0167
    },
    "fv_abstand_neue_regeln": {
     "n": 0,
     "grund": "zu wenige Werte"
    },
    "ep_rang": {
-    "n": 39130,
-    "rangkorrelation": 0.0731,
-    "oberes_fuenftel": 0.0056,
-    "unteres_fuenftel": -0.0184
+    "n": 40424,
+    "rangkorrelation": 0.0768,
+    "oberes_fuenftel": 0.0057,
+    "unteres_fuenftel": -0.019
    },
    "composite": {
-    "n": 39455,
-    "rangkorrelation": -0.0585,
-    "oberes_fuenftel": -0.0146,
-    "unteres_fuenftel": -0.0023
+    "n": 40767,
+    "rangkorrelation": -0.0566,
+    "oberes_fuenftel": -0.0145,
+    "unteres_fuenftel": -0.0025
    },
    "quantum": {
-    "n": 39455,
-    "rangkorrelation": -0.0252,
-    "oberes_fuenftel": -0.0052,
-    "unteres_fuenftel": 0.001
+    "n": 40767,
+    "rangkorrelation": -0.0202,
+    "oberes_fuenftel": -0.0053,
+    "unteres_fuenftel": 0.0003
    }
   },
   "3M": {

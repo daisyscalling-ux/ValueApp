@@ -1,8 +1,11 @@
-"""Datengrundlage fuer den Wende-Radar (wende_daten_v2, seit 12.12.2026; Entscheidung des Nutzers: erst messen, dann bauen).
+"""Datengrundlage fuer den Wende-Radar (wende_daten_v3, seit 12.12.2026; Entscheidung des Nutzers: erst messen, dann bauen).
 
 v1 holte Quartale von ROIC; ROIC lehnte den Quartals-Endpunkt am 11.12.2026 mit HTTP 402 ab (nicht im Tarif) und wird
 nicht erneut angefragt. Seit v2 (Entscheidung des Nutzers): Quartale aus SEC companyfacts (10-Q/10-K, US-GAAP) fuer
-US-Titel mit eindeutiger CIK, mit echtem Einreichungsdatum je Zahl; Wochenkurse weiter aus ROIC stock-prices.
+US-Titel mit eindeutiger CIK, mit echtem Einreichungsdatum je Zahl. Seit v3: Auch ROIC stock-prices lehnte am 11.12.2026
+mit HTTP 402 ab und wird fuer Kurse nicht mehr angefragt. Tageskurse kommen aus der Yahoo-Chart-Schnittstelle, derselben
+Quelle, aus der Universum (price_source yfinance) und Risikoscore ihre Kurse beziehen; adjclose (Dividenden und Splits
+bereinigt), Symbol und Waehrung muessen zur Notierung passen, sonst wird die Kursreihe verworfen.
 
 Je Quartal gilt der ZUERST eingereichte Wert (Stand der damaligen Veroeffentlichung) mit Einreichungsdatum und Accession.
 Q4 ist bei der SEC nicht einzeln ausgewiesen: Geschaeftsjahr minus die drei Einzelquartale desselben Jahres, gekennzeichnet
@@ -17,7 +20,7 @@ from news_identity import valid_isin
 from market_priority import fetch_priority
 from yahoo_sector import recent
 
-METHODE = "wende_daten_v2"
+METHODE = "wende_daten_v3"
 QUARTALE = 28
 KURS_JAHRE = 6
 ERNEUERN_TAGE = 30
@@ -33,6 +36,9 @@ KONZEPTE = {
     "eps_diluted": ("EarningsPerShareDiluted",),
 }
 EINHEIT = {"eps_diluted": "USD/shares"}
+EIGENE_FEHLER = {"cik_mismatch", "empty_statement_values", "response_too_large", "price_symbol_unsupported",
+                 "price_identity_mismatch", "price_response_invalid"}
+US_BOERSEN = {"NYSE", "NASDAQ", "NYSEAMERICAN", "AMEX", "NYSEARCA", "BATS", "CBOE"}
 QUARTAL_TAGE = (80, 100)
 JAHR_TAGE = (350, 380)
 
@@ -127,6 +133,37 @@ def sec_quartale(data, cik, heute):
     return out
 
 
+def yahoo_symbol(listing_symbol):
+    """NYSE:BRK.B -> BRK-B. Nur US-Boersen; sonst None (keine Kursreihe statt einer fremden)."""
+    boerse, _, ticker = str(listing_symbol).partition(":")
+    if boerse not in US_BOERSEN or not re.fullmatch(r"[A-Z0-9.]{1,10}", ticker):
+        return None
+    return ticker.replace(".", "-")
+
+
+def yahoo_reihen(data, ysym, waehrung):
+    """Yahoo-Chart-Antwort -> [{date, adj_close}] in Boersenortszeit. Symbol, Waehrung und Wertpapierart muessen passen."""
+    res = ((data or {}).get("chart") or {}).get("result") or []
+    if len(res) != 1 or not isinstance(res[0], dict):
+        raise ValueError("price_response_invalid")
+    meta = res[0].get("meta") or {}
+    if meta.get("symbol") != ysym or meta.get("currency") != waehrung or meta.get("instrumentType") != "EQUITY":
+        raise ValueError("price_identity_mismatch")
+    off = meta.get("gmtoffset")
+    if isinstance(off, bool) or not isinstance(off, int) or abs(off) > 14 * 3600:
+        raise ValueError("price_response_invalid")
+    zeiten = res[0].get("timestamp") or []
+    adj = (((res[0].get("indicators") or {}).get("adjclose") or [{}])[0] or {}).get("adjclose") or []
+    if len(zeiten) != len(adj):
+        raise ValueError("price_response_invalid")
+    out = []
+    for t, k in zip(zeiten, adj):
+        if isinstance(t, bool) or not isinstance(t, int):
+            continue
+        out.append({"date": dt.datetime.fromtimestamp(t + off, dt.timezone.utc).date().isoformat(), "adj_close": k})
+    return out
+
+
 def wochenkurse(reihen, symbol):
     """Tageskurse -> letzter adj_close je ISO-Woche, aelteste zuerst. Nur positive, endliche Werte; fremdes Symbol verworfen."""
     tage = {}
@@ -212,7 +249,7 @@ def run(universe, coverage, state, listing_map, fetch_facts, fetch_prices, now=N
             sha_sec = hashlib.sha256(json.dumps(roh, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
             del roh
             stufe = "kurse"
-            roh_k = fetch_prices(s, von, now.date().isoformat())
+            roh_k = fetch_prices(s, ident.get("currency"), von, now.date().isoformat())
             w = wochenkurse(roh_k, s)
             if not q:
                 raise ValueError("empty_statement_values")
@@ -220,7 +257,7 @@ def run(universe, coverage, state, listing_map, fetch_facts, fetch_prices, now=N
                                   "sha256": {"sec": sha_sec, "kurse": hashlib.sha256(json.dumps(roh_k, sort_keys=True).encode()).hexdigest()},
                                   "source": {"quartale": f"SEC companyfacts CIK{int(ident['cik']):010d} (10-Q/10-K, US-GAAP, erster Einreichungsstand)",
                                              "quartale_url": f"https://data.sec.gov/api/xbrl/companyfacts/CIK{int(ident['cik']):010d}.json",
-                                             "kurse": "ROIC v3 stock-prices (adj_close, letzter Handelstag je ISO-Woche)"},
+                                             "kurse": "Yahoo chart (adjclose, Dividenden und Splits bereinigt, letzter Handelstag je ISO-Woche)"},
                                   "quarters": q, "weeklyPrices": w}
             counts["updated"] += 1
             counts["quarters"] += len(q)
@@ -230,7 +267,7 @@ def run(universe, coverage, state, listing_map, fetch_facts, fetch_prices, now=N
             if len(w) < 52 * 3:
                 counts["shortPriceHistory"] += 1
         except Exception as e:
-            fehler = str(e) if isinstance(e, ValueError) and str(e) == "cik_mismatch" else safe_error(e)
+            fehler = str(e) if isinstance(e, ValueError) and str(e) in EIGENE_FEHLER else safe_error(e)
             versuch.update(error=fehler, stage=stufe, failures=min(7, alt_versuch.get("failures", 0) + 1))
             counts[stufe + ":" + fehler] += 1
         state["attempts"][s] = versuch
@@ -267,15 +304,15 @@ def lesen(path):
 def main():
     folder = Path(os.getenv("RISK_DATA_DIR", str(Path(__file__).resolve().parents[1] / "daten")))
     ziel = folder / "wende" / "wende_daten.json.gz"
-    key, ua = os.getenv("ROIC_API_KEY"), os.getenv("SEC_USER_AGENT", "")
-    if not key or not ua:
-        print("Wende-Daten: ROIC-Schluessel oder SEC-Kontakt fehlt; Bestand bleibt.")
+    ua = os.getenv("SEC_USER_AGENT", "")
+    if not ua:
+        print("Wende-Daten: SEC-Kontakt fehlt; Bestand bleibt.")
         return
     import sys
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "fundamental_export"))
     from reference_data import fetch_sec_listings
     listings = fetch_sec_listings(ua)
-    zuletzt = {"sec": 0.0, "roic": 0.0}
+    zuletzt = {"sec": 0.0, "yahoo": 0.0}
 
     def warten(quelle, abstand):
         time.sleep(max(0, abstand - (time.monotonic() - zuletzt[quelle])))
@@ -291,25 +328,22 @@ def main():
             raise ValueError("response_too_large")
         return json.loads(raw)
 
-    def kurse(s, von, bis):
-        # ROIC liefert hoechstens 1000 Kurse je Abruf: in Bloecken von drei Jahren.
-        out, a = [], dt.date.fromisoformat(von)
-        ende = dt.date.fromisoformat(bis)
-        while a <= ende:
-            b = min(a + dt.timedelta(days=3 * 365), ende + dt.timedelta(days=1))
-            warten("roic", .3)
-            url = "https://api.roic.ai/v3.0.0/stock-prices/" + urllib.parse.quote(s, safe=":") + "?" + urllib.parse.urlencode(
-                {"limit": 1000, "order": "asc", "date.gte": a.isoformat(), "date.lt": b.isoformat(), "apikey": key})
-            req = urllib.request.Request(url, headers={"User-Agent": "value-radar", "Accept": "application/json"})
-            with urllib.request.urlopen(req, timeout=15) as r:
-                raw = r.read(8000001)
-            if len(raw) > 8000000:
-                raise ValueError("response_too_large")
-            d = json.loads(raw)
-            reihen = d if isinstance(d, list) else (d or {}).get("data")
-            out.extend(reihen if isinstance(reihen, list) else [])
-            a = b
-        return out
+    def kurse(s, waehrung, von, bis):
+        # Ein Abruf je Titel, Tageskurse ueber sechs Jahre; hoechstens eine Anfrage je Sekunde.
+        ysym = yahoo_symbol(s)
+        if not ysym:
+            raise ValueError("price_symbol_unsupported")
+        warten("yahoo", 1.0)
+        p1 = int(dt.datetime.fromisoformat(von).replace(tzinfo=dt.timezone.utc).timestamp())
+        p2 = int((dt.datetime.fromisoformat(bis) + dt.timedelta(days=1)).replace(tzinfo=dt.timezone.utc).timestamp())
+        url = "https://query1.finance.yahoo.com/v8/finance/chart/" + urllib.parse.quote(ysym) + "?" + urllib.parse.urlencode(
+            {"period1": p1, "period2": p2, "interval": "1d", "events": "div,split"})
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            raw = r.read(8000001)
+        if len(raw) > 8000000:
+            raise ValueError("response_too_large")
+        return yahoo_reihen(json.loads(raw), ysym, waehrung)
 
     def lies(name):
         p = folder / name

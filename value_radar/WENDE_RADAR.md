@@ -6,16 +6,18 @@ Stand: 11.12.2026. Entscheidung des Nutzers: **erst messen, dann bauen**, und zw
 
 Micron stieg Anfang 2026 stark. Unser Werkzeug konnte das nicht erkennen. Bei Zyklikern und Wendefällen ist die Bewertung im Tal hoch (hohes oder negatives KGV, schwache Margen) und am Gipfel niedrig. Der Value-Score belohnt das Billige und ist damit für den Einstieg blind. Die Zyklusmitte (`zyklus_mitte_v1`) korrigiert nur den Gipfel.
 
-## Schritt 1: Daten (`wende_daten_v2`, seit 12.12.2026)
+## Schritt 1: Daten (`wende_daten_v3`, seit 12.12.2026)
 
 **v1 (11.12.2026) gescheitert.** ROIC lehnte den Quartals-Endpunkt beim ersten Titel mit HTTP 402 ab; Quartale sind nicht im Tarif. Der Lauf brach wie vorgesehen nach einem Versuch ab. Der Endpunkt wird nicht erneut angefragt.
 
-**v2 (Entscheidung des Nutzers): SEC für US-Titel.** `risk_precompute/wende_daten.py`, Workflow `wende-daten.yml` (nur manuell, `SEC_USER_AGENT` und `ROIC_API_KEY`).
+**v2 (Entscheidung des Nutzers): SEC für US-Titel.** `risk_precompute/wende_daten.py`, Workflow `wende-daten.yml` (nur manuell, `SEC_USER_AGENT`).
+
+**v3 (11.12.2026): Kurse aus Yahoo.** Der erste v2-Lauf brach beim ersten Titel ab: Auch ROIC `stock-prices` lehnt mit HTTP 402 ab (Stufe `kurse`; 523 US-Kandidaten offen, 815 Titel ohne SEC-Zuordnung, meist Nicht-US). ROIC wird für Kurse nicht mehr angefragt. Die Tageskurse kommen jetzt aus der Yahoo-Chart-Schnittstelle. Das ist dieselbe Quelle, aus der Universum (`price_source: yfinance`) und Risikoscore ihre Kurse beziehen. Ein Abruf je Titel (6 Jahre Tageskurse), höchstens einer je Sekunde. Symbol (`NYSE:BRK.B` → `BRK-B`, nur US-Börsen), Währung und Wertpapierart (`EQUITY`) müssen zur Notierung passen, sonst wird die Reihe verworfen (`price_identity_mismatch`). Fehlende Tageskurse bleiben Lücken, nicht 0. Probe am 11.12. mit BRK-B: 1262 Tageskurse, 263 Wochen.
 
 | Reihe | Quelle | Umfang |
 |---|---|---|
 | Quartale | SEC companyfacts (US-GAAP, Formulare 10-Q/10-K) | bis zu 28 Quartale: Umsatz (Konzept in Rangfolge, mitgeschrieben), Bruttogewinn, operatives Ergebnis, Nettogewinn, verwässertes EPS |
-| Wochenkurse | ROIC v3 stock-prices | rund 6 Jahre, letzter `adj_close` je ISO-Woche |
+| Wochenkurse | Yahoo chart (`adjclose`, um Dividenden und Splits bereinigt) | rund 6 Jahre, letzter Kurs je ISO-Woche |
 
 Regeln:
 - **Erster Stand.** Je Quartal gilt der zuerst eingereichte Wert mit Einreichungsdatum und Accession. Spätere Änderungen zählen nicht; so sieht der Backtest, was damals bekannt war.
@@ -24,7 +26,7 @@ Regeln:
 - **Identität.** Geprüfte Identität aus `cf_risk_coverage.json`. CIK aus der SEC-Tickerliste (mehrdeutige Notierungen ausgeschlossen); sie muss zur CIK im Universum passen, sonst gilt `cikConflict`. Die CIK gehört zu `inputIdentity`.
 - **Offen statt 0.** Fehlende Werte bleiben offen.
 - **Herkunft und Abbruch.** Je Titel `sha256` für SEC- und Kursantwort. Fehler werden mit Stufe protokolliert (`sec` oder `kurse`); bei 401/402/403/429 bricht der Lauf ab.
-- **Abstände.** SEC mindestens 0,6 s, ROIC mindestens 0,3 s zwischen Anfragen.
+- **Abstände.** SEC mindestens 0,6 s, Yahoo mindestens 1 s zwischen Anfragen. Ein ganzer Lauf über rund 520 Titel dauert damit etwa 15–20 Minuten.
 
 **Umfang:** 517 von 1.342 Titeln haben eine CIK, darunter 109 Zykliker. Nicht-US-Titel bleiben im Backtest offen.
 

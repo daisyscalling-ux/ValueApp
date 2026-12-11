@@ -6,16 +6,18 @@ Stand: 11.12.2026. Entscheidung des Nutzers: **erst messen, dann bauen**, und zw
 
 Micron stieg Anfang 2026 stark. Unser Werkzeug konnte das nicht erkennen. Bei Zyklikern und Wendefällen ist die Bewertung im Tal hoch (hohes oder negatives KGV, schwache Margen) und am Gipfel niedrig. Der Value-Score belohnt das Billige und ist damit für den Einstieg blind. Die Zyklusmitte (`zyklus_mitte_v1`) korrigiert nur den Gipfel.
 
-## Schritt 1: Daten (`wende_daten_v2`, seit 12.12.2026)
+## Schritt 1: Daten (`wende_daten_v3`, seit 12.12.2026)
 
 **v1 (11.12.2026) gescheitert.** ROIC lehnte den Quartals-Endpunkt beim ersten Titel mit HTTP 402 ab; Quartale sind nicht im Tarif. Der Lauf brach wie vorgesehen nach einem Versuch ab. Der Endpunkt wird nicht erneut angefragt.
 
-**v2 (Entscheidung des Nutzers): SEC für US-Titel.** `risk_precompute/wende_daten.py`, Workflow `wende-daten.yml` (nur manuell, `SEC_USER_AGENT` und `ROIC_API_KEY`).
+**v2 (Entscheidung des Nutzers): SEC für US-Titel.** `risk_precompute/wende_daten.py`, Workflow `wende-daten.yml` (nur manuell, `SEC_USER_AGENT`).
+
+**v3 (11.12.2026): Kurse aus Yahoo.** Der erste v2-Lauf brach beim ersten Titel ab: Auch ROIC `stock-prices` lehnt mit HTTP 402 ab (Stufe `kurse`; 523 US-Kandidaten offen, 815 Titel ohne SEC-Zuordnung, meist Nicht-US). ROIC wird für Kurse nicht mehr angefragt. Die Tageskurse kommen jetzt aus der Yahoo-Chart-Schnittstelle. Das ist dieselbe Quelle, aus der Universum (`price_source: yfinance`) und Risikoscore ihre Kurse beziehen. Ein Abruf je Titel (6 Jahre Tageskurse), höchstens einer je Sekunde. Symbol (`NYSE:BRK.B` → `BRK-B`, nur US-Börsen), Währung und Wertpapierart (`EQUITY`) müssen zur Notierung passen, sonst wird die Reihe verworfen (`price_identity_mismatch`). Fehlende Tageskurse bleiben Lücken, nicht 0. Probe am 11.12. mit BRK-B: 1262 Tageskurse, 263 Wochen.
 
 | Reihe | Quelle | Umfang |
 |---|---|---|
 | Quartale | SEC companyfacts (US-GAAP, Formulare 10-Q/10-K) | bis zu 28 Quartale: Umsatz (Konzept in Rangfolge, mitgeschrieben), Bruttogewinn, operatives Ergebnis, Nettogewinn, verwässertes EPS |
-| Wochenkurse | ROIC v3 stock-prices | rund 6 Jahre, letzter `adj_close` je ISO-Woche |
+| Wochenkurse | Yahoo chart (`adjclose`, um Dividenden und Splits bereinigt) | rund 6 Jahre, letzter Kurs je ISO-Woche |
 
 Regeln:
 - **Erster Stand.** Je Quartal gilt der zuerst eingereichte Wert mit Einreichungsdatum und Accession. Spätere Änderungen zählen nicht; so sieht der Backtest, was damals bekannt war.
@@ -24,7 +26,7 @@ Regeln:
 - **Identität.** Geprüfte Identität aus `cf_risk_coverage.json`. CIK aus der SEC-Tickerliste (mehrdeutige Notierungen ausgeschlossen); sie muss zur CIK im Universum passen, sonst gilt `cikConflict`. Die CIK gehört zu `inputIdentity`.
 - **Offen statt 0.** Fehlende Werte bleiben offen.
 - **Herkunft und Abbruch.** Je Titel `sha256` für SEC- und Kursantwort. Fehler werden mit Stufe protokolliert (`sec` oder `kurse`); bei 401/402/403/429 bricht der Lauf ab.
-- **Abstände.** SEC mindestens 0,6 s, ROIC mindestens 0,3 s zwischen Anfragen.
+- **Abstände.** SEC mindestens 0,6 s, Yahoo mindestens 1 s zwischen Anfragen. Ein ganzer Lauf über rund 520 Titel dauert damit etwa 15–20 Minuten.
 
 **Umfang:** 517 von 1.342 Titeln haben eine CIK, darunter 109 Zykliker. Nicht-US-Titel bleiben im Backtest offen.
 
@@ -68,3 +70,36 @@ Gemessen werden die Einzelsignale und vorab festgelegte Kombinationen: M+U, M+T,
 - **Nur US:** Ergebnisse gelten zunächst nur für US-Titel und sind nicht ohne Weiteres auf Europa oder Japan übertragbar.
 - **Keine Analystenrevisionen:** Revisionen sind vermutlich das stärkste Wendesignal, liegen aber erst seit 13.10.2026 als Tagesstände vor. Sie werden ab dann vorwärts gemessen und nicht rückwirkend geschätzt.
 - **Mehrfachtests:** Bei 11 Signalen und Kombinationen ist ein Zufallstreffer wahrscheinlich. Deshalb die Prüfung im zweiten Zeitraum.
+
+## Schritt 3: Backtest (`wende_backtest_v1`, seit 12.12.2026)
+
+`risk_precompute/wende_backtest.py` rechnet den Messplan aus Schritt 2. Es läuft im Workflow `wende-daten.yml` direkt nach dem Datenabruf und schreibt `daten/wende/wende_backtest.json`. Solange Titel offen sind (`remainingCandidates` > 0), heißt das Ergebnis `vorlaeufig`. Fehlt die Datengrundlage oder hat sie eine andere Methode als `wende_daten_v3`, bleibt das Ergebnis `offen` mit Grund. Das Skript ändert keine Bewertung, keinen Score und keine Liste.
+
+**Präzisierungen, festgelegt vor Sicht der Daten** (der Plan ließ sie offen):
+
+| Punkt | Festlegung | Grund |
+|---|---|---|
+| G (Gewinn dreht) | **offen, nicht gemessen** | Die SEC weist Q4-EPS nicht aus. Ein Q4 durch Abzug wäre wegen wechselnder Aktienzahl falsch. Eine Ersatzgröße (z. B. TTM-Nettogewinn) wäre eine neue, nicht vorab festgelegte Regel. |
+| Lückenlose Quartale | Beginn eines Quartals 1–8 Tage nach Ende des vorigen; eine Lücke beginnt die Kette neu | Geschäftsjahre mit 52/53 Wochen |
+| M (Marge dreht) | TTM-Marge: m₋₁ > m₋₂ > m₋₃ und m₋₃ < m₋₄. Das Signal gilt genau beim zweiten Anstieg; ein dritter Anstieg ist keine neue Wende | Wortlaut „steigt zweimal in Folge, nachdem sie zuvor gefallen war“ |
+| T (Marge im Tal) | mindestens 12 lückenlose Quartale; Vergleich mit dem Mittel aller TTM-Margen daraus | „mindestens 12“ bezieht sich auf Quartale |
+| K (Kurs stark) | 40-Wochen-Schnitt mit mindestens 36 Wochenkursen; Kurs zum Stichtag höchstens 7 Tage alt | sonst offen statt geschätzt |
+| B (Branche dreht) | Anteil M unter den Titeln derselben Branche, bei denen M messbar ist, mindestens 4 Titel | Titel ohne Daten zählen nicht als „keine Wende“ |
+| Kombinationen | Ein falscher Teil macht die Kombination falsch, ein offener Teil (ohne falschen) lässt sie offen | Offen statt falsch |
+| Starke Phase | **streng** über dem Wert, ab dem das oberste Fünftel beginnt; Gleichstand an der Grenze zählt nicht | Gleichstände würden die Trefferquote aufblähen |
+| Zykliker | heutiges Playbook `cyclical` | eine historische Einteilung gibt es nicht; das ist eine weitere Verzerrung |
+
+**Aufnahmeregel** wie geplant: Trefferquote im Entwicklungs- **und** im Prüfzeitraum über 20 %. Die Anzahl der Signale wird mitberichtet. Ob eine Mindestanzahl gelten soll, entscheidet der Nutzer nach dem Ergebnis; sie wird nicht nachträglich so gewählt, dass ein Signal besteht.
+
+**Gegenprobe:** Das ganze Ergebnis wird ein zweites Mal mit einer Woche Verzug beim Einreichungsdatum gerechnet (`gegenprobe_eine_woche_verzug`).
+
+**Tests:** `test_wende_backtest.py` mit 9 Fällen:
+- Kenntnis ab Einreichung und mit Verzug, Lücke in der Kette
+- M positiv, negativ, zu kurz, mit fehlendem Wert und bei Umsatz ≤ 0
+- T erst ab 12 Quartalen; U unter 0 und ohne Beschleunigung
+- Kursalter, zu kurzer Schnitt, fehlender Vorlauf
+- Kombination mit offenem und falschem Teil
+- Messung mit 20 erfundenen Titeln: Wende mit Kursanstieg ergibt Trefferquote 1,0 in beiden Zeiträumen und „besteht“; ohne Kurswirkung (Gleichstand) ergibt sie 0 und „besteht nicht“
+- Branche unter 4 Titeln bleibt offen; nur Titel im Universum zählen; falsche Datenmethode gibt `offen`; offene Titel geben `vorlaeufig`
+
+Laufzeit bei 520 Titeln: etwa 4 Sekunden.

@@ -64,7 +64,7 @@ class SecQuartale(unittest.TestCase):
 
 class WendeLauf(unittest.TestCase):
     def test_run_identitaet_cik_sha_und_cache(self):
-        res = W.run({"kandidaten": [ROW]}, COV, {}, MAP, lambda cik: facts(cik), lambda s, a, b: preise(), now=NOW)
+        res = W.run({"kandidaten": [ROW]}, COV, {}, MAP, lambda cik: facts(cik), lambda s, w, a, b: preise(), now=NOW)
         st = res["stocks"]["NASDAQ:MU"]
         self.assertEqual(st["inputIdentity"]["cik"], "723125");self.assertEqual(len(st["sha256"]["sec"]), 64)
         self.assertIn("data.sec.gov", st["source"]["quartale_url"]);self.assertEqual(res["report"]["q4Derived"], 1)
@@ -93,6 +93,31 @@ class WendeLauf(unittest.TestCase):
         s = next(iter(r["attempts"]));self.assertEqual(r["attempts"][s]["stage"], "kurse")
         r2 = W.run({"kandidaten": [x for x in uni["kandidaten"] if x["listing_symbol"] == s]}, cov, r, {**MAP, "NYSE:Y": "320193"}, nein, nein, now=NOW + dt.timedelta(hours=1))
         self.assertEqual(r2["report"]["cooldown"], 1)
+
+    def test_yahoo_symbol_und_identitaet(self):
+        self.assertEqual(W.yahoo_symbol("NYSE:BRK.B"), "BRK-B");self.assertEqual(W.yahoo_symbol("NASDAQ:MU"), "MU")
+        self.assertIsNone(W.yahoo_symbol("LSE:BP"), "keine US-Boerse: keine Kursreihe");self.assertIsNone(W.yahoo_symbol("NYSE:"))
+        t0 = int(dt.datetime(2025, 12, 1, 14, 30, tzinfo=dt.timezone.utc).timestamp())
+        antwort = lambda **m: {"chart": {"result": [{"meta": {"symbol": "MU", "currency": "USD", "instrumentType": "EQUITY", "gmtoffset": -18000, **m},
+                                                      "timestamp": [t0, t0 + 86400, "x"], "indicators": {"adjclose": [{"adjclose": [10.5, None, 3]}]}}]}}
+        r = W.yahoo_reihen(antwort(), "MU", "USD")
+        self.assertEqual(r[0], {"date": "2025-12-01", "adj_close": 10.5});self.assertEqual(len(r), 2, "ungueltiger Zeitstempel verworfen")
+        self.assertEqual(W.wochenkurse(r, "NASDAQ:MU"), [["2025-12-01", 10.5]], "Luecke (None) bleibt offen, nicht 0")
+        for m in ({"symbol": "MU.L"}, {"currency": "EUR"}, {"instrumentType": "ETF"}):
+            with self.assertRaisesRegex(ValueError, "price_identity_mismatch"):
+                W.yahoo_reihen(antwort(**m), "MU", "USD")
+        kaputt = antwort();kaputt["chart"]["result"][0]["indicators"]["adjclose"][0]["adjclose"].pop()
+        for d in (kaputt, {"chart": {"result": []}}, None, antwort(gmtoffset=True)):
+            with self.assertRaisesRegex(ValueError, "price_response_invalid"):
+                W.yahoo_reihen(d, "MU", "USD")
+
+    def test_kursfehler_mit_stufe_und_ohne_roic(self):
+        def falsch(s, w, a, b):
+            raise ValueError("price_identity_mismatch")
+        r = W.run({"kandidaten": [ROW]}, COV, {}, MAP, lambda c: facts(c), falsch, now=NOW)
+        self.assertEqual(r["report"]["kurse:price_identity_mismatch"], 1);self.assertEqual(r["stocks"], {})
+        self.assertNotIn("roic", open(W.__file__).read().split("def main")[1].lower(), "ROIC wird fuer Kurse nicht mehr angefragt")
+        self.assertIn("Yahoo", W.run({"kandidaten": [ROW]}, COV, {}, MAP, lambda c: facts(c), lambda s, w, a, b: preise(), now=NOW)["stocks"]["NASDAQ:MU"]["source"]["kurse"])
 
     def test_wochenkurse_und_ablage(self):
         w = W.wochenkurse(preise() + [{"date": "2025-12-03", "adj_close": -1}, {"date": "x", "adj_close": 5}, {"date": "2025-12-05", "adj_close": 1e9, "symbol": "NASDAQ:X"}], "NASDAQ:MU")

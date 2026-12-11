@@ -24,7 +24,9 @@ FELDER = ("scanner_method", "playbook", "lifecycle_phase", "composite", "fair_va
           "risk_free", "terminal_growth", "fv_streuung", "fv_streuung_warnung",
           # Seit 04.12.2026: Value-Trap-Prüfung (value_trap_signale_v1) und Kernmethoden-Ausfall (fv_kernausfall_v1). Fehlten bis
           # dahin in der Liste, dadurch blieben Scanner-Spalte und Messung im Signalvergleich leer.
-          "value_trap_pruefung", "fv_kern_ausfall")
+          "value_trap_pruefung", "fv_kern_ausfall",
+          # Seit 11.12.2026: Fair Value zur Zyklusmitte (zyklus_mitte_v1), Basis und Schutzregel je Zykliker.
+          "fv_zyklus_mitte")
 PRIVAT_ERLAUBT = {"_analyst_trend", "_cash_conversion_history", "_risk_coverage", "_pruef_eingang", "_cyclicality",
                   "_fundamental_supplement", "_supplement_symbol", "_rates"}
 

@@ -70,3 +70,89 @@ class Archiv(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+import export_fundamentals as EF
+
+
+def _ps(jahre, sym='NASDAQ:MU', ys='MU', stand='2026-12-12T07:00:00Z', splits=None):
+    return {'symbol': sym, 'yahoo_symbol': ys, 'retrieved_at': stand, 'splits': splits or [], 'issues': [],
+            'per_share': {'method': PER_SHARE_METHOD, 'jahre': [dict(j) | {'fields': dict(j['fields'])} for j in jahre]}}
+
+
+def _j(end, eps, ni, cur='USD', herkunft='yahoo', **kw):
+    return {'end': end, 'currency': cur, 'herkunft': herkunft, 'fields': {'eps_diluted': eps, 'net_income': ni}, **kw}
+
+
+class EpsFrueherAbruf(unittest.TestCase):
+    """per_share_eps_frueher_v1: früher geliefertes EPS nur bei gleicher Notierung, Stichtag, Währung, Gewinn, ohne Split."""
+
+    ALT = _ps([_j('2025-08-31', 7.59, 8.539e9, zuletzt_geliefert='2026-11-30T21:00:00Z'), _j('2026-08-31', 74.33, 8.4e10)], stand='2026-11-30T21:00:00Z')
+
+    def _neu(self, **kw):
+        return _ps([_j('2025-08-31', None, 8.539e9), _j('2026-08-31', None, 8.4e10)], **kw)
+
+    def test_uebernahme_mit_kennzeichnung(self):
+        d = EF.ps_eps_nachtragen(self._neu(), self.ALT, wiederherstellung={})
+        j = {x['end']: x for x in d['per_share']['jahre']}
+        self.assertEqual((j['2025-08-31']['fields']['eps_diluted'], j['2026-08-31']['fields']['eps_diluted']), (7.59, 74.33))
+        q = j['2026-08-31']['feld_quellen']['eps_diluted']
+        self.assertEqual((q['derivation'], q['zuletzt_geliefert'], q['herkunft']), (EF.PS_EPS_HALTEN_METHODE, '2026-11-30T21:00:00Z', 'vorheriger Abruf'))
+        self.assertEqual(j['2025-08-31']['feld_quellen']['eps_diluted']['zuletzt_geliefert'], '2026-11-30T21:00:00Z', 'Lieferdatum des Jahres, nicht des Abrufs')
+
+    def test_gewinn_abweichend_bleibt_offen(self):
+        neu = _ps([_j('2026-08-31', None, 8.6e10)])
+        d = EF.ps_eps_nachtragen(neu, self.ALT, wiederherstellung={})
+        self.assertIsNone(d['per_share']['jahre'][0]['fields']['eps_diluted'], 'Gewinn weicht um mehr als 0,1 % ab (Restatement)')
+        self.assertNotIn('feld_quellen', d['per_share']['jahre'][0])
+
+    def test_fehlender_gewinn_bleibt_offen(self):
+        d = EF.ps_eps_nachtragen(_ps([_j('2026-08-31', None, None)]), self.ALT, wiederherstellung={})
+        self.assertIsNone(d['per_share']['jahre'][0]['fields']['eps_diluted'])
+
+    def test_waehrung_abweichend_bleibt_offen(self):
+        d = EF.ps_eps_nachtragen(_ps([_j('2026-08-31', None, 8.4e10, cur='EUR')]), self.ALT, wiederherstellung={})
+        self.assertIsNone(d['per_share']['jahre'][0]['fields']['eps_diluted'])
+
+    def test_split_nach_abruf_bleibt_offen(self):
+        d = EF.ps_eps_nachtragen(self._neu(splits=[{'date': '2026-12-05', 'ratio': 4.0}]), self.ALT, wiederherstellung={})
+        self.assertEqual([x['fields']['eps_diluted'] for x in d['per_share']['jahre']], [None, None])
+        d = EF.ps_eps_nachtragen(self._neu(splits=[{'date': '2026-11-01', 'ratio': 4.0}]), self.ALT, wiederherstellung={})
+        self.assertEqual(d['per_share']['jahre'][1]['fields']['eps_diluted'], 74.33, 'Split vor dem Abruf ist im Wert enthalten')
+
+    def test_andere_notierung_wird_nicht_genutzt(self):
+        alt = _ps([_j('2026-08-31', 74.33, 8.4e10)], ys='MU.MX')
+        d = EF.ps_eps_nachtragen(_ps([_j('2026-08-31', None, 8.4e10)]), alt, wiederherstellung={})
+        self.assertIsNone(d['per_share']['jahre'][0]['fields']['eps_diluted'])
+
+    def test_gelieferter_wert_und_sec_jahr_bleiben(self):
+        neu = _ps([_j('2026-08-31', 70.0, 8.4e10), _j('2026-08-31', None, 8.4e10, herkunft='sec')])
+        d = EF.ps_eps_nachtragen(neu, self.ALT, wiederherstellung={})
+        self.assertEqual([x['fields']['eps_diluted'] for x in d['per_share']['jahre']], [70.0, None], 'neuer Wert gilt; SEC-Jahre unberührt')
+
+    def test_kette_behaelt_erstes_lieferdatum(self):
+        zwischen = EF.ps_eps_nachtragen(self._neu(stand='2026-12-05T07:00:00Z'), self.ALT, wiederherstellung={})
+        d = EF.ps_eps_nachtragen(self._neu(stand='2026-12-12T07:00:00Z'), zwischen, wiederherstellung={})
+        q = d['per_share']['jahre'][1]['feld_quellen']['eps_diluted']
+        self.assertEqual(q['zuletzt_geliefert'], '2026-11-30T21:00:00Z', 'nicht das Datum des Zwischenabrufs')
+
+    def test_wiederherstellung_nur_gleiche_notierung(self):
+        wh = {'NASDAQ:MU': {'yahoo_symbol': 'MU', 'jahre': {'2026-08-31': {'eps': 74.33, 'net_income': 8.4e10, 'currency': 'USD', 'zuletzt_geliefert': '2026-12-01T10:00:00Z', 'commit': '880d4e5f7c'}}}}
+        d = EF.ps_eps_nachtragen(_ps([_j('2026-08-31', None, 8.4e10)]), None, wiederherstellung=wh)
+        q = d['per_share']['jahre'][0]['feld_quellen']['eps_diluted']
+        self.assertEqual((d['per_share']['jahre'][0]['fields']['eps_diluted'], q['herkunft']), (74.33, 'Wiederherstellung aus Daten-Commit 880d4e5f7c'))
+        wh['NASDAQ:MU']['yahoo_symbol'] = 'MU.DE'
+        d = EF.ps_eps_nachtragen(_ps([_j('2026-08-31', None, 8.4e10)]), None, wiederherstellung=wh)
+        self.assertIsNone(d['per_share']['jahre'][0]['fields']['eps_diluted'])
+
+    def test_kein_lieferdatum_bleibt_offen(self):
+        wh = {'NASDAQ:MU': {'yahoo_symbol': 'MU', 'jahre': {'2026-08-31': {'eps': 74.33, 'net_income': 8.4e10, 'currency': 'USD', 'zuletzt_geliefert': None}}}}
+        d = EF.ps_eps_nachtragen(_ps([_j('2026-08-31', None, 8.4e10)]), None, wiederherstellung=wh)
+        self.assertIsNone(d['per_share']['jahre'][0]['fields']['eps_diluted'])
+
+    def test_wiederherstellungsdatei(self):
+        wh = EF._ps_eps_wiederherstellung()
+        mu = wh['NASDAQ:MU']
+        self.assertEqual(mu['yahoo_symbol'], 'MU')
+        self.assertEqual({e: v['eps'] for e, v in mu['jahre'].items() if e >= '2023'}, {'2023-08-31': -5.34, '2024-08-31': 0.7, '2025-08-31': 7.59, '2026-08-31': 74.33})
+        self.assertTrue(all(v['commit'] in ('880d4e5f7c', '380857774b') for t in wh.values() for v in t['jahre'].values()))

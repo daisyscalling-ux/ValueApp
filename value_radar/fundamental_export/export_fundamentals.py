@@ -412,6 +412,70 @@ def per_share_archivieren(data,old):
   if q not in neu and isinstance(alt.get(q),dict) and any(x.get('herkunft')==q for x in neu['jahre']):neu[q]=alt[q]
  if n:neu['archiv']={'method':PER_SHARE_ARCHIVE_METHOD,'jahre':n}
  return data
+# Gewinn je Aktie aus früherem Abruf (seit 12.12.2026; gleiche Regel wie eps_halten für den Jahresabschluss, Entscheidung des
+# Nutzers vom 01.12.2026). Yahoo liefert seit 01.12.2026 kein verwässertes EPS mehr. Weil die neue Lieferung desselben Stichtags
+# Vorrang vor dem Archiv hat, überschrieb sie den früher gelieferten Wert mit None (eigener Fehler: 1.631 Titel, 6.411
+# Geschäftsjahre, z. B. Micron GJ 2023–2026). Übernommen wird ein früher von Yahoo geliefertes EPS nur bei gleicher Notierung,
+# gleichem Stichtag, gleicher Abschlusswährung, gleichem Jahresgewinn (0,1 %) und ohne Split nach dem Abruf. Jede Übernahme
+# trägt feld_quellen.eps_diluted mit Methode, Lieferdatum und Herkunft; die App prüft das beim Lesen und zeigt einen Hinweis.
+PS_EPS_HALTEN_METHODE='per_share_eps_frueher_v1'
+PS_EPS_WIEDERHERSTELLUNG=pathlib.Path(__file__).with_name('eps_je_aktie_wiederherstellung_2026-12-01.json')
+PS_EPS_GRUND='Yahoo liefert das verwässerte EPS seit 01.12.2026 nicht mehr; Wert desselben Abschlusses aus einem früheren Abruf'
+_PS_EPS_WH=None
+def _ps_eps_wiederherstellung():
+ global _PS_EPS_WH
+ if _PS_EPS_WH is None:
+  try:d=json.loads(PS_EPS_WIEDERHERSTELLUNG.read_text(encoding='utf-8'));_PS_EPS_WH=d.get('titel',{}) if d.get('method')=='eps_je_aktie_wiederherstellung_v1' else {}
+  except (OSError,ValueError):_PS_EPS_WH={}
+ return _PS_EPS_WH
+def ps_eps_kandidaten(symbol,ys,old,wiederherstellung=None):
+ """{stichtag: [kandidat]} aus dem bisherigen Block (Yahoo- und Archivjahre derselben Notierung) und der Wiederherstellung."""
+ out={}
+ if isinstance(old,dict) and (old.get('symbol'),old.get('yahoo_symbol'))==(symbol,ys):
+  alt=old.get('per_share')
+  if isinstance(alt,dict) and alt.get('method')==PER_SHARE_METHOD:
+   for j in alt.get('jahre') or []:
+    if not isinstance(j,dict) or not isinstance(j.get('end'),str) or j.get('herkunft') not in (None,'yahoo','archiv'):continue
+    eps=number((j.get('fields') or {}).get('eps_diluted'))
+    if eps is None:continue
+    q=(j.get('feld_quellen') or {}).get('eps_diluted') or {}
+    geh=q.get('derivation')==PS_EPS_HALTEN_METHODE
+    out.setdefault(j['end'],[]).append({'eps':eps,'net_income':(j.get('fields') or {}).get('net_income'),'currency':j.get('currency'),
+     'zuletzt_geliefert':q.get('zuletzt_geliefert') if geh else (j.get('zuletzt_geliefert') or old.get('retrieved_at')),
+     'herkunft':q.get('herkunft','vorheriger Abruf') if geh else 'vorheriger Abruf'})
+ w=(_ps_eps_wiederherstellung() if wiederherstellung is None else wiederherstellung).get(symbol)
+ if isinstance(w,dict) and w.get('yahoo_symbol')==ys:
+  for end,c in (w.get('jahre') or {}).items():
+   if isinstance(c,dict):out.setdefault(end,[]).append({**c,'herkunft':f"Wiederherstellung aus Daten-Commit {c.get('commit')}"})
+ return out
+def ps_eps_halten(jahre,kandidaten,splits):
+ """Setzt fehlendes eps_diluted in Yahoo- und Archivjahren aus passenden Kandidaten; gibt die Zahl der Übernahmen zurück."""
+ n=0
+ for j in jahre or []:
+  if not isinstance(j,dict) or j.get('herkunft') not in (None,'yahoo','archiv'):continue
+  f=j.get('fields')
+  if not isinstance(f,dict) or number(f.get('eps_diluted')) is not None:continue
+  for c in (kandidaten or {}).get(j.get('end'),[]):
+   try:
+    if c.get('currency')!=j.get('currency') or not j.get('currency'):continue
+    x,y=number(c.get('net_income')),number(f.get('net_income'))
+    if x is None or y is None or abs(x-y)>max(abs(x),abs(y),1)*0.001:continue
+    eps=number(c.get('eps'))
+    if eps is None or not isinstance(c.get('zuletzt_geliefert'),str):continue
+    abruf=c['zuletzt_geliefert'][:10];dt.date.fromisoformat(abruf)
+    if any(isinstance(s,dict) and str(s.get('date',''))>abruf for s in (splits or [])):continue
+   except (TypeError,ValueError,AttributeError):continue
+   f['eps_diluted']=eps
+   j['feld_quellen']={**(j.get('feld_quellen') or {}),'eps_diluted':{'derivation':PS_EPS_HALTEN_METHODE,'zuletzt_geliefert':c['zuletzt_geliefert'],
+    'herkunft':c.get('herkunft'),'matched_fields':['net_income'],'grund':PS_EPS_GRUND}}
+   n+=1;break
+ return n
+def ps_eps_nachtragen(data,old=None,wiederherstellung=None):
+ """Ohne Abruf: gespeicherte Dateien aus bisherigem Block und Wiederherstellung ergänzen."""
+ ps=data.get('per_share')
+ if isinstance(ps,dict) and ps.get('method')==PER_SHARE_METHOD:
+  ps_eps_halten(ps.get('jahre'),ps_eps_kandidaten(data.get('symbol'),data.get('yahoo_symbol'),old,wiederherstellung),data.get('splits'))
+ return data
 # Gesamtumsatz zuerst (11.11.2026): RevenueFromContractWithCustomer... (ASC 606) enthaelt keine Miet-, Leasing-, Zins- oder
 # Praemienertraege; bei United Rentals, ADM, GM, REITs und Banken war der Umsatz dadurch bis zu 99 % zu niedrig.
 TAGS={'revenue':['Revenues','RevenueFromContractWithCustomerExcludingAssessedTax','SalesRevenueNet'],'net_income':['NetIncomeLoss'],'eps_trailing':['EarningsPerShareDiluted'],'gross_profit':['GrossProfit'],'ebit':['OperatingIncomeLoss'],'weighted_shares':['WeightedAverageNumberOfDilutedSharesOutstanding'],'operating_cashflow':['NetCashProvidedByUsedInOperatingActivities'],'capex':['PaymentsToAcquirePropertyPlantAndEquipment'],'cash':['CashAndCashEquivalentsAtCarryingValue'],'total_assets':['Assets'],'equity':['StockholdersEquity']}
@@ -985,6 +1049,8 @@ def collect(row):
   h=t.history(period='20y',interval='1d',auto_adjust=False,actions=True)
   kurse=[(ix.strftime('%Y-%m-%d'),number(float(r['Close'])),number(float(r.get('Dividends',0) or 0))) for ix,r in h.iterrows()]
   per_share=kennzahlen_jahre(frames,info,kurse)
+  # Früher geliefertes EPS vor dem SEC-Abgleich einsetzen (seit 12.12.2026), sonst fehlt jedes Abgleichsjahr.
+  ps_eps_halten(per_share['jahre'],row.get('_ps_eps') or {},recent_splits(t))
   reaktion=reaktionen_aktie(termin_tabelle(t),kurse,str(h.index.tz) if getattr(h.index,'tz',None) else None,ys) if row.get('_termine_abrufen') else None
   if sec_daten is not None:
    import hashlib
@@ -1070,9 +1136,9 @@ def schulden_nachtragen(rows,out,index):
   try:data=json.loads((out/fn).read_text(encoding='utf-8'))
   except ValueError:continue
   vorher=json.dumps(data,sort_keys=True)
-  data=eps_pruefen(schulden_einsetzen(gewinn_edinet_einsetzen(data,_edinet_doc(),row.get('isin')),row))
+  data=ps_eps_nachtragen(eps_pruefen(schulden_einsetzen(gewinn_edinet_einsetzen(data,_edinet_doc(),row.get('isin')),row)))
   if json.dumps(data,sort_keys=True)!=vorher:save(out/fn,data);n+=1
- print(f'Gesamtschulden, EDINET-Gewinn und EPS-Prüfung nachgetragen: {n}')
+ print(f'Gesamtschulden, EDINET-Gewinn, EPS-Prüfung und EPS je Aktie nachgetragen: {n}')
  return n
 def main():
  ap=argparse.ArgumentParser(); ap.add_argument('--universe',default='daten/cf_universum.json');ap.add_argument('--out',default='daten/fundamentals');ap.add_argument('--symbols',default='');ap.add_argument('--budget-min',type=float,default=120);ap.add_argument('--child');ap.add_argument('--result');args=ap.parse_args()
@@ -1110,7 +1176,8 @@ def main():
    yahoo_symbol(row) # Validate mappings before starting a network subprocess.
    old=json.loads(dest.read_text(encoding='utf-8')) if dest.exists() else None
    ta=termine_abrufen((old or {}).get('marktreaktion'))
-   kind={**row,'_termine_abrufen':ta,'_quartale_abrufen':quartale_abrufen((old or {}).get('quartal_ist'),ta)}
+   kind={**row,'_termine_abrufen':ta,'_quartale_abrufen':quartale_abrufen((old or {}).get('quartal_ist'),ta),
+    '_ps_eps':ps_eps_kandidaten(symbol,yahoo_symbol(row),old)}
    result=subprocess.run([sys.executable,__file__,'--child',json.dumps(kind),'--result',str(temp)],timeout=45,capture_output=True)
    if result.returncode or not temp.exists(): raise ValueError('collector failed')
    data=json.loads(temp.read_text(encoding='utf-8'))
@@ -1133,6 +1200,7 @@ def main():
    data=roic_einsetzen(data,roic_zeilen)
    data=schulden_einsetzen(data,row)
    data=eps_pruefen(data)
+   data=ps_eps_nachtragen(data,old)
    data=per_share_archivieren(data,old)
    index['annualSupply'][symbol]={**annual_supply_status(data,time.time()),'checkedAt':stamp()}
    save(dest,data);index['listings'][symbol]=filename;index['failures'].pop(symbol,None);success+=1

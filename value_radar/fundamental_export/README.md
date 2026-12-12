@@ -146,6 +146,47 @@ Bei 19 der wiederhergestellten Werte weicht EPS × Aktienzahl um mehr als 20 % v
 
 **Grenze:** Ob Yahoo die Zeilen wieder liefert, ist offen. Für das nächste Geschäftsjahr gibt es ohne Anbieter kein EPS. Bis zu den Abschlüssen 2026 (ab Februar 2027) ist eine zweite Quelle nötig.
 
+## EPS je Aktie halten (`per_share_eps_frueher_v1`, seit 12.12.2026)
+**Befund (12.12.2026, Anlass Micron):** In der Tabelle „Kennzahlen · Jahresabschlüsse“ fehlte das EPS fast überall. Ursache ist ein eigener Fehler im Archiv der Kennzahlen je Aktie, kein neuer Ausfall:
+- Yahoo liefert das verwässerte EPS seit dem 01.12.2026 nicht mehr (siehe oben). `eps_halten` sicherte nur den Jahresabschluss (`annual`), nicht den Block `per_share`.
+- `per_share_archivieren` gibt einer neuen Yahoo-Lieferung desselben Stichtags Vorrang. Die neue Lieferung trug `eps_diluted: None` und überschrieb damit den früher gelieferten Wert.
+- Messung auf main (12.12.): 6.575 von 6.605 Yahoo- und Archivjahren ohne EPS, 1.647 von 1.650 Titeln ganz ohne. Am 30.11. hatte Micron noch −5,34 / 0,70 / 7,59 / 74,33 $ (GJ 2023–2026).
+- **Folge:** Ohne EPS blieben in diesen Jahren KGV und Graham-Zahl offen. Außerdem fand der SEC-Abgleich kein Jahr mehr („Kein Geschäftsjahr zum Abgleich mit Yahoo“, 538 Titel). Bei 443 Titeln stand dieser Grund neben einem älteren, behaltenen SEC-Block.
+
+**Regel** (gleiche Regel wie `eps_halten`, Entscheidung des Nutzers vom 01.12.2026):
+- Fehlt in einem Yahoo- oder Archivjahr das EPS, übernimmt der Export den früher von Yahoo gelieferten Wert desselben Stichtags:
+  - zuerst aus der vorigen Datei;
+  - sonst aus der einmaligen Wiederherstellung `eps_je_aktie_wiederherstellung_2026-12-01.json`. Sie enthält 1.639 Titel und 6.467 Jahre aus den Daten-Commits 880d4e5f7c (01.12.2026 14:32 UTC) und, falls dort kein Wert steht, 380857774b (30.11.2026).
+- Bedingungen:
+  - gleiche Notierung (`symbol`, `yahoo_symbol`);
+  - gleicher Stichtag und gleiche Abschlusswährung;
+  - gleicher Jahresgewinn (0,1 %);
+  - kein Split nach dem Lieferdatum.
+- Ein neu geliefertes EPS hat immer Vorrang. SEC- und EDINET-Jahre bleiben unberührt.
+- Kennzeichnung je Jahr in `feld_quellen.eps_diluted` mit Methode, ursprünglichem Lieferdatum (bleibt über Folgeläufe erhalten), Herkunft und Grund.
+- Die App prüft die Kennzeichnung beim Lesen und nennt die Jahre unter den Hinweisen der Tabelle.
+- Das gehaltene EPS wird vor dem SEC-Abgleich eingesetzt (`collect`). So findet der Abgleich wieder Jahre, und der SEC-Block wird beim nächsten Abruf neu gebildet.
+- Ohne Abruf trägt `schulden_nachtragen` die Werte bei jedem Lauf in alle gespeicherten Dateien nach.
+
+**Verzerrung:** Die Regel setzt nur Werte ein, die Yahoo für denselben Abschluss selbst geliefert hat. Ein Restatement (anderer Gewinn) oder ein späterer Split lässt das Jahr offen. Sie schönt keinen Titel gegenüber dem Stand vor dem 01.12.
+
+**Probelauf** (Kopie der Dateien von main, 12.12., nur diese Regel):
+
+| | Jahre | Titel |
+|---|---|---|
+| mit EPS vorher | 30 | 3 |
+| mit EPS nachher | 6.436 | 1.633 |
+| bleiben offen | 169 | |
+
+Die 169 offenen Jahre:
+- 138 ohne früheren Wert, darunter Umicore 2024, Fujifilm 2025 und Sika 2024;
+- 27 ohne Jahresgewinn (z. B. CHGCF);
+- 4 nach einem Split seit dem Abruf (Fiserv).
+
+Micron: GJ 2023–2026 = −5,34 / 0,70 / 7,59 / 74,33 $.
+
+**Grenze:** Geschäftsjahre, die Yahoo erst nach dem 01.12.2026 liefert, haben weiter kein Yahoo-EPS. Für US-Titel deckt SEC das nur für Jahre vor dem ältesten Yahoo-Jahr ab. Eine Ergänzung desselben Jahres aus dem 10-K wäre eine eigene Methodenentscheidung.
+
 ## Zweite EPS-Quelle außerhalb der USA (`eps_zweitquelle.py`, seit 03.12.2026)
 **Entscheidung des Nutzers:** EDINET für Japan, ROIC für die übrigen Titel, ROIC erst nach einer Messung.
 

@@ -1,4 +1,4 @@
-"""Datengrundlage fuer den Wende-Radar (wende_daten_v3, seit 12.12.2026; Entscheidung des Nutzers: erst messen, dann bauen).
+"""Datengrundlage fuer den Wende-Radar (wende_daten_v4, seit 12.12.2026; Entscheidung des Nutzers: erst messen, dann bauen).
 
 v1 holte Quartale von ROIC; ROIC lehnte den Quartals-Endpunkt am 11.12.2026 mit HTTP 402 ab (nicht im Tarif) und wird
 nicht erneut angefragt. Seit v2 (Entscheidung des Nutzers): Quartale aus SEC companyfacts (10-Q/10-K, US-GAAP) fuer
@@ -6,6 +6,9 @@ US-Titel mit eindeutiger CIK, mit echtem Einreichungsdatum je Zahl. Seit v3: Auc
 mit HTTP 402 ab und wird fuer Kurse nicht mehr angefragt. Tageskurse kommen aus der Yahoo-Chart-Schnittstelle, derselben
 Quelle, aus der Universum (price_source yfinance) und Risikoscore ihre Kurse beziehen; adjclose (Dividenden und Splits
 bereinigt), Symbol und Waehrung muessen zur Notierung passen, sonst wird die Kursreihe verworfen.
+Seit v4 (Entscheidung des Nutzers vom 12.12.2026, "laenger messen"): bis zu 72 Quartale (SEC-XBRL beginnt 2009-2011) und
+16 Jahre Kurse, damit die Entwicklung mehrere Zyklen abdeckt. Titel ohne US-GAAP-Quartale (Auslandsemittenten mit 20-F)
+scheitern in der Stufe sec, bevor Kurse geholt werden (v3 schrieb sie faelschlich der Stufe kurse zu).
 
 Je Quartal gilt der ZUERST eingereichte Wert (Stand der damaligen Veroeffentlichung) mit Einreichungsdatum und Accession.
 Q4 ist bei der SEC nicht einzeln ausgewiesen: Geschaeftsjahr minus die drei Einzelquartale desselben Jahres, gekennzeichnet
@@ -20,9 +23,9 @@ from news_identity import valid_isin
 from market_priority import fetch_priority
 from yahoo_sector import recent
 
-METHODE = "wende_daten_v3"
-QUARTALE = 28
-KURS_JAHRE = 6
+METHODE = "wende_daten_v4"
+QUARTALE = 72
+KURS_JAHRE = 16
 ERNEUERN_TAGE = 30
 QUARTALS_FORMEN = {"10-Q", "10-Q/A"}
 JAHRES_FORMEN = {"10-K", "10-K/A"}
@@ -248,11 +251,11 @@ def run(universe, coverage, state, listing_map, fetch_facts, fetch_prices, now=N
             q = sec_quartale(roh, ident["cik"], now.date())
             sha_sec = hashlib.sha256(json.dumps(roh, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
             del roh
+            if not q:
+                raise ValueError("empty_statement_values")
             stufe = "kurse"
             roh_k = fetch_prices(s, ident.get("currency"), von, now.date().isoformat())
             w = wochenkurse(roh_k, s)
-            if not q:
-                raise ValueError("empty_statement_values")
             state["stocks"][s] = {"inputIdentity": ident, "retrievedAt": now.isoformat(),
                                   "sha256": {"sec": sha_sec, "kurse": hashlib.sha256(json.dumps(roh_k, sort_keys=True).encode()).hexdigest()},
                                   "source": {"quartale": f"SEC companyfacts CIK{int(ident['cik']):010d} (10-Q/10-K, US-GAAP, erster Einreichungsstand)",
@@ -329,7 +332,7 @@ def main():
         return json.loads(raw)
 
     def kurse(s, waehrung, von, bis):
-        # Ein Abruf je Titel, Tageskurse ueber sechs Jahre; hoechstens eine Anfrage je Sekunde.
+        # Ein Abruf je Titel, Tageskurse ueber KURS_JAHRE Jahre; hoechstens eine Anfrage je Sekunde.
         ysym = yahoo_symbol(s)
         if not ysym:
             raise ValueError("price_symbol_unsupported")

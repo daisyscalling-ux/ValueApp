@@ -1,4 +1,9 @@
-"""Wende-Radar, Schritt 2: Backtest nach dem vorab festgelegten Messplan (WENDE_RADAR.md, wende_backtest_v1, seit 12.12.2026).
+"""Wende-Radar, Schritt 2: Backtest nach dem vorab festgelegten Messplan (WENDE_RADAR.md, wende_backtest_v2, seit 12.12.2026).
+
+v2 (Entscheidung des Nutzers vom 12.12.2026, vor dem Datenlauf mit langer Historie): strengere Aufnahmeregel je Gruppe
+(alle, Zykliker, uebrige). In BEIDEN Zeitraeumen: mindestens 30 Faelle, Trefferquote ueber der Basisrate der eigenen
+Gruppe im selben Zeitraum, exakter Binomialtest einseitig p < 0,05. Die v1-Regel ("ueber 20 %") wird zum Vergleich
+mitgeschrieben (besteht_v1), entscheidet aber nicht mehr. Die Regel macht das Bestehen nur schwerer, nie leichter.
 
 Liest die Datengrundlage (wende_daten_v3) und das Universum und misst je Signal und Kombination, wie oft danach eine
 starke Phase folgte. Regeln, Schwellen und Aufteilung stehen als Konstanten hier und im Messplan; sie wurden vor Sicht der
@@ -7,15 +12,19 @@ Daten festgelegt und werden nicht an das Ergebnis angepasst. Aendert keine Bewer
 Kenntnis: Ein Quartal gilt ab seinem Einreichungsdatum bei der SEC (spaetestes Datum seiner Werte) als bekannt; Gegenprobe
 mit einer Woche Verzug. Fehlende Werte bleiben offen; ein Signal ohne ausreichende Daten ist weder wahr noch falsch.
 """
-import datetime as dt, gzip, hashlib, json, os, statistics
+import datetime as dt, gzip, hashlib, json, math, os, statistics
 from collections import defaultdict
 from pathlib import Path
 
-METHODE = "wende_backtest_v1"
-DATEN_METHODE = "wende_daten_v3"
+METHODE = "wende_backtest_v2"
+DATEN_METHODE = "wende_daten_v4"
 TEST_AB = dt.date(2024, 1, 1)        # Signale vorher: Entwicklung; ab hier: Pruefung
 BASISRATE = 0.20                     # oberstes Fuenftel der 52-Wochen-Rendite
 VORLAUF_WOCHEN = (26, 52)
+MIN_FAELLE = 30                      # v2: je Zeitraum und Gruppe mindestens 30 Faelle mit messbarer starker Phase
+MAX_P = 0.05                         # v2: einseitiger exakter Binomialtest gegen die Basisrate der Gruppe
+GRUPPEN = {"alle": lambda z: True, "zykliker": lambda z: z["zykliker"], "uebrige": lambda z: not z["zykliker"]}
+ZEITRAEUME = {"entwicklung": lambda z: z["tag"] < TEST_AB, "pruefung": lambda z: z["tag"] >= TEST_AB}
 SMA_WOCHEN, SMA_MIN = 40, 36         # 40-Wochen-Schnitt; mindestens 36 Wochenkurse im Fenster
 KURS_TOLERANZ_TAGE = 7               # Kurs zum Stichtag: letzter Wochenkurs hoechstens 7 Tage davor
 LUECKE_TAGE = (1, 8)                 # Quartale gelten als lueckenlos, wenn start - vorheriges Ende 1 bis 8 Tage ist
@@ -188,8 +197,38 @@ def kennzahlen(treffer):
     return out
 
 
-def auswerten(zeilen):
+def binom_p(k, n, p):
+    """P(X >= k) fuer X ~ Bin(n, p), exakt im Log-Raum."""
+    if n == 0 or not 0 < p < 1:
+        return None
+    lg = lambda i: math.lgamma(n + 1) - math.lgamma(i + 1) - math.lgamma(n - i + 1) + i * math.log(p) + (n - i) * math.log(1 - p)
+    return min(1.0, sum(math.exp(lg(i)) for i in range(k, n + 1)))
+
+
+def basisraten(zeilen):
+    """Anteil starker Phasen je Gruppe und Zeitraum ueber alle Beobachtungen, unabhaengig vom Signal."""
     out = {}
+    for g, gf in GRUPPEN.items():
+        for t, tf in ZEITRAEUME.items():
+            m = [z for z in zeilen if gf(z) and tf(z) and z["stark"] is not None]
+            out[(g, t)] = sum(z["stark"] for z in m) / len(m) if m else None
+    return out
+
+
+def pruefen(treffer, basis):
+    """v2-Regel fuer eine Gruppe in einem Zeitraum."""
+    mit = [z for z in treffer if z["stark"] is not None]
+    n, k = len(mit), sum(z["stark"] for z in mit)
+    p = binom_p(k, n, basis) if basis is not None else None
+    quote = k / n if n else None
+    ok = n >= MIN_FAELLE and quote is not None and basis is not None and quote > basis and p is not None and p < MAX_P
+    return {"faelle": n, "treffer": k, "trefferquote": round(quote, 4) if quote is not None else None,
+            "basisrate": round(basis, 4) if basis is not None else None, "p": round(p, 4) if p is not None else None, "erfuellt": ok,
+            "grund": None if ok else ("weniger als 30 Faelle" if n < MIN_FAELLE else "nicht ueber der Basisrate" if quote is None or basis is None or quote <= basis else "Zufall nicht ausgeschlossen (p >= 0,05)")}
+
+
+def auswerten(zeilen):
+    out, basis = {}, basisraten(zeilen)
     for signal in SIGNALE + KOMBINATIONEN:
         if signal in OFFEN:
             out[signal] = {"status": "offen", "grund": OFFEN[signal]}
@@ -203,8 +242,10 @@ def auswerten(zeilen):
         e["je_jahr"] = {str(j): kennzahlen([z for z in treffer if z["tag"].year == j]) for j in sorted({z["tag"].year for z in treffer})}
         e["messbar"] = len(messbar)
         qe, qp = e["entwicklung"]["trefferquote"], e["pruefung"]["trefferquote"]
-        # Vorab festgelegte Aufnahmeregel: in beiden Zeitraeumen ueber der Basisrate
-        e["besteht"] = None if qe is None or qp is None else (qe > BASISRATE and qp > BASISRATE)
+        e["besteht_v1"] = None if qe is None or qp is None else (qe > BASISRATE and qp > BASISRATE)
+        e["regel_v2"] = {g: {t: pruefen([z for z in treffer if gf(z) and tf(z)], basis[(g, t)]) for t, tf in ZEITRAEUME.items()}
+                         for g, gf in GRUPPEN.items()}
+        e["besteht"] = {g: all(r["erfuellt"] for r in zr.values()) for g, zr in e["regel_v2"].items()}
         out[signal] = e
     return out
 
@@ -225,10 +266,13 @@ def rechnen(daten, universum, heute=None, quellen=None):
             "quellen": quellen or {}, "titel": len({z["symbol"] for z in basis}), "beobachtungen": len(basis),
             "basisrate_ist": round(sum(z["stark"] for z in mit) / len(mit), 4) if mit else None,
             "noch_offene_titel": offen, "test_ab": TEST_AB.isoformat(),
+            "basisraten": {f"{g}/{t}": round(v, 4) if v is not None else None for (g, t), v in basisraten(basis).items()},
+            "regel": {"methode": "v2", "min_faelle": MIN_FAELLE, "max_p": MAX_P, "test": "exakter Binomialtest, einseitig, gegen die Basisrate der Gruppe im Zeitraum"},
             "ergebnis": auswerten(basis), "gegenprobe_eine_woche_verzug": auswerten(gegen),
             "verzerrungen": ["Ueberlebende: heutiges Universum, verschwundene Firmen fehlen; Treffer eher ueberschaetzt",
                              "Nur US-Titel mit SEC-Quartalen", "Zykliker-Einteilung nach heutigem Playbook",
-                             "11 Signale und Kombinationen: Zufallstreffer moeglich, daher Pruefzeitraum"]}
+                             "10 messbare Signale und Kombinationen in 3 Gruppen: Zufallstreffer moeglich, daher p < 0,05 in beiden Zeitraeumen",
+                             "Lange Historie: fruehe Jahre staerker vom Ueberlebenden-Fehler betroffen"]}
 
 
 def _json(v):
@@ -245,12 +289,12 @@ def main():
     ziel = folder / "wende" / "wende_backtest.json"
     ziel.parent.mkdir(parents=True, exist_ok=True)
     ziel.write_text(json.dumps(erg, ensure_ascii=False, indent=1, default=_json, allow_nan=False), encoding="utf-8")
-    zeilen = ["| Signal | messbar | Signale | Treffer Entw. | Treffer Prüf. | Überrendite 52 W (Median) | besteht |", "|---|---:|---:|---:|---:|---:|---|"]
+    zeilen = ["| Signal | messbar | Signale | Treffer Entw. | Treffer Prüf. | Überrendite 52 W (Median) | besteht alle/Zykl./übrige |", "|---|---:|---:|---:|---:|---:|---|"]
     for s, e in (erg.get("ergebnis") or {}).items():
         if e.get("status") == "offen":
             zeilen.append(f"| {s} | offen | | | | | {e['grund']} |")
         else:
-            zeilen.append(f"| {s} | {e['messbar']} | {e['gesamt']['signale']} | {e['entwicklung']['trefferquote']} | {e['pruefung']['trefferquote']} | {e['gesamt']['ueberrendite52_median']} | {e['besteht']} |")
+            zeilen.append(f"| {s} | {e['messbar']} | {e['gesamt']['signale']} | {e['entwicklung']['trefferquote']} | {e['pruefung']['trefferquote']} | {e['gesamt']['ueberrendite52_median']} | {e['besteht']['alle']}/{e['besteht']['zykliker']}/{e['besteht']['uebrige']} |")
     if erg.get("status") == "offen":
         zeilen = [erg.get("grund", "")]
     text = f"\n## Wende-Backtest ({erg.get('status')})\n\nTitel {erg.get('titel')}, Beobachtungen {erg.get('beobachtungen')}, Basisrate {erg.get('basisrate_ist')}\n\n" + "\n".join(zeilen) + "\n"

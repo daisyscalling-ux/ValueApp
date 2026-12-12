@@ -65,6 +65,31 @@ class Bausteine(unittest.TestCase):
         self.assertFalse(B.wert(z, "M+T"));self.assertIsNone(B.wert(z, "M+U"));self.assertTrue(B.wert(z, "M+K"))
 
 
+class RegelV2(unittest.TestCase):
+    def faelle(self, n, k, zykliker=False):
+        return [{"stark": i < k, "zykliker": zykliker} for i in range(n)]
+
+    def test_binomial(self):
+        self.assertAlmostEqual(B.binom_p(0, 10, .2), 1.0);self.assertAlmostEqual(B.binom_p(10, 10, .5), .5 ** 10)
+        self.assertLess(B.binom_p(20, 40, .2), .001);self.assertGreater(B.binom_p(10, 40, .2), .2)
+        self.assertIsNone(B.binom_p(1, 0, .2));self.assertIsNone(B.binom_p(1, 10, 0))
+
+    def test_pruefen_positiv_und_negativ(self):
+        self.assertTrue(B.pruefen(self.faelle(40, 20), .2)["erfuellt"])
+        r = B.pruefen(self.faelle(29, 29), .2);self.assertFalse(r["erfuellt"]);self.assertEqual(r["grund"], "weniger als 30 Faelle")
+        r = B.pruefen(self.faelle(40, 10), .2);self.assertFalse(r["erfuellt"]);self.assertIn("Zufall", r["grund"], "25 % gegen 20 %: p zu gross")
+        r = B.pruefen(self.faelle(40, 12), .35);self.assertFalse(r["erfuellt"]);self.assertEqual(r["grund"], "nicht ueber der Basisrate",)
+        self.assertFalse(B.pruefen(self.faelle(40, 20), None)["erfuellt"], "ohne Basisrate kein Bestehen")
+        self.assertFalse(B.pruefen(self.faelle(40, 12), .2)["erfuellt"], "30 % gegen 20 % bei 40 Faellen: p = 0,08")
+
+    def test_basisrate_je_gruppe(self):
+        z = [{"stark": i < 3, "zykliker": True, "tag": D(2022, 3, 31)} for i in range(10)] + \
+            [{"stark": i < 1, "zykliker": False, "tag": D(2022, 3, 31)} for i in range(10)] + [{"stark": None, "zykliker": False, "tag": D(2025, 3, 31)}]
+        b = B.basisraten(z)
+        self.assertEqual(b[("zykliker", "entwicklung")], .3);self.assertEqual(b[("uebrige", "entwicklung")], .1)
+        self.assertEqual(b[("alle", "entwicklung")], .2);self.assertIsNone(b[("alle", "pruefung")], "ohne messbare Faelle offen")
+
+
 class Messung(unittest.TestCase):
     def setUp(self):
         # 20 Titel derselben Branche; 4 mit Margenwende Ende 2021 und Ende 2024, deren Kurs danach steigt.
@@ -93,11 +118,14 @@ class Messung(unittest.TestCase):
 
     def test_ergebnis_trefferquote_aufteilung_und_offen(self):
         e = B.rechnen(self.daten, self.uni, heute=D(2026, 12, 11))
-        self.assertEqual(e["method"], "wende_backtest_v1");self.assertEqual(e["status"], "vollstaendig");self.assertEqual(e["titel"], 20)
+        self.assertEqual(e["method"], "wende_backtest_v2");self.assertEqual(e["status"], "vollstaendig");self.assertEqual(e["titel"], 20)
         m = e["ergebnis"]["M"]
         self.assertGreater(m["entwicklung"]["signale"], 0);self.assertGreater(m["pruefung"]["signale"], 0)
         self.assertEqual(m["entwicklung"]["trefferquote"], 1.0, "alle 4 Wendetitel im obersten Fuenftel (20 Titel)")
-        self.assertEqual(m["pruefung"]["trefferquote"], 1.0);self.assertTrue(m["besteht"])
+        self.assertEqual(m["pruefung"]["trefferquote"], 1.0);self.assertTrue(m["besteht_v1"])
+        self.assertFalse(m["besteht"]["alle"], "v2: 4 Faelle je Zeitraum reichen nicht")
+        self.assertEqual(m["regel_v2"]["alle"]["entwicklung"]["grund"], "weniger als 30 Faelle")
+        self.assertEqual(e["regel"]["min_faelle"], 30);self.assertIn("alle/entwicklung", e["basisraten"])
         self.assertEqual(sorted(m["je_jahr"]), ["2023", "2025"])
         self.assertEqual(m["gesamt"]["fehlalarme"], 0.0);self.assertEqual(m["gesamt"]["titel"], 4)
         self.assertEqual(e["ergebnis"]["G"]["status"], "offen");self.assertIn("Q4-EPS", e["ergebnis"]["G"]["grund"])
@@ -125,7 +153,8 @@ class Messung(unittest.TestCase):
         for s in self.stocks:
             self.stocks[s]["weeklyPrices"] = wochen(lambda d, j: 100.0)
         e = B.rechnen(self.daten, self.uni, heute=D(2026, 12, 11))
-        self.assertFalse(e["ergebnis"]["M"]["besteht"]);self.assertEqual(e["basisrate_ist"], 0.0)
+        self.assertFalse(e["ergebnis"]["M"]["besteht_v1"]);self.assertFalse(e["ergebnis"]["M"]["besteht"]["alle"])
+        self.assertEqual(e["basisrate_ist"], 0.0)
 
 
 if __name__ == "__main__":

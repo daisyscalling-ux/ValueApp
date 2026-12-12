@@ -1344,3 +1344,32 @@ Tests: `tests/zyklus-mitte.test.mjs` in valueapp-cf (6 Fälle, darunter Gipfel, 
   - GE Vernova: Das Probeskript bildete die Methoden nur nach und hielt den Wert fälschlich per Schutzregel. Die App rechnet 214,77 und liegt damit unter dem Wert ohne Verschiebung (239,43); das ist zulässig.
   - IAG: 4,72 statt 5,08; beide Male ein Rückgang von über 40 %.
 - **Lehre für künftige Probeläufe:** Bewertungen über `evaluate` mit derselben Ergänzungsdatei rechnen, nicht aus Exportfeldern nachbauen.
+
+## 12.12.2026 · Zyklusmitte im 12M-Ziel (ziel_zyklusmitte_v1, Entscheidung des Nutzers)
+
+**Anlass:** Bei Micron fiel der Fair Value durch die Zyklusmitte von 817,87 auf 517,76, das 12M-Ziel stieg aber von 1010 auf 1136.
+- **Ursache:** Die Spannweite der eigenen Methoden (219–496 um den Median 242, also 114 %) senkte die Verlässlichkeit auf „niedrig“.
+- **Wirkung:** Das Gewicht des Fair Value im Ziel sank. Mehr zählte „Prognosegewinn × KGV“, also 195 $ × 10,1, der Gipfelgewinn ohne Zyklusbereinigung.
+- **Ausmaß:** Die Zyklusmitte (Schritt B) erfasste das 12M-Ziel nicht. Betroffen waren 3 von 103 Zyklikern mit gesunkenem Fair Value: Vestas, Micron, TSE:9107.
+
+**Regel:** Senkt die Zyklusmitte die Marge (Richtung abwärts), wird der Prognosegewinn im Teil „Gewinn × KGV“ mit dem Faktor *EBITDA zur Zyklusmitte / gemeldetes EBITDA* multipliziert. Bei Micron sind das 0,57.
+- **Kein positiver Gewinn zur Mitte:** Dann entfällt Gewinn × KGV.
+- **Tal:** Keine Anhebung im Ziel, wie entschieden: Die Korrektur gilt nur dem Gipfel.
+- **Offene Zyklusmitte:** Kein Eingriff.
+- **Anzeige:** Der Faktor steht in der Herleitung und als `score_diagnostics.target.zyklus_faktor`.
+
+**Grenzen:**
+- **EBITDA-Verhältnis als Näherung:** Der Faktor ist ein EBITDA-Verhältnis, kein Gewinnverhältnis. Abschreibungen und Zinsen bleiben fest, deshalb fällt der Gewinn je Aktie zur Zyklusmitte eigentlich stärker. Die Kürzung ist damit eher mild.
+- **Andere Ziel-Teile:** Analystenziel und Kurstrend im Ziel bleiben unverändert.
+
+**Probelauf** (12.12.2026, aus den gespeicherten Ziel-Teilen nachgerechnet, weil die Eingaben von `evaluate` nicht im Repo liegen):
+- **Ohne Wirkung:** 150 der 166 abgesenkten Zykliker; ihr Ziel läuft ganz über den Fair Value oder hat keinen Gewinn × KGV-Teil.
+- **Mit Wirkung:** 9 Titel auf 1 % genau nachgebaut, Median −2,0 %. Vestas 217,31 → 189 (vor der Zyklusmitte 185), IAG 4,59 → 4,09, TSE:5713 −5,8 %, TSE:8002 −4,2 %, übrige unter 3 %.
+- **Micron:** Der Nachbau trifft das heutige Ziel nur auf 1,3 %. Geschätzt sinkt es von 1136 auf etwa 1027 (vor der Zyklusmitte 1010).
+- **Nicht nachgebaut:** 7 Titel (fehlende Teile oder Nachbau ungenau).
+- **Prüfung:** Nach dem nächsten precompute-3tage gegen diese Zahlen abgleichen.
+
+**Tests** (`tests/zyklus-mitte.test.mjs`, 3 neu):
+- Gipfel kürzt den Prognosegewinn um den Faktor, und das Ziel sinkt.
+- Kein Eingriff bei anderem Playbook, im Tal und bei offener Zyklusmitte.
+- Ohne positiven Gewinn zur Mitte entfällt Gewinn × KGV.

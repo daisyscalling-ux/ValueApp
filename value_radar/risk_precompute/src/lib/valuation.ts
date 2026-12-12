@@ -1146,6 +1146,8 @@ export interface Kursziel12m {
   /** Spanne aus Schaetzungsstreuung; seit 13.11.2026 mindestens +/- 1 gemessene Jahresvolatilitaet. */
   spanne_basis: "schaetzungen" | "gemessene_volatilitaet";
   vola_pct: number | null;
+  /** Zyklusmitte im 12M-Ziel (ziel_zyklusmitte_v1): Faktor auf den Prognosegewinn, null ohne Absenkung. */
+  zyklus_faktor: number | null;
 }
 
 /**
@@ -1174,6 +1176,23 @@ export function kursziel12m(fund: Fund, _preset: Playbook = "quality"): Kursziel
     if (epsTtm && epsTtm > 0 && g !== null) {
       eps = epsTtm * (1 + Math.max(Math.min(g, 0.30), -0.20));
       epsQuelle = "Realisierter Gewinn x Wachstum (kein Konsens)";
+    }
+  }
+  // Zyklusmitte im 12M-Ziel (ziel_zyklusmitte_v1, seit 12.12.2026, Entscheidung des Nutzers). Senkt die Zyklusmitte die
+  // Marge (Gipfel), wird auch der Prognosegewinn im Teil „Gewinn × KGV“ um denselben Anteil gekürzt (EBITDA zur Mitte /
+  // gemeldetes EBITDA). Sonst schob die gesunkene Verlässlichkeit des Fair Value das Ziel auf den Gipfelgewinn (Micron:
+  // Fair Value 818 -> 518, Ziel 1010 -> 1136). Nur abwärts, wie die Prüfung am 12.12.2026 es zeigte; ein Tal hebt das Ziel nicht an.
+  let zyklusFaktor: number | null = null;
+  const zm = zyklusMitte(fund, _preset);
+  if (eps && eps > 0 && zm?.angewandt && zm.richtung === "abwaerts" && typeof zm.verschiebung === "number" && zm.verschiebung > 0
+      && typeof zm.ebitda_gemeldet === "number" && zm.ebitda_gemeldet > 0 && typeof zm.ebitda_mitte === "number") {
+    zyklusFaktor = Math.max(0, Math.min(1, zm.ebitda_mitte / zm.ebitda_gemeldet));
+    if (zyklusFaktor > 0) {
+      herleitung.push(`Zyklusmitte: Prognosegewinn ${eps.toFixed(2)} × ${zyklusFaktor.toFixed(2)} (EBITDA zur Zyklusmitte statt Gipfel) = ${(eps * zyklusFaktor).toFixed(2)}`);
+      eps = eps * zyklusFaktor;
+    } else {
+      herleitung.push("Zyklusmitte: Zur Zyklusmitte bleibt kein positiver Gewinn; Gewinn × KGV entfällt.");
+      eps = null;
     }
   }
   if (eps && eps > 0) {
@@ -1355,6 +1374,7 @@ export function kursziel12m(fund: Fund, _preset: Playbook = "quality"): Kursziel
     konfidenz,
     spanne_basis: mv !== null ? "gemessene_volatilitaet" : "schaetzungen",
     vola_pct: mv !== null ? Math.round(mv * 1000) / 10 : null,
+    zyklus_faktor: zyklusFaktor !== null ? Math.round(zyklusFaktor * 1000) / 1000 : null,
   };
 }
 

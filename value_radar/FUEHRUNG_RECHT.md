@@ -143,3 +143,35 @@ Für jede Meldung mit Item 3.01, 4.01 oder 5.02 wird das Hauptdokument einmal ge
 - Diese Fälle gehen in die CEO-Regel v3, die App und Pipeline gemeinsam ändern.
 
 Die Methode v2 lädt alle Texte einmal neu (rund 15 Minuten).
+
+## fuehrung_recht_v2: Punkte aus Textklassen (12.12.2026, Entscheidung des Nutzers)
+
+**Lauf `item_text_v2`** (2.585 Meldungen):
+
+| Item | Klassen |
+|---|---|
+| 3.01 | 10 Börsenwechsel, 1 Regelverstoß (Trimble, Jahresbericht verspätet), 1 „wieder erfüllt“ (Super Micro), 1 offen (Carnival) |
+| 4.01 | 9 ohne Befund, 3 mit Befund, 2 offen |
+| 5.02 | 223 CFO-Wechsel, 1 CEO-Rückkehr (NVIDIA, „reinstated“) |
+
+- Von den 3 Befunden bei 4.01 war einer falsch: Amcor wechselte von PwC Schweiz zu PwC USA. Die beiden Schreibweisen „PwC“ und „PricewaterhouseCoopers“ galten noch als zwei Netzwerke. Korrigiert in `item_text_v3`.
+- Die beiden echten Befunde sind Kontrollschwächen bei Trimble und Insulet.
+
+**Entscheidung des Nutzers:**
+- 3.01: Regelverstoß 6, sonst 0.
+- 4.01: mit Befund 6, ohne Befund 1, Text unklar 3.
+- CFO-Wechsel: 0, nur Hinweis.
+- Je Gruppe (Börse, Prüfer) zählt nur das Ereignis mit den meisten Punkten.
+- Ohne gültige Textklassen gilt die v1-Wertung.
+- Die App prüft die Klassen-Belege mit eigenen Mustern nach (Risikoscore 0.11, `valueapp-cf/RISIKOSCORE.md`).
+
+**Probelauf auf main-Daten:**
+- 7 Titel ändern sich:
+  - Insulet 3 → 6
+  - News Corp (2 Aktiengattungen), Citizens, McCormick, ResMed und Amcor jeweils 3 → 1
+- Ebenfalls 76 Titel mit Punkten. Verteilung: 1 Punkt bei 6 Titeln, 3 bei 62, 6 bei 3, 9 bei 2, 10 bei 3.
+- Abgleich App gegen Pipeline: 510 von 510 gleich.
+
+**Verzerrung:**
+- Firmen, die ausdrücklich „keine Meinungsverschiedenheit“ schreiben, bekommen 1 statt 3. Unklare Texte behalten 3, damit fehlende Angaben nicht belohnt werden.
+- Börsenwechsel bleiben bei 0 Punkten (6 Titel). Neu ist, dass ein echter Regelverstoß 6 Punkte bekommt; derzeit trifft das keinen aktiven Fall.

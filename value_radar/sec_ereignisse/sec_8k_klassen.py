@@ -28,7 +28,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sec_8k as s8  # noqa: E402
 
-METHOD = 'item_text_v2'
+METHOD = 'item_text_v3'
+# v3 (12.12.2026): Netzwerknamen werden vereinheitlicht (PwC = PricewaterhouseCoopers, EY = Ernst & Young); in v2 zählte
+# Amcor (PwC Schweiz zu PwC USA) wegen der zwei Schreibweisen noch als Rücktritt mit Befund.
 # v2 (12.12.2026, nach dem ersten Lauf mit echten Texten; eigene Fehler in v1):
 # - 3.01: Der Item-Titel („Notice of Delisting or Failure to Satisfy …; Transfer of Listing“) stand im Abschnitt und traf in
 #   12 von 13 Meldungen beide Klassen; Titel werden entfernt. „to regain compliance“ (Plan) zählte als „Regeln wieder
@@ -74,6 +76,12 @@ CEO_RUECKKEHR = (r"\b(?:resum|return|reassum|re-?appoint|re-?join|reinstat)\w*\s
 _CFO_RE = re.compile('|'.join('(?:%s)' % x for x in CFO_POSITIV), _FL)
 _RUECK_RE = re.compile(CEO_RUECKKEHR, _FL)
 _CEO_TITEL_RE = re.compile(r"\b" + s8.CEO_TITEL, _FL)
+
+
+def _netz(name):
+    """Einheitlicher Netzwerkname: PwC und PricewaterhouseCoopers, EY und Ernst & Young gelten als gleich."""
+    n = name.lower()
+    return 'pwc' if n.startswith('pricewater') or n == 'pwc' else 'ey' if n.startswith('ernst') or n == 'ey' else n.split()[0]
 
 
 def klartext(text):
@@ -140,7 +148,7 @@ def klasse_401(ab):
             if k == 'ruecktritt_pruefer':
                 if not re.search(R401_PRUEFER, s, _FL) or re.search(R401_NEGATION + r"[^.;]{0,40}" + mu, s, _FL):
                     continue
-                netz = {x.lower().split()[0][:8] for x in re.findall(R401_NETZWERK, s, _FL)}
+                netz = {_netz(x) for x in re.findall(R401_NETZWERK, s, _FL)}
                 if len(netz) == 1 and len(re.findall(R401_NETZWERK, s, _FL)) >= 2 and re.search(r"\b(?:appoint|engag)\w*", s, _FL):
                     continue  # Wechsel innerhalb desselben Prüfernetzwerks
             elif k == 'kontrollschwaeche':

@@ -93,6 +93,13 @@ class TestEchteBelegeV2(unittest.TestCase):
                         'Company’s independent registered public accounting firm and appointed PricewaterhouseCoopers LLP, United '
                         'States as the Company’s independent registered public accounting firm. There were no disagreements.')
         self.assertEqual(k.auswerten(t, ['4.01'], FIRMA)['4.01']['klasse'], 'ohne_befund')
+        # v3: echte Schreibweise von Amcor mit beiden Namen (PwC und PricewaterhouseCoopers)
+        t = doc('4.01', 'The Audit Committee accepted notice of the resignation of PricewaterhouseCoopers AG, Switzerland (“PwC Switzerland”) '
+                        'as the Company’s independent registered public accounting firm and appointed PricewaterhouseCoopers LLP, '
+                        'United States (“PwC US”) as its independent registered public accounting firm. There were no disagreements.')
+        self.assertEqual(k.auswerten(t, ['4.01'], FIRMA)['4.01']['klasse'], 'ohne_befund')
+        t = doc('4.01', 'KPMG LLP resigned as the Company’s auditor and the Company appointed Ernst & Young LLP (“EY”).')
+        self.assertEqual(k.auswerten(t, ['4.01'], FIRMA)['4.01']['befund'], ['ruecktritt_pruefer'])
 
     def test_401_kontrollschwaeche_aus_10k(self):
         t = doc('4.01', 'There were no disagreements with the auditor. In its Annual Report on Form 10-K for fiscal 2024, the Company '

@@ -36,6 +36,8 @@ export interface Fund {
   eps_trailing_basis?: string;
   eps_trailing_comparable?: boolean;
   revenue_growth?: number | null; earnings_growth?: number | null;
+  /** Nur im Szenario (szenarioFund): Verschiebung des Dreijahreswachstums, weil die Reihe selbst unverändert bleibt. */
+  _wachstum_delta?: number;
   beta?: number | null; roe?: number | null; roic?: number | null;
   gross_margin?: number | null; operating_margin?: number | null;
   net_debt_ebitda?: number | null; current_ratio?: number | null;
@@ -171,6 +173,31 @@ export function umsatzCagr3(fund: Fund): { cagr: number; von: number; bis: numbe
   const ok = x.every((z: any) => typeof z?.wert === "number" && Number.isFinite(z.wert) && z.wert > 0 && typeof z?.jahr === "number")
     && x[1].jahr === x[0].jahr + 1 && x[2].jahr === x[1].jahr + 1;
   return ok ? { cagr: Math.sqrt(x[2].wert / x[0].wert) - 1, von: x[0].jahr, bis: x[2].jahr } : null;
+}
+
+/** Wachstum für die erste DCF-Phase und die Wachstumsstufe des fairen KGV (seit 12.12.2026, Entscheidung des Nutzers nach
+ *  Prüfung des Rechenwegs, Methode WACHSTUM_METHODE): Umsatzwachstum p. a. über drei Geschäftsjahre (umsatzCagr3), wie
+ *  Modellwahl und Endwachstum. Vorher das letzte Jahr (revenue_growth): eine Übernahme oder ein Ausnahmejahr ging voll in
+ *  zehn DCF-Jahre und in die KGV-Stufe ein. Ohne gültige Reihe wie bisher das letzte Jahr, dann Gewinnwachstum, dann der
+ *  Standard des Aufrufers; die Quelle steht in `quelle`. Szenarien verschieben das Dreijahreswachstum um _wachstum_delta
+ *  (die übrigen Quellen verschiebt szenarioFund direkt). */
+export const WACHSTUM_METHODE = "umsatz_3j_v1";
+export type WachstumQuelle = "umsatz_3j" | "umsatz" | "gewinn" | "standard";
+export interface WachstumBasis { g: number; quelle: WachstumQuelle; note: string }
+export function wachstumBasis(fund: Fund, standard: number): WachstumBasis {
+  const pz = (v: number) => `${(v * 100).toFixed(1).replace(".", ",")} %`;
+  const u = umsatzCagr3(fund);
+  if (u) {
+    const d = typeof fund._wachstum_delta === "number" && Number.isFinite(fund._wachstum_delta) ? fund._wachstum_delta : 0;
+    return { g: u.cagr + d, quelle: "umsatz_3j", note: `Umsatz ${u.von}–${u.bis}: ${pz(u.cagr)} p. a.` };
+  }
+  const rg = fund.revenue_growth;
+  if (typeof rg === "number" && Number.isFinite(rg))
+    return { g: rg, quelle: "umsatz", note: `Umsatz letztes Jahr ${pz(rg)} (Ersatz: keine geprüfte Dreijahresreihe)` };
+  const eg = fund.earnings_growth;
+  if (typeof eg === "number" && Number.isFinite(eg))
+    return { g: eg, quelle: "gewinn", note: `Gewinnwachstum ${pz(eg)} (Ersatz: kein Umsatzwachstum)` };
+  return { g: standard, quelle: "standard", note: `Standard ${pz(standard)} (kein Wachstum bekannt)` };
 }
 
 export function dataCyclical(fund: Fund): boolean {
@@ -390,7 +417,7 @@ export function reverseDcfInput(fund: Fund): { fund: Fund; quelle: "normalisiert
 export type DcfZerlegung = {
   wert: number | null; grund: string | null;
   fcf_basis: number | null; fcf_quelle: FcfBasis["quelle"] | null; conversion: number | null;
-  g1: number | null; g1_quelle: "umsatz" | "gewinn" | "standard" | null; g_term: number; g_term_quelle: TerminalGrowth["source"];
+  g1: number | null; g1_quelle: WachstumQuelle | null; g_term: number; g_term_quelle: TerminalGrowth["source"];
   rf: number; rf_quelle: RiskFree["source"]; beta: number; re: number; wacc_roh: number; untergrenze: number;
   r: number; r_bindung: "wacc" | "untergrenze" | "abstand_endwachstum";
   fremdanteil: number | null; pv_explizit: number | null; pv_endwert: number | null; nettoschulden: number | null; aktien: number | null;
@@ -421,8 +448,8 @@ export function dcfZerlegung(fund: Fund, preset: Playbook = "quality", conversio
   let r = wacc(fund.beta, fund.market_cap, fund.total_debt, undefined, rfx);
   let bindung: DcfZerlegung["r_bindung"] = r > wRoh + 1e-12 ? "untergrenze" : "wacc";
   if (r - gTerm < 0.045) { r = gTerm + 0.045; bindung = "abstand_endwachstum"; }
-  let g1 = fund.revenue_growth, g1q: DcfZerlegung["g1_quelle"] = "umsatz";
-  if (g1 === null || g1 === undefined) { g1 = fund.earnings_growth ?? 0.06; g1q = fund.earnings_growth == null ? "standard" : "gewinn"; }
+  const wb = wachstumBasis(fund, 0.06);
+  let g1 = wb.g; const g1q = wb.quelle;
   const cap = preset === "inflection" ? 0.25 : 0.16;
   g1 = Math.max(Math.min(g1, cap), -0.03);
   const out: DcfZerlegung = { wert: null, grund: null, fcf_basis: fb.basis, fcf_quelle: fb.basis ? fb.quelle : null, conversion: fb.conversion,
@@ -500,7 +527,7 @@ export function ungehebelteEkr(fund: Fund): number | null {
  * und Margenpunkte, differenziertes Wachstum. Cap je Playbook.
  */
 /** Bestandteile des fairen KGV (seit 22.11.2026, für den QA-Abgleich K1): gleiche Rechnung wie bisher, nur mit offengelegten Stufen. */
-export type FairesKgvTeile = { stab: number; prof: number; pos: number; moat: number; gp: number; uroe: number | null; faires_kgv: number };
+export type FairesKgvTeile = { stab: number; prof: number; pos: number; moat: number; gp: number; g: number; g_quelle: WachstumQuelle; uroe: number | null; faires_kgv: number };
 export function fairesKgvTeile(fund: Fund, preset: Playbook = "quality"): FairesKgvTeile {
   const base = 7.0;
   let stab = 0.0;
@@ -526,8 +553,7 @@ export function fairesKgvTeile(fund: Fund, preset: Playbook = "quality"): Faires
             : gm < 0.40 ? 1.5 : gm < 0.50 ? 2 : gm < 0.65 ? 2.8 : 3.5;
   const moat = Math.min(prof * pos, 14);
 
-  let g = fund.revenue_growth;
-  if (g === null || g === undefined) g = fund.earnings_growth ?? 0;
+  const wb = wachstumBasis(fund, 0), g = wb.g;
   const gp = g < 0 ? 0 : g < 0.03 ? 0.5 : g < 0.05 ? 1 : g < 0.07 ? 2
            : g < 0.10 ? 3 : g < 0.15 ? 4 : g < 0.20 ? 5 : g < 0.25 ? 6
            : g < 0.35 ? 7.5 : 9;
@@ -536,7 +562,7 @@ export function fairesKgvTeile(fund: Fund, preset: Playbook = "quality"): Faires
   if (preset === "inflection") fairPe *= 1.1;
   const cap = preset === "inflection" ? 50 : preset === "quality" ? 42
             : preset === "financial" ? 18 : 16;
-  return { stab, prof, pos, moat, gp, uroe, faires_kgv: Math.max(6.0, Math.min(fairPe, cap)) };
+  return { stab, prof, pos, moat, gp, g, g_quelle: wb.quelle, uroe, faires_kgv: Math.max(6.0, Math.min(fairPe, cap)) };
 }
 
 export function fairesKgv(fund: Fund, preset: Playbook = "quality"): number | null {
@@ -835,6 +861,8 @@ export interface FairValueResult {
   method_values: Record<string, number>;
   /** Endwachstum des DCF (terminalGrowth). */
   terminal_growth: TerminalGrowth;
+  /** Wachstum der ersten DCF-Phase und der KGV-Stufe (wachstumBasis, Methode WACHSTUM_METHODE), vor Deckelung. */
+  wachstum?: WachstumBasis & { methode: string };
   /** Risikoloser Zins der Kapitalkosten (riskFree). */
   risk_free: RiskFree;
   /** Gewinnbasis der Kurs-Gewinn-Methoden (epsBasis). */
@@ -1088,6 +1116,7 @@ export function fairValue(
     capex_share: investitionsanteil(fund),
     risk_free: riskFree(fund),
     terminal_growth: terminalGrowth(fund),
+    wachstum: { ...wachstumBasis(fund, 0.06), methode: WACHSTUM_METHODE },
     method_values: dataCheck.blocked ? {} : Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Math.round(v * 100) / 100])),
     verworfen,
     wirksame_gewichte: Object.fromEntries(Object.keys(core).map((k) => [k, Math.round(gewicht[k] * 10000) / 10000])),
@@ -1521,8 +1550,7 @@ export function dcfDiagnose(fund: Fund, preset: Playbook = "quality"): DcfDiagno
 
   const years = Math.max(Math.floor(V.projection_years), 2);
   const gTerm = terminalGrowth(fund).value;
-  let g1 = fund.revenue_growth;
-  if (g1 === null || g1 === undefined) g1 = fund.earnings_growth ?? 0.06;
+  let g1 = wachstumBasis(fund, 0.06).g;
   const cap = preset === "inflection" ? 0.25 : 0.16;
   g1 = Math.max(Math.min(g1, cap), -0.03);
   let r = wacc(fund.beta, fund.market_cap, fund.total_debt, undefined, riskFree(fund));
@@ -1593,6 +1621,7 @@ function szenarioFund(
   for (const k of ["revenue_growth", "earnings_growth"]) {
     if (f[k] !== null && f[k] !== undefined) f[k] = (f[k] as number) + vz * gDelta;
   }
+  f._wachstum_delta = vz * gDelta;
   const op = 1.0 + vz * opDelta;
   for (const k of ["free_cashflow", "ebitda", "eps_forward", "eps_trailing", "net_income"]) {
     if (f[k] !== null && f[k] !== undefined) f[k] = (f[k] as number) * op;
@@ -1627,8 +1656,8 @@ export function szenarioMatrix(
   const price = fund.price;
   if (!price) return null;
 
-  let g = fund.revenue_growth;
-  if (g === null || g === undefined) g = fund.earnings_growth ?? 0.06;
+  // Seit 12.12.2026 (umsatz_3j_v1): Spreizung aus demselben Wachstum wie DCF und faires KGV.
+  const g = wachstumBasis(fund, 0.06).g;
   const gDelta = Math.max(0.03, Math.abs(g) * 0.5);
   const opDelta = preset !== "inflection" ? 0.12 : 0.18;
   const bewDelta = 0.20, betaDelta = 0.25;

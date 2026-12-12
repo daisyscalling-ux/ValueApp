@@ -146,7 +146,7 @@ const KGV_TEIL_NAME:Record<string,string>={stab:'Stabilität',prof:'Profitabilit
 export function kgvVergleich(app:Fund,preset:unknown,ki:Rec):string|null{
  const p=(preset as any)??ki.preset??'quality';
  const scan={free_cashflow:ki.free_cashflow,net_debt_ebitda:ki.net_debt_ebitda,current_ratio:ki.current_ratio,roe:ki.roe,gross_margin:ki.gross_margin,
-  revenue_growth:ki.revenue_growth,earnings_growth:ki.earnings_growth,net_income:ki.net_income,total_assets:ki.total_assets,
+  revenue_growth:typeof ki.wachstum==='number'?ki.wachstum:ki.revenue_growth,earnings_growth:ki.earnings_growth,net_income:ki.net_income,total_assets:ki.total_assets,
   ...(typeof ki.capex_share==='number'&&ki.capex_share_source==='abschluss'?{investitionsanteil:{method:'capex_share_annual_v1',wert:ki.capex_share,periode:ki.capex_share_period??null}}:{})} as unknown as Fund;
  const a=fairesKgvTeile(app,p),b=fairesKgvTeile(scan,ki.preset??p);
  const zahl0=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)?String(Math.round(v*100)/100):'—';
@@ -158,7 +158,7 @@ export function kgvVergleich(app:Fund,preset:unknown,ki:Rec):string|null{
   stab:`FCF ${(app.free_cashflow??0)>0?'+':'≤0'}/${(ki.free_cashflow??0)>0?'+':'≤0'}, Nettoschulden/EBITDA ${zahl(app.net_debt_ebitda)}/${zahl(ki.net_debt_ebitda)}, Current Ratio ${zahl(app.current_ratio)}/${zahl(ki.current_ratio)}`,
   prof:`bereinigte EKR ${pct(a.uroe)}/${pct(b.uroe)}, EKR ${pct(app.roe)}/${pct(ki.roe)}, Investitionsanteil ${pct(investitionsanteil(app).wert)} ${investitionsanteil(app).quelle}/${pct(ki.capex_share)} ${ki.capex_share_source??'?'}`,
   pos:`Bruttomarge ${pct(app.gross_margin)}/${pct(ki.gross_margin)}`,
-  gp:`Umsatzwachstum ${pct(app.revenue_growth)}/${pct(ki.revenue_growth)}`};
+  gp:`Wachstum ${pct(a.g)} ${a.g_quelle}/${pct(typeof ki.wachstum==='number'?ki.wachstum:ki.revenue_growth)} ${ki.wachstum_quelle??'umsatz'}`};
  const teile=(['stab','prof','pos','gp'] as const).filter(k=>a[k]!==b[k]).map(k=>`${KGV_TEIL_NAME[k]} ${a[k]}/${b[k]} (${ein[k]})`);
  const ea=epsBasis(app).eps,eb=ki.eps;const epsDiff=typeof ea==='number'&&typeof eb==='number'&&eb!==0&&Math.abs(ea/eb-1)>0.02;
  if(!teile.length&&!epsDiff&&a.faires_kgv===b.faires_kgv)return null;

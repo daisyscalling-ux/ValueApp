@@ -92,3 +92,24 @@ Daten von main (SEC-Stand 12.12.2026 06:07 UTC):
    - Abschnitte „Legal Proceedings“ in 10-Q und 10-K: Vorladung, Grand Jury, DOJ, Wells Notice.
 2. **Phase 3 (Kalibrierung):** Kursverlauf nach früheren Ereignissen je Art messen, mit den Wochenkursen aus `wende_daten`. Danach Punkte anpassen und `kalibriert` setzen.
 3. **Japan und UK prüfen:** EDINET (臨時報告書, 訂正報告書) und FCA NSM. EU bleibt vorerst offen.
+
+## Phase 2a: Textklassen (12.12.2026, nur Messung)
+
+Methode `item_text_v1`, Code `sec_ereignisse/sec_8k_klassen.py`, 21 Tests. Die Ergebnisse stehen in `daten/sec_8k_klassen.json`. Entscheidung des Nutzers: erst einteilen und eine Stichprobe prüfen, Punkte danach. Deshalb bleiben die Skala, `fuehrung_recht_v1` und die App unverändert, und alle Klassen haben `scoreContribution: 0`.
+
+Für jede Meldung mit Item 3.01, 4.01 oder 5.02 wird das Hauptdokument einmal geladen (rund 2.600 Meldungen). Geprüft wird nur der Abschnitt des jeweiligen Items, Satz für Satz. Jede Klasse trägt ihren Beleg-Satz.
+
+| Item | Klassen | Regel |
+|---|---|---|
+| 3.01 | regelverstoss, boersenwechsel, uebernahme, compliance_zurueck | **Widersprechen sich die Treffer oder gibt es keinen, bleibt die Klasse offen.** Übernahme zählt nur zusammen mit Delisting oder Form 25. |
+| 4.01 | mit_befund (Meinungsverschiedenheit, wesentliche Kontrollschwäche, Rücktritt oder Verzicht des Prüfers), ohne_befund | Ein Befund zählt nur ohne Verneinung im selben Satz. Standardfloskeln wie „any such disagreement“ zählen nicht. „Ohne Befund“ gilt nur bei ausdrücklicher Verneinung, sonst offen. |
+| 5.02 | CFO-Wechsel, CEO-Rückkehr, Stichprobe | CFO-Wechsel nach denselben Satzregeln wie der CEO-Wechsel (v2), nur mit CFO-Titel. CEO-Rückkehr: „resume“, „return“ oder „reassume“ als CEO. Bei `ceo: false` werden bis zu 3 Sätze mit CEO-Titel als Stichprobe für eine CEO-Regel v3 gespeichert. |
+
+**Grenzen:**
+- Die Regeln sind noch nicht an echten Meldungen geprüft, weil SEC-Texte nur im Workflow abrufbar sind.
+- Der erste Lauf hat ein Zeitbudget von 25 Minuten; was dann noch fehlt, holt der nächste Lauf nach.
+
+**Nächster Schritt:**
+1. Nach dem ersten Lauf eine Stichprobe der Belege je Klasse prüfen (alle 3.01- und 4.01-Fälle, 30 CFO-Belege, alle Rückkehr-Belege).
+2. Dem Nutzer die Punkte zur Entscheidung vorlegen.
+3. Danach CEO-Regel v3 und die Punkte gemeinsam in App und Pipeline einführen.

@@ -72,13 +72,21 @@ def _sector(fund, table):
     return table.get(sek, table["_default"])
 
 
-# Klar zyklische Branchen (yfinance-Industry-Stichwoerter)
+# Zyklische Branchen (zyklik_regel_v2, seit 12.12.2026, Entscheidung des Nutzers): exakte Branchennamen der Daten
+# (ROIC/FactSet, Kleinschreibung), keine Wortteile. Bis 12.12.2026 eine Stichwortliste im Yahoo-Format: 9 von 24
+# Woertern trafen nie ("auto manufacturers" statt "Motor vehicles"), "paper" traf Zeitungsverlage, "gas" Gasversorger.
+# Identisch mit CYCLICAL_INDUSTRIES in valueapp-cf (src/lib/valuation.ts).
 _CYCLICAL_INDUSTRIES = [
-    "oil", "gas", "coal", "mining", "metals", "steel", "copper", "aluminum",
-    "gold", "silver", "auto manufacturers", "auto parts", "airlines", "shipping",
-    "marine", "homebuild", "memory", "semiconductor equipment", "chemicals",
-    "paper", "lumber", "agricultural inputs", "building materials", "drilling",
+    "integrated oil", "oil refining/marketing", "oil & gas production", "oilfield services/equipment", "contract drilling", "coal",
+    "steel", "aluminum", "other metals/minerals", "precious metals", "metal fabrication", "forest products", "pulp & paper",
+    "chemicals: specialty", "chemicals: major diversified", "chemicals: agricultural", "construction materials",
+    "motor vehicles", "auto parts: oem", "automotive aftermarket", "trucks/construction/farm machinery",
+    "homebuilding", "building products", "airlines", "marine shipping", "hotels/resorts/cruise lines",
 ]
+# Margenregel (zyklik_regel_v2): wie dataCyclical in der App ohne die Sektor-Ausschluesse (die prueft die App).
+ZYKLIK_REGEL = "zyklik_regel_v2"
+ZYKLIK_MIN_STD = 0.03          # Standardabweichung der Nettomarge mindestens 3 Prozentpunkte
+ZYKLIK_AUFBAU_TREND = 0.8      # Trend ab dem ein Anstieg aus dem Verlust als Aufbau gilt
 _DEFENSIVE_SECTORS = {"Utilities", "Consumer Defensive", "Healthcare"}
 _CYCLICAL_SECTORS = {"Energy", "Basic Materials"}
 
@@ -122,7 +130,7 @@ def classify_playbook(fund) -> str:
 
     # 2) zyklisch — aber nie bei defensiven Sektoren
     if sector not in _DEFENSIVE_SECTORS:
-        if sector in _CYCLICAL_SECTORS or any(k in industry for k in _CYCLICAL_INDUSTRIES):
+        if sector in _CYCLICAL_SECTORS or industry.strip() in _CYCLICAL_INDUSTRIES:
             return "cyclical"
 
     # 3) Hyperwachstum
@@ -174,6 +182,41 @@ def zweitanker_bewertung(fund, preset: str = "quality",
     }
 
 
+def robuster_vk(xs):
+    """Variationskoeffizient ohne den Wert mit dem groessten Abstand zum Median (wie robustMarginCv in der App)."""
+    if len(xs) < 4:
+        return None
+    s = sorted(xs)
+    n = len(s)
+    med = s[(n - 1) // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2
+    i = 0
+    for j, x in enumerate(xs):
+        if abs(x - med) > abs(xs[i] - med):
+            i = j
+    rest = [x for j, x in enumerate(xs) if j != i]
+    m = sum(rest) / len(rest)
+    if abs(m) < 0.001:
+        return None
+    return (sum((x - m) ** 2 for x in rest) / len(rest)) ** 0.5 / abs(m)
+
+
+def margen_trend(neueste_zuerst):
+    """(steigende - fallende Jahrespaare) / alle Paare, in zeitlicher Reihenfolge (wie margenTrend in der App)."""
+    x = list(reversed(neueste_zuerst))
+    s = t = 0
+    for i in range(len(x)):
+        for j in range(i + 1, len(x)):
+            s += (x[j] > x[i]) - (x[j] < x[i])
+            t += 1
+    return s / t if t else None
+
+
+def margen_aufbau(neueste_zuerst):
+    """Aufbau aus dem Verlust: aeltestes Jahr negativ und Trend >= ZYKLIK_AUFBAU_TREND (wie margenAufbau in der App)."""
+    tr = margen_trend(neueste_zuerst)
+    return len(neueste_zuerst) >= 4 and neueste_zuerst[-1] < 0 and tr is not None and tr >= ZYKLIK_AUFBAU_TREND
+
+
 def zyklisch_aus_margen(margen, aktuelle_marge=None,
                         schwelle: float = 0.40) -> dict:
     """Zyklizitaet aus der Margenschwankung statt aus dem Branchenlabel.
@@ -204,18 +247,25 @@ def zyklisch_aus_margen(margen, aktuelle_marge=None,
     vk = std / abs(schnitt)
 
     gipfel = (aktuelle_marge is not None and aktuelle_marge > schnitt * 1.25)
+    # zyklik_regel_v2 (12.12.2026): robust ohne das am staerksten abweichende Jahr (wie robustMarginCv, seit 19.11.2026
+    # nur in der App), Mindestausschlag und kein Aufbau aus dem Verlust. Vorher zaehlte nur vk > schwelle: 508 von 1.342
+    # Titeln trugen das Merkmal, die App erkannte nach ihrer Regel 164.
+    rvk = robuster_vk(xs)
+    zyklisch = (vk > schwelle and rvk is not None and rvk > schwelle and std >= ZYKLIK_MIN_STD
+                and not margen_aufbau(xs))
     return {
-        "zyklisch": vk > schwelle,
+        "zyklisch": zyklisch,
         "variationskoeffizient": round(vk, 2),
         "schnitt_marge": round(schnitt, 4),
         "aktuelle_marge": (round(aktuelle_marge, 4)
                            if aktuelle_marge is not None else None),
-        "gipfelverdacht": bool(vk > schwelle and gipfel),
+        "gipfelverdacht": bool(zyklisch and gipfel),
         "jahre": len(xs),
         # Margenreihe fuer die erneute Pruefung in App und Scanner (valuation.ts, dataCyclical), seit 13.11.2026.
         "margen": [round(m, 6) for m in xs],
-        "grund": (f"Margen schwanken um {vk:.0%} des Schnitts"
-                  if vk > schwelle else
+        "grund": (f"Margen schwanken um {vk:.0%} des Schnitts" if zyklisch else
+                  "Marge steigt stetig aus dem Verlust (Aufbau, kein Zyklus)" if vk > schwelle and margen_aufbau(xs) else
+                  "Margen schwanken weniger als 3 Prozentpunkte" if vk > schwelle and std < ZYKLIK_MIN_STD else
                   f"Margen stabil ({vk:.0%} Schwankung)"),
     }
 

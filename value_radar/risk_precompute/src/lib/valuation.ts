@@ -68,11 +68,18 @@ export const V = {
 
 const DEFENSIVE_SECTORS = new Set(["Utilities", "Consumer Defensive", "Healthcare"]);
 const CYCLICAL_SECTORS = new Set(["Energy", "Basic Materials"]);
-const CYCLICAL_INDUSTRIES = [
-  "oil", "gas", "coal", "mining", "metals", "steel", "copper", "aluminum",
-  "gold", "silver", "auto manufacturers", "auto parts", "airlines", "shipping",
-  "marine", "homebuild", "memory", "semiconductor equipment", "chemicals",
-  "paper", "lumber", "agricultural inputs", "building materials", "drilling",
+/** Zyklische Branchen (zyklik_regel_v2, seit 12.12.2026, Entscheidung des Nutzers): exakte Branchennamen der Daten
+ *  (ROIC/FactSet, Kleinschreibung), keine Wortteile. Bis 12.12.2026 eine Stichwortliste im Yahoo-Format: 9 von 24
+ *  Wörtern trafen nie („auto manufacturers“ statt „Motor vehicles“), „paper“ traf Zeitungsverlage, „gas“ Gasversorger.
+ *  Autos, Lkw/Bau-/Landmaschinen, Reifen und Hotels liefen dadurch im Qualitätsmodell mit DCF. Halbleiter-Ausrüster
+ *  lassen sich so nicht abgrenzen (FactSet: „Industrial machinery“ oder „Semiconductors“); sie bleiben der Margenregel
+ *  überlassen. Identisch mit _CYCLICAL_INDUSTRIES in value_radar/valuation.py. */
+export const CYCLICAL_INDUSTRIES = [
+  "integrated oil", "oil refining/marketing", "oil & gas production", "oilfield services/equipment", "contract drilling", "coal",
+  "steel", "aluminum", "other metals/minerals", "precious metals", "metal fabrication", "forest products", "pulp & paper",
+  "chemicals: specialty", "chemicals: major diversified", "chemicals: agricultural", "construction materials",
+  "motor vehicles", "auto parts: oem", "automotive aftermarket", "trucks/construction/farm machinery",
+  "homebuilding", "building products", "airlines", "marine shipping", "hotels/resorts/cruise lines",
 ];
 
 export const WEIGHTS: Record<Playbook, Record<string, number>> = {
@@ -126,6 +133,25 @@ export function normalisierenSektor(name: string | null | undefined, industry?: 
  *  Margenreihe nachgerechnet. Nicht fuer Finanzwerte (Margen dort ohne Aussage) und defensive Sektoren (wie die
  *  Branchenregel). Ersetzt das ungepruefte Flag _ist_zyklisch. */
 export const CYCLICALITY_METHOD = "margin_cv_v1", CYCLICALITY_THRESHOLD = 0.40;
+/** zyklik_regel_v2 (seit 12.12.2026, Entscheidung des Nutzers): zwei Ausschlüsse für die Margenregel.
+ *  - Mindestausschlag: Standardabweichung der Nettomarge mindestens 3 Prozentpunkte. Bei Margen nahe null (AEON 0–1 %,
+ *    Cardinal Health, CVS) wird die relative Schwankung sonst groß, ohne dass sich das Geschäft stark bewegt.
+ *  - Aufbau statt Zyklus: Steigt die Marge fast durchgehend (Trend ≥ 0,8, Anteil steigender minus fallender Jahrespaare)
+ *    und war das älteste Jahr ein Verlust, ist das Aufbau aus dem Verlust (Palantir −34 % → +36 %), kein Zyklus.
+ *  Die Margenreihe ist neuestes Jahr zuerst (wie zyklisch_aus_margen in der Pipeline). Erholungen nach Corona bei
+ *  Airlines und Kreuzfahrt fallen hier heraus, bleiben aber über die Branche zyklisch. */
+export const ZYKLIK_REGEL = "zyklik_regel_v2", ZYKLIK_MIN_STD = 0.03, ZYKLIK_AUFBAU_TREND = 0.8;
+/** Trend der Reihe in zeitlicher Reihenfolge (Eingabe neuestes Jahr zuerst): (steigende − fallende Paare) / alle Paare. */
+export function margenTrend(neuesteZuerst: number[]): number | null {
+  const x = [...neuesteZuerst].reverse();let s = 0, t = 0;
+  for (let i = 0; i < x.length; i++) for (let j = i + 1; j < x.length; j++) { s += Math.sign(x[j] - x[i]); t++; }
+  return t ? s / t : null;
+}
+/** Aufbau aus dem Verlust: ältestes Jahr negativ und Trend ≥ ZYKLIK_AUFBAU_TREND. */
+export function margenAufbau(neuesteZuerst: number[]): boolean {
+  const tr = margenTrend(neuesteZuerst);
+  return neuesteZuerst.length >= 4 && neuesteZuerst[neuesteZuerst.length - 1] < 0 && tr !== null && tr >= ZYKLIK_AUFBAU_TREND;
+}
 /** Variationskoeffizient ohne den Wert mit dem größten Abstand zum Median (null, wenn der Rest im Mittel ~0 ist). */
 export function robustMarginCv(xs: number[]): number | null {
   if (xs.length < 4) return null;
@@ -160,6 +186,8 @@ export function dataCyclical(fund: Fund): boolean {
   // Schwankung über der Grenze liegen. Sonst macht ein einzelnes Verlust- oder Sonderjahr (Lufthansa, Umicore) bzw. eine
   // Rundung bei sehr kleinen Margen (Carrefour) die Firma zum Zykliker (am 19.11.: 235 von 509 Titeln).
   if (!((robustMarginCv(xs) ?? 0) > CYCLICALITY_THRESHOLD)) return false;
+  // zyklik_regel_v2: Mindestausschlag und Aufbau aus dem Verlust
+  if (!(cv * Math.abs(mean) >= ZYKLIK_MIN_STD) || margenAufbau(xs)) return false;
   const sector = normalisierenSektor(fund.sector, fund.industry);
   return sector !== "Financial Services" && !DEFENSIVE_SECTORS.has(sector);
 }
@@ -247,7 +275,7 @@ export function branchenZyklisch(fund: Fund): boolean {
   const sector = normalisierenSektor(fund.sector, fund.industry);
   const industry = (fund.industry ?? "").toLowerCase();
   return !DEFENSIVE_SECTORS.has(sector) && sector !== "Financial Services" &&
-    (CYCLICAL_SECTORS.has(sector) || CYCLICAL_INDUSTRIES.some((k) => industry.includes(k)));
+    (CYCLICAL_SECTORS.has(sector) || CYCLICAL_INDUSTRIES.includes(industry.trim()));
 }
 
 export function classifyPlaybook(fund: Fund): Playbook {
@@ -256,8 +284,7 @@ export function classifyPlaybook(fund: Fund): Playbook {
   if (dataCyclical(fund)) return "cyclical";
   if (sector === "Financial Services" && !paymentNetwork(fund)) return "financial";
   if (!DEFENSIVE_SECTORS.has(sector)) {
-    if (CYCLICAL_SECTORS.has(sector) ||
-        CYCLICAL_INDUSTRIES.some((k) => industry.includes(k))) return "cyclical";
+    if (CYCLICAL_SECTORS.has(sector) || CYCLICAL_INDUSTRIES.includes(industry.trim())) return "cyclical";
   }
   // Seit 19.11.2026 (Entscheidung des Nutzers nach QA): Wachstumsmodell nach dem Dreijahres-Umsatz, damit eine einzelne
   // Übernahme (Italgas +41,5 %) kein Wachstumstitel macht; ohne Reihe wie bisher nach dem letzten Jahr.

@@ -953,12 +953,31 @@ export function methodenFaktoren(raw: Record<string, number>, price: number | nu
   const verworfen: FairValueResult["verworfen"] = {};
   const faktoren: Record<string, number> = {};
   const med0 = median(Object.values(raw));
-  const med0Ohne = hatOhne ? median(Object.values(ohne)) : med0;
   const abstand = (v: number, m: number | null): number => !m ? 1 : fvRampe(Math.max(v / m, m / v), FV_MEDIAN_VOLL, FV_MEDIAN_NULL);
+  // Medianabstand nach Bandanteil (median_bandanteil_v1, seit 13.12.2026, Entscheidung des Nutzers): Jede andere Methode zählt
+  // im Median nur mit ihrem Anteil p = Zusatzfaktor × Bandfaktor; der Abstand ist der Erwartungswert über alle Teilmengen der
+  // anteiligen Methoden (Gewicht Π p bzw. 1 − p), die beurteilte Methode zählt immer voll. Für eine einzige anteilige Methode ist
+  // das genau zusatz_anteilig_median_v1 (ohne + z × (mit − ohne)). Vorher zählten Methoden mit Bandfaktor 0 voll im Median:
+  // Ein Ertragswert knapp über null verschob ohne eigenes Gewicht die Faktoren der übrigen Methoden (Neste, Nippon Steel am
+  // 12.12.: Fair Value −25 % bzw. +37 % bei 1 bzw. 9 Prozentpunkten Steuersatz). Der Kursanker (oberer Median) bleibt unverändert,
+  // weil der Bandfaktor von ihm abhängt.
+  const anteil: Record<string, number> = {};
+  for (const [k, v] of Object.entries(raw)) anteil[k] = Math.max(0, Math.min(1, zusatz[k] ?? 1)) * bandFaktor(v);
+  const abstandAnteilig = (k: string, v: number): number => {
+    const fest = Object.keys(raw).filter((j) => j === k || anteil[j] >= 1).map((j) => raw[j]);
+    const offen = Object.keys(raw).filter((j) => j !== k && anteil[j] > 0 && anteil[j] < 1);
+    let summe = 0;
+    for (let maske = 0; maske < 1 << offen.length; maske++) {
+      let gew = 1;
+      const werte = [...fest];
+      offen.forEach((j, i) => { if (maske & (1 << i)) { gew *= anteil[j]; werte.push(raw[j]); } else gew *= 1 - anteil[j]; });
+      if (gew > 0) summe += gew * abstand(v, median(werte));
+    }
+    return summe;
+  };
   for (const [k, v] of Object.entries(raw)) {
     const b = bandFaktor(v);
-    const m = k === "analyst" ? 1
-      : hatOhne && !teil.includes(k) ? abstand(v, med0Ohne) + z * (abstand(v, med0) - abstand(v, med0Ohne)) : abstand(v, med0);
+    const m = k === "analyst" ? 1 : abstandAnteilig(k, v);
     faktoren[k] = Math.round(b * m * Math.max(0, Math.min(1, zusatz[k] ?? 1)) * 1000) / 1000 || 0;
     if (faktoren[k] <= 0) verworfen[k] = {
       wert: Math.round(v * 100) / 100,

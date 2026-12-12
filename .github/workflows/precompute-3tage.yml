@@ -142,6 +142,8 @@ jobs:
         working-directory: value_radar
         env:
           SCANNER_EVAL_JS: ${{ github.workspace }}/value_radar/risk_precompute/.build/scanner-evaluate.mjs
+          # Probelauf-Eingaben (bewertung_eingaben_v1, seit 12.12.2026): nur Artefakt, nicht im Repo (.build ist ignoriert)
+          BEWERTUNG_EINGABEN: ${{ github.workspace }}/value_radar/risk_precompute/.build/bewertung_eingaben.json.gz
           # 200 min seit 17.11.2026: Mit den ROIC-Rohbloecken (bis 3 Abrufe mehr je Titel) und schwankender Last brauchte
           # der Lauf 7,7 bis 12,5 min je 100 Titel; bei 160 min blieben am 17.11. 156 von 1.341 Titeln aus dem Vorlauf
           # stehen. 1.344 x 12,5 / 100 = 168 min; 200 min laesst rund 20 % Puffer und bleibt unter timeout-minutes 260.
@@ -160,6 +162,15 @@ jobs:
           path: value_radar/daten/cf_universum.json
           if-no-files-found: error
           retention-days: 7
+      # Eingaben der Bewertung fuer Probelaeufe (ts_bewertung.py probelauf); fehlt die Datei, nur Warnung.
+      - name: Bewertungseingaben als Artefakt sichern
+        uses: actions/upload-artifact@v4
+        with:
+          name: bewertung-eingaben-${{ github.run_id }}
+          path: value_radar/risk_precompute/.build/bewertung_eingaben.json.gz
+          if-no-files-found: warn
+          retention-days: 30
+          compression-level: 0
       # Other data jobs may have updated main during the long computation.
       - name: Aktuellen Stand fuer Veroeffentlichung laden
         uses: actions/checkout@v6

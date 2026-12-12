@@ -5,6 +5,9 @@ Einzelanalyse (risk_precompute/src/lib, identische Kopie aus valueapp-cf). Faell
 bleiben die Python-Werte stehen und werden als scanner_method "python-v1" gekennzeichnet; die App weist
 darauf hin. Siehe BEWERTUNG_RISIKODATEN.md.
 """
+import datetime as dt
+import gzip
+import hashlib
 import json
 import math
 import os
@@ -293,6 +296,102 @@ def _uebernehmen(r, neu):
         r[k] = v
 
 
+def zwei_durchgaenge(offen, rows, js, node="node"):
+    """Beide Bewertungsdurchgaenge wie im Lauf. Rueckgabe (Ergebnis oder None, Zahl der Durchgaenge)."""
+    if not offen:
+        return {}, 0
+    ergebnis = rechnen(offen, js, node, universum=rows)
+    if ergebnis is None:
+        return None, 1
+    vorlaeufig = []
+    for r in rows:
+        k = dict(r)
+        neu = ergebnis.get(r["ticker"]) if r["ticker"] in offen else None
+        if _gueltig(neu):
+            _uebernehmen(k, neu)
+        vorlaeufig.append(k)
+    zweit = rechnen(offen, js, node, universum=vorlaeufig)
+    return (zweit, 2) if zweit is not None else (ergebnis, 1)
+
+
+# Probelauf-Eingaben (seit 12.12.2026, Entscheidung des Nutzers): Die Rohdaten je Titel entstehen nur im Workflow (Schluessel
+# der Anbieter). Ohne sie liess sich eine Aenderung am Fair Value nicht vorher messen. Die Datei enthaelt genau das, was
+# zwei_durchgaenge bekommt: die Bewertungseingaben je Titel, das Peer-Universum des ersten Durchgangs und die Zinsdatei
+# (einmal statt je Titel). Kein Repo-Inhalt: Artefakt des Laufs, 30 Tage.
+EINGABEN_METHODE = "bewertung_eingaben_v1"
+EINGABEN_IDENT = ("listing_symbol", "isin", "currency", "security_type", "share_class")
+
+
+def _sha(obj):
+    return hashlib.sha256(json.dumps(obj, sort_keys=True, ensure_ascii=False, allow_nan=False).encode("utf-8")).hexdigest()
+
+
+def eingaben_sichern(pfad, offen, rows, js=None, jetzt=None):
+    """Schreibt die Eingaben von zwei_durchgaenge als gzip-JSON. Rueckgabe: Zaehler."""
+    zinsen = None
+    funds = {}
+    for t, e in offen.items():
+        e = dict(e)
+        z = e.pop("_rates", None)
+        if z is not None:
+            zinsen = zinsen or z
+            e["_rates"] = "zinsen"          # Verweis auf das eine Zinsdokument
+        funds[t] = _sauber(e)
+    universum = [_sauber({k: v for k, v in r.items() if k != "_ts_input"}) for r in rows]
+    ident = {r["ticker"]: {k: r.get(k) for k in EINGABEN_IDENT} for r in rows if r.get("ticker") in offen}
+    js_sha = None
+    if js and os.path.isfile(js):
+        with open(js, "rb") as fh:
+            js_sha = hashlib.sha256(fh.read()).hexdigest()
+    inhalt = {"funds": funds, "universum": universum, "zinsen": _sauber(zinsen)}
+    doc = {"schema": 1, "method": EINGABEN_METHODE,
+           "generatedAt": (jetzt or dt.datetime.now(dt.timezone.utc)).isoformat(timespec="seconds"),
+           "scanner_method": METHODE, "scanner_sha256": js_sha, "inputIdentity": ident,
+           "sha256": _sha(inhalt), "zahl": {"funds": len(funds), "universum": len(universum)}, **inhalt}
+    os.makedirs(os.path.dirname(os.path.abspath(pfad)), exist_ok=True)
+    with gzip.open(pfad, "wt", encoding="utf-8") as fh:
+        json.dump(doc, fh, ensure_ascii=False, allow_nan=False)
+    return {"funds": len(funds), "universum": len(universum), "bytes": os.path.getsize(pfad)}
+
+
+def eingaben_laden(pfad):
+    """Liest und prueft eine Eingabendatei. Rueckgabe (offen, universum, doc); ValueError bei Schema, Methode oder Pruefsumme."""
+    with gzip.open(pfad, "rt", encoding="utf-8") as fh:
+        doc = json.load(fh)
+    if doc.get("schema") != 1 or doc.get("method") != EINGABEN_METHODE:
+        raise ValueError("unbekanntes Format oder andere Methode")
+    inhalt = {"funds": doc.get("funds"), "universum": doc.get("universum"), "zinsen": doc.get("zinsen")}
+    if _sha(inhalt) != doc.get("sha256"):
+        raise ValueError("Pruefsumme passt nicht")
+    offen = {}
+    for t, e in (doc["funds"] or {}).items():
+        e = dict(e)
+        if e.get("_rates") == "zinsen":
+            e["_rates"] = doc.get("zinsen")
+        offen[t] = e
+    return offen, doc["universum"] or [], doc
+
+
+PROBE_FELDER = ("playbook", "fair_value", "upside", "fv_confidence", "fv_reliable", "kauf_urteil", "fv_streuung")
+
+
+def probelauf(pfad, js_alt, js_neu, node="node"):
+    """Rechnet dieselben Eingaben mit zwei Builds. Rueckgabe {ticker: {feld: [alt, neu]}} nur fuer abweichende Titel und Zaehler."""
+    offen, universum, doc = eingaben_laden(pfad)
+    alt, _ = zwei_durchgaenge(offen, [dict(r) for r in universum], js_alt, node)
+    neu, _ = zwei_durchgaenge(offen, [dict(r) for r in universum], js_neu, node)
+    if alt is None or neu is None:
+        raise RuntimeError("Bewertung ausgefallen (alt %s, neu %s)" % (alt is None, neu is None))
+    diff = {}
+    for t in offen:
+        a, n = alt.get(t) or {}, neu.get(t) or {}
+        d = {f: [a.get(f), n.get(f)] for f in PROBE_FELDER if a.get(f) != n.get(f)}
+        if d:
+            diff[t] = d
+    return {"eingaben": {"generatedAt": doc.get("generatedAt"), "sha256": doc.get("sha256"), "titel": len(offen)},
+            "abweichend": len(diff), "titel": diff}
+
+
 def anwenden(rows, js=None, node="node", risiko=None, ordner=None, zins=None):
     """Ersetzt in frisch gescannten Zeilen (mit _ts_input) die Bewertungsfelder durch die TS-Werte."""
     js = js if js is not None else os.environ.get("SCANNER_EVAL_JS")
@@ -309,24 +408,25 @@ def anwenden(rows, js=None, node="node", risiko=None, ordner=None, zins=None):
             if zinsdaten:
                 eingang["_rates"] = zinsdaten
             offen[r["ticker"]] = eingang
+    # Eingaben fuer spaetere Probelaeufe sichern (bewertung_eingaben_v1, seit 12.12.2026): nur mit BEWERTUNG_EINGABEN, nie
+    # mit Wirkung auf den Lauf. Der Workflow laedt die Datei als Artefakt hoch (30 Tage), nicht ins Repo.
+    ziel = os.environ.get("BEWERTUNG_EINGABEN")
+    if ziel and offen:
+        try:
+            stat_sich = eingaben_sichern(ziel, offen, rows, js)
+        except Exception as e:  # noqa: BLE001 - Sicherung darf den Lauf nie stoeren
+            stat_sich = {"fehler": type(e).__name__}
+    else:
+        stat_sich = None
     # Zwei Durchgaenge (seit 17.11.2026): Die Peers waehlt der App-Code aus den Zeilen dieses Laufs. Frisch gescannte
     # Zeilen tragen die App-Felder (value_inputs, gepruefter Konsens, umgerechnete Kennzahlen) aber erst nach der
     # Bewertung; im ersten Durchgang fehlen sie allen Peers (Lauf 17.11.: 1.341 von 1.341 frisch), Forward-KGV, PEG und
     # FCF-Rendite liefen deshalb nur auf der festen Skala, waehrend die App gegen Peers des fertigen Universums rechnet.
     # Der zweite Durchgang rechnet mit Peer-Zeilen in dem Stand, den die App spaeter liest.
-    ergebnis = rechnen(offen, js, node, universum=rows) if offen else {}
-    stat = {"ts": 0, "python_v1": 0, "fehler": 0, "ausfall": ergebnis is None, "durchgaenge": 1 if offen else 0}
-    if offen and ergebnis is not None:
-        vorlaeufig = []
-        for r in rows:
-            k = dict(r)
-            neu = ergebnis.get(r["ticker"]) if r["ticker"] in offen else None
-            if _gueltig(neu):
-                _uebernehmen(k, neu)
-            vorlaeufig.append(k)
-        zweit = rechnen(offen, js, node, universum=vorlaeufig)
-        if zweit is not None:
-            ergebnis, stat["durchgaenge"] = zweit, 2
+    ergebnis, durchgaenge = zwei_durchgaenge(offen, rows, js, node)
+    stat = {"ts": 0, "python_v1": 0, "fehler": 0, "ausfall": ergebnis is None, "durchgaenge": durchgaenge}
+    if stat_sich is not None:
+        stat["eingaben_gesichert"] = stat_sich
     for r in rows:
         if r["ticker"] not in offen:
             continue
@@ -343,3 +443,16 @@ def anwenden(rows, js=None, node="node", risiko=None, ordner=None, zins=None):
             r["scanner_method"] = ALT
             stat["fehler" if isinstance(neu, dict) else "python_v1"] += 1
     return stat
+
+
+if __name__ == "__main__":
+    import sys
+    if len(sys.argv) == 6 and sys.argv[1] == "probelauf":
+        # python ts_bewertung.py probelauf <eingaben.json.gz> <scanner_alt.mjs> <scanner_neu.mjs> <ergebnis.json>
+        erg = probelauf(sys.argv[2], sys.argv[3], sys.argv[4])
+        with open(sys.argv[5], "w", encoding="utf-8") as fh:
+            json.dump(erg, fh, ensure_ascii=False, indent=1)
+        print(json.dumps({k: erg[k] for k in ("eingaben", "abweichend")}, ensure_ascii=False))
+    else:
+        print("Aufruf: python ts_bewertung.py probelauf <eingaben.json.gz> <scanner_alt.mjs> <scanner_neu.mjs> <ergebnis.json>")
+        sys.exit(2)

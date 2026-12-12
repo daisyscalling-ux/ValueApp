@@ -2,7 +2,7 @@
  "schema": 1,
  "method": "offline-input-availability-v2",
  "constructVersion": "0.8",
- "generatedAt": "2026-12-12T03:01:41.497401+00:00",
+ "generatedAt": "2026-12-12T11:18:48.263165+00:00",
  "listings": 1342,
  "overallAverageWeight": {
   "filled": 81.6,
@@ -105,11 +105,11 @@
     },
     "Wettbewerbsanfälligkeit": {
      "weight": 15,
-     "filled": 4.94,
-     "missing": 0.06,
+     "filled": 4.92,
+     "missing": 0.08,
      "app_only": 10.0,
      "by_design": 0.0,
-     "filledShareOfMeasurable": 0.988
+     "filledShareOfMeasurable": 0.984
     }
    }
   },
@@ -314,6 +314,18 @@
    }
   },
   {
+   "profile": "corporate",
+   "block": "Wettbewerbsanfälligkeit",
+   "metric": "EBITDA-Marge gegenüber Peers",
+   "weight": 5,
+   "missingListings": 18,
+   "filledListings": 1109,
+   "weightedGap": 90,
+   "reasons": {
+    "Eigene EBITDA-Marge oder mindestens drei Peers mit Marge fehlen": 18
+   }
+  },
+  {
    "profile": "bank",
    "block": "Finanzielle Verwundbarkeit",
    "metric": "Liquiditätsdeckung (LCR)",
@@ -347,18 +359,6 @@
    "weightedGap": 70,
    "reasons": {
     "Geprüfte Kapitalquote mit Anforderung fehlt": 7
-   }
-  },
-  {
-   "profile": "corporate",
-   "block": "Wettbewerbsanfälligkeit",
-   "metric": "EBITDA-Marge gegenüber Peers",
-   "weight": 5,
-   "missingListings": 13,
-   "filledListings": 1114,
-   "weightedGap": 65,
-   "reasons": {
-    "Eigene EBITDA-Marge oder mindestens drei Peers mit Marge fehlen": 13
    }
   },
   {

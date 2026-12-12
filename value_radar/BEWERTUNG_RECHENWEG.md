@@ -1313,3 +1313,34 @@ Von 11 Zyklikern mit Urteil „kauf“ haben nachher 4 keinen positiven Abstand 
 **Grenzen.** Der Python-Rechenweg (`python-v1`, nur bei Ausfall der TS-Rechnung; am 11.12.2026 bei 0 von 1.342 Titeln) kennt die Zyklusmitte nicht. Das 12-Monats-Ziel aus Gewinn × KGV und der Konsens-EPS bleiben unverändert; bei Micron erwartet der Konsens 183 $ EPS. Die Lage im Zyklus geht noch nicht in den Risikoscore ein (nächster Schritt).
 
 Tests: `tests/zyklus-mitte.test.mjs` in valueapp-cf (6 Fälle, darunter Gipfel, Tal mit und ohne Branche, Lücke, veraltete Reihe, Werte außerhalb des Bereichs, Schutzregel); Pipeline `test_ts_bewertung.py` mit gebautem Scanner (23 Tests).
+
+### 12.12.2026 · Nachprüfung nach dem Lauf (precompute-3tage vom 11.12., Universum 12.12. 02:39 UTC)
+
+**Ergebnis gegen den Fair Value vor der Änderung** (288 Zykliker aus dem Probelauf):
+
+| | Probelauf | tatsächlich |
+|---|---:|---:|
+| niedriger (> 1 %) | 108 | 124 |
+| davon ≤ −30 % | 9 | 12 |
+| höher (> 1 %) | 18 | 13 |
+| gleich (± 1 %) | 146 | 151 |
+| „kauf“ unter den Zyklikern | 12 → 8 | 12 → 7 |
+
+**Zyklusmitte im Export** (`fv_zyklus_mitte`, 292 Zykliker): 166-mal abwärts (davon 32 durch die Schutzregel auf den alten Wert gehalten), 25-mal aufwärts (10 gehalten), 90-mal ohne Verschiebung, 11 offen.
+
+**Kontrolltitel treffen den Probelauf:**
+- Micron: 517,76 statt 518,39 im Probelauf
+- Mitsui Kinzoku: 1186,13 statt 1159,82
+- Take-Two: unverändert (Schutzregel)
+
+**Abweichungen vom Probelauf: Ursache ist das Probeskript, nicht die App.**
+- **Umfang:** 160 Titel liegen innerhalb von 1 %, 70 innerhalb von 5 %, 42 weichen um mehr als 5 % ab.
+- **40 der 42 großen Abweichungen** haben eine andere „Marge heute“.
+  - Das Probeskript nahm die exportierte `ebitda_margin`. Sie stammt aus den Daten der letzten 12 Monate vor der Jahresabschluss-Ergänzung.
+  - Die App rechnet mit `fund.ebitda / fund.revenue` *nach* der Ergänzung, also meist mit dem letzten Jahresabschluss. Beispiel Mitsui Mining (TSE:5714): 8,8 % gegen 14,8 %.
+  - Mit genau diesem Wert rechnen EV/EBITDA und der Ertragskraftwert. Die App ist also in sich stimmig, und der Vergleich Jahresabschluss gegen Jahresreihe ist sauberer als der im Probelauf.
+  - Die mittlere Marge der Vorjahre stimmt bei allen Titeln mit dem Probelauf überein.
+- **Die 2 übrigen:**
+  - GE Vernova: Das Probeskript bildete die Methoden nur nach und hielt den Wert fälschlich per Schutzregel. Die App rechnet 214,77 und liegt damit unter dem Wert ohne Verschiebung (239,43); das ist zulässig.
+  - IAG: 4,72 statt 5,08; beide Male ein Rückgang von über 40 %.
+- **Lehre für künftige Probeläufe:** Bewertungen über `evaluate` mit derselben Ergänzungsdatei rechnen, nicht aus Exportfeldern nachbauen.

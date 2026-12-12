@@ -28,7 +28,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sec_8k as s8  # noqa: E402
 
-METHOD = 'item_text_v3'
+METHOD = 'item_text_v4'
+# v4 (12.12.2026): CFO-Wechsel mit den Satzregeln von ceo_wechsel_text_v3 (drei neue Formen, Tochter-Test über alle Wörter).
 # v3 (12.12.2026): Netzwerknamen werden vereinheitlicht (PwC = PricewaterhouseCoopers, EY = Ernst & Young); in v2 zählte
 # Amcor (PwC Schweiz zu PwC USA) wegen der zwei Schreibweisen noch als Rücktritt mit Befund.
 # v2 (12.12.2026, nach dem ersten Lauf mit echten Texten; eigene Fehler in v1):
@@ -75,6 +76,7 @@ CEO_RUECKKEHR = (r"\b(?:resum|return|reassum|re-?appoint|re-?join|reinstat)\w*\s
                  r"|the\s+(?:role|position|office)s?\s+of)\s+" + s8._T)
 _CFO_RE = re.compile('|'.join('(?:%s)' % x for x in CFO_POSITIV), _FL)
 _RUECK_RE = re.compile(CEO_RUECKKEHR, _FL)
+_CFO_TITEL_RE = re.compile(CFO_TITEL, _FL)
 _CEO_TITEL_RE = re.compile(r"\b" + s8.CEO_TITEL, _FL)
 
 
@@ -177,7 +179,10 @@ def klasse_502(ab, firma, ceo_v2):
             continue
         if not out['cfo']:
             for m in _CFO_RE.finditer(s):
-                if not s8.ceo_tochter(s[m.end():], firma):
+                t = list(_CFO_TITEL_RE.finditer(s, m.start(), m.end()))  # v4: Tochter-Test nach dem letzten CFO-Titel
+                if t and s8.besitz_fremd(s[:t[-1].start()], firma):
+                    continue
+                if not s8.ceo_tochter(s[t[-1].end() if t else m.end():], firma):
                     out['cfo'], out['cfoBeleg'] = True, _beleg(s, m)
                     break
         if out['ceoRueckkehr'] is None:

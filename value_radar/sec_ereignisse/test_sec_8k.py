@@ -103,7 +103,7 @@ class Auswertung(unittest.TestCase):
         self.assertEqual((m['ceo'], m['beleg']), (True, 'Julie Sweet will step down as CEO.'))
         self.assertNotIn('ceo', o1['titel']['NYSE:ACN']['meldungen'][1], 'nur 5.02-Meldungen')
         self.assertEqual(o1['messung']['titel_mit_ceo_wechsel'], 1)
-        self.assertEqual(o1['textMethode'], 'ceo_wechsel_text_v2')
+        self.assertEqual(o1['textMethode'], 'ceo_wechsel_text_v3')
         out2 = S.berechne([{'listing_symbol': 'NYSE:ACN', 'ticker': 'ACN', 'cik': '1467373'}], lambda c: sub(ROWS), JETZT)
         S.texte_ergaenzen(out2, cache, laden, JETZT)
         self.assertEqual(len(geladen), 1, 'jede Meldung nur einmal laden')
@@ -161,6 +161,29 @@ class Auswertung(unittest.TestCase):
             self.assertTrue(S.ceo_satz(satz, S.firma_woerter(name, t)), t)
         for satz, name, t in self.NEGATIV:
             self.assertIsNone(S.ceo_satz(satz, S.firma_woerter(name, t)), t)
+
+    def test_ceo_v3_echte_saetze(self):
+        """ceo_wechsel_text_v3: Fälle, die v2 übersah, und neue Ausschlüsse (Sätze aus den Meldungen, 12.12.2026)."""
+        ja = [
+            ('NVIDIA CORP', 'NVDA', 'On November 22, 2026, the Board of Directors of NVIDIA Corporation reinstated Jen-Hsun Huang as NVIDIA’s President, Chief Executive Officer and member of the Board of Directors, effective immediately.'),
+            ('WEST PHARMACEUTICAL SERVICES INC', 'WST', 'The Company announced that Mr. Eric M. Green, President, Chief Executive Officer and Chair of the Board of Directors (the “Board) of the Company, informed the Board on March 6, 2026 of his intent to retire from those positions once his successor has been hired.'),
+            ('OTIS WORLDWIDE CORP', 'OTIS', 'Ms. Marks will retire from the Company effective on the earlier of (i) the date her successor commences service as the Company’s Chief Executive Officer and President.'),
+            ('CHURCH & DWIGHT CO INC', 'CHD', 'Mr. McCarthy will commence his role as the Company’s Chief Executive Officer on April 2, 2025, succeeding Matthew T. Farrell.'),
+        ]
+        nein = [
+            # Tochter mit mehrteiligem Namen (v2 prüfte nur zwei Wörter)
+            ('NEXTERA ENERGY INC', 'NEE', 'Rebecca Kujawa, President and Chief Executive Officer of NextEra Energy Resources, LLC, plans to retire from those positions effective May 22, 2025.'),
+            # fremde Besitzform
+            ('OMNICOM GROUP INC', 'OMC', 'Mr. Krakowsky was named IPG’s CEO in January 2021.'),
+            ('FOO CORP', 'FOO', 'Jane Doe will commence her role as Bar’s Chief Executive Officer.'),
+        ]
+        for name, t, satz in ja:
+            self.assertTrue(S.ceo_satz(satz, S.firma_woerter(name, t)), t)
+        for name, t, satz in nein:
+            self.assertIsNone(S.ceo_satz(satz, S.firma_woerter(name, t)), t)
+        self.assertTrue(S.besitz_fremd('was named IPG’s ', ['omnicom', 'omc']))
+        self.assertFalse(S.besitz_fremd('as NVIDIA’s ', ['nvda', 'nvidia']))
+        self.assertFalse(S.besitz_fremd('as the Company’s ', []))
 
     def test_saetze_abkuerzungen(self):
         self.assertEqual(S.saetze('Mr. John D. Smith resigned as CEO of Acme Inc. today. Next one; and more.'),

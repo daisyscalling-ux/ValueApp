@@ -2,7 +2,7 @@
 
 Ereignisse, die die Firma selbst bei der SEC einreicht, gelten ohne manuelle Prüfung als bestätigt: Bilanzkorrektur
 (8-K Item 4.02), Insolvenz (1.03), verspätete Pflichtmeldung (NT 10-K, NT 10-Q), Delisting-Hinweis (3.01), Prüferwechsel
-(4.01) und CEO-Wechsel (5.02 mit Textbeleg, ceo_wechsel_text_v2). Quelle ist die Datei cf_sec_8k.json (sec_8k.py); hier
+(4.01) und CEO-Wechsel (5.02 mit Textbeleg, seit 12.12.2026 ceo_wechsel_text_v3). Quelle ist die Datei cf_sec_8k.json (sec_8k.py); hier
 wird nichts neu abgerufen.
 
 Punkte je Art stehen in ARTEN: festgelegt am 12.12.2026, NICHT kalibriert (Entscheidung des Nutzers: sofort mit fester
@@ -29,9 +29,9 @@ import sec_8k_klassen as K  # noqa: E402
 
 METHOD = 'fuehrung_recht_v2'
 QUELL_METHODE = 'sec_8k_items_v1'
-QUELL_TEXT_METHODE = 'ceo_wechsel_text_v2'
+QUELL_TEXT_METHODE = 'ceo_wechsel_text_v3'
 QUELL_MAX_ALTER_H = 72
-KLASSEN_METHODE = 'item_text_v3'
+KLASSEN_METHODE = 'item_text_v4'
 DECKEL = 25
 KALIBRIERT = False
 # art: (Bezeichnung, Herkunft, Punkte, Ablauf in Tagen, Gruppe). Begründung in FUEHRUNG_RECHT.md.

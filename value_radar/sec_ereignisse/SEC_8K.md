@@ -144,3 +144,11 @@ Dazu kam ein Fehler in der Satztrennung: Sie trennte nach „Mr.“ und schnitt 
 - v2 erkennt 32 davon.
 - 3 der 4 übrigen sind richtig offen. Ihr eigentlicher Wechsel lag vor dem Zeitraum, die Belege betrafen Vergütung oder einen Finanzchef als „principal executive officer“ (CMG, SBUX, NKE).
 - 1 Wechsel ist übersehen: LEN, Co-CEO tritt zurück. Der Satz enthält „joined Lennar in 1983“ und fällt unter den Lebenslauf-Ausschluss. Dieses Risiko ist bekannt und bewusst in Kauf genommen.
+
+### Nachtrag 12.12.2026 · CEO-Erkennung v3 (ceo_wechsel_text_v3), eigener Fehler behoben
+
+Die Stichprobe der Textklassen fand echte CEO-Wechsel, die v2 übersah: „reinstated … as CEO“, „CEO … retire from those positions“, „successor commences service as CEO“, „commence his role as CEO“. v3 ergänzt diese Formen und verschärft zwei Ausschlüsse:
+- Der Tochter-Test prüft alle großgeschriebenen Wörter nach „of“.
+- Eine fremde Besitzform vor dem Titel („IPG’s CEO“) zählt nicht.
+
+Messung auf 1.084 zwischengespeicherten Sätzen: 6 neue echte Treffer, 0 verlorene. Einzelheiten und Probelauf in `value_radar/FUEHRUNG_RECHT.md`.

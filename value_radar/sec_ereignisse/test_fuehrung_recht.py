@@ -20,14 +20,14 @@ IDENT = {'listing_symbol': 'NASDAQ:NVDA', 'isin': 'US67066G1040', 'currency': 'U
 
 def sec(meldungen=(), frist=(), **kw):
     t = {'identity': IDENT, 'meldungen': list(meldungen), 'fristMeldungen': list(frist), 'erfasstAb': '2024-12-12'}
-    return {'schema': 1, 'method': 'sec_8k_items_v1', 'textMethode': 'ceo_wechsel_text_v2',
+    return {'schema': 1, 'method': 'sec_8k_items_v1', 'textMethode': 'ceo_wechsel_text_v3',
             'generatedAt': '2026-12-12T06:00:00+00:00', 'titel': {'NASDAQ:NVDA': t}, **kw}
 
 
 def klassen(eintraege, **kw):
     """Textklassen-Datei (item_text_v3); eintraege: accession -> Felder je Item."""
-    me = {a: {'methode': 'item_text_v3', 'url': URL.format(a.replace('-', '')), **e} for a, e in eintraege.items()}
-    return {'schema': 1, 'method': 'item_text_v3', 'generatedAt': '2026-12-12T06:30:00+00:00', 'scoreContribution': 0,
+    me = {a: {'methode': 'item_text_v4', 'url': URL.format(a.replace('-', '')), **e} for a, e in eintraege.items()}
+    return {'schema': 1, 'method': 'item_text_v4', 'generatedAt': '2026-12-12T06:30:00+00:00', 'scoreContribution': 0,
             'quelle': {'method': 'sec_8k_items_v1'}, 'meldungen': me, **kw}
 
 

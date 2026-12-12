@@ -175,3 +175,41 @@ Die Methode v2 lädt alle Texte einmal neu (rund 15 Minuten).
 **Verzerrung:**
 - Firmen, die ausdrücklich „keine Meinungsverschiedenheit“ schreiben, bekommen 1 statt 3. Unklare Texte behalten 3, damit fehlende Angaben nicht belohnt werden.
 - Börsenwechsel bleiben bei 0 Punkten (6 Titel). Neu ist, dass ein echter Regelverstoß 6 Punkte bekommt; derzeit trifft das keinen aktiven Fall.
+
+## CEO-Regel v3 (`ceo_wechsel_text_v3`, Klassen `item_text_v4`, 12.12.2026, Wunsch des Nutzers)
+
+**Anlass:** Die Stichprobe der Textklassen (610 Sätze mit CEO-Titel aus 5.02-Meldungen ohne erkannten CEO-Wechsel) zeigte echte Wechsel, die v2 übersieht. Eigener Fehler, offen benannt.
+
+| Änderung | Beispiel |
+|---|---|
+| „reinstated … as CEO“ zählt als Ernennung | NVIDIA 23.11.2026 |
+| „CEO … retire from those positions“ | West Pharmaceutical |
+| „successor commences service as CEO“ | Otis |
+| „commence his role as CEO“ | Church & Dwight |
+| Tochter-Test prüft alle großgeschriebenen Wörter nach „of“ (vorher zwei) | „CEO of NextEra Energy Resources“ zählt nicht für NextEra Energy |
+| „CEO and Chair of the Board (of Directors)“ ist die eigene Firma | West Pharmaceutical |
+| Fremde Besitzform vor dem Titel zählt nicht | „IPG’s CEO“ bei Omnicom, „ComEd’s CFO“ bei Exelon |
+
+Der Tochter-Test setzt beim letzten CEO-Titel im Treffer an, nicht am Trefferende. Dieselben Satzregeln gelten für den CFO-Hinweis (`item_text_v4`).
+
+**Messung auf zwischengespeicherten Sätzen** (1.084 Sätze: 610 Kandidaten und alle Belege):
+- 0 der bisherigen CEO-Belege gehen verloren.
+- 6 neue Treffer, alle von Hand bestätigt: NVIDIA, West Pharmaceutical, Otis, Kroger, Church & Dwight, Lennar.
+- CFO-Belege: nur Exelon fällt weg („ComEd’s CFO“ ist die Tochter).
+- App und Pipeline entscheiden auf allen 1.084 Sätzen gleich.
+
+**Probelauf** (main-Daten vom 12.12.2026, Lauf 15:16 UTC, neue Klassen aus den Kandidatensätzen nachgebildet):
+- 3 Titel ändern sich:
+  - Otis 0 → 3 (CEO-Wechsel 15.09.2026).
+  - NVIDIA bleibt bei 9; das CEO-Ereignis ist jetzt die Rückkehr am 23.11.2026 statt des Rücktritts am 12.11.2026.
+  - Exelon verliert den CFO-Hinweis (0 Punkte, keine Wirkung).
+- Kroger, Church & Dwight und Lennar liegen mehr als 365 Tage zurück. West Pharmaceutical hatte schon ein jüngeres CEO-Ereignis.
+- 77 statt 76 Titel mit Punkten. CEO-Wechsel bei 64 statt 63 Titeln, CFO-Hinweis bei 84 statt 85.
+- Abgleich App gegen Pipeline: 510 von 510 gleich.
+
+**Lauf:** Wegen der neuen Methoden lädt der nächste `sec-8k`-Lauf die 5.02-Texte (etwa 2.570) und die Klassentexte (etwa 2.590) neu. Geschätzt 35–45 Minuten bei 60 Minuten Limit; die Klassen haben ihr eigenes Budget von 25 Minuten, Reste folgen im nächsten Lauf. Die neue App verwirft Daten mit `item_text_v3`. Deshalb erst den Lauf abwarten, dann deployen.
+
+**Grenzen und Verzerrung:**
+- Geprüft wurde nur auf Satzausschnitten bis 300 Zeichen. Die vollen Texte im Lauf können weitere Treffer bringen.
+- Die Besitzform-Regel kann einen echten Wechsel verwerfen, wenn die Firma sich mit einer Kurzform nennt, die weder im SEC-Namen noch im Kürzel steckt (etwa „J&J’s CEO“). Das würde die Firma zu gut aussehen lassen. In der Messung trat das nicht auf (0 verlorene Belege).
+- Firmen, die einen Wechsel in ungewöhnlicher Form melden, bleiben weiter unerkannt.

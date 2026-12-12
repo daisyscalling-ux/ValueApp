@@ -30,6 +30,15 @@ class Auswertung(unittest.TestCase):
         self.assertEqual(e['meldungen'][0]['url'], 'https://www.sec.gov/Archives/edgar/data/1467373/000146737326000050/acn8k.htm')
         self.assertEqual(e['erfasstAb'], '2024-12-09', 'Liste reicht weiter zurück als 730 Tage')
 
+    def test_frist_meldungen(self):
+        rows = ROWS + [('NT 10-Q', '2026-11-10', '0001467373-26-000047', '', 'nt10q.htm'),
+                       ('NT 10-K', '2024-01-02', '0001467373-24-000001', '', 'alt.htm'),
+                       ('10-Q', '2026-11-20', '0001467373-26-000048', '', 'q.htm')]
+        e = S.auswerten(sub(rows), '1467373', 'ACN', JETZT)
+        self.assertEqual([(m['form'], m['datum']) for m in e['fristMeldungen']], [('NT 10-Q', '2026-11-10')], 'nur NT-Formulare im Fenster')
+        self.assertEqual(e['fristMeldungen'][0]['url'], 'https://www.sec.gov/Archives/edgar/data/1467373/000146737326000047/nt10q.htm')
+        self.assertEqual(S.auswerten(sub(ROWS), '1467373', 'ACN', JETZT)['fristMeldungen'], [])
+
     def test_erfasst_ab_bei_kurzer_liste(self):
         e = S.auswerten(sub(ROWS[:3]), '1', 'ACN', JETZT)
         self.assertEqual(e['erfasstAb'], '2026-03-01')

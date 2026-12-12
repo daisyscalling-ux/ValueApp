@@ -1,0 +1,94 @@
+# Führung und Recht
+
+Stand 12.12.2026. Methode `fuehrung_recht_v1`. Code: `sec_ereignisse/fuehrung_recht.py`, Tests `sec_ereignisse/test_fuehrung_recht.py`. Datei `daten/cf_fuehrung_recht.json`, Workflow `sec-8k` (täglich, nach den SEC-Meldungen). Die App liest die Datei über `/api/fuehrung-recht/<Notierung>`, prüft sie erneut (`src/lib/fuehrung-recht.ts`) und rechnet daraus einen Zuschlag im Risikoscore (Konstrukt 0.10, Abschnitt in `valueapp-cf/RISIKOSCORE.md`).
+
+## Ziel und Entscheidungen
+
+Ziel ist, Ereignisse zu Führung, Abschluss und Recht für alle Unternehmen im Risikoscore zu berücksichtigen, und zwar nur aus Primärquellen. Medienberichte und die KI-Vorprüfung der Schlagzeilen zählen nicht; sie bleiben bei `scoreContribution: 0`.
+
+Entscheidungen des Nutzers vom 12.12.2026:
+- **Modell:** Aufschlag je Art.
+- **Kalibrierung:** sofort mit fester Skala. Die Datei ist als „nicht kalibriert“ gekennzeichnet (`kalibriert: false`); die Messung an früheren Fällen folgt.
+- **Umfang:** zuerst USA, danach Japan und UK prüfen.
+
+## Messung vorher (12.12.2026)
+
+- **Universum:** 1.342 Titel. USA 528 (510 davon mit SEC-Meldungen), Japan 225, UK 115, EU, Schweiz und Nordics 474.
+- **Bestätigte Ereignisse:** universumweit 0 (manuelle Prüfung, `reviewedRisk`). Der bisherige Zuschlag wirkt damit nirgends.
+- **KI-Vorprüfung:** 195 negative Ereignisse und 269 Anwaltswerbungen, alle mit `scoreContribution: 0`.
+- **8-K über zwei Jahre:**
+
+  | Item | Titel |
+  |---|---:|
+  | 4.02 (Bilanzkorrektur) | 2 |
+  | 4.01 (Prüferwechsel) | 14 |
+  | 3.01 (Delisting-Hinweis) | 13 |
+  | 1.03 (Insolvenz) | 1 |
+  | CEO-Wechsel mit Textbeleg | 114 |
+
+- **Verspätete Pflichtmeldungen:** NT 10-K und NT 10-Q wurden bisher nicht erfasst. `sec_8k.py` führt sie jetzt als `fristMeldungen` (730 Tage), ohne neue Methode, weil die bisherigen Felder gleich bleiben.
+
+## Skala
+
+| Art | Quelle | Punkte | zählt (Tage) |
+|---|---|---:|---:|
+| Bilanzkorrektur | 8-K Item 4.02 | 10 | 730 |
+| Insolvenz | 8-K Item 1.03 | 10 | 730 |
+| Jahresbericht verspätet | NT 10-K | 8 | 365 |
+| Quartalsbericht verspätet | NT 10-Q | 6 | 365 |
+| Prüferwechsel | 8-K Item 4.01 | 3 | 365 |
+| CEO-Wechsel | 8-K Item 5.02 mit Textbeleg | 3 | 365 |
+| Delisting-Hinweis | 8-K Item 3.01 | 0 (nur Hinweis) | 365 |
+
+**Regeln:**
+- Je Art zählt nur das jüngste Ereignis. Ein Ereignis zählt bis einschließlich Datum plus Ablauf.
+- Die Summe ist bei 25 gedeckelt. In der App gilt zusammen mit bestätigten Ereignissen ein gemeinsamer Deckel von 25.
+- **Begründung:** Bilanzkorrektur und Insolvenz stellen Zahlen oder Fortbestand in Frage. Eine verspätete Pflichtmeldung deutet oft auf Probleme in der Prüfung hin. Prüfer- und CEO-Wechsel sind häufig planmäßig und bekommen daher wenig.
+- **3.01 mit 0 Punkten:** Im Probelauf trugen 6 Titel ein Item 3.01, darunter Hilton, Fifth Third, Carnival, GM und Kraft Heinz. Das spricht eher für einen freiwilligen Börsenwechsel als für einen Regelverstoß (GM notiert inzwischen an der NASDAQ). Den Text prüft erst Phase 2.
+
+## Prüfungen
+
+**Pipeline:**
+- **Quelle:** Schema 1, Methode `sec_8k_items_v1`, Textmethode `ceo_wechsel_text_v2`, Alter ≤ 72 h. Passt die Quelle nicht, bleiben die Titel mit CIK offen, mit Grund.
+- **Identität:** Notierung, ISIN, Währung und CIK müssen zur Universumszeile passen, sonst wird der Datensatz verworfen.
+- **Je Meldung:** Datum nicht in der Zukunft, gültige Zugangsnummer, Link nur ins SEC-Archiv derselben CIK, Formular 8-K oder 8-K/A (bei Fristmeldungen NT 10-K, NT 10-Q).
+- **CEO-Wechsel:** zählt nur mit `ceo: true` und Beleg-Satz. `ceo: null` wird als „Text offen“ gezählt.
+
+**App:**
+- Die App prüft alles erneut: Schema, Methode, Kennzeichnung, Alter, Punktetabelle und Deckel (müssen identisch sein), Quelle mit Prüfsumme, Identität und jedes Ereignis.
+- Den CEO-Beleg prüft sie mit der eigenen Regel `ceoSatz` und dem SEC-Firmennamen (`identity.sec_name`) neu.
+- Die Punkte rechnet sie mit ihrer eigenen Tabelle nach.
+
+## Probelauf 12.12.2026
+
+Daten von main (SEC-Stand 12.12.2026 06:07 UTC):
+
+| Größe | Anzahl |
+|---|---:|
+| Titel | 1.340 |
+| mit Quelle | 510 |
+| offen: keine Primärquelle | 823 |
+| offen: ausländischer Emittent (20-F) | 4 |
+| offen: Identität verworfen | 3 |
+| mit Punkten | 74 |
+
+- **Punkteverteilung:** 0 Punkte bei 436 Titeln, 3 Punkte bei 71, 10 Punkte bei 3 (Axon und Monolithic Power wegen Bilanzkorrektur, EchoStar wegen Insolvenz).
+- **Je Art:** CEO-Wechsel 63, Prüferwechsel 8, Delisting-Hinweis 6 (0 Punkte), verspätete Pflichtmeldung 0 (wird erst ab dem nächsten `sec-8k`-Lauf erfasst).
+- **App gegen Pipeline:** 510 von 510 Titeln mit gleichen Punkten und gleichen Ereignissen.
+- **Beispiel NVIDIA:** +3 für den CEO-Wechsel vom 12.11.2026 mit Beleg. Die Meldung vom 09.12.2026 (Rückkehr) hat `ceo: false`.
+
+## Verzerrung
+
+- **US-Titel gegen den Rest:** Nur US-Titel können Punkte bekommen. EU-, UK- und Japan-Titel sehen dadurch im Vergleich besser aus. Deshalb steht bei ihnen „offen: keine Primärquelle“ und nicht 0, und die App sagt ausdrücklich, dass das keine Entwarnung ist.
+- **CEO-Wechsel:** Häufig und meist harmlos. Mit 3 Punkten verschiebt er den Score nur leicht. Ein planmäßiger Ruhestand zählt wie ein Rücktritt; das benachteiligt Firmen mit geordneter Nachfolge.
+- **Firmengröße:** Die Meldepflicht ist für große und kleine Firmen gleich, daher gibt es keine Größenverzerrung durch die Quelle.
+
+## Grenzen und nächste Schritte
+
+1. **Phase 2 (Text):**
+   - Rückkehr und Rollentausch beim CEO erkennen, CFO-Wechsel ergänzen.
+   - 3.01 prüfen: Börsenwechsel oder Regelverstoß.
+   - 4.01 prüfen: mit oder ohne Meinungsverschiedenheit.
+   - Abschnitte „Legal Proceedings“ in 10-Q und 10-K: Vorladung, Grand Jury, DOJ, Wells Notice.
+2. **Phase 3 (Kalibrierung):** Kursverlauf nach früheren Ereignissen je Art messen, mit den Wochenkursen aus `wende_daten`. Danach Punkte anpassen und `kalibriert` setzen.
+3. **Japan und UK prüfen:** EDINET (臨時報告書, 訂正報告書) und FCA NSM. EU bleibt vorerst offen.

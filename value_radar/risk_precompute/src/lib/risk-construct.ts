@@ -2,6 +2,7 @@
 // riskScore (Version 0.3) bleibt unverändert und wird für Kurs-, Finanz- und Umfeldblock wiederverwendet.
 import {riskScore,type RiskMetric} from './risk-score';
 import {contextMetrics} from './risk-context';
+import {FR_DECKEL,type FuehrungRecht} from './fuehrung-recht';
 import {reverseDcfImpliedGrowth,reverseDcfInput,szenarioMatrix,type FairValueResult,type Fund} from './valuation';
 import {valuationRisk} from './valuation-risk';
 import {capitalRequirementPresentation} from '../risk_capital_requirement_view';
@@ -16,11 +17,13 @@ import {domesticStandard,DOMESTIC_CAPITAL_REASON,DOMESTIC_LCR_REASON} from './do
 type Row=Record<string,any>;
 /** Risikoscore rechnet mit Leasing (seit 23.11.2026): die Bewertung nimmt es bei US-GAAP heraus (fundamental-supplement.ts). */
 const nettoschuldenRisiko=(f:Fund&Row):number|null=>finite((f as Row).net_debt_mit_leasing)?(f as Row).net_debt_mit_leasing as number:finite(f.net_debt)?f.net_debt as number:null;
-export const CONSTRUCT_VERSION='0.9';
+export const CONSTRUCT_VERSION='0.10';
 export type Block='Kursrisiko'|'Finanzielle Verwundbarkeit'|'Umfeldstress'|'Bewertungsrisiko'|'Wettbewerbsanfälligkeit';
 export type ConstructMetric=RiskMetric&{block:Block};
 export const BLOCK_WEIGHTS:Record<Block,number>={'Kursrisiko':30,'Finanzielle Verwundbarkeit':25,'Umfeldstress':15,'Bewertungsrisiko':15,'Wettbewerbsanfälligkeit':15};
 export const EVENT_POINTS=5,EVENT_CAP=10;
+/** Gemeinsamer Deckel für bestätigte Ereignisse und Führung und Recht (seit 0.10, 12.12.2026): höchstens +25 Punkte. */
+export const SURCHARGE_CAP=25;
 const FINANCIAL_PROFILES=['bank','insurer','specialist_financial'];
 const CORPORATE_FINANCIAL=['Nettoschulden / EBITDA','Cashflow-Puffer · berichteter FCFF / Umsatz'];
 
@@ -270,7 +273,7 @@ export function fcfSubstitute(balance:Row|null|undefined,now:number):{value:numb
  const source=String(fields.revenue?.source||'Jahresabschluss');
  return {value:m.value,period,note:'Ersatz: ROIC liefert keinen FCFF. Jahres-FCF (operativer Cashflow minus Investitionen) / Umsatz aus dem Abschluss zum '+period+' ('+source+'). Ohne Zinsbereinigung, daher bei verschuldeten Firmen eher niedriger als FCFF. Gleiche Skala: 0 Punkte ab +15 %, 100 Punkte bei −10 %.'};
 }
-export type ConstructInput={history:Row|null;fund:Row;now?:number;market?:Row|null;peerHistories?:Row[];coverage?:Row|null;valuation?:FairValueResult;reference?:Row|null;peerRows?:Row[]};
+export type ConstructInput={history:Row|null;fund:Row;now?:number;market?:Row|null;peerHistories?:Row[];coverage?:Row|null;valuation?:FairValueResult;reference?:Row|null;peerRows?:Row[];governance?:FuehrungRecht|null};
 export function riskConstruct(input:ConstructInput){
  const now=input.now??Date.now(),fund=input.fund,coverage=input.coverage??null;
  const context=contextMetrics(input.market??null,input.peerHistories??[],now),base=riskScore(input.history,fund,now,context),legacy=riskScore(input.history,fund,now,context,'v0.3');
@@ -290,13 +293,15 @@ export function riskConstruct(input:ConstructInput){
  const available=metrics.filter(m=>m.score!==null),coverageWeight=Math.round(available.reduce((s,m)=>s+m.weight,0)*10)/10;
  const baseScore=coverageWeight?Math.round(available.reduce((s,m)=>s+m.weight*m.score!,0)/available.reduce((s,m)=>s+m.weight,0)):null;
  const events=(reviewedPresentation(coverage,now)?.events??[]).filter((e:Row)=>e.state==='confirmed_event');
- const surcharge=baseScore===null?0:Math.min(EVENT_CAP,events.length*EVENT_POINTS);
+ // Führung und Recht (fuehrung_recht_v1): Punkte nur aus der in der App geprüften Auswertung (checkFuehrungRecht), nie ungeprüft.
+ const governance=input.governance??null,eventPoints=Math.min(EVENT_CAP,events.length*EVENT_POINTS),governancePoints=governance?Math.max(0,Math.min(FR_DECKEL,governance.punkte)):0;
+ const surcharge=baseScore===null?0:Math.min(SURCHARGE_CAP,eventPoints+governancePoints);
  const blocks=order.map(b=>{const ms=metrics.filter(m=>m.block===b),av=ms.filter(m=>m.score!==null),w=av.reduce((s,m)=>s+m.weight,0);return {block:b as Block,weight:BLOCK_WEIGHTS[b as Block],filled:Math.round(w*10)/10,score:w?Math.round(av.reduce((s,m)=>s+m.weight*m.score!,0)/w):null}});
  return {
   version:CONSTRUCT_VERSION,profile,sourceProfile,bankLike,metrics,blocks,
-  partialScore:baseScore===null?null:Math.min(100,baseScore+surcharge),baseScore,surcharge,events,
+  partialScore:baseScore===null?null:Math.min(100,baseScore+surcharge),baseScore,surcharge,events,governance,eventPoints,governancePoints,
   coverage:coverageWeight,period:base.period,observations:base.observations,financialAsOf:base.financialAsOf,
   legacy:{version:'0.3',score:legacy.partialScore,coverage:legacy.coverage},
-  notes:['Version '+CONSTRUCT_VERSION+' · vollständiges Konstrukt mit fünf Blöcken. Kursblock anhand historischer Verluste ausgewählt; übrige Schwellen vorläufig und nicht historisch kalibriert.','Bestätigte Ereignisse: +'+EVENT_POINTS+' Punkte je geprüftem, nicht abgelaufenem Ereignis, höchstens +'+EVENT_CAP+'.','Teilscore ist keine Verlustwahrscheinlichkeit und kein Kauf-/Verkaufssignal.',...(correction.note?[correction.note]:[]),...((d=>d?.valid?[d.note]:[])(depositaryOrigin(coverage?.balance?.bankCapital??coverage?.balance?.insurerSolvency,now))),...(bankLike?['Als Bank bewertet: Der Datenanbieter ordnet das Unternehmen als spezialisiertes Finanzunternehmen ein, es liegen aber geprüfte Bankkapitaldaten des Konzerns vor.']:[])],
+  notes:['Version '+CONSTRUCT_VERSION+' · vollständiges Konstrukt mit fünf Blöcken. Kursblock anhand historischer Verluste ausgewählt; übrige Schwellen vorläufig und nicht historisch kalibriert.','Bestätigte Ereignisse: +'+EVENT_POINTS+' Punkte je geprüftem, nicht abgelaufenem Ereignis, höchstens +'+EVENT_CAP+'.','Führung und Recht (SEC-Meldungen, feste Skala, nicht kalibriert): Punkte je Art, höchstens +'+FR_DECKEL+'; zusammen mit bestätigten Ereignissen höchstens +'+SURCHARGE_CAP+'. Ohne Primärquelle offen, nicht null.','Teilscore ist keine Verlustwahrscheinlichkeit und kein Kauf-/Verkaufssignal.',...(governance?['Führung und Recht: +'+governancePoints+' Punkte aus '+governance.ereignisse.filter(e=>e.punkte>0).length+' SEC-Ereignis(sen) · '+governance.kennzeichnung+' · Stand '+governance.generatedAt.slice(0,10)]:[]),...(correction.note?[correction.note]:[]),...((d=>d?.valid?[d.note]:[])(depositaryOrigin(coverage?.balance?.bankCapital??coverage?.balance?.insurerSolvency,now))),...(bankLike?['Als Bank bewertet: Der Datenanbieter ordnet das Unternehmen als spezialisiertes Finanzunternehmen ein, es liegen aber geprüfte Bankkapitaldaten des Konzerns vor.']:[])],
  };
 }

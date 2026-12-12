@@ -66,7 +66,7 @@
   {
    "app": "src/lib/fuehrung-recht.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/fuehrung-recht.ts",
-   "sha256": "da670d49de000ea56a04cf9fddf235fdcaf0b18ba0975270ade805b7a39cc5a5"
+   "sha256": "75b6fe837b7f4aa2148a83e5b3eff1926a607966781acddabfb9ffa483c7b6bf"
   },
   {
    "app": "src/lib/fundamental-supplement.ts",

@@ -1373,3 +1373,62 @@ Tests: `tests/zyklus-mitte.test.mjs` in valueapp-cf (6 Fälle, darunter Gipfel, 
 - Gipfel kürzt den Prognosegewinn um den Faktor, und das Ziel sinkt.
 - Kein Eingriff bei anderem Playbook, im Tal und bei offener Zyklusmitte.
 - Ohne positiven Gewinn zur Mitte entfällt Gewinn × KGV.
+
+## 12.12.2026 · Modellwahl Zykliker überarbeitet (zyklik_regel_v2, Entscheidung des Nutzers)
+
+**Anlass:** Nachfrage des Nutzers, ob die Einordnung in die Modelle stimmt. Gemessen am Universum vom 12.12.2026 (1.342 Titel): Qualität 739, zyklisch 292 (164 über die Marge, 128 über die Branche), Finanz 275, Wachstum 36. Microsoft und Meta waren nie zyklisch, Micron zu Recht (Nettomarge −38 % bis +64 %).
+
+**Ursache 1, eigener Fehler: Die Branchenliste passte nicht zu den Daten.** Die Stichwörter stammten aus dem Yahoo-Format, die Daten nutzen ROIC/FactSet-Namen. 9 von 24 Wörtern trafen nie, zum Beispiel „auto manufacturers“ statt „Motor vehicles“. Ebenso „semiconductor equipment“, „memory“, „mining“, „building materials“, „lumber“, „gold“, „silver“, „copper“ und „agricultural inputs“. Dazu kamen Fehltreffer über Wortteile: „paper“ traf Zeitungsverlage, „gas“ Gasversorger. Autobauer, Lkw-, Bau- und Landmaschinen, Reifen und Hotels liefen deshalb im Qualitätsmodell mit DCF.
+
+**Ursache 2: Die Margenregel misst Schwankung, nicht Zyklus.** Sie erfasste drei Gruppen, die keine Zykliker sind:
+- Firmen, deren Marge stetig aus dem Verlust steigt: Palantir −34 % → +36 %, Okta, Twilio, DoorDash.
+- Firmen mit Marge nahe null: AEON 0–1 %, Cardinal Health, CVS.
+- Firmen mit Einmaleffekten. Dieser Teil bleibt offen, siehe Grenzen.
+
+**Neue Regeln:**
+
+| Regel | Vorher | Jetzt |
+|---|---|---|
+| Branche | Wortteil im Yahoo-Format | exakter FactSet-Name aus fester Liste (`CYCLICAL_INDUSTRIES`, App und Pipeline gleich) |
+| Neue Branchen | – | Motor vehicles, Automotive aftermarket, Trucks/Construction/Farm machinery, Building products, Hotels/Resorts/Cruise lines, Metal fabrication, Forest products |
+| Weggefallen | Gasversorger, Zeitungsverlage über Wortteile | – |
+| Margenregel | Schwankung > 0,40, auch ohne das stärkste Ausreißerjahr | dazu Standardabweichung ≥ 3 Prozentpunkte (`ZYKLIK_MIN_STD`) |
+| Aufbau | – | ältestes Jahr Verlust und Trend ≥ 0,8 → kein Zyklus (`ZYKLIK_AUFBAU_TREND`) |
+| Sektoren Energie und Rohstoffe | zyklisch | unverändert |
+| Defensive Sektoren und Finanzwerte | nie zyklisch | unverändert |
+
+Der Trend ist der Anteil steigender minus fallender Jahrespaare in zeitlicher Reihenfolge, von −1 bis +1. Die Margenreihe steht mit dem neuesten Jahr zuerst. Die Pipeline (`zyklisch_aus_margen`) rechnet jetzt dieselbe Regel einschließlich des robusten Werts, der bisher nur in der App galt. Die Sektor-Ausschlüsse prüft weiter die App.
+
+**Probelauf** (App-Code alt gegen neu auf dem Universum vom 12.12.2026):
+- Der alte Code trifft den Export bei 1.319 von 1.342 Titeln. Die übrigen weichen nur ab, weil die Dreijahres-Umsatzreihe im Hilfsaufbau fehlt.
+- 55 Titel werden zyklisch, alle über die Branche:
+  - Autos: VW, BMW, Mercedes, Porsche, Stellantis, Toyota, Honda, Ford, GM, Tesla, Ferrari.
+  - Lkw-, Bau- und Landmaschinen: Caterpillar, Deere, Volvo, Daimler Truck, Komatsu, Sandvik, Epiroc.
+  - Reifen: Michelin, Bridgestone, Pirelli.
+  - Bauprodukte: Saint-Gobain, Masco, KONE.
+  - Hotels: Marriott, Hilton, Accor, Airbnb.
+- 22 Titel sind nicht mehr zyklisch, alle über die Margenregel:
+  - Aufbau aus dem Verlust (11): Palantir, Okta, Twilio, DoorDash, Astera Labs, AUTO1, GE Vernova, Siemens Energy, Saipem, SoftBank, Telecom Italia. Cardinal Health (−1 % → +1 %) zählt technisch ebenfalls dazu.
+  - Kleinstmarge (10): AEON, CVS, Serco, Orange, Glencore, Shimizu, Furukawa Electric, Seiko Epson, Nippon Express, WPP.
+- Zykliker: 325 statt 292.
+- Pipeline-Merkmal `cyclicality.cyclical`, das auch der Geschäftstrend liest: 217 statt 508 Titel.
+
+**Wirkung auf den Fair Value:** Lokal nicht messbar. Die Rohdaten der Anbieter holt nur der Workflow (`precompute-3tage`), und der läuft immer auf `main`. Die Richtung ist bekannt: Das Zyklikermodell rechnet ohne DCF, mit EV/EBITDA höchstens 8,5× und mit 3 Prozentpunkten mehr Sicherheitsabschlag. Die Zahlen werden nach dem ersten Lauf gemessen. Der Fair-Value-Verlauf markiert den Wechsel als Methodenänderung.
+
+**Verzerrung:**
+- Autos, Maschinen und Hotels bekommen vorsichtigere Fair Values. Bisher wirkten sie über einen DCF auf Gewinnen im Hoch zu günstig. Das beseitigt eine Schönfärbung.
+- Aufbau-Firmen (Palantir, DoorDash, Okta) verlieren den Zyklikerabschlag und bekommen den DCF. Ihr Fair Value kann deutlich steigen. Das ist die größte Gefahr, etwas schönzurechnen, und wird nach dem Lauf einzeln geprüft.
+- Glencore (FactSet: „Wholesale distributors“), Saipem und Siemens Energy fallen heraus, obwohl sie eher zyklisch sind. Glencore schwankt zu wenig (Standardabweichung unter 3 Prozentpunkten), Saipem und Siemens Energy fallen wegen des stetigen Anstiegs aus dem Verlust heraus. Sie stehen auf der Prüfliste.
+- Airbnb, Hilton und Marriott vermitteln oder verwalten Hotels, statt sie zu besitzen, und Ferrari ist ein Luxuswert. Ihre Gewinne hängen weniger an der Konjunktur. Für sie ist das Zyklikermodell eher zu vorsichtig.
+
+**Grenzen:**
+- Halbleiter-Ausrüster (ASML, Lam Research, Tokyo Electron, KLA) lassen sich über die FactSet-Branche nicht abgrenzen. Sie stehen unter „Industrial machinery“ oder „Semiconductors“, gemeinsam mit nicht zyklischen Firmen. Sie bleiben der Margenregel überlassen; ihre Margen sind derzeit stabil.
+- Einmaleffekte in der Nettomarge bleiben, etwa eBay mit 131 % in einem Jahr, Smiths oder Informa. Mit der Betriebsmarge fielen aber auch echte Zykliker heraus (Reedereien: Nettomarge bis 85 %, Betriebsmarge 2–10 %).
+- Offene Befunde ohne Änderung:
+  - Im Wachstumsmodell zählen Übernahmen als Wachstum (DSV, ONEOK).
+  - Das Finanzmodell umfasst REITs (40), Immobilienentwickler (19) und Beteiligungsgesellschaften (Investor AB). Für sie ist Kurs-Buchwert nur bedingt passend.
+
+**Tests:**
+- `valueapp-cf/tests/data-cyclicality.test.mjs`: 3 neue Tests.
+- `value_radar/tests/test_playbook_sector.py`, Klasse `ZyklikRegelV2`: 2 neue Tests.
+- Beide decken ab: Mindestausschlag, Aufbau, Rückgang in den Verlust (bleibt zyklisch), Micron, Kreuzfahrt (über die Branche), exakte Branchennamen, frühere Fehltreffer, defensiver Sektor vor Branche.

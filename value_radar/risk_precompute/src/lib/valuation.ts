@@ -3,6 +3,7 @@ import { PEER_PERCENTILE_MIN } from './peer-valuation';
 import { FORWARD_METHOD } from './fundamental-supplement';
 import type { GewinnKnick } from './cash-conversion';
 import type { Finanzsparte } from './finanzsparte';
+import { steuersatz, type Steuersatz } from './steuersatz';
 /**
  * valuation.ts - Portierung des Bewertungskerns aus valuation.py
  * Methode: Python lesen, 1:1 uebersetzen, gegen Python-Ausgabe testen.
@@ -16,6 +17,8 @@ import type { Finanzsparte } from './finanzsparte';
 import { analysePhase, phaseWeights, paymentNetwork, type PhaseResult, type PhaseYear, type CapitalPeriod, type PeObservation } from './lifecycle';
 
 export interface Fund {
+  /** ISIN der Notierung; die ersten zwei Zeichen bestimmen den Steuersatz (steuersatz.ts). */
+  isin?: string | null;
   valuation_data?: ReturnType<typeof valuationDataCheck>;
   phase_history?: PhaseYear[];
   capital_return_period?: CapitalPeriod;
@@ -443,9 +446,10 @@ export function dcfZerlegung(fund: Fund, preset: Playbook = "quality", conversio
   const fb = fcfBasis(fund, conversion), rfx = riskFree(fund), tg = terminalGrowth(fund);
   const beta = fund.beta ?? V.default_beta, re = rfx.value + beta * V.equity_risk_premium;
   const e = fund.market_cap ?? 0, d = fund.total_debt ?? 0, tot = e + d;
-  const wRoh = tot <= 0 ? re : (e / tot) * re + (d / tot) * (rfx.value + 0.015) * (1 - V.tax_rate);
+  const tax = steuersatz(fund.isin).wert;
+  const wRoh = tot <= 0 ? re : (e / tot) * re + (d / tot) * (rfx.value + 0.015) * (1 - tax);
   const gTerm = tg.value;
-  let r = wacc(fund.beta, fund.market_cap, fund.total_debt, undefined, rfx);
+  let r = wacc(fund.beta, fund.market_cap, fund.total_debt, tax, rfx);
   let bindung: DcfZerlegung["r_bindung"] = r > wRoh + 1e-12 ? "untergrenze" : "wacc";
   if (r - gTerm < 0.045) { r = gTerm + 0.045; bindung = "abstand_endwachstum"; }
   const wb = wachstumBasis(fund, 0.06);
@@ -721,8 +725,9 @@ export function epv(fund: Fund, _preset: Playbook = "quality"): number | null {
   const ebit = ebitEstimate(fund);
   const shares = fund.shares_out;
   if (!ebit || !shares || ebit <= 0) return null;
-  const nopat = ebit * (1 - V.tax_rate);
-  const w = wacc(fund.beta, fund.market_cap, fund.total_debt, undefined, riskFree(fund));
+  const tax = steuersatz(fund.isin).wert;
+  const nopat = ebit * (1 - tax);
+  const w = wacc(fund.beta, fund.market_cap, fund.total_debt, tax, riskFree(fund));
   const evEpv = nopat / w;
   const equity = evEpv - (fund.net_debt ?? 0.0);
   return equity > 0 ? equity / shares : null;
@@ -861,6 +866,8 @@ export interface FairValueResult {
   method_values: Record<string, number>;
   /** Endwachstum des DCF (terminalGrowth). */
   terminal_growth: TerminalGrowth;
+  /** Gewinnsteuersatz für DCF und EPV (steuersatz.ts, Methode oecd_cit_isin_v1). */
+  steuersatz?: Steuersatz;
   /** Wachstum der ersten DCF-Phase und der KGV-Stufe (wachstumBasis, Methode WACHSTUM_METHODE), vor Deckelung. */
   wachstum?: WachstumBasis & { methode: string };
   /** Risikoloser Zins der Kapitalkosten (riskFree). */
@@ -1116,6 +1123,7 @@ export function fairValue(
     capex_share: investitionsanteil(fund),
     risk_free: riskFree(fund),
     terminal_growth: terminalGrowth(fund),
+    steuersatz: steuersatz(fund.isin),
     wachstum: { ...wachstumBasis(fund, 0.06), methode: WACHSTUM_METHODE },
     method_values: dataCheck.blocked ? {} : Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Math.round(v * 100) / 100])),
     verworfen,
@@ -1148,6 +1156,8 @@ export function reverseDcfImpliedGrowth(fund: Fund, years?: number): number | nu
   if (![price,fcf,shares].every(x=>typeof x==='number'&&Number.isFinite(x)&&x>0)) return null;
   if (price == null || fcf == null || shares == null) return null;
   const targetEquity = price * shares + (fund.net_debt ?? 0.0);
+  // Reverse DCF bewusst mit dem Standardsteuersatz 21 % (V.tax_rate): Er speist die Erwartungslücke im Risikoscore; eine
+  // Änderung dort ist eine eigene Entscheidung (Stand 12.12.2026, oecd_cit_isin_v1 nur im Fair Value).
   let r = wacc(fund.beta, fund.market_cap, fund.total_debt, undefined, riskFree(fund));
   const gTerm = terminalGrowth(fund).value;
   if (r - gTerm < 0.04) r = gTerm + 0.04;
@@ -1553,7 +1563,7 @@ export function dcfDiagnose(fund: Fund, preset: Playbook = "quality"): DcfDiagno
   let g1 = wachstumBasis(fund, 0.06).g;
   const cap = preset === "inflection" ? 0.25 : 0.16;
   g1 = Math.max(Math.min(g1, cap), -0.03);
-  let r = wacc(fund.beta, fund.market_cap, fund.total_debt, undefined, riskFree(fund));
+  let r = wacc(fund.beta, fund.market_cap, fund.total_debt, steuersatz(fund.isin).wert, riskFree(fund));
   if (r - gTerm < 0.045) r = gTerm + 0.045;
 
   const netDebt = fund.net_debt ?? 0.0;

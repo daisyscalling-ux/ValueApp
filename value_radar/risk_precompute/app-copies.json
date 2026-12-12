@@ -79,6 +79,11 @@
    "sha256": "2aaa04f00a664d33e654b40edeca819efab2f03db5ef38fdc57c1d6bb23e0201"
   },
   {
+   "app": "src/lib/isin-korrektur.ts",
+   "pipeline": "value_radar/risk_precompute/src/lib/isin-korrektur.ts",
+   "sha256": "d5e25a977d7e53ceafc38f1abe2805c3dd178ff1f99cc782434a4af776d84cd6"
+  },
+  {
    "app": "src/lib/lifecycle.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/lifecycle.ts",
    "sha256": "56ee30b92bd020d10b5c46df33c9a131acafbae11acebf894af3ea1f924644eb"
@@ -146,7 +151,7 @@
   {
    "app": "src/lib/scanner-evaluation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/scanner-evaluation.ts",
-   "sha256": "de521bc4d3e60bb36fbb22b17f3d8ce505abf7f1e916b8533f7d2b18d1b0326f"
+   "sha256": "514a50dccf91f91a7bab9bdd2daecc0ff3f85002c9a623085dab247c68a57a5f"
   },
   {
    "app": "src/lib/scanner-stand.ts",
@@ -174,6 +179,11 @@
    "sha256": "fcf868bcd711e5290101fec971f4e9ce3ea4dc05b40fa0546406c6fa044dd2ed"
   },
   {
+   "app": "src/lib/steuersatz.ts",
+   "pipeline": "value_radar/risk_precompute/src/lib/steuersatz.ts",
+   "sha256": "2e099b0cfffda7316751956f7036d14a553b7e3ad9c4c8d05c29b9654c9c33e6"
+  },
+  {
    "app": "src/lib/valuation-data.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/valuation-data.ts",
    "sha256": "df2384f66febeaa880d82c5aeb053e4266ed8f7d0078a3cc3201fb351476ef3e"
@@ -186,7 +196,7 @@
   {
    "app": "src/lib/valuation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/valuation.ts",
-   "sha256": "8b283cc3224581c160ef321f5ae8609521c145e2b70a4cfd75f627c46bdbc532"
+   "sha256": "f58598c4f2159c494ee1f10ba79222078985bdb45fd8e955366b2cbb524eb764"
   },
   {
    "app": "src/lib/value-inputs.ts",

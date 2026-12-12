@@ -1594,3 +1594,58 @@ Eine Änderung am Fair Value ließ sich bisher nicht vorab messen. Die Rohdaten 
 - Scheitert die Sicherung, läuft der Lauf weiter.
 - Eine manipulierte Prüfsumme oder eine fremde Methode wird abgelehnt.
 - Probelauf mit zwei Builds: Abweichung erkannt, gleiche Builds ohne Abweichung, Ausfall eines Builds als Fehler.
+
+### 12.12.2026 · Probelauf auf dem Lauf 49007689100 (Zyklik v2, Wachstum 3J, Steuersatz)
+
+**Eingaben:** Artefakt `bewertung-eingaben-49007689100`, erzeugt 12.12.2026 20:47 UTC, 1.342 Titel, sha256 `103b80f8…af3eda`. Jede Änderung ist einzeln gerechnet, alter gegen neuen Build:
+
+| Änderung | Build alt → neu |
+|---|---|
+| Zyklik v2 | a2466663c5 → ff62322240 |
+| Wachstum 3J | ff62322240 → b07a5f1b6f |
+| Steuersatz | 4cf2614f6c → 7548beaa7b |
+
+| Änderung | Titel mit Abweichung | Fair Value geändert | runter / hoch | Median | über ±15 % | Urteil geändert | verlässlich ↔ nicht |
+|---|---|---|---|---|---|---|---|
+| Zyklik v2 | 84 (77 mit anderem Modell) | 82 | 44 / 38 | −3,6 % | 53 | 14 | 7 / 6 |
+| Wachstum 3J | 745 | 682 | 323 / 339 | +0,1 % | 44 | 18 | 21 / 21 |
+| Steuersatz | 445 | 357 | 142 / 132 | 0,0 % | 3 | 2 | 5 / 10 |
+
+**Zyklik v2:** Die großen Sprünge kommen vom Modellwechsel selbst:
+
+| Titel | Modell alt → neu | Fair Value |
+|---|---|---|
+| Tesla | quality → cyclical | −74 % |
+| GTT | inflection → cyclical | −64 %, Urteil „kauf“ → „meiden“ |
+| Airbnb | quality → cyclical | −56 % |
+| GE Vernova | cyclical → quality | +121 % |
+| Cardinal Health | cyclical → quality | +122 % |
+| Palantir | cyclical → inflection | 53,95 → 68,00 $ |
+| DoorDash | cyclical → inflection | 79,76 → 130,75 $ |
+| Okta | cyclical → quality | 134,48 → 139,40 $ |
+
+**Wachstum 3J:** Im Mittel neutral. Ausreißer sind Titel, deren Dreijahreswachstum stark vom Einjahreswert abweicht: Big Yellow +70 %, NextEra +43 %, Apollo −31 %.
+
+**Steuersatz gegen die Vorabschätzung:**
+- Die Schätzung (126 runter, 22 hoch) galt nur für die Kernmethoden Ertragswert und faires KGV. Im ganzen Fair Value steigen mehr Titel, weil ein höherer Satz über den Steuervorteil der Schulden den WACC im DCF senkt.
+- Valeo (Schätzung −13 %) entspricht Forvia mit −13,4 %. Der Grund ist derselbe: Der Ertragswert fällt von 20,02 auf 12,97 €.
+
+**Die drei Ausreißer über ±15 %** (nachgerechnet mit protokollierten Methodenwerten im Scannerpfad):
+
+| Titel | Fair Value | Satz | Ursache |
+|---|---|---|---|
+| Nippon Steel (5401.T) | +37 % | 29,74 % statt 21 % | Ertragswert bei 21 %: 68 ¥ (Kurs 670), Faktor 0. Bei 29,74 % ist er ≤ 0 und entfällt ganz. Ohne ihn steigt der obere Median der Methoden. Der Buchwert bekommt Faktor 0,345 statt 0,016, EV/EBITDA 0,829 statt 1. |
+| Neste (NESTE.HE) | −25 % | 20 % statt 21 % | Der Fair Value ist der ungeglättete Wert (Schutzregel der Zyklusmitte). Ungeglättet ist der Ertragswert bei 21 % ≤ 0 und fehlt. Bei 20 % ist er knapp positiv (0,04 €), Faktor 0. Allein seine Anwesenheit verschiebt den Median, EV/EBITDA bekommt Faktor 0,733 statt 0,20. |
+| Nissan (7201.T) | −27 % | 29,74 % statt 21 % | Hebel: Nettoschulden 7,34 Bio. ¥ (einschließlich Absatzfinanzierung) bei 0,83 Bio. ¥ Börsenwert. NOPAT −11 % halbiert den Ertragswert (570 → 275 ¥). Zusätzlich bekommt EV/EBITDA Faktor 0,379 statt 0. |
+
+**Befund:**
+- Ein Fehler im Steuersatz liegt nicht vor.
+- Zwei der drei Ausreißer (Nippon Steel, Neste) zeigen eine verbliebene Kante in `methodenFaktoren`: Der obere Median, der Kursanker und Ausreißerfaktoren bestimmt, zählt alle Methoden mit positivem Wert. Das gilt auch für Methoden, die selbst Faktor 0 erhalten. Ein Ertragswert nahe null wirkt so ohne eigenes Gewicht auf die Gewichte der anderen Methoden. Wechselt er das Vorzeichen, springt der Fair Value.
+- Gemessen auf denselben Eingaben (Build 7548beaa7b, Hauptdurchgang):
+  - 255 von 1.342 Titeln haben eine Methode mit Faktor 0 (ohne Analystenziel);
+  - bei 91 davon verschiebt sie den oberen Median, darunter 2768.T, 3401.T, 4005.T, 6861.T und 7201.T.
+- Der dritte Fall (Nissan) ist eine echte Hebelwirkung. Fraglich ist dort die Eingabe: Schulden der Absatzfinanzierung stecken in den Nettoschulden. Das betrifft Industriekonzerne mit Finanzsparte allgemein.
+
+**Offen (Methodenentscheidung, nicht umgesetzt):**
+- Median nur über Methoden mit Faktor > 0 bilden oder Methoden anteilig zu ihrem Faktor einrechnen, wie `zusatz_anteilig_median_v1`.
+- Schulden der Finanzsparte im Ertragswert und im EV/EBITDA abziehen (`finanzsparte` sperrt bisher nur den DCF).

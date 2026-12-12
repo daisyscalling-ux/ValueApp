@@ -1,6 +1,7 @@
 name: sec-8k
 # SEC-Meldungen 8-K zu Management und Strategie für den Halte-Check der App (sec_8k_items_v1, value_radar/sec_ereignisse,
-# seit 09.12.2026; CEO-Wechsel aus dem Text der 5.02-Meldungen, einmal je Meldung). Danach Führung und Recht
+# seit 09.12.2026; CEO-Wechsel aus dem Text der 5.02-Meldungen, einmal je Meldung). Danach Textklassen zu 3.01, 4.01 und 5.02
+# (item_text_v1, seit 12.12.2026, nur Messung) und Führung und Recht
 # (fuehrung_recht_v1, seit 12.12.2026): bestätigte Ereignisse aus diesen Meldungen mit fester Punkteskala für den Risikoscore. Täglich und manuell; data.sec.gov mit SEC_USER_AGENT, höchstens 5 Abrufe je Sekunde (~520 Titel).
 on:
   schedule:
@@ -17,7 +18,8 @@ jobs:
   sec:
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # 60 statt 45 seit 12.12.2026: Textklassen (item_text_v1) laden beim ersten Lauf ~2.600 Texte, Zeitbudget 25 min, Rest folgt.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
         with:
@@ -26,12 +28,17 @@ jobs:
         with:
           python-version: '3.12'
       - name: Tests
-        run: python -m unittest -v value_radar/sec_ereignisse/test_sec_8k.py value_radar/sec_ereignisse/test_fuehrung_recht.py
+        run: python -m unittest -v value_radar/sec_ereignisse/test_sec_8k.py value_radar/sec_ereignisse/test_fuehrung_recht.py value_radar/sec_ereignisse/test_sec_8k_klassen.py
       - name: Meldungen abrufen
         if: github.event_name != 'pull_request'
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: python value_radar/sec_ereignisse/sec_8k.py value_radar/daten
+      - name: Textklassen 3.01, 4.01, 5.02 (item_text_v1, nur Messung)
+        if: github.event_name != 'pull_request'
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python value_radar/sec_ereignisse/sec_8k_klassen.py value_radar/daten
       - name: Führung und Recht ableiten
         if: github.event_name != 'pull_request'
         run: python value_radar/sec_ereignisse/fuehrung_recht.py value_radar/daten
@@ -41,7 +48,7 @@ jobs:
         run: |
           git config user.name "value-radar-bot"
           git config user.email "bot@value-radar"
-          git add value_radar/daten/cf_sec_8k.json value_radar/daten/sec_8k_texte.json value_radar/daten/cf_fuehrung_recht.json
+          git add value_radar/daten/cf_sec_8k.json value_radar/daten/sec_8k_texte.json value_radar/daten/cf_fuehrung_recht.json value_radar/daten/sec_8k_klassen.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "SEC-Meldungen 8-K [skip ci]"
           for attempt in 1 2 3 4; do

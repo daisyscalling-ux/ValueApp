@@ -1,0 +1,175 @@
+"""Tests für Textklassen zu 8-K-Meldungen (item_text_v1)."""
+import datetime as dt
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import sec_8k_klassen as k  # noqa: E402
+
+JETZT = dt.datetime(2026, 12, 12, 12, tzinfo=dt.timezone.utc)
+FIRMA = ['nvda', 'nvidia']
+
+
+def doc(item, text, folge='Item 9.01 Financial Statements and Exhibits. (d) Exhibits.'):
+    return f'<html><body><p>Item {item} Something.</p><p>{text}</p><p>{folge}</p></body></html>'
+
+
+class Test301(unittest.TestCase):
+    def k(self, text):
+        return k.auswerten(doc('3.01', text), ['3.01'], FIRMA)['3.01']
+
+    def test_regelverstoss(self):
+        r = self.k('On May 20, 2026, the Company received a notice from Nasdaq indicating that the Company was not in compliance '
+                   'with Listing Rule 5250(c)(1) because it did not timely file its Form 10-Q.')
+        self.assertEqual(r['klasse'], 'regelverstoss')
+        self.assertIn('not in compliance', r['beleg'])
+
+    def test_boersenwechsel(self):
+        r = self.k('On October 27, 2026, the Company notified the New York Stock Exchange of its intention to transfer the listing '
+                   'of its common stock to the Nasdaq Global Select Market. The Company expects trading to begin on Nasdaq on November 6.')
+        self.assertEqual(r['klasse'], 'boersenwechsel')
+
+    def test_uebernahme_nur_mit_delisting(self):
+        r = self.k('In connection with the consummation of the Merger, the Company notified Nasdaq and requested that Nasdaq file '
+                   'a Form 25 to delist the shares.')
+        self.assertEqual(r['klasse'], 'uebernahme')
+        r = self.k('The Company announced a merger agreement with Example Corp.')
+        self.assertIsNone(r['klasse'])
+
+    def test_compliance_zurueck(self):
+        r = self.k('On June 3, 2026, the Company received a letter from Nasdaq stating that the Company has regained compliance '
+                   'with Listing Rule 5250(c)(1), which had previously been not in compliance.')
+        self.assertEqual(r['klasse'], 'compliance_zurueck')
+
+    def test_widerspruch_bleibt_offen(self):
+        r = self.k('The Company intends to transfer the listing of its common stock to the NYSE. Separately, the Company received '
+                   'a deficiency notice regarding the minimum bid price.')
+        self.assertIsNone(r['klasse'])
+        self.assertEqual(r['treffer'], ['boersenwechsel', 'regelverstoss'])
+
+    def test_abschnitt_fehlt(self):
+        r = k.auswerten('<p>Item 8.01 Other Events.</p>', ['3.01'], FIRMA)['3.01']
+        self.assertIsNone(r['klasse'])
+        self.assertEqual(r['grund'], 'Abschnitt nicht gefunden')
+
+    def test_anderer_abschnitt_zaehlt_nicht(self):
+        t = ('<p>Item 3.01 Notice.</p><p>The Company intends to transfer the listing of its common stock to Nasdaq.</p>'
+             '<p>Item 8.01 Other Events.</p><p>The Company was not in compliance with a covenant.</p>')
+        self.assertEqual(k.auswerten(t, ['3.01'], FIRMA)['3.01']['klasse'], 'boersenwechsel')
+
+
+class Test401(unittest.TestCase):
+    STANDARD = ('During the fiscal years ended December 31, 2025 and 2024, there were no disagreements with KPMG LLP on any matter '
+                'of accounting principles or practices, which disagreements, if not resolved to the satisfaction of KPMG, would have '
+                'caused it to make reference to the subject matter of the disagreements in its reports. The Company authorized KPMG '
+                'to respond fully to the inquiries of the successor accountant concerning the subject matter of any such disagreement. '
+                'There were no reportable events.')
+
+    def k(self, text):
+        return k.auswerten(doc('4.01', text), ['4.01'], FIRMA)['4.01']
+
+    def test_ohne_befund(self):
+        r = self.k('On August 14, 2026, the Audit Committee approved the dismissal of KPMG LLP. ' + self.STANDARD)
+        self.assertEqual(r['klasse'], 'ohne_befund')
+        self.assertEqual(r['befund'], [])
+
+    def test_kontrollschwaeche(self):
+        r = self.k('There were no disagreements with the auditor. There were no reportable events, except for the material weakness '
+                   'in internal control over financial reporting related to revenue recognition identified in 2025.')
+        self.assertEqual(r['klasse'], 'mit_befund')
+        self.assertEqual(r['befund'], ['kontrollschwaeche'])
+
+    def test_keine_kontrollschwaeche(self):
+        r = self.k('There were no disagreements with the auditor. The auditor identified no material weakness in internal control.')
+        self.assertEqual(r['klasse'], 'ohne_befund')
+
+    def test_ruecktritt(self):
+        r = self.k('On June 12, 2026, Ernst & Young LLP informed the Company that it declined to stand for re-election as auditor. '
+                   'There were no disagreements.')
+        self.assertEqual(r['befund'], ['ruecktritt_pruefer'])
+        r = self.k('On June 12, 2026, the Company dismissed Ernst & Young LLP. There were no disagreements.')
+        self.assertEqual(r['klasse'], 'ohne_befund')
+
+    def test_meinungsverschiedenheit(self):
+        r = self.k('During the review, a disagreement arose between the Company and BDO USA regarding the classification of leases.')
+        self.assertEqual(r['befund'], ['meinungsverschiedenheit'])
+
+    def test_unklar(self):
+        self.assertIsNone(self.k('The Company engaged Deloitte & Touche LLP as its new auditor.')['klasse'])
+
+
+class Test502(unittest.TestCase):
+    def k(self, text, ceo=None):
+        return k.auswerten(doc('5.02', text), ['5.02'], FIRMA, ceo)['5.02']
+
+    def test_cfo_wechsel(self):
+        r = self.k('On November 3, 2026, Jane Doe notified the Company of her decision to resign as Chief Financial Officer, effective December 31.')
+        self.assertTrue(r['cfo'])
+        self.assertIn('Chief Financial Officer', r['cfoBeleg'])
+
+    def test_cfo_vergutung_und_tochter_zaehlen_nicht(self):
+        self.assertFalse(self.k('The Board approved a bonus for the Chief Financial Officer.')['cfo'])
+        self.assertFalse(self.k('John Roe was appointed as Chief Financial Officer of Mellanox Technologies, a subsidiary.')['cfo'])
+
+    def test_ceo_rueckkehr(self):
+        r = self.k('On December 9, 2026, the Board announced that Jensen Huang will resume his role as President and Chief Executive Officer.', ceo=False)
+        self.assertIn('resume', r['ceoRueckkehr'])
+        self.assertEqual(len(r['ceoKandidaten']), 1)
+
+    def test_kandidaten_nur_bei_ceo_false(self):
+        t = 'The Chief Executive Officer will present at the meeting. The CEO thanked the board. The CEO spoke. The CEO left.'
+        self.assertEqual(len(self.k(t, ceo=False)['ceoKandidaten']), 3)
+        self.assertNotIn('ceoKandidaten', self.k(t, ceo=True))
+        self.assertNotIn('ceoKandidaten', self.k(t, ceo=None))
+
+
+class TestBerechne(unittest.TestCase):
+    def sec(self, items=('3.01',), ceo=None):
+        return {'schema': 1, 'method': 'sec_8k_items_v1', 'titel': {'NASDAQ:NVDA': {
+            'identity': {'listing_symbol': 'NASDAQ:NVDA', 'cik': 1045810, 'sec_name': 'NVIDIA CORP'},
+            'meldungen': [{'form': '8-K', 'datum': '2026-10-01', 'accession': '0001045810-26-000101', 'items': list(items),
+                           'url': 'https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/x.htm', 'ceo': ceo},
+                          {'form': '8-K', 'datum': '2026-09-01', 'accession': '0001045810-26-000100', 'items': ['2.02'],
+                           'url': 'https://www.sec.gov/Archives/edgar/data/1045810/000104581026000100/y.htm'}]}}}
+
+    def test_laedt_einmal_und_cached(self):
+        aufrufe = []
+
+        def laden(url):
+            aufrufe.append(url)
+            return doc('3.01', 'The Company intends to transfer the listing of its common stock to Nasdaq.')
+        cache = {}
+        r = k.berechne(self.sec(), cache, laden, JETZT)
+        self.assertEqual(r['lauf']['geladen'], 1)
+        self.assertEqual(len(aufrufe), 1)  # 2.02 wird nicht geladen
+        self.assertEqual(cache['0001045810-26-000101']['3.01']['klasse'], 'boersenwechsel')
+        self.assertEqual(r['messung']['3.01'], {'boersenwechsel': 1})
+        r = k.berechne(self.sec(), cache, laden, JETZT)
+        self.assertEqual((r['lauf']['geladen'], r['lauf']['aus_cache']), (0, 1))
+        cache['0001045810-26-000101']['methode'] = 'alt'
+        self.assertEqual(k.berechne(self.sec(), cache, laden, JETZT)['lauf']['geladen'], 1)
+
+    def test_fehler_und_budget(self):
+        def kaputt(url):
+            raise OSError('weg')
+        cache = {}
+        r = k.berechne(self.sec(), cache, kaputt, JETZT)
+        self.assertEqual(r['lauf']['fehler'], 1)
+        self.assertEqual(cache, {})
+        r = k.berechne(self.sec(), cache, kaputt, JETZT, budget_s=-1)
+        self.assertEqual(r['lauf']['ausstehend'], 1)
+
+    def test_quelle_falsch(self):
+        s = self.sec()
+        s['method'] = 'x'
+        r = k.berechne(s, {}, lambda u: '', JETZT)
+        self.assertIn('andere Methode', r['grund'])
+
+    def test_cfo_titel_aus_ceo_mustern(self):
+        self.assertEqual(len(k.CFO_POSITIV), len(k.s8.CEO_POSITIV))
+        self.assertTrue(all('chief\\s+executive' not in p for p in k.CFO_POSITIV))
+
+
+if __name__ == '__main__':
+    unittest.main()

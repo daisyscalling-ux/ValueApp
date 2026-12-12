@@ -53,7 +53,13 @@ AUSLAND = {'20-F', '6-K', '40-F', '20-F/A', '6-K/A'}
 # Mitteilung über verspätete Pflichtmeldung (Formular 12b-25, seit 12.12.2026 für fuehrung_recht_v1): steht in derselben
 # Meldungsliste, wird ohne Text übernommen. Zusatzfeld fristMeldungen je Titel; Methode und übrige Felder unverändert.
 FRIST_FORMEN = {'NT 10-K', 'NT 10-Q', 'NT 10-K/A', 'NT 10-Q/A'}
-TEXT_METHODE = 'ceo_wechsel_text_v2'
+TEXT_METHODE = 'ceo_wechsel_text_v3'
+# ceo_wechsel_text_v3 (12.12.2026): Die Stichprobe der Textklassen (item_text_v3, 610 Meldungen mit ceo=false) fand 4 echte
+# CEO-Wechsel, die v2 übersieht: „reinstated … as CEO“ (NVIDIA), „CEO … intent to retire from those positions“ (West
+# Pharmaceutical), „her successor commences service as the Company’s CEO“ (Otis), „commence his role as the Company’s CEO“
+# (Church & Dwight). v3 ergänzt diese Formen (CEO_POSITIV Nr. 12–14, „reinstat“ in Nr. 3). Der Tochter-Test prüft jetzt
+# alle großgeschriebenen Wörter nach „of“ (vorher nur zwei; „NextEra Energy Resources“ galt als NextEra Energy) und
+# setzt beim letzten CEO-Titel im Treffer an, nicht am Trefferende.
 # ceo_wechsel_text_v2 (09.12.2026): v1 (CEO-Begriff und Wechselwort im selben Satz) traf in einer Stichprobe von 60 Belegen
 # nur etwa 24 echte CEO-Wechsel (Vergütung, Lebensläufe, Töchter, „Berater des CEO“). v2 verlangt, dass der CEO-Titel
 # Gegenstand des Wechsels ist, schließt Vergütungs- und Lebenslaufsätze sowie Titel bei Töchtern oder Regionen aus.
@@ -65,7 +71,7 @@ _T = CEO_DET + CEO_TITEL
 CEO_POSITIV = [
     r"\b(?:retir|resign|step(?:s|ped|ping)?\s+down|depart|transition)\w*\s+(?:from\s+(?:(?:his|her|their|the)\s+)?(?:roles?|positions?|offices?|duties)\s+)?as\s+" + _T,
     r"\b(?:retir|resign|step(?:s|ped|ping)?\s+down|depart)\w*\s+from\s+(?:(?:his|her|their|the)\s+)?" + CEO_TITEL,
-    r"\b(?:appoint\w*|named?\b(?!\s+executive)|elect\w*|promot\w*|hired?)\s+(?:[^;]{0,100}?\s)?as\s+" + _T,
+    r"\b(?:appoint\w*|named?\b(?!\s+executive)|elect\w*|promot\w*|hired?|reinstat\w*)\s+(?:[^;]{0,100}?\s)?as\s+" + _T,
     r"\b(?:appoint\w*|named?\b(?!\s+executive)|elect\w*|promot\w*)\s+(?:to\s+)?" + _T,
     r"\b(?:appoint\w*|named?|elect\w*|promot\w*|transition\w*)\s+(?:[^;]{0,100}?\s)?to\s+(?:the\s+)?(?:role|position|office)s?\s+of\s+" + _T,
     r"\bsucceed\w*\s+[^;]{0,100}?\s+as\s+" + _T,
@@ -74,6 +80,10 @@ CEO_POSITIV = [
     r"\b(?:no\s+longer\s+serv\w*|ceas\w*\s+(?:to\s+serve|serving))\s+as\s+" + _T,
     r"\bsuccessor\s+(?:to\s+[^;]{0,60}?\s+)?as\s+" + _T,
     r"\b" + CEO_TITEL + r"(?:\s*\([^)]{0,20}\))?\s*,\s+(?:has\s+|will\s+|intends\s+to\s+|plans\s+to\s+|is\s+expected\s+to\s+)?(?:retire|resign|step\s+down|depart)\w*",
+    # v3
+    r"\b" + CEO_TITEL + r"[^;]{0,200}?\b(?:retir|resign|step(?:s|ped|ping)?\s+down|depart)\w*\s+from\s+(?:all\s+of\s+|each\s+of\s+)?(?:those|these|such|both|his|her|their)\s+(?:positions|roles|offices)\b",
+    r"\b(?:commenc|assum|begin|start)\w*\s+(?:(?:his|her|their|the)\s+)?(?:roles?|positions?|offices?|duties)\s+as\s+" + _T,
+    r"\bsuccessor\b[^;]{0,60}?\b(?:commenc|begin|start|assum)\w*\s+(?:(?:service|serving|employment|duties)\s+)?as\s+" + _T,
 ]
 CEO_AUSSCHLUSS = (r"\b(?:awards?|grants?|granted|compensation|salary|bonus|incentive|severance|equity|rsus?|psus?|stock\s+options?|perquisites?)\b"
                   r"|\bfrom\s+(?:[a-z]+\s+)?(?:\d{1,2},\s+)?\d{4}\s+(?:to|until|through)\b|\bprior\s+to\b|\bformerly\b"
@@ -87,6 +97,7 @@ CEO_FIRMA_FUELL = ['inc', 'corp', 'corporation', 'company', 'the', 'group', 'hol
 _FL = re.I | re.A
 _POS_RE = re.compile('|'.join('(?:%s)' % x for x in CEO_POSITIV), _FL)
 _AUS_RE = re.compile(CEO_AUSSCHLUSS, _FL)
+_TITEL_RE = re.compile(CEO_TITEL, _FL)
 _ABK_RE = re.compile(r"(?:\b(?:Mr|Mrs|Ms|Dr|Jr|Sr|Inc|Corp|Co|Ltd|No|St|Messrs|U\.S|L\.P|N\.A|N\.V|Ph\.D)\.|(?:^|\s)[A-Z]\.)$")
 
 
@@ -99,23 +110,33 @@ def firma_woerter(name, ticker):
 def ceo_tochter(rest, firma):
     """True, wenn der CEO-Titel zu einer Tochter, Region oder fremden Firma gehört (Text direkt nach dem Titel)."""
     rest = re.sub(r"^\s*\([^)]{0,40}\)", '', rest, flags=re.A)
+    # v3: „… CEO and Chair of the Board (of Directors)“ ist die eigene Firma
+    rest = re.sub(r"^\s+and\s+[Cc]hair\w*\s+of\s+the\s+[Bb]oard(?:\s+of\s+[Dd]irectors)?", '', rest, flags=re.A)
     m = re.match(r"\s*,\s*([A-Za-z]+)", rest, re.A)
     if m and m.group(1)[0].isupper() and m.group(1).lower() not in CEO_FOLGE_OK:
         return True
     if re.match(r"\s*[-–—]\s*[A-Z]", rest, re.A):
         return True
-    m = re.match(r"\s+(?:and\s+(?:[Pp]resident|[Cc]hair\w*)\s+)?(?:of|at)\s+(?:the\s+)?([A-Za-z0-9][\w&!.-]*)(?:\s+([A-Z][\w&-]*))?", rest, re.A)
+    m = re.match(r"\s+(?:and\s+(?:[Pp]resident|[Cc]hair\w*)\s+)?(?:of|at)\s+(?:the\s+)?([A-Za-z0-9][\w&!.-]*)((?:\s+[A-Z][\w&-]*)*)", rest, re.A)
     if m:
         w1 = m.group(1).lower().rstrip('.')
         if w1 not in CEO_FIRMA_OK and w1 not in firma:
             return True
-        w2 = (m.group(2) or '').lower()
-        if w1 in firma and w2 and w2 not in firma and w2 not in CEO_FIRMA_FUELL:
-            return True
+        # v3: alle folgenden großgeschriebenen Wörter (vorher nur eines)
+        for w in m.group(2).split():
+            w = w.lower().rstrip('.')
+            if w1 in firma and w not in firma and w not in CEO_FIRMA_FUELL:
+                return True
     m = re.match(r"\s+([A-Z][a-z]+)\b", rest, re.A)
     if m and m.group(1).lower() not in CEO_FOLGE_OK:
         return True
     return False
+
+
+def besitz_fremd(vorher, firma):
+    """v3: True, wenn direkt vor dem Titel eine fremde Besitzform steht („IPG’s CEO“, „ComEd’s CFO“)."""
+    vor = re.search(r"([\w.&-]+)[’']s\s+(?:new\s+|next\s+)?$", vorher, re.A)
+    return bool(vor) and vor.group(1).lower().strip('.') not in firma and vor.group(1).lower() not in CEO_FIRMA_OK
 
 
 def ceo_satz(satz, firma):
@@ -123,7 +144,12 @@ def ceo_satz(satz, firma):
     if _AUS_RE.search(satz):
         return None
     for m in _POS_RE.finditer(satz):
-        if not ceo_tochter(satz[m.end():], firma):
+        # v3: Tochter-Test nach dem letzten CEO-Titel im Treffer (bei Nr. 12 steht der Titel vorn)
+        t = list(_TITEL_RE.finditer(satz, m.start(), m.end()))
+        # v3: Besitzform vor dem Titel muss die eigene Firma sein („NVIDIA’s CEO“ ja, „IPG’s CEO“ oder „ComEd’s CFO“ nein)
+        if t and besitz_fremd(satz[:t[-1].start()], firma):
+            continue
+        if not ceo_tochter(satz[t[-1].end() if t else m.end():], firma):
             return m
     return None
 

@@ -162,6 +162,11 @@ class Test502(unittest.TestCase):
         self.assertTrue(r['cfo'])
         self.assertIn('Chief Financial Officer', r['cfoBeleg'])
 
+    def test_cfo_fremde_besitzform_v4(self):
+        r = k.auswerten(doc('5.02', 'Andrew Plenge will succeed Mr. Levin as ComEd’s Senior Vice President, Chief Financial Officer and Treasurer.'),
+                        ['5.02'], ['exelon', 'exc'])['5.02']
+        self.assertFalse(r['cfo'])
+
     def test_cfo_vergutung_und_tochter_zaehlen_nicht(self):
         self.assertFalse(self.k('The Board approved a bonus for the Chief Financial Officer.')['cfo'])
         self.assertFalse(self.k('John Roe was appointed as Chief Financial Officer of Mellanox Technologies, a subsidiary.')['cfo'])

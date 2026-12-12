@@ -1,7 +1,7 @@
 // Führung und Recht aus Primärquellen (fuehrung_recht_v1, seit 12.12.2026, Entscheidung des Nutzers: Aufschlag je Art,
 // sofort mit fester Skala, nicht kalibriert). Pipeline value_radar/sec_ereignisse/fuehrung_recht.py, Datei
 // daten/cf_fuehrung_recht.json. Die App prüft beim Lesen erneut: Schema, Methode, Kennzeichnung „nicht kalibriert“, Alter,
-// Punktetabelle und Deckel (müssen mit FR_ARTEN/FR_DECKEL übereinstimmen), Quelle (sec_8k_items_v1, ceo_wechsel_text_v2),
+// Punktetabelle und Deckel (müssen mit FR_ARTEN/FR_DECKEL übereinstimmen), Quelle (sec_8k_items_v1, ceo_wechsel_text_v3),
 // Identität (Notierung, ISIN, Währung, CIK) und jedes Ereignis (Art, Formular, Datum, Ablauf, Zugangsnummer, Link nur ins
 // SEC-Archiv derselben CIK, CEO-Beleg mit ceoSatz). Die Punkte rechnet die App mit ihrer eigenen Tabelle nach.
 // Identisch mit ARTEN und DECKEL in fuehrung_recht.py; Begründung in RISIKOSCORE.md und value_radar/FUEHRUNG_RECHT.md.
@@ -11,7 +11,7 @@
 import {SEC_8K_METHOD,SEC_TEXT_METHOD,ceoSatz,firmaWoerter} from './sec-8k';
 type Rec=Record<string,any>;
 export const FR_METHOD='fuehrung_recht_v2';
-export const FR_KLASSEN_METHOD='item_text_v3';
+export const FR_KLASSEN_METHOD='item_text_v4';
 export const FR_MAX_ALTER_H=72, FR_DECKEL=25;
 export type FrArt={bezeichnung:string;herkunft:string;punkte:number;ablaufTage:number;gruppe:string};
 export const FR_ARTEN:Record<string,FrArt>={
@@ -27,7 +27,7 @@ export const FR_ARTEN:Record<string,FrArt>={
  ceo_wechsel:{bezeichnung:'Wechsel an der Unternehmensspitze (CEO)',herkunft:'8-K Item 5.02 mit Textbeleg',punkte:3,ablaufTage:365,gruppe:'ceo'},
  cfo_wechsel:{bezeichnung:'Wechsel des Finanzvorstands (CFO)',herkunft:'8-K Item 5.02 mit Textbeleg',punkte:0,ablaufTage:365,gruppe:'cfo'},
 };
-/** Identisch mit KLASSEN_REGELN in fuehrung_recht.py (aus sec_8k_klassen.py, item_text_v3); Python re.I|re.A = JS 'i'. */
+/** Identisch mit KLASSEN_REGELN in fuehrung_recht.py (aus sec_8k_klassen.py, item_text_v4); Python re.I|re.A = JS 'i'. */
 export const FR_KLASSEN_REGELN:Record<string,string>={
  regelverstoss:"\\bnot\\s+in\\s+compliance\\b|\\bnon-?compliance\\b|\\bdeficienc\\w*|\\bfail\\w*\\s+to\\s+(?:satisfy|comply|meet|timely\\s+file|file)\\b|\\bdoes\\s+not\\s+(?:satisfy|comply|meet)\\b|\\bminimum\\s+bid\\s+price\\b|\\bdelinquen\\w*|\\bno\\s+longer\\s+(?:complies|satisfies|meets)\\b",
  meinungsverschiedenheit:"\\bdisagreements?\\b",

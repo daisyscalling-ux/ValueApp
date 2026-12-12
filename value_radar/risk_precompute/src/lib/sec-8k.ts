@@ -18,9 +18,14 @@ export const SEC_8K_ITEMS:Record<string,string>={
  '5.01':'Wechsel der Kontrolle über die Firma',
  '5.02':'Wechsel in Vorstand oder Aufsichtsrat, oder Vergütung der Führung',
 };
-export const SEC_TEXT_METHOD='ceo_wechsel_text_v2';
+export const SEC_TEXT_METHOD='ceo_wechsel_text_v3';
+// ceo_wechsel_text_v3 (12.12.2026): Die Stichprobe der Textklassen fand 4 echte CEO-Wechsel, die v2 übersieht („reinstated
+// … as CEO“, „CEO … retire from those positions“, „successor commences service as CEO“, „commence his role as CEO“). v3
+// ergänzt diese Formen (SEC_CEO_POSITIV Nr. 12–14, „reinstat“ in Nr. 3), prüft alle großgeschriebenen Wörter nach „of“
+// (Tochter „NextEra Energy Resources“), setzt den Tochter-Test beim letzten CEO-Titel im Treffer an und verwirft eine
+// fremde Besitzform vor dem Titel („IPG’s CEO“).
 /** Identisch mit CEO_TITEL, CEO_DET, CEO_POSITIV, CEO_AUSSCHLUSS, CEO_FOLGE_OK, CEO_FIRMA_OK und CEO_FIRMA_FUELL in
- *  value_radar/sec_ereignisse/sec_8k.py (ceo_wechsel_text_v2). Groß-/Kleinschreibung egal, nur ASCII-Klassen (Python re.A).
+ *  value_radar/sec_ereignisse/sec_8k.py (ceo_wechsel_text_v3). Groß-/Kleinschreibung egal, nur ASCII-Klassen (Python re.A).
  *  v2 statt v1 (09.12.2026): v1 (CEO-Begriff und Wechselwort im selben Satz) traf in einer Stichprobe von 60 Belegen nur
  *  etwa 24 echte CEO-Wechsel; v2 verlangt den CEO-Titel als Gegenstand des Wechsels und schließt Vergütung, Lebensläufe,
  *  Töchter und Regionen aus. */
@@ -30,7 +35,7 @@ const _T=SEC_CEO_DET+SEC_CEO_TITEL;
 export const SEC_CEO_POSITIV:string[]=[
  "\\b(?:retir|resign|step(?:s|ped|ping)?\\s+down|depart|transition)\\w*\\s+(?:from\\s+(?:(?:his|her|their|the)\\s+)?(?:roles?|positions?|offices?|duties)\\s+)?as\\s+" + _T,
  "\\b(?:retir|resign|step(?:s|ped|ping)?\\s+down|depart)\\w*\\s+from\\s+(?:(?:his|her|their|the)\\s+)?" + SEC_CEO_TITEL,
- "\\b(?:appoint\\w*|named?\\b(?!\\s+executive)|elect\\w*|promot\\w*|hired?)\\s+(?:[^;]{0,100}?\\s)?as\\s+" + _T,
+ "\\b(?:appoint\\w*|named?\\b(?!\\s+executive)|elect\\w*|promot\\w*|hired?|reinstat\\w*)\\s+(?:[^;]{0,100}?\\s)?as\\s+" + _T,
  "\\b(?:appoint\\w*|named?\\b(?!\\s+executive)|elect\\w*|promot\\w*)\\s+(?:to\\s+)?" + _T,
  "\\b(?:appoint\\w*|named?|elect\\w*|promot\\w*|transition\\w*)\\s+(?:[^;]{0,100}?\\s)?to\\s+(?:the\\s+)?(?:role|position|office)s?\\s+of\\s+" + _T,
  "\\bsucceed\\w*\\s+[^;]{0,100}?\\s+as\\s+" + _T,
@@ -39,6 +44,10 @@ export const SEC_CEO_POSITIV:string[]=[
  "\\b(?:no\\s+longer\\s+serv\\w*|ceas\\w*\\s+(?:to\\s+serve|serving))\\s+as\\s+" + _T,
  "\\bsuccessor\\s+(?:to\\s+[^;]{0,60}?\\s+)?as\\s+" + _T,
  "\\b" + SEC_CEO_TITEL + "(?:\\s*\\([^)]{0,20}\\))?\\s*,\\s+(?:has\\s+|will\\s+|intends\\s+to\\s+|plans\\s+to\\s+|is\\s+expected\\s+to\\s+)?(?:retire|resign|step\\s+down|depart)\\w*",
+ // v3
+ "\\b" + SEC_CEO_TITEL + "[^;]{0,200}?\\b(?:retir|resign|step(?:s|ped|ping)?\\s+down|depart)\\w*\\s+from\\s+(?:all\\s+of\\s+|each\\s+of\\s+)?(?:those|these|such|both|his|her|their)\\s+(?:positions|roles|offices)\\b",
+ "\\b(?:commenc|assum|begin|start)\\w*\\s+(?:(?:his|her|their|the)\\s+)?(?:roles?|positions?|offices?|duties)\\s+as\\s+" + _T,
+ "\\bsuccessor\\b[^;]{0,60}?\\b(?:commenc|begin|start|assum)\\w*\\s+(?:(?:service|serving|employment|duties)\\s+)?as\\s+" + _T,
 ];
 export const SEC_CEO_AUSSCHLUSS="\\b(?:awards?|grants?|granted|compensation|salary|bonus|incentive|severance|equity|rsus?|psus?|stock\\s+options?|perquisites?)\\b|\\bfrom\\s+(?:[a-z]+\\s+)?(?:\\d{1,2},\\s+)?\\d{4}\\s+(?:to|until|through)\\b|\\bprior\\s+to\\b|\\bformerly\\b|\\bwhere\\s+(?:he|she|they)\\s+served\\b|\\bsuccession\\s+planning\\b|\\bjoined\\b";
 export const SEC_CEO_FOLGE_OK:string[]=["effective", "and", "age", "who", "which", "in", "on", "with", "to", "as", "until", "following", "upon", "subject", "replacing", "succeeding", "mr", "ms", "mrs", "dr", "the", "a", "an", "his", "her", "their", "its", "will", "has", "was", "is", "by", "for", "from", "at", "date", "plan", "this", "transition", "succession", "elect", "designate"];
@@ -48,7 +57,7 @@ export const SEC_BELEG_LAENGE=300;
 /** ceo: true = CEO-Wechsel im Meldungstext erkannt (mit Beleg), false = Text gelesen, kein CEO-Wechsel, null = offen. Nur bei 5.02. */
 export type Sec8kMeldung={form:string;datum:string;accession:string;items:string[];url:string;ceo?:boolean|null;beleg?:string};
 export type Sec8k={generatedAt:string;erfasstAb:string;meldungen:Sec8kMeldung[];verworfen:number;textGeprueft:boolean};
-const POS_RE=new RegExp(SEC_CEO_POSITIV.map((x)=>`(?:${x})`).join('|'),'gi'),AUS_RE=new RegExp(SEC_CEO_AUSSCHLUSS,'i');
+const POS_RE=new RegExp(SEC_CEO_POSITIV.map((x)=>`(?:${x})`).join('|'),'gi'),AUS_RE=new RegExp(SEC_CEO_AUSSCHLUSS,'i'),TITEL_RE=new RegExp(SEC_CEO_TITEL,'gi');
 /** Wörter des SEC-Firmennamens (ohne Rechtsform) und das Kürzel (wie firma_woerter in der Pipeline). */
 export function firmaWoerter(name:unknown,ticker:unknown):string[]{
  const w=(String(name??'').toLowerCase().match(/[a-z0-9&!.-]+/g)??[]).map((x)=>x.replace(/^\.+|\.+$/g,'')).filter((x)=>!SEC_CEO_FIRMA_FUELL.includes(x)&&x.length>=2);
@@ -57,24 +66,42 @@ export function firmaWoerter(name:unknown,ticker:unknown):string[]{
 /** CEO-Titel gehört zu Tochter, Region oder fremder Firma (wie ceo_tochter in der Pipeline). */
 export function ceoTochter(rest:string,firma:string[]):boolean{
  rest=rest.replace(/^\s*\([^)]{0,40}\)/,'');
+ // v3: „… CEO and Chair of the Board (of Directors)“ ist die eigene Firma
+ rest=rest.replace(/^\s+and\s+[Cc]hair\w*\s+of\s+the\s+[Bb]oard(?:\s+of\s+[Dd]irectors)?/,'');
  let m=rest.match(/^\s*,\s*([A-Za-z]+)/);
  if(m&&/^[A-Z]/.test(m[1])&&!SEC_CEO_FOLGE_OK.includes(m[1].toLowerCase()))return true;
  if(/^\s*[-–—]\s*[A-Z]/.test(rest))return true;
- m=rest.match(/^\s+(?:and\s+(?:[Pp]resident|[Cc]hair\w*)\s+)?(?:of|at)\s+(?:the\s+)?([A-Za-z0-9][\w&!.-]*)(?:\s+([A-Z][\w&-]*))?/);
+ m=rest.match(/^\s+(?:and\s+(?:[Pp]resident|[Cc]hair\w*)\s+)?(?:of|at)\s+(?:the\s+)?([A-Za-z0-9][\w&!.-]*)((?:\s+[A-Z][\w&-]*)*)/);
  if(m){
   const w1=m[1].toLowerCase().replace(/\.+$/,'');
   if(!SEC_CEO_FIRMA_OK.includes(w1)&&!firma.includes(w1))return true;
-  const w2=(m[2]??'').toLowerCase();
-  if(firma.includes(w1)&&w2&&!firma.includes(w2)&&!SEC_CEO_FIRMA_FUELL.includes(w2))return true;
+  // v3: alle folgenden großgeschriebenen Wörter (vorher nur eines)
+  for(const x of m[2].split(/\s+/).filter(Boolean)){const w=x.toLowerCase().replace(/\.+$/,'');
+   if(firma.includes(w1)&&!firma.includes(w)&&!SEC_CEO_FIRMA_FUELL.includes(w))return true;}
  }
  m=rest.match(/^\s+([A-Z][a-z]+)\b/);
  if(m&&!SEC_CEO_FOLGE_OK.includes(m[1].toLowerCase()))return true;
  return false;
 }
 /** Satz beschreibt einen CEO-Wechsel der Firma selbst (wie ceo_satz in der Pipeline). */
+/** v3: fremde Besitzform direkt vor dem Titel („IPG’s CEO“, „ComEd’s CFO“; wie besitz_fremd in der Pipeline). */
+export function besitzFremd(vorher:string,firma:string[]):boolean{
+ const v=vorher.match(/([\w.&-]+)[’']s\s+(?:new\s+|next\s+)?$/);
+ return !!v&&!firma.includes(v[1].toLowerCase().replace(/^\.+|\.+$/g,''))&&!SEC_CEO_FIRMA_OK.includes(v[1].toLowerCase());
+}
+/** Letzter Titel-Treffer im Bereich [von, bis) (wie list(TITEL.finditer(satz, von, bis))[-1] in der Pipeline). */
+export function letzterTitel(satz:string,von:number,bis:number,re:RegExp=TITEL_RE):[number,number]|null{
+ const r=new RegExp(re.source,'gi');r.lastIndex=von;const s=satz.slice(0,bis);let t:[number,number]|null=null,x;
+ while((x=r.exec(s))){t=[x.index,x.index+x[0].length];if(!x[0].length)r.lastIndex++;}
+ return t;
+}
 export function ceoSatz(satz:string,firma:string[]):boolean{
  if(AUS_RE.test(satz))return false;
- for(const m of satz.matchAll(POS_RE))if(!ceoTochter(satz.slice((m.index??0)+m[0].length),firma))return true;
+ for(const m of satz.matchAll(POS_RE)){
+  const a=m.index??0,e=a+m[0].length,t=letzterTitel(satz,a,e);
+  if(t&&besitzFremd(satz.slice(0,t[0]),firma))continue;
+  if(!ceoTochter(satz.slice(t?t[1]:e),firma))return true;
+ }
  return false;
 }
 const gleich=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b);

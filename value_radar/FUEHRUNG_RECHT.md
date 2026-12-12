@@ -95,7 +95,7 @@ Daten von main (SEC-Stand 12.12.2026 06:07 UTC):
 
 ## Phase 2a: Textklassen (12.12.2026, nur Messung)
 
-Methode `item_text_v1`, Code `sec_ereignisse/sec_8k_klassen.py`, 21 Tests. Die Ergebnisse stehen in `daten/sec_8k_klassen.json`. Entscheidung des Nutzers: erst einteilen und eine Stichprobe prüfen, Punkte danach. Deshalb bleiben die Skala, `fuehrung_recht_v1` und die App unverändert, und alle Klassen haben `scoreContribution: 0`.
+Methode `item_text_v1`, seit demselben Tag `item_text_v2` (siehe unten). Code `sec_ereignisse/sec_8k_klassen.py`, 28 Tests. Die Ergebnisse stehen in `daten/sec_8k_klassen.json`. Entscheidung des Nutzers: erst einteilen und eine Stichprobe prüfen, Punkte danach. Deshalb bleiben die Skala, `fuehrung_recht_v1` und die App unverändert, und alle Klassen haben `scoreContribution: 0`.
 
 Für jede Meldung mit Item 3.01, 4.01 oder 5.02 wird das Hauptdokument einmal geladen (rund 2.600 Meldungen). Geprüft wird nur der Abschnitt des jeweiligen Items, Satz für Satz. Jede Klasse trägt ihren Beleg-Satz.
 
@@ -113,3 +113,33 @@ Für jede Meldung mit Item 3.01, 4.01 oder 5.02 wird das Hauptdokument einmal ge
 1. Nach dem ersten Lauf eine Stichprobe der Belege je Klasse prüfen (alle 3.01- und 4.01-Fälle, 30 CFO-Belege, alle Rückkehr-Belege).
 2. Dem Nutzer die Punkte zur Entscheidung vorlegen.
 3. Danach CEO-Regel v3 und die Punkte gemeinsam in App und Pipeline einführen.
+
+### Erster Lauf v1 und Korrektur v2 (12.12.2026)
+
+**Lauf v1:** 2.585 Meldungen geladen, keine Fehler; der ganze Workflow lief 16 Minuten. Die Belege zeigen drei eigene Fehler:
+
+| Item | Ergebnis v1 | Ursache | Korrektur in v2 |
+|---|---|---|---|
+| 3.01 | 12 von 13 offen | Der Item-Titel „Failure to Satisfy … ; Transfer of Listing“ traf in jeder Meldung sowohl „Regelverstoß“ als auch „Börsenwechsel“. Trimble zählte „to regain compliance“ (ein Plan) als „Regeln wieder erfüllt“. | Titel werden entfernt; „wieder erfüllt“ nur in Vergangenheitsform („regained“, „now complies“). |
+| 4.01 | 8 von 14 mit Befund | 5 Fehltreffer: Die Satztrennung an „;“ trennte „there were no: (i) …; (ii) … subject of a disagreement“ von der Verneinung. Amcor: Wechsel von PwC Schweiz zu PwC USA zählte als Rücktritt. | 4.01 trennt Sätze nur an „.“; Wechsel innerhalb desselben Prüfernetzwerks ist kein Befund. |
+| 5.02 | 0 CEO-Rückkehrer | NVIDIA schreibt „reinstated“ (23.11.2026), das fehlte im Muster. | „reinstated“ aufgenommen. |
+
+- **Echte Befunde bei 4.01:** Die wesentlichen Kontrollschwächen bei Trimble (2025) und Insulet (2025) stehen im Text und gelten auch in v2 als Befund.
+- **NVIDIA:** Die Meldung vom 09.12.2026 ist eine Vergütungsmeldung. Sie gilt zu Recht nicht als Wechsel, belegt aber, dass Huang am 11.11.2026 wegen Verstößen gegen den Verhaltenskodex zurückgetreten ist. Die Rückkehr steht in der Meldung vom 23.11.2026.
+
+**Stichprobe CFO-Wechsel (30 von 223, Zufall mit festem Startwert):**
+- 27 sind echte CFO-Wechsel der Firma; dazu zählen auch Wiederholungen („as previously announced“) und Nachträge (8-K/A).
+- 1 betrifft eine Tochter: Exelon, „ComEd’s … CFO“. Das Besitz-„’s“ im Muster lässt jede Firma zu.
+- 2 sind unklar, z. B. Smucker: „promoted to CFO | EVP …“.
+- Trefferquote also etwa 90 %.
+
+**Stichprobe CEO (610 Meldungen mit `ceo: false` und CEO-Satz):**
+- Die meisten Sätze betreffen zu Recht keinen Wechsel: Töchter, Aufsichtsräte, Vergütung, Lebensläufe.
+- Gezielte Suche fand 4 echte CEO-Wechsel, die v2 übersieht:
+  - NVIDIA „reinstated“
+  - West Pharmaceutical „retire from those positions“
+  - Otis „retire from the Company … her successor as CEO“
+  - Church & Dwight „commence his role as the Company’s CEO“
+- Diese Fälle gehen in die CEO-Regel v3, die App und Pipeline gemeinsam ändern.
+
+Die Methode v2 lädt alle Texte einmal neu (rund 15 Minuten).

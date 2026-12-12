@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "long_short_ep_sector_v1",
- "erstellt": "2026-12-12T11:07:07+00:00",
+ "erstellt": "2026-12-12T14:01:00+00:00",
  "scoreContribution": 0,
  "regeln": {
   "termin_tage": 14,
@@ -29,7 +29,7 @@
  },
  "grundlage": "Rückblick 2008–2025: Gewinnrendite bestes Fünftel +9,9 % gegen schlechtestes +3,8 % Überrendite im Jahr; Momentum und Qualität ohne Vorteil.",
  "heute": {
-  "stand": "2026-12-12 11:04 UTC",
+  "stand": "2026-12-12 13:58 UTC",
   "fv_regeln": "stetig_ausreisser_v1",
   "long": [
    {
@@ -80,7 +80,7 @@
     "isin": "US0200021014",
     "currency": "USD",
     "country": "US",
-    "fair_value": 400.62,
+    "fair_value": 400.61,
     "target_12m": 285.13,
     "kauf_urteil": "kauf",
     "fv_confidence": "hoch",
@@ -439,7 +439,7 @@
     "isin": "US5500211090",
     "currency": "USD",
     "country": "US",
-    "fair_value": 147.5,
+    "fair_value": 147.49,
     "target_12m": 110.1,
     "kauf_urteil": "beobachten",
     "fv_confidence": "mittel",
@@ -476,7 +476,7 @@
     "isin": "NL0015073TS8",
     "currency": "EUR",
     "country": "NL",
-    "fair_value": 24.94,
+    "fair_value": 24.95,
     "target_12m": 13.57,
     "kauf_urteil": "kauf",
     "fv_confidence": "mittel",
@@ -493,7 +493,7 @@
      "eingaben": {
       "vol": null,
       "sma200_abstand": -0.4941,
-      "risiko_abruf": "2026-12-12T02:55:47.789Z",
+      "risiko_abruf": "2026-12-12T11:08:23.699Z",
       "termin": null,
       "boersenwert_eur": 8483000000
      }
@@ -2069,7 +2069,7 @@
     "4W": 28
    }
   },
-  "stand": "2026-12-12 11:04 UTC",
+  "stand": "2026-12-12 13:58 UTC",
   "long": [
    {
     "s": "NASDAQ:PANW",
@@ -2243,7 +2243,7 @@
      }
     },
     "kontext": {
-     "fair_value": 1431.5,
+     "fair_value": 1431.51,
      "target_12m": 1666.48,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
@@ -2485,7 +2485,7 @@
      }
     },
     "kontext": {
-     "fair_value": 6277.81,
+     "fair_value": 6277.83,
      "target_12m": 5218.19,
      "kauf_urteil": "beobachten",
      "fv_confidence": "mittel",
@@ -3700,7 +3700,7 @@
      }
     },
     "kontext": {
-     "fair_value": 78.4,
+     "fair_value": 78.41,
      "target_12m": 134.17,
      "kauf_urteil": "meiden",
      "fv_confidence": "niedrig",
@@ -3871,7 +3871,7 @@
      }
     },
     "kontext": {
-     "fair_value": 147.5,
+     "fair_value": 147.49,
      "target_12m": 110.1,
      "kauf_urteil": "beobachten",
      "fv_confidence": "mittel",

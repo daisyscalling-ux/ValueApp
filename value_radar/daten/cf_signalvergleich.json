@@ -1,8 +1,8 @@
 {
  "schema": 1,
  "method": "signal_comparison_v1",
- "ausgewertet": "2026-12-11T00:11:45.648695+00:00",
- "staende": 56,
+ "ausgewertet": "2026-12-12T02:41:42.437376+00:00",
+ "staende": 57,
  "erster_stand": "2026-10-13",
  "scoreContribution": 0,
  "regeln": {
@@ -24,8 +24,8 @@
  ],
  "horizonte": {
   "1M": {
-   "paare": 1332,
-   "starttage": 1,
+   "paare": 2666,
+   "starttage": 2,
    "unabhaengige_zeitraeume": 1,
    "vorlaeufig": true,
    "value_trap": {
@@ -34,32 +34,32 @@
     "grund": "zu wenige Werte (je Gruppe mindestens 10)"
    },
    "fv_abstand": {
-    "n": 1320,
-    "rangkorrelation": 0.0546,
-    "oberes_fuenftel": 0.0135,
-    "unteres_fuenftel": 0.0077
+    "n": 2643,
+    "rangkorrelation": 0.0619,
+    "oberes_fuenftel": 0.0109,
+    "unteres_fuenftel": 0.0071
    },
    "fv_abstand_neue_regeln": {
     "n": 0,
     "grund": "zu wenige Werte"
    },
    "ep_rang": {
-    "n": 1303,
-    "rangkorrelation": -0.0064,
-    "oberes_fuenftel": 0.0118,
-    "unteres_fuenftel": 0.0162
+    "n": 2609,
+    "rangkorrelation": -0.0084,
+    "oberes_fuenftel": 0.0117,
+    "unteres_fuenftel": 0.0157
    },
    "composite": {
-    "n": 1320,
-    "rangkorrelation": 0.1173,
-    "oberes_fuenftel": 0.025,
-    "unteres_fuenftel": 0.0006
+    "n": 2643,
+    "rangkorrelation": 0.1195,
+    "oberes_fuenftel": 0.0235,
+    "unteres_fuenftel": -0.003
    },
    "quantum": {
-    "n": 1320,
-    "rangkorrelation": 0.0711,
-    "oberes_fuenftel": 0.0159,
-    "unteres_fuenftel": -0.0007
+    "n": 2643,
+    "rangkorrelation": 0.0436,
+    "oberes_fuenftel": 0.0113,
+    "unteres_fuenftel": 0.0003
    }
   },
   "3M": {
@@ -101,8 +101,8 @@
  },
  "horizonte_kursart_ungeprueft": {
   "1M": {
-   "paare": 40904,
-   "starttage": 37,
+   "paare": 42248,
+   "starttage": 38,
    "unabhaengige_zeitraeume": 2,
    "vorlaeufig": true,
    "value_trap": {
@@ -111,32 +111,32 @@
     "grund": "zu wenige Werte (je Gruppe mindestens 10)"
    },
    "fv_abstand": {
-    "n": 40767,
-    "rangkorrelation": 0.0109,
-    "oberes_fuenftel": -0.0095,
-    "unteres_fuenftel": -0.0167
+    "n": 42100,
+    "rangkorrelation": 0.0085,
+    "oberes_fuenftel": -0.0089,
+    "unteres_fuenftel": -0.0148
    },
    "fv_abstand_neue_regeln": {
     "n": 0,
     "grund": "zu wenige Werte"
    },
    "ep_rang": {
-    "n": 40424,
-    "rangkorrelation": 0.0768,
-    "oberes_fuenftel": 0.0057,
-    "unteres_fuenftel": -0.019
+    "n": 41739,
+    "rangkorrelation": 0.0733,
+    "oberes_fuenftel": 0.0062,
+    "unteres_fuenftel": -0.0175
    },
    "composite": {
-    "n": 40767,
-    "rangkorrelation": -0.0566,
-    "oberes_fuenftel": -0.0145,
-    "unteres_fuenftel": -0.0025
+    "n": 42100,
+    "rangkorrelation": -0.0518,
+    "oberes_fuenftel": -0.0136,
+    "unteres_fuenftel": -0.0027
    },
    "quantum": {
-    "n": 40767,
-    "rangkorrelation": -0.0202,
-    "oberes_fuenftel": -0.0053,
-    "unteres_fuenftel": 0.0003
+    "n": 42100,
+    "rangkorrelation": -0.0271,
+    "oberes_fuenftel": -0.0055,
+    "unteres_fuenftel": 0.0009
    }
   },
   "3M": {

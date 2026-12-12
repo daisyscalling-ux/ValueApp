@@ -50,6 +50,9 @@ ITEMS = {
     '5.02': 'Wechsel in Vorstand oder Aufsichtsrat, oder Vergütung der Führung',
 }
 AUSLAND = {'20-F', '6-K', '40-F', '20-F/A', '6-K/A'}
+# Mitteilung über verspätete Pflichtmeldung (Formular 12b-25, seit 12.12.2026 für fuehrung_recht_v1): steht in derselben
+# Meldungsliste, wird ohne Text übernommen. Zusatzfeld fristMeldungen je Titel; Methode und übrige Felder unverändert.
+FRIST_FORMEN = {'NT 10-K', 'NT 10-Q', 'NT 10-K/A', 'NT 10-Q/A'}
 TEXT_METHODE = 'ceo_wechsel_text_v2'
 # ceo_wechsel_text_v2 (09.12.2026): v1 (CEO-Begriff und Wechselwort im selben Satz) traf in einer Stichprobe von 60 Belegen
 # nur etwa 24 echte CEO-Wechsel (Vergütung, Lebensläufe, Töchter, „Berater des CEO“). v2 verlangt, dass der CEO-Titel
@@ -173,8 +176,12 @@ def auswerten(sub, cik, ticker, jetzt):
         meldungen.append({'form': r['form'][i], 'datum': r['filingDate'][i], 'accession': acc, 'items': items,
                           'url': ARCHIV.format(cik=int(cik), acc=acc.replace('-', ''), doc=r['primaryDocument'][i])})
     meldungen.sort(key=lambda m: (m['datum'], m['accession']), reverse=True)
+    frist = [{'form': r['form'][i], 'datum': r['filingDate'][i], 'accession': r['accessionNumber'][i],
+              'url': ARCHIV.format(cik=int(cik), acc=r['accessionNumber'][i].replace('-', ''), doc=r['primaryDocument'][i])}
+             for i in range(n) if r['form'][i] in FRIST_FORMEN and r['filingDate'][i] >= grenze]
+    frist.sort(key=lambda m: (m['datum'], m['accession']), reverse=True)
     aeltestes = min(r['filingDate'])
-    return {'meldungen': meldungen, 'erfasstAb': max(aeltestes, grenze)}
+    return {'meldungen': meldungen, 'fristMeldungen': frist, 'erfasstAb': max(aeltestes, grenze)}
 
 
 def ceo_wechsel(text, firma=()):
@@ -298,6 +305,8 @@ def berechne(universum, abruf, jetzt):
             'quelle': 'SEC EDGAR submissions (filings.recent)', 'maxAlterTage': MAX_ALTER_TAGE, 'items': ITEMS,
             'titel': dict(sorted(titel.items())), 'lauf': zahl,
             'messung': {'meldungen_je_item': je_item, 'titel_je_item': titel_je_item,
+                        'frist_meldungen': sum(len(t.get('fristMeldungen') or []) for t in titel.values()),
+                        'titel_mit_frist_meldung': sum(1 for t in titel.values() if t.get('fristMeldungen')),
                         'titel_mit_daten': sum(1 for t in titel.values() if 'meldungen' in t)},
             'grenzen': ['Nur US-Emittenten mit 8-K-Pflicht; Items sind Angaben der Firma, ohne Auslegung des Textes.',
                         'Item 5.02 umfasst auch Vergütung und Wahl einzelner Aufsichtsräte, nicht nur Wechsel an der Spitze.',

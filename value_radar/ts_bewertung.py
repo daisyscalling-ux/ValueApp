@@ -28,7 +28,9 @@ FELDER = ("scanner_method", "playbook", "lifecycle_phase", "composite", "fair_va
           # Seit 11.12.2026: Fair Value zur Zyklusmitte (zyklus_mitte_v1), Basis und Schutzregel je Zykliker.
           "fv_zyklus_mitte",
           # Seit 12.12.2026: Wachstum der ersten DCF-Phase und der KGV-Stufe (umsatz_3j_v1) mit Quelle.
-          "fv_wachstum")
+          "fv_wachstum",
+          # Seit 12.12.2026: Gewinnsteuersatz je Sitzland (oecd_cit_isin_v1) für DCF und Ertragswert.
+          "fv_steuersatz")
 PRIVAT_ERLAUBT = {"_analyst_trend", "_cash_conversion_history", "_risk_coverage", "_pruef_eingang", "_cyclicality",
                   "_fundamental_supplement", "_supplement_symbol", "_rates"}
 

@@ -59,6 +59,53 @@ class Test301(unittest.TestCase):
         self.assertEqual(k.auswerten(t, ['3.01'], FIRMA)['3.01']['klasse'], 'boersenwechsel')
 
 
+class TestEchteBelegeV2(unittest.TestCase):
+    """Fälle aus dem ersten Lauf mit echten Texten (12.12.2026), an denen v1 falsch lag."""
+
+    def test_301_titel_zaehlt_nicht(self):
+        t = ('<p>Item 3.01 Notice of Delisting or Failure to Satisfy a Continued Listing Rule or Standard; Transfer of Listing.</p>'
+             '<p>On May 19, 2025, the Company notified the New York Stock Exchange of its intention to voluntarily withdraw the '
+             'principal listing of its common stock and transfer it to Nasdaq.</p><p>Item 9.01 Exhibits.</p>')
+        r = k.auswerten(t, ['3.01'], FIRMA)['3.01']
+        self.assertEqual(r['klasse'], 'boersenwechsel')
+        self.assertEqual(r['treffer'], ['boersenwechsel'])
+
+    def test_301_now_complies(self):
+        t = ('<p>Item 3.01 Notice of Delisting or Failure to Satisfy a Continued Listing Rule or Standard; Transfer of Listing</p>'
+             '<p>On February 25, 2025, the Company received a notification letter from Nasdaq indicating that the Company now complies '
+             'with Nasdaq listing rule 5250(c)(1).</p><p>Item 9.01 Exhibits.</p>')
+        self.assertEqual(k.auswerten(t, ['3.01'], FIRMA)['3.01']['klasse'], 'compliance_zurueck')
+
+    def test_301_plan_ist_kein_zurueck(self):
+        t = doc('3.01', 'The Company received a notice that it is not in compliance with Listing Rule 5250(c)(1). The Company has 60 '
+                        'calendar days to submit a plan of compliance addressing how it intends to regain compliance.')
+        self.assertEqual(k.auswerten(t, ['3.01'], FIRMA)['3.01']['klasse'], 'regelverstoss')
+
+    def test_401_aufzaehlung_mit_semikolon(self):
+        t = doc('4.01', 'During the two most recent fiscal years there were no: (i) disagreements with PwC on any matter of accounting '
+                        'principles; or (ii) any matter that was the subject of a disagreement within the meaning of Item 304(a)(1)(iv) '
+                        'of Regulation S-K and the related instructions; or (iii) reportable events.')
+        r = k.auswerten(t, ['4.01'], FIRMA)['4.01']
+        self.assertEqual(r['klasse'], 'ohne_befund')
+
+    def test_401_netzwerkwechsel(self):
+        t = doc('4.01', 'The Audit Committee accepted notice of the resignation of PricewaterhouseCoopers AG, Switzerland as the '
+                        'Company’s independent registered public accounting firm and appointed PricewaterhouseCoopers LLP, United '
+                        'States as the Company’s independent registered public accounting firm. There were no disagreements.')
+        self.assertEqual(k.auswerten(t, ['4.01'], FIRMA)['4.01']['klasse'], 'ohne_befund')
+
+    def test_401_kontrollschwaeche_aus_10k(self):
+        t = doc('4.01', 'There were no disagreements with the auditor. In its Annual Report on Form 10-K for fiscal 2024, the Company '
+                        'disclosed a material weakness related to ineffective information technology general controls.')
+        r = k.auswerten(t, ['4.01'], FIRMA)['4.01']
+        self.assertEqual(r['befund'], ['kontrollschwaeche'])
+
+    def test_502_reinstated(self):
+        t = doc('5.02', 'On November 22, 2026, the Board of Directors of NVIDIA Corporation reinstated Jen-Hsun Huang as NVIDIA’s '
+                        'President, Chief Executive Officer and member of the Board of Directors, effective immediately.')
+        self.assertIn('reinstated', k.auswerten(t, ['5.02'], FIRMA, False)['5.02']['ceoRueckkehr'])
+
+
 class Test401(unittest.TestCase):
     STANDARD = ('During the fiscal years ended December 31, 2025 and 2024, there were no disagreements with KPMG LLP on any matter '
                 'of accounting principles or practices, which disagreements, if not resolved to the satisfaction of KPMG, would have '

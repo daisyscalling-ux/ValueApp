@@ -1,4 +1,4 @@
-"""Textklassen zu 8-K-Meldungen (item_text_v1, seit 12.12.2026, Phase 2a von Führung und Recht, Entscheidung des Nutzers:
+"""Textklassen zu 8-K-Meldungen (item_text_v1 seit 12.12.2026, v2 am selben Tag, Phase 2a von Führung und Recht, Entscheidung des Nutzers:
 erst einteilen und Stichprobe prüfen, Punkte danach).
 
 Liest cf_sec_8k.json (sec_8k.py) und lädt für jede Meldung mit Item 3.01, 4.01 oder 5.02 einmal das Hauptdokument aus dem
@@ -28,7 +28,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sec_8k as s8  # noqa: E402
 
-METHOD = 'item_text_v1'
+METHOD = 'item_text_v2'
+# v2 (12.12.2026, nach dem ersten Lauf mit echten Texten; eigene Fehler in v1):
+# - 3.01: Der Item-Titel („Notice of Delisting or Failure to Satisfy …; Transfer of Listing“) stand im Abschnitt und traf in
+#   12 von 13 Meldungen beide Klassen; Titel werden entfernt. „to regain compliance“ (Plan) zählte als „Regeln wieder
+#   erfüllt“; jetzt nur Vergangenheit („regained“, „now complies“).
+# - 4.01: Satztrennung an „;“ trennte „there were no (i) disagreements …; or (ii) any matter that was the subject of a
+#   disagreement“ von der Verneinung (5 Fehltreffer); 4.01 trennt nur an „.“. Prüferwechsel im selben Netzwerk (z. B. PwC
+#   Schweiz zu PwC USA) ist kein Rücktritt mit Befund.
+# - 5.02: CEO-Rückkehr auch mit „reinstated“ (NVIDIA 23.11.2026).
 QUELL_METHODE = s8.METHOD
 ITEMS_TEXT = ('3.01', '4.01', '5.02')
 ZEITBUDGET_S = 25 * 60
@@ -37,12 +45,13 @@ _FL = re.I | re.A
 
 # 3.01
 R301 = {
-    'compliance_zurueck': r"\bregain\w*\s+compliance\b|\bback\s+in\s+compliance\b|\bnow\s+in\s+compliance\b|\bhas\s+(?:been\s+)?(?:satisfied|cured)\b",
+    'compliance_zurueck': r"\bregained\s+compliance\b|\bback\s+in\s+compliance\b|\bnow\s+(?:in\s+compliance|complies)\b|\bhas\s+(?:been\s+)?(?:satisfied|cured)\b",
     'uebernahme': r"\b(?:merger|acquisition|business\s+combination|take-?over)\b",
     'boersenwechsel': r"\btransfer\w*\s+(?:of\s+)?(?:the\s+|its\s+|our\s+)?(?:stock\s+exchange\s+)?listing\b|\btransfer\w*\s+(?:the\s+|its\s+|our\s+)?(?:common\s+stock|ordinary\s+shares|shares|securities)\b[^;]{0,80}\bto\s+(?:the\s+)?(?:nasdaq|new\s+york\s+stock\s+exchange|nyse)\b|\bvoluntar\w*\s+(?:to\s+)?(?:delist|withdraw|transfer)",
     'regelverstoss': r"\bnot\s+in\s+compliance\b|\bnon-?compliance\b|\bdeficienc\w*|\bfail\w*\s+to\s+(?:satisfy|comply|meet|timely\s+file|file)\b|\bdoes\s+not\s+(?:satisfy|comply|meet)\b|\bminimum\s+bid\s+price\b|\bdelinquen\w*|\bno\s+longer\s+(?:complies|satisfies|meets)\b",
 }
 # Übernahme zählt nur, wenn zugleich von Delisting oder Form 25 die Rede ist (sonst erwähnt der Text nur eine Fusion).
+R301_TITEL = r"notice\s+of\s+delisting\s+or\s+failure\s+to\s+satisfy\s+a\s+continued\s+listing\s+rule\s+or\s+standard\s*;?|\btransfer\s+of\s+listing\b\.?"
 R301_DELIST = r"\bdelist\w*|\bform\s+25\b|\bsuspen\w*\s+trading\b|\bremov\w*\s+(?:from\s+)?listing\b"
 # 4.01
 R401_BEFUND = {
@@ -52,14 +61,15 @@ R401_BEFUND = {
 }
 R401_NEGATION = r"\b(?:no|not|none|neither|nor|without|never)\b"
 # Standardsätze ohne Befund: „any such disagreement“, „subject matter of the disagreement“, „if not resolved“.
-R401_FLOSKEL = r"\bany\s+(?:such\s+)?disagreements?\b|\bsubject\s+matter\s+of\s+(?:the\s+|any\s+|such\s+)?disagreements?\b|\bif\s+not\s+resolved\b"
-R401_OHNE = r"\b(?:there\s+were\s+no|no)\s+(?:[\w\"'“”(),-]+\s+){0,6}disagreements?\b"
+R401_FLOSKEL = r"\bany\s+(?:such\s+)?disagreements?\b|\bsubject\s+of\s+(?:a|any)\s+\W?disagreements?\b|\bsubject\s+matter\s+of\s+(?:the\s+|any\s+|such\s+)?disagreements?\b|\bif\s+not\s+resolved\b"
+R401_OHNE = r"\b(?:no|not\s+any|neither)\b[^.]{0,120}?\bdisagreements?\b"  # v2: auch „there were no: (i) disagreements“
+R401_NETZWERK = r"pricewaterhouse\w*|\bpwc\b|deloitte|\bkpmg\b|ernst\s*&\s*young|\bey\b|grant\s+thornton|\bbdo\b|\brsm\b|\bmazars\b|\bforvis\b"
 R401_PRUEFER = r"\b(?:llp|auditor|accountants?|accounting\s+firm|audit\s+firm|deloitte|kpmg|ernst|pricewaterhouse|pwc|grant\s+thornton|bdo|rsm)\b"
 # 5.02: CFO mit den Satzregeln von ceo_wechsel_text_v2, Titel getauscht.
 CFO_TITEL = (r"(?:(?:executive\s+vice\s+president|senior\s+vice\s+president|vice\s+president|acting|interim|group|global)\s*"
              r"(?:and\s+|&\s*|,\s*)?)*(?:chief\s+financial\s+officers?|cfos?|principal\s+financial(?:\s+and\s+accounting)?\s+officer)\b")
 CFO_POSITIV = [p.replace(s8._T, s8.CEO_DET + CFO_TITEL).replace(s8.CEO_TITEL, CFO_TITEL) for p in s8.CEO_POSITIV]
-CEO_RUECKKEHR = (r"\b(?:resum|return|reassum|re-?appoint|re-?join)\w*\s+(?:[^;]{0,80}?\s)?(?:as|to\s+(?:the\s+)?(?:role|position|office)s?\s+of"
+CEO_RUECKKEHR = (r"\b(?:resum|return|reassum|re-?appoint|re-?join|reinstat)\w*\s+(?:[^;]{0,80}?\s)?(?:as|to\s+(?:the\s+)?(?:role|position|office)s?\s+of"
                  r"|the\s+(?:role|position|office)s?\s+of)\s+" + s8._T)
 _CFO_RE = re.compile('|'.join('(?:%s)' % x for x in CFO_POSITIV), _FL)
 _RUECK_RE = re.compile(CEO_RUECKKEHR, _FL)
@@ -94,6 +104,7 @@ def _erster(saetze, muster):
 
 def klasse_301(ab):
     """{'klasse': ..., 'beleg': ..., 'treffer': [...]}; klasse None bei Widerspruch oder ohne Treffer."""
+    ab = re.sub(R301_TITEL, ' ', ab, flags=_FL)
     sz = [x.strip() for x in s8.saetze(ab)]
     treffer, belege = [], {}
     for k, mu in R301.items():
@@ -117,8 +128,9 @@ def klasse_301(ab):
 
 
 def klasse_401(ab):
-    """mit_befund, wenn ein Befund ohne Verneinung im selben Satz steht; ohne_befund nur mit ausdrücklicher Verneinung."""
-    sz = [x.strip() for x in s8.saetze(ab)]
+    """mit_befund, wenn ein Befund ohne Verneinung im selben Satz steht; ohne_befund nur mit ausdrücklicher Verneinung.
+    Sätze nur an „.“ getrennt: Aufzählungen mit „;“ gehören zur Verneinung davor."""
+    sz = [x.strip().replace('\x00', ';') for x in s8.saetze(ab.replace(';', '\x00'))]
     befund, beleg = [], None
     for s in sz:
         for k, mu in R401_BEFUND.items():
@@ -128,6 +140,9 @@ def klasse_401(ab):
             if k == 'ruecktritt_pruefer':
                 if not re.search(R401_PRUEFER, s, _FL) or re.search(R401_NEGATION + r"[^.;]{0,40}" + mu, s, _FL):
                     continue
+                netz = {x.lower().split()[0][:8] for x in re.findall(R401_NETZWERK, s, _FL)}
+                if len(netz) == 1 and len(re.findall(R401_NETZWERK, s, _FL)) >= 2 and re.search(r"\b(?:appoint|engag)\w*", s, _FL):
+                    continue  # Wechsel innerhalb desselben Prüfernetzwerks
             elif k == 'kontrollschwaeche':
                 vor = s[:m.start()]
                 if re.search(r"\bno\s+(?:[\w-]+\s+){0,3}$", vor, _FL) or not re.search(r"\bexcept\b|\bother\s+than\b|\bidentified\b|\breported\b|\bdisclosed\b", s, _FL):
@@ -253,7 +268,7 @@ def main(daten):
     r = berechne(sec, cache, laden, jetzt)
     out = {'schema': 1, 'method': METHOD, 'generatedAt': jetzt.isoformat(timespec='seconds'), 'scoreContribution': 0,
            'quelle': {'datei': 'cf_sec_8k.json', 'method': sec.get('method'), 'generatedAt': sec.get('generatedAt')},
-           'regeln': {'3.01': R301, '3.01_delisting': R301_DELIST, '4.01': R401_BEFUND, '4.01_ohne': R401_OHNE, '4.01_floskel': R401_FLOSKEL,
+           'regeln': {'3.01': R301, '3.01_delisting': R301_DELIST, '4.01': R401_BEFUND, '4.01_ohne': R401_OHNE, '4.01_floskel': R401_FLOSKEL, '3.01_titel': R301_TITEL, '4.01_netzwerk': R401_NETZWERK,
                       'cfo_titel': CFO_TITEL, 'ceo_rueckkehr': CEO_RUECKKEHR},
            **r, 'meldungen': dict(sorted(cache.items()))}
     tmp = p.with_suffix('.tmp'); tmp.write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':'))); tmp.replace(p)

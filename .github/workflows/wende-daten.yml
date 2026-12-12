@@ -1,6 +1,6 @@
 name: wende-daten
-# Wende-Radar, Datengrundlage (wende_daten_v3, value_radar/risk_precompute/wende_daten.py, seit 12.12.2026): je US-Titel
-# bis zu 28 Quartale aus SEC companyfacts (erster Einreichungsstand, mit Einreichungsdatum) und Wochenkurse (6 Jahre) aus
+# Wende-Radar, Datengrundlage (wende_daten_v4, value_radar/risk_precompute/wende_daten.py, seit 12.12.2026): je US-Titel
+# bis zu 72 Quartale aus SEC companyfacts (erster Einreichungsstand, mit Einreichungsdatum) und Wochenkurse (16 Jahre) aus
 # Yahoo chart fuer den Backtest. ROIC-Quartale und ROIC-Kurse sind nicht im Tarif (HTTP 402 am 11.12.2026) und werden nicht
 # mehr angefragt. Aendert keine Bewertung, keinen Score.
 # Fortsetzbar: Jeder Lauf arbeitet hoechstens 55 Minuten und setzt beim naechsten fort; Erneuerung nach 30 Tagen.
@@ -29,7 +29,7 @@ jobs:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
           WENDE_DATEN_BUDGET_S: '3300'
         run: python value_radar/risk_precompute/wende_daten.py
-      - name: Backtest nach Messplan rechnen (wende_backtest_v1)
+      - name: Backtest nach Messplan rechnen (wende_backtest_v2)
         if: always() && !cancelled()
         run: python value_radar/risk_precompute/wende_backtest.py
       - name: Ergebnis speichern

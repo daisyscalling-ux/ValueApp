@@ -103,3 +103,50 @@ Gemessen werden die Einzelsignale und vorab festgelegte Kombinationen: M+U, M+T,
 - Branche unter 4 Titeln bleibt offen; nur Titel im Universum zählen; falsche Datenmethode gibt `offen`; offene Titel geben `vorlaeufig`
 
 Laufzeit bei 520 Titeln: etwa 4 Sekunden.
+
+## Schritt 4: Erstes Ergebnis (12.12.2026) und Entscheidung
+
+**Lauf:** `wende_daten_v3` mit 507 US-Titeln, 13.787 Quartalen (davon 2.595 Q4 abgeleitet), 10.647 Beobachtungen. Die gemessene Basisrate liegt bei 19,9 %. 18 Titel haben keine US-GAAP-Quartale; das sind Auslandsemittenten mit 20-F wie ASML, BP und AstraZeneca. **Eigener Fehler:** v3 protokollierte sie in der Stufe `kurse` statt `sec`; behoben in v4.
+
+**Ergebnis nach der v1-Regel** (Trefferquote in %, in Klammern die Fälle mit 52-Wochen-Vorlauf):
+
+| Signal | Entwicklung 2021–23 | Prüfung 2024–25 | Überrendite 52 W (Median) | v1 besteht |
+|---|---:|---:|---:|---|
+| M | 18,1 (310) | 24,6 (244) | +0,3 | nein |
+| T | 16,8 (798) | 20,6 (898) | −2,0 | nein |
+| U | 18,2 (789) | 25,0 (637) | −0,2 | nein |
+| K | 20,5 (2042) | 20,8 (1657) | +0,4 | ja |
+| B | 34,0 (53) | 50,0 (8) | +5,3 | ja |
+| M+U | 20,0 (75) | 30,4 (69) | +0,9 | nein |
+| M+T | 14,3 (63) | 27,8 (97) | +1,3 | nein |
+| M+U+K | 26,8 (41) | 37,5 (40) | +4,3 | ja |
+| M+T+U+K | 16,7 (6) | 35,3 (17) | +3,6 | nein |
+
+Die Gegenprobe mit einer Woche Verzug ändert die Quoten um höchstens 3 Prozentpunkte.
+
+**Bewertung:** Formal bestehen drei Signale, belastbar ist keins.
+- **K** liegt genau auf der Basisrate, sagt also nichts.
+- **B** hat im Prüfzeitraum nur 8 Fälle.
+- **M+U+K** ist in der Entwicklung nicht von Zufall zu unterscheiden (exakter Binomialtest p = 0,18).
+- **Fast alle Signale** tragen nur 2024–25. Das passt eher zu einer einzelnen Marktphase als zu einer stabilen Regel.
+- **Zykliker** haben schon ohne Signal eine Basisrate von 26 % (Entwicklung) und 29 % (Prüfung), weil sie stärker schwanken. Ihre höheren Trefferquoten sind deshalb zum Teil keine Signalwirkung.
+- **Micron:** M und U kamen zum 30.06. und 30.09.2024, danach stieg der Kurs um 223 % bzw. 305 % in 52 Wochen. Ähnlich bei Western Digital und Seagate. Ein Einzelfall ist aber kein Beleg.
+
+**Die v1-Regel war zu schwach:** Sie lässt ein Signal ohne Wirkung (K) durch und berücksichtigt weder die Fallzahl noch die höhere Basisrate der Zykliker.
+
+**Entscheidung des Nutzers (12.12.2026):** länger messen und eine strengere Regel. Beides ist festgelegt, **bevor** die lange Historie abgerufen wird.
+
+**Daten `wende_daten_v4`:**
+- Bis zu 72 Quartale; die SEC-XBRL-Daten beginnen 2009–2011.
+- 16 Jahre Tageskurse. Probe mit Micron: 4.032 Tageskurse ab Dezember 2010, 837 Wochen, 427 KB je Abruf.
+- Die Entwicklung (vor 2024) deckt damit etwa 2011–2023 und mehrere Zyklen ab. Die Prüfung bleibt 2024–25, damit sie nicht nachträglich verschoben wird.
+- Die Datei wächst von etwa 2,2 auf schätzungsweise 6 MB (gzip).
+
+**Regel v2 (`wende_backtest_v2`):** Ein Signal besteht für eine Gruppe (alle Titel, Zykliker, übrige Titel), wenn **in beiden Zeiträumen** gilt:
+1. mindestens 30 Fälle mit messbarem 52-Wochen-Vorlauf,
+2. Trefferquote über der Basisrate **derselben Gruppe im selben Zeitraum**,
+3. exakter Binomialtest (einseitig) gegen diese Basisrate mit p < 0,05.
+
+Die v1-Regel wird als `besteht_v1` mitgeschrieben, entscheidet aber nicht mehr. Bei 10 messbaren Signalen in 3 Gruppen liegt die Wahrscheinlichkeit, dass ein wirkungsloses Signal zufällig in beiden unabhängigen Zeiträumen besteht, bei etwa 0,25 %. Über alle 30 Prüfungen sind das zusammen höchstens etwa 7 %. Das wird im Ergebnis genannt. Signale und Schwellen bleiben unverändert.
+
+**Zusätzliche Verzerrung:** Je früher das Jahr, desto stärker wirkt der Überlebenden-Fehler, denn 2012 gab es viele heutige Titel noch nicht, und gescheiterte Firmen fehlen ganz. Die Entwicklung wird dadurch eher geschönt. Die v2-Regel verlangt deshalb auch den Prüfzeitraum.

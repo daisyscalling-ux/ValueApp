@@ -119,6 +119,12 @@ class WendeLauf(unittest.TestCase):
         self.assertNotIn("roic", open(W.__file__).read().split("def main")[1].lower(), "ROIC wird fuer Kurse nicht mehr angefragt")
         self.assertIn("Yahoo", W.run({"kandidaten": [ROW]}, COV, {}, MAP, lambda c: facts(c), lambda s, w, a, b: preise(), now=NOW)["stocks"]["NASDAQ:MU"]["source"]["kurse"])
 
+    def test_ohne_quartale_stufe_sec_und_kein_kursabruf(self):
+        aufrufe = []
+        r = W.run({"kandidaten": [ROW]}, COV, {}, MAP, lambda c: {"cik": 723125, "facts": {}}, lambda *a: aufrufe.append(a), now=NOW)
+        self.assertEqual(r["report"]["sec:empty_statement_values"], 1);self.assertEqual(aufrufe, [], "keine Kurse ohne Quartale")
+        self.assertEqual(r["attempts"]["NASDAQ:MU"]["stage"], "sec");self.assertEqual((W.QUARTALE, W.KURS_JAHRE), (72, 16))
+
     def test_wochenkurse_und_ablage(self):
         w = W.wochenkurse(preise() + [{"date": "2025-12-03", "adj_close": -1}, {"date": "x", "adj_close": 5}, {"date": "2025-12-05", "adj_close": 1e9, "symbol": "NASDAQ:X"}], "NASDAQ:MU")
         self.assertEqual(w[0], ["2025-12-07", 106.0])

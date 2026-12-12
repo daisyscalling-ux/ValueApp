@@ -1,96 +1,220 @@
 {
  "schema": 1,
- "method": "wende_backtest_v1",
+ "method": "wende_backtest_v2",
  "status": "vollstaendig",
  "hinweis": "Beobachtungsliste, kein Kaufsignal; ohne Einfluss auf Score und Bewertung.",
  "quellen": {
-  "wende_daten_sha256": "c823be91a368eab36661ebcabbdc4ffdf896f1d95d03a12f2e7b34cd14d43628",
+  "wende_daten_sha256": "fd126d928edb1fedf1199ad1ccfb8bf6028b8de56e6a2b9b8f155c05d026043c",
   "universum_sha256": "1eba88dfc7721e67e9760f167d3d5ad14e60427d719f9e9c557b63256968f84f"
  },
- "titel": 507,
- "beobachtungen": 10647,
- "basisrate_ist": 0.1992,
+ "titel": 508,
+ "beobachtungen": 30988,
+ "basisrate_ist": 0.1991,
  "noch_offene_titel": 0,
  "test_ab": "2024-01-01",
+ "basisraten": {
+  "alle/entwicklung": 0.1991,
+  "alle/pruefung": 0.1993,
+  "zykliker/entwicklung": 0.2319,
+  "zykliker/pruefung": 0.2915,
+  "uebrige/entwicklung": 0.191,
+  "uebrige/pruefung": 0.1746
+ },
+ "regel": {
+  "methode": "v2",
+  "min_faelle": 30,
+  "max_p": 0.05,
+  "test": "exakter Binomialtest, einseitig, gegen die Basisrate der Gruppe im Zeitraum"
+ },
  "ergebnis": {
   "M": {
    "gesamt": {
-    "signale": 720,
-    "titel": 351,
-    "mit_vorlauf52": 554,
-    "trefferquote": 0.2094,
-    "ueberrendite26_mittel": 0.0431,
-    "ueberrendite26_median": -0.0078,
-    "ueberrendite52_mittel": 0.1083,
-    "ueberrendite52_median": 0.0031,
-    "fehlalarme": 0.4964
+    "signale": 1433,
+    "titel": 364,
+    "mit_vorlauf52": 1265,
+    "trefferquote": 0.2047,
+    "ueberrendite26_mittel": 0.0298,
+    "ueberrendite26_median": 0.0,
+    "ueberrendite52_mittel": 0.0645,
+    "ueberrendite52_median": 0.008,
+    "fehlalarme": 0.483
    },
    "entwicklung": {
-    "signale": 310,
-    "titel": 244,
-    "mit_vorlauf52": 310,
-    "trefferquote": 0.1806,
-    "ueberrendite26_mittel": 0.0481,
-    "ueberrendite26_median": -0.0066,
-    "ueberrendite52_mittel": 0.081,
-    "ueberrendite52_median": 0.0061,
-    "fehlalarme": 0.4903
+    "signale": 1023,
+    "titel": 322,
+    "mit_vorlauf52": 1021,
+    "trefferquote": 0.1949,
+    "ueberrendite26_mittel": 0.0273,
+    "ueberrendite26_median": 0.0013,
+    "ueberrendite52_mittel": 0.046,
+    "ueberrendite52_median": 0.0103,
+    "fehlalarme": 0.478
    },
    "pruefung": {
     "signale": 410,
     "titel": 296,
     "mit_vorlauf52": 244,
     "trefferquote": 0.2459,
-    "ueberrendite26_mittel": 0.0381,
+    "ueberrendite26_mittel": 0.038,
     "ueberrendite26_median": -0.0146,
-    "ueberrendite52_mittel": 0.1429,
-    "ueberrendite52_median": -0.0025,
+    "ueberrendite52_mittel": 0.1419,
+    "ueberrendite52_median": -0.0031,
     "fehlalarme": 0.5041
    },
    "zykliker": {
-    "signale": 147,
-    "titel": 77,
-    "mit_vorlauf52": 109,
-    "trefferquote": 0.367,
-    "ueberrendite26_mittel": 0.1054,
-    "ueberrendite26_median": 0.0016,
-    "ueberrendite52_mittel": 0.2535,
-    "ueberrendite52_median": 0.0154,
-    "fehlalarme": 0.4587
+    "signale": 277,
+    "titel": 78,
+    "mit_vorlauf52": 237,
+    "trefferquote": 0.2869,
+    "ueberrendite26_mittel": 0.0647,
+    "ueberrendite26_median": -0.0004,
+    "ueberrendite52_mittel": 0.1434,
+    "ueberrendite52_median": 0.0111,
+    "fehlalarme": 0.4768
    },
    "uebrige": {
-    "signale": 573,
-    "titel": 274,
-    "mit_vorlauf52": 445,
-    "trefferquote": 0.1708,
-    "ueberrendite26_mittel": 0.0272,
-    "ueberrendite26_median": -0.0093,
-    "ueberrendite52_mittel": 0.0727,
-    "ueberrendite52_median": -0.0034,
-    "fehlalarme": 0.5056
+    "signale": 1156,
+    "titel": 286,
+    "mit_vorlauf52": 1028,
+    "trefferquote": 0.1858,
+    "ueberrendite26_mittel": 0.0215,
+    "ueberrendite26_median": 0.0,
+    "ueberrendite52_mittel": 0.0463,
+    "ueberrendite52_median": 0.0075,
+    "fehlalarme": 0.4844
    },
    "je_jahr": {
-    "2021": {
-     "signale": 73,
+    "2011": {
+     "signale": 18,
+     "titel": 17,
+     "mit_vorlauf52": 18,
+     "trefferquote": 0.1111,
+     "ueberrendite26_mittel": -0.0405,
+     "ueberrendite26_median": -0.0718,
+     "ueberrendite52_mittel": -0.0202,
+     "ueberrendite52_median": -0.0605,
+     "fehlalarme": 0.7222
+    },
+    "2012": {
+     "signale": 45,
+     "titel": 40,
+     "mit_vorlauf52": 45,
+     "trefferquote": 0.1333,
+     "ueberrendite26_mittel": -0.0094,
+     "ueberrendite26_median": 0.0,
+     "ueberrendite52_mittel": 0.0162,
+     "ueberrendite52_median": 0.0111,
+     "fehlalarme": 0.4222
+    },
+    "2013": {
+     "signale": 63,
+     "titel": 58,
+     "mit_vorlauf52": 63,
+     "trefferquote": 0.2063,
+     "ueberrendite26_mittel": 0.0107,
+     "ueberrendite26_median": 0.0092,
+     "ueberrendite52_mittel": 0.0486,
+     "ueberrendite52_median": 0.009,
+     "fehlalarme": 0.4603
+    },
+    "2014": {
+     "signale": 74,
+     "titel": 63,
+     "mit_vorlauf52": 74,
+     "trefferquote": 0.2297,
+     "ueberrendite26_mittel": 0.0263,
+     "ueberrendite26_median": 0.035,
+     "ueberrendite52_mittel": 0.0425,
+     "ueberrendite52_median": 0.0318,
+     "fehlalarme": 0.4595
+    },
+    "2015": {
+     "signale": 79,
+     "titel": 71,
+     "mit_vorlauf52": 78,
+     "trefferquote": 0.2179,
+     "ueberrendite26_mittel": 0.0242,
+     "ueberrendite26_median": 0.0313,
+     "ueberrendite52_mittel": 0.0318,
+     "ueberrendite52_median": 0.0585,
+     "fehlalarme": 0.3462
+    },
+    "2016": {
+     "signale": 63,
+     "titel": 54,
+     "mit_vorlauf52": 62,
+     "trefferquote": 0.2258,
+     "ueberrendite26_mittel": 0.0391,
+     "ueberrendite26_median": -0.0157,
+     "ueberrendite52_mittel": 0.0886,
+     "ueberrendite52_median": -0.0015,
+     "fehlalarme": 0.5161
+    },
+    "2017": {
+     "signale": 89,
+     "titel": 57,
+     "mit_vorlauf52": 89,
+     "trefferquote": 0.236,
+     "ueberrendite26_mittel": 0.0353,
+     "ueberrendite26_median": 0.0193,
+     "ueberrendite52_mittel": 0.0636,
+     "ueberrendite52_median": 0.0661,
+     "fehlalarme": 0.4157
+    },
+    "2018": {
+     "signale": 63,
+     "titel": 42,
+     "mit_vorlauf52": 63,
+     "trefferquote": 0.2381,
+     "ueberrendite26_mittel": 0.0121,
+     "ueberrendite26_median": -0.0185,
+     "ueberrendite52_mittel": 0.006,
+     "ueberrendite52_median": 0.0566,
+     "fehlalarme": 0.4444
+    },
+    "2019": {
+     "signale": 68,
+     "titel": 64,
+     "mit_vorlauf52": 68,
+     "trefferquote": 0.1765,
+     "ueberrendite26_mittel": -0.0134,
+     "ueberrendite26_median": -0.0251,
+     "ueberrendite52_mittel": -0.0165,
+     "ueberrendite52_median": -0.0199,
+     "fehlalarme": 0.5294
+    },
+    "2020": {
+     "signale": 80,
      "titel": 73,
-     "mit_vorlauf52": 73,
-     "trefferquote": 0.1233,
-     "ueberrendite26_mittel": 0.0135,
-     "ueberrendite26_median": -0.0033,
-     "ueberrendite52_mittel": 0.0196,
-     "ueberrendite52_median": -0.0241,
-     "fehlalarme": 0.5342
+     "mit_vorlauf52": 80,
+     "trefferquote": 0.1625,
+     "ueberrendite26_mittel": 0.0242,
+     "ueberrendite26_median": -0.0481,
+     "ueberrendite52_mittel": 0.0181,
+     "ueberrendite52_median": -0.0821,
+     "fehlalarme": 0.575
+    },
+    "2021": {
+     "signale": 143,
+     "titel": 136,
+     "mit_vorlauf52": 143,
+     "trefferquote": 0.1538,
+     "ueberrendite26_mittel": 0.0223,
+     "ueberrendite26_median": 0.0124,
+     "ueberrendite52_mittel": 0.0164,
+     "ueberrendite52_median": -0.0208,
+     "fehlalarme": 0.5175
     },
     "2022": {
-     "signale": 78,
-     "titel": 75,
-     "mit_vorlauf52": 78,
-     "trefferquote": 0.1923,
-     "ueberrendite26_mittel": 0.0412,
-     "ueberrendite26_median": -0.0216,
-     "ueberrendite52_mittel": 0.0713,
-     "ueberrendite52_median": -0.0199,
-     "fehlalarme": 0.5128
+     "signale": 79,
+     "titel": 76,
+     "mit_vorlauf52": 79,
+     "trefferquote": 0.1899,
+     "ueberrendite26_mittel": 0.0408,
+     "ueberrendite26_median": -0.0309,
+     "ueberrendite52_mittel": 0.0725,
+     "ueberrendite52_median": -0.0166,
+     "fehlalarme": 0.5063
     },
     "2023": {
      "signale": 159,
@@ -98,9 +222,9 @@
      "mit_vorlauf52": 159,
      "trefferquote": 0.2013,
      "ueberrendite26_mittel": 0.0674,
-     "ueberrendite26_median": -0.007,
-     "ueberrendite52_mittel": 0.1141,
-     "ueberrendite52_median": 0.0143,
+     "ueberrendite26_median": -0.0064,
+     "ueberrendite52_mittel": 0.1133,
+     "ueberrendite52_median": 0.0134,
      "fehlalarme": 0.4591
     },
     "2024": {
@@ -108,10 +232,10 @@
      "titel": 126,
      "mit_vorlauf52": 133,
      "trefferquote": 0.2707,
-     "ueberrendite26_mittel": -0.0051,
-     "ueberrendite26_median": -0.0216,
-     "ueberrendite52_mittel": 0.0436,
-     "ueberrendite52_median": -0.0075,
+     "ueberrendite26_mittel": -0.0056,
+     "ueberrendite26_median": -0.0225,
+     "ueberrendite52_mittel": 0.0433,
+     "ueberrendite52_median": -0.0077,
      "fehlalarme": 0.5113
     },
     "2025": {
@@ -119,10 +243,10 @@
      "titel": 139,
      "mit_vorlauf52": 111,
      "trefferquote": 0.2162,
-     "ueberrendite26_mittel": 0.0542,
-     "ueberrendite26_median": 0.0133,
-     "ueberrendite52_mittel": 0.2618,
-     "ueberrendite52_median": 0.0111,
+     "ueberrendite26_mittel": 0.0544,
+     "ueberrendite26_median": 0.0132,
+     "ueberrendite52_mittel": 0.2601,
+     "ueberrendite52_median": 0.0087,
      "fehlalarme": 0.4955
     },
     "2026": {
@@ -130,154 +254,409 @@
      "titel": 132,
      "mit_vorlauf52": 0,
      "trefferquote": null,
-     "ueberrendite26_mittel": 0.1348,
-     "ueberrendite26_median": -0.0652,
+     "ueberrendite26_mittel": 0.1343,
+     "ueberrendite26_median": -0.0657,
      "ueberrendite52_mittel": null,
      "ueberrendite52_median": null,
      "fehlalarme": null
     }
    },
-   "messbar": 6608,
-   "besteht": false
+   "messbar": 13485,
+   "besteht_v1": false,
+   "regel_v2": {
+    "alle": {
+     "entwicklung": {
+      "faelle": 1021,
+      "treffer": 199,
+      "trefferquote": 0.1949,
+      "basisrate": 0.1991,
+      "p": 0.6422,
+      "erfuellt": false,
+      "grund": "nicht ueber der Basisrate"
+     },
+     "pruefung": {
+      "faelle": 244,
+      "treffer": 60,
+      "trefferquote": 0.2459,
+      "basisrate": 0.1993,
+      "p": 0.0432,
+      "erfuellt": true,
+      "grund": null
+     }
+    },
+    "zykliker": {
+     "entwicklung": {
+      "faelle": 187,
+      "treffer": 45,
+      "trefferquote": 0.2406,
+      "basisrate": 0.2319,
+      "p": 0.416,
+      "erfuellt": false,
+      "grund": "Zufall nicht ausgeschlossen (p >= 0,05)"
+     },
+     "pruefung": {
+      "faelle": 50,
+      "treffer": 23,
+      "trefferquote": 0.46,
+      "basisrate": 0.2915,
+      "p": 0.0085,
+      "erfuellt": true,
+      "grund": null
+     }
+    },
+    "uebrige": {
+     "entwicklung": {
+      "faelle": 834,
+      "treffer": 154,
+      "trefferquote": 0.1847,
+      "basisrate": 0.191,
+      "p": 0.6923,
+      "erfuellt": false,
+      "grund": "nicht ueber der Basisrate"
+     },
+     "pruefung": {
+      "faelle": 194,
+      "treffer": 37,
+      "trefferquote": 0.1907,
+      "basisrate": 0.1746,
+      "p": 0.3043,
+      "erfuellt": false,
+      "grund": "Zufall nicht ausgeschlossen (p >= 0,05)"
+     }
+    }
+   },
+   "besteht": {
+    "alle": false,
+    "zykliker": false,
+    "uebrige": false
+   }
   },
   "T": {
    "gesamt": {
-    "signale": 2172,
-    "titel": 289,
-    "mit_vorlauf52": 1696,
-    "trefferquote": 0.1881,
-    "ueberrendite26_mittel": 0.0279,
-    "ueberrendite26_median": -0.0144,
-    "ueberrendite52_mittel": 0.0775,
-    "ueberrendite52_median": -0.02,
-    "fehlalarme": 0.5366
+    "signale": 4814,
+    "titel": 340,
+    "mit_vorlauf52": 4370,
+    "trefferquote": 0.2023,
+    "ueberrendite26_mittel": 0.0261,
+    "ueberrendite26_median": -0.0003,
+    "ueberrendite52_mittel": 0.0586,
+    "ueberrendite52_median": 0.0049,
+    "fehlalarme": 0.4872
    },
    "entwicklung": {
-    "signale": 798,
-    "titel": 229,
-    "mit_vorlauf52": 798,
-    "trefferquote": 0.1679,
-    "ueberrendite26_mittel": 0.0134,
-    "ueberrendite26_median": -0.0219,
-    "ueberrendite52_mittel": 0.0316,
-    "ueberrendite52_median": -0.0395,
-    "fehlalarme": 0.5714
+    "signale": 3576,
+    "titel": 321,
+    "mit_vorlauf52": 3567,
+    "trefferquote": 0.1982,
+    "ueberrendite26_mittel": 0.0201,
+    "ueberrendite26_median": -0.0006,
+    "ueberrendite52_mittel": 0.0433,
+    "ueberrendite52_median": 0.0019,
+    "fehlalarme": 0.4914
    },
    "pruefung": {
-    "signale": 1374,
-    "titel": 227,
-    "mit_vorlauf52": 898,
-    "trefferquote": 0.206,
-    "ueberrendite26_mittel": 0.038,
-    "ueberrendite26_median": -0.0076,
-    "ueberrendite52_mittel": 0.1182,
-    "ueberrendite52_median": -0.003,
-    "fehlalarme": 0.5056
+    "signale": 1238,
+    "titel": 202,
+    "mit_vorlauf52": 803,
+    "trefferquote": 0.2204,
+    "ueberrendite26_mittel": 0.0468,
+    "ueberrendite26_median": 0.0011,
+    "ueberrendite52_mittel": 0.1267,
+    "ueberrendite52_median": 0.0116,
+    "fehlalarme": 0.4682
    },
    "zykliker": {
-    "signale": 363,
-    "titel": 54,
-    "mit_vorlauf52": 289,
-    "trefferquote": 0.3114,
-    "ueberrendite26_mittel": 0.1,
-    "ueberrendite26_median": 0.0271,
-    "ueberrendite52_mittel": 0.2768,
-    "ueberrendite52_median": 0.0612,
-    "fehlalarme": 0.4221
+    "signale": 1001,
+    "titel": 71,
+    "mit_vorlauf52": 916,
+    "trefferquote": 0.2675,
+    "ueberrendite26_mittel": 0.0546,
+    "ueberrendite26_median": 0.0034,
+    "ueberrendite52_mittel": 0.1251,
+    "ueberrendite52_median": 0.0098,
+    "fehlalarme": 0.4814
    },
    "uebrige": {
-    "signale": 1809,
-    "titel": 235,
-    "mit_vorlauf52": 1407,
-    "trefferquote": 0.1628,
-    "ueberrendite26_mittel": 0.0129,
-    "ueberrendite26_median": -0.0213,
-    "ueberrendite52_mittel": 0.0365,
-    "ueberrendite52_median": -0.0359,
-    "fehlalarme": 0.5601
+    "signale": 3813,
+    "titel": 269,
+    "mit_vorlauf52": 3454,
+    "trefferquote": 0.185,
+    "ueberrendite26_mittel": 0.0185,
+    "ueberrendite26_median": -0.0006,
+    "ueberrendite52_mittel": 0.041,
+    "ueberrendite52_median": 0.0029,
+    "fehlalarme": 0.4887
    },
    "je_jahr": {
+    "2011": {
+     "signale": 4,
+     "titel": 4,
+     "mit_vorlauf52": 4,
+     "trefferquote": 0.0,
+     "ueberrendite26_mittel": -0.1415,
+     "ueberrendite26_median": -0.1221,
+     "ueberrendite52_mittel": -0.2044,
+     "ueberrendite52_median": -0.1134,
+     "fehlalarme": 0.75
+    },
+    "2012": {
+     "signale": 132,
+     "titel": 47,
+     "mit_vorlauf52": 132,
+     "trefferquote": 0.1818,
+     "ueberrendite26_mittel": 0.0539,
+     "ueberrendite26_median": 0.01,
+     "ueberrendite52_mittel": 0.137,
+     "ueberrendite52_median": 0.039,
+     "fehlalarme": 0.4167
+    },
+    "2013": {
+     "signale": 217,
+     "titel": 72,
+     "mit_vorlauf52": 217,
+     "trefferquote": 0.2581,
+     "ueberrendite26_mittel": 0.0209,
+     "ueberrendite26_median": 0.0095,
+     "ueberrendite52_mittel": 0.07,
+     "ueberrendite52_median": 0.0366,
+     "fehlalarme": 0.4286
+    },
+    "2014": {
+     "signale": 229,
+     "titel": 76,
+     "mit_vorlauf52": 229,
+     "trefferquote": 0.2314,
+     "ueberrendite26_mittel": 0.0112,
+     "ueberrendite26_median": 0.0125,
+     "ueberrendite52_mittel": 0.0423,
+     "ueberrendite52_median": 0.0325,
+     "fehlalarme": 0.441
+    },
+    "2015": {
+     "signale": 266,
+     "titel": 92,
+     "mit_vorlauf52": 263,
+     "trefferquote": 0.289,
+     "ueberrendite26_mittel": 0.0303,
+     "ueberrendite26_median": 0.0327,
+     "ueberrendite52_mittel": 0.0764,
+     "ueberrendite52_median": 0.0552,
+     "fehlalarme": 0.3612
+    },
+    "2016": {
+     "signale": 255,
+     "titel": 87,
+     "mit_vorlauf52": 251,
+     "trefferquote": 0.2271,
+     "ueberrendite26_mittel": 0.0383,
+     "ueberrendite26_median": 0.0036,
+     "ueberrendite52_mittel": 0.0649,
+     "ueberrendite52_median": -0.0005,
+     "fehlalarme": 0.502
+    },
+    "2017": {
+     "signale": 265,
+     "titel": 82,
+     "mit_vorlauf52": 263,
+     "trefferquote": 0.2586,
+     "ueberrendite26_mittel": 0.0416,
+     "ueberrendite26_median": 0.0092,
+     "ueberrendite52_mittel": 0.0882,
+     "ueberrendite52_median": 0.0441,
+     "fehlalarme": 0.4449
+    },
+    "2018": {
+     "signale": 206,
+     "titel": 74,
+     "mit_vorlauf52": 206,
+     "trefferquote": 0.1796,
+     "ueberrendite26_mittel": 0.0176,
+     "ueberrendite26_median": 0.0023,
+     "ueberrendite52_mittel": -0.0013,
+     "ueberrendite52_median": -0.0066,
+     "fehlalarme": 0.5146
+    },
+    "2019": {
+     "signale": 274,
+     "titel": 103,
+     "mit_vorlauf52": 274,
+     "trefferquote": 0.135,
+     "ueberrendite26_mittel": -0.0256,
+     "ueberrendite26_median": -0.0198,
+     "ueberrendite52_mittel": -0.0416,
+     "ueberrendite52_median": -0.044,
+     "fehlalarme": 0.5584
+    },
+    "2020": {
+     "signale": 385,
+     "titel": 129,
+     "mit_vorlauf52": 385,
+     "trefferquote": 0.1558,
+     "ueberrendite26_mittel": 0.0555,
+     "ueberrendite26_median": -0.007,
+     "ueberrendite52_mittel": 0.0701,
+     "ueberrendite52_median": -0.0083,
+     "fehlalarme": 0.5117
+    },
+    "2021": {
+     "signale": 350,
+     "titel": 135,
+     "mit_vorlauf52": 350,
+     "trefferquote": 0.2086,
+     "ueberrendite26_mittel": -0.0035,
+     "ueberrendite26_median": -0.0138,
+     "ueberrendite52_mittel": 0.0212,
+     "ueberrendite52_median": 0.0056,
+     "fehlalarme": 0.48
+    },
     "2022": {
-     "signale": 168,
-     "titel": 147,
-     "mit_vorlauf52": 168,
-     "trefferquote": 0.1905,
-     "ueberrendite26_mittel": 0.048,
-     "ueberrendite26_median": -0.0037,
-     "ueberrendite52_mittel": 0.0714,
-     "ueberrendite52_median": -0.0235,
-     "fehlalarme": 0.5774
+     "signale": 455,
+     "titel": 166,
+     "mit_vorlauf52": 455,
+     "trefferquote": 0.1692,
+     "ueberrendite26_mittel": 0.0296,
+     "ueberrendite26_median": 0.0119,
+     "ueberrendite52_mittel": 0.0388,
+     "ueberrendite52_median": -0.006,
+     "fehlalarme": 0.5077
     },
     "2023": {
-     "signale": 630,
-     "titel": 210,
-     "mit_vorlauf52": 630,
-     "trefferquote": 0.1619,
-     "ueberrendite26_mittel": 0.0041,
-     "ueberrendite26_median": -0.0231,
-     "ueberrendite52_mittel": 0.021,
-     "ueberrendite52_median": -0.0427,
-     "fehlalarme": 0.5698
+     "signale": 538,
+     "titel": 180,
+     "mit_vorlauf52": 538,
+     "trefferquote": 0.1654,
+     "ueberrendite26_mittel": -0.0011,
+     "ueberrendite26_median": -0.0341,
+     "ueberrendite52_mittel": 0.0226,
+     "ueberrendite52_median": -0.0553,
+     "fehlalarme": 0.5725
     },
     "2024": {
-     "signale": 526,
-     "titel": 179,
-     "mit_vorlauf52": 526,
-     "trefferquote": 0.1711,
-     "ueberrendite26_mittel": -0.0264,
-     "ueberrendite26_median": -0.0294,
-     "ueberrendite52_mittel": 0.0052,
-     "ueberrendite52_median": -0.0409,
-     "fehlalarme": 0.5703
+     "signale": 465,
+     "titel": 156,
+     "mit_vorlauf52": 465,
+     "trefferquote": 0.1957,
+     "ueberrendite26_mittel": -0.0113,
+     "ueberrendite26_median": -0.0233,
+     "ueberrendite52_mittel": 0.0361,
+     "ueberrendite52_median": -0.0057,
+     "fehlalarme": 0.5118
     },
     "2025": {
-     "signale": 486,
-     "titel": 158,
-     "mit_vorlauf52": 372,
-     "trefferquote": 0.2554,
-     "ueberrendite26_mittel": 0.0907,
-     "ueberrendite26_median": 0.0158,
-     "ueberrendite52_mittel": 0.278,
-     "ueberrendite52_median": 0.0582,
-     "fehlalarme": 0.414
+     "signale": 443,
+     "titel": 141,
+     "mit_vorlauf52": 338,
+     "trefferquote": 0.2544,
+     "ueberrendite26_mittel": 0.1003,
+     "ueberrendite26_median": 0.0267,
+     "ueberrendite52_mittel": 0.2515,
+     "ueberrendite52_median": 0.0568,
+     "fehlalarme": 0.4083
     },
     "2026": {
-     "signale": 362,
-     "titel": 151,
+     "signale": 330,
+     "titel": 138,
      "mit_vorlauf52": 0,
      "trefferquote": null,
-     "ueberrendite26_mittel": 0.102,
-     "ueberrendite26_median": -0.004,
+     "ueberrendite26_mittel": 0.0749,
+     "ueberrendite26_median": -0.0061,
      "ueberrendite52_mittel": null,
      "ueberrendite52_median": null,
      "fehlalarme": null
     }
    },
-   "messbar": 5402,
-   "besteht": false
+   "messbar": 13041,
+   "besteht_v1": false,
+   "regel_v2": {
+    "alle": {
+     "entwicklung": {
+      "faelle": 3567,
+      "treffer": 707,
+      "trefferquote": 0.1982,
+      "basisrate": 0.1991,
+      "p": 0.5572,
+      "erfuellt": false,
+      "grund": "nicht ueber der Basisrate"
+     },
+     "pruefung": {
+      "faelle": 803,
+      "treffer": 177,
+      "trefferquote": 0.2204,
+      "basisrate": 0.1993,
+      "p": 0.0738,
+      "erfuellt": false,
+      "grund": "Zufall nicht ausgeschlossen (p >= 0,05)"
+     }
+    },
+    "zykliker": {
+     "entwicklung": {
+      "faelle": 765,
+      "treffer": 197,
+      "trefferquote": 0.2575,
+      "basisrate": 0.2319,
+      "p": 0.0521,
+      "erfuellt": false,
+      "grund": "Zufall nicht ausgeschlossen (p >= 0,05)"
+     },
+     "pruefung": {
+      "faelle": 151,
+      "treffer": 48,
+      "trefferquote": 0.3179,
+      "basisrate": 0.2915,
+      "p": 0.2639,
+      "erfuellt": false,
+      "grund": "Zufall nicht ausgeschlossen (p >= 0,05)"
+     }
+    },
+    "uebrige": {
+     "entwicklung": {
+      "faelle": 2802,
+      "treffer": 510,
+      "trefferquote": 0.182,
+      "basisrate": 0.191,
+      "p": 0.8915,
+      "erfuellt": false,
+      "grund": "nicht ueber der Basisrate"
+     },
+     "pruefung": {
+      "faelle": 652,
+      "treffer": 129,
+      "trefferquote": 0.1979,
+      "basisrate": 0.1746,
+      "p": 0.067,
+      "erfuellt": false,
+      "grund": "Zufall nicht ausgeschlossen (p >= 0,05)"
+     }
+    }
+   },
+   "besteht": {
+    "alle": false,
+    "zykliker": false,
+    "uebrige": false
+   }
   },
   "U": {
    "gesamt": {
-    "signale": 1989,
-    "titel": 465,
-    "mit_vorlauf52": 1426,
-    "trefferquote": 0.2125,
-    "ueberrendite26_mittel": 0.0374,
-    "ueberrendite26_median": -0.0006,
-    "ueberrendite52_mittel": 0.1101,
-    "ueberrendite52_median": -0.0019,
-    "fehlalarme": 0.5035
+    "signale": 4587,
+    "titel": 485,
+    "mit_vorlauf52": 4022,
+    "trefferquote": 0.2026,
+    "ueberrendite26_mittel": 0.0263,
+    "ueberrendite26_median": 0.0027,
+    "ueberrendite52_mittel": 0.0582,
+    "ueberrendite52_median": 0.0013,
+    "fehlalarme": 0.4955
    },
    "entwicklung": {
-    "signale": 789,
-    "titel": 362,
-    "mit_vorlauf52": 789,
-    "trefferquote": 0.1825,
-    "ueberrendite26_mittel": 0.016,
-    "ueberrendite26_median": -0.015,
-    "ueberrendite52_mittel": 0.0389,
-    "ueberrendite52_median": -0.0191,
-    "fehlalarme": 0.5311
+    "signale": 3387,
+    "titel": 455,
+    "mit_vorlauf52": 3385,
+    "trefferquote": 0.1938,
+    "ueberrendite26_mittel": 0.0183,
+    "ueberrendite26_median": 0.0018,
+    "ueberrendite52_mittel": 0.032,
+    "ueberrendite52_median": -0.0003,
+    "fehlalarme": 0.5004
    },
    "pruefung": {
     "signale": 1200,
@@ -285,76 +664,186 @@
     "mit_vorlauf52": 637,
     "trefferquote": 0.2496,
     "ueberrendite26_mittel": 0.0559,
-    "ueberrendite26_median": 0.0072,
-    "ueberrendite52_mittel": 0.1983,
-    "ueberrendite52_median": 0.0164,
+    "ueberrendite26_median": 0.0071,
+    "ueberrendite52_mittel": 0.1974,
+    "ueberrendite52_median": 0.015,
     "fehlalarme": 0.4694
    },
    "zykliker": {
-    "signale": 426,
-    "titel": 101,
-    "mit_vorlauf52": 275,
-    "trefferquote": 0.2727,
-    "ueberrendite26_mittel": 0.1139,
-    "ueberrendite26_median": -0.0071,
-    "ueberrendite52_mittel": 0.2588,
-    "ueberrendite52_median": -0.0006,
-    "fehlalarme": 0.5055
+    "signale": 878,
+    "titel": 104,
+    "mit_vorlauf52": 725,
+    "trefferquote": 0.2317,
+    "ueberrendite26_mittel": 0.0525,
+    "ueberrendite26_median": -0.0057,
+    "ueberrendite52_mittel": 0.0972,
+    "ueberrendite52_median": -0.0299,
+    "fehlalarme": 0.5393
    },
    "uebrige": {
-    "signale": 1563,
-    "titel": 364,
-    "mit_vorlauf52": 1151,
-    "trefferquote": 0.1981,
-    "ueberrendite26_mittel": 0.0188,
-    "ueberrendite26_median": 0.0,
-    "ueberrendite52_mittel": 0.0746,
-    "ueberrendite52_median": -0.0023,
-    "fehlalarme": 0.503
+    "signale": 3709,
+    "titel": 381,
+    "mit_vorlauf52": 3297,
+    "trefferquote": 0.1962,
+    "ueberrendite26_mittel": 0.0204,
+    "ueberrendite26_median": 0.0041,
+    "ueberrendite52_mittel": 0.0497,
+    "ueberrendite52_median": 0.0055,
+    "fehlalarme": 0.4859
    },
    "je_jahr": {
+    "2011": {
+     "signale": 81,
+     "titel": 63,
+     "mit_vorlauf52": 81,
+     "trefferquote": 0.1605,
+     "ueberrendite26_mittel": -0.0143,
+     "ueberrendite26_median": -0.0295,
+     "ueberrendite52_mittel": 0.0129,
+     "ueberrendite52_median": 0.0023,
+     "fehlalarme": 0.4938
+    },
+    "2012": {
+     "signale": 100,
+     "titel": 68,
+     "mit_vorlauf52": 100,
+     "trefferquote": 0.21,
+     "ueberrendite26_mittel": 0.0425,
+     "ueberrendite26_median": 0.013,
+     "ueberrendite52_mittel": 0.0494,
+     "ueberrendite52_median": 0.0229,
+     "fehlalarme": 0.41
+    },
+    "2013": {
+     "signale": 236,
+     "titel": 148,
+     "mit_vorlauf52": 235,
+     "trefferquote": 0.183,
+     "ueberrendite26_mittel": 0.011,
+     "ueberrendite26_median": 0.0009,
+     "ueberrendite52_mittel": 0.0113,
+     "ueberrendite52_median": -0.019,
+     "fehlalarme": 0.5489
+    },
+    "2014": {
+     "signale": 289,
+     "titel": 164,
+     "mit_vorlauf52": 289,
+     "trefferquote": 0.2353,
+     "ueberrendite26_mittel": 0.0275,
+     "ueberrendite26_median": 0.0088,
+     "ueberrendite52_mittel": 0.0504,
+     "ueberrendite52_median": 0.0296,
+     "fehlalarme": 0.4394
+    },
+    "2015": {
+     "signale": 166,
+     "titel": 111,
+     "mit_vorlauf52": 166,
+     "trefferquote": 0.2289,
+     "ueberrendite26_mittel": 0.001,
+     "ueberrendite26_median": 0.0156,
+     "ueberrendite52_mittel": 0.0051,
+     "ueberrendite52_median": 0.0023,
+     "fehlalarme": 0.5
+    },
+    "2016": {
+     "signale": 249,
+     "titel": 150,
+     "mit_vorlauf52": 249,
+     "trefferquote": 0.2129,
+     "ueberrendite26_mittel": 0.0369,
+     "ueberrendite26_median": 0.0169,
+     "ueberrendite52_mittel": 0.0821,
+     "ueberrendite52_median": 0.0307,
+     "fehlalarme": 0.4137
+    },
+    "2017": {
+     "signale": 357,
+     "titel": 152,
+     "mit_vorlauf52": 357,
+     "trefferquote": 0.1821,
+     "ueberrendite26_mittel": 0.0277,
+     "ueberrendite26_median": 0.0076,
+     "ueberrendite52_mittel": 0.0491,
+     "ueberrendite52_median": 0.0091,
+     "fehlalarme": 0.479
+    },
+    "2018": {
+     "signale": 302,
+     "titel": 157,
+     "mit_vorlauf52": 301,
+     "trefferquote": 0.196,
+     "ueberrendite26_mittel": -0.0025,
+     "ueberrendite26_median": -0.0012,
+     "ueberrendite52_mittel": -0.01,
+     "ueberrendite52_median": -0.0075,
+     "fehlalarme": 0.515
+    },
+    "2019": {
+     "signale": 217,
+     "titel": 139,
+     "mit_vorlauf52": 217,
+     "trefferquote": 0.2304,
+     "ueberrendite26_mittel": 0.0188,
+     "ueberrendite26_median": 0.0323,
+     "ueberrendite52_mittel": 0.0338,
+     "ueberrendite52_median": 0.0044,
+     "fehlalarme": 0.4839
+    },
+    "2020": {
+     "signale": 259,
+     "titel": 166,
+     "mit_vorlauf52": 259,
+     "trefferquote": 0.1429,
+     "ueberrendite26_mittel": 0.003,
+     "ueberrendite26_median": -0.0517,
+     "ueberrendite52_mittel": 0.0278,
+     "ueberrendite52_median": -0.0482,
+     "fehlalarme": 0.5328
+    },
     "2021": {
-     "signale": 280,
-     "titel": 233,
-     "mit_vorlauf52": 280,
-     "trefferquote": 0.1679,
-     "ueberrendite26_mittel": 0.0189,
-     "ueberrendite26_median": -0.0098,
-     "ueberrendite52_mittel": 0.0261,
-     "ueberrendite52_median": -0.0074,
-     "fehlalarme": 0.5143
+     "signale": 605,
+     "titel": 321,
+     "mit_vorlauf52": 605,
+     "trefferquote": 0.1769,
+     "ueberrendite26_mittel": 0.0279,
+     "ueberrendite26_median": 0.0059,
+     "ueberrendite52_mittel": 0.017,
+     "ueberrendite52_median": -0.0195,
+     "fehlalarme": 0.5289
     },
     "2022": {
-     "signale": 234,
-     "titel": 148,
-     "mit_vorlauf52": 234,
-     "trefferquote": 0.1667,
-     "ueberrendite26_mittel": 0.0084,
-     "ueberrendite26_median": -0.0192,
-     "ueberrendite52_mittel": 0.0465,
-     "ueberrendite52_median": -0.037,
-     "fehlalarme": 0.5812
+     "signale": 247,
+     "titel": 155,
+     "mit_vorlauf52": 247,
+     "trefferquote": 0.1741,
+     "ueberrendite26_mittel": 0.0097,
+     "ueberrendite26_median": -0.0206,
+     "ueberrendite52_mittel": 0.0481,
+     "ueberrendite52_median": -0.0322,
+     "fehlalarme": 0.5709
     },
     "2023": {
-     "signale": 275,
-     "titel": 176,
-     "mit_vorlauf52": 275,
-     "trefferquote": 0.2109,
-     "ueberrendite26_mittel": 0.0195,
-     "ueberrendite26_median": -0.0155,
-     "ueberrendite52_mittel": 0.0455,
-     "ueberrendite52_median": -0.0057,
-     "fehlalarme": 0.5055
+     "signale": 279,
+     "titel": 177,
+     "mit_vorlauf52": 279,
+     "trefferquote": 0.2115,
+     "ueberrendite26_mittel": 0.0199,
+     "ueberrendite26_median": -0.0175,
+     "ueberrendite52_mittel": 0.0456,
+     "ueberrendite52_median": -0.0073,
+     "fehlalarme": 0.5054
     },
     "2024": {
      "signale": 364,
      "titel": 218,
      "mit_vorlauf52": 364,
      "trefferquote": 0.2445,
-     "ueberrendite26_mittel": 0.0449,
-     "ueberrendite26_median": 0.0084,
-     "ueberrendite52_mittel": 0.1608,
-     "ueberrendite52_median": 0.0136,
+     "ueberrendite26_mittel": 0.0445,
+     "ueberrendite26_median": 0.0083,
+     "ueberrendite52_mittel": 0.1605,
+     "ueberrendite52_median": 0.0131,
      "fehlalarme": 0.4725
     },
     "2025": {
@@ -362,10 +851,10 @@
      "titel": 284,
      "mit_vorlauf52": 273,
      "trefferquote": 0.2564,
-     "ueberrendite26_mittel": 0.0604,
-     "ueberrendite26_median": 0.0033,
-     "ueberrendite52_mittel": 0.2483,
-     "ueberrendite52_median": 0.0219,
+     "ueberrendite26_mittel": 0.0608,
+     "ueberrendite26_median": 0.0032,
+     "ueberrendite52_mittel": 0.2467,
+     "ueberrendite52_median": 0.0198,
      "fehlalarme": 0.4652
     },
     "2026": {
@@ -373,15 +862,82 @@
      "titel": 262,
      "mit_vorlauf52": 0,
      "trefferquote": null,
-     "ueberrendite26_mittel": 0.0725,
-     "ueberrendite26_median": 0.0207,
+     "ueberrendite26_mittel": 0.0721,
+     "ueberrendite26_median": 0.0203,
      "ueberrendite52_mittel": null,
      "ueberrendite52_median": null,
      "fehlalarme": null
     }
    },
-   "messbar": 9103,
-   "besteht": false
+   "messbar": 21631,
+   "besteht_v1": false,
+   "regel_v2": {
+    "alle": {
+     "entwicklung": {
+      "faelle": 3385,
+      "treffer": 656,
+      "trefferquote": 0.1938,
+      "basisrate": 0.1991,
+      "p": 0.7841,
+      "erfuellt": false,
+      "grund": "nicht ueber der Basisrate"
+     },
+     "pruefung": {
+      "faelle": 637,
+      "treffer": 159,
+      "trefferquote": 0.2496,
+      "basisrate": 0.1993,
+      "p": 0.0011,
+      "erfuellt": true,
+      "grund": null
+     }
+    },
+    "zykliker": {
+     "entwicklung": {
+      "faelle": 604,
+      "treffer": 129,
+      "trefferquote": 0.2136,
+      "basisrate": 0.2319,
+      "p": 0.8679,
+      "erfuellt": false,
+      "grund": "nicht ueber der Basisrate"
+     },
+     "pruefung": {
+      "faelle": 121,
+      "treffer": 39,
+      "trefferquote": 0.3223,
+      "basisrate": 0.2915,
+      "p": 0.2566,
+      "erfuellt": false,
+      "grund": "Zufall nicht ausgeschlossen (p >= 0,05)"
+     }
+    },
+    "uebrige": {
+     "entwicklung": {
+      "faelle": 2781,
+      "treffer": 527,
+      "trefferquote": 0.1895,
+      "basisrate": 0.191,
+      "p": 0.5865,
+      "erfuellt": false,
+      "grund": "nicht ueber der Basisrate"
+     },
+     "pruefung": {
+      "faelle": 516,
+      "treffer": 120,
+      "trefferquote": 0.2326,
+      "basisrate": 0.1746,
+      "p": 0.0005,
+      "erfuellt": true,
+      "grund": null
+     }
+    }
+   },
+   "besteht": {
+    "alle": false,
+    "zykliker": false,
+    "uebrige": false
+   }
   },
   "G": {
    "status": "offen",
@@ -389,114 +945,224 @@
   },
   "K": {
    "gesamt": {
-    "signale": 4615,
-    "titel": 501,
-    "mit_vorlauf52": 3699,
-    "trefferquote": 0.2063,
-    "ueberrendite26_mittel": 0.0454,
-    "ueberrendite26_median": 0.0054,
-    "ueberrendite52_mittel": 0.0992,
-    "ueberrendite52_median": 0.0043,
-    "fehlalarme": 0.4901
+    "signale": 13105,
+    "titel": 502,
+    "mit_vorlauf52": 12189,
+    "trefferquote": 0.198,
+    "ueberrendite26_mittel": 0.0262,
+    "ueberrendite26_median": 0.0024,
+    "ueberrendite52_mittel": 0.0521,
+    "ueberrendite52_median": -0.0006,
+    "fehlalarme": 0.5018
    },
    "entwicklung": {
-    "signale": 2042,
-    "titel": 488,
-    "mit_vorlauf52": 2042,
-    "trefferquote": 0.2047,
-    "ueberrendite26_mittel": 0.037,
-    "ueberrendite26_median": 0.0072,
-    "ueberrendite52_mittel": 0.0823,
-    "ueberrendite52_median": 0.002,
-    "fehlalarme": 0.4961
+    "signale": 10531,
+    "titel": 494,
+    "mit_vorlauf52": 10531,
+    "trefferquote": 0.1965,
+    "ueberrendite26_mittel": 0.0208,
+    "ueberrendite26_median": 0.0025,
+    "ueberrendite52_mittel": 0.0416,
+    "ueberrendite52_median": -0.0018,
+    "fehlalarme": 0.5049
    },
    "pruefung": {
-    "signale": 2573,
-    "titel": 499,
-    "mit_vorlauf52": 1657,
-    "trefferquote": 0.2082,
-    "ueberrendite26_mittel": 0.0535,
-    "ueberrendite26_median": 0.0019,
-    "ueberrendite52_mittel": 0.1201,
-    "ueberrendite52_median": 0.0058,
-    "fehlalarme": 0.4828
+    "signale": 2574,
+    "titel": 500,
+    "mit_vorlauf52": 1658,
+    "trefferquote": 0.2081,
+    "ueberrendite26_mittel": 0.053,
+    "ueberrendite26_median": 0.0012,
+    "ueberrendite52_mittel": 0.119,
+    "ueberrendite52_median": 0.0067,
+    "fehlalarme": 0.4825
    },
    "zykliker": {
-    "signale": 985,
+    "signale": 2569,
     "titel": 106,
-    "mit_vorlauf52": 762,
-    "trefferquote": 0.2743,
-    "ueberrendite26_mittel": 0.114,
-    "ueberrendite26_median": 0.0206,
-    "ueberrendite52_mittel": 0.2228,
-    "ueberrendite52_median": 0.0091,
-    "fehlalarme": 0.4895
+    "mit_vorlauf52": 2346,
+    "trefferquote": 0.2353,
+    "ueberrendite26_mittel": 0.0506,
+    "ueberrendite26_median": -0.0025,
+    "ueberrendite52_mittel": 0.0927,
+    "ueberrendite52_median": -0.02,
+    "fehlalarme": 0.532
    },
    "uebrige": {
-    "signale": 3630,
-    "titel": 395,
-    "mit_vorlauf52": 2937,
-    "trefferquote": 0.1886,
-    "ueberrendite26_mittel": 0.0271,
-    "ueberrendite26_median": 0.0029,
-    "ueberrendite52_mittel": 0.0671,
-    "ueberrendite52_median": 0.0038,
-    "fehlalarme": 0.4903
+    "signale": 10536,
+    "titel": 396,
+    "mit_vorlauf52": 9843,
+    "trefferquote": 0.1892,
+    "ueberrendite26_mittel": 0.0203,
+    "ueberrendite26_median": 0.0034,
+    "ueberrendite52_mittel": 0.0424,
+    "ueberrendite52_median": 0.0019,
+    "fehlalarme": 0.4947
    },
    "je_jahr": {
+    "2011": {
+     "signale": 295,
+     "titel": 216,
+     "mit_vorlauf52": 295,
+     "trefferquote": 0.1356,
+     "ueberrendite26_mittel": -0.0087,
+     "ueberrendite26_median": -0.0222,
+     "ueberrendite52_mittel": -0.0003,
+     "ueberrendite52_median": -0.041,
+     "fehlalarme": 0.5966
+    },
+    "2012": {
+     "signale": 851,
+     "titel": 388,
+     "mit_vorlauf52": 851,
+     "trefferquote": 0.1962,
+     "ueberrendite26_mittel": 0.0009,
+     "ueberrendite26_median": -0.0154,
+     "ueberrendite52_mittel": 0.0364,
+     "ueberrendite52_median": -0.0058,
+     "fehlalarme": 0.5135
+    },
+    "2013": {
+     "signale": 883,
+     "titel": 357,
+     "mit_vorlauf52": 883,
+     "trefferquote": 0.2254,
+     "ueberrendite26_mittel": 0.0426,
+     "ueberrendite26_median": 0.0108,
+     "ueberrendite52_mittel": 0.0644,
+     "ueberrendite52_median": 0.0133,
+     "fehlalarme": 0.4643
+    },
+    "2014": {
+     "signale": 896,
+     "titel": 392,
+     "mit_vorlauf52": 896,
+     "trefferquote": 0.1975,
+     "ueberrendite26_mittel": 0.0012,
+     "ueberrendite26_median": 0.0004,
+     "ueberrendite52_mittel": 0.012,
+     "ueberrendite52_median": -0.0032,
+     "fehlalarme": 0.51
+    },
+    "2015": {
+     "signale": 805,
+     "titel": 353,
+     "mit_vorlauf52": 805,
+     "trefferquote": 0.1739,
+     "ueberrendite26_mittel": 0.0057,
+     "ueberrendite26_median": 0.0067,
+     "ueberrendite52_mittel": -0.0094,
+     "ueberrendite52_median": -0.0128,
+     "fehlalarme": 0.5329
+    },
+    "2016": {
+     "signale": 914,
+     "titel": 419,
+     "mit_vorlauf52": 914,
+     "trefferquote": 0.1751,
+     "ueberrendite26_mittel": 0.0068,
+     "ueberrendite26_median": -0.0141,
+     "ueberrendite52_mittel": 0.0314,
+     "ueberrendite52_median": -0.0113,
+     "fehlalarme": 0.5274
+    },
+    "2017": {
+     "signale": 931,
+     "titel": 400,
+     "mit_vorlauf52": 931,
+     "trefferquote": 0.2019,
+     "ueberrendite26_mittel": 0.031,
+     "ueberrendite26_median": 0.0197,
+     "ueberrendite52_mittel": 0.0476,
+     "ueberrendite52_median": 0.0134,
+     "fehlalarme": 0.4812
+    },
+    "2018": {
+     "signale": 786,
+     "titel": 375,
+     "mit_vorlauf52": 786,
+     "trefferquote": 0.2036,
+     "ueberrendite26_mittel": 0.0175,
+     "ueberrendite26_median": 0.0039,
+     "ueberrendite52_mittel": 0.001,
+     "ueberrendite52_median": -0.0105,
+     "fehlalarme": 0.5178
+    },
+    "2019": {
+     "signale": 945,
+     "titel": 422,
+     "mit_vorlauf52": 945,
+     "trefferquote": 0.2032,
+     "ueberrendite26_mittel": 0.0182,
+     "ueberrendite26_median": 0.012,
+     "ueberrendite52_mittel": 0.0683,
+     "ueberrendite52_median": 0.022,
+     "fehlalarme": 0.4487
+    },
+    "2020": {
+     "signale": 694,
+     "titel": 375,
+     "mit_vorlauf52": 694,
+     "trefferquote": 0.1816,
+     "ueberrendite26_mittel": 0.0401,
+     "ueberrendite26_median": -0.0063,
+     "ueberrendite52_mittel": 0.0406,
+     "ueberrendite52_median": -0.0243,
+     "fehlalarme": 0.536
+    },
     "2021": {
-     "signale": 485,
-     "titel": 334,
-     "mit_vorlauf52": 485,
-     "trefferquote": 0.1567,
-     "ueberrendite26_mittel": 0.0001,
-     "ueberrendite26_median": -0.0289,
-     "ueberrendite52_mittel": 0.0031,
-     "ueberrendite52_median": -0.0263,
-     "fehlalarme": 0.5505
+     "signale": 973,
+     "titel": 427,
+     "mit_vorlauf52": 973,
+     "trefferquote": 0.1809,
+     "ueberrendite26_mittel": 0.0078,
+     "ueberrendite26_median": -0.0137,
+     "ueberrendite52_mittel": 0.0155,
+     "ueberrendite52_median": -0.0222,
+     "fehlalarme": 0.5416
     },
     "2022": {
      "signale": 613,
-     "titel": 363,
+     "titel": 364,
      "mit_vorlauf52": 613,
      "trefferquote": 0.1485,
-     "ueberrendite26_mittel": 0.0222,
-     "ueberrendite26_median": 0.005,
-     "ueberrendite52_mittel": 0.0279,
-     "ueberrendite52_median": -0.0142,
-     "fehlalarme": 0.54
+     "ueberrendite26_mittel": 0.0227,
+     "ueberrendite26_median": 0.0057,
+     "ueberrendite52_mittel": 0.0274,
+     "ueberrendite52_median": -0.0143,
+     "fehlalarme": 0.5416
     },
     "2023": {
-     "signale": 944,
-     "titel": 413,
-     "mit_vorlauf52": 944,
-     "trefferquote": 0.2659,
-     "ueberrendite26_mittel": 0.0656,
-     "ueberrendite26_median": 0.028,
-     "ueberrendite52_mittel": 0.1583,
-     "ueberrendite52_median": 0.0504,
-     "fehlalarme": 0.4396
+     "signale": 945,
+     "titel": 414,
+     "mit_vorlauf52": 945,
+     "trefferquote": 0.2677,
+     "ueberrendite26_mittel": 0.0659,
+     "ueberrendite26_median": 0.0281,
+     "ueberrendite52_mittel": 0.1572,
+     "ueberrendite52_median": 0.0492,
+     "fehlalarme": 0.4402
     },
     "2024": {
-     "signale": 986,
-     "titel": 432,
-     "mit_vorlauf52": 986,
-     "trefferquote": 0.212,
-     "ueberrendite26_mittel": 0.0235,
-     "ueberrendite26_median": 0.005,
-     "ueberrendite52_mittel": 0.0933,
-     "ueberrendite52_median": 0.0142,
-     "fehlalarme": 0.4686
+     "signale": 987,
+     "titel": 433,
+     "mit_vorlauf52": 987,
+     "trefferquote": 0.2118,
+     "ueberrendite26_mittel": 0.0228,
+     "ueberrendite26_median": 0.0047,
+     "ueberrendite52_mittel": 0.0926,
+     "ueberrendite52_median": 0.0137,
+     "fehlalarme": 0.4681
     },
     "2025": {
      "signale": 919,
-     "titel": 419,
+     "titel": 420,
      "mit_vorlauf52": 671,
      "trefferquote": 0.2027,
-     "ueberrendite26_mittel": 0.0787,
-     "ueberrendite26_median": 0.0035,
-     "ueberrendite52_mittel": 0.1594,
-     "ueberrendite52_median": -0.0023,
+     "ueberrendite26_mittel": 0.0785,
+     "ueberrendite26_median": 0.0025,
+     "ueberrendite52_mittel": 0.1577,
+     "ueberrendite52_median": -0.0047,
      "fehlalarme": 0.5037
     },
     "2026": {
@@ -504,38 +1170,105 @@
      "titel": 361,
      "mit_vorlauf52": 0,
      "trefferquote": null,
-     "ueberrendite26_mittel": 0.0838,
-     "ueberrendite26_median": -0.0326,
+     "ueberrendite26_mittel": 0.0829,
+     "ueberrendite26_median": -0.0334,
      "ueberrendite52_mittel": null,
      "ueberrendite52_median": null,
      "fehlalarme": null
     }
    },
-   "messbar": 10417,
-   "besteht": true
+   "messbar": 28824,
+   "besteht_v1": false,
+   "regel_v2": {
+    "alle": {
+     "entwicklung": {
+      "faelle": 10531,
+      "treffer": 2069,
+      "trefferquote": 0.1965,
+      "basisrate": 0.1991,
+      "p": 0.7504,
+      "erfuellt": false,
+      "grund": "nicht ueber der Basisrate"
+     },
+     "pruefung": {
+      "faelle": 1658,
+      "treffer": 345,
+      "trefferquote": 0.2081,
+      "basisrate": 0.1993,
+      "p": 0.1921,
+      "erfuellt": false,
+      "grund": "Zufall nicht ausgeschlossen (p >= 0,05)"
+     }
+    },
+    "zykliker": {
+     "entwicklung": {
+      "faelle": 2007,
+      "treffer": 448,
+      "trefferquote": 0.2232,
+      "basisrate": 0.2319,
+      "p": 0.8278,
+      "erfuellt": false,
+      "grund": "nicht ueber der Basisrate"
+     },
+     "pruefung": {
+      "faelle": 339,
+      "treffer": 104,
+      "trefferquote": 0.3068,
+      "basisrate": 0.2915,
+      "p": 0.286,
+      "erfuellt": false,
+      "grund": "Zufall nicht ausgeschlossen (p >= 0,05)"
+     }
+    },
+    "uebrige": {
+     "entwicklung": {
+      "faelle": 8524,
+      "treffer": 1621,
+      "trefferquote": 0.1902,
+      "basisrate": 0.191,
+      "p": 0.5802,
+      "erfuellt": false,
+      "grund": "nicht ueber der Basisrate"
+     },
+     "pruefung": {
+      "faelle": 1319,
+      "treffer": 241,
+      "trefferquote": 0.1827,
+      "basisrate": 0.1746,
+      "p": 0.2287,
+      "erfuellt": false,
+      "grund": "Zufall nicht ausgeschlossen (p >= 0,05)"
+     }
+    }
+   },
+   "besteht": {
+    "alle": false,
+    "zykliker": false,
+    "uebrige": false
+   }
   },
   "B": {
    "gesamt": {
-    "signale": 118,
-    "titel": 106,
-    "mit_vorlauf52": 61,
-    "trefferquote": 0.3607,
-    "ueberrendite26_mittel": 0.1151,
-    "ueberrendite26_median": 0.0822,
-    "ueberrendite52_mittel": 0.2255,
-    "ueberrendite52_median": 0.0531,
-    "fehlalarme": 0.3934
+    "signale": 243,
+    "titel": 176,
+    "mit_vorlauf52": 178,
+    "trefferquote": 0.2865,
+    "ueberrendite26_mittel": 0.0818,
+    "ueberrendite26_median": 0.0763,
+    "ueberrendite52_mittel": 0.1157,
+    "ueberrendite52_median": 0.0462,
+    "fehlalarme": 0.4101
    },
    "entwicklung": {
-    "signale": 54,
-    "titel": 50,
-    "mit_vorlauf52": 53,
-    "trefferquote": 0.3396,
-    "ueberrendite26_mittel": 0.1018,
-    "ueberrendite26_median": 0.0632,
-    "ueberrendite52_mittel": 0.2167,
-    "ueberrendite52_median": 0.0519,
-    "fehlalarme": 0.4151
+    "signale": 179,
+    "titel": 126,
+    "mit_vorlauf52": 170,
+    "trefferquote": 0.2765,
+    "ueberrendite26_mittel": 0.0761,
+    "ueberrendite26_median": 0.0688,
+    "ueberrendite52_mittel": 0.108,
+    "ueberrendite52_median": 0.0444,
+    "fehlalarme": 0.4176
    },
    "pruefung": {
     "signale": 64,
@@ -543,54 +1276,131 @@
     "mit_vorlauf52": 8,
     "trefferquote": 0.5,
     "ueberrendite26_mittel": 0.2031,
-    "ueberrendite26_median": 0.2129,
-    "ueberrendite52_mittel": 0.2835,
-    "ueberrendite52_median": 0.3634,
+    "ueberrendite26_median": 0.2128,
+    "ueberrendite52_mittel": 0.2811,
+    "ueberrendite52_median": 0.361,
     "fehlalarme": 0.25
    },
    "zykliker": {
-    "signale": 18,
-    "titel": 18,
-    "mit_vorlauf52": 7,
-    "trefferquote": 0.5714,
-    "ueberrendite26_mittel": 0.1373,
-    "ueberrendite26_median": 0.2342,
-    "ueberrendite52_mittel": 0.2766,
-    "ueberrendite52_median": 0.4359,
-    "fehlalarme": 0.1429
+    "signale": 31,
+    "titel": 24,
+    "mit_vorlauf52": 20,
+    "trefferquote": 0.35,
+    "ueberrendite26_mittel": 0.0967,
+    "ueberrendite26_median": 0.137,
+    "ueberrendite52_mittel": 0.1194,
+    "ueberrendite52_median": 0.0278,
+    "fehlalarme": 0.45
    },
    "uebrige": {
-    "signale": 100,
-    "titel": 88,
-    "mit_vorlauf52": 54,
-    "trefferquote": 0.3333,
-    "ueberrendite26_mittel": 0.1122,
-    "ueberrendite26_median": 0.0811,
-    "ueberrendite52_mittel": 0.2188,
-    "ueberrendite52_median": 0.0501,
-    "fehlalarme": 0.4259
+    "signale": 212,
+    "titel": 152,
+    "mit_vorlauf52": 158,
+    "trefferquote": 0.2785,
+    "ueberrendite26_mittel": 0.0799,
+    "ueberrendite26_median": 0.0716,
+    "ueberrendite52_mittel": 0.1153,
+    "ueberrendite52_median": 0.0493,
+    "fehlalarme": 0.4051
    },
    "je_jahr": {
+    "2012": {
+     "signale": 11,
+     "titel": 11,
+     "mit_vorlauf52": 10,
+     "trefferquote": 0.1,
+     "ueberrendite26_mittel": 0.0113,
+     "ueberrendite26_median": -0.001,
+     "ueberrendite52_mittel": -0.085,
+     "ueberrendite52_median": -0.0861,
+     "fehlalarme": 0.7
+    },
+    "2013": {
+     "signale": 19,
+     "titel": 19,
+     "mit_vorlauf52": 17,
+     "trefferquote": 0.0588,
+     "ueberrendite26_mittel": -0.0046,
+     "ueberrendite26_median": -0.0357,
+     "ueberrendite52_mittel": -0.0796,
+     "ueberrendite52_median": -0.1739,
+     "fehlalarme": 0.6471
+    },
+    "2015": {
+     "signale": 6,
+     "titel": 6,
+     "mit_vorlauf52": 6,
+     "trefferquote": 0.3333,
+     "ueberrendite26_mittel": 0.0929,
+     "ueberrendite26_median": 0.0448,
+     "ueberrendite52_mittel": 0.1297,
+     "ueberrendite52_median": 0.1182,
+     "fehlalarme": 0.0
+    },
+    "2016": {
+     "signale": 32,
+     "titel": 32,
+     "mit_vorlauf52": 30,
+     "trefferquote": 0.2667,
+     "ueberrendite26_mittel": 0.1244,
+     "ueberrendite26_median": 0.1323,
+     "ueberrendite52_mittel": 0.1515,
+     "ueberrendite52_median": 0.1105,
+     "fehlalarme": 0.2667
+    },
+    "2017": {
+     "signale": 15,
+     "titel": 15,
+     "mit_vorlauf52": 13,
+     "trefferquote": 0.3846,
+     "ueberrendite26_mittel": 0.0559,
+     "ueberrendite26_median": 0.0882,
+     "ueberrendite52_mittel": 0.1497,
+     "ueberrendite52_median": 0.0792,
+     "fehlalarme": 0.3846
+    },
+    "2018": {
+     "signale": 6,
+     "titel": 6,
+     "mit_vorlauf52": 6,
+     "trefferquote": 0.6667,
+     "ueberrendite26_mittel": 0.1325,
+     "ueberrendite26_median": 0.1183,
+     "ueberrendite52_mittel": 0.1849,
+     "ueberrendite52_median": 0.2006,
+     "fehlalarme": 0.1667
+    },
+    "2020": {
+     "signale": 16,
+     "titel": 16,
+     "mit_vorlauf52": 16,
+     "trefferquote": 0.25,
+     "ueberrendite26_mittel": 0.0401,
+     "ueberrendite26_median": 0.0653,
+     "ueberrendite52_mittel": 0.0329,
+     "ueberrendite52_median": 0.0159,
+     "fehlalarme": 0.4375
+    },
     "2021": {
-     "signale": 18,
-     "titel": 18,
-     "mit_vorlauf52": 18,
-     "trefferquote": 0.0556,
-     "ueberrendite26_mittel": -0.089,
-     "ueberrendite26_median": -0.0538,
-     "ueberrendite52_mittel": -0.0726,
-     "ueberrendite52_median": -0.069,
-     "fehlalarme": 0.7222
+     "signale": 38,
+     "titel": 38,
+     "mit_vorlauf52": 37,
+     "trefferquote": 0.1351,
+     "ueberrendite26_mittel": -0.0151,
+     "ueberrendite26_median": -0.0276,
+     "ueberrendite52_mittel": -0.0303,
+     "ueberrendite52_median": -0.0394,
+     "fehlalarme": 0.6216
     },
     "2022": {
      "signale": 5,
      "titel": 5,
      "mit_vorlauf52": 5,
      "trefferquote": 0.4,
-     "ueberrendite26_mittel": 0.1925,
-     "ueberrendite26_median": 0.1707,
-     "ueberrendite52_mittel": 0.0707,
-     "ueberrendite52_median": 0.0519,
+     "ueberrendite26_mittel": 0.1936,
+     "ueberrendite26_median": 0.1718,
+     "ueberrendite52_mittel": 0.0708,
+     "ueberrendite52_median": 0.052,
      "fehlalarme": 0.2
     },
     "2023": {
@@ -599,9 +1409,9 @@
      "mit_vorlauf52": 30,
      "trefferquote": 0.5,
      "ueberrendite26_mittel": 0.2012,
-     "ueberrendite26_median": 0.1023,
-     "ueberrendite52_mittel": 0.4146,
-     "ueberrendite52_median": 0.2377,
+     "ueberrendite26_median": 0.102,
+     "ueberrendite52_mittel": 0.4138,
+     "ueberrendite52_median": 0.2369,
      "fehlalarme": 0.2667
     },
     "2025": {
@@ -610,9 +1420,9 @@
      "mit_vorlauf52": 8,
      "trefferquote": 0.5,
      "ueberrendite26_mittel": 0.2031,
-     "ueberrendite26_median": 0.2129,
-     "ueberrendite52_mittel": 0.2835,
-     "ueberrendite52_median": 0.3634,
+     "ueberrendite26_median": 0.2128,
+     "ueberrendite52_mittel": 0.2811,
+     "ueberrendite52_median": 0.361,
      "fehlalarme": 0.25
     },
     "2026": {
@@ -627,97 +1437,274 @@
      "fehlalarme": null
     }
    },
-   "messbar": 6169,
-   "besteht": true
+   "messbar": 13597,
+   "besteht_v1": true,
+   "regel_v2": {
+    "alle": {
+     "entwicklung": {
+      "faelle": 170,
+      "treffer": 47,
+      "trefferquote": 0.2765,
+      "basisrate": 0.1991,
+      "p": 0.0093,
+      "erfuellt": true,
+      "grund": null
+     },
+     "pruefung": {
+      "faelle": 8,
+      "treffer": 4,
+      "trefferquote": 0.5,
+      "basisrate": 0.1993,
+      "p": 0.0556,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     }
+    },
+    "zykliker": {
+     "entwicklung": {
+      "faelle": 15,
+      "treffer": 3,
+      "trefferquote": 0.2,
+      "basisrate": 0.2319,
+      "p": 0.7114,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     },
+     "pruefung": {
+      "faelle": 5,
+      "treffer": 4,
+      "trefferquote": 0.8,
+      "basisrate": 0.2915,
+      "p": 0.0277,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     }
+    },
+    "uebrige": {
+     "entwicklung": {
+      "faelle": 155,
+      "treffer": 44,
+      "trefferquote": 0.2839,
+      "basisrate": 0.191,
+      "p": 0.0033,
+      "erfuellt": true,
+      "grund": null
+     },
+     "pruefung": {
+      "faelle": 3,
+      "treffer": 0,
+      "trefferquote": 0.0,
+      "basisrate": 0.1746,
+      "p": 1.0,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     }
+    }
+   },
+   "besteht": {
+    "alle": false,
+    "zykliker": false,
+    "uebrige": false
+   }
   },
   "M+U": {
    "gesamt": {
-    "signale": 206,
-    "titel": 167,
-    "mit_vorlauf52": 144,
-    "trefferquote": 0.25,
-    "ueberrendite26_mittel": 0.0469,
-    "ueberrendite26_median": -0.0059,
-    "ueberrendite52_mittel": 0.2185,
-    "ueberrendite52_median": 0.0086,
-    "fehlalarme": 0.4931
+    "signale": 398,
+    "titel": 226,
+    "mit_vorlauf52": 336,
+    "trefferquote": 0.2202,
+    "ueberrendite26_mittel": 0.0419,
+    "ueberrendite26_median": 0.017,
+    "ueberrendite52_mittel": 0.1048,
+    "ueberrendite52_median": 0.0035,
+    "fehlalarme": 0.494
    },
    "entwicklung": {
-    "signale": 75,
-    "titel": 73,
-    "mit_vorlauf52": 75,
-    "trefferquote": 0.2,
-    "ueberrendite26_mittel": 0.0495,
-    "ueberrendite26_median": -0.0033,
-    "ueberrendite52_mittel": 0.0981,
-    "ueberrendite52_median": -0.0229,
-    "fehlalarme": 0.52
+    "signale": 267,
+    "titel": 170,
+    "mit_vorlauf52": 267,
+    "trefferquote": 0.1985,
+    "ueberrendite26_mittel": 0.0411,
+    "ueberrendite26_median": 0.0189,
+    "ueberrendite52_mittel": 0.0419,
+    "ueberrendite52_median": -0.0003,
+    "fehlalarme": 0.5019
    },
    "pruefung": {
     "signale": 131,
     "titel": 117,
     "mit_vorlauf52": 69,
     "trefferquote": 0.3043,
-    "ueberrendite26_mittel": 0.0447,
+    "ueberrendite26_mittel": 0.0446,
     "ueberrendite26_median": -0.0226,
-    "ueberrendite52_mittel": 0.3494,
-    "ueberrendite52_median": 0.0368,
+    "ueberrendite52_mittel": 0.3486,
+    "ueberrendite52_median": 0.0366,
     "fehlalarme": 0.4638
    },
    "zykliker": {
-    "signale": 44,
-    "titel": 36,
-    "mit_vorlauf52": 29,
-    "trefferquote": 0.2759,
-    "ueberrendite26_mittel": 0.0396,
-    "ueberrendite26_median": -0.111,
-    "ueberrendite52_mittel": 0.3689,
-    "ueberrendite52_median": -0.1735,
-    "fehlalarme": 0.6552
+    "signale": 83,
+    "titel": 53,
+    "mit_vorlauf52": 68,
+    "trefferquote": 0.2206,
+    "ueberrendite26_mittel": 0.0272,
+    "ueberrendite26_median": -0.006,
+    "ueberrendite52_mittel": 0.1274,
+    "ueberrendite52_median": -0.1185,
+    "fehlalarme": 0.6176
    },
    "uebrige": {
-    "signale": 162,
-    "titel": 131,
-    "mit_vorlauf52": 115,
-    "trefferquote": 0.2435,
-    "ueberrendite26_mittel": 0.0488,
-    "ueberrendite26_median": 0.0052,
-    "ueberrendite52_mittel": 0.1806,
-    "ueberrendite52_median": 0.036,
-    "fehlalarme": 0.4522
+    "signale": 315,
+    "titel": 173,
+    "mit_vorlauf52": 268,
+    "trefferquote": 0.2201,
+    "ueberrendite26_mittel": 0.0458,
+    "ueberrendite26_median": 0.0231,
+    "ueberrendite52_mittel": 0.0991,
+    "ueberrendite52_median": 0.0228,
+    "fehlalarme": 0.4627
    },
    "je_jahr": {
+    "2011": {
+     "signale": 2,
+     "titel": 2,
+     "mit_vorlauf52": 2,
+     "trefferquote": 0.5,
+     "ueberrendite26_mittel": 0.0993,
+     "ueberrendite26_median": 0.0993,
+     "ueberrendite52_mittel": 0.0909,
+     "ueberrendite52_median": 0.0909,
+     "fehlalarme": 0.5
+    },
+    "2012": {
+     "signale": 2,
+     "titel": 2,
+     "mit_vorlauf52": 2,
+     "trefferquote": 0.5,
+     "ueberrendite26_mittel": 0.1193,
+     "ueberrendite26_median": 0.1193,
+     "ueberrendite52_mittel": 0.1832,
+     "ueberrendite52_median": 0.1832,
+     "fehlalarme": 0.0
+    },
+    "2013": {
+     "signale": 18,
+     "titel": 18,
+     "mit_vorlauf52": 18,
+     "trefferquote": 0.1667,
+     "ueberrendite26_mittel": 0.0002,
+     "ueberrendite26_median": -0.0244,
+     "ueberrendite52_mittel": 0.0299,
+     "ueberrendite52_median": -0.0475,
+     "fehlalarme": 0.6111
+    },
+    "2014": {
+     "signale": 21,
+     "titel": 20,
+     "mit_vorlauf52": 21,
+     "trefferquote": 0.1905,
+     "ueberrendite26_mittel": 0.0476,
+     "ueberrendite26_median": 0.0463,
+     "ueberrendite52_mittel": 0.011,
+     "ueberrendite52_median": 0.0154,
+     "fehlalarme": 0.4762
+    },
+    "2015": {
+     "signale": 18,
+     "titel": 14,
+     "mit_vorlauf52": 18,
+     "trefferquote": 0.2778,
+     "ueberrendite26_mittel": 0.0826,
+     "ueberrendite26_median": 0.12,
+     "ueberrendite52_mittel": 0.084,
+     "ueberrendite52_median": 0.1041,
+     "fehlalarme": 0.2778
+    },
+    "2016": {
+     "signale": 13,
+     "titel": 13,
+     "mit_vorlauf52": 13,
+     "trefferquote": 0.3846,
+     "ueberrendite26_mittel": 0.1038,
+     "ueberrendite26_median": -0.0071,
+     "ueberrendite52_mittel": 0.2014,
+     "ueberrendite52_median": 0.0817,
+     "fehlalarme": 0.3077
+    },
+    "2017": {
+     "signale": 25,
+     "titel": 18,
+     "mit_vorlauf52": 25,
+     "trefferquote": 0.12,
+     "ueberrendite26_mittel": 0.0344,
+     "ueberrendite26_median": 0.0425,
+     "ueberrendite52_mittel": 0.0057,
+     "ueberrendite52_median": -0.0028,
+     "fehlalarme": 0.52
+    },
+    "2018": {
+     "signale": 24,
+     "titel": 13,
+     "mit_vorlauf52": 24,
+     "trefferquote": 0.2083,
+     "ueberrendite26_mittel": 0.0053,
+     "ueberrendite26_median": -0.0223,
+     "ueberrendite52_mittel": -0.036,
+     "ueberrendite52_median": -0.0021,
+     "fehlalarme": 0.5417
+    },
+    "2019": {
+     "signale": 12,
+     "titel": 12,
+     "mit_vorlauf52": 12,
+     "trefferquote": 0.25,
+     "ueberrendite26_mittel": -0.0775,
+     "ueberrendite26_median": -0.104,
+     "ueberrendite52_mittel": -0.072,
+     "ueberrendite52_median": -0.1602,
+     "fehlalarme": 0.5833
+    },
+    "2020": {
+     "signale": 20,
+     "titel": 19,
+     "mit_vorlauf52": 20,
+     "trefferquote": 0.25,
+     "ueberrendite26_mittel": 0.0497,
+     "ueberrendite26_median": 0.0235,
+     "ueberrendite52_mittel": 0.0406,
+     "ueberrendite52_median": 0.1085,
+     "fehlalarme": 0.4
+    },
     "2021": {
-     "signale": 33,
-     "titel": 33,
-     "mit_vorlauf52": 33,
-     "trefferquote": 0.1515,
-     "ueberrendite26_mittel": 0.0313,
-     "ueberrendite26_median": -0.0047,
-     "ueberrendite52_mittel": 0.0135,
-     "ueberrendite52_median": -0.0293,
-     "fehlalarme": 0.5455
+     "signale": 69,
+     "titel": 66,
+     "mit_vorlauf52": 69,
+     "trefferquote": 0.1159,
+     "ueberrendite26_mittel": 0.0432,
+     "ueberrendite26_median": 0.0124,
+     "ueberrendite52_mittel": -0.0079,
+     "ueberrendite52_median": -0.0521,
+     "fehlalarme": 0.5942
     },
     "2022": {
-     "signale": 15,
-     "titel": 15,
-     "mit_vorlauf52": 15,
-     "trefferquote": 0.1333,
-     "ueberrendite26_mittel": 0.0167,
-     "ueberrendite26_median": -0.0448,
-     "ueberrendite52_mittel": 0.1577,
-     "ueberrendite52_median": -0.1583,
-     "fehlalarme": 0.6667
+     "signale": 16,
+     "titel": 16,
+     "mit_vorlauf52": 16,
+     "trefferquote": 0.125,
+     "ueberrendite26_mittel": 0.0136,
+     "ueberrendite26_median": -0.0437,
+     "ueberrendite52_mittel": 0.1572,
+     "ueberrendite52_median": -0.1388,
+     "fehlalarme": 0.625
     },
     "2023": {
      "signale": 27,
      "titel": 27,
      "mit_vorlauf52": 27,
      "trefferquote": 0.2963,
-     "ueberrendite26_mittel": 0.0899,
-     "ueberrendite26_median": 0.0168,
-     "ueberrendite52_mittel": 0.1684,
-     "ueberrendite52_median": 0.036,
+     "ueberrendite26_mittel": 0.09,
+     "ueberrendite26_median": 0.0166,
+     "ueberrendite52_mittel": 0.1678,
+     "ueberrendite52_median": 0.0353,
      "fehlalarme": 0.4074
     },
     "2024": {
@@ -725,10 +1712,10 @@
      "titel": 34,
      "mit_vorlauf52": 37,
      "trefferquote": 0.2703,
-     "ueberrendite26_mittel": -0.0214,
-     "ueberrendite26_median": -0.0524,
-     "ueberrendite52_mittel": 0.1386,
-     "ueberrendite52_median": 0.0362,
+     "ueberrendite26_mittel": -0.0217,
+     "ueberrendite26_median": -0.052,
+     "ueberrendite52_mittel": 0.1383,
+     "ueberrendite52_median": 0.0361,
      "fehlalarme": 0.4595
     },
     "2025": {
@@ -736,10 +1723,10 @@
      "titel": 42,
      "mit_vorlauf52": 32,
      "trefferquote": 0.3438,
-     "ueberrendite26_mittel": 0.097,
-     "ueberrendite26_median": 0.0476,
-     "ueberrendite52_mittel": 0.5932,
-     "ueberrendite52_median": 0.0454,
+     "ueberrendite26_mittel": 0.0972,
+     "ueberrendite26_median": 0.0475,
+     "ueberrendite52_mittel": 0.5917,
+     "ueberrendite52_median": 0.043,
      "fehlalarme": 0.4688
     },
     "2026": {
@@ -747,220 +1734,574 @@
      "titel": 51,
      "mit_vorlauf52": 0,
      "trefferquote": null,
-     "ueberrendite26_mittel": 0.0699,
-     "ueberrendite26_median": -0.2082,
+     "ueberrendite26_mittel": 0.0694,
+     "ueberrendite26_median": -0.2087,
      "ueberrendite52_mittel": null,
      "ueberrendite52_median": null,
      "fehlalarme": null
     }
    },
-   "messbar": 8609,
-   "besteht": false
+   "messbar": 20003,
+   "besteht_v1": false,
+   "regel_v2": {
+    "alle": {
+     "entwicklung": {
+      "faelle": 267,
+      "treffer": 53,
+      "trefferquote": 0.1985,
+      "basisrate": 0.1991,
+      "p": 0.5335,
+      "erfuellt": false,
+      "grund": "nicht ueber der Basisrate"
+     },
+     "pruefung": {
+      "faelle": 69,
+      "treffer": 21,
+      "trefferquote": 0.3043,
+      "basisrate": 0.1993,
+      "p": 0.025,
+      "erfuellt": true,
+      "grund": null
+     }
+    },
+    "zykliker": {
+     "entwicklung": {
+      "faelle": 55,
+      "treffer": 10,
+      "trefferquote": 0.1818,
+      "basisrate": 0.2319,
+      "p": 0.8516,
+      "erfuellt": false,
+      "grund": "nicht ueber der Basisrate"
+     },
+     "pruefung": {
+      "faelle": 13,
+      "treffer": 5,
+      "trefferquote": 0.3846,
+      "basisrate": 0.2915,
+      "p": 0.3204,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     }
+    },
+    "uebrige": {
+     "entwicklung": {
+      "faelle": 212,
+      "treffer": 43,
+      "trefferquote": 0.2028,
+      "basisrate": 0.191,
+      "p": 0.3568,
+      "erfuellt": false,
+      "grund": "Zufall nicht ausgeschlossen (p >= 0,05)"
+     },
+     "pruefung": {
+      "faelle": 56,
+      "treffer": 16,
+      "trefferquote": 0.2857,
+      "basisrate": 0.1746,
+      "p": 0.0271,
+      "erfuellt": true,
+      "grund": null
+     }
+    }
+   },
+   "besteht": {
+    "alle": false,
+    "zykliker": false,
+    "uebrige": false
+   }
   },
   "M+T": {
    "gesamt": {
-    "signale": 222,
-    "titel": 175,
-    "mit_vorlauf52": 160,
-    "trefferquote": 0.225,
-    "ueberrendite26_mittel": 0.0527,
-    "ueberrendite26_median": -0.0215,
-    "ueberrendite52_mittel": 0.1771,
-    "ueberrendite52_median": 0.0127,
-    "fehlalarme": 0.4562
+    "signale": 469,
+    "titel": 233,
+    "mit_vorlauf52": 414,
+    "trefferquote": 0.2053,
+    "ueberrendite26_mittel": 0.0272,
+    "ueberrendite26_median": -0.0182,
+    "ueberrendite52_mittel": 0.05,
+    "ueberrendite52_median": 0.0,
+    "fehlalarme": 0.4976
    },
    "entwicklung": {
-    "signale": 63,
-    "titel": 63,
-    "mit_vorlauf52": 63,
-    "trefferquote": 0.1429,
-    "ueberrendite26_mittel": 0.0556,
-    "ueberrendite26_median": -0.0296,
-    "ueberrendite52_mittel": 0.0332,
-    "ueberrendite52_median": 0.0078,
-    "fehlalarme": 0.4603
+    "signale": 317,
+    "titel": 183,
+    "mit_vorlauf52": 316,
+    "trefferquote": 0.1772,
+    "ueberrendite26_mittel": 0.018,
+    "ueberrendite26_median": -0.0182,
+    "ueberrendite52_mittel": 0.0035,
+    "ueberrendite52_median": -0.0121,
+    "fehlalarme": 0.5095
    },
    "pruefung": {
-    "signale": 159,
-    "titel": 127,
-    "mit_vorlauf52": 97,
-    "trefferquote": 0.2784,
-    "ueberrendite26_mittel": 0.0513,
-    "ueberrendite26_median": -0.0186,
-    "ueberrendite52_mittel": 0.2705,
-    "ueberrendite52_median": 0.0241,
-    "fehlalarme": 0.4536
+    "signale": 152,
+    "titel": 119,
+    "mit_vorlauf52": 98,
+    "trefferquote": 0.2959,
+    "ueberrendite26_mittel": 0.0512,
+    "ueberrendite26_median": -0.0187,
+    "ueberrendite52_mittel": 0.1999,
+    "ueberrendite52_median": 0.0183,
+    "fehlalarme": 0.4592
    },
    "zykliker": {
-    "signale": 41,
-    "titel": 32,
-    "mit_vorlauf52": 28,
-    "trefferquote": 0.4286,
-    "ueberrendite26_mittel": 0.1245,
-    "ueberrendite26_median": -0.0681,
-    "ueberrendite52_mittel": 0.4982,
-    "ueberrendite52_median": 0.1788,
-    "fehlalarme": 0.3214
+    "signale": 104,
+    "titel": 44,
+    "mit_vorlauf52": 89,
+    "trefferquote": 0.2584,
+    "ueberrendite26_mittel": 0.0464,
+    "ueberrendite26_median": -0.0453,
+    "ueberrendite52_mittel": 0.1644,
+    "ueberrendite52_median": 0.0055,
+    "fehlalarme": 0.4944
    },
    "uebrige": {
-    "signale": 181,
-    "titel": 143,
-    "mit_vorlauf52": 132,
-    "trefferquote": 0.1818,
-    "ueberrendite26_mittel": 0.0366,
-    "ueberrendite26_median": -0.0184,
-    "ueberrendite52_mittel": 0.109,
-    "ueberrendite52_median": 0.0075,
-    "fehlalarme": 0.4848
+    "signale": 365,
+    "titel": 189,
+    "mit_vorlauf52": 325,
+    "trefferquote": 0.1908,
+    "ueberrendite26_mittel": 0.0218,
+    "ueberrendite26_median": -0.0103,
+    "ueberrendite52_mittel": 0.0187,
+    "ueberrendite52_median": 0.0,
+    "fehlalarme": 0.4985
    },
    "je_jahr": {
+    "2011": {
+     "signale": 1,
+     "titel": 1,
+     "mit_vorlauf52": 1,
+     "trefferquote": 0.0,
+     "ueberrendite26_mittel": -0.0824,
+     "ueberrendite26_median": -0.0824,
+     "ueberrendite52_mittel": -0.1033,
+     "ueberrendite52_median": -0.1033,
+     "fehlalarme": 1.0
+    },
+    "2012": {
+     "signale": 9,
+     "titel": 9,
+     "mit_vorlauf52": 9,
+     "trefferquote": 0.0,
+     "ueberrendite26_mittel": -0.0575,
+     "ueberrendite26_median": -0.0069,
+     "ueberrendite52_mittel": -0.079,
+     "ueberrendite52_median": -0.1328,
+     "fehlalarme": 0.6667
+    },
+    "2013": {
+     "signale": 21,
+     "titel": 18,
+     "mit_vorlauf52": 21,
+     "trefferquote": 0.1905,
+     "ueberrendite26_mittel": 0.0229,
+     "ueberrendite26_median": 0.0092,
+     "ueberrendite52_mittel": 0.0567,
+     "ueberrendite52_median": -0.019,
+     "fehlalarme": 0.5238
+    },
+    "2014": {
+     "signale": 21,
+     "titel": 20,
+     "mit_vorlauf52": 21,
+     "trefferquote": 0.1905,
+     "ueberrendite26_mittel": 0.0082,
+     "ueberrendite26_median": 0.0257,
+     "ueberrendite52_mittel": -0.0146,
+     "ueberrendite52_median": -0.0009,
+     "fehlalarme": 0.5238
+    },
+    "2015": {
+     "signale": 31,
+     "titel": 25,
+     "mit_vorlauf52": 31,
+     "trefferquote": 0.3226,
+     "ueberrendite26_mittel": 0.0746,
+     "ueberrendite26_median": 0.0778,
+     "ueberrendite52_mittel": 0.096,
+     "ueberrendite52_median": 0.1124,
+     "fehlalarme": 0.2258
+    },
+    "2016": {
+     "signale": 18,
+     "titel": 17,
+     "mit_vorlauf52": 17,
+     "trefferquote": 0.2941,
+     "ueberrendite26_mittel": 0.0723,
+     "ueberrendite26_median": -0.0312,
+     "ueberrendite52_mittel": 0.1181,
+     "ueberrendite52_median": -0.0567,
+     "fehlalarme": 0.5882
+    },
+    "2017": {
+     "signale": 30,
+     "titel": 24,
+     "mit_vorlauf52": 30,
+     "trefferquote": 0.2667,
+     "ueberrendite26_mittel": 0.0429,
+     "ueberrendite26_median": 0.0444,
+     "ueberrendite52_mittel": 0.0642,
+     "ueberrendite52_median": 0.0757,
+     "fehlalarme": 0.4
+    },
+    "2018": {
+     "signale": 13,
+     "titel": 10,
+     "mit_vorlauf52": 13,
+     "trefferquote": 0.1538,
+     "ueberrendite26_mittel": 0.0202,
+     "ueberrendite26_median": -0.0027,
+     "ueberrendite52_mittel": 0.0247,
+     "ueberrendite52_median": 0.0865,
+     "fehlalarme": 0.4615
+    },
+    "2019": {
+     "signale": 18,
+     "titel": 18,
+     "mit_vorlauf52": 18,
+     "trefferquote": 0.0,
+     "ueberrendite26_mittel": -0.0747,
+     "ueberrendite26_median": -0.0904,
+     "ueberrendite52_mittel": -0.1533,
+     "ueberrendite52_median": -0.1992,
+     "fehlalarme": 0.7778
+    },
+    "2020": {
+     "signale": 32,
+     "titel": 26,
+     "mit_vorlauf52": 32,
+     "trefferquote": 0.0938,
+     "ueberrendite26_mittel": -0.0332,
+     "ueberrendite26_median": -0.084,
+     "ueberrendite52_mittel": -0.1031,
+     "ueberrendite52_median": -0.1452,
+     "fehlalarme": 0.6875
+    },
+    "2021": {
+     "signale": 49,
+     "titel": 48,
+     "mit_vorlauf52": 49,
+     "trefferquote": 0.1633,
+     "ueberrendite26_mittel": -0.005,
+     "ueberrendite26_median": -0.0229,
+     "ueberrendite52_mittel": -0.0047,
+     "ueberrendite52_median": -0.0282,
+     "fehlalarme": 0.5306
+    },
     "2022": {
-     "signale": 5,
-     "titel": 5,
-     "mit_vorlauf52": 5,
-     "trefferquote": 0.2,
-     "ueberrendite26_mittel": -0.0177,
-     "ueberrendite26_median": -0.0712,
-     "ueberrendite52_mittel": -0.0678,
-     "ueberrendite52_median": -0.1286,
-     "fehlalarme": 0.6
+     "signale": 22,
+     "titel": 22,
+     "mit_vorlauf52": 22,
+     "trefferquote": 0.1818,
+     "ueberrendite26_mittel": 0.0387,
+     "ueberrendite26_median": 0.0002,
+     "ueberrendite52_mittel": -0.0129,
+     "ueberrendite52_median": -0.0662,
+     "fehlalarme": 0.5455
     },
     "2023": {
-     "signale": 58,
-     "titel": 58,
-     "mit_vorlauf52": 58,
-     "trefferquote": 0.1379,
-     "ueberrendite26_mittel": 0.0619,
-     "ueberrendite26_median": -0.0181,
-     "ueberrendite52_mittel": 0.0419,
-     "ueberrendite52_median": 0.0091,
-     "fehlalarme": 0.4483
+     "signale": 52,
+     "titel": 48,
+     "mit_vorlauf52": 52,
+     "trefferquote": 0.1538,
+     "ueberrendite26_mittel": 0.0453,
+     "ueberrendite26_median": -0.0375,
+     "ueberrendite52_mittel": 0.0074,
+     "ueberrendite52_median": 0.0082,
+     "fehlalarme": 0.4423
     },
     "2024": {
-     "signale": 61,
-     "titel": 56,
-     "mit_vorlauf52": 61,
-     "trefferquote": 0.2623,
-     "ueberrendite26_mittel": -0.0542,
-     "ueberrendite26_median": -0.075,
-     "ueberrendite52_mittel": 0.003,
-     "ueberrendite52_median": -0.0055,
-     "fehlalarme": 0.5082
+     "signale": 62,
+     "titel": 57,
+     "mit_vorlauf52": 62,
+     "trefferquote": 0.2581,
+     "ueberrendite26_mittel": -0.0654,
+     "ueberrendite26_median": -0.086,
+     "ueberrendite52_mittel": -0.0116,
+     "ueberrendite52_median": -0.0206,
+     "fehlalarme": 0.5323
     },
     "2025": {
-     "signale": 46,
-     "titel": 46,
+     "signale": 44,
+     "titel": 44,
      "mit_vorlauf52": 36,
-     "trefferquote": 0.3056,
-     "ueberrendite26_mittel": 0.1597,
-     "ueberrendite26_median": 0.0487,
-     "ueberrendite52_mittel": 0.7238,
-     "ueberrendite52_median": 0.0783,
-     "fehlalarme": 0.3611
+     "trefferquote": 0.3611,
+     "ueberrendite26_mittel": 0.1923,
+     "ueberrendite26_median": 0.0783,
+     "ueberrendite52_mittel": 0.5642,
+     "ueberrendite52_median": 0.1331,
+     "fehlalarme": 0.3333
     },
     "2026": {
-     "signale": 52,
-     "titel": 50,
+     "signale": 46,
+     "titel": 46,
      "mit_vorlauf52": 0,
      "trefferquote": null,
-     "ueberrendite26_mittel": 0.1477,
-     "ueberrendite26_median": 0.0339,
+     "ueberrendite26_mittel": 0.1243,
+     "ueberrendite26_median": -0.0203,
      "ueberrendite52_mittel": null,
      "ueberrendite52_median": null,
      "fehlalarme": null
     }
    },
-   "messbar": 6508,
-   "besteht": false
+   "messbar": 13635,
+   "besteht_v1": false,
+   "regel_v2": {
+    "alle": {
+     "entwicklung": {
+      "faelle": 316,
+      "treffer": 56,
+      "trefferquote": 0.1772,
+      "basisrate": 0.1991,
+      "p": 0.8518,
+      "erfuellt": false,
+      "grund": "nicht ueber der Basisrate"
+     },
+     "pruefung": {
+      "faelle": 98,
+      "treffer": 29,
+      "trefferquote": 0.2959,
+      "basisrate": 0.1993,
+      "p": 0.0145,
+      "erfuellt": true,
+      "grund": null
+     }
+    },
+    "zykliker": {
+     "entwicklung": {
+      "faelle": 68,
+      "treffer": 13,
+      "trefferquote": 0.1912,
+      "basisrate": 0.2319,
+      "p": 0.8255,
+      "erfuellt": false,
+      "grund": "nicht ueber der Basisrate"
+     },
+     "pruefung": {
+      "faelle": 21,
+      "treffer": 10,
+      "trefferquote": 0.4762,
+      "basisrate": 0.2915,
+      "p": 0.0566,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     }
+    },
+    "uebrige": {
+     "entwicklung": {
+      "faelle": 248,
+      "treffer": 43,
+      "trefferquote": 0.1734,
+      "basisrate": 0.191,
+      "p": 0.7821,
+      "erfuellt": false,
+      "grund": "nicht ueber der Basisrate"
+     },
+     "pruefung": {
+      "faelle": 77,
+      "treffer": 19,
+      "trefferquote": 0.2468,
+      "basisrate": 0.1746,
+      "p": 0.069,
+      "erfuellt": false,
+      "grund": "Zufall nicht ausgeschlossen (p >= 0,05)"
+     }
+    }
+   },
+   "besteht": {
+    "alle": false,
+    "zykliker": false,
+    "uebrige": false
+   }
   },
   "M+U+K": {
    "gesamt": {
-    "signale": 122,
-    "titel": 105,
-    "mit_vorlauf52": 81,
-    "trefferquote": 0.321,
-    "ueberrendite26_mittel": 0.0602,
-    "ueberrendite26_median": 0.0133,
-    "ueberrendite52_mittel": 0.2541,
-    "ueberrendite52_median": 0.0429,
-    "fehlalarme": 0.4198
+    "signale": 242,
+    "titel": 160,
+    "mit_vorlauf52": 201,
+    "trefferquote": 0.2587,
+    "ueberrendite26_mittel": 0.0617,
+    "ueberrendite26_median": 0.0317,
+    "ueberrendite52_mittel": 0.1203,
+    "ueberrendite52_median": 0.0154,
+    "fehlalarme": 0.4677
    },
    "entwicklung": {
-    "signale": 41,
-    "titel": 39,
-    "mit_vorlauf52": 41,
-    "trefferquote": 0.2683,
-    "ueberrendite26_mittel": 0.0853,
-    "ueberrendite26_median": 0.0241,
-    "ueberrendite52_mittel": 0.2412,
-    "ueberrendite52_median": 0.0531,
-    "fehlalarme": 0.3902
+    "signale": 161,
+    "titel": 113,
+    "mit_vorlauf52": 161,
+    "trefferquote": 0.2298,
+    "ueberrendite26_mittel": 0.0686,
+    "ueberrendite26_median": 0.0366,
+    "ueberrendite52_mittel": 0.084,
+    "ueberrendite52_median": 0.0103,
+    "fehlalarme": 0.472
    },
    "pruefung": {
     "signale": 81,
     "titel": 74,
     "mit_vorlauf52": 40,
     "trefferquote": 0.375,
-    "ueberrendite26_mittel": 0.0392,
-    "ueberrendite26_median": -0.0474,
-    "ueberrendite52_mittel": 0.2673,
-    "ueberrendite52_median": 0.0395,
+    "ueberrendite26_mittel": 0.0391,
+    "ueberrendite26_median": -0.0485,
+    "ueberrendite52_mittel": 0.2664,
+    "ueberrendite52_median": 0.0383,
     "fehlalarme": 0.45
    },
    "zykliker": {
-    "signale": 22,
-    "titel": 21,
-    "mit_vorlauf52": 11,
-    "trefferquote": 0.1818,
-    "ueberrendite26_mittel": -0.093,
-    "ueberrendite26_median": -0.1735,
-    "ueberrendite52_mittel": -0.104,
-    "ueberrendite52_median": -0.1735,
-    "fehlalarme": 0.8182
+    "signale": 44,
+    "titel": 33,
+    "mit_vorlauf52": 33,
+    "trefferquote": 0.2424,
+    "ueberrendite26_mittel": 0.0067,
+    "ueberrendite26_median": 0.0142,
+    "ueberrendite52_mittel": -0.0437,
+    "ueberrendite52_median": -0.1555,
+    "fehlalarme": 0.6364
    },
    "uebrige": {
-    "signale": 100,
-    "titel": 84,
-    "mit_vorlauf52": 70,
-    "trefferquote": 0.3429,
-    "ueberrendite26_mittel": 0.0885,
-    "ueberrendite26_median": 0.0252,
-    "ueberrendite52_mittel": 0.3104,
-    "ueberrendite52_median": 0.0668,
-    "fehlalarme": 0.3571
+    "signale": 198,
+    "titel": 127,
+    "mit_vorlauf52": 168,
+    "trefferquote": 0.2619,
+    "ueberrendite26_mittel": 0.073,
+    "ueberrendite26_median": 0.0349,
+    "ueberrendite52_mittel": 0.1525,
+    "ueberrendite52_median": 0.0289,
+    "fehlalarme": 0.4345
    },
    "je_jahr": {
-    "2021": {
-     "signale": 18,
-     "titel": 18,
-     "mit_vorlauf52": 18,
+    "2012": {
+     "signale": 2,
+     "titel": 2,
+     "mit_vorlauf52": 2,
+     "trefferquote": 0.5,
+     "ueberrendite26_mittel": 0.1193,
+     "ueberrendite26_median": 0.1193,
+     "ueberrendite52_mittel": 0.1832,
+     "ueberrendite52_median": 0.1832,
+     "fehlalarme": 0.0
+    },
+    "2013": {
+     "signale": 12,
+     "titel": 12,
+     "mit_vorlauf52": 12,
+     "trefferquote": 0.25,
+     "ueberrendite26_mittel": 0.0145,
+     "ueberrendite26_median": 0.0019,
+     "ueberrendite52_mittel": 0.0559,
+     "ueberrendite52_median": -0.0606,
+     "fehlalarme": 0.5833
+    },
+    "2014": {
+     "signale": 12,
+     "titel": 12,
+     "mit_vorlauf52": 12,
      "trefferquote": 0.1667,
-     "ueberrendite26_mittel": 0.0063,
-     "ueberrendite26_median": -0.028,
-     "ueberrendite52_mittel": 0.046,
-     "ueberrendite52_median": 0.0214,
-     "fehlalarme": 0.4444
+     "ueberrendite26_mittel": 0.0784,
+     "ueberrendite26_median": 0.0753,
+     "ueberrendite52_mittel": 0.0439,
+     "ueberrendite52_median": 0.0232,
+     "fehlalarme": 0.4167
+    },
+    "2015": {
+     "signale": 10,
+     "titel": 8,
+     "mit_vorlauf52": 10,
+     "trefferquote": 0.2,
+     "ueberrendite26_mittel": 0.1094,
+     "ueberrendite26_median": 0.12,
+     "ueberrendite52_mittel": 0.0603,
+     "ueberrendite52_median": 0.0286,
+     "fehlalarme": 0.4
+    },
+    "2016": {
+     "signale": 9,
+     "titel": 9,
+     "mit_vorlauf52": 9,
+     "trefferquote": 0.4444,
+     "ueberrendite26_mittel": 0.1452,
+     "ueberrendite26_median": -0.0071,
+     "ueberrendite52_mittel": 0.2392,
+     "ueberrendite52_median": 0.1293,
+     "fehlalarme": 0.3333
+    },
+    "2017": {
+     "signale": 15,
+     "titel": 11,
+     "mit_vorlauf52": 15,
+     "trefferquote": 0.1333,
+     "ueberrendite26_mittel": 0.0743,
+     "ueberrendite26_median": 0.0718,
+     "ueberrendite52_mittel": 0.0735,
+     "ueberrendite52_median": 0.0659,
+     "fehlalarme": 0.4
+    },
+    "2018": {
+     "signale": 15,
+     "titel": 10,
+     "mit_vorlauf52": 15,
+     "trefferquote": 0.2,
+     "ueberrendite26_mittel": 0.015,
+     "ueberrendite26_median": -0.0254,
+     "ueberrendite52_mittel": -0.06,
+     "ueberrendite52_median": -0.0039,
+     "fehlalarme": 0.5333
+    },
+    "2019": {
+     "signale": 10,
+     "titel": 10,
+     "mit_vorlauf52": 10,
+     "trefferquote": 0.3,
+     "ueberrendite26_mittel": -0.0028,
+     "ueberrendite26_median": -0.0324,
+     "ueberrendite52_mittel": -0.0039,
+     "ueberrendite52_median": -0.0213,
+     "fehlalarme": 0.5
+    },
+    "2020": {
+     "signale": 10,
+     "titel": 10,
+     "mit_vorlauf52": 10,
+     "trefferquote": 0.3,
+     "ueberrendite26_mittel": 0.0511,
+     "ueberrendite26_median": 0.0184,
+     "ueberrendite52_mittel": 0.0329,
+     "ueberrendite52_median": 0.0642,
+     "fehlalarme": 0.4
+    },
+    "2021": {
+     "signale": 42,
+     "titel": 39,
+     "mit_vorlauf52": 42,
+     "trefferquote": 0.1429,
+     "ueberrendite26_mittel": 0.0504,
+     "ueberrendite26_median": 0.0182,
+     "ueberrendite52_mittel": -0.0117,
+     "ueberrendite52_median": -0.0536,
+     "fehlalarme": 0.619
     },
     "2022": {
-     "signale": 5,
-     "titel": 5,
-     "mit_vorlauf52": 5,
-     "trefferquote": 0.2,
-     "ueberrendite26_mittel": 0.1351,
-     "ueberrendite26_median": 0.0502,
-     "ueberrendite52_mittel": 0.6649,
-     "ueberrendite52_median": -0.2253,
-     "fehlalarme": 0.6
+     "signale": 6,
+     "titel": 6,
+     "mit_vorlauf52": 6,
+     "trefferquote": 0.1667,
+     "ueberrendite26_mittel": 0.1057,
+     "ueberrendite26_median": 0.0033,
+     "ueberrendite52_mittel": 0.5787,
+     "ueberrendite52_median": -0.0394,
+     "fehlalarme": 0.5
     },
     "2023": {
      "signale": 18,
      "titel": 18,
      "mit_vorlauf52": 18,
      "trefferquote": 0.3889,
-     "ueberrendite26_mittel": 0.1506,
-     "ueberrendite26_median": 0.1158,
-     "ueberrendite52_mittel": 0.3188,
-     "ueberrendite52_median": 0.1839,
+     "ueberrendite26_mittel": 0.1507,
+     "ueberrendite26_median": 0.1155,
+     "ueberrendite52_mittel": 0.3181,
+     "ueberrendite52_median": 0.1831,
      "fehlalarme": 0.2778
     },
     "2024": {
@@ -968,10 +2309,10 @@
      "titel": 19,
      "mit_vorlauf52": 19,
      "trefferquote": 0.3158,
-     "ueberrendite26_mittel": 0.0113,
-     "ueberrendite26_median": 0.0263,
-     "ueberrendite52_mittel": 0.1999,
-     "ueberrendite52_median": 0.0362,
+     "ueberrendite26_mittel": 0.011,
+     "ueberrendite26_median": 0.0268,
+     "ueberrendite52_mittel": 0.1996,
+     "ueberrendite52_median": 0.0361,
      "fehlalarme": 0.4211
     },
     "2025": {
@@ -980,9 +2321,9 @@
      "mit_vorlauf52": 21,
      "trefferquote": 0.4286,
      "ueberrendite26_mittel": 0.1087,
-     "ueberrendite26_median": 0.0112,
-     "ueberrendite52_mittel": 0.3283,
-     "ueberrendite52_median": 0.0429,
+     "ueberrendite26_median": 0.0111,
+     "ueberrendite52_mittel": 0.3269,
+     "ueberrendite52_median": 0.0405,
      "fehlalarme": 0.4762
     },
     "2026": {
@@ -990,38 +2331,105 @@
      "titel": 38,
      "mit_vorlauf52": 0,
      "trefferquote": null,
-     "ueberrendite26_mittel": -0.1503,
-     "ueberrendite26_median": -0.2238,
+     "ueberrendite26_mittel": -0.1508,
+     "ueberrendite26_median": -0.2243,
      "ueberrendite52_mittel": null,
      "ueberrendite52_median": null,
      "fehlalarme": null
     }
    },
-   "messbar": 9570,
-   "besteht": true
+   "messbar": 24783,
+   "besteht_v1": true,
+   "regel_v2": {
+    "alle": {
+     "entwicklung": {
+      "faelle": 161,
+      "treffer": 37,
+      "trefferquote": 0.2298,
+      "basisrate": 0.1991,
+      "p": 0.1885,
+      "erfuellt": false,
+      "grund": "Zufall nicht ausgeschlossen (p >= 0,05)"
+     },
+     "pruefung": {
+      "faelle": 40,
+      "treffer": 15,
+      "trefferquote": 0.375,
+      "basisrate": 0.1993,
+      "p": 0.0076,
+      "erfuellt": true,
+      "grund": null
+     }
+    },
+    "zykliker": {
+     "entwicklung": {
+      "faelle": 26,
+      "treffer": 7,
+      "trefferquote": 0.2692,
+      "basisrate": 0.2319,
+      "p": 0.3981,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     },
+     "pruefung": {
+      "faelle": 7,
+      "treffer": 1,
+      "trefferquote": 0.1429,
+      "basisrate": 0.2915,
+      "p": 0.9104,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     }
+    },
+    "uebrige": {
+     "entwicklung": {
+      "faelle": 135,
+      "treffer": 30,
+      "trefferquote": 0.2222,
+      "basisrate": 0.191,
+      "p": 0.2056,
+      "erfuellt": false,
+      "grund": "Zufall nicht ausgeschlossen (p >= 0,05)"
+     },
+     "pruefung": {
+      "faelle": 33,
+      "treffer": 14,
+      "trefferquote": 0.4242,
+      "basisrate": 0.1746,
+      "p": 0.0007,
+      "erfuellt": true,
+      "grund": null
+     }
+    }
+   },
+   "besteht": {
+    "alle": false,
+    "zykliker": false,
+    "uebrige": false
+   }
   },
   "M+U+B": {
    "gesamt": {
-    "signale": 16,
-    "titel": 16,
-    "mit_vorlauf52": 7,
-    "trefferquote": 0.2857,
-    "ueberrendite26_mittel": 0.0821,
-    "ueberrendite26_median": 0.1051,
-    "ueberrendite52_mittel": 0.2075,
-    "ueberrendite52_median": 0.2189,
-    "fehlalarme": 0.1429
+    "signale": 33,
+    "titel": 28,
+    "mit_vorlauf52": 24,
+    "trefferquote": 0.2917,
+    "ueberrendite26_mittel": 0.0956,
+    "ueberrendite26_median": 0.0973,
+    "ueberrendite52_mittel": 0.1349,
+    "ueberrendite52_median": 0.1092,
+    "fehlalarme": 0.2083
    },
    "entwicklung": {
-    "signale": 7,
-    "titel": 7,
-    "mit_vorlauf52": 7,
-    "trefferquote": 0.2857,
-    "ueberrendite26_mittel": 0.0821,
-    "ueberrendite26_median": 0.1051,
-    "ueberrendite52_mittel": 0.2075,
-    "ueberrendite52_median": 0.2189,
-    "fehlalarme": 0.1429
+    "signale": 24,
+    "titel": 19,
+    "mit_vorlauf52": 24,
+    "trefferquote": 0.2917,
+    "ueberrendite26_mittel": 0.0956,
+    "ueberrendite26_median": 0.0973,
+    "ueberrendite52_mittel": 0.1349,
+    "ueberrendite52_median": 0.1092,
+    "fehlalarme": 0.2083
    },
    "pruefung": {
     "signale": 9,
@@ -1035,48 +2443,125 @@
     "fehlalarme": null
    },
    "zykliker": {
-    "signale": 3,
-    "titel": 3,
-    "mit_vorlauf52": 0,
-    "trefferquote": null,
-    "ueberrendite26_mittel": null,
-    "ueberrendite26_median": null,
-    "ueberrendite52_mittel": null,
-    "ueberrendite52_median": null,
-    "fehlalarme": null
+    "signale": 7,
+    "titel": 7,
+    "mit_vorlauf52": 4,
+    "trefferquote": 0.0,
+    "ueberrendite26_mittel": 0.1555,
+    "ueberrendite26_median": 0.137,
+    "ueberrendite52_mittel": -0.1163,
+    "ueberrendite52_median": -0.0563,
+    "fehlalarme": 0.5
    },
    "uebrige": {
-    "signale": 13,
-    "titel": 13,
-    "mit_vorlauf52": 7,
-    "trefferquote": 0.2857,
-    "ueberrendite26_mittel": 0.0821,
-    "ueberrendite26_median": 0.1051,
-    "ueberrendite52_mittel": 0.2075,
-    "ueberrendite52_median": 0.2189,
-    "fehlalarme": 0.1429
+    "signale": 26,
+    "titel": 21,
+    "mit_vorlauf52": 20,
+    "trefferquote": 0.35,
+    "ueberrendite26_mittel": 0.0836,
+    "ueberrendite26_median": 0.0767,
+    "ueberrendite52_mittel": 0.1851,
+    "ueberrendite52_median": 0.1531,
+    "fehlalarme": 0.15
    },
    "je_jahr": {
-    "2021": {
+    "2012": {
+     "signale": 1,
+     "titel": 1,
+     "mit_vorlauf52": 1,
+     "trefferquote": 0.0,
+     "ueberrendite26_mittel": 0.147,
+     "ueberrendite26_median": 0.147,
+     "ueberrendite52_mittel": 0.0079,
+     "ueberrendite52_median": 0.0079,
+     "fehlalarme": 0.0
+    },
+    "2013": {
+     "signale": 2,
+     "titel": 2,
+     "mit_vorlauf52": 2,
+     "trefferquote": 0.5,
+     "ueberrendite26_mittel": 0.0659,
+     "ueberrendite26_median": 0.0659,
+     "ueberrendite52_mittel": 0.1725,
+     "ueberrendite52_median": 0.1725,
+     "fehlalarme": 0.0
+    },
+    "2015": {
+     "signale": 1,
+     "titel": 1,
+     "mit_vorlauf52": 1,
+     "trefferquote": 0.0,
+     "ueberrendite26_mittel": 0.0231,
+     "ueberrendite26_median": 0.0231,
+     "ueberrendite52_mittel": 0.0063,
+     "ueberrendite52_median": 0.0063,
+     "fehlalarme": 0.0
+    },
+    "2016": {
+     "signale": 4,
+     "titel": 4,
+     "mit_vorlauf52": 4,
+     "trefferquote": 0.25,
+     "ueberrendite26_mittel": 0.034,
+     "ueberrendite26_median": -0.0395,
+     "ueberrendite52_mittel": 0.287,
+     "ueberrendite52_median": 0.0647,
+     "fehlalarme": 0.25
+    },
+    "2017": {
+     "signale": 1,
+     "titel": 1,
+     "mit_vorlauf52": 1,
+     "trefferquote": 0.0,
+     "ueberrendite26_mittel": 0.0897,
+     "ueberrendite26_median": 0.0897,
+     "ueberrendite52_mittel": 0.0792,
+     "ueberrendite52_median": 0.0792,
+     "fehlalarme": 0.0
+    },
+    "2018": {
+     "signale": 1,
+     "titel": 1,
+     "mit_vorlauf52": 1,
+     "trefferquote": 1.0,
+     "ueberrendite26_mittel": 0.1362,
+     "ueberrendite26_median": 0.1362,
+     "ueberrendite52_mittel": 0.2746,
+     "ueberrendite52_median": 0.2746,
+     "fehlalarme": 0.0
+    },
+    "2020": {
      "signale": 3,
      "titel": 3,
      "mit_vorlauf52": 3,
-     "trefferquote": 0.0,
-     "ueberrendite26_mittel": -0.1161,
-     "ueberrendite26_median": -0.0636,
-     "ueberrendite52_mittel": 0.046,
-     "ueberrendite52_median": 0.0531,
+     "trefferquote": 0.6667,
+     "ueberrendite26_mittel": 0.1448,
+     "ueberrendite26_median": 0.0636,
+     "ueberrendite52_mittel": 0.1291,
+     "ueberrendite52_median": 0.239,
      "fehlalarme": 0.3333
+    },
+    "2021": {
+     "signale": 7,
+     "titel": 7,
+     "mit_vorlauf52": 7,
+     "trefferquote": 0.0,
+     "ueberrendite26_mittel": 0.0391,
+     "ueberrendite26_median": -0.0335,
+     "ueberrendite52_mittel": -0.0461,
+     "ueberrendite52_median": 0.043,
+     "fehlalarme": 0.4286
     },
     "2023": {
      "signale": 4,
      "titel": 4,
      "mit_vorlauf52": 4,
      "trefferquote": 0.5,
-     "ueberrendite26_mittel": 0.2307,
-     "ueberrendite26_median": 0.2315,
-     "ueberrendite52_mittel": 0.3287,
-     "ueberrendite52_median": 0.279,
+     "ueberrendite26_mittel": 0.2305,
+     "ueberrendite26_median": 0.2313,
+     "ueberrendite52_mittel": 0.3278,
+     "ueberrendite52_median": 0.2781,
      "fehlalarme": 0.0
     },
     "2026": {
@@ -1091,194 +2576,548 @@
      "fehlalarme": null
     }
    },
-   "messbar": 9452,
-   "besteht": null
+   "messbar": 23332,
+   "besteht_v1": null,
+   "regel_v2": {
+    "alle": {
+     "entwicklung": {
+      "faelle": 24,
+      "treffer": 7,
+      "trefferquote": 0.2917,
+      "basisrate": 0.1991,
+      "p": 0.1856,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     },
+     "pruefung": {
+      "faelle": 0,
+      "treffer": 0,
+      "trefferquote": null,
+      "basisrate": 0.1993,
+      "p": null,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     }
+    },
+    "zykliker": {
+     "entwicklung": {
+      "faelle": 4,
+      "treffer": 0,
+      "trefferquote": 0.0,
+      "basisrate": 0.2319,
+      "p": 1.0,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     },
+     "pruefung": {
+      "faelle": 0,
+      "treffer": 0,
+      "trefferquote": null,
+      "basisrate": 0.2915,
+      "p": null,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     }
+    },
+    "uebrige": {
+     "entwicklung": {
+      "faelle": 20,
+      "treffer": 7,
+      "trefferquote": 0.35,
+      "basisrate": 0.191,
+      "p": 0.0705,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     },
+     "pruefung": {
+      "faelle": 0,
+      "treffer": 0,
+      "trefferquote": null,
+      "basisrate": 0.1746,
+      "p": null,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     }
+    }
+   },
+   "besteht": {
+    "alle": false,
+    "zykliker": false,
+    "uebrige": false
+   }
   },
   "M+T+U+K": {
    "gesamt": {
-    "signale": 36,
-    "titel": 35,
-    "mit_vorlauf52": 23,
-    "trefferquote": 0.3043,
-    "ueberrendite26_mittel": 0.078,
-    "ueberrendite26_median": 0.0097,
-    "ueberrendite52_mittel": 0.1922,
-    "ueberrendite52_median": 0.0362,
-    "fehlalarme": 0.4348
+    "signale": 66,
+    "titel": 53,
+    "mit_vorlauf52": 54,
+    "trefferquote": 0.2963,
+    "ueberrendite26_mittel": 0.0569,
+    "ueberrendite26_median": 0.0197,
+    "ueberrendite52_mittel": 0.0964,
+    "ueberrendite52_median": -0.0356,
+    "fehlalarme": 0.5926
    },
    "entwicklung": {
-    "signale": 6,
-    "titel": 6,
-    "mit_vorlauf52": 6,
-    "trefferquote": 0.1667,
-    "ueberrendite26_mittel": 0.1605,
-    "ueberrendite26_median": 0.219,
-    "ueberrendite52_mittel": 0.1562,
-    "ueberrendite52_median": 0.1839,
-    "fehlalarme": 0.1667
+    "signale": 36,
+    "titel": 30,
+    "mit_vorlauf52": 36,
+    "trefferquote": 0.2222,
+    "ueberrendite26_mittel": 0.0438,
+    "ueberrendite26_median": 0.0333,
+    "ueberrendite52_mittel": 0.0278,
+    "ueberrendite52_median": -0.0434,
+    "fehlalarme": 0.6389
    },
    "pruefung": {
     "signale": 30,
     "titel": 29,
-    "mit_vorlauf52": 17,
-    "trefferquote": 0.3529,
-    "ueberrendite26_mittel": 0.0544,
-    "ueberrendite26_median": -0.0923,
-    "ueberrendite52_mittel": 0.2049,
-    "ueberrendite52_median": -0.0294,
-    "fehlalarme": 0.5294
+    "mit_vorlauf52": 18,
+    "trefferquote": 0.4444,
+    "ueberrendite26_mittel": 0.0783,
+    "ueberrendite26_median": -0.0849,
+    "ueberrendite52_mittel": 0.2335,
+    "ueberrendite52_median": -0.0109,
+    "fehlalarme": 0.5
    },
    "zykliker": {
-    "signale": 8,
-    "titel": 8,
-    "mit_vorlauf52": 5,
-    "trefferquote": 0.0,
-    "ueberrendite26_mittel": -0.2091,
-    "ueberrendite26_median": -0.2354,
-    "ueberrendite52_mittel": -0.2798,
-    "ueberrendite52_median": -0.1836,
-    "fehlalarme": 1.0
+    "signale": 12,
+    "titel": 9,
+    "mit_vorlauf52": 9,
+    "trefferquote": 0.2222,
+    "ueberrendite26_mittel": -0.0991,
+    "ueberrendite26_median": -0.1459,
+    "ueberrendite52_mittel": -0.1117,
+    "ueberrendite52_median": -0.1741,
+    "fehlalarme": 0.7778
    },
    "uebrige": {
-    "signale": 28,
-    "titel": 27,
-    "mit_vorlauf52": 18,
-    "trefferquote": 0.3889,
-    "ueberrendite26_mittel": 0.16,
-    "ueberrendite26_median": 0.1013,
-    "ueberrendite52_mittel": 0.3233,
-    "ueberrendite52_median": 0.1839,
-    "fehlalarme": 0.2778
+    "signale": 54,
+    "titel": 44,
+    "mit_vorlauf52": 45,
+    "trefferquote": 0.3111,
+    "ueberrendite26_mittel": 0.0894,
+    "ueberrendite26_median": 0.0333,
+    "ueberrendite52_mittel": 0.138,
+    "ueberrendite52_median": -0.0256,
+    "fehlalarme": 0.5556
    },
    "je_jahr": {
-    "2023": {
-     "signale": 6,
-     "titel": 6,
-     "mit_vorlauf52": 6,
-     "trefferquote": 0.1667,
-     "ueberrendite26_mittel": 0.1605,
-     "ueberrendite26_median": 0.219,
-     "ueberrendite52_mittel": 0.1562,
-     "ueberrendite52_median": 0.1839,
-     "fehlalarme": 0.1667
+    "2013": {
+     "signale": 2,
+     "titel": 2,
+     "mit_vorlauf52": 2,
+     "trefferquote": 0.5,
+     "ueberrendite26_mittel": 0.1161,
+     "ueberrendite26_median": 0.1161,
+     "ueberrendite52_mittel": 0.3461,
+     "ueberrendite52_median": 0.3461,
+     "fehlalarme": 0.5
     },
-    "2024": {
+    "2014": {
+     "signale": 1,
+     "titel": 1,
+     "mit_vorlauf52": 1,
+     "trefferquote": 0.0,
+     "ueberrendite26_mittel": 0.1381,
+     "ueberrendite26_median": 0.1381,
+     "ueberrendite52_mittel": 0.1318,
+     "ueberrendite52_median": 0.1318,
+     "fehlalarme": 0.0
+    },
+    "2015": {
+     "signale": 5,
+     "titel": 3,
+     "mit_vorlauf52": 5,
+     "trefferquote": 0.2,
+     "ueberrendite26_mittel": 0.069,
+     "ueberrendite26_median": 0.0366,
+     "ueberrendite52_mittel": 0.0098,
+     "ueberrendite52_median": -0.0288,
+     "fehlalarme": 0.6
+    },
+    "2016": {
+     "signale": 4,
+     "titel": 4,
+     "mit_vorlauf52": 4,
+     "trefferquote": 0.5,
+     "ueberrendite26_mittel": 0.1975,
+     "ueberrendite26_median": 0.1437,
+     "ueberrendite52_mittel": 0.167,
+     "ueberrendite52_median": 0.0903,
+     "fehlalarme": 0.5
+    },
+    "2017": {
+     "signale": 4,
+     "titel": 4,
+     "mit_vorlauf52": 4,
+     "trefferquote": 0.25,
+     "ueberrendite26_mittel": 0.0444,
+     "ueberrendite26_median": 0.025,
+     "ueberrendite52_mittel": 0.1412,
+     "ueberrendite52_median": 0.0201,
+     "fehlalarme": 0.5
+    },
+    "2018": {
+     "signale": 1,
+     "titel": 1,
+     "mit_vorlauf52": 1,
+     "trefferquote": 0.0,
+     "ueberrendite26_mittel": -0.0425,
+     "ueberrendite26_median": -0.0425,
+     "ueberrendite52_mittel": -0.0218,
+     "ueberrendite52_median": -0.0218,
+     "fehlalarme": 1.0
+    },
+    "2019": {
+     "signale": 3,
+     "titel": 3,
+     "mit_vorlauf52": 3,
+     "trefferquote": 0.0,
+     "ueberrendite26_mittel": -0.1853,
+     "ueberrendite26_median": -0.1812,
+     "ueberrendite52_mittel": -0.2552,
+     "ueberrendite52_median": -0.296,
+     "fehlalarme": 1.0
+    },
+    "2020": {
+     "signale": 3,
+     "titel": 3,
+     "mit_vorlauf52": 3,
+     "trefferquote": 0.3333,
+     "ueberrendite26_mittel": -0.0076,
+     "ueberrendite26_median": -0.0373,
+     "ueberrendite52_mittel": -0.0434,
+     "ueberrendite52_median": -0.1574,
+     "fehlalarme": 0.6667
+    },
+    "2021": {
      "signale": 9,
      "titel": 9,
      "mit_vorlauf52": 9,
-     "trefferquote": 0.2222,
-     "ueberrendite26_mittel": -0.1394,
-     "ueberrendite26_median": -0.0923,
-     "ueberrendite52_mittel": -0.0571,
-     "ueberrendite52_median": -0.0294,
-     "fehlalarme": 0.5556
+     "trefferquote": 0.0,
+     "ueberrendite26_mittel": -0.0131,
+     "ueberrendite26_median": -0.0051,
+     "ueberrendite52_mittel": -0.1047,
+     "ueberrendite52_median": -0.0979,
+     "fehlalarme": 0.8889
+    },
+    "2022": {
+     "signale": 1,
+     "titel": 1,
+     "mit_vorlauf52": 1,
+     "trefferquote": 0.0,
+     "ueberrendite26_mittel": 0.105,
+     "ueberrendite26_median": 0.105,
+     "ueberrendite52_mittel": -0.2414,
+     "ueberrendite52_median": -0.2414,
+     "fehlalarme": 1.0
+    },
+    "2023": {
+     "signale": 3,
+     "titel": 3,
+     "mit_vorlauf52": 3,
+     "trefferquote": 0.6667,
+     "ueberrendite26_mittel": 0.1758,
+     "ueberrendite26_median": 0.1634,
+     "ueberrendite52_mittel": 0.3326,
+     "ueberrendite52_median": 0.3941,
+     "fehlalarme": 0.0
+    },
+    "2024": {
+     "signale": 10,
+     "titel": 10,
+     "mit_vorlauf52": 10,
+     "trefferquote": 0.3,
+     "ueberrendite26_mittel": -0.1456,
+     "ueberrendite26_median": -0.1303,
+     "ueberrendite52_mittel": -0.0549,
+     "ueberrendite52_median": -0.1072,
+     "fehlalarme": 0.6
     },
     "2025": {
      "signale": 9,
      "titel": 9,
      "mit_vorlauf52": 8,
-     "trefferquote": 0.5,
-     "ueberrendite26_mittel": 0.2854,
-     "ueberrendite26_median": 0.1124,
-     "ueberrendite52_mittel": 0.4995,
-     "ueberrendite52_median": 0.231,
-     "fehlalarme": 0.5
+     "trefferquote": 0.625,
+     "ueberrendite26_mittel": 0.3723,
+     "ueberrendite26_median": 0.2669,
+     "ueberrendite52_mittel": 0.5941,
+     "ueberrendite52_median": 0.5437,
+     "fehlalarme": 0.375
     },
     "2026": {
-     "signale": 12,
-     "titel": 12,
+     "signale": 11,
+     "titel": 11,
      "mit_vorlauf52": 0,
      "trefferquote": null,
-     "ueberrendite26_mittel": -0.057,
-     "ueberrendite26_median": -0.2207,
+     "ueberrendite26_mittel": -0.0575,
+     "ueberrendite26_median": -0.2211,
      "ueberrendite52_mittel": null,
      "ueberrendite52_median": null,
      "fehlalarme": null
     }
    },
-   "messbar": 9548,
-   "besteht": false
+   "messbar": 24809,
+   "besteht_v1": true,
+   "regel_v2": {
+    "alle": {
+     "entwicklung": {
+      "faelle": 36,
+      "treffer": 8,
+      "trefferquote": 0.2222,
+      "basisrate": 0.1991,
+      "p": 0.4283,
+      "erfuellt": false,
+      "grund": "Zufall nicht ausgeschlossen (p >= 0,05)"
+     },
+     "pruefung": {
+      "faelle": 18,
+      "treffer": 8,
+      "trefferquote": 0.4444,
+      "basisrate": 0.1993,
+      "p": 0.0159,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     }
+    },
+    "zykliker": {
+     "entwicklung": {
+      "faelle": 4,
+      "treffer": 2,
+      "trefferquote": 0.5,
+      "basisrate": 0.2319,
+      "p": 0.2315,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     },
+     "pruefung": {
+      "faelle": 5,
+      "treffer": 0,
+      "trefferquote": 0.0,
+      "basisrate": 0.2915,
+      "p": 1.0,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     }
+    },
+    "uebrige": {
+     "entwicklung": {
+      "faelle": 32,
+      "treffer": 6,
+      "trefferquote": 0.1875,
+      "basisrate": 0.191,
+      "p": 0.5909,
+      "erfuellt": false,
+      "grund": "nicht ueber der Basisrate"
+     },
+     "pruefung": {
+      "faelle": 13,
+      "treffer": 8,
+      "trefferquote": 0.6154,
+      "basisrate": 0.1746,
+      "p": 0.0005,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     }
+    }
+   },
+   "besteht": {
+    "alle": false,
+    "zykliker": false,
+    "uebrige": false
+   }
   }
  },
  "gegenprobe_eine_woche_verzug": {
   "M": {
    "gesamt": {
-    "signale": 719,
-    "titel": 351,
-    "mit_vorlauf52": 554,
-    "trefferquote": 0.2076,
-    "ueberrendite26_mittel": 0.0418,
-    "ueberrendite26_median": -0.0108,
-    "ueberrendite52_mittel": 0.1061,
-    "ueberrendite52_median": 0.0005,
-    "fehlalarme": 0.5
+    "signale": 1425,
+    "titel": 365,
+    "mit_vorlauf52": 1258,
+    "trefferquote": 0.2011,
+    "ueberrendite26_mittel": 0.0276,
+    "ueberrendite26_median": -0.0025,
+    "ueberrendite52_mittel": 0.0604,
+    "ueberrendite52_median": 0.0071,
+    "fehlalarme": 0.4857
    },
    "entwicklung": {
-    "signale": 312,
-    "titel": 246,
-    "mit_vorlauf52": 312,
-    "trefferquote": 0.1795,
-    "ueberrendite26_mittel": 0.0455,
-    "ueberrendite26_median": -0.0093,
-    "ueberrendite52_mittel": 0.0786,
-    "ueberrendite52_median": 0.0047,
-    "fehlalarme": 0.4936
+    "signale": 1018,
+    "titel": 323,
+    "mit_vorlauf52": 1016,
+    "trefferquote": 0.1909,
+    "ueberrendite26_mittel": 0.0245,
+    "ueberrendite26_median": 0.0002,
+    "ueberrendite52_mittel": 0.0413,
+    "ueberrendite52_median": 0.0093,
+    "fehlalarme": 0.4803
    },
    "pruefung": {
     "signale": 407,
     "titel": 294,
     "mit_vorlauf52": 242,
     "trefferquote": 0.2438,
-    "ueberrendite26_mittel": 0.0381,
-    "ueberrendite26_median": -0.0157,
-    "ueberrendite52_mittel": 0.1415,
-    "ueberrendite52_median": -0.005,
+    "ueberrendite26_mittel": 0.0379,
+    "ueberrendite26_median": -0.0158,
+    "ueberrendite52_mittel": 0.1406,
+    "ueberrendite52_median": -0.0054,
     "fehlalarme": 0.5083
    },
    "zykliker": {
-    "signale": 146,
-    "titel": 78,
-    "mit_vorlauf52": 108,
-    "trefferquote": 0.3611,
-    "ueberrendite26_mittel": 0.1053,
-    "ueberrendite26_median": -0.0071,
-    "ueberrendite52_mittel": 0.2503,
-    "ueberrendite52_median": 0.0133,
-    "fehlalarme": 0.463
+    "signale": 274,
+    "titel": 79,
+    "mit_vorlauf52": 234,
+    "trefferquote": 0.2821,
+    "ueberrendite26_mittel": 0.0588,
+    "ueberrendite26_median": -0.0018,
+    "ueberrendite52_mittel": 0.1289,
+    "ueberrendite52_median": 0.0109,
+    "fehlalarme": 0.4786
    },
    "uebrige": {
-    "signale": 573,
-    "titel": 273,
-    "mit_vorlauf52": 446,
-    "trefferquote": 0.1704,
-    "ueberrendite26_mittel": 0.0258,
-    "ueberrendite26_median": -0.011,
-    "ueberrendite52_mittel": 0.0712,
-    "ueberrendite52_median": -0.005,
-    "fehlalarme": 0.509
+    "signale": 1151,
+    "titel": 286,
+    "mit_vorlauf52": 1024,
+    "trefferquote": 0.1826,
+    "ueberrendite26_mittel": 0.0203,
+    "ueberrendite26_median": -0.0026,
+    "ueberrendite52_mittel": 0.0448,
+    "ueberrendite52_median": 0.0069,
+    "fehlalarme": 0.4873
    },
    "je_jahr": {
-    "2021": {
+    "2011": {
+     "signale": 18,
+     "titel": 17,
+     "mit_vorlauf52": 18,
+     "trefferquote": 0.1111,
+     "ueberrendite26_mittel": -0.0405,
+     "ueberrendite26_median": -0.0718,
+     "ueberrendite52_mittel": -0.0202,
+     "ueberrendite52_median": -0.0605,
+     "fehlalarme": 0.7222
+    },
+    "2012": {
+     "signale": 46,
+     "titel": 40,
+     "mit_vorlauf52": 46,
+     "trefferquote": 0.1304,
+     "ueberrendite26_mittel": -0.009,
+     "ueberrendite26_median": 0.003,
+     "ueberrendite52_mittel": 0.0119,
+     "ueberrendite52_median": 0.0102,
+     "fehlalarme": 0.4348
+    },
+    "2013": {
+     "signale": 62,
+     "titel": 56,
+     "mit_vorlauf52": 62,
+     "trefferquote": 0.1935,
+     "ueberrendite26_mittel": 0.0064,
+     "ueberrendite26_median": 0.0051,
+     "ueberrendite52_mittel": 0.0439,
+     "ueberrendite52_median": 0.008,
+     "fehlalarme": 0.4677
+    },
+    "2014": {
      "signale": 73,
-     "titel": 73,
+     "titel": 63,
      "mit_vorlauf52": 73,
-     "trefferquote": 0.1233,
-     "ueberrendite26_mittel": 0.0135,
-     "ueberrendite26_median": -0.0033,
-     "ueberrendite52_mittel": 0.0196,
-     "ueberrendite52_median": -0.0241,
-     "fehlalarme": 0.5342
+     "trefferquote": 0.2329,
+     "ueberrendite26_mittel": 0.027,
+     "ueberrendite26_median": 0.0382,
+     "ueberrendite52_mittel": 0.0425,
+     "ueberrendite52_median": 0.0312,
+     "fehlalarme": 0.4658
+    },
+    "2015": {
+     "signale": 76,
+     "titel": 69,
+     "mit_vorlauf52": 75,
+     "trefferquote": 0.2,
+     "ueberrendite26_mittel": 0.0248,
+     "ueberrendite26_median": 0.0327,
+     "ueberrendite52_mittel": 0.034,
+     "ueberrendite52_median": 0.0585,
+     "fehlalarme": 0.3333
+    },
+    "2016": {
+     "signale": 61,
+     "titel": 53,
+     "mit_vorlauf52": 60,
+     "trefferquote": 0.2333,
+     "ueberrendite26_mittel": 0.0429,
+     "ueberrendite26_median": -0.0092,
+     "ueberrendite52_mittel": 0.0961,
+     "ueberrendite52_median": -0.0001,
+     "fehlalarme": 0.5
+    },
+    "2017": {
+     "signale": 87,
+     "titel": 55,
+     "mit_vorlauf52": 87,
+     "trefferquote": 0.2184,
+     "ueberrendite26_mittel": 0.0347,
+     "ueberrendite26_median": 0.0193,
+     "ueberrendite52_mittel": 0.056,
+     "ueberrendite52_median": 0.0659,
+     "fehlalarme": 0.4253
+    },
+    "2018": {
+     "signale": 63,
+     "titel": 42,
+     "mit_vorlauf52": 63,
+     "trefferquote": 0.2381,
+     "ueberrendite26_mittel": 0.0121,
+     "ueberrendite26_median": -0.0185,
+     "ueberrendite52_mittel": 0.006,
+     "ueberrendite52_median": 0.0566,
+     "fehlalarme": 0.4444
+    },
+    "2019": {
+     "signale": 69,
+     "titel": 65,
+     "mit_vorlauf52": 69,
+     "trefferquote": 0.1884,
+     "ueberrendite26_mittel": -0.0116,
+     "ueberrendite26_median": -0.0248,
+     "ueberrendite52_mittel": -0.0124,
+     "ueberrendite52_median": -0.0158,
+     "fehlalarme": 0.5217
+    },
+    "2020": {
+     "signale": 79,
+     "titel": 72,
+     "mit_vorlauf52": 79,
+     "trefferquote": 0.1519,
+     "ueberrendite26_mittel": -0.0027,
+     "ueberrendite26_median": -0.0659,
+     "ueberrendite52_mittel": -0.0242,
+     "ueberrendite52_median": -0.1006,
+     "fehlalarme": 0.5823
+    },
+    "2021": {
+     "signale": 144,
+     "titel": 137,
+     "mit_vorlauf52": 144,
+     "trefferquote": 0.1528,
+     "ueberrendite26_mittel": 0.0221,
+     "ueberrendite26_median": 0.0113,
+     "ueberrendite52_mittel": 0.0142,
+     "ueberrendite52_median": -0.0212,
+     "fehlalarme": 0.5208
     },
     "2022": {
-     "signale": 79,
-     "titel": 76,
-     "mit_vorlauf52": 79,
-     "trefferquote": 0.1899,
-     "ueberrendite26_mittel": 0.0362,
-     "ueberrendite26_median": -0.0321,
-     "ueberrendite52_mittel": 0.0653,
-     "ueberrendite52_median": -0.023,
-     "fehlalarme": 0.519
+     "signale": 80,
+     "titel": 77,
+     "mit_vorlauf52": 80,
+     "trefferquote": 0.1875,
+     "ueberrendite26_mittel": 0.036,
+     "ueberrendite26_median": -0.031,
+     "ueberrendite52_mittel": 0.0666,
+     "ueberrendite52_median": -0.0198,
+     "fehlalarme": 0.5125
     },
     "2023": {
      "signale": 160,
@@ -1286,9 +3125,9 @@
      "mit_vorlauf52": 160,
      "trefferquote": 0.2,
      "ueberrendite26_mittel": 0.0648,
-     "ueberrendite26_median": -0.0096,
-     "ueberrendite52_mittel": 0.1122,
-     "ueberrendite52_median": 0.0123,
+     "ueberrendite26_median": -0.0099,
+     "ueberrendite52_mittel": 0.1114,
+     "ueberrendite52_median": 0.0114,
      "fehlalarme": 0.4625
     },
     "2024": {
@@ -1296,10 +3135,10 @@
      "titel": 125,
      "mit_vorlauf52": 131,
      "trefferquote": 0.2748,
-     "ueberrendite26_mittel": -0.0006,
-     "ueberrendite26_median": -0.0216,
-     "ueberrendite52_mittel": 0.047,
-     "ueberrendite52_median": -0.0075,
+     "ueberrendite26_mittel": -0.0011,
+     "ueberrendite26_median": -0.0225,
+     "ueberrendite52_mittel": 0.0467,
+     "ueberrendite52_median": -0.0077,
      "fehlalarme": 0.5115
     },
     "2025": {
@@ -1307,10 +3146,10 @@
      "titel": 138,
      "mit_vorlauf52": 111,
      "trefferquote": 0.2072,
-     "ueberrendite26_mittel": 0.0491,
-     "ueberrendite26_median": 0.002,
-     "ueberrendite52_mittel": 0.253,
-     "ueberrendite52_median": -0.0006,
+     "ueberrendite26_mittel": 0.0493,
+     "ueberrendite26_median": 0.0025,
+     "ueberrendite52_mittel": 0.2513,
+     "ueberrendite52_median": -0.0011,
      "fehlalarme": 0.5045
     },
     "2026": {
@@ -1318,154 +3157,409 @@
      "titel": 132,
      "mit_vorlauf52": 0,
      "trefferquote": null,
-     "ueberrendite26_mittel": 0.1362,
-     "ueberrendite26_median": -0.0469,
+     "ueberrendite26_mittel": 0.1358,
+     "ueberrendite26_median": -0.0474,
      "ueberrendite52_mittel": null,
      "ueberrendite52_median": null,
      "fehlalarme": null
     }
    },
-   "messbar": 6605,
-   "besteht": false
+   "messbar": 13475,
+   "besteht_v1": false,
+   "regel_v2": {
+    "alle": {
+     "entwicklung": {
+      "faelle": 1016,
+      "treffer": 194,
+      "trefferquote": 0.1909,
+      "basisrate": 0.1991,
+      "p": 0.7525,
+      "erfuellt": false,
+      "grund": "nicht ueber der Basisrate"
+     },
+     "pruefung": {
+      "faelle": 242,
+      "treffer": 59,
+      "trefferquote": 0.2438,
+      "basisrate": 0.1993,
+      "p": 0.0516,
+      "erfuellt": false,
+      "grund": "Zufall nicht ausgeschlossen (p >= 0,05)"
+     }
+    },
+    "zykliker": {
+     "entwicklung": {
+      "faelle": 186,
+      "treffer": 44,
+      "trefferquote": 0.2366,
+      "basisrate": 0.2319,
+      "p": 0.4682,
+      "erfuellt": false,
+      "grund": "Zufall nicht ausgeschlossen (p >= 0,05)"
+     },
+     "pruefung": {
+      "faelle": 48,
+      "treffer": 22,
+      "trefferquote": 0.4583,
+      "basisrate": 0.2915,
+      "p": 0.0105,
+      "erfuellt": true,
+      "grund": null
+     }
+    },
+    "uebrige": {
+     "entwicklung": {
+      "faelle": 830,
+      "treffer": 150,
+      "trefferquote": 0.1807,
+      "basisrate": 0.191,
+      "p": 0.7861,
+      "erfuellt": false,
+      "grund": "nicht ueber der Basisrate"
+     },
+     "pruefung": {
+      "faelle": 194,
+      "treffer": 37,
+      "trefferquote": 0.1907,
+      "basisrate": 0.1746,
+      "p": 0.3043,
+      "erfuellt": false,
+      "grund": "Zufall nicht ausgeschlossen (p >= 0,05)"
+     }
+    }
+   },
+   "besteht": {
+    "alle": false,
+    "zykliker": false,
+    "uebrige": false
+   }
   },
   "T": {
    "gesamt": {
-    "signale": 2169,
-    "titel": 290,
-    "mit_vorlauf52": 1694,
-    "trefferquote": 0.1871,
-    "ueberrendite26_mittel": 0.0278,
-    "ueberrendite26_median": -0.0144,
-    "ueberrendite52_mittel": 0.0766,
-    "ueberrendite52_median": -0.02,
-    "fehlalarme": 0.5366
+    "signale": 4804,
+    "titel": 340,
+    "mit_vorlauf52": 4363,
+    "trefferquote": 0.2022,
+    "ueberrendite26_mittel": 0.0261,
+    "ueberrendite26_median": 0.0,
+    "ueberrendite52_mittel": 0.0583,
+    "ueberrendite52_median": 0.0049,
+    "fehlalarme": 0.4873
    },
    "entwicklung": {
-    "signale": 794,
-    "titel": 229,
-    "mit_vorlauf52": 794,
-    "trefferquote": 0.1662,
-    "ueberrendite26_mittel": 0.0129,
-    "ueberrendite26_median": -0.0222,
-    "ueberrendite52_mittel": 0.0303,
-    "ueberrendite52_median": -0.0395,
-    "fehlalarme": 0.5718
+    "signale": 3566,
+    "titel": 321,
+    "mit_vorlauf52": 3557,
+    "trefferquote": 0.1982,
+    "ueberrendite26_mittel": 0.0202,
+    "ueberrendite26_median": -0.0004,
+    "ueberrendite52_mittel": 0.0431,
+    "ueberrendite52_median": 0.0019,
+    "fehlalarme": 0.4914
    },
    "pruefung": {
-    "signale": 1375,
-    "titel": 228,
-    "mit_vorlauf52": 900,
-    "trefferquote": 0.2056,
-    "ueberrendite26_mittel": 0.0381,
-    "ueberrendite26_median": -0.007,
-    "ueberrendite52_mittel": 0.1175,
-    "ueberrendite52_median": -0.003,
-    "fehlalarme": 0.5056
+    "signale": 1238,
+    "titel": 202,
+    "mit_vorlauf52": 806,
+    "trefferquote": 0.2196,
+    "ueberrendite26_mittel": 0.0466,
+    "ueberrendite26_median": 0.0012,
+    "ueberrendite52_mittel": 0.1257,
+    "ueberrendite52_median": 0.0108,
+    "fehlalarme": 0.469
    },
    "zykliker": {
-    "signale": 362,
-    "titel": 54,
-    "mit_vorlauf52": 288,
-    "trefferquote": 0.309,
-    "ueberrendite26_mittel": 0.0999,
-    "ueberrendite26_median": 0.0268,
-    "ueberrendite52_mittel": 0.2752,
-    "ueberrendite52_median": 0.0587,
-    "fehlalarme": 0.4236
+    "signale": 998,
+    "titel": 71,
+    "mit_vorlauf52": 913,
+    "trefferquote": 0.2673,
+    "ueberrendite26_mittel": 0.0542,
+    "ueberrendite26_median": 0.0023,
+    "ueberrendite52_mittel": 0.1244,
+    "ueberrendite52_median": 0.0095,
+    "fehlalarme": 0.4819
    },
    "uebrige": {
-    "signale": 1807,
-    "titel": 236,
-    "mit_vorlauf52": 1406,
-    "trefferquote": 0.1622,
-    "ueberrendite26_mittel": 0.0128,
-    "ueberrendite26_median": -0.0215,
-    "ueberrendite52_mittel": 0.0359,
-    "ueberrendite52_median": -0.0358,
-    "fehlalarme": 0.5597
+    "signale": 3806,
+    "titel": 269,
+    "mit_vorlauf52": 3450,
+    "trefferquote": 0.1849,
+    "ueberrendite26_mittel": 0.0187,
+    "ueberrendite26_median": -0.0004,
+    "ueberrendite52_mittel": 0.0408,
+    "ueberrendite52_median": 0.0032,
+    "fehlalarme": 0.4887
    },
    "je_jahr": {
+    "2011": {
+     "signale": 4,
+     "titel": 4,
+     "mit_vorlauf52": 4,
+     "trefferquote": 0.0,
+     "ueberrendite26_mittel": -0.1415,
+     "ueberrendite26_median": -0.1221,
+     "ueberrendite52_mittel": -0.2044,
+     "ueberrendite52_median": -0.1134,
+     "fehlalarme": 0.75
+    },
+    "2012": {
+     "signale": 131,
+     "titel": 47,
+     "mit_vorlauf52": 131,
+     "trefferquote": 0.1832,
+     "ueberrendite26_mittel": 0.0551,
+     "ueberrendite26_median": 0.0107,
+     "ueberrendite52_mittel": 0.139,
+     "ueberrendite52_median": 0.0393,
+     "fehlalarme": 0.4122
+    },
+    "2013": {
+     "signale": 219,
+     "titel": 72,
+     "mit_vorlauf52": 219,
+     "trefferquote": 0.2603,
+     "ueberrendite26_mittel": 0.0221,
+     "ueberrendite26_median": 0.012,
+     "ueberrendite52_mittel": 0.0702,
+     "ueberrendite52_median": 0.0366,
+     "fehlalarme": 0.4292
+    },
+    "2014": {
+     "signale": 229,
+     "titel": 76,
+     "mit_vorlauf52": 229,
+     "trefferquote": 0.2314,
+     "ueberrendite26_mittel": 0.0112,
+     "ueberrendite26_median": 0.0125,
+     "ueberrendite52_mittel": 0.0423,
+     "ueberrendite52_median": 0.0325,
+     "fehlalarme": 0.441
+    },
+    "2015": {
+     "signale": 265,
+     "titel": 92,
+     "mit_vorlauf52": 262,
+     "trefferquote": 0.2901,
+     "ueberrendite26_mittel": 0.0308,
+     "ueberrendite26_median": 0.034,
+     "ueberrendite52_mittel": 0.0769,
+     "ueberrendite52_median": 0.0556,
+     "fehlalarme": 0.3588
+    },
+    "2016": {
+     "signale": 252,
+     "titel": 87,
+     "mit_vorlauf52": 248,
+     "trefferquote": 0.2258,
+     "ueberrendite26_mittel": 0.0371,
+     "ueberrendite26_median": 0.004,
+     "ueberrendite52_mittel": 0.0642,
+     "ueberrendite52_median": -0.0003,
+     "fehlalarme": 0.5
+    },
+    "2017": {
+     "signale": 264,
+     "titel": 82,
+     "mit_vorlauf52": 262,
+     "trefferquote": 0.2595,
+     "ueberrendite26_mittel": 0.0419,
+     "ueberrendite26_median": 0.0093,
+     "ueberrendite52_mittel": 0.089,
+     "ueberrendite52_median": 0.0448,
+     "fehlalarme": 0.4427
+    },
+    "2018": {
+     "signale": 208,
+     "titel": 75,
+     "mit_vorlauf52": 208,
+     "trefferquote": 0.1731,
+     "ueberrendite26_mittel": 0.0164,
+     "ueberrendite26_median": 0.0016,
+     "ueberrendite52_mittel": -0.0042,
+     "ueberrendite52_median": -0.0072,
+     "fehlalarme": 0.5192
+    },
+    "2019": {
+     "signale": 271,
+     "titel": 102,
+     "mit_vorlauf52": 271,
+     "trefferquote": 0.1365,
+     "ueberrendite26_mittel": -0.0256,
+     "ueberrendite26_median": -0.0207,
+     "ueberrendite52_mittel": -0.0394,
+     "ueberrendite52_median": -0.0433,
+     "fehlalarme": 0.5572
+    },
+    "2020": {
+     "signale": 383,
+     "titel": 129,
+     "mit_vorlauf52": 383,
+     "trefferquote": 0.1567,
+     "ueberrendite26_mittel": 0.0562,
+     "ueberrendite26_median": -0.007,
+     "ueberrendite52_mittel": 0.0694,
+     "ueberrendite52_median": -0.0101,
+     "fehlalarme": 0.5144
+    },
+    "2021": {
+     "signale": 350,
+     "titel": 135,
+     "mit_vorlauf52": 350,
+     "trefferquote": 0.2086,
+     "ueberrendite26_mittel": -0.0035,
+     "ueberrendite26_median": -0.0138,
+     "ueberrendite52_mittel": 0.0212,
+     "ueberrendite52_median": 0.0056,
+     "fehlalarme": 0.48
+    },
     "2022": {
-     "signale": 167,
-     "titel": 147,
-     "mit_vorlauf52": 167,
-     "trefferquote": 0.1856,
-     "ueberrendite26_mittel": 0.0468,
-     "ueberrendite26_median": -0.0075,
-     "ueberrendite52_mittel": 0.0678,
-     "ueberrendite52_median": -0.0251,
-     "fehlalarme": 0.5808
+     "signale": 454,
+     "titel": 167,
+     "mit_vorlauf52": 454,
+     "trefferquote": 0.1696,
+     "ueberrendite26_mittel": 0.0295,
+     "ueberrendite26_median": 0.0125,
+     "ueberrendite52_mittel": 0.0381,
+     "ueberrendite52_median": -0.0062,
+     "fehlalarme": 0.5088
     },
     "2023": {
-     "signale": 627,
-     "titel": 210,
-     "mit_vorlauf52": 627,
-     "trefferquote": 0.1611,
-     "ueberrendite26_mittel": 0.0039,
-     "ueberrendite26_median": -0.0233,
-     "ueberrendite52_mittel": 0.0203,
-     "ueberrendite52_median": -0.0415,
-     "fehlalarme": 0.5694
+     "signale": 536,
+     "titel": 180,
+     "mit_vorlauf52": 536,
+     "trefferquote": 0.1642,
+     "ueberrendite26_mittel": -0.0013,
+     "ueberrendite26_median": -0.0349,
+     "ueberrendite52_mittel": 0.0216,
+     "ueberrendite52_median": -0.0553,
+     "fehlalarme": 0.5728
     },
     "2024": {
-     "signale": 526,
-     "titel": 179,
-     "mit_vorlauf52": 526,
-     "trefferquote": 0.1711,
-     "ueberrendite26_mittel": -0.0264,
-     "ueberrendite26_median": -0.0294,
-     "ueberrendite52_mittel": 0.0052,
-     "ueberrendite52_median": -0.0409,
-     "fehlalarme": 0.5703
+     "signale": 466,
+     "titel": 156,
+     "mit_vorlauf52": 466,
+     "trefferquote": 0.1953,
+     "ueberrendite26_mittel": -0.0113,
+     "ueberrendite26_median": -0.0229,
+     "ueberrendite52_mittel": 0.0359,
+     "ueberrendite52_median": -0.0069,
+     "fehlalarme": 0.5129
     },
     "2025": {
-     "signale": 488,
-     "titel": 160,
-     "mit_vorlauf52": 374,
-     "trefferquote": 0.254,
-     "ueberrendite26_mittel": 0.0901,
-     "ueberrendite26_median": 0.0158,
-     "ueberrendite52_mittel": 0.2753,
-     "ueberrendite52_median": 0.0561,
-     "fehlalarme": 0.4144
+     "signale": 445,
+     "titel": 143,
+     "mit_vorlauf52": 340,
+     "trefferquote": 0.2529,
+     "ueberrendite26_mittel": 0.0996,
+     "ueberrendite26_median": 0.0267,
+     "ueberrendite52_mittel": 0.2487,
+     "ueberrendite52_median": 0.0556,
+     "fehlalarme": 0.4088
     },
     "2026": {
-     "signale": 361,
-     "titel": 152,
+     "signale": 327,
+     "titel": 138,
      "mit_vorlauf52": 0,
      "trefferquote": null,
-     "ueberrendite26_mittel": 0.105,
-     "ueberrendite26_median": 0.001,
+     "ueberrendite26_mittel": 0.0765,
+     "ueberrendite26_median": -0.0047,
      "ueberrendite52_mittel": null,
      "ueberrendite52_median": null,
      "fehlalarme": null
     }
    },
-   "messbar": 5398,
-   "besteht": false
+   "messbar": 13028,
+   "besteht_v1": false,
+   "regel_v2": {
+    "alle": {
+     "entwicklung": {
+      "faelle": 3557,
+      "treffer": 705,
+      "trefferquote": 0.1982,
+      "basisrate": 0.1991,
+      "p": 0.5574,
+      "erfuellt": false,
+      "grund": "nicht ueber der Basisrate"
+     },
+     "pruefung": {
+      "faelle": 806,
+      "treffer": 177,
+      "trefferquote": 0.2196,
+      "basisrate": 0.1993,
+      "p": 0.0817,
+      "erfuellt": false,
+      "grund": "Zufall nicht ausgeschlossen (p >= 0,05)"
+     }
+    },
+    "zykliker": {
+     "entwicklung": {
+      "faelle": 762,
+      "treffer": 196,
+      "trefferquote": 0.2572,
+      "basisrate": 0.2319,
+      "p": 0.0545,
+      "erfuellt": false,
+      "grund": "Zufall nicht ausgeschlossen (p >= 0,05)"
+     },
+     "pruefung": {
+      "faelle": 151,
+      "treffer": 48,
+      "trefferquote": 0.3179,
+      "basisrate": 0.2915,
+      "p": 0.2639,
+      "erfuellt": false,
+      "grund": "Zufall nicht ausgeschlossen (p >= 0,05)"
+     }
+    },
+    "uebrige": {
+     "entwicklung": {
+      "faelle": 2795,
+      "treffer": 509,
+      "trefferquote": 0.1821,
+      "basisrate": 0.191,
+      "p": 0.8888,
+      "erfuellt": false,
+      "grund": "nicht ueber der Basisrate"
+     },
+     "pruefung": {
+      "faelle": 655,
+      "treffer": 129,
+      "trefferquote": 0.1969,
+      "basisrate": 0.1746,
+      "p": 0.0745,
+      "erfuellt": false,
+      "grund": "Zufall nicht ausgeschlossen (p >= 0,05)"
+     }
+    }
+   },
+   "besteht": {
+    "alle": false,
+    "zykliker": false,
+    "uebrige": false
+   }
   },
   "U": {
    "gesamt": {
-    "signale": 1987,
-    "titel": 464,
-    "mit_vorlauf52": 1422,
-    "trefferquote": 0.2131,
-    "ueberrendite26_mittel": 0.0378,
-    "ueberrendite26_median": -0.0009,
-    "ueberrendite52_mittel": 0.1109,
-    "ueberrendite52_median": -0.001,
-    "fehlalarme": 0.5028
+    "signale": 4584,
+    "titel": 485,
+    "mit_vorlauf52": 4017,
+    "trefferquote": 0.2031,
+    "ueberrendite26_mittel": 0.0264,
+    "ueberrendite26_median": 0.0026,
+    "ueberrendite52_mittel": 0.0586,
+    "ueberrendite52_median": 0.0018,
+    "fehlalarme": 0.4949
    },
    "entwicklung": {
-    "signale": 785,
-    "titel": 362,
-    "mit_vorlauf52": 785,
-    "trefferquote": 0.1847,
-    "ueberrendite26_mittel": 0.0167,
-    "ueberrendite26_median": -0.0128,
-    "ueberrendite52_mittel": 0.0409,
-    "ueberrendite52_median": -0.0141,
-    "fehlalarme": 0.5287
+    "signale": 3382,
+    "titel": 455,
+    "mit_vorlauf52": 3380,
+    "trefferquote": 0.1947,
+    "ueberrendite26_mittel": 0.0184,
+    "ueberrendite26_median": 0.0019,
+    "ueberrendite52_mittel": 0.0327,
+    "ueberrendite52_median": 0.0,
+    "fehlalarme": 0.4994
    },
    "pruefung": {
     "signale": 1202,
@@ -1473,76 +3567,186 @@
     "mit_vorlauf52": 637,
     "trefferquote": 0.248,
     "ueberrendite26_mittel": 0.0558,
-    "ueberrendite26_median": 0.0056,
-    "ueberrendite52_mittel": 0.1972,
-    "ueberrendite52_median": 0.0158,
+    "ueberrendite26_median": 0.0048,
+    "ueberrendite52_mittel": 0.1963,
+    "ueberrendite52_median": 0.0149,
     "fehlalarme": 0.471
    },
    "zykliker": {
-    "signale": 426,
-    "titel": 101,
-    "mit_vorlauf52": 275,
-    "trefferquote": 0.2764,
-    "ueberrendite26_mittel": 0.1133,
-    "ueberrendite26_median": -0.0079,
-    "ueberrendite52_mittel": 0.2619,
-    "ueberrendite52_median": -0.0001,
-    "fehlalarme": 0.5018
+    "signale": 875,
+    "titel": 104,
+    "mit_vorlauf52": 722,
+    "trefferquote": 0.2341,
+    "ueberrendite26_mittel": 0.0526,
+    "ueberrendite26_median": -0.0062,
+    "ueberrendite52_mittel": 0.0997,
+    "ueberrendite52_median": -0.0283,
+    "fehlalarme": 0.5374
    },
    "uebrige": {
-    "signale": 1561,
-    "titel": 363,
-    "mit_vorlauf52": 1147,
-    "trefferquote": 0.1979,
-    "ueberrendite26_mittel": 0.0193,
-    "ueberrendite26_median": 0.0,
-    "ueberrendite52_mittel": 0.0747,
-    "ueberrendite52_median": -0.0023,
-    "fehlalarme": 0.5031
+    "signale": 3709,
+    "titel": 381,
+    "mit_vorlauf52": 3295,
+    "trefferquote": 0.1964,
+    "ueberrendite26_mittel": 0.0205,
+    "ueberrendite26_median": 0.0041,
+    "ueberrendite52_mittel": 0.0497,
+    "ueberrendite52_median": 0.0055,
+    "fehlalarme": 0.4856
    },
    "je_jahr": {
-    "2021": {
-     "signale": 279,
-     "titel": 233,
-     "mit_vorlauf52": 279,
-     "trefferquote": 0.1685,
-     "ueberrendite26_mittel": 0.02,
-     "ueberrendite26_median": -0.0093,
-     "ueberrendite52_mittel": 0.028,
-     "ueberrendite52_median": -0.0071,
-     "fehlalarme": 0.5125
+    "2011": {
+     "signale": 81,
+     "titel": 63,
+     "mit_vorlauf52": 81,
+     "trefferquote": 0.1605,
+     "ueberrendite26_mittel": -0.0143,
+     "ueberrendite26_median": -0.0295,
+     "ueberrendite52_mittel": 0.0129,
+     "ueberrendite52_median": 0.0023,
+     "fehlalarme": 0.4938
     },
-    "2022": {
-     "signale": 234,
+    "2012": {
+     "signale": 100,
+     "titel": 68,
+     "mit_vorlauf52": 100,
+     "trefferquote": 0.21,
+     "ueberrendite26_mittel": 0.0425,
+     "ueberrendite26_median": 0.013,
+     "ueberrendite52_mittel": 0.0494,
+     "ueberrendite52_median": 0.0229,
+     "fehlalarme": 0.41
+    },
+    "2013": {
+     "signale": 235,
      "titel": 148,
      "mit_vorlauf52": 234,
-     "trefferquote": 0.1709,
-     "ueberrendite26_mittel": 0.0074,
-     "ueberrendite26_median": -0.0192,
-     "ueberrendite52_mittel": 0.0485,
-     "ueberrendite52_median": -0.0337,
-     "fehlalarme": 0.5769
+     "trefferquote": 0.1838,
+     "ueberrendite26_mittel": 0.0126,
+     "ueberrendite26_median": 0.0011,
+     "ueberrendite52_mittel": 0.013,
+     "ueberrendite52_median": -0.0172,
+     "fehlalarme": 0.547
+    },
+    "2014": {
+     "signale": 289,
+     "titel": 165,
+     "mit_vorlauf52": 289,
+     "trefferquote": 0.2388,
+     "ueberrendite26_mittel": 0.0278,
+     "ueberrendite26_median": 0.0103,
+     "ueberrendite52_mittel": 0.052,
+     "ueberrendite52_median": 0.0309,
+     "fehlalarme": 0.4394
+    },
+    "2015": {
+     "signale": 168,
+     "titel": 113,
+     "mit_vorlauf52": 168,
+     "trefferquote": 0.2202,
+     "ueberrendite26_mittel": 0.0013,
+     "ueberrendite26_median": 0.0156,
+     "ueberrendite52_mittel": 0.0055,
+     "ueberrendite52_median": 0.0056,
+     "fehlalarme": 0.494
+    },
+    "2016": {
+     "signale": 251,
+     "titel": 152,
+     "mit_vorlauf52": 251,
+     "trefferquote": 0.2151,
+     "ueberrendite26_mittel": 0.0365,
+     "ueberrendite26_median": 0.0169,
+     "ueberrendite52_mittel": 0.082,
+     "ueberrendite52_median": 0.0307,
+     "fehlalarme": 0.4143
+    },
+    "2017": {
+     "signale": 355,
+     "titel": 153,
+     "mit_vorlauf52": 355,
+     "trefferquote": 0.1859,
+     "ueberrendite26_mittel": 0.0294,
+     "ueberrendite26_median": 0.0077,
+     "ueberrendite52_mittel": 0.0519,
+     "ueberrendite52_median": 0.0111,
+     "fehlalarme": 0.4732
+    },
+    "2018": {
+     "signale": 302,
+     "titel": 158,
+     "mit_vorlauf52": 301,
+     "trefferquote": 0.1927,
+     "ueberrendite26_mittel": -0.0032,
+     "ueberrendite26_median": -0.0014,
+     "ueberrendite52_mittel": -0.0115,
+     "ueberrendite52_median": -0.0075,
+     "fehlalarme": 0.5183
+    },
+    "2019": {
+     "signale": 215,
+     "titel": 139,
+     "mit_vorlauf52": 215,
+     "trefferquote": 0.2372,
+     "ueberrendite26_mittel": 0.0197,
+     "ueberrendite26_median": 0.0323,
+     "ueberrendite52_mittel": 0.0369,
+     "ueberrendite52_median": 0.0044,
+     "fehlalarme": 0.4837
+    },
+    "2020": {
+     "signale": 259,
+     "titel": 168,
+     "mit_vorlauf52": 259,
+     "trefferquote": 0.139,
+     "ueberrendite26_mittel": -0.0007,
+     "ueberrendite26_median": -0.0531,
+     "ueberrendite52_mittel": 0.0234,
+     "ueberrendite52_median": -0.0482,
+     "fehlalarme": 0.5328
+    },
+    "2021": {
+     "signale": 604,
+     "titel": 322,
+     "mit_vorlauf52": 604,
+     "trefferquote": 0.1772,
+     "ueberrendite26_mittel": 0.0281,
+     "ueberrendite26_median": 0.0059,
+     "ueberrendite52_mittel": 0.0174,
+     "ueberrendite52_median": -0.0199,
+     "fehlalarme": 0.5298
+    },
+    "2022": {
+     "signale": 247,
+     "titel": 155,
+     "mit_vorlauf52": 247,
+     "trefferquote": 0.1781,
+     "ueberrendite26_mittel": 0.0088,
+     "ueberrendite26_median": -0.0206,
+     "ueberrendite52_mittel": 0.0499,
+     "ueberrendite52_median": -0.032,
+     "fehlalarme": 0.5668
     },
     "2023": {
-     "signale": 272,
-     "titel": 176,
-     "mit_vorlauf52": 272,
-     "trefferquote": 0.2132,
-     "ueberrendite26_mittel": 0.0213,
-     "ueberrendite26_median": -0.0141,
+     "signale": 276,
+     "titel": 177,
+     "mit_vorlauf52": 276,
+     "trefferquote": 0.2138,
+     "ueberrendite26_mittel": 0.0217,
+     "ueberrendite26_median": -0.0158,
      "ueberrendite52_mittel": 0.0477,
-     "ueberrendite52_median": -0.0045,
-     "fehlalarme": 0.5037
+     "ueberrendite52_median": -0.0062,
+     "fehlalarme": 0.5036
     },
     "2024": {
      "signale": 365,
      "titel": 219,
      "mit_vorlauf52": 365,
      "trefferquote": 0.2438,
-     "ueberrendite26_mittel": 0.044,
-     "ueberrendite26_median": 0.0056,
-     "ueberrendite52_mittel": 0.1595,
-     "ueberrendite52_median": 0.0134,
+     "ueberrendite26_mittel": 0.0437,
+     "ueberrendite26_median": 0.0048,
+     "ueberrendite52_mittel": 0.1592,
+     "ueberrendite52_median": 0.013,
      "fehlalarme": 0.474
     },
     "2025": {
@@ -1550,10 +3754,10 @@
      "titel": 282,
      "mit_vorlauf52": 272,
      "trefferquote": 0.2537,
-     "ueberrendite26_mittel": 0.0611,
+     "ueberrendite26_mittel": 0.0614,
      "ueberrendite26_median": 0.0025,
-     "ueberrendite52_mittel": 0.2477,
-     "ueberrendite52_median": 0.0196,
+     "ueberrendite52_mittel": 0.2461,
+     "ueberrendite52_median": 0.0174,
      "fehlalarme": 0.4669
     },
     "2026": {
@@ -1561,15 +3765,82 @@
      "titel": 262,
      "mit_vorlauf52": 0,
      "trefferquote": null,
-     "ueberrendite26_mittel": 0.0719,
-     "ueberrendite26_median": 0.0206,
+     "ueberrendite26_mittel": 0.0714,
+     "ueberrendite26_median": 0.0201,
      "ueberrendite52_mittel": null,
      "ueberrendite52_median": null,
      "fehlalarme": null
     }
    },
-   "messbar": 9102,
-   "besteht": false
+   "messbar": 21617,
+   "besteht_v1": false,
+   "regel_v2": {
+    "alle": {
+     "entwicklung": {
+      "faelle": 3380,
+      "treffer": 658,
+      "trefferquote": 0.1947,
+      "basisrate": 0.1991,
+      "p": 0.7444,
+      "erfuellt": false,
+      "grund": "nicht ueber der Basisrate"
+     },
+     "pruefung": {
+      "faelle": 637,
+      "treffer": 158,
+      "trefferquote": 0.248,
+      "basisrate": 0.1993,
+      "p": 0.0015,
+      "erfuellt": true,
+      "grund": null
+     }
+    },
+    "zykliker": {
+     "entwicklung": {
+      "faelle": 601,
+      "treffer": 130,
+      "trefferquote": 0.2163,
+      "basisrate": 0.2319,
+      "p": 0.8295,
+      "erfuellt": false,
+      "grund": "nicht ueber der Basisrate"
+     },
+     "pruefung": {
+      "faelle": 121,
+      "treffer": 39,
+      "trefferquote": 0.3223,
+      "basisrate": 0.2915,
+      "p": 0.2566,
+      "erfuellt": false,
+      "grund": "Zufall nicht ausgeschlossen (p >= 0,05)"
+     }
+    },
+    "uebrige": {
+     "entwicklung": {
+      "faelle": 2779,
+      "treffer": 528,
+      "trefferquote": 0.19,
+      "basisrate": 0.191,
+      "p": 0.5603,
+      "erfuellt": false,
+      "grund": "nicht ueber der Basisrate"
+     },
+     "pruefung": {
+      "faelle": 516,
+      "treffer": 119,
+      "trefferquote": 0.2306,
+      "basisrate": 0.1746,
+      "p": 0.0007,
+      "erfuellt": true,
+      "grund": null
+     }
+    }
+   },
+   "besteht": {
+    "alle": false,
+    "zykliker": false,
+    "uebrige": false
+   }
   },
   "G": {
    "status": "offen",
@@ -1577,114 +3848,224 @@
   },
   "K": {
    "gesamt": {
-    "signale": 4615,
-    "titel": 501,
-    "mit_vorlauf52": 3699,
-    "trefferquote": 0.2063,
-    "ueberrendite26_mittel": 0.0454,
-    "ueberrendite26_median": 0.0054,
-    "ueberrendite52_mittel": 0.0992,
-    "ueberrendite52_median": 0.0043,
-    "fehlalarme": 0.4901
+    "signale": 13105,
+    "titel": 502,
+    "mit_vorlauf52": 12189,
+    "trefferquote": 0.198,
+    "ueberrendite26_mittel": 0.0262,
+    "ueberrendite26_median": 0.0024,
+    "ueberrendite52_mittel": 0.0521,
+    "ueberrendite52_median": -0.0006,
+    "fehlalarme": 0.5018
    },
    "entwicklung": {
-    "signale": 2042,
-    "titel": 488,
-    "mit_vorlauf52": 2042,
-    "trefferquote": 0.2047,
-    "ueberrendite26_mittel": 0.037,
-    "ueberrendite26_median": 0.0072,
-    "ueberrendite52_mittel": 0.0823,
-    "ueberrendite52_median": 0.002,
-    "fehlalarme": 0.4961
+    "signale": 10531,
+    "titel": 494,
+    "mit_vorlauf52": 10531,
+    "trefferquote": 0.1965,
+    "ueberrendite26_mittel": 0.0208,
+    "ueberrendite26_median": 0.0025,
+    "ueberrendite52_mittel": 0.0416,
+    "ueberrendite52_median": -0.0018,
+    "fehlalarme": 0.5049
    },
    "pruefung": {
-    "signale": 2573,
-    "titel": 499,
-    "mit_vorlauf52": 1657,
-    "trefferquote": 0.2082,
-    "ueberrendite26_mittel": 0.0535,
-    "ueberrendite26_median": 0.0019,
-    "ueberrendite52_mittel": 0.1201,
-    "ueberrendite52_median": 0.0058,
-    "fehlalarme": 0.4828
+    "signale": 2574,
+    "titel": 500,
+    "mit_vorlauf52": 1658,
+    "trefferquote": 0.2081,
+    "ueberrendite26_mittel": 0.053,
+    "ueberrendite26_median": 0.0012,
+    "ueberrendite52_mittel": 0.119,
+    "ueberrendite52_median": 0.0067,
+    "fehlalarme": 0.4825
    },
    "zykliker": {
-    "signale": 985,
+    "signale": 2569,
     "titel": 106,
-    "mit_vorlauf52": 762,
-    "trefferquote": 0.2743,
-    "ueberrendite26_mittel": 0.114,
-    "ueberrendite26_median": 0.0206,
-    "ueberrendite52_mittel": 0.2228,
-    "ueberrendite52_median": 0.0091,
-    "fehlalarme": 0.4895
+    "mit_vorlauf52": 2346,
+    "trefferquote": 0.2353,
+    "ueberrendite26_mittel": 0.0506,
+    "ueberrendite26_median": -0.0025,
+    "ueberrendite52_mittel": 0.0927,
+    "ueberrendite52_median": -0.02,
+    "fehlalarme": 0.532
    },
    "uebrige": {
-    "signale": 3630,
-    "titel": 395,
-    "mit_vorlauf52": 2937,
-    "trefferquote": 0.1886,
-    "ueberrendite26_mittel": 0.0271,
-    "ueberrendite26_median": 0.0029,
-    "ueberrendite52_mittel": 0.0671,
-    "ueberrendite52_median": 0.0038,
-    "fehlalarme": 0.4903
+    "signale": 10536,
+    "titel": 396,
+    "mit_vorlauf52": 9843,
+    "trefferquote": 0.1892,
+    "ueberrendite26_mittel": 0.0203,
+    "ueberrendite26_median": 0.0034,
+    "ueberrendite52_mittel": 0.0424,
+    "ueberrendite52_median": 0.0019,
+    "fehlalarme": 0.4947
    },
    "je_jahr": {
+    "2011": {
+     "signale": 295,
+     "titel": 216,
+     "mit_vorlauf52": 295,
+     "trefferquote": 0.1356,
+     "ueberrendite26_mittel": -0.0087,
+     "ueberrendite26_median": -0.0222,
+     "ueberrendite52_mittel": -0.0003,
+     "ueberrendite52_median": -0.041,
+     "fehlalarme": 0.5966
+    },
+    "2012": {
+     "signale": 851,
+     "titel": 388,
+     "mit_vorlauf52": 851,
+     "trefferquote": 0.1962,
+     "ueberrendite26_mittel": 0.0009,
+     "ueberrendite26_median": -0.0154,
+     "ueberrendite52_mittel": 0.0364,
+     "ueberrendite52_median": -0.0058,
+     "fehlalarme": 0.5135
+    },
+    "2013": {
+     "signale": 883,
+     "titel": 357,
+     "mit_vorlauf52": 883,
+     "trefferquote": 0.2254,
+     "ueberrendite26_mittel": 0.0426,
+     "ueberrendite26_median": 0.0108,
+     "ueberrendite52_mittel": 0.0644,
+     "ueberrendite52_median": 0.0133,
+     "fehlalarme": 0.4643
+    },
+    "2014": {
+     "signale": 896,
+     "titel": 392,
+     "mit_vorlauf52": 896,
+     "trefferquote": 0.1975,
+     "ueberrendite26_mittel": 0.0012,
+     "ueberrendite26_median": 0.0004,
+     "ueberrendite52_mittel": 0.012,
+     "ueberrendite52_median": -0.0032,
+     "fehlalarme": 0.51
+    },
+    "2015": {
+     "signale": 805,
+     "titel": 353,
+     "mit_vorlauf52": 805,
+     "trefferquote": 0.1739,
+     "ueberrendite26_mittel": 0.0057,
+     "ueberrendite26_median": 0.0067,
+     "ueberrendite52_mittel": -0.0094,
+     "ueberrendite52_median": -0.0128,
+     "fehlalarme": 0.5329
+    },
+    "2016": {
+     "signale": 914,
+     "titel": 419,
+     "mit_vorlauf52": 914,
+     "trefferquote": 0.1751,
+     "ueberrendite26_mittel": 0.0068,
+     "ueberrendite26_median": -0.0141,
+     "ueberrendite52_mittel": 0.0314,
+     "ueberrendite52_median": -0.0113,
+     "fehlalarme": 0.5274
+    },
+    "2017": {
+     "signale": 931,
+     "titel": 400,
+     "mit_vorlauf52": 931,
+     "trefferquote": 0.2019,
+     "ueberrendite26_mittel": 0.031,
+     "ueberrendite26_median": 0.0197,
+     "ueberrendite52_mittel": 0.0476,
+     "ueberrendite52_median": 0.0134,
+     "fehlalarme": 0.4812
+    },
+    "2018": {
+     "signale": 786,
+     "titel": 375,
+     "mit_vorlauf52": 786,
+     "trefferquote": 0.2036,
+     "ueberrendite26_mittel": 0.0175,
+     "ueberrendite26_median": 0.0039,
+     "ueberrendite52_mittel": 0.001,
+     "ueberrendite52_median": -0.0105,
+     "fehlalarme": 0.5178
+    },
+    "2019": {
+     "signale": 945,
+     "titel": 422,
+     "mit_vorlauf52": 945,
+     "trefferquote": 0.2032,
+     "ueberrendite26_mittel": 0.0182,
+     "ueberrendite26_median": 0.012,
+     "ueberrendite52_mittel": 0.0683,
+     "ueberrendite52_median": 0.022,
+     "fehlalarme": 0.4487
+    },
+    "2020": {
+     "signale": 694,
+     "titel": 375,
+     "mit_vorlauf52": 694,
+     "trefferquote": 0.1816,
+     "ueberrendite26_mittel": 0.0401,
+     "ueberrendite26_median": -0.0063,
+     "ueberrendite52_mittel": 0.0406,
+     "ueberrendite52_median": -0.0243,
+     "fehlalarme": 0.536
+    },
     "2021": {
-     "signale": 485,
-     "titel": 334,
-     "mit_vorlauf52": 485,
-     "trefferquote": 0.1567,
-     "ueberrendite26_mittel": 0.0001,
-     "ueberrendite26_median": -0.0289,
-     "ueberrendite52_mittel": 0.0031,
-     "ueberrendite52_median": -0.0263,
-     "fehlalarme": 0.5505
+     "signale": 973,
+     "titel": 427,
+     "mit_vorlauf52": 973,
+     "trefferquote": 0.1809,
+     "ueberrendite26_mittel": 0.0078,
+     "ueberrendite26_median": -0.0137,
+     "ueberrendite52_mittel": 0.0155,
+     "ueberrendite52_median": -0.0222,
+     "fehlalarme": 0.5416
     },
     "2022": {
      "signale": 613,
-     "titel": 363,
+     "titel": 364,
      "mit_vorlauf52": 613,
      "trefferquote": 0.1485,
-     "ueberrendite26_mittel": 0.0222,
-     "ueberrendite26_median": 0.005,
-     "ueberrendite52_mittel": 0.0279,
-     "ueberrendite52_median": -0.0142,
-     "fehlalarme": 0.54
+     "ueberrendite26_mittel": 0.0227,
+     "ueberrendite26_median": 0.0057,
+     "ueberrendite52_mittel": 0.0274,
+     "ueberrendite52_median": -0.0143,
+     "fehlalarme": 0.5416
     },
     "2023": {
-     "signale": 944,
-     "titel": 413,
-     "mit_vorlauf52": 944,
-     "trefferquote": 0.2659,
-     "ueberrendite26_mittel": 0.0656,
-     "ueberrendite26_median": 0.028,
-     "ueberrendite52_mittel": 0.1583,
-     "ueberrendite52_median": 0.0504,
-     "fehlalarme": 0.4396
+     "signale": 945,
+     "titel": 414,
+     "mit_vorlauf52": 945,
+     "trefferquote": 0.2677,
+     "ueberrendite26_mittel": 0.0659,
+     "ueberrendite26_median": 0.0281,
+     "ueberrendite52_mittel": 0.1572,
+     "ueberrendite52_median": 0.0492,
+     "fehlalarme": 0.4402
     },
     "2024": {
-     "signale": 986,
-     "titel": 432,
-     "mit_vorlauf52": 986,
-     "trefferquote": 0.212,
-     "ueberrendite26_mittel": 0.0235,
-     "ueberrendite26_median": 0.005,
-     "ueberrendite52_mittel": 0.0933,
-     "ueberrendite52_median": 0.0142,
-     "fehlalarme": 0.4686
+     "signale": 987,
+     "titel": 433,
+     "mit_vorlauf52": 987,
+     "trefferquote": 0.2118,
+     "ueberrendite26_mittel": 0.0228,
+     "ueberrendite26_median": 0.0047,
+     "ueberrendite52_mittel": 0.0926,
+     "ueberrendite52_median": 0.0137,
+     "fehlalarme": 0.4681
     },
     "2025": {
      "signale": 919,
-     "titel": 419,
+     "titel": 420,
      "mit_vorlauf52": 671,
      "trefferquote": 0.2027,
-     "ueberrendite26_mittel": 0.0787,
-     "ueberrendite26_median": 0.0035,
-     "ueberrendite52_mittel": 0.1594,
-     "ueberrendite52_median": -0.0023,
+     "ueberrendite26_mittel": 0.0785,
+     "ueberrendite26_median": 0.0025,
+     "ueberrendite52_mittel": 0.1577,
+     "ueberrendite52_median": -0.0047,
      "fehlalarme": 0.5037
     },
     "2026": {
@@ -1692,38 +4073,105 @@
      "titel": 361,
      "mit_vorlauf52": 0,
      "trefferquote": null,
-     "ueberrendite26_mittel": 0.0838,
-     "ueberrendite26_median": -0.0326,
+     "ueberrendite26_mittel": 0.0829,
+     "ueberrendite26_median": -0.0334,
      "ueberrendite52_mittel": null,
      "ueberrendite52_median": null,
      "fehlalarme": null
     }
    },
-   "messbar": 10417,
-   "besteht": true
+   "messbar": 28824,
+   "besteht_v1": false,
+   "regel_v2": {
+    "alle": {
+     "entwicklung": {
+      "faelle": 10531,
+      "treffer": 2069,
+      "trefferquote": 0.1965,
+      "basisrate": 0.1991,
+      "p": 0.7504,
+      "erfuellt": false,
+      "grund": "nicht ueber der Basisrate"
+     },
+     "pruefung": {
+      "faelle": 1658,
+      "treffer": 345,
+      "trefferquote": 0.2081,
+      "basisrate": 0.1993,
+      "p": 0.1921,
+      "erfuellt": false,
+      "grund": "Zufall nicht ausgeschlossen (p >= 0,05)"
+     }
+    },
+    "zykliker": {
+     "entwicklung": {
+      "faelle": 2007,
+      "treffer": 448,
+      "trefferquote": 0.2232,
+      "basisrate": 0.2319,
+      "p": 0.8278,
+      "erfuellt": false,
+      "grund": "nicht ueber der Basisrate"
+     },
+     "pruefung": {
+      "faelle": 339,
+      "treffer": 104,
+      "trefferquote": 0.3068,
+      "basisrate": 0.2915,
+      "p": 0.286,
+      "erfuellt": false,
+      "grund": "Zufall nicht ausgeschlossen (p >= 0,05)"
+     }
+    },
+    "uebrige": {
+     "entwicklung": {
+      "faelle": 8524,
+      "treffer": 1621,
+      "trefferquote": 0.1902,
+      "basisrate": 0.191,
+      "p": 0.5802,
+      "erfuellt": false,
+      "grund": "nicht ueber der Basisrate"
+     },
+     "pruefung": {
+      "faelle": 1319,
+      "treffer": 241,
+      "trefferquote": 0.1827,
+      "basisrate": 0.1746,
+      "p": 0.2287,
+      "erfuellt": false,
+      "grund": "Zufall nicht ausgeschlossen (p >= 0,05)"
+     }
+    }
+   },
+   "besteht": {
+    "alle": false,
+    "zykliker": false,
+    "uebrige": false
+   }
   },
   "B": {
    "gesamt": {
-    "signale": 123,
-    "titel": 111,
-    "mit_vorlauf52": 66,
-    "trefferquote": 0.3333,
-    "ueberrendite26_mittel": 0.0908,
-    "ueberrendite26_median": 0.072,
-    "ueberrendite52_mittel": 0.1932,
-    "ueberrendite52_median": 0.0401,
-    "fehlalarme": 0.4242
+    "signale": 259,
+    "titel": 181,
+    "mit_vorlauf52": 194,
+    "trefferquote": 0.2784,
+    "ueberrendite26_mittel": 0.0758,
+    "ueberrendite26_median": 0.0763,
+    "ueberrendite52_mittel": 0.1024,
+    "ueberrendite52_median": 0.0426,
+    "fehlalarme": 0.4227
    },
    "entwicklung": {
-    "signale": 59,
-    "titel": 55,
-    "mit_vorlauf52": 58,
-    "trefferquote": 0.3103,
-    "ueberrendite26_mittel": 0.0753,
-    "ueberrendite26_median": 0.0342,
-    "ueberrendite52_mittel": 0.1808,
-    "ueberrendite52_median": 0.0278,
-    "fehlalarme": 0.4483
+    "signale": 195,
+    "titel": 131,
+    "mit_vorlauf52": 186,
+    "trefferquote": 0.2688,
+    "ueberrendite26_mittel": 0.0703,
+    "ueberrendite26_median": 0.0688,
+    "ueberrendite52_mittel": 0.0947,
+    "ueberrendite52_median": 0.0391,
+    "fehlalarme": 0.4301
    },
    "pruefung": {
     "signale": 64,
@@ -1731,54 +4179,131 @@
     "mit_vorlauf52": 8,
     "trefferquote": 0.5,
     "ueberrendite26_mittel": 0.2031,
-    "ueberrendite26_median": 0.2129,
-    "ueberrendite52_mittel": 0.2835,
-    "ueberrendite52_median": 0.3634,
+    "ueberrendite26_median": 0.2128,
+    "ueberrendite52_mittel": 0.2811,
+    "ueberrendite52_median": 0.361,
     "fehlalarme": 0.25
    },
    "zykliker": {
-    "signale": 21,
-    "titel": 21,
-    "mit_vorlauf52": 10,
-    "trefferquote": 0.4,
-    "ueberrendite26_mittel": 0.0196,
-    "ueberrendite26_median": 0.1068,
-    "ueberrendite52_mittel": 0.1135,
-    "ueberrendite52_median": 0.151,
-    "fehlalarme": 0.4
+    "signale": 34,
+    "titel": 27,
+    "mit_vorlauf52": 23,
+    "trefferquote": 0.3043,
+    "ueberrendite26_mittel": 0.051,
+    "ueberrendite26_median": 0.0705,
+    "ueberrendite52_mittel": 0.069,
+    "ueberrendite52_median": -0.0237,
+    "fehlalarme": 0.5217
    },
    "uebrige": {
-    "signale": 102,
-    "titel": 90,
-    "mit_vorlauf52": 56,
-    "trefferquote": 0.3214,
-    "ueberrendite26_mittel": 0.1036,
-    "ueberrendite26_median": 0.072,
-    "ueberrendite52_mittel": 0.2075,
-    "ueberrendite52_median": 0.0401,
-    "fehlalarme": 0.4286
+    "signale": 225,
+    "titel": 154,
+    "mit_vorlauf52": 171,
+    "trefferquote": 0.2749,
+    "ueberrendite26_mittel": 0.0791,
+    "ueberrendite26_median": 0.0804,
+    "ueberrendite52_mittel": 0.1069,
+    "ueberrendite52_median": 0.0467,
+    "fehlalarme": 0.4094
    },
    "je_jahr": {
+    "2012": {
+     "signale": 11,
+     "titel": 11,
+     "mit_vorlauf52": 10,
+     "trefferquote": 0.1,
+     "ueberrendite26_mittel": 0.0113,
+     "ueberrendite26_median": -0.001,
+     "ueberrendite52_mittel": -0.085,
+     "ueberrendite52_median": -0.0861,
+     "fehlalarme": 0.7
+    },
+    "2013": {
+     "signale": 19,
+     "titel": 19,
+     "mit_vorlauf52": 17,
+     "trefferquote": 0.0588,
+     "ueberrendite26_mittel": -0.0046,
+     "ueberrendite26_median": -0.0357,
+     "ueberrendite52_mittel": -0.0796,
+     "ueberrendite52_median": -0.1739,
+     "fehlalarme": 0.6471
+    },
+    "2015": {
+     "signale": 6,
+     "titel": 6,
+     "mit_vorlauf52": 6,
+     "trefferquote": 0.3333,
+     "ueberrendite26_mittel": 0.0929,
+     "ueberrendite26_median": 0.0448,
+     "ueberrendite52_mittel": 0.1297,
+     "ueberrendite52_median": 0.1182,
+     "fehlalarme": 0.0
+    },
+    "2016": {
+     "signale": 32,
+     "titel": 32,
+     "mit_vorlauf52": 30,
+     "trefferquote": 0.2667,
+     "ueberrendite26_mittel": 0.1244,
+     "ueberrendite26_median": 0.1323,
+     "ueberrendite52_mittel": 0.1515,
+     "ueberrendite52_median": 0.1105,
+     "fehlalarme": 0.2667
+    },
+    "2017": {
+     "signale": 15,
+     "titel": 15,
+     "mit_vorlauf52": 13,
+     "trefferquote": 0.3846,
+     "ueberrendite26_mittel": 0.0559,
+     "ueberrendite26_median": 0.0882,
+     "ueberrendite52_mittel": 0.1497,
+     "ueberrendite52_median": 0.0792,
+     "fehlalarme": 0.3846
+    },
+    "2018": {
+     "signale": 6,
+     "titel": 6,
+     "mit_vorlauf52": 6,
+     "trefferquote": 0.6667,
+     "ueberrendite26_mittel": 0.1325,
+     "ueberrendite26_median": 0.1183,
+     "ueberrendite52_mittel": 0.1849,
+     "ueberrendite52_median": 0.2006,
+     "fehlalarme": 0.1667
+    },
+    "2020": {
+     "signale": 16,
+     "titel": 16,
+     "mit_vorlauf52": 16,
+     "trefferquote": 0.25,
+     "ueberrendite26_mittel": 0.0401,
+     "ueberrendite26_median": 0.0653,
+     "ueberrendite52_mittel": 0.0329,
+     "ueberrendite52_median": 0.0159,
+     "fehlalarme": 0.4375
+    },
     "2021": {
-     "signale": 18,
-     "titel": 18,
-     "mit_vorlauf52": 18,
-     "trefferquote": 0.0556,
-     "ueberrendite26_mittel": -0.089,
-     "ueberrendite26_median": -0.0538,
-     "ueberrendite52_mittel": -0.0726,
-     "ueberrendite52_median": -0.069,
-     "fehlalarme": 0.7222
+     "signale": 49,
+     "titel": 49,
+     "mit_vorlauf52": 48,
+     "trefferquote": 0.1667,
+     "ueberrendite26_mittel": 0.0127,
+     "ueberrendite26_median": 0.0078,
+     "ueberrendite52_mittel": -0.018,
+     "ueberrendite52_median": -0.0311,
+     "fehlalarme": 0.5833
     },
     "2022": {
      "signale": 10,
      "titel": 10,
      "mit_vorlauf52": 10,
      "trefferquote": 0.2,
-     "ueberrendite26_mittel": -0.0064,
-     "ueberrendite26_median": 0.0249,
+     "ueberrendite26_mittel": -0.0053,
+     "ueberrendite26_median": 0.026,
      "ueberrendite52_mittel": -0.0645,
-     "ueberrendite52_median": -0.0527,
+     "ueberrendite52_median": -0.0526,
      "fehlalarme": 0.5
     },
     "2023": {
@@ -1787,9 +4312,9 @@
      "mit_vorlauf52": 30,
      "trefferquote": 0.5,
      "ueberrendite26_mittel": 0.2012,
-     "ueberrendite26_median": 0.1023,
-     "ueberrendite52_mittel": 0.4146,
-     "ueberrendite52_median": 0.2377,
+     "ueberrendite26_median": 0.102,
+     "ueberrendite52_mittel": 0.4138,
+     "ueberrendite52_median": 0.2369,
      "fehlalarme": 0.2667
     },
     "2025": {
@@ -1798,9 +4323,9 @@
      "mit_vorlauf52": 8,
      "trefferquote": 0.5,
      "ueberrendite26_mittel": 0.2031,
-     "ueberrendite26_median": 0.2129,
-     "ueberrendite52_mittel": 0.2835,
-     "ueberrendite52_median": 0.3634,
+     "ueberrendite26_median": 0.2128,
+     "ueberrendite52_mittel": 0.2811,
+     "ueberrendite52_median": 0.361,
      "fehlalarme": 0.25
     },
     "2026": {
@@ -1815,97 +4340,274 @@
      "fehlalarme": null
     }
    },
-   "messbar": 6169,
-   "besteht": true
+   "messbar": 13604,
+   "besteht_v1": true,
+   "regel_v2": {
+    "alle": {
+     "entwicklung": {
+      "faelle": 186,
+      "treffer": 50,
+      "trefferquote": 0.2688,
+      "basisrate": 0.1991,
+      "p": 0.0131,
+      "erfuellt": true,
+      "grund": null
+     },
+     "pruefung": {
+      "faelle": 8,
+      "treffer": 4,
+      "trefferquote": 0.5,
+      "basisrate": 0.1993,
+      "p": 0.0556,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     }
+    },
+    "zykliker": {
+     "entwicklung": {
+      "faelle": 18,
+      "treffer": 3,
+      "trefferquote": 0.1667,
+      "basisrate": 0.2319,
+      "p": 0.8235,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     },
+     "pruefung": {
+      "faelle": 5,
+      "treffer": 4,
+      "trefferquote": 0.8,
+      "basisrate": 0.2915,
+      "p": 0.0277,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     }
+    },
+    "uebrige": {
+     "entwicklung": {
+      "faelle": 168,
+      "treffer": 47,
+      "trefferquote": 0.2798,
+      "basisrate": 0.191,
+      "p": 0.0033,
+      "erfuellt": true,
+      "grund": null
+     },
+     "pruefung": {
+      "faelle": 3,
+      "treffer": 0,
+      "trefferquote": 0.0,
+      "basisrate": 0.1746,
+      "p": 1.0,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     }
+    }
+   },
+   "besteht": {
+    "alle": false,
+    "zykliker": false,
+    "uebrige": false
+   }
   },
   "M+U": {
    "gesamt": {
-    "signale": 208,
-    "titel": 170,
-    "mit_vorlauf52": 145,
-    "trefferquote": 0.2483,
-    "ueberrendite26_mittel": 0.0467,
-    "ueberrendite26_median": -0.0071,
-    "ueberrendite52_mittel": 0.2135,
-    "ueberrendite52_median": 0.0086,
-    "fehlalarme": 0.4966
+    "signale": 402,
+    "titel": 229,
+    "mit_vorlauf52": 339,
+    "trefferquote": 0.2212,
+    "ueberrendite26_mittel": 0.0419,
+    "ueberrendite26_median": 0.0166,
+    "ueberrendite52_mittel": 0.1023,
+    "ueberrendite52_median": 0.001,
+    "fehlalarme": 0.4956
    },
    "entwicklung": {
-    "signale": 76,
-    "titel": 74,
-    "mit_vorlauf52": 76,
-    "trefferquote": 0.1974,
-    "ueberrendite26_mittel": 0.0443,
-    "ueberrendite26_median": -0.004,
-    "ueberrendite52_mittel": 0.0915,
-    "ueberrendite52_median": -0.0261,
-    "fehlalarme": 0.5263
+    "signale": 270,
+    "titel": 171,
+    "mit_vorlauf52": 270,
+    "trefferquote": 0.2,
+    "ueberrendite26_mittel": 0.0397,
+    "ueberrendite26_median": 0.0186,
+    "ueberrendite52_mittel": 0.0398,
+    "ueberrendite52_median": -0.0015,
+    "fehlalarme": 0.5037
    },
    "pruefung": {
     "signale": 132,
     "titel": 119,
     "mit_vorlauf52": 69,
     "trefferquote": 0.3043,
-    "ueberrendite26_mittel": 0.0489,
+    "ueberrendite26_mittel": 0.0488,
     "ueberrendite26_median": -0.0226,
-    "ueberrendite52_mittel": 0.3479,
-    "ueberrendite52_median": 0.0368,
+    "ueberrendite52_mittel": 0.3471,
+    "ueberrendite52_median": 0.0366,
     "fehlalarme": 0.4638
    },
    "zykliker": {
-    "signale": 44,
-    "titel": 37,
-    "mit_vorlauf52": 29,
-    "trefferquote": 0.2759,
-    "ueberrendite26_mittel": 0.0418,
-    "ueberrendite26_median": -0.111,
-    "ueberrendite52_mittel": 0.3612,
-    "ueberrendite52_median": -0.1735,
-    "fehlalarme": 0.6552
+    "signale": 83,
+    "titel": 54,
+    "mit_vorlauf52": 68,
+    "trefferquote": 0.2206,
+    "ueberrendite26_mittel": 0.0283,
+    "ueberrendite26_median": -0.006,
+    "ueberrendite52_mittel": 0.1241,
+    "ueberrendite52_median": -0.1185,
+    "fehlalarme": 0.6176
    },
    "uebrige": {
-    "signale": 164,
-    "titel": 133,
-    "mit_vorlauf52": 116,
-    "trefferquote": 0.2414,
-    "ueberrendite26_mittel": 0.048,
-    "ueberrendite26_median": 0.0008,
-    "ueberrendite52_mittel": 0.1766,
-    "ueberrendite52_median": 0.0317,
-    "fehlalarme": 0.4569
+    "signale": 319,
+    "titel": 175,
+    "mit_vorlauf52": 271,
+    "trefferquote": 0.2214,
+    "ueberrendite26_mittel": 0.0454,
+    "ueberrendite26_median": 0.0211,
+    "ueberrendite52_mittel": 0.0968,
+    "ueberrendite52_median": 0.0216,
+    "fehlalarme": 0.4649
    },
    "je_jahr": {
+    "2011": {
+     "signale": 2,
+     "titel": 2,
+     "mit_vorlauf52": 2,
+     "trefferquote": 0.5,
+     "ueberrendite26_mittel": 0.0993,
+     "ueberrendite26_median": 0.0993,
+     "ueberrendite52_mittel": 0.0909,
+     "ueberrendite52_median": 0.0909,
+     "fehlalarme": 0.5
+    },
+    "2012": {
+     "signale": 2,
+     "titel": 2,
+     "mit_vorlauf52": 2,
+     "trefferquote": 0.5,
+     "ueberrendite26_mittel": 0.1193,
+     "ueberrendite26_median": 0.1193,
+     "ueberrendite52_mittel": 0.1832,
+     "ueberrendite52_median": 0.1832,
+     "fehlalarme": 0.0
+    },
+    "2013": {
+     "signale": 18,
+     "titel": 18,
+     "mit_vorlauf52": 18,
+     "trefferquote": 0.1667,
+     "ueberrendite26_mittel": 0.0002,
+     "ueberrendite26_median": -0.0244,
+     "ueberrendite52_mittel": 0.0299,
+     "ueberrendite52_median": -0.0475,
+     "fehlalarme": 0.6111
+    },
+    "2014": {
+     "signale": 21,
+     "titel": 20,
+     "mit_vorlauf52": 21,
+     "trefferquote": 0.1905,
+     "ueberrendite26_mittel": 0.0476,
+     "ueberrendite26_median": 0.0463,
+     "ueberrendite52_mittel": 0.011,
+     "ueberrendite52_median": 0.0154,
+     "fehlalarme": 0.4762
+    },
+    "2015": {
+     "signale": 18,
+     "titel": 14,
+     "mit_vorlauf52": 18,
+     "trefferquote": 0.2778,
+     "ueberrendite26_mittel": 0.0826,
+     "ueberrendite26_median": 0.12,
+     "ueberrendite52_mittel": 0.084,
+     "ueberrendite52_median": 0.1041,
+     "fehlalarme": 0.2778
+    },
+    "2016": {
+     "signale": 13,
+     "titel": 13,
+     "mit_vorlauf52": 13,
+     "trefferquote": 0.3846,
+     "ueberrendite26_mittel": 0.1038,
+     "ueberrendite26_median": -0.0071,
+     "ueberrendite52_mittel": 0.2014,
+     "ueberrendite52_median": 0.0817,
+     "fehlalarme": 0.3077
+    },
+    "2017": {
+     "signale": 25,
+     "titel": 18,
+     "mit_vorlauf52": 25,
+     "trefferquote": 0.12,
+     "ueberrendite26_mittel": 0.0344,
+     "ueberrendite26_median": 0.0425,
+     "ueberrendite52_mittel": 0.0057,
+     "ueberrendite52_median": -0.0028,
+     "fehlalarme": 0.52
+    },
+    "2018": {
+     "signale": 24,
+     "titel": 13,
+     "mit_vorlauf52": 24,
+     "trefferquote": 0.2083,
+     "ueberrendite26_mittel": 0.0053,
+     "ueberrendite26_median": -0.0223,
+     "ueberrendite52_mittel": -0.036,
+     "ueberrendite52_median": -0.0021,
+     "fehlalarme": 0.5417
+    },
+    "2019": {
+     "signale": 13,
+     "titel": 13,
+     "mit_vorlauf52": 13,
+     "trefferquote": 0.3077,
+     "ueberrendite26_mittel": -0.0631,
+     "ueberrendite26_median": -0.0983,
+     "ueberrendite52_mittel": -0.046,
+     "ueberrendite52_median": -0.087,
+     "fehlalarme": 0.5385
+    },
+    "2020": {
+     "signale": 20,
+     "titel": 19,
+     "mit_vorlauf52": 20,
+     "trefferquote": 0.25,
+     "ueberrendite26_mittel": 0.0497,
+     "ueberrendite26_median": 0.0235,
+     "ueberrendite52_mittel": 0.0406,
+     "ueberrendite52_median": 0.1085,
+     "fehlalarme": 0.4
+    },
     "2021": {
-     "signale": 33,
-     "titel": 33,
-     "mit_vorlauf52": 33,
-     "trefferquote": 0.1515,
-     "ueberrendite26_mittel": 0.0313,
-     "ueberrendite26_median": -0.0047,
-     "ueberrendite52_mittel": 0.0135,
-     "ueberrendite52_median": -0.0293,
-     "fehlalarme": 0.5455
+     "signale": 70,
+     "titel": 67,
+     "mit_vorlauf52": 70,
+     "trefferquote": 0.1143,
+     "ueberrendite26_mittel": 0.0425,
+     "ueberrendite26_median": 0.0113,
+     "ueberrendite52_mittel": -0.0121,
+     "ueberrendite52_median": -0.0536,
+     "fehlalarme": 0.6
     },
     "2022": {
-     "signale": 16,
-     "titel": 16,
-     "mit_vorlauf52": 16,
-     "trefferquote": 0.125,
-     "ueberrendite26_mittel": -0.0062,
-     "ueberrendite26_median": -0.0723,
-     "ueberrendite52_mittel": 0.1224,
-     "ueberrendite52_median": -0.1918,
-     "fehlalarme": 0.6875
+     "signale": 17,
+     "titel": 17,
+     "mit_vorlauf52": 17,
+     "trefferquote": 0.1176,
+     "ueberrendite26_mittel": -0.0077,
+     "ueberrendite26_median": -0.0437,
+     "ueberrendite52_mittel": 0.124,
+     "ueberrendite52_median": -0.1582,
+     "fehlalarme": 0.6471
     },
     "2023": {
      "signale": 27,
      "titel": 27,
      "mit_vorlauf52": 27,
      "trefferquote": 0.2963,
-     "ueberrendite26_mittel": 0.0899,
-     "ueberrendite26_median": 0.0168,
-     "ueberrendite52_mittel": 0.1684,
-     "ueberrendite52_median": 0.036,
+     "ueberrendite26_mittel": 0.09,
+     "ueberrendite26_median": 0.0166,
+     "ueberrendite52_mittel": 0.1678,
+     "ueberrendite52_median": 0.0353,
      "fehlalarme": 0.4074
     },
     "2024": {
@@ -1913,10 +4615,10 @@
      "titel": 35,
      "mit_vorlauf52": 37,
      "trefferquote": 0.2703,
-     "ueberrendite26_mittel": -0.0114,
-     "ueberrendite26_median": -0.0524,
-     "ueberrendite52_mittel": 0.1358,
-     "ueberrendite52_median": 0.0362,
+     "ueberrendite26_mittel": -0.0117,
+     "ueberrendite26_median": -0.052,
+     "ueberrendite52_mittel": 0.1355,
+     "ueberrendite52_median": 0.0361,
      "fehlalarme": 0.4595
     },
     "2025": {
@@ -1924,10 +4626,10 @@
      "titel": 42,
      "mit_vorlauf52": 32,
      "trefferquote": 0.3438,
-     "ueberrendite26_mittel": 0.097,
-     "ueberrendite26_median": 0.0476,
-     "ueberrendite52_mittel": 0.5932,
-     "ueberrendite52_median": 0.0454,
+     "ueberrendite26_mittel": 0.0972,
+     "ueberrendite26_median": 0.0475,
+     "ueberrendite52_mittel": 0.5917,
+     "ueberrendite52_median": 0.043,
      "fehlalarme": 0.4688
     },
     "2026": {
@@ -1935,220 +4637,574 @@
      "titel": 52,
      "mit_vorlauf52": 0,
      "trefferquote": null,
-     "ueberrendite26_mittel": 0.0699,
-     "ueberrendite26_median": -0.2082,
+     "ueberrendite26_mittel": 0.0694,
+     "ueberrendite26_median": -0.2087,
      "ueberrendite52_mittel": null,
      "ueberrendite52_median": null,
      "fehlalarme": null
     }
    },
-   "messbar": 8610,
-   "besteht": false
+   "messbar": 19992,
+   "besteht_v1": false,
+   "regel_v2": {
+    "alle": {
+     "entwicklung": {
+      "faelle": 270,
+      "treffer": 54,
+      "trefferquote": 0.2,
+      "basisrate": 0.1991,
+      "p": 0.5088,
+      "erfuellt": false,
+      "grund": "Zufall nicht ausgeschlossen (p >= 0,05)"
+     },
+     "pruefung": {
+      "faelle": 69,
+      "treffer": 21,
+      "trefferquote": 0.3043,
+      "basisrate": 0.1993,
+      "p": 0.025,
+      "erfuellt": true,
+      "grund": null
+     }
+    },
+    "zykliker": {
+     "entwicklung": {
+      "faelle": 56,
+      "treffer": 10,
+      "trefferquote": 0.1786,
+      "basisrate": 0.2319,
+      "p": 0.8669,
+      "erfuellt": false,
+      "grund": "nicht ueber der Basisrate"
+     },
+     "pruefung": {
+      "faelle": 12,
+      "treffer": 5,
+      "trefferquote": 0.4167,
+      "basisrate": 0.2915,
+      "p": 0.2542,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     }
+    },
+    "uebrige": {
+     "entwicklung": {
+      "faelle": 214,
+      "treffer": 44,
+      "trefferquote": 0.2056,
+      "basisrate": 0.191,
+      "p": 0.3187,
+      "erfuellt": false,
+      "grund": "Zufall nicht ausgeschlossen (p >= 0,05)"
+     },
+     "pruefung": {
+      "faelle": 57,
+      "treffer": 16,
+      "trefferquote": 0.2807,
+      "basisrate": 0.1746,
+      "p": 0.0318,
+      "erfuellt": true,
+      "grund": null
+     }
+    }
+   },
+   "besteht": {
+    "alle": false,
+    "zykliker": false,
+    "uebrige": false
+   }
   },
   "M+T": {
    "gesamt": {
-    "signale": 221,
-    "titel": 176,
-    "mit_vorlauf52": 158,
-    "trefferquote": 0.2278,
-    "ueberrendite26_mittel": 0.0557,
-    "ueberrendite26_median": -0.0215,
-    "ueberrendite52_mittel": 0.1814,
-    "ueberrendite52_median": 0.0127,
-    "fehlalarme": 0.4557
+    "signale": 466,
+    "titel": 234,
+    "mit_vorlauf52": 411,
+    "trefferquote": 0.1995,
+    "ueberrendite26_mittel": 0.0279,
+    "ueberrendite26_median": -0.0181,
+    "ueberrendite52_mittel": 0.0475,
+    "ueberrendite52_median": -0.0037,
+    "fehlalarme": 0.5036
    },
    "entwicklung": {
-    "signale": 62,
-    "titel": 62,
-    "mit_vorlauf52": 62,
-    "trefferquote": 0.1452,
-    "ueberrendite26_mittel": 0.0543,
-    "ueberrendite26_median": -0.0309,
-    "ueberrendite52_mittel": 0.0357,
-    "ueberrendite52_median": 0.0091,
-    "fehlalarme": 0.4516
+    "signale": 315,
+    "titel": 183,
+    "mit_vorlauf52": 314,
+    "trefferquote": 0.1688,
+    "ueberrendite26_mittel": 0.0171,
+    "ueberrendite26_median": -0.0182,
+    "ueberrendite52_mittel": -0.0009,
+    "ueberrendite52_median": -0.0195,
+    "fehlalarme": 0.5159
    },
    "pruefung": {
-    "signale": 159,
-    "titel": 128,
-    "mit_vorlauf52": 96,
-    "trefferquote": 0.2812,
-    "ueberrendite26_mittel": 0.0564,
-    "ueberrendite26_median": -0.0157,
-    "ueberrendite52_mittel": 0.2756,
-    "ueberrendite52_median": 0.0197,
-    "fehlalarme": 0.4583
+    "signale": 151,
+    "titel": 119,
+    "mit_vorlauf52": 97,
+    "trefferquote": 0.299,
+    "ueberrendite26_mittel": 0.0565,
+    "ueberrendite26_median": -0.0158,
+    "ueberrendite52_mittel": 0.2042,
+    "ueberrendite52_median": 0.0133,
+    "fehlalarme": 0.4639
    },
    "zykliker": {
-    "signale": 40,
-    "titel": 32,
-    "mit_vorlauf52": 27,
-    "trefferquote": 0.4444,
-    "ueberrendite26_mittel": 0.1413,
-    "ueberrendite26_median": -0.0651,
-    "ueberrendite52_mittel": 0.5234,
-    "ueberrendite52_median": 0.1834,
-    "fehlalarme": 0.2963
+    "signale": 104,
+    "titel": 45,
+    "mit_vorlauf52": 89,
+    "trefferquote": 0.2584,
+    "ueberrendite26_mittel": 0.0472,
+    "ueberrendite26_median": -0.0453,
+    "ueberrendite52_mittel": 0.1619,
+    "ueberrendite52_median": 0.0055,
+    "fehlalarme": 0.4944
    },
    "uebrige": {
-    "signale": 181,
-    "titel": 144,
-    "mit_vorlauf52": 131,
+    "signale": 362,
+    "titel": 189,
+    "mit_vorlauf52": 322,
     "trefferquote": 0.1832,
-    "ueberrendite26_mittel": 0.0369,
-    "ueberrendite26_median": -0.0199,
-    "ueberrendite52_mittel": 0.111,
-    "ueberrendite52_median": 0.0072,
-    "fehlalarme": 0.4885
+    "ueberrendite26_mittel": 0.0225,
+    "ueberrendite26_median": -0.0102,
+    "ueberrendite52_mittel": 0.0159,
+    "ueberrendite52_median": -0.0047,
+    "fehlalarme": 0.5062
    },
    "je_jahr": {
-    "2022": {
-     "signale": 5,
-     "titel": 5,
-     "mit_vorlauf52": 5,
+    "2011": {
+     "signale": 1,
+     "titel": 1,
+     "mit_vorlauf52": 1,
+     "trefferquote": 0.0,
+     "ueberrendite26_mittel": -0.0824,
+     "ueberrendite26_median": -0.0824,
+     "ueberrendite52_mittel": -0.1033,
+     "ueberrendite52_median": -0.1033,
+     "fehlalarme": 1.0
+    },
+    "2012": {
+     "signale": 9,
+     "titel": 9,
+     "mit_vorlauf52": 9,
+     "trefferquote": 0.0,
+     "ueberrendite26_mittel": -0.0575,
+     "ueberrendite26_median": -0.0069,
+     "ueberrendite52_mittel": -0.079,
+     "ueberrendite52_median": -0.1328,
+     "fehlalarme": 0.6667
+    },
+    "2013": {
+     "signale": 21,
+     "titel": 18,
+     "mit_vorlauf52": 21,
+     "trefferquote": 0.1905,
+     "ueberrendite26_mittel": 0.0229,
+     "ueberrendite26_median": 0.0092,
+     "ueberrendite52_mittel": 0.0567,
+     "ueberrendite52_median": -0.019,
+     "fehlalarme": 0.5238
+    },
+    "2014": {
+     "signale": 20,
+     "titel": 20,
+     "mit_vorlauf52": 20,
      "trefferquote": 0.2,
-     "ueberrendite26_mittel": -0.0177,
-     "ueberrendite26_median": -0.0712,
-     "ueberrendite52_mittel": -0.0678,
-     "ueberrendite52_median": -0.1286,
-     "fehlalarme": 0.6
+     "ueberrendite26_mittel": 0.0102,
+     "ueberrendite26_median": 0.0269,
+     "ueberrendite52_mittel": -0.0173,
+     "ueberrendite52_median": -0.0157,
+     "fehlalarme": 0.55
+    },
+    "2015": {
+     "signale": 31,
+     "titel": 25,
+     "mit_vorlauf52": 31,
+     "trefferquote": 0.2903,
+     "ueberrendite26_mittel": 0.0739,
+     "ueberrendite26_median": 0.0715,
+     "ueberrendite52_mittel": 0.0924,
+     "ueberrendite52_median": 0.1124,
+     "fehlalarme": 0.2258
+    },
+    "2016": {
+     "signale": 17,
+     "titel": 17,
+     "mit_vorlauf52": 16,
+     "trefferquote": 0.3125,
+     "ueberrendite26_mittel": 0.082,
+     "ueberrendite26_median": -0.0294,
+     "ueberrendite52_mittel": 0.1336,
+     "ueberrendite52_median": -0.0325,
+     "fehlalarme": 0.5625
+    },
+    "2017": {
+     "signale": 28,
+     "titel": 22,
+     "mit_vorlauf52": 28,
+     "trefferquote": 0.2143,
+     "ueberrendite26_mittel": 0.0418,
+     "ueberrendite26_median": 0.0444,
+     "ueberrendite52_mittel": 0.0404,
+     "ueberrendite52_median": 0.0673,
+     "fehlalarme": 0.4286
+    },
+    "2018": {
+     "signale": 13,
+     "titel": 10,
+     "mit_vorlauf52": 13,
+     "trefferquote": 0.1538,
+     "ueberrendite26_mittel": 0.0202,
+     "ueberrendite26_median": -0.0027,
+     "ueberrendite52_mittel": 0.0247,
+     "ueberrendite52_median": 0.0865,
+     "fehlalarme": 0.4615
+    },
+    "2019": {
+     "signale": 18,
+     "titel": 18,
+     "mit_vorlauf52": 18,
+     "trefferquote": 0.0,
+     "ueberrendite26_mittel": -0.0747,
+     "ueberrendite26_median": -0.0904,
+     "ueberrendite52_mittel": -0.1533,
+     "ueberrendite52_median": -0.1992,
+     "fehlalarme": 0.7778
+    },
+    "2020": {
+     "signale": 32,
+     "titel": 26,
+     "mit_vorlauf52": 32,
+     "trefferquote": 0.0938,
+     "ueberrendite26_mittel": -0.0332,
+     "ueberrendite26_median": -0.084,
+     "ueberrendite52_mittel": -0.1031,
+     "ueberrendite52_median": -0.1452,
+     "fehlalarme": 0.6875
+    },
+    "2021": {
+     "signale": 49,
+     "titel": 48,
+     "mit_vorlauf52": 49,
+     "trefferquote": 0.1633,
+     "ueberrendite26_mittel": -0.005,
+     "ueberrendite26_median": -0.0229,
+     "ueberrendite52_mittel": -0.0047,
+     "ueberrendite52_median": -0.0282,
+     "fehlalarme": 0.5306
+    },
+    "2022": {
+     "signale": 23,
+     "titel": 23,
+     "mit_vorlauf52": 23,
+     "trefferquote": 0.1739,
+     "ueberrendite26_mittel": 0.0218,
+     "ueberrendite26_median": -0.0437,
+     "ueberrendite52_mittel": -0.03,
+     "ueberrendite52_median": -0.0704,
+     "fehlalarme": 0.5652
     },
     "2023": {
-     "signale": 57,
-     "titel": 57,
-     "mit_vorlauf52": 57,
-     "trefferquote": 0.1404,
-     "ueberrendite26_mittel": 0.0606,
-     "ueberrendite26_median": -0.0184,
-     "ueberrendite52_mittel": 0.0448,
-     "ueberrendite52_median": 0.0103,
-     "fehlalarme": 0.4386
+     "signale": 53,
+     "titel": 48,
+     "mit_vorlauf52": 53,
+     "trefferquote": 0.1509,
+     "ueberrendite26_mittel": 0.0453,
+     "ueberrendite26_median": -0.0333,
+     "ueberrendite52_mittel": 0.0042,
+     "ueberrendite52_median": 0.0069,
+     "fehlalarme": 0.4528
     },
     "2024": {
-     "signale": 60,
-     "titel": 56,
-     "mit_vorlauf52": 60,
-     "trefferquote": 0.2667,
-     "ueberrendite26_mittel": -0.0455,
-     "ueberrendite26_median": -0.0631,
-     "ueberrendite52_mittel": 0.0066,
-     "ueberrendite52_median": -0.013,
-     "fehlalarme": 0.5167
+     "signale": 61,
+     "titel": 57,
+     "mit_vorlauf52": 61,
+     "trefferquote": 0.2623,
+     "ueberrendite26_mittel": -0.057,
+     "ueberrendite26_median": -0.0798,
+     "ueberrendite52_mittel": -0.0083,
+     "ueberrendite52_median": -0.0301,
+     "fehlalarme": 0.541
     },
     "2025": {
-     "signale": 46,
-     "titel": 46,
+     "signale": 44,
+     "titel": 44,
      "mit_vorlauf52": 36,
-     "trefferquote": 0.3056,
-     "ueberrendite26_mittel": 0.1597,
-     "ueberrendite26_median": 0.0487,
-     "ueberrendite52_mittel": 0.7238,
-     "ueberrendite52_median": 0.0783,
-     "fehlalarme": 0.3611
+     "trefferquote": 0.3611,
+     "ueberrendite26_mittel": 0.1923,
+     "ueberrendite26_median": 0.0783,
+     "ueberrendite52_mittel": 0.5642,
+     "ueberrendite52_median": 0.1331,
+     "fehlalarme": 0.3333
     },
     "2026": {
-     "signale": 53,
-     "titel": 51,
+     "signale": 46,
+     "titel": 46,
      "mit_vorlauf52": 0,
      "trefferquote": null,
-     "ueberrendite26_mittel": 0.1477,
-     "ueberrendite26_median": 0.0339,
+     "ueberrendite26_mittel": 0.1243,
+     "ueberrendite26_median": -0.0203,
      "ueberrendite52_mittel": null,
      "ueberrendite52_median": null,
      "fehlalarme": null
     }
    },
-   "messbar": 6504,
-   "besteht": false
+   "messbar": 13622,
+   "besteht_v1": false,
+   "regel_v2": {
+    "alle": {
+     "entwicklung": {
+      "faelle": 314,
+      "treffer": 53,
+      "trefferquote": 0.1688,
+      "basisrate": 0.1991,
+      "p": 0.9236,
+      "erfuellt": false,
+      "grund": "nicht ueber der Basisrate"
+     },
+     "pruefung": {
+      "faelle": 97,
+      "treffer": 29,
+      "trefferquote": 0.299,
+      "basisrate": 0.1993,
+      "p": 0.0125,
+      "erfuellt": true,
+      "grund": null
+     }
+    },
+    "zykliker": {
+     "entwicklung": {
+      "faelle": 69,
+      "treffer": 13,
+      "trefferquote": 0.1884,
+      "basisrate": 0.2319,
+      "p": 0.8411,
+      "erfuellt": false,
+      "grund": "nicht ueber der Basisrate"
+     },
+     "pruefung": {
+      "faelle": 20,
+      "treffer": 10,
+      "trefferquote": 0.5,
+      "basisrate": 0.2915,
+      "p": 0.0398,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     }
+    },
+    "uebrige": {
+     "entwicklung": {
+      "faelle": 245,
+      "treffer": 40,
+      "trefferquote": 0.1633,
+      "basisrate": 0.191,
+      "p": 0.8835,
+      "erfuellt": false,
+      "grund": "nicht ueber der Basisrate"
+     },
+     "pruefung": {
+      "faelle": 77,
+      "treffer": 19,
+      "trefferquote": 0.2468,
+      "basisrate": 0.1746,
+      "p": 0.069,
+      "erfuellt": false,
+      "grund": "Zufall nicht ausgeschlossen (p >= 0,05)"
+     }
+    }
+   },
+   "besteht": {
+    "alle": false,
+    "zykliker": false,
+    "uebrige": false
+   }
   },
   "M+U+K": {
    "gesamt": {
-    "signale": 122,
-    "titel": 105,
-    "mit_vorlauf52": 80,
-    "trefferquote": 0.325,
-    "ueberrendite26_mittel": 0.0657,
-    "ueberrendite26_median": 0.0168,
-    "ueberrendite52_mittel": 0.2596,
-    "ueberrendite52_median": 0.0476,
-    "fehlalarme": 0.4125
+    "signale": 244,
+    "titel": 161,
+    "mit_vorlauf52": 202,
+    "trefferquote": 0.2624,
+    "ueberrendite26_mittel": 0.0639,
+    "ueberrendite26_median": 0.0335,
+    "ueberrendite52_mittel": 0.1204,
+    "ueberrendite52_median": 0.0171,
+    "fehlalarme": 0.4653
    },
    "entwicklung": {
-    "signale": 41,
-    "titel": 39,
-    "mit_vorlauf52": 41,
-    "trefferquote": 0.2683,
-    "ueberrendite26_mittel": 0.0853,
-    "ueberrendite26_median": 0.0241,
-    "ueberrendite52_mittel": 0.2412,
-    "ueberrendite52_median": 0.0531,
-    "fehlalarme": 0.3902
+    "signale": 163,
+    "titel": 113,
+    "mit_vorlauf52": 163,
+    "trefferquote": 0.2331,
+    "ueberrendite26_mittel": 0.0684,
+    "ueberrendite26_median": 0.0366,
+    "ueberrendite52_mittel": 0.0827,
+    "ueberrendite52_median": 0.0103,
+    "fehlalarme": 0.4724
    },
    "pruefung": {
     "signale": 81,
     "titel": 74,
     "mit_vorlauf52": 39,
     "trefferquote": 0.3846,
-    "ueberrendite26_mittel": 0.0489,
-    "ueberrendite26_median": -0.035,
-    "ueberrendite52_mittel": 0.2789,
-    "ueberrendite52_median": 0.0429,
+    "ueberrendite26_mittel": 0.0488,
+    "ueberrendite26_median": -0.0356,
+    "ueberrendite52_mittel": 0.278,
+    "ueberrendite52_median": 0.0405,
     "fehlalarme": 0.4359
    },
    "zykliker": {
-    "signale": 21,
-    "titel": 20,
-    "mit_vorlauf52": 10,
-    "trefferquote": 0.2,
-    "ueberrendite26_mittel": -0.0673,
-    "ueberrendite26_median": -0.1695,
-    "ueberrendite52_mittel": -0.0961,
-    "ueberrendite52_median": -0.1615,
-    "fehlalarme": 0.8
+    "signale": 43,
+    "titel": 33,
+    "mit_vorlauf52": 32,
+    "trefferquote": 0.25,
+    "ueberrendite26_mittel": 0.0192,
+    "ueberrendite26_median": 0.0189,
+    "ueberrendite52_mittel": -0.0394,
+    "ueberrendite52_median": -0.1518,
+    "fehlalarme": 0.625
    },
    "uebrige": {
-    "signale": 101,
-    "titel": 85,
-    "mit_vorlauf52": 70,
-    "trefferquote": 0.3429,
-    "ueberrendite26_mittel": 0.0885,
-    "ueberrendite26_median": 0.0252,
-    "ueberrendite52_mittel": 0.3104,
-    "ueberrendite52_median": 0.0668,
-    "fehlalarme": 0.3571
+    "signale": 201,
+    "titel": 128,
+    "mit_vorlauf52": 170,
+    "trefferquote": 0.2647,
+    "ueberrendite26_mittel": 0.0728,
+    "ueberrendite26_median": 0.0349,
+    "ueberrendite52_mittel": 0.1505,
+    "ueberrendite52_median": 0.0289,
+    "fehlalarme": 0.4353
    },
    "je_jahr": {
-    "2021": {
-     "signale": 18,
-     "titel": 18,
-     "mit_vorlauf52": 18,
+    "2012": {
+     "signale": 2,
+     "titel": 2,
+     "mit_vorlauf52": 2,
+     "trefferquote": 0.5,
+     "ueberrendite26_mittel": 0.1193,
+     "ueberrendite26_median": 0.1193,
+     "ueberrendite52_mittel": 0.1832,
+     "ueberrendite52_median": 0.1832,
+     "fehlalarme": 0.0
+    },
+    "2013": {
+     "signale": 12,
+     "titel": 12,
+     "mit_vorlauf52": 12,
+     "trefferquote": 0.25,
+     "ueberrendite26_mittel": 0.0145,
+     "ueberrendite26_median": 0.0019,
+     "ueberrendite52_mittel": 0.0559,
+     "ueberrendite52_median": -0.0606,
+     "fehlalarme": 0.5833
+    },
+    "2014": {
+     "signale": 12,
+     "titel": 12,
+     "mit_vorlauf52": 12,
      "trefferquote": 0.1667,
-     "ueberrendite26_mittel": 0.0063,
-     "ueberrendite26_median": -0.028,
-     "ueberrendite52_mittel": 0.046,
-     "ueberrendite52_median": 0.0214,
-     "fehlalarme": 0.4444
+     "ueberrendite26_mittel": 0.0784,
+     "ueberrendite26_median": 0.0753,
+     "ueberrendite52_mittel": 0.0439,
+     "ueberrendite52_median": 0.0232,
+     "fehlalarme": 0.4167
+    },
+    "2015": {
+     "signale": 10,
+     "titel": 8,
+     "mit_vorlauf52": 10,
+     "trefferquote": 0.2,
+     "ueberrendite26_mittel": 0.1094,
+     "ueberrendite26_median": 0.12,
+     "ueberrendite52_mittel": 0.0603,
+     "ueberrendite52_median": 0.0286,
+     "fehlalarme": 0.4
+    },
+    "2016": {
+     "signale": 9,
+     "titel": 9,
+     "mit_vorlauf52": 9,
+     "trefferquote": 0.4444,
+     "ueberrendite26_mittel": 0.1452,
+     "ueberrendite26_median": -0.0071,
+     "ueberrendite52_mittel": 0.2392,
+     "ueberrendite52_median": 0.1293,
+     "fehlalarme": 0.3333
+    },
+    "2017": {
+     "signale": 15,
+     "titel": 11,
+     "mit_vorlauf52": 15,
+     "trefferquote": 0.1333,
+     "ueberrendite26_mittel": 0.0743,
+     "ueberrendite26_median": 0.0718,
+     "ueberrendite52_mittel": 0.0735,
+     "ueberrendite52_median": 0.0659,
+     "fehlalarme": 0.4
+    },
+    "2018": {
+     "signale": 15,
+     "titel": 10,
+     "mit_vorlauf52": 15,
+     "trefferquote": 0.2,
+     "ueberrendite26_mittel": 0.015,
+     "ueberrendite26_median": -0.0254,
+     "ueberrendite52_mittel": -0.06,
+     "ueberrendite52_median": -0.0039,
+     "fehlalarme": 0.5333
+    },
+    "2019": {
+     "signale": 11,
+     "titel": 11,
+     "mit_vorlauf52": 11,
+     "trefferquote": 0.3636,
+     "ueberrendite26_mittel": 0.0074,
+     "ueberrendite26_median": 0.0335,
+     "ueberrendite52_mittel": 0.0207,
+     "ueberrendite52_median": 0.0443,
+     "fehlalarme": 0.4545
+    },
+    "2020": {
+     "signale": 10,
+     "titel": 10,
+     "mit_vorlauf52": 10,
+     "trefferquote": 0.3,
+     "ueberrendite26_mittel": 0.0511,
+     "ueberrendite26_median": 0.0184,
+     "ueberrendite52_mittel": 0.0329,
+     "ueberrendite52_median": 0.0642,
+     "fehlalarme": 0.4
+    },
+    "2021": {
+     "signale": 43,
+     "titel": 40,
+     "mit_vorlauf52": 43,
+     "trefferquote": 0.1395,
+     "ueberrendite26_mittel": 0.0491,
+     "ueberrendite26_median": 0.0124,
+     "ueberrendite52_mittel": -0.0184,
+     "ueberrendite52_median": -0.0551,
+     "fehlalarme": 0.6279
     },
     "2022": {
-     "signale": 5,
-     "titel": 5,
-     "mit_vorlauf52": 5,
-     "trefferquote": 0.2,
-     "ueberrendite26_mittel": 0.1351,
-     "ueberrendite26_median": 0.0502,
-     "ueberrendite52_mittel": 0.6649,
-     "ueberrendite52_median": -0.2253,
-     "fehlalarme": 0.6
+     "signale": 6,
+     "titel": 6,
+     "mit_vorlauf52": 6,
+     "trefferquote": 0.1667,
+     "ueberrendite26_mittel": 0.1057,
+     "ueberrendite26_median": 0.0033,
+     "ueberrendite52_mittel": 0.5787,
+     "ueberrendite52_median": -0.0394,
+     "fehlalarme": 0.5
     },
     "2023": {
      "signale": 18,
      "titel": 18,
      "mit_vorlauf52": 18,
      "trefferquote": 0.3889,
-     "ueberrendite26_mittel": 0.1506,
-     "ueberrendite26_median": 0.1158,
-     "ueberrendite52_mittel": 0.3188,
-     "ueberrendite52_median": 0.1839,
+     "ueberrendite26_mittel": 0.1507,
+     "ueberrendite26_median": 0.1155,
+     "ueberrendite52_mittel": 0.3181,
+     "ueberrendite52_median": 0.1831,
      "fehlalarme": 0.2778
     },
     "2024": {
@@ -2156,10 +5212,10 @@
      "titel": 18,
      "mit_vorlauf52": 18,
      "trefferquote": 0.3333,
-     "ueberrendite26_mittel": 0.0357,
-     "ueberrendite26_median": 0.0494,
-     "ueberrendite52_mittel": 0.2212,
-     "ueberrendite52_median": 0.0443,
+     "ueberrendite26_mittel": 0.0354,
+     "ueberrendite26_median": 0.0491,
+     "ueberrendite52_mittel": 0.2209,
+     "ueberrendite52_median": 0.0441,
      "fehlalarme": 0.3889
     },
     "2025": {
@@ -2168,9 +5224,9 @@
      "mit_vorlauf52": 21,
      "trefferquote": 0.4286,
      "ueberrendite26_mittel": 0.1087,
-     "ueberrendite26_median": 0.0112,
-     "ueberrendite52_mittel": 0.3283,
-     "ueberrendite52_median": 0.0429,
+     "ueberrendite26_median": 0.0111,
+     "ueberrendite52_mittel": 0.3269,
+     "ueberrendite52_median": 0.0405,
      "fehlalarme": 0.4762
     },
     "2026": {
@@ -2178,38 +5234,105 @@
      "titel": 39,
      "mit_vorlauf52": 0,
      "trefferquote": null,
-     "ueberrendite26_mittel": -0.1503,
-     "ueberrendite26_median": -0.2238,
+     "ueberrendite26_mittel": -0.1508,
+     "ueberrendite26_median": -0.2243,
      "ueberrendite52_mittel": null,
      "ueberrendite52_median": null,
      "fehlalarme": null
     }
    },
-   "messbar": 9573,
-   "besteht": true
+   "messbar": 24784,
+   "besteht_v1": true,
+   "regel_v2": {
+    "alle": {
+     "entwicklung": {
+      "faelle": 163,
+      "treffer": 38,
+      "trefferquote": 0.2331,
+      "basisrate": 0.1991,
+      "p": 0.1605,
+      "erfuellt": false,
+      "grund": "Zufall nicht ausgeschlossen (p >= 0,05)"
+     },
+     "pruefung": {
+      "faelle": 39,
+      "treffer": 15,
+      "trefferquote": 0.3846,
+      "basisrate": 0.1993,
+      "p": 0.0058,
+      "erfuellt": true,
+      "grund": null
+     }
+    },
+    "zykliker": {
+     "entwicklung": {
+      "faelle": 26,
+      "treffer": 7,
+      "trefferquote": 0.2692,
+      "basisrate": 0.2319,
+      "p": 0.3981,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     },
+     "pruefung": {
+      "faelle": 6,
+      "treffer": 1,
+      "trefferquote": 0.1667,
+      "basisrate": 0.2915,
+      "p": 0.8735,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     }
+    },
+    "uebrige": {
+     "entwicklung": {
+      "faelle": 137,
+      "treffer": 31,
+      "trefferquote": 0.2263,
+      "basisrate": 0.191,
+      "p": 0.1722,
+      "erfuellt": false,
+      "grund": "Zufall nicht ausgeschlossen (p >= 0,05)"
+     },
+     "pruefung": {
+      "faelle": 33,
+      "treffer": 14,
+      "trefferquote": 0.4242,
+      "basisrate": 0.1746,
+      "p": 0.0007,
+      "erfuellt": true,
+      "grund": null
+     }
+    }
+   },
+   "besteht": {
+    "alle": false,
+    "zykliker": false,
+    "uebrige": false
+   }
   },
   "M+U+B": {
    "gesamt": {
-    "signale": 18,
-    "titel": 18,
-    "mit_vorlauf52": 9,
-    "trefferquote": 0.2222,
-    "ueberrendite26_mittel": 0.0077,
-    "ueberrendite26_median": -0.0335,
-    "ueberrendite52_mittel": 0.0854,
-    "ueberrendite52_median": 0.1755,
-    "fehlalarme": 0.3333
+    "signale": 36,
+    "titel": 30,
+    "mit_vorlauf52": 27,
+    "trefferquote": 0.2593,
+    "ueberrendite26_mittel": 0.0662,
+    "ueberrendite26_median": 0.0636,
+    "ueberrendite52_mittel": 0.0835,
+    "ueberrendite52_median": 0.0792,
+    "fehlalarme": 0.2963
    },
    "entwicklung": {
-    "signale": 9,
-    "titel": 9,
-    "mit_vorlauf52": 9,
-    "trefferquote": 0.2222,
-    "ueberrendite26_mittel": 0.0077,
-    "ueberrendite26_median": -0.0335,
-    "ueberrendite52_mittel": 0.0854,
-    "ueberrendite52_median": 0.1755,
-    "fehlalarme": 0.3333
+    "signale": 27,
+    "titel": 21,
+    "mit_vorlauf52": 27,
+    "trefferquote": 0.2593,
+    "ueberrendite26_mittel": 0.0662,
+    "ueberrendite26_median": 0.0636,
+    "ueberrendite52_mittel": 0.0835,
+    "ueberrendite52_median": 0.0792,
+    "fehlalarme": 0.2963
    },
    "pruefung": {
     "signale": 9,
@@ -2223,46 +5346,123 @@
     "fehlalarme": null
    },
    "zykliker": {
-    "signale": 5,
-    "titel": 5,
-    "mit_vorlauf52": 2,
+    "signale": 9,
+    "titel": 9,
+    "mit_vorlauf52": 6,
     "trefferquote": 0.0,
-    "ueberrendite26_mittel": -0.2527,
-    "ueberrendite26_median": -0.2527,
-    "ueberrendite52_mittel": -0.3422,
-    "ueberrendite52_median": -0.3422,
-    "fehlalarme": 1.0
+    "ueberrendite26_mittel": 0.0198,
+    "ueberrendite26_median": -0.0136,
+    "ueberrendite52_mittel": -0.1916,
+    "ueberrendite52_median": -0.2167,
+    "fehlalarme": 0.6667
    },
    "uebrige": {
-    "signale": 13,
-    "titel": 13,
-    "mit_vorlauf52": 7,
-    "trefferquote": 0.2857,
-    "ueberrendite26_mittel": 0.0821,
-    "ueberrendite26_median": 0.1051,
-    "ueberrendite52_mittel": 0.2075,
-    "ueberrendite52_median": 0.2189,
-    "fehlalarme": 0.1429
+    "signale": 27,
+    "titel": 21,
+    "mit_vorlauf52": 21,
+    "trefferquote": 0.3333,
+    "ueberrendite26_mittel": 0.0794,
+    "ueberrendite26_median": 0.0636,
+    "ueberrendite52_mittel": 0.1621,
+    "ueberrendite52_median": 0.1293,
+    "fehlalarme": 0.1905
    },
    "je_jahr": {
-    "2021": {
+    "2012": {
+     "signale": 1,
+     "titel": 1,
+     "mit_vorlauf52": 1,
+     "trefferquote": 0.0,
+     "ueberrendite26_mittel": 0.147,
+     "ueberrendite26_median": 0.147,
+     "ueberrendite52_mittel": 0.0079,
+     "ueberrendite52_median": 0.0079,
+     "fehlalarme": 0.0
+    },
+    "2013": {
+     "signale": 2,
+     "titel": 2,
+     "mit_vorlauf52": 2,
+     "trefferquote": 0.5,
+     "ueberrendite26_mittel": 0.0659,
+     "ueberrendite26_median": 0.0659,
+     "ueberrendite52_mittel": 0.1725,
+     "ueberrendite52_median": 0.1725,
+     "fehlalarme": 0.0
+    },
+    "2015": {
+     "signale": 1,
+     "titel": 1,
+     "mit_vorlauf52": 1,
+     "trefferquote": 0.0,
+     "ueberrendite26_mittel": 0.0231,
+     "ueberrendite26_median": 0.0231,
+     "ueberrendite52_mittel": 0.0063,
+     "ueberrendite52_median": 0.0063,
+     "fehlalarme": 0.0
+    },
+    "2016": {
+     "signale": 4,
+     "titel": 4,
+     "mit_vorlauf52": 4,
+     "trefferquote": 0.25,
+     "ueberrendite26_mittel": 0.034,
+     "ueberrendite26_median": -0.0395,
+     "ueberrendite52_mittel": 0.287,
+     "ueberrendite52_median": 0.0647,
+     "fehlalarme": 0.25
+    },
+    "2017": {
+     "signale": 1,
+     "titel": 1,
+     "mit_vorlauf52": 1,
+     "trefferquote": 0.0,
+     "ueberrendite26_mittel": 0.0897,
+     "ueberrendite26_median": 0.0897,
+     "ueberrendite52_mittel": 0.0792,
+     "ueberrendite52_median": 0.0792,
+     "fehlalarme": 0.0
+    },
+    "2018": {
+     "signale": 1,
+     "titel": 1,
+     "mit_vorlauf52": 1,
+     "trefferquote": 1.0,
+     "ueberrendite26_mittel": 0.1362,
+     "ueberrendite26_median": 0.1362,
+     "ueberrendite52_mittel": 0.2746,
+     "ueberrendite52_median": 0.2746,
+     "fehlalarme": 0.0
+    },
+    "2020": {
      "signale": 3,
      "titel": 3,
      "mit_vorlauf52": 3,
-     "trefferquote": 0.0,
-     "ueberrendite26_mittel": -0.1161,
-     "ueberrendite26_median": -0.0636,
-     "ueberrendite52_mittel": 0.046,
-     "ueberrendite52_median": 0.0531,
+     "trefferquote": 0.6667,
+     "ueberrendite26_mittel": 0.1448,
+     "ueberrendite26_median": 0.0636,
+     "ueberrendite52_mittel": 0.1291,
+     "ueberrendite52_median": 0.239,
      "fehlalarme": 0.3333
+    },
+    "2021": {
+     "signale": 8,
+     "titel": 8,
+     "mit_vorlauf52": 8,
+     "trefferquote": 0.0,
+     "ueberrendite26_mittel": 0.0337,
+     "ueberrendite26_median": -0.0188,
+     "ueberrendite52_mittel": -0.0775,
+     "ueberrendite52_median": -0.0232,
+     "fehlalarme": 0.5
     },
     "2022": {
      "signale": 2,
      "titel": 2,
      "mit_vorlauf52": 2,
      "trefferquote": 0.0,
-     "ueberrendite26_mittel": -0.2527,
-     "ueberrendite26_median": -0.2527,
+     "ueberrendite26_mittel": -0.2515,
+     "ueberrendite26_median": -0.2515,
      "ueberrendite52_mittel": -0.3422,
      "ueberrendite52_median": -0.3422,
      "fehlalarme": 1.0
@@ -2272,10 +5472,10 @@
      "titel": 4,
      "mit_vorlauf52": 4,
      "trefferquote": 0.5,
-     "ueberrendite26_mittel": 0.2307,
-     "ueberrendite26_median": 0.2315,
-     "ueberrendite52_mittel": 0.3287,
-     "ueberrendite52_median": 0.279,
+     "ueberrendite26_mittel": 0.2305,
+     "ueberrendite26_median": 0.2313,
+     "ueberrendite52_mittel": 0.3278,
+     "ueberrendite52_median": 0.2781,
      "fehlalarme": 0.0
     },
     "2026": {
@@ -2290,120 +5490,365 @@
      "fehlalarme": null
     }
    },
-   "messbar": 9452,
-   "besteht": null
+   "messbar": 23316,
+   "besteht_v1": null,
+   "regel_v2": {
+    "alle": {
+     "entwicklung": {
+      "faelle": 27,
+      "treffer": 7,
+      "trefferquote": 0.2593,
+      "basisrate": 0.1991,
+      "p": 0.2823,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     },
+     "pruefung": {
+      "faelle": 0,
+      "treffer": 0,
+      "trefferquote": null,
+      "basisrate": 0.1993,
+      "p": null,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     }
+    },
+    "zykliker": {
+     "entwicklung": {
+      "faelle": 6,
+      "treffer": 0,
+      "trefferquote": 0.0,
+      "basisrate": 0.2319,
+      "p": 1.0,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     },
+     "pruefung": {
+      "faelle": 0,
+      "treffer": 0,
+      "trefferquote": null,
+      "basisrate": 0.2915,
+      "p": null,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     }
+    },
+    "uebrige": {
+     "entwicklung": {
+      "faelle": 21,
+      "treffer": 7,
+      "trefferquote": 0.3333,
+      "basisrate": 0.191,
+      "p": 0.089,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     },
+     "pruefung": {
+      "faelle": 0,
+      "treffer": 0,
+      "trefferquote": null,
+      "basisrate": 0.1746,
+      "p": null,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     }
+    }
+   },
+   "besteht": {
+    "alle": false,
+    "zykliker": false,
+    "uebrige": false
+   }
   },
   "M+T+U+K": {
    "gesamt": {
-    "signale": 36,
-    "titel": 35,
-    "mit_vorlauf52": 22,
-    "trefferquote": 0.3182,
-    "ueberrendite26_mittel": 0.0974,
-    "ueberrendite26_median": 0.0544,
-    "ueberrendite52_mittel": 0.2093,
-    "ueberrendite52_median": 0.0518,
-    "fehlalarme": 0.4091
+    "signale": 65,
+    "titel": 53,
+    "mit_vorlauf52": 53,
+    "trefferquote": 0.3019,
+    "ueberrendite26_mittel": 0.0654,
+    "ueberrendite26_median": 0.0299,
+    "ueberrendite52_mittel": 0.1017,
+    "ueberrendite52_median": -0.0301,
+    "fehlalarme": 0.5849
    },
    "entwicklung": {
-    "signale": 6,
-    "titel": 6,
-    "mit_vorlauf52": 6,
-    "trefferquote": 0.1667,
-    "ueberrendite26_mittel": 0.1605,
-    "ueberrendite26_median": 0.219,
-    "ueberrendite52_mittel": 0.1562,
-    "ueberrendite52_median": 0.1839,
-    "fehlalarme": 0.1667
+    "signale": 36,
+    "titel": 30,
+    "mit_vorlauf52": 36,
+    "trefferquote": 0.2222,
+    "ueberrendite26_mittel": 0.0438,
+    "ueberrendite26_median": 0.0333,
+    "ueberrendite52_mittel": 0.0278,
+    "ueberrendite52_median": -0.0434,
+    "fehlalarme": 0.6389
    },
    "pruefung": {
-    "signale": 30,
-    "titel": 29,
-    "mit_vorlauf52": 16,
-    "trefferquote": 0.375,
-    "ueberrendite26_mittel": 0.0785,
-    "ueberrendite26_median": -0.0846,
-    "ueberrendite52_mittel": 0.2292,
-    "ueberrendite52_median": -0.0104,
-    "fehlalarme": 0.5
-   },
-   "zykliker": {
-    "signale": 7,
-    "titel": 7,
-    "mit_vorlauf52": 4,
-    "trefferquote": 0.0,
-    "ueberrendite26_mittel": -0.1654,
-    "ueberrendite26_median": -0.1695,
-    "ueberrendite52_mittel": -0.3039,
-    "ueberrendite52_median": -0.3268,
-    "fehlalarme": 1.0
-   },
-   "uebrige": {
     "signale": 29,
     "titel": 28,
-    "mit_vorlauf52": 18,
-    "trefferquote": 0.3889,
-    "ueberrendite26_mittel": 0.16,
-    "ueberrendite26_median": 0.1013,
-    "ueberrendite52_mittel": 0.3233,
-    "ueberrendite52_median": 0.1839,
-    "fehlalarme": 0.2778
+    "mit_vorlauf52": 17,
+    "trefferquote": 0.4706,
+    "ueberrendite26_mittel": 0.1024,
+    "ueberrendite26_median": -0.0779,
+    "ueberrendite52_mittel": 0.2581,
+    "ueberrendite52_median": 0.0083,
+    "fehlalarme": 0.4706
+   },
+   "zykliker": {
+    "signale": 11,
+    "titel": 9,
+    "mit_vorlauf52": 8,
+    "trefferquote": 0.25,
+    "ueberrendite26_mittel": -0.0625,
+    "ueberrendite26_median": -0.1222,
+    "ueberrendite52_mittel": -0.1026,
+    "ueberrendite52_median": -0.1657,
+    "fehlalarme": 0.75
+   },
+   "uebrige": {
+    "signale": 54,
+    "titel": 44,
+    "mit_vorlauf52": 45,
+    "trefferquote": 0.3111,
+    "ueberrendite26_mittel": 0.0894,
+    "ueberrendite26_median": 0.0333,
+    "ueberrendite52_mittel": 0.138,
+    "ueberrendite52_median": -0.0256,
+    "fehlalarme": 0.5556
    },
    "je_jahr": {
+    "2013": {
+     "signale": 2,
+     "titel": 2,
+     "mit_vorlauf52": 2,
+     "trefferquote": 0.5,
+     "ueberrendite26_mittel": 0.1161,
+     "ueberrendite26_median": 0.1161,
+     "ueberrendite52_mittel": 0.3461,
+     "ueberrendite52_median": 0.3461,
+     "fehlalarme": 0.5
+    },
+    "2014": {
+     "signale": 1,
+     "titel": 1,
+     "mit_vorlauf52": 1,
+     "trefferquote": 0.0,
+     "ueberrendite26_mittel": 0.1381,
+     "ueberrendite26_median": 0.1381,
+     "ueberrendite52_mittel": 0.1318,
+     "ueberrendite52_median": 0.1318,
+     "fehlalarme": 0.0
+    },
+    "2015": {
+     "signale": 5,
+     "titel": 3,
+     "mit_vorlauf52": 5,
+     "trefferquote": 0.2,
+     "ueberrendite26_mittel": 0.069,
+     "ueberrendite26_median": 0.0366,
+     "ueberrendite52_mittel": 0.0098,
+     "ueberrendite52_median": -0.0288,
+     "fehlalarme": 0.6
+    },
+    "2016": {
+     "signale": 4,
+     "titel": 4,
+     "mit_vorlauf52": 4,
+     "trefferquote": 0.5,
+     "ueberrendite26_mittel": 0.1975,
+     "ueberrendite26_median": 0.1437,
+     "ueberrendite52_mittel": 0.167,
+     "ueberrendite52_median": 0.0903,
+     "fehlalarme": 0.5
+    },
+    "2017": {
+     "signale": 4,
+     "titel": 4,
+     "mit_vorlauf52": 4,
+     "trefferquote": 0.25,
+     "ueberrendite26_mittel": 0.0444,
+     "ueberrendite26_median": 0.025,
+     "ueberrendite52_mittel": 0.1412,
+     "ueberrendite52_median": 0.0201,
+     "fehlalarme": 0.5
+    },
+    "2018": {
+     "signale": 1,
+     "titel": 1,
+     "mit_vorlauf52": 1,
+     "trefferquote": 0.0,
+     "ueberrendite26_mittel": -0.0425,
+     "ueberrendite26_median": -0.0425,
+     "ueberrendite52_mittel": -0.0218,
+     "ueberrendite52_median": -0.0218,
+     "fehlalarme": 1.0
+    },
+    "2019": {
+     "signale": 3,
+     "titel": 3,
+     "mit_vorlauf52": 3,
+     "trefferquote": 0.0,
+     "ueberrendite26_mittel": -0.1853,
+     "ueberrendite26_median": -0.1812,
+     "ueberrendite52_mittel": -0.2552,
+     "ueberrendite52_median": -0.296,
+     "fehlalarme": 1.0
+    },
+    "2020": {
+     "signale": 3,
+     "titel": 3,
+     "mit_vorlauf52": 3,
+     "trefferquote": 0.3333,
+     "ueberrendite26_mittel": -0.0076,
+     "ueberrendite26_median": -0.0373,
+     "ueberrendite52_mittel": -0.0434,
+     "ueberrendite52_median": -0.1574,
+     "fehlalarme": 0.6667
+    },
+    "2021": {
+     "signale": 9,
+     "titel": 9,
+     "mit_vorlauf52": 9,
+     "trefferquote": 0.0,
+     "ueberrendite26_mittel": -0.0131,
+     "ueberrendite26_median": -0.0051,
+     "ueberrendite52_mittel": -0.1047,
+     "ueberrendite52_median": -0.0979,
+     "fehlalarme": 0.8889
+    },
+    "2022": {
+     "signale": 1,
+     "titel": 1,
+     "mit_vorlauf52": 1,
+     "trefferquote": 0.0,
+     "ueberrendite26_mittel": 0.105,
+     "ueberrendite26_median": 0.105,
+     "ueberrendite52_mittel": -0.2414,
+     "ueberrendite52_median": -0.2414,
+     "fehlalarme": 1.0
+    },
     "2023": {
-     "signale": 6,
-     "titel": 6,
-     "mit_vorlauf52": 6,
-     "trefferquote": 0.1667,
-     "ueberrendite26_mittel": 0.1605,
-     "ueberrendite26_median": 0.219,
-     "ueberrendite52_mittel": 0.1562,
-     "ueberrendite52_median": 0.1839,
-     "fehlalarme": 0.1667
+     "signale": 3,
+     "titel": 3,
+     "mit_vorlauf52": 3,
+     "trefferquote": 0.6667,
+     "ueberrendite26_mittel": 0.1758,
+     "ueberrendite26_median": 0.1634,
+     "ueberrendite52_mittel": 0.3326,
+     "ueberrendite52_median": 0.3941,
+     "fehlalarme": 0.0
     },
     "2024": {
-     "signale": 8,
-     "titel": 8,
-     "mit_vorlauf52": 8,
-     "trefferquote": 0.25,
-     "ueberrendite26_mittel": -0.1034,
-     "ueberrendite26_median": -0.0846,
-     "ueberrendite52_mittel": -0.0412,
-     "ueberrendite52_median": -0.0104,
-     "fehlalarme": 0.5
+     "signale": 9,
+     "titel": 9,
+     "mit_vorlauf52": 9,
+     "trefferquote": 0.3333,
+     "ueberrendite26_mittel": -0.1142,
+     "ueberrendite26_median": -0.0919,
+     "ueberrendite52_mittel": -0.0405,
+     "ueberrendite52_median": -0.0301,
+     "fehlalarme": 0.5556
     },
     "2025": {
      "signale": 9,
      "titel": 9,
      "mit_vorlauf52": 8,
-     "trefferquote": 0.5,
-     "ueberrendite26_mittel": 0.2854,
-     "ueberrendite26_median": 0.1124,
-     "ueberrendite52_mittel": 0.4995,
-     "ueberrendite52_median": 0.231,
-     "fehlalarme": 0.5
+     "trefferquote": 0.625,
+     "ueberrendite26_mittel": 0.3723,
+     "ueberrendite26_median": 0.2669,
+     "ueberrendite52_mittel": 0.5941,
+     "ueberrendite52_median": 0.5437,
+     "fehlalarme": 0.375
     },
     "2026": {
-     "signale": 13,
-     "titel": 13,
+     "signale": 11,
+     "titel": 11,
      "mit_vorlauf52": 0,
      "trefferquote": null,
-     "ueberrendite26_mittel": -0.057,
-     "ueberrendite26_median": -0.2207,
+     "ueberrendite26_mittel": -0.0575,
+     "ueberrendite26_median": -0.2211,
      "ueberrendite52_mittel": null,
      "ueberrendite52_median": null,
      "fehlalarme": null
     }
    },
-   "messbar": 9551,
-   "besteht": false
+   "messbar": 24809,
+   "besteht_v1": true,
+   "regel_v2": {
+    "alle": {
+     "entwicklung": {
+      "faelle": 36,
+      "treffer": 8,
+      "trefferquote": 0.2222,
+      "basisrate": 0.1991,
+      "p": 0.4283,
+      "erfuellt": false,
+      "grund": "Zufall nicht ausgeschlossen (p >= 0,05)"
+     },
+     "pruefung": {
+      "faelle": 17,
+      "treffer": 8,
+      "trefferquote": 0.4706,
+      "basisrate": 0.1993,
+      "p": 0.0107,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     }
+    },
+    "zykliker": {
+     "entwicklung": {
+      "faelle": 4,
+      "treffer": 2,
+      "trefferquote": 0.5,
+      "basisrate": 0.2319,
+      "p": 0.2315,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     },
+     "pruefung": {
+      "faelle": 4,
+      "treffer": 0,
+      "trefferquote": 0.0,
+      "basisrate": 0.2915,
+      "p": 1.0,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     }
+    },
+    "uebrige": {
+     "entwicklung": {
+      "faelle": 32,
+      "treffer": 6,
+      "trefferquote": 0.1875,
+      "basisrate": 0.191,
+      "p": 0.5909,
+      "erfuellt": false,
+      "grund": "nicht ueber der Basisrate"
+     },
+     "pruefung": {
+      "faelle": 13,
+      "treffer": 8,
+      "trefferquote": 0.6154,
+      "basisrate": 0.1746,
+      "p": 0.0005,
+      "erfuellt": false,
+      "grund": "weniger als 30 Faelle"
+     }
+    }
+   },
+   "besteht": {
+    "alle": false,
+    "zykliker": false,
+    "uebrige": false
+   }
   }
  },
  "verzerrungen": [
   "Ueberlebende: heutiges Universum, verschwundene Firmen fehlen; Treffer eher ueberschaetzt",
   "Nur US-Titel mit SEC-Quartalen",
   "Zykliker-Einteilung nach heutigem Playbook",
-  "11 Signale und Kombinationen: Zufallstreffer moeglich, daher Pruefzeitraum"
+  "10 messbare Signale und Kombinationen in 3 Gruppen: Zufallstreffer moeglich, daher p < 0,05 in beiden Zeitraeumen",
+  "Lange Historie: fruehe Jahre staerker vom Ueberlebenden-Fehler betroffen"
  ],
- "generatedAt": "2026-12-12T06:59:33.578461+00:00"
+ "generatedAt": "2026-12-12T08:10:54.241825+00:00"
 }

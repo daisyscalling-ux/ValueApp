@@ -1559,6 +1559,61 @@ Modellwahl und Endwachstum rechnen seit dem 19.11.2026 schon mit drei Geschäfts
   - `terminal-growth.test.mjs`: Vergleich mit gleichem Startwachstum;
   - `qa-k1-kgv.test.mjs`: neue Beschriftung mit Quelle.
 
+## 13.12.2026 · Medianabstand nach Bandanteil (median_bandanteil_v1, Entscheidung des Nutzers)
+
+**Anlass:** Probelauf vom 12.12. In `methodenFaktoren` zählten im Median für die Ausreißerprüfung auch Methoden, die selbst Faktor 0 erhalten. Ein Ertragswert knapp über null bestimmte so ohne eigenes Gewicht, wie stark die übrigen Methoden gedämpft werden:
+- **Neste:** Ertragswert 0,04 € gegen ≤ 0; das reichte für einen Fair Value von −25 %, ausgelöst durch 1 Prozentpunkt Steuersatz.
+- **Nippon Steel:** Ertragswert 68 ¥ bei Kurs 670 gegen ≤ 0; Fair Value +37 %.
+- Auf denselben Eingaben verschob eine solche Methode bei 91 von 1.342 Titeln den Median.
+
+**Regel:**
+- Im Medianabstand zählt jede andere Methode nur mit ihrem Anteil `p = Zusatzfaktor × Bandfaktor`.
+- Der Abstand ist der Erwartungswert über alle Teilmengen der anteiligen Methoden (Gewicht Π p bzw. 1 − p). Die beurteilte Methode zählt immer voll.
+- Folgen:
+  - Eine Methode mit Bandfaktor 0 wirkt wie nicht vorhanden.
+  - Im Übergang des Bands wächst ihr Einfluss stetig.
+  - Gibt es nur eine anteilige Methode, ist das genau `zusatz_anteilig_median_v1` (ohne + z × (mit − ohne)).
+- Der Kursanker (oberer Median) bleibt unverändert. Der Bandfaktor hängt von ihm ab; ihn ebenfalls anteilig zu rechnen, wäre ein Zirkel.
+- Begründetes KGV bei ARES: Es liegt selbst unter dem Band und zählt nun mit Zusatzfaktor × Bandfaktor. Der Buchwert wächst deshalb etwa mit z³ statt z², weiterhin stetig und monoton; die Endpunkte bleiben gleich.
+
+**Probelauf** (Eingaben `bewertung-eingaben-49007689100`, 1.342 Titel, main gegen diese Änderung):
+
+| | Titel |
+|---|---|
+| Fair Value geändert | 148 |
+| steigt / sinkt | 124 / 21 |
+| Median / Mittel der Änderung | +3,5 % / +5,9 % |
+| über +15 % / unter −15 % | 22 / 4 |
+| Urteil geändert | 4 („meiden“ → „beobachten“) |
+| verlässlich ↔ nicht verlässlich | 8 / 2 |
+
+- Größte Anstiege: 4183.T +44 %, Nebius +37 %, Avolta +34 %, Neste +33 % (17,43 → 23,20 €), Flex +29 %.
+- Größte Rückgänge: BMW −25 %, Norsk Hydro −25 %, Carrefour −24 %, 7261.T −15 %.
+- Nippon Steel bleibt bei 804,93 ¥. Der Ertragswert fällt dort schon auf main ganz weg, der Fair Value hängt aber nicht mehr am Steuersatz.
+- Forvia: 17,65 → 16,91 €.
+
+**Verzerrung:** Die Regel ist symmetrisch, die Daten sind es nicht. Bei den steigenden Titeln liegen die herausfallenden Methoden fast immer unter dem Band:
+
+| Methode unter dem Band | Titel |
+|---|---|
+| DCF | 39 |
+| Ertragswert | 24 |
+| begründetes KGV | 11 |
+| Buchwert | 10 |
+| EV/EBITDA | 7 |
+
+Bisher zog ein zusammengebrochener Cashflow- oder Ertragswert den Median nach unten. Hohe Methoden wie Buchwert oder EV/EBITDA galten dadurch eher als Ausreißer. Jetzt werden sie nur an den Methoden im Band gemessen. Titel mit schwacher Ertragslage bekommen deshalb im Schnitt einen höheren Fair Value. Das ist die Folge der Entscheidung vom 08.12., Methoden außerhalb des Bands kein Gewicht zu geben: Bewertet wird nicht mehr zusätzlich über den Median. Wer schwache Ertragskraft als Warnung braucht, findet sie im Ertragswert, in der Streuung und im Risikoscore, nicht im Fair Value.
+
+**Tests:**
+- Neu: `tests/median-bandanteil.test.mjs` (valueapp-cf, 6). Abgedeckt:
+  - Nippon Steel und Neste mit den Originalwerten;
+  - Stetigkeit über die Bandgrenze (Schritte ≤ 0,03);
+  - unverändert, wenn alle Methoden im Band liegen;
+  - ohne Kurs;
+  - acht Methoden.
+- Angepasst: `tests/kgv-anteilig-median.test.mjs` (z³ statt z²).
+- App: `npm test` 708 OK.
+
 ## 12.12.2026 · Probelauf für Fair-Value-Änderungen (bewertung_eingaben_v1, Entscheidung des Nutzers)
 
 **Anlass:** Die Prüfung des Rechenwegs vom 12.12.2026 fand mehrere Annahmen aus der Anfangszeit:

@@ -66,7 +66,7 @@
   {
    "app": "src/lib/fuehrung-recht.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/fuehrung-recht.ts",
-   "sha256": "628d9efc24c74e6a39a63d9774be80eac9f7669b88ed74284657dabe9db433a5"
+   "sha256": "4b88e678cffab2ee29cf5b8456b9eac7ef4e04b288f3872ce672e19bcc47ebb3"
   },
   {
    "app": "src/lib/fundamental-supplement.ts",
@@ -116,7 +116,7 @@
   {
    "app": "src/lib/risk-construct.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/risk-construct.ts",
-   "sha256": "661c6fa631aac911bc499f215ac3ba63ea554552f4d30c18d8f5fa5be62ca7fd"
+   "sha256": "315b676d885dcf00d296e91cc30758f7cae654a47da73fa6e9ca8f5259671f63"
   },
   {
    "app": "src/lib/risk-context.ts",

@@ -24,6 +24,74 @@ def sec(meldungen=(), frist=(), **kw):
             'generatedAt': '2026-12-12T06:00:00+00:00', 'titel': {'NASDAQ:NVDA': t}, **kw}
 
 
+def klassen(eintraege, **kw):
+    """Textklassen-Datei (item_text_v3); eintraege: accession -> Felder je Item."""
+    me = {a: {'methode': 'item_text_v3', 'url': URL.format(a.replace('-', '')), **e} for a, e in eintraege.items()}
+    return {'schema': 1, 'method': 'item_text_v3', 'generatedAt': '2026-12-12T06:30:00+00:00', 'scoreContribution': 0,
+            'quelle': {'method': 'sec_8k_items_v1'}, 'meldungen': me, **kw}
+
+
+class KlassenV2(unittest.TestCase):
+    A1, A2, A3 = '0001045810-26-000080', '0001045810-26-000081', '0001045810-26-000082'
+
+    def lauf(self, meld, kl):
+        return F.berechne([ROW], sec(meld), JETZT, None, kl)
+
+    def test_301_regelverstoss_6_sonst_0(self):
+        t = self.lauf([m('2026-11-01', ['3.01'], self.A1)],
+                      klassen({self.A1: {'3.01': {'klasse': 'regelverstoss', 'beleg': 'The Company is not in compliance with Rule 5250(c)(1).'}}}))
+        e = t['titel']['NASDAQ:NVDA']['ereignisse'][0]
+        self.assertEqual((e['art'], e['punkte'], e['klasse']), ('boersenregel_verstoss', 6, 'regelverstoss'))
+        self.assertIn('not in compliance', e['klassenBeleg'])
+        for kl, wort in (('boersenwechsel', 'freiwilliger'), ('uebernahme', 'Übernahme'), ('compliance_zurueck', 'wieder erfüllt'), (None, 'nicht eindeutig')):
+            e = self.lauf([m('2026-11-01', ['3.01'], self.A1)], klassen({self.A1: {'3.01': {'klasse': kl, 'beleg': 'x'}}}))['titel']['NASDAQ:NVDA']['ereignisse'][0]
+            self.assertEqual((e['art'], e['punkte']), ('delisting_hinweis', 0))
+            self.assertIn(wort, e['hinweis'])
+
+    def test_301_regelverstoss_ohne_beleg_zaehlt_nicht(self):
+        e = self.lauf([m('2026-11-01', ['3.01'], self.A1)], klassen({self.A1: {'3.01': {'klasse': 'regelverstoss', 'beleg': None}}}))['titel']['NASDAQ:NVDA']['ereignisse'][0]
+        self.assertEqual(e['punkte'], 0)
+
+    def test_401_befund_ohne_unklar(self):
+        f = lambda kl: self.lauf([m('2026-08-01', ['4.01'], self.A1)], klassen({self.A1: {'4.01': kl}}))['titel']['NASDAQ:NVDA']['ereignisse'][0]
+        e = f({'klasse': 'mit_befund', 'befund': ['kontrollschwaeche'], 'beleg': 'disclosed a material weakness'})
+        self.assertEqual((e['art'], e['punkte'], e['befund']), ('pruefer_befund', 6, ['kontrollschwaeche']))
+        e = f({'klasse': 'ohne_befund', 'befund': [], 'beleg': 'there were no disagreements'})
+        self.assertEqual((e['art'], e['punkte']), ('pruefer_ohne_befund', 1))
+        self.assertEqual((f({'klasse': None, 'befund': []})['art'], f({'klasse': None})['punkte']), ('pruefer_wechsel', 3))
+        self.assertEqual(f({'klasse': 'mit_befund', 'befund': ['erfunden'], 'beleg': 'x'})['punkte'], 3)
+
+    def test_gruppe_nur_hoechste(self):
+        meld = [m('2026-02-01', ['4.01'], self.A1), m('2026-06-01', ['4.01'], self.A2)]
+        kl = klassen({self.A1: {'4.01': {'klasse': 'mit_befund', 'befund': ['kontrollschwaeche'], 'beleg': 'material weakness'}},
+                      self.A2: {'4.01': {'klasse': 'ohne_befund', 'befund': [], 'beleg': 'no disagreements'}}})
+        t = self.lauf(meld, kl)['titel']['NASDAQ:NVDA']
+        self.assertEqual([e['art'] for e in t['ereignisse']], ['pruefer_befund'])
+        self.assertEqual(t['punkte'], 6)
+
+    def test_cfo_nur_hinweis(self):
+        meld = [m('2026-11-01', ['5.02'], self.A1, ceo=False)]
+        kl = klassen({self.A1: {'5.02': {'cfo': True, 'cfoBeleg': 'Jane Doe resigned as Chief Financial Officer.'}}})
+        t = self.lauf(meld, kl)['titel']['NASDAQ:NVDA']
+        self.assertEqual([(e['art'], e['punkte']) for e in t['ereignisse']], [('cfo_wechsel', 0)])
+        self.assertIn('CFO', t['ereignisse'][0]['hinweis'])
+
+    def test_klassen_veraltet_oder_fremde_url_v1_wertung(self):
+        meld = [m('2026-11-01', ['3.01'], self.A1), m('2026-08-01', ['4.01'], self.A2)]
+        inhalt = {self.A1: {'3.01': {'klasse': 'regelverstoss', 'beleg': 'not in compliance'}},
+                  self.A2: {'4.01': {'klasse': 'mit_befund', 'befund': ['kontrollschwaeche'], 'beleg': 'material weakness'}}}
+        for kl in (klassen(inhalt, generatedAt='2026-12-08T00:00:00+00:00'), klassen(inhalt, method='item_text_v2'),
+                   klassen(inhalt, scoreContribution=1), None):
+            r = self.lauf(meld, kl)
+            self.assertFalse(r['klassen']['gueltig'])
+            self.assertEqual(sorted((e['art'], e['punkte']) for e in r['titel']['NASDAQ:NVDA']['ereignisse']),
+                             [('delisting_hinweis', 0), ('pruefer_wechsel', 3)])
+        kl = klassen(inhalt)
+        kl['meldungen'][self.A1]['url'] = 'https://www.sec.gov/Archives/edgar/data/999/x.htm'
+        arten = {e['art'] for e in self.lauf(meld, kl)['titel']['NASDAQ:NVDA']['ereignisse']}
+        self.assertEqual(arten, {'delisting_hinweis', 'pruefer_befund'})
+
+
 class Arten(unittest.TestCase):
     def test_punkte_je_art_juengstes_und_deckel(self):
         s = sec([m('2026-11-12', ['5.02'], '0001045810-26-000082', ceo=True, beleg='Mr. Huang resigned as Chief Executive Officer.'),
@@ -49,7 +117,7 @@ class Arten(unittest.TestCase):
 
     def test_delisting_hinweis_zaehlt_nicht(self):
         t = F.berechne([ROW], sec([m('2026-11-01', ['3.01'], '0001045810-26-000080')]), JETZT)['titel']['NASDAQ:NVDA']
-        self.assertEqual(t['ereignisse'][0]['punkte'], 0);self.assertIn('Börsenwechsel', t['ereignisse'][0]['hinweis']);self.assertEqual(t['punkte'], 0)
+        self.assertEqual(t['ereignisse'][0]['punkte'], 0);self.assertIn('Textklassen fehlen', t['ereignisse'][0]['hinweis']);self.assertEqual(t['punkte'], 0)
 
     def test_ablauf_zukunft_und_kaputte_meldungen(self):
         s = sec([m('2025-12-01', ['4.01'], '0001045810-25-000090'),                       # älter als 365 Tage

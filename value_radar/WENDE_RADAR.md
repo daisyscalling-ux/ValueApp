@@ -150,3 +150,40 @@ Die Gegenprobe mit einer Woche Verzug ändert die Quoten um höchstens 3 Prozent
 Die v1-Regel wird als `besteht_v1` mitgeschrieben, entscheidet aber nicht mehr. Bei 10 messbaren Signalen in 3 Gruppen liegt die Wahrscheinlichkeit, dass ein wirkungsloses Signal zufällig in beiden unabhängigen Zeiträumen besteht, bei etwa 0,25 %. Über alle 30 Prüfungen sind das zusammen höchstens etwa 7 %. Das wird im Ergebnis genannt. Signale und Schwellen bleiben unverändert.
 
 **Zusätzliche Verzerrung:** Je früher das Jahr, desto stärker wirkt der Überlebenden-Fehler, denn 2012 gab es viele heutige Titel noch nicht, und gescheiterte Firmen fehlen ganz. Die Entwicklung wird dadurch eher geschönt. Die v2-Regel verlangt deshalb auch den Prüfzeitraum.
+
+## Schritt 5: Ergebnis mit langer Historie (12.12.2026): kein Signal belegt
+
+**Lauf:**
+- `wende_daten_v4`: 508 US-Titel, 32.112 Quartale (davon 3.693 Q4 abgeleitet). 17 Titel ohne US-GAAP-Quartale, jetzt korrekt in der Stufe `sec`.
+- `wende_backtest_v2`: 30.988 Beobachtungen; Entwicklung 2011–2023, Prüfung 2024–25.
+- Basisraten: alle 19,9 % und 19,9 %, Zykliker 23,2 % und 29,1 %, übrige 19,1 % und 17,5 % (jeweils Entwicklung und Prüfung).
+
+**Regel v2: Kein Signal besteht**, in keiner Gruppe, auch nicht in der Gegenprobe mit einer Woche Verzug.
+
+| Signal | Entwicklung: Quote / Basis (Fälle, p) | Prüfung: Quote / Basis (Fälle, p) |
+|---|---|---|
+| M | 19,5 / 19,9 (1021, 0,64) | 24,6 / 19,9 (244, 0,04) |
+| T | 19,8 / 19,9 (3567, 0,56) | 22,0 / 19,9 (803, 0,07) |
+| U | 19,4 / 19,9 (3385, 0,78) | 25,0 / 19,9 (637, 0,001) |
+| K | 19,7 / 19,9 (10531, 0,75) | 20,8 / 19,9 (1658, 0,19) |
+| B | 27,7 / 19,9 (170, 0,009) | 50,0 / 19,9 (8, 0,06) |
+| M+U | 19,9 / 19,9 (267, 0,53) | 30,4 / 19,9 (69, 0,03) |
+| M+T | 17,7 / 19,9 (316, 0,85) | 29,6 / 19,9 (98, 0,01) |
+| M+U+K | 23,0 / 19,9 (161, 0,19) | 37,5 / 19,9 (40, 0,008) |
+| M+T+U+K | 22,2 / 19,9 (36, 0,43) | 44,4 / 19,9 (18, 0,02) |
+
+Zykliker allein, M: Entwicklung 24,1 / 23,2 (187, p 0,42), Prüfung 46,0 / 29,1 (50, p 0,009).
+
+**Deutung:**
+- **Einzelsignale:** Über 13 Jahre Entwicklung liegen alle Einzelsignale auf der Basisrate, und das bei Tausenden Fällen. Fehlende Fallzahl ist also nicht die Ursache; die Signale sagen dort schlicht nichts voraus.
+- **2024–25:** Dass fast alles in diesem Zeitraum trägt, ist eine Marktphase (Erholung nach 2022, KI-Halbleiter), keine stabile Regel.
+- **Kombinationen:** Auch die beste, M+U+K, schwankt je Jahr zwischen 13 % und 44 % und liegt in der Entwicklung nicht belastbar über der Basis (p = 0,19).
+- **Branchenbreite B:** Sie besteht in der Entwicklung (27,7 %, p = 0,009). Im Prüfzeitraum ist sie mit 8 Fällen nicht prüfbar; sie gilt deshalb nach der Regel nicht als belegt. Ein Hinweis für später, kein Befund.
+
+**Folge nach dem vorab festgelegten Plan:** Kein Signal kommt in eine Liste „Wende“. Der Radar wird nicht gebaut, und kein Score und keine Bewertung ändern sich. Datengrundlage und Backtest bleiben im Repo, der Workflow bleibt manuell.
+
+**Was offen bleibt:**
+- **Analystenrevisionen** liegen seit 13.10.2026 als Tagesstände vor. Frühestens Ende 2027 gibt es genug Vorlauf für eine Vorwärtsmessung.
+- **Branchenbreite B** ließe sich mit einer längeren Prüfzeit erneut messen, frühestens Ende 2027.
+- Beides würde vorab festgelegt und in derselben Strenge gemessen.
+- **Micron 2024:** M und U kamen rechtzeitig. Im Durchschnitt aller Titel und Jahre ist ein solches Signal aber nicht mehr wert als Zufall. Ein gelungenes Beispiel ist kein Beleg.

@@ -1432,3 +1432,65 @@ Der Trend ist der Anteil steigender minus fallender Jahrespaare in zeitlicher Re
 - `valueapp-cf/tests/data-cyclicality.test.mjs`: 3 neue Tests.
 - `value_radar/tests/test_playbook_sector.py`, Klasse `ZyklikRegelV2`: 2 neue Tests.
 - Beide decken ab: Mindestausschlag, Aufbau, Rückgang in den Verlust (bleibt zyklisch), Micron, Kreuzfahrt (über die Branche), exakte Branchennamen, frühere Fehltreffer, defensiver Sektor vor Branche.
+
+## 12.12.2026 · Steuersatz je Sitzland (oecd_cit_isin_v1, Entscheidung des Nutzers)
+
+**Befund:** DCF (Steuerersparnis aus Schulden in den Kapitalkosten) und Ertragswert (EPV, NOPAT = EBIT × (1 − Steuer)) rechneten für alle Titel mit 21 %, dem US-Bundessatz. Das gilt auch für Japan, Deutschland, Frankreich oder Irland. Im Datensatz gibt es keine Steuerquote je Firma. Das Feld `country` ist die Börse (ROIC `country_code`), nicht der Sitz: ASML, Accenture, Medtronic, Linde und Chubb stehen auf „US“. Bei 83 Titeln weicht das ISIN-Land vom Börsenland ab.
+
+**Entscheidung (12.12.2026):**
+- Land: Sitz laut ISIN, mindestens 15 %.
+- Satz: OECD-Gesamtsatz (mit Ländern und Gemeinden).
+
+**Regel (`src/lib/steuersatz.ts`):**
+
+| Fall | Satz | `quelle` |
+|---|---|---|
+| Gültige ISIN (Prüfsumme ISO 6166), Land in der Tabelle, Satz ≥ 15 % | OECD-Gesamtsatz 2026 (Israel 2025) | `oecd_sitz` |
+| Satz unter 15 % (IE 12,5 %; JE, BM, IM, KY 0 %) | 15 % (globale Mindeststeuer, Pillar Two) | `untergrenze` |
+| Keine gültige ISIN, Land nicht in der Tabelle, Prüfung abgelaufen | 21 % wie bisher | `ersatz` |
+
+- **Quelle:** OECD Corporate Tax Statistics, `DSD_TAX_CIT@DF_CIT` (2.0), Statutory, General government. Abruf 12.12.2026, SHA-256 `b3490944…7e3ab`. Die Abfrage-URL steht im Code.
+- **Prüfung:** gilt bis `review_expires` 2027-12-31. Danach gilt für alle Titel der Ersatz, bis die Tabelle erneuert ist.
+- **Einige Sätze:** US 25,5 %, JP 29,7 %, GB 25 %, DE 30,1 %, FR 36,1 %, CH 19,5 %, NL 25,8 %, IT 27,8 %. Frankreich enthält den befristeten Zuschlag für Großunternehmen 2025/26.
+- **Wirkt auf:** DCF (WACC vor Untergrenze), DCF-Diagnose und Ertragswert.
+- **Bewusst nicht im Reverse DCF:** Er speist die Erwartungslücke im Risikoscore. Eine Änderung dort ist eine eigene Entscheidung.
+- **Ausweis:**
+  - Scanner-Feld `fv_steuersatz` {value, source, land, year, method}, übernommen in `ts_bewertung.FELDER`.
+  - Zeile unter „Berechnung und Datenqualität“. Untergrenze und Ersatz sind gelb markiert.
+- `isin-korrektur.ts` (ISIN-Prüfsumme) liegt jetzt auch als App-Kopie in der Pipeline.
+
+**Vorab gemessen (Universum vom 12.12.2026, 1.342 Titel, Näherung):**
+- **Steuersatz:**
+  - 1.297 Titel mit OECD-Satz.
+  - 41 an der Untergrenze: IE 22, JE 10, BM 7, IM 1, KY 1.
+  - 4 Ersatz: 2 ohne ISIN, CY (nicht im OECD-Datensatz) und AN (alte Vorwahl der Niederländischen Antillen, SLB).
+- **DCF:** exakt aus `dcf_inputs` nachgerechnet (579 von 579 reproduziert).
+  - Median-Änderung 0, weil der Kapitalkostensatz meist an der Untergrenze (Zins + 4 %) liegt.
+  - 57 Titel steigen, 3 sinken; Spanne −0,8 % bis +3,0 %.
+  - Der höhere Satz macht Fremdkapital nach Steuern billiger.
+- **Ertragswert (nur Zyklikermodell):** 249 Titel; Median −7,8 %, 211 sinken, 31 steigen.
+- **Gewichtete Kernmethoden:** 1.333 Titel, Median 0. 126 Titel sinken um mehr als 0,5 %, 22 steigen.
+  - Am stärksten sinken französische, japanische und italienische Zykliker: Valeo −13,3 %, Teijin −9,3 %, Konica Minolta −9,2 %, Nexi −6,3 %, TotalEnergies −5,2 %.
+  - Am stärksten steigen irische Titel und Entain (IM), um höchstens +1,9 %.
+- **Rechenweg der Näherung:** EPV über den Anteil des Unternehmenswerts, Fair Value als gewichteter Mittelwert der Kernmethoden, ohne Spannen- und Kursgrenzen. Der genaue Abgleich folgt mit dem Probelauf (`bewertung_eingaben_v1`).
+
+**Verzerrung:**
+- Der Grenzsatz am Sitz ist nicht die tatsächliche Steuerquote eines Konzerns.
+- Bisher schnitten Titel aus Hochsteuerländern zu gut ab (FR, JP, DE, IT). Sie verlieren jetzt im Ertragswert.
+- Konzerne mit Sitz in Irland oder auf Inseln (Accenture, Medtronic, Linde, Aon, Glencore) zahlen meist deutlich mehr als 15 %. Für sie bleibt der Wert eher zu hoch. Die Untergrenze dämpft das, beseitigt es aber nicht.
+- US-Titel rechnen mit 25,5 % statt 21 %. Das ist der Satz mit Bundesstaaten. Einzelne Firmen zahlen durch Abzüge weniger.
+- Reedereien und Kreuzfahrt (Tonnagesteuer) zahlen fast keine Gewinnsteuer. Für sie ist jeder Satz zu hoch, also vorsichtig.
+
+**Grenzen:**
+- Keine eigene Steuerquote je Firma. Dafür fehlen Steueraufwand und Vorsteuergewinn im Fundamentalexport.
+- Die ISIN zeigt den Sitz der Aktiengattung. Bei New Yorker Aktien ausländischer Firmen kann das die US-ISIN sein, etwa ASML (US-Satz 25,5 % statt NL 25,8 %).
+- Die Tabelle enthält nur Länder, die im Universum vorkommen. Neue Länder fallen gekennzeichnet auf den Ersatz.
+
+**Tests:** `valueapp-cf/tests/steuersatz.test.mjs`, 6 Tests. Sie decken ab:
+- Methode und Quelle;
+- Sätze je Land;
+- Untergrenze mit sichtbarem OECD-Wert;
+- Ersatz bei fehlender, falscher oder kleingeschriebener ISIN, fehlendem Land und abgelaufener Prüfung (letzter gültiger Tag);
+- Richtung bei EPV und DCF, ohne Schulden kein Einfluss;
+- Ausweis im Fair Value;
+- Reverse DCF unverändert.

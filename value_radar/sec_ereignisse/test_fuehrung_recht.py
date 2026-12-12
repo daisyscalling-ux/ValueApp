@@ -26,8 +26,8 @@ def sec(meldungen=(), frist=(), **kw):
 
 def klassen(eintraege, **kw):
     """Textklassen-Datei (item_text_v3); eintraege: accession -> Felder je Item."""
-    me = {a: {'methode': 'item_text_v4', 'url': URL.format(a.replace('-', '')), **e} for a, e in eintraege.items()}
-    return {'schema': 1, 'method': 'item_text_v4', 'generatedAt': '2026-12-12T06:30:00+00:00', 'scoreContribution': 0,
+    me = {a: {'methode': F.K.METHOD, 'url': URL.format(a.replace('-', '')), **e} for a, e in eintraege.items()}
+    return {'schema': 1, 'method': F.K.METHOD, 'generatedAt': '2026-12-12T06:30:00+00:00', 'scoreContribution': 0,
             'quelle': {'method': 'sec_8k_items_v1'}, 'meldungen': me, **kw}
 
 

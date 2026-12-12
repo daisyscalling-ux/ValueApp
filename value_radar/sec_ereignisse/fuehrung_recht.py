@@ -31,7 +31,7 @@ METHOD = 'fuehrung_recht_v2'
 QUELL_METHODE = 'sec_8k_items_v1'
 QUELL_TEXT_METHODE = 'ceo_wechsel_text_v3'
 QUELL_MAX_ALTER_H = 72
-KLASSEN_METHODE = 'item_text_v4'
+KLASSEN_METHODE = 'item_text_v5'
 DECKEL = 25
 KALIBRIERT = False
 # art: (Bezeichnung, Herkunft, Punkte, Ablauf in Tagen, Gruppe). Begründung in FUEHRUNG_RECHT.md.
@@ -64,7 +64,8 @@ FORM_ART = {'NT 10-K': 'frist_jahresbericht', 'NT 10-K/A': 'frist_jahresbericht'
 # Muster, mit denen die App die Klassen-Belege nachprüft (src/lib/fuehrung-recht.ts, muss identisch sein).
 KLASSEN_REGELN = {'regelverstoss': K.R301['regelverstoss'], 'meinungsverschiedenheit': K.R401_BEFUND['meinungsverschiedenheit'],
                   'kontrollschwaeche': K.R401_BEFUND['kontrollschwaeche'], 'ruecktritt_pruefer': K.R401_BEFUND['ruecktritt_pruefer'],
-                  'ohne_befund': K.R401_OHNE, 'cfo_titel': K.CFO_TITEL}
+                  'ohne_befund': K.R401_OHNE, 'cfo_titel': K.CFO_TITEL,
+                  'cfo_fortfuehrung': K.CFO_FORTFUEHRUNG}
 assert KLASSEN_METHODE == K.METHOD
 OHNE_QUELLE = 'Keine Primärquelle für Führung und Recht: bisher nur SEC-Meldungen (USA)'
 ACC = re.compile(r'\d{10}-\d{2}-\d{6}')

@@ -11,7 +11,7 @@
 import {SEC_8K_METHOD,SEC_TEXT_METHOD,ceoSatz,firmaWoerter} from './sec-8k';
 type Rec=Record<string,any>;
 export const FR_METHOD='fuehrung_recht_v2';
-export const FR_KLASSEN_METHOD='item_text_v4';
+export const FR_KLASSEN_METHOD='item_text_v5';
 export const FR_MAX_ALTER_H=72, FR_DECKEL=25;
 export type FrArt={bezeichnung:string;herkunft:string;punkte:number;ablaufTage:number;gruppe:string};
 export const FR_ARTEN:Record<string,FrArt>={
@@ -27,7 +27,7 @@ export const FR_ARTEN:Record<string,FrArt>={
  ceo_wechsel:{bezeichnung:'Wechsel an der Unternehmensspitze (CEO)',herkunft:'8-K Item 5.02 mit Textbeleg',punkte:3,ablaufTage:365,gruppe:'ceo'},
  cfo_wechsel:{bezeichnung:'Wechsel des Finanzvorstands (CFO)',herkunft:'8-K Item 5.02 mit Textbeleg',punkte:0,ablaufTage:365,gruppe:'cfo'},
 };
-/** Identisch mit KLASSEN_REGELN in fuehrung_recht.py (aus sec_8k_klassen.py, item_text_v4); Python re.I|re.A = JS 'i'. */
+/** Identisch mit KLASSEN_REGELN in fuehrung_recht.py (aus sec_8k_klassen.py, item_text_v5); Python re.I|re.A = JS 'i'. */
 export const FR_KLASSEN_REGELN:Record<string,string>={
  regelverstoss:"\\bnot\\s+in\\s+compliance\\b|\\bnon-?compliance\\b|\\bdeficienc\\w*|\\bfail\\w*\\s+to\\s+(?:satisfy|comply|meet|timely\\s+file|file)\\b|\\bdoes\\s+not\\s+(?:satisfy|comply|meet)\\b|\\bminimum\\s+bid\\s+price\\b|\\bdelinquen\\w*|\\bno\\s+longer\\s+(?:complies|satisfies|meets)\\b",
  meinungsverschiedenheit:"\\bdisagreements?\\b",
@@ -35,9 +35,21 @@ export const FR_KLASSEN_REGELN:Record<string,string>={
  ruecktritt_pruefer:"\\b(?:resign\\w*|declin\\w*\\s+to\\s+stand\\s+for\\s+re-?(?:election|appointment)|will\\s+not\\s+stand\\s+for\\s+re-?(?:election|appointment))\\b",
  ohne_befund:"\\b(?:no|not\\s+any|neither)\\b[^.]{0,120}?\\bdisagreements?\\b",
  cfo_titel:"(?:(?:executive\\s+vice\\s+president|senior\\s+vice\\s+president|vice\\s+president|acting|interim|group|global)\\s*(?:and\\s+|&\\s*|,\\s*)?)*(?:chief\\s+financial\\s+officers?|cfos?|principal\\s+financial(?:\\s+and\\s+accounting)?\\s+officer)\\b",
+ cfo_fortfuehrung:"\\b(?:(?:continu\\w*|remain\\w*)(?:\\s+to\\s+(?:serve|act)|\\s+serving|\\s+acting|\\s+in\\s+(?:(?:his|her|their|the)\\s+)?(?:current\\s+)?(?:roles?|positions?|capacit\\w+))?|served|(?:previously|formerly)\\s+serv\\w*|has\\s+been\\s+serving)\\s+as\\s+(?:the\\s+)?(?:new\\s+|next\\s+|permanent\\s+)?(?:[\\w.&-]+[\u2019']s\\s+)?(?:new\\s+|next\\s+)?$",
 };
 const FORMEN:Record<string,string[]>={frist_jahresbericht:['NT 10-K','NT 10-K/A'],frist_quartalsbericht:['NT 10-Q','NT 10-Q/A']};
 const BEFUNDE=['meinungsverschiedenheit','kontrollschwaeche','ruecktritt_pruefer'];
+/** v5 (12.12.2026): CFO-Beleg gilt, wenn mindestens ein CFO-Titel nicht direkt hinter einem Fortführungs- oder Rückblickverb
+ *  steht („will continue to serve as … CFO“, „who previously served as … CFO“) oder der Satz eine Nachfolge („succeed“)
+ *  beschreibt. Das ist eine Obermenge der Pipeline-Regel (die prüft nur den Titel im Treffer): Was die Pipeline gelten lässt,
+ *  verwirft die App nie; ein reiner Fortführungssatz fällt heraus. */
+export function cfoBelegOk(b:unknown):boolean{
+ if(!passt(b,'cfo_titel'))return false;
+ const s=b as string;if(/succeed/i.test(s))return true;
+ const fort=new RegExp(FR_KLASSEN_REGELN.cfo_fortfuehrung,'i'),titel=new RegExp(FR_KLASSEN_REGELN.cfo_titel,'gi');
+ for(const m of s.matchAll(titel))if(m[0].length&&!fort.test(s.slice(0,m.index)))return true;
+ return false;
+}
 const passt=(b:unknown,regel:string)=>typeof b==='string'&&b.trim().length>0&&b.length<=300&&new RegExp(FR_KLASSEN_REGELN[regel],'i').test(b);
 export type FrEreignis={art:string;gruppe:string;bezeichnung:string;herkunft:string;datum:string;bis:string;form:string;accession:string;url:string;punkte:number;beleg?:string;hinweis?:string;klasse?:string|null;klassenBeleg?:string;befund?:string[]};
 export type FuehrungRecht={generatedAt:string;kennzeichnung:string;klassenGueltig:boolean;erfasstAb:string;ereignisse:FrEreignis[];punkte:number;punkteUngedeckelt:number;verworfen:number;ceoTextOffen:number};
@@ -79,7 +91,7 @@ export function checkFuehrungRecht(doc:unknown,ident:{listing:string;isin?:unkno
   const klasseOk=x.art==='boersenregel_verstoss'?klassenGueltig&&x.klasse==='regelverstoss'&&passt(kb,'regelverstoss')
    :x.art==='pruefer_befund'?klassenGueltig&&x.klasse==='mit_befund'&&befund.length>0&&befund.every((b:string)=>BEFUNDE.includes(b))&&befund.some((b:string)=>passt(kb,b))
    :x.art==='pruefer_ohne_befund'?klassenGueltig&&x.klasse==='ohne_befund'&&passt(kb,'ohne_befund')
-   :x.art==='cfo_wechsel'?klassenGueltig&&passt(kb,'cfo_titel'):true;
+   :x.art==='cfo_wechsel'?klassenGueltig&&cfoBelegOk(kb):true;
   if(!klasseOk){verworfen++;continue}
   if(['boersenregel_verstoss','pruefer_befund','pruefer_ohne_befund','cfo_wechsel'].includes(x.art)||(x.art==='delisting_hinweis'&&typeof kb==='string'&&kb.length<=300))ev.klassenBeleg=kb;
   if('klasse' in (x??{}))ev.klasse=typeof x.klasse==='string'?x.klasse:null;

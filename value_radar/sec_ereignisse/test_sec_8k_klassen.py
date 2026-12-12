@@ -167,6 +167,22 @@ class Test502(unittest.TestCase):
                         ['5.02'], ['exelon', 'exc'])['5.02']
         self.assertFalse(r['cfo'])
 
+    def test_cfo_fortfuehrung_v5(self):
+        # NVIDIA 23.11.2026: das Wechselwort betrifft eine andere Person, die CFO bleibt
+        r = k.auswerten(doc('5.02', 'Following the reinstatement of Mr. Huang, Ms. Kress will continue to serve as NVIDIA’s Executive Vice President and Chief Financial Officer.'),
+                        ['5.02'], ['nvidia', 'nvda'])['5.02']
+        self.assertFalse(r['cfo'])
+        # SanDisk: Rückblick „who previously served as … CFO“ nach einer anderen Ernennung
+        self.assertFalse(self.k('Upon Mr. Pokorny’s appointment as the Company’s Chief Accounting Officer, Mr. Visoso, who previously served as the Company’s Chief Financial Officer, will continue in that role.')['cfo'])
+        self.assertFalse(self.k('Following the appointment of John Roe as President, Jane Doe will remain in her current role as Chief Financial Officer.')['cfo'])
+
+    def test_cfo_nachfolge_und_ernennung_bleiben_v5(self):
+        # Skyworks: Nachfolge eines Interims-CFO ist ein Wechsel, auch mit „who has served as“
+        self.assertTrue(self.k('Mr. Carter will succeed Robert A. Schriesheim, a member of the Board who has served as the Company’s Interim Chief Financial Officer since May 2025.')['cfo'])
+        self.assertTrue(self.k('The Board appointed Jane Doe to serve as Chief Financial Officer, effective January 1, 2027.')['cfo'])
+        self.assertTrue(self.k('The Board appointed Jane Doe as the Company’s Executive Vice President and Chief Financial Officer.')['cfo'])
+        self.assertTrue(self.k('John Roe will resign as Chief Financial Officer and will continue to serve as an advisor until March 31, 2027.')['cfo'])
+
     def test_cfo_vergutung_und_tochter_zaehlen_nicht(self):
         self.assertFalse(self.k('The Board approved a bonus for the Chief Financial Officer.')['cfo'])
         self.assertFalse(self.k('John Roe was appointed as Chief Financial Officer of Mellanox Technologies, a subsidiary.')['cfo'])

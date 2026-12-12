@@ -28,7 +28,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sec_8k as s8  # noqa: E402
 
-METHOD = 'item_text_v4'
+METHOD = 'item_text_v5'
+# v5 (12.12.2026): CFO nur, wenn das „as“ vor dem CFO-Titel nicht zu einem Fortführungs- oder Rückblickverb gehört
+# (CFO_FORTFUEHRUNG). Fehltreffer in v4: „Following the reinstatement of Mr. Huang, Ms. Kress will continue to serve as
+# NVIDIA’s … Chief Financial Officer“ (NVIDIA 23.11.2026) und „Upon Mr. Pokorny’s appointment as …, Mr. Visoso, who
+# previously served as the Company’s Chief Financial Officer …“ (SanDisk). Das Wechselwort davor betrifft dort eine
+# andere Person oder Rolle. 2 von 224 CFO-Belegen. Nicht bei „succeed“ (Skyworks: „will succeed X, who has served as
+# … Interim CFO“ ist ein Wechsel). CEO-Regel unverändert (dieselbe Prüfung träfe 0 von 169 CEO-Belegen).
 # v4 (12.12.2026): CFO-Wechsel mit den Satzregeln von ceo_wechsel_text_v3 (drei neue Formen, Tochter-Test über alle Wörter).
 # v3 (12.12.2026): Netzwerknamen werden vereinheitlicht (PwC = PricewaterhouseCoopers, EY = Ernst & Young); in v2 zählte
 # Amcor (PwC Schweiz zu PwC USA) wegen der zwei Schreibweisen noch als Rücktritt mit Befund.
@@ -74,6 +80,12 @@ CFO_TITEL = (r"(?:(?:executive\s+vice\s+president|senior\s+vice\s+president|vice
 CFO_POSITIV = [p.replace(s8._T, s8.CEO_DET + CFO_TITEL).replace(s8.CEO_TITEL, CFO_TITEL) for p in s8.CEO_POSITIV]
 CEO_RUECKKEHR = (r"\b(?:resum|return|reassum|re-?appoint|re-?join|reinstat)\w*\s+(?:[^;]{0,80}?\s)?(?:as|to\s+(?:the\s+)?(?:role|position|office)s?\s+of"
                  r"|the\s+(?:role|position|office)s?\s+of)\s+" + s8._T)
+# v5: Text direkt vor dem CFO-Titel: „continue(s) (to serve) as“, „remain(s) (in his role) as“, „(previously) served as“.
+CFO_FORTFUEHRUNG = (r"\b(?:(?:continu\w*|remain\w*)(?:\s+to\s+(?:serve|act)|\s+serving|\s+acting|\s+in\s+(?:(?:his|her|their|the)\s+)?"
+                    r"(?:current\s+)?(?:roles?|positions?|capacit\w+))?|served|(?:previously|formerly)\s+serv\w*|has\s+been\s+serving)\s+as\s+"
+                    + s8.CEO_DET + r"$")
+_FORT_RE = re.compile(CFO_FORTFUEHRUNG, _FL)
+_NACHFOLGE_RE = re.compile(r"succeed", _FL)
 _CFO_RE = re.compile('|'.join('(?:%s)' % x for x in CFO_POSITIV), _FL)
 _RUECK_RE = re.compile(CEO_RUECKKEHR, _FL)
 _CFO_TITEL_RE = re.compile(CFO_TITEL, _FL)
@@ -182,6 +194,9 @@ def klasse_502(ab, firma, ceo_v2):
                 t = list(_CFO_TITEL_RE.finditer(s, m.start(), m.end()))  # v4: Tochter-Test nach dem letzten CFO-Titel
                 if t and s8.besitz_fremd(s[:t[-1].start()], firma):
                     continue
+                # v5; nicht bei „succeed“: „will succeed X, who has served as … CFO“ ist der Wechsel selbst (Skyworks)
+                if t and not _NACHFOLGE_RE.match(m.group(0)) and _FORT_RE.search(s[:t[-1].start()]):
+                    continue
                 if not s8.ceo_tochter(s[t[-1].end() if t else m.end():], firma):
                     out['cfo'], out['cfoBeleg'] = True, _beleg(s, m)
                     break
@@ -282,7 +297,7 @@ def main(daten):
     out = {'schema': 1, 'method': METHOD, 'generatedAt': jetzt.isoformat(timespec='seconds'), 'scoreContribution': 0,
            'quelle': {'datei': 'cf_sec_8k.json', 'method': sec.get('method'), 'generatedAt': sec.get('generatedAt')},
            'regeln': {'3.01': R301, '3.01_delisting': R301_DELIST, '4.01': R401_BEFUND, '4.01_ohne': R401_OHNE, '4.01_floskel': R401_FLOSKEL, '3.01_titel': R301_TITEL, '4.01_netzwerk': R401_NETZWERK,
-                      'cfo_titel': CFO_TITEL, 'ceo_rueckkehr': CEO_RUECKKEHR},
+                      'cfo_titel': CFO_TITEL, 'cfo_fortfuehrung': CFO_FORTFUEHRUNG, 'ceo_rueckkehr': CEO_RUECKKEHR},
            **r, 'meldungen': dict(sorted(cache.items()))}
     tmp = p.with_suffix('.tmp'); tmp.write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':'))); tmp.replace(p)
     print(json.dumps({'lauf': r['lauf'], 'messung': r.get('messung')}, ensure_ascii=False))

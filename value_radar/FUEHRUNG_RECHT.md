@@ -213,3 +213,32 @@ Der Tochter-Test setzt beim letzten CEO-Titel im Treffer an, nicht am Trefferend
 - Geprüft wurde nur auf Satzausschnitten bis 300 Zeichen. Die vollen Texte im Lauf können weitere Treffer bringen.
 - Die Besitzform-Regel kann einen echten Wechsel verwerfen, wenn die Firma sich mit einer Kurzform nennt, die weder im SEC-Namen noch im Kürzel steckt (etwa „J&J’s CEO“). Das würde die Firma zu gut aussehen lassen. In der Messung trat das nicht auf (0 verlorene Belege).
 - Firmen, die einen Wechsel in ungewöhnlicher Form melden, bleiben weiter unerkannt.
+
+## CFO-Fortführung (Klassen `item_text_v5`, 12.12.2026, Wunsch des Nutzers)
+
+**Befund nach dem sec-8k-Lauf vom 12.12.2026:** NVIDIA hatte einen CFO-Wechsel, Beleg: „Following the reinstatement of Mr. Huang, Ms. Kress will continue to serve as NVIDIA’s Executive Vice President and Chief Financial Officer.“
+- Die Form „reinstat… as <Titel>“ überbrückt bis zu 100 Zeichen. Dadurch hing das „as“ von „continue to serve as“ am Wechselwort für Huang.
+- Im Probelauf war das nicht aufgefallen. Mein Probelauf-Skript gab den Firmennamen nicht kleingeschrieben weiter, wie es die Produktion tut. Dadurch verwarf die Besitzform-Prüfung den Satz zufällig. Das war ein Fehler im eigenen Skript, nicht im Pipeline-Code.
+- Messung an allen 224 CFO-Belegen: 2 Fehltreffer, NVIDIA und SanDisk („who previously served as the Company’s Chief Financial Officer“).
+
+**Regel v5 (`CFO_FORTFUEHRUNG` in `sec_8k_klassen.py`):**
+- Steht direkt vor dem CFO-Titel im Treffer eine dieser Formen, zählt der Treffer nicht:
+  - „continue(s)/remain(s) (to serve / serving / in her current role) as“;
+  - „served as“, „previously/formerly serv… as“, „has been serving as“.
+- **Ausnahme Nachfolge:** „Mr. Carter will succeed Robert A. Schriesheim, … who has served as the Company’s Interim Chief Financial Officer“ (Skyworks) ist ein Wechsel und zählt weiter.
+- **App:** prüft mit `cfoBelegOk` und derselben Regel. Sie verwirft einen CFO-Beleg nur, wenn jeder CFO-Titel im Satz hinter einer solchen Form steht und kein „succeed“ vorkommt.
+
+**Wirkung (Probelauf auf main):**
+- CFO-Belege 224 → 222, CFO-Ereignisse im Fenster 85 → 84 (nur NVIDIA).
+- CEO 64, Titel mit Punkten 77, Punkte aller Titel unverändert.
+- App gegen Pipeline 510 von 510.
+- Der Methodenwechsel liest die Texte im nächsten sec-8k-Lauf neu, wie bei v4.
+
+**Verzerrung und Grenzen:**
+- CFO-Wechsel zählen 0 Punkte, der Score ändert sich nicht.
+- Die CEO-Regel bleibt unverändert: Dieselbe Prüfung träfe 0 von 169 CEO-Belegen. Das kann sich mit neuen Meldungen ändern.
+- Wird ein Treffer verworfen, sucht die Regel im selben Satz keinen späteren Treffer. „X, who has served as interim CFO, was appointed permanent CFO“ ginge so verloren, wenn das Wechselwort davor stünde. Unter den 224 Belegen kommt das nicht vor.
+
+**Tests:**
+- `test_sec_8k_klassen.py`: 2 neue Tests. Sie decken NVIDIA, SanDisk und „remain in her current role“ ab; Skyworks, „appointed … to serve as“, Ernennung und „resign … and will continue as advisor“ bleiben Wechsel.
+- `valueapp-cf/tests/fuehrung-recht.test.mjs`: 1 neuer Test.

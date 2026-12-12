@@ -1496,3 +1496,39 @@ Modellwahl und Endwachstum rechnen seit dem 19.11.2026 schon mit drei Geschäfts
 - Angepasst:
   - `terminal-growth.test.mjs`: Vergleich mit gleichem Startwachstum;
   - `qa-k1-kgv.test.mjs`: neue Beschriftung mit Quelle.
+
+## 12.12.2026 · Probelauf für Fair-Value-Änderungen (bewertung_eingaben_v1, Entscheidung des Nutzers)
+
+**Anlass:** Die Prüfung des Rechenwegs vom 12.12.2026 fand mehrere Annahmen aus der Anfangszeit:
+- Steuersatz 21 % für alle Länder.
+- Wachstum aus einem einzigen Jahr.
+- KBV der Finanzwerte fest 1,3.
+- Zykliker-Deckel 8,5× auf schon geglättete EBITDA.
+
+Eine Änderung am Fair Value ließ sich bisher nicht vorab messen. Die Rohdaten je Titel entstehen nur im Workflow, weil nur er die Schlüssel der Anbieter hat, und wurden nicht gespeichert.
+
+**Neu:**
+- `ts_bewertung.anwenden` schreibt die Eingaben beider Bewertungsdurchgänge in eine gzip-JSON-Datei, sobald `BEWERTUNG_EINGABEN` gesetzt ist. Die Datei enthält:
+  - die Eingaben je Titel,
+  - das Peer-Universum des ersten Durchgangs,
+  - die Zinsdatei, einmal statt je Titel,
+  - `inputIdentity` (Notierung, ISIN, Währung, Wertpapierart, Aktiengattung),
+  - Prüfsumme des Inhalts, Prüfsumme des Scanner-Builds und den Zeitpunkt.
+- `precompute-3tage` lädt die Datei als Artefakt `bewertung-eingaben-<Lauf>` hoch, 30 Tage aufbewahrt, nicht im Repo.
+- Schlägt die Sicherung fehl, läuft die Bewertung unverändert weiter. Der Fehler steht im Zähler `eingaben_gesichert`.
+- `python ts_bewertung.py probelauf <eingaben.json.gz> <scanner_alt.mjs> <scanner_neu.mjs> <ergebnis.json>` rechnet dieselben Eingaben mit zwei Builds in beiden Durchgängen. Ausgegeben werden die abweichenden Felder je Titel: Modell, Fair Value, Upside, Verlässlichkeit, Urteil, Streuung.
+- Vor dem Rechnen prüft `eingaben_laden` Schema, Methode und Prüfsumme.
+
+**Wirkung auf den Lauf:** keine. Fair Values und Scores bleiben gleich. Die Datei ist nur ein zusätzliches Artefakt.
+
+**Grenzen:**
+- Der Probelauf misst nur den Rechenweg. Daten, die erst ein neuer Abruf liefern würde (neue Felder der Anbieter), sind nicht enthalten.
+- Eine Methode, die zusätzliche Eingaben braucht, lässt sich erst nach einem Lauf mit erweiterter Eingabe messen.
+- Artefakte verfallen nach 30 Tagen.
+
+**Tests** (`tests/test_ts_bewertung.py`, Klasse `ProbelaufEingaben`, 5 neu):
+- Sichern und Laden mit Identität und einmaliger Zinsdatei.
+- Ohne Variable entsteht keine Datei.
+- Scheitert die Sicherung, läuft der Lauf weiter.
+- Eine manipulierte Prüfsumme oder eine fremde Methode wird abgelehnt.
+- Probelauf mit zwei Builds: Abweichung erkannt, gleiche Builds ohne Abweichung, Ausfall eines Builds als Fehler.

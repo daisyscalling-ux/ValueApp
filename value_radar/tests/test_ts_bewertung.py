@@ -200,6 +200,84 @@ class Eingabe(unittest.TestCase):
         self.assertTrue(st['ausfall']);self.assertEqual(rows[0]['scanner_method'],T.ALT)
 
 
+FAKE_JS="""import fs from 'fs';const d=JSON.parse(fs.readFileSync(process.argv[2]));const o={};
+for(const [t,f] of Object.entries(d.funds))o[t]={scanner_method:'ts-evaluate-v1',playbook:'quality',fair_value:FAKTOR*f.price,
+ kauf_urteil:f._rates&&f._rates.schema===1?'zins_da':'zins_fehlt',composite:d.universe.length};
+fs.writeFileSync(process.argv[3],JSON.stringify(o));"""
+
+
+class ProbelaufEingaben(unittest.TestCase):
+    """bewertung_eingaben_v1 (12.12.2026): Eingaben sichern, pruefen und mit zwei Builds nachrechnen."""
+    ZINS={'schema':1,'method':'gov_10y_v1','rates':{'EUR':{'value':0.027,'as_of':'2026-12-11'}}}
+
+    def _js(self,d,faktor,name):
+        p=os.path.join(d,name);open(p,'w').write(FAKE_JS.replace('FAKTOR',str(faktor)));return p
+
+    def _rows(self):
+        rows=[zeile('A',JUMBO),zeile('B',JUMBO),{'ticker':'C','composite':40,'listing_symbol':'X:C'}]
+        rows[0].update(listing_symbol='ATHEX:BELA',isin='GRS282183003',currency='EUR')
+        return rows
+
+    def test_sichern_und_laden(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            pfad=os.path.join(d,'sub','e.json.gz')
+            with mock.patch.dict(os.environ,{'BEWERTUNG_EINGABEN':pfad}),mock.patch.object(T,'rechnen',lambda o,js,node,universum=None,**k:{t:{'scanner_method':T.METHODE} for t in o}):
+                st=T.anwenden(self._rows(),js='x',risiko={},ordner=d+'/leer',zins=self.ZINS)
+            self.assertEqual(st['eingaben_gesichert']['funds'],2);self.assertEqual(st['eingaben_gesichert']['universum'],3)
+            offen,uni,doc=T.eingaben_laden(pfad)
+            self.assertEqual(doc['method'],T.EINGABEN_METHODE);self.assertEqual(doc['scanner_method'],T.METHODE)
+            self.assertEqual(offen['A']['_rates'],self.ZINS,'Zinsdatei einmal gespeichert, beim Laden je Titel zurueck')
+            self.assertEqual(doc['funds']['A']['_rates'],'zinsen')
+            self.assertEqual(doc['inputIdentity']['A'],{'listing_symbol':'ATHEX:BELA','isin':'GRS282183003','currency':'EUR','security_type':None,'share_class':None})
+            self.assertNotIn('C',doc['inputIdentity'],'nur neu bewertete Titel')
+            self.assertTrue(all('_ts_input' not in r for r in uni))
+            self.assertEqual(offen['A']['price'],JUMBO['price'])
+
+    def test_ohne_variable_keine_datei(self):
+        from unittest import mock
+        with mock.patch.dict(os.environ,{},clear=False):
+            os.environ.pop('BEWERTUNG_EINGABEN',None)
+            with mock.patch.object(T,'rechnen',lambda o,js,node,universum=None,**k:{t:{'scanner_method':T.METHODE} for t in o}):
+                st=T.anwenden(self._rows(),js='x',risiko={},ordner=tempfile.gettempdir()+'/leer-nicht-vorhanden')
+        self.assertNotIn('eingaben_gesichert',st)
+
+    def test_sicherung_scheitert_lauf_geht_weiter(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            blocker=os.path.join(d,'datei');open(blocker,'w').write('x')
+            with mock.patch.dict(os.environ,{'BEWERTUNG_EINGABEN':os.path.join(blocker,'e.json.gz')}),\
+                 mock.patch.object(T,'rechnen',lambda o,js,node,universum=None,**k:{t:{'scanner_method':T.METHODE,'composite':9} for t in o}):
+                rows=self._rows();st=T.anwenden(rows,js='x',risiko={},ordner=d+'/leer')
+        self.assertIn('fehler',st['eingaben_gesichert']);self.assertEqual(rows[0]['composite'],9);self.assertEqual(st['ts'],2)
+
+    def test_manipulierte_oder_fremde_datei_wird_abgelehnt(self):
+        import gzip,json
+        with tempfile.TemporaryDirectory() as d:
+            pfad=os.path.join(d,'e.json.gz');rows=self._rows()
+            offen={r['ticker']:r.pop('_ts_input') for r in rows if '_ts_input' in r}
+            T.eingaben_sichern(pfad,offen,rows)
+            doc=json.load(gzip.open(pfad,'rt'));doc['funds']['A']['price']=99
+            json.dump(doc,gzip.open(pfad,'wt'))
+            with self.assertRaisesRegex(ValueError,'Pruefsumme'):T.eingaben_laden(pfad)
+            doc['method']='anders';json.dump(doc,gzip.open(pfad,'wt'))
+            with self.assertRaisesRegex(ValueError,'Methode'):T.eingaben_laden(pfad)
+
+    def test_probelauf_mit_zwei_builds(self):
+        with tempfile.TemporaryDirectory() as d:
+            pfad=os.path.join(d,'e.json.gz');rows=self._rows()
+            offen={r['ticker']:r.pop('_ts_input') for r in rows if '_ts_input' in r}
+            for e in offen.values():e['_rates']=self.ZINS
+            T.eingaben_sichern(pfad,offen,rows)
+            erg=T.probelauf(pfad,self._js(d,1.0,'alt.mjs'),self._js(d,1.5,'neu.mjs'))
+            self.assertEqual(erg['abweichend'],2);self.assertEqual(erg['eingaben']['titel'],2)
+            self.assertEqual(erg['titel']['A']['fair_value'],[27.6,27.6*1.5])
+            self.assertNotIn('kauf_urteil',erg['titel']['A'],'Zinsen erreichen beide Builds gleich')
+            gleich=T.probelauf(pfad,self._js(d,1.0,'a.mjs'),self._js(d,1.0,'b.mjs'))
+            self.assertEqual(gleich['abweichend'],0)
+            with self.assertRaises(RuntimeError):T.probelauf(pfad,self._js(d,1.0,'c.mjs'),'/nicht/da.mjs')
+
+
 @unittest.skipUnless(os.environ.get('SCANNER_EVAL_JS'),'scanner-evaluate.mjs nicht gebaut')
 class AppRechenweg(unittest.TestCase):
     def test_values_replaced_by_app_path(self):

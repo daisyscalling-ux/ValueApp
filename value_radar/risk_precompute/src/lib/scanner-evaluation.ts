@@ -7,7 +7,7 @@
 import {valueTrapPruefung} from './value-trap';
 import {istFinanzwert} from './scores';
 import {evaluateStock} from './evaluation';
-import {analystTarget,reverseDcfImpliedGrowth,reverseDcfInput,fairesKgv,ungehebelteEkr,investitionsanteil,epsBasis,dcfZerlegung,type Fund} from './valuation';
+import {analystTarget,reverseDcfImpliedGrowth,reverseDcfInput,fairesKgv,fairesKgvTeile,ungehebelteEkr,investitionsanteil,epsBasis,dcfZerlegung,type Fund} from './valuation';
 import {valuationDataCheck} from './valuation-data';
 import type {HealthDistribution} from './financial-health';
 
@@ -97,7 +97,7 @@ export function scannerFields(input:Fund&Row,peerRows:Row[]|null=null,riskCovera
    kgv_inputs:(()=>{const f=e.fund as Row,n=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)?Math.round(v*10000)/10000:null,b=epsBasis(e.fund);
     return {preset:fv.playbook??null,faires_kgv:n(fairesKgv(e.fund,fv.playbook)),eps:n(b.eps),eps_source:b.source,free_cashflow:n(f.free_cashflow),net_debt_ebitda:n(f.net_debt_ebitda),
      current_ratio:n(f.current_ratio),uroe:n(ungehebelteEkr(e.fund as any)),roe:n(f.roe),gross_margin:n(f.gross_margin),revenue_growth:n(f.revenue_growth),earnings_growth:n(f.earnings_growth),
-     net_income:n(f.net_income),total_assets:n(f.total_assets),operating_cashflow:n(f.operating_cashflow),
+     wachstum:n(fairesKgvTeile(e.fund,fv.playbook).g),wachstum_quelle:fairesKgvTeile(e.fund,fv.playbook).g_quelle,net_income:n(f.net_income),total_assets:n(f.total_assets),operating_cashflow:n(f.operating_cashflow),
      capex_share:n(investitionsanteil(e.fund).wert),capex_share_source:investitionsanteil(e.fund).quelle,capex_share_period:investitionsanteil(e.fund).periode}})(),
    // Seit 22.11.2026 (Messung US-Abstand, Entscheidung des Nutzers): Eingänge und Teilwerte des DCF je Titel.
    dcf_inputs:(()=>{const z=dcfZerlegung(e.fund,fv.playbook),n=(v:unknown,k=10000)=>typeof v==='number'&&Number.isFinite(v)?Math.round(v*k)/k:null,m=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)?Math.round(v):null;
@@ -109,6 +109,7 @@ export function scannerFields(input:Fund&Row,peerRows:Row[]|null=null,riskCovera
   roic_history_status:(e.fund as Row).roic_history_status??null,
   eps_basis:fv.eps_basis?.source??null,
   terminal_growth:fv.terminal_growth?{value:fv.terminal_growth.value,source:fv.terminal_growth.source}:null,
+  fv_wachstum:fv.wachstum?{value:Math.round(fv.wachstum.g*10000)/10000,source:fv.wachstum.quelle,method:fv.wachstum.methode}:null,
   risk_free:fv.risk_free?{value:fv.risk_free.value,source:fv.risk_free.source,currency:fv.risk_free.currency,as_of:fv.risk_free.as_of}:null,
   momentum:r1(cats.momentum),quality:r1(cats.quality),value:r1(cats.valuation),growth:r1(cats.growth),catalyst:r1(cats.catalyst),health:r1(cats.health),
   cat_neutral:(e.scores as Row).cat_neutral??{},value_trap:!!e.scores.value_trap,vt_warnung:e.q.value_trap_warnung??[],

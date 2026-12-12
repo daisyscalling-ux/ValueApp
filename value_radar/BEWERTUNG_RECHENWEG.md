@@ -1432,3 +1432,67 @@ Der Trend ist der Anteil steigender minus fallender Jahrespaare in zeitlicher Re
 - `valueapp-cf/tests/data-cyclicality.test.mjs`: 3 neue Tests.
 - `value_radar/tests/test_playbook_sector.py`, Klasse `ZyklikRegelV2`: 2 neue Tests.
 - Beide decken ab: Mindestausschlag, Aufbau, Rückgang in den Verlust (bleibt zyklisch), Micron, Kreuzfahrt (über die Branche), exakte Branchennamen, frühere Fehltreffer, defensiver Sektor vor Branche.
+
+## 12.12.2026 · Wachstum aus drei Geschäftsjahren für DCF und faires KGV (umsatz_3j_v1, Entscheidung des Nutzers)
+
+**Befund (Prüfung des Rechenwegs, 12.12.2026):** Zwei Bausteine nahmen das Umsatzwachstum nur des letzten Jahres (`revenue_growth`):
+- die erste DCF-Phase (Startwachstum, fällt linear auf das Endwachstum);
+- die Wachstumsstufe des fairen KGV (Stufen 0 bis 9).
+
+Modellwahl und Endwachstum rechnen seit dem 19.11.2026 schon mit drei Geschäftsjahren. Eine Übernahme oder ein Ausnahmejahr ging so voll in zehn DCF-Jahre ein. Im Universum stand die Quelle des DCF-Startwachstums bei 1.339 von 1.342 Titeln auf „letztes Jahr“.
+
+**Regel (`wachstumBasis` in `valuation.ts`, Methode `umsatz_3j_v1`):**
+
+| Rang | Quelle (`quelle`) | Bedingung |
+|---|---|---|
+| 1 | `umsatz_3j` | Drei aufeinanderfolgende Geschäftsjahre in `reihe_umsatz`, alle Werte > 0 (`umsatzCagr3`, wie Endwachstum und Modellwahl) |
+| 2 | `umsatz` | Ersatz: Umsatzwachstum des letzten Jahres |
+| 3 | `gewinn` | Ersatz: Gewinnwachstum |
+| 4 | `standard` | DCF 6 %, faires KGV 0 % (wie bisher) |
+
+- **Unverändert:** Deckel im DCF (16 %, Wachstumsmodell 25 %), Untergrenze −3 %, Stufen des fairen KGV.
+- **Mit umgestellt, damit nichts auseinanderläuft:**
+  - DCF-Diagnose (Endwertanteil).
+  - Szenario-Spreizung: ±50 % des genutzten Wachstums, mindestens 3 Punkte.
+  - Szenarioverschiebung: `_wachstum_delta`, weil die Reihe selbst unverändert bleibt.
+  - QA-Abgleich K1: Der Scanner speichert das genutzte Wachstum in `kgv_inputs.wachstum` und `wachstum_quelle`.
+- **Kennzeichnung:**
+  - Der Scanner exportiert `fv_wachstum` {value, source, method}; `ts_bewertung.FELDER` übernimmt das Feld.
+  - Die Einzelanalyse zeigt unter „Berechnung und Datenqualität“ Wachstum und Quelle. Ein Ersatz ist gelb markiert.
+
+**Wirkung:**
+- Lokal nicht messbar: Die Umsatzreihen kommen erst im Workflow von ROIC, und lokal gibt es keine ROIC-Abrufe.
+- Gemessen wird mit dem Probelauf `python ts_bewertung.py probelauf <eingaben> <alt.mjs> <neu.mjs> <ergebnis>` (bewertung_eingaben_v1). Voraussetzung: ein Artefakt `bewertung-eingaben` aus einem precompute-Lauf.
+- Bis dahin ist nur die Richtung bekannt:
+  - Nach einem Sprungjahr sinkt der DCF, und die KGV-Stufe fällt.
+  - Bei beschleunigtem Wachstum steigt beides.
+- Der Fair-Value-Verlauf markiert den Wechsel als Methodenänderung (neuer Scanner-Stand).
+
+**Verzerrung:**
+- **Abflauendes Wachstum:** Ein Titel mit zwei starken und einem schwachen Jahr bekommt mehr Wachstum als bisher. Das kann schönrechnen. Der Deckel von 16 % begrenzt es. Liegt das letzte Jahr deutlich unter dem Dreijahreswert, wird das nach dem Probelauf einzeln geprüft.
+- **Beschleunigtes Wachstum:** Die neue Regel ist vorsichtiger. Das ist gewollt, weil ein einzelnes Jahr kein Trend ist.
+- **Übernahmen:** Zwei Wachstumsschritte verdünnen eine Übernahme nur, sie bereinigen sie nicht. Das bleibt offen (DSV, ONEOK).
+- **Währung:** Die Reihe steht in Berichtswährung, Wechselkurseffekte bleiben im Wachstum, wie bisher.
+- **Ersatzwerte:** Titel ohne gültige Reihe (junge Notierungen, Lücken) behalten das letzte Jahr. Sie werden nicht besser oder schlechter gestellt als bisher, aber sichtbar gekennzeichnet.
+
+**Grenzen:**
+- Drei Geschäftsjahre sind zwei Wachstumsschritte. Mehr liefert `reihe_umsatz` nicht.
+- Weiter mit dem letzten Jahr, nicht Teil dieser Entscheidung:
+  - 12M-Ziel (Deckel 12 %);
+  - Wachstumsaufschlag beim EV/EBITDA;
+  - Forward-Composite.
+- Der Python-Rückfall (`python-v1`, am 11.12.2026 bei 0 von 1.342 Titeln) kennt die Regel nicht.
+
+**Tests:**
+- `valueapp-cf/tests/wachstum-3j.test.mjs`, 9 Tests. Sie decken ab:
+  - Quellenrang;
+  - ungültige Reihen: Lücke, Null, negativ, ohne Jahr, zu kurz;
+  - Deckel und Untergrenze;
+  - DCF und Diagnose gleich;
+  - KGV-Stufe;
+  - Ausweis im Fair Value;
+  - Szenario-Verschiebung und Spreizung;
+  - QA-Abgleich mit und ohne gespeichertes Wachstum.
+- Angepasst:
+  - `terminal-growth.test.mjs`: Vergleich mit gleichem Startwachstum;
+  - `qa-k1-kgv.test.mjs`: neue Beschriftung mit Quelle.

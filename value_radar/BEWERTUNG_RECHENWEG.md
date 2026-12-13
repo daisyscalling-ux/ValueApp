@@ -2464,3 +2464,27 @@ Der Composite blieb unverändert (Micron 91, SanDisk 80). Quantum folgt dem Fair
 | übrige Titel | keine Änderung (6857.T um 0,01, zeitabhängige Prognose) |
 
 **Grenze:** SanDisk bleibt bis zum fünften Geschäftsjahr nach der Abspaltung ohne Fair Value. Das ist voraussichtlich mit dem Abschluss im Juni 2027.
+
+## 13.12.2026 · 12M-Ziel offen bei offenem Fair Value (ziel_fv_offen_v1, Entscheidung des Nutzers)
+
+**Anlass:** Die Prüfung der Einordnung bei SanDisk zeigte Fair Value offen, aber ein 12M-Ziel von 136,94 USD (+60 %). Ohne Fair Value fehlte der fundamentale Teil; das Ziel stammte nur aus Analystenziel (236 USD) und Marktlage (52-Wochen-Band). Das widerspricht der offenen Bewertung.
+
+**Regel:** Ist der Fair Value offen (Kernmethoden-Ausfall oder `zyklus_tief_historie_v1`, also `offen_grund`), bleibt auch das 12M-Ziel offen.
+- Grund: „12M-Ziel offen: <Grund des Fair Value>. Analystenziel und Marktlage allein ergeben kein Ziel.“
+- Das gilt auch, wenn ein Scannerlauf noch ein Ziel enthält.
+- In der Einzelanalyse ist das Kursband 1–6 Monate offen, weil seine Mitte dem Ziel folgt.
+- In der Einordnung (`fv_kontext_v1`) steht der Satz „12-Monats-Ziel offen …“. Die Worker-Prüfung lehnt Eingaben mit offenem Fair Value und Ziel ab.
+- Das Analystenziel bleibt als eigene Angabe sichtbar.
+- Titel mit Datenprüfung „gesperrt“ hatten schon vorher kein Ziel.
+
+**Verzerrung (Grundsatz 8):** Ohne die Regel sah ein Titel ohne eigene Bewertung über das Analystenziel oft günstig aus (SanDisk +60 %). Die Regel verbirgt nichts: Analystenziel und Grund bleiben sichtbar.
+
+**Probelauf** (Eingaben vom 13.12., main gegen Änderung, alle 1.342 Titel):
+
+| Titel | 12M-Ziel |
+|---|---|
+| SNDK | 136,94 → offen |
+| CABK.MC, IVZ, SBNOR.OL, SCR.PA, SDLF.L (EPS fehlt) | 12,83 / 33,55 / 214,27 / 37,45 / 8,98 → offen |
+| übrige Titel | keine Änderung (6532.T, 6857.T Fair Value um 0,01, zeitabhängige Prognose) |
+
+Titel mit offenem Fair Value und Ziel: 6 → 0. Titel ohne Ziel: 22 → 28.

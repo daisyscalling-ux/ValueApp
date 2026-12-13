@@ -1,6 +1,7 @@
 """Signalvergleich (signal_comparison_v1): Tagesstand, Rang je Sektor, Rendite mit Identitätsprüfung, Auswertung."""
 import gzip
 import json
+import math
 import pathlib
 import tempfile
 import unittest
@@ -183,6 +184,43 @@ class Analystenziel(unittest.TestCase):
             with mock.patch.object(sv, 'MIN_PAARE', 200):
                 h = sv.auswerten(o, splits_von=lambda s: [])['horizonte']['1M']
             self.assertEqual(h['analyst_abstand'], {'n': 0, 'grund': 'zu wenige Werte'}, 'alte Stände ohne Feld: offen')
+
+
+class AnalystRelativ(unittest.TestCase):
+    """Seit 13.12.2026: Abstand des Analystenziels minus Sektormedian (log), aus gespeicherten Feldern bei der Auswertung."""
+    def test_sektormedian_und_mindestzahl(self):
+        zeilen = {f'A{i}': {'s': f'A{i}', 'sektor': 'Tech', 'analyst_abstand': i / 10} for i in range(11)}
+        zeilen.update({f'B{i}': {'s': f'B{i}', 'sektor': 'Bank', 'analyst_abstand': 0.1} for i in range(9)})
+        zeilen['C'] = {'s': 'C', 'sektor': None, 'analyst_abstand': 0.2}
+        zeilen['D'] = {'s': 'D', 'sektor': 'Tech', 'analyst_abstand': None}
+        sv.analyst_relativ(zeilen)
+        self.assertAlmostEqual(zeilen['A5']['analyst_abstand_relativ'], 0.0)
+        self.assertAlmostEqual(zeilen['A10']['analyst_abstand_relativ'], round(math.log(2.0) - math.log(1.5), 4))
+        self.assertLess(zeilen['A0']['analyst_abstand_relativ'], 0)
+        self.assertIsNone(zeilen['B0']['analyst_abstand_relativ'], 'Sektor unter 10 Werten: offen')
+        self.assertIsNone(zeilen['C']['analyst_abstand_relativ'], 'ohne Sektor: offen')
+        self.assertIsNone(zeilen['D']['analyst_abstand_relativ'], 'ohne Abstand: offen')
+
+    def test_optimismus_des_sektors_faellt_heraus(self):
+        # Gleiche Rangfolge im Sektor, aber Sektor Y ist durchweg 30 % optimistischer: relativ gleich.
+        x = {f'X{i}': {'s': f'X{i}', 'sektor': 'X', 'analyst_abstand': round(0.05 * i, 4)} for i in range(10)}
+        y = {f'Y{i}': {'s': f'Y{i}', 'sektor': 'Y', 'analyst_abstand': round(1.3 * (1 + 0.05 * i) - 1, 4)} for i in range(10)}
+        sv.analyst_relativ({**x, **y})
+        for i in range(10):
+            self.assertAlmostEqual(x[f'X{i}']['analyst_abstand_relativ'], y[f'Y{i}']['analyst_abstand_relativ'], places=3)
+
+    def test_auswertung_relativ(self):
+        with tempfile.TemporaryDirectory() as d:
+            o = pathlib.Path(d)
+            # Zwei Sektoren mit verschiedenem Niveau; spätere Rendite folgt dem relativen Abstand im Sektor.
+            erst = [z(i, 100.0, i, analyst_abstand=(0.5 if i % 2 else 0.0) + (i // 2) / 1000, sektor='S1' if i % 2 else 'S2') for i in range(250)]
+            spaeter = [z(i, 100.0 + (i // 2) / 10, i) for i in range(250)]
+            schreibe(o, '2026-01-01', erst); schreibe(o, '2026-02-01', spaeter)
+            with mock.patch.object(sv, 'MIN_PAARE', 200):
+                h = sv.auswerten(o, splits_von=lambda s: [])['horizonte']['1M']
+            self.assertEqual(h['analyst_abstand_relativ']['n'], 250)
+            self.assertGreater(h['analyst_abstand_relativ']['rangkorrelation'], 0.95)
+            self.assertLess(h['analyst_abstand']['rangkorrelation'], h['analyst_abstand_relativ']['rangkorrelation'])
 
 
 if __name__ == '__main__':

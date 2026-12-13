@@ -20,6 +20,7 @@ unverändert.
 | `composite` | Composite-Score des Scanners | außerhalb 0–100 |
 | `quantum` | Quantum-Score des Scanners | außerhalb 0–100 |
 | `analyst_abstand` | Analystenziel (`target_mean`) ÷ Kurs − 1, seit 13.12.2026 | kein positives Ziel, oder Ziel unter dem 0,3- bzw. über dem 3,5-fachen Kurs (wie das 12M-Ziel; außerhalb meist Währungs- oder Aktienbasisfehler) |
+| `analyst_abstand_relativ` | ln(Ziel ÷ Kurs) minus Median von ln(Ziel ÷ Kurs) im eigenen Sektor am selben Stichtag, seit 13.12.2026; bei der Auswertung aus `analyst_abstand` und Sektor berechnet, nicht gespeichert | `analyst_abstand` offen, kein Sektor, oder Sektor mit weniger als 10 Werten |
 
 Urteil (`kauf_urteil`) und Verlässlichkeit (`fv_confidence`) werden mitgespeichert, um später nach ihnen zu trennen.
 
@@ -125,3 +126,44 @@ Das Signal `fv_abstand_neue_regeln` zählt nur Stände ab den neuen Fair-Value-R
 - Danach entscheidet der Nutzer über die Gewichtung, mit dem Vergleich zu `fv_abstand`.
 
 **Verzerrung (Grundsatz 8):** Eine höhere Gewichtung ohne Messung hebt unsichere Bewertungen systematisch an, am stärksten bei Zyklikern am Gipfel und bei Titeln mit veralteten Zielen nach Kursrückgängen (27.11.: 83 von 100 Zielen über +60 % bei Titeln mehr als 40 % unter dem 52-Wochen-Hoch).
+
+## 13.12.2026 · Analystenziel relativ zum Sektor (Entscheidung des Nutzers „Stufe 4“)
+
+**Anlass:** In der Recherche zu Sell-Side-Kurszielen (valueapp-cf `ANALYSTENZIEL.md`) zeigte sich zweierlei. Analystenziele sind im
+Mittel 24–28 % zu optimistisch (Brav/Lehavy 2003, Bradshaw u. a. 2013). Informativ ist der Abstand innerhalb der Branche, kaum
+das absolute Niveau (Da/Schaumburg 2011, Journal of Financial Markets).
+
+**Messung vom 13.12.:**
+- `analyst_abstand` liegt bei 1.333 von 1.340 Titeln vor. `analyst_abstand_relativ` ist für 1.329 Titel berechenbar: Sektoren mit
+  mindestens 10 Werten.
+- Der Median von Ziel ÷ Kurs − 1 unterscheidet sich je Sektor deutlich. Eine absolute Rangfolge bevorzugt deshalb ganze Branchen.
+
+| Sektor | Titel | Median Ziel ÷ Kurs − 1 |
+|---|---|---|
+| Electronic technology | 114 | +31,4 % |
+| Non-energy minerals | 39 | +28,0 % |
+| Producer manufacturing | 122 | +25,4 % |
+| Finance | 272 | +16,3 % |
+| Health technology | 94 | +11,6 % |
+| Retail trade | 58 | +8,7 % |
+| Consumer non-durables | 76 | +8,3 % |
+
+**Regel:** `analyst_abstand_relativ` = ln(1 + analyst_abstand) − Median davon im Sektor am selben Stichtag.
+- Das Signal wird bei der Auswertung berechnet. Es gilt damit für alle Stände, die `analyst_abstand` tragen (ab 14.12.2026), ohne
+  neues Feld und ohne Nachberechnung alter Tage.
+- Eine eigene Optimismusbereinigung (Ziel ÷ Kurs ÷ Branchenmedian) hätte dieselbe Rangfolge im Sektor. Sie wird nicht getrennt
+  gemessen.
+- Nur Messung (`scoreContribution` 0). Erste vorläufige Werte frühestens Mitte Januar 2027 (1M).
+- Danach entscheidet der Nutzer, ob das Signal in die Kursattraktivität oder ins 12M-Ziel eingeht, im Vergleich zu
+  `analyst_abstand` und `fv_abstand`.
+
+**Verzerrung (Grundsatz 8):**
+- Das absolute Signal lässt optimistisch besprochene Branchen wie Elektronik und Rohstoffe systematisch besser aussehen. Das
+  relative Signal nimmt den Branchenoptimismus heraus.
+- Den Größeneffekt nimmt es nicht heraus: Nebenwerte haben höhere Aufschläge (Brav/Lehavy: +39 % unter 10 $ gegen +19 % über
+  40 $). Eine Bereinigung je Größenklasse ist offen und folgt nur, wenn die Messung einen Größeneffekt zeigt.
+
+**Tests:** `test_signalvergleich.py`, Klasse `AnalystRelativ` mit 3 Fällen:
+- Sektormedian und Mindestzahl;
+- Optimismus des Sektors fällt heraus;
+- Auswertung.

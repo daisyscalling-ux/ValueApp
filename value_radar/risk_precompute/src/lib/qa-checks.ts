@@ -146,7 +146,9 @@ const KGV_TEIL_NAME:Record<string,string>={stab:'Stabilität',prof:'Profitabilit
 export function kgvVergleich(app:Fund,preset:unknown,ki:Rec):string|null{
  const p=(preset as any)??ki.preset??'quality';
  const scan={free_cashflow:ki.free_cashflow,net_debt_ebitda:ki.net_debt_ebitda,current_ratio:ki.current_ratio,roe:ki.roe,gross_margin:ki.gross_margin,
-  revenue_growth:typeof ki.wachstum==='number'?ki.wachstum:ki.revenue_growth,earnings_growth:ki.earnings_growth,net_income:ki.net_income,total_assets:ki.total_assets,
+  revenue_growth:typeof ki.wachstum==='number'?ki.wachstum:ki.revenue_growth,earnings_growth:ki.earnings_growth,
+  // wachstum_rendite_v1: Hürde aus dem Scanner übernehmen (Beta, Börsenwert und Zins fehlen in kgv_inputs).
+  ...(typeof ki.wachstum_huerde==='number'?{_wachstum_huerde:ki.wachstum_huerde}:{}),net_income:ki.net_income,total_assets:ki.total_assets,
   ...(typeof ki.capex_share==='number'&&ki.capex_share_source==='abschluss'?{investitionsanteil:{method:'capex_share_annual_v1',wert:ki.capex_share,periode:ki.capex_share_period??null}}:{})} as unknown as Fund;
  const a=fairesKgvTeile(app,p),b=fairesKgvTeile(scan,ki.preset??p);
  const zahl0=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)?String(Math.round(v*100)/100):'—';

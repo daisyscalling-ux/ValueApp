@@ -1559,6 +1559,70 @@ Modellwahl und Endwachstum rechnen seit dem 19.11.2026 schon mit drei Geschäfts
   - `terminal-growth.test.mjs`: Vergleich mit gleichem Startwachstum;
   - `qa-k1-kgv.test.mjs`: neue Beschriftung mit Quelle.
 
+## 13.12.2026 · Geprüft und verworfen: Bruttomarge relativ zum Sektor im fairen KGV (kgv_marge_sektor_v1, Entscheidung des Nutzers)
+
+**Anlass:** Im Ursachen-Audit der Verlässlichkeit (13.12.) lag das begründete KGV im Quality-Modell bei 146 Titeln am unteren Ende der Spanne. Je niedriger die Bruttomarge war, desto tiefer lag es. Die Vermutung: Die festen Margenstufen der Stufe `pos` im fairen KGV (< 30 % / 40 % / 50 % / 65 %) benachteiligen Branchen, deren Bruttomarge strukturell niedrig ist.
+
+**Geprüfte Regel:**
+- Margenäquivalent = Bruttomarge ÷ Sektormedian × 42,2 % (Universumsmedian).
+- Darauf die bisherigen Stufen. Eine Firma genau auf dem Sektormedian erhält Stufe 2.
+- Sektormediane aus den Eingaben vom 12.12.2026, 1.129 Titel mit 0 < Marge ≤ 1:
+
+| Sektor | Median | Titel |
+|---|---|---|
+| Basic Materials | 28,9 % | 101 |
+| Communication Services | 61,1 % | 23 |
+| Consumer Cyclical | 33,3 % | 151 |
+| Consumer Defensive | 46,9 % | 75 |
+| Energy | 23,4 % | 36 |
+| Financial Services | 65,6 % | 106 |
+| Healthcare | 64,7 % | 105 |
+| Industrials | 33,4 % | 267 |
+| Technology | 48,8 % | 199 |
+| Utilities | 42,9 % | 65 |
+
+**Vorprüfung:** Begründetes KGV ÷ Median der übrigen eigenen Methoden, Quality-Modell, 585 Titel:
+
+| Stufe | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| absolute Marge | < 30 %: 0,59 | 30–40 %: 0,65 | 40–50 %: 0,75 | 50–65 %: 0,93 | > 65 %: 0,99 |
+| Marge relativ zum Sektor | < 0,7: 0,59 | 0,7–0,9: 0,64 | 0,9–1,1: 0,78 | 1,1–1,4: 0,90 | > 1,4: 0,92 |
+
+Das Gefälle besteht auch innerhalb der Sektoren. Es kommt also nicht von der Branchenmischung. Zudem liegt das begründete KGV in allen Sektoren unter den übrigen Methoden: Healthcare 0,92, Consumer Defensive 0,90, Technology 0,75, Industrials 0,70, Utilities 0,45.
+
+**Probelauf** (Eingaben `bewertung-eingaben-49007689100`, 1.342 Titel, main gegen Variante):
+
+| | main | relativ | nur anheben (Maximum aus absolut und relativ) |
+|---|---|---|---|
+| Verlässlichkeit hoch | 360 | 348 | 366 |
+| mittel | 863 | 875 | 861 |
+| niedrig | 119 | 119 | 115 |
+| Fair Value geändert | – | 329 | 137 |
+| steigt / sinkt | – | 142 / 187 | 113 / 24 |
+| Median der Änderung | – | −1,4 % | +3,1 % |
+| Urteil geändert | – | 20 | 4 |
+
+Variante „relativ“, Methodenstreuung je Sektor (besser / schlechter):
+
+| Sektor | besser | schlechter |
+|---|---|---|
+| Industrials | 40 | 7 |
+| Consumer Cyclical | 22 | 13 |
+| Healthcare | 19 | 32 |
+| Technology | 7 | 27 |
+| Financial Services | 21 | 20 |
+| gesamt | 119 | 112 |
+
+- Die relative Marge senkt Titel in Sektoren mit hoher Marge, etwa GSK −13 % und Novartis −13 %. Dort lag das begründete KGV ohnehin schon am nächsten an den übrigen Methoden.
+- Die Variante „nur anheben“ verbessert die Verlässlichkeit leicht, verschiebt aber fast nur nach oben (113 zu 24). Nach Grundsatz 8 ist das eine systematische Beschönigung.
+
+**Entscheidung des Nutzers (13.12.):** Verworfen. Die Margenstufe bleibt absolut wie bisher. Es gibt keinen Code und kein neues Feld.
+
+**Offene Frage, getrennt zu prüfen:** das Niveau des fairen KGV. Es liegt im Median bei 14,4, das tatsächliche KGV bei 24,2.
+- Übereinstimmung der Methoden ist nicht dasselbe wie Richtigkeit.
+- Ein Niveau, das auf Übereinstimmung abgestimmt ist, wäre eine Kalibrierung, die nicht gemessen wurde.
+- Prüfmaßstab sind deshalb realisierte Kurse im Vorwärtstest (`VORWAERTSTEST.md`), nicht die Spanne.
+
 ## 13.12.2026 · Medianabstand nach Bandanteil (median_bandanteil_v1, Entscheidung des Nutzers)
 
 **Anlass:** Probelauf vom 12.12. In `methodenFaktoren` zählten im Median für die Ausreißerprüfung auch Methoden, die selbst Faktor 0 erhalten. Ein Ertragswert knapp über null bestimmte so ohne eigenes Gewicht, wie stark die übrigen Methoden gedämpft werden:

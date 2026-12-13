@@ -199,6 +199,8 @@ export interface QuantumResult {
   parts: Record<string, number>;
   n: number;
   value_trap_warnung?: string[];
+  /** Grund, warum score offen ist (quantum_fv_offen_v1: Fair Value offen). */
+  offen?: string;
 }
 
 export function quantumScore(

@@ -242,6 +242,15 @@ export function dataCyclical(fund: Fund): boolean {
 export const ZYKLUS_MITTE_METHODE = "zyklus_mitte_v1", ZYKLUS_REIHE_METHODE = "zyklus_jahresreihe_v1";
 /** Höchstens so viele Jahre im Schnitt, mindestens ZM_MIN_JAHRE; jüngstes Jahr höchstens ZM_MAX_ALTER Jahre alt. */
 export const ZM_JAHRE = 5, ZM_MIN_JAHRE = 4, ZM_MAX_ALTER = 2;
+/** Verkürzte Historie im Tief (zyklus_tief_historie_v1, seit 13.12.2026, Entscheidung des Nutzers). Befund 13.12.: SanDisk hat
+ *  4 Jahre (2023–2026), davon 3 mit negativer EBITDA-Marge im tiefsten Einbruch bei Flash-Speicher; Schnitt 3,9 % gegen 65 %
+ *  heute. EV/EBITDA, Buchwert und Ertragswert lagen beim 0,07- bis 0,29-Fachen des Kurses, der Fair Value hing fast nur am
+ *  Analystenziel (42 oder 90 je nach Kursanker). Ein kurzer Schnitt aus überwiegend Verlustjahren ist keine Zyklusmitte; das
+ *  gemeldete Gipfel-EBITDA wäre ebenso falsch (Fair Value 113). Regel: Weniger als ZM_JAHRE Jahre und mehr als
+ *  ZM_TIEF_MAX_VERLUSTJAHRE Jahre mit negativer EBITDA-Marge → EV/EBITDA und Ertragswert offen, Fair Value offen (beide tragen
+ *  60 % des Zykliker-Gewichts, keine Neugewichtung aus Buchwert und Analystenziel). Am 13.12. betroffen: nur SanDisk (von 325
+ *  Zyklikern haben 9 nur 4 Jahre, die übrigen 8 höchstens ein Verlustjahr). Mit 5 Jahren gilt der Schnitt wie bisher. */
+export const ZM_TIEF_METHODE = "zyklus_tief_historie_v1", ZM_TIEF_MAX_VERLUSTJAHRE = 1;
 export interface ZyklusMitte {
   methode: string; angewandt: boolean; grund: string | null;
   marge_heute: number | null; marge_schnitt: number | null; jahre: number | null; von: number | null; bis: number | null;
@@ -249,6 +258,8 @@ export interface ZyklusMitte {
   ebitda_gemeldet: number | null; ebitda_mitte: number | null;
   /** fairValue: Fair Value ohne Zyklusmitte und ob der Schutz gegriffen hat. */
   fv_ohne?: number | null; geschuetzt?: boolean;
+  /** Verkürzte Historie im Tief (ZM_TIEF_METHODE): EV/EBITDA, Ertragswert und Fair Value offen. */
+  tief?: { methode: typeof ZM_TIEF_METHODE; verlustjahre: number } | null;
 }
 function zmOffen(grund: string, extra: Partial<ZyklusMitte> = {}): ZyklusMitte {
   return { methode: ZYKLUS_MITTE_METHODE, angewandt: false, grund, marge_heute: null, marge_schnitt: null, jahre: null, von: null, bis: null,
@@ -273,6 +284,10 @@ export function zyklusMitte(fund: Fund, preset: Playbook, heute = new Date()): Z
   if (jahre[0] < heute.getUTCFullYear() - ZM_MAX_ALTER) return zmOffen(`jüngstes Geschäftsjahr der Reihe (${jahre[0]}) älter als ${ZM_MAX_ALTER} Jahre`);
   const schnitt = xs.reduce((a, b) => a + b, 0) / xs.length;
   const periode = { marge_schnitt: schnitt, jahre: xs.length, von: jahre[jahre.length - 1], bis: jahre[0] };
+  const verlustjahre = xs.filter((m) => m < 0).length;
+  if (xs.length < ZM_JAHRE && verlustjahre > ZM_TIEF_MAX_VERLUSTJAHRE)
+    return zmOffen(`verkürzte Historie im Tief: ${xs.length} Jahre (${periode.von}–${periode.bis}), davon ${verlustjahre} mit negativer EBITDA-Marge`,
+      { ...periode, tief: { methode: ZM_TIEF_METHODE, verlustjahre } });
   const rev = fund.revenue, ebitda = fund.ebitda;
   if (!(typeof rev === "number" && rev > 0) || typeof ebitda !== "number" || !Number.isFinite(ebitda)) return zmOffen("Umsatz oder EBITDA fehlt", periode);
   const heuteM = ebitda / rev;
@@ -290,6 +305,7 @@ export function zyklusMitte(fund: Fund, preset: Playbook, heute = new Date()): Z
 export function zyklusMitteText(z: ZyklusMitte | null): { text: string; amber: boolean } | null {
   if (!z) return null;
   const p = (x: number | null) => x === null ? "–" : (x * 100).toLocaleString("de-DE", { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + " %";
+  if (z.tief) return { text: `Zyklusmitte nicht bestimmbar (${z.tief.methode}): ${z.grund}. EV/EBITDA, Ertragskraftwert und Fair Value bleiben offen; weder der kurze Schnitt noch das gemeldete EBITDA taugen als Zyklusmitte.`, amber: true };
   if (!z.angewandt) return { text: `Zyklusmitte offen: ${z.grund}. EV/EBITDA und Ertragskraftwert rechnen mit dem gemeldeten EBITDA; ein Gipfel oder Tal ist nicht bereinigt.`, amber: true };
   const kopf = `Zyklusmitte (${z.methode}): EBITDA-Marge heute ${p(z.marge_heute)}, Schnitt ${z.von}–${z.bis} (${z.jahre} Jahre) ${p(z.marge_schnitt)}.`;
   if (z.richtung === "keine" || !z.verschiebung) return { text: `${kopf} ${z.grund ?? "Keine Verschiebung."}`, amber: false };
@@ -1107,6 +1123,9 @@ export function kernAusfall(fund: Fund, weights: Record<string, number>, methods
 export interface FairValueResult {
   /** Kernmethoden-Ausfall (kernAusfall); bei offen=true ist fair_value null. */
   kern_ausfall: ReturnType<typeof kernAusfall>;
+  /** Grund, warum der Fair Value offen ist (Kernmethoden-Ausfall oder zyklus_tief_historie_v1); null, wenn er gerechnet ist
+   *  oder die Datenprüfung sperrt. */
+  offen_grund: string | null;
   /** Zyklusmitte (zyklus_mitte_v1): nur bei Zyklikern, sonst null. */
   zyklus_mitte: ZyklusMitte | null;
   /** Begründetes KBV der Zykliker (kbv_zyklus_v1), sonst null. */
@@ -1328,6 +1347,9 @@ export function fairValue(
     kurs_cashflow: multipleKursCashflow(fund, peerFunds, preset),
     analyst: analystTarget(fund),
   };
+  // Verkürzte Historie im Tief (zyklus_tief_historie_v1): EV/EBITDA und Ertragswert offen, Fair Value offen (unten).
+  const zmTief = zyklusMitte(fund, preset)?.tief ?? null;
+  if (zmTief) { methods.ev_ebitda = null; methods.epv = null; methods.fwd_composite = null; }
   const weights = phaseWeights(fund, preset, basisGewichte(fund, preset), phase);
   const price = fund.price ?? null;
 
@@ -1425,6 +1447,8 @@ export function fairValue(
   if (dataCheck.blocked) { fv = null; avail = {}; core = {}; capped = false; for (const k of Object.keys(gewicht)) delete gewicht[k]; }
   const ausfall = kernAusfall(fund, weights, methods);
   if (ausfall?.offen && !dataCheck.blocked) { fv = null; avail = {}; core = {}; capped = false; for (const k of Object.keys(gewicht)) delete gewicht[k]; }
+  const tiefGrund = zmTief && !dataCheck.blocked && !ausfall?.offen ? `Fair Value offen: Zyklusmitte nicht bestimmbar (verkürzte Historie im Tief, ${zmTief.verlustjahre} Verlustjahre); EV/EBITDA und Ertragswert offen, keine Neugewichtung aus Buchwert und Analystenziel` : null;
+  if (tiefGrund) { fv = null; avail = {}; core = {}; capped = false; for (const k of Object.keys(gewicht)) delete gewicht[k]; }
 
   // Margin of Safety mit Risikoaufschlag
   let mos = MARGIN_OF_SAFETY[preset] ?? 0.20;
@@ -1456,13 +1480,14 @@ export function fairValue(
   let { confidence, reliable } = fvVerlaesslichkeit(eigeneWerte, hasAnchor, usedFallback, capped);
   if (dataCheck.blocked) { confidence = "niedrig"; reliable = false; }
   if (ausfall?.offen) { confidence = "niedrig"; reliable = false; }
+  if (tiefGrund) { confidence = "niedrig"; reliable = false; }
   // Gewicht des Fair Value im fundamentalen Teil des 12M-Ziels (methodenkanten_glatt_v1, seit 08.12.2026, Entscheidung des
   // Nutzers): 1 bei verlässlichem Fair Value; ist er nur wegen der Spanne der eigenen Methoden (über KZ_FV_SPANNE_VOLL) nicht
   // verlässlich, stetig abnehmend bis 0 bei KZ_FV_SPANNE_NULL; sonst 0. Vorher sprang der Teil bei 90 % Spanne zwischen
   // „Drittel-Weg zum Fair Value“ und Gewinn × KGV (67 Titel mit 81–99 % Spanne, Sprung im Median 24,5 % vom Kurs).
   const eigeneSpanne = eigeneWerte.length >= 2 && eigenMed ? ((Math.max(...eigeneWerte) - Math.min(...eigeneWerte)) / eigenMed) * 100 : null;
   let zielFvGewicht = reliable ? 1 : 0;
-  if (!reliable && !usedFallback && !dataCheck.blocked && !ausfall?.offen && eigeneSpanne !== null && eigeneSpanne > KZ_FV_SPANNE_VOLL)
+  if (!reliable && !usedFallback && !dataCheck.blocked && !ausfall?.offen && !tiefGrund && eigeneSpanne !== null && eigeneSpanne > KZ_FV_SPANNE_VOLL)
     zielFvGewicht = Math.round(fvRampe(eigeneSpanne, KZ_FV_SPANNE_VOLL, KZ_FV_SPANNE_NULL) * 1000) / 1000;
 
   // Phasenregel nicht im Finanzmodell (seit 17.11.2026, Entscheidung des Nutzers): Bei Banken und Versicherern spiegelt
@@ -1473,10 +1498,11 @@ export function fairValue(
   const phaseBegrenzt = preset !== 'financial' && PHASE_HOECHSTENS_MITTEL.includes(phase.id) && confidence === 'hoch' ? phase.label : null;
   if (phaseBegrenzt) confidence = 'mittel';
   const verlaesslichkeitGrundWert = verlaesslichkeitGrund({ eigene: Object.fromEntries(eigene.map((k) => [k, core[k]])), hasAnchor, usedFallback, capped,
-    gesperrt: dataCheck.blocked ? (dataCheck.issues ?? []).join("; ") || "Datenprüfung" : ausfall?.offen ? ausfall.grund : null, phaseBegrenzt,
+    gesperrt: dataCheck.blocked ? (dataCheck.issues ?? []).join("; ") || "Datenprüfung" : ausfall?.offen ? ausfall.grund : tiefGrund, phaseBegrenzt,
     fehlend: Object.keys(weights).filter((k) => k !== "analyst" && !eigene.includes(k)), confidence });
   return {
     kern_ausfall: ausfall,
+    offen_grund: dataCheck.blocked ? null : ausfall?.offen ? ausfall.grund : tiefGrund,
     zyklus_mitte: zm,
     kbv_zyklus: preset === "cyclical" ? kbvZyklus(fund) : null,
     kbv_finanz: preset === "financial" ? kbvFinanz(fund) : null,

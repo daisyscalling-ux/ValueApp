@@ -156,7 +156,11 @@ export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=n
  // Trend der Kursziele nur, wenn die Pipeline ihn aus ihrer Historie mitliefert (_analyst_trend).
  const target=analystTarget(display),skepsis=target&&fv.fair_value&&fv.fair_value>0?(target/fv.fair_value-1)*100:null;
  const trend=display._analyst_trend&&typeof display._analyst_trend==='object'?display._analyst_trend:null;
- const q=quantumScore(scores.composite,fv,analyst,scores.category_scores.momentum,null,skepsis,trend);
+ // Quantum offen bei offenem Fair Value (quantum_fv_offen_v1, seit 13.12.2026, Entscheidung des Nutzers): Ohne Bewertungsteil
+ // (40 %) hob die Neugewichtung den Wert (SanDisk 43 -> 72,7), eine fehlende Bewertung darf nicht besser aussehen.
+ const q0=quantumScore(scores.composite,fv,analyst,scores.category_scores.momentum,null,skepsis,trend);
+ const qOffen=fv.offen_grund??(fv.kern_ausfall?.offen?fv.kern_ausfall.grund:null);
+ const q=qOffen?{...q0,score:null,offen:'Quantum offen: '+qOffen}:q0;
  display._fv_wert=fv.fair_value;display._stand_herkunft=standHerkunft;display._composite_live=scores.composite;display._upside_live=fv.upside_pct;
  // Dieselben Peers fuer Szenarien und Bewertungsrisiko (szenarioMatrix), sonst passt Base nicht zum Fair Value.
  display._peer_funds=peerArg;

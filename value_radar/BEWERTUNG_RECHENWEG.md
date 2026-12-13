@@ -2099,3 +2099,76 @@ Beispiele:
 - Ein Fair Value weicht um 0,01 ab, Prognose-EPS um höchstens 0,002 %. Das ist Rundungsrauschen, dasselbe wie im Abgleich main gegen Produktion.
 
 **Grenze:** Die Wirkung in der Einzelanalyse ist nicht lokal messbar, weil dafür Live-Daten von ROIC nötig sind. Erwartet wird sie bei den 3 Titeln, bei denen Regel A im Screener greift: Carrefour, VYLR, MET. Nach dem Deploy an Carrefour prüfen.
+
+## 13.12.2026 · Finanzwerte: begründetes KBV, KGV mit berichteter ROE, Schutzregel (kbv_finanz_v1, kgv_roe_finanz_v1, finanz_korrektur_schutz_v1, Entscheidungen des Nutzers)
+
+**Audit** (275 Finanzwerte, Eingaben `bewertung-eingaben-49091085110`; Verlässlichkeit 114 hoch, 138 mittel, 23 niedrig):
+- Methoden: Analystenziel 270, Buchwert 268, begründetes KGV 256, Forward-KGV 205. DCF, Ertragswert und EV/EBITDA haben bei Finanzwerten kein Gewicht.
+- Häufigste Ursache für „mittel“ oder „niedrig“ ist die Spanne der Methoden (118 Titel), danach zu wenige Methoden (36, davon 17 Immobilienwerte).
+
+| Befund | Messung |
+|---|---|
+| Buchwert-Methode ÷ übrige Methoden, nach Eigenkapitalrendite | < 5 %: 1,76 · 8–12 %: 0,96 · > 20 %: 0,28 |
+| Markt-KBV nach ROE ÷ Eigenkapitalkosten | < 0,5: 1,02 · 1–1,5: 1,25 · > 2: 3,32 |
+| Rangkorrelation ROE ÷ Kosten zu Markt-KBV | Banken 0,62 · Versicherer 0,57 · Immobilien 0,28 |
+| Profitabilitätsstufe des fairen KGV bei Banken | 76 von 107 mit 0 Punkten, 63 davon mit berichteter ROE ≥ 8 %; ungehebelte ROE im Median 3,2 %, berichtete 12,4 % |
+
+- Das feste Ziel-KBV 1,3 überbewertete renditeschwache Finanzwerte und unterbewertete renditestarke.
+- **Fehler in der Methode:** Das faire KGV rechnete mit der ungehebelten Eigenkapitalrendite, also Gewinn ÷ (Bilanzsumme × Investitionsanteil). Bei Banken bläht der Einlagenbestand die Bilanzsumme auf. Das faire KGV der Banken lag im Median bei 10, das Markt-KGV der Finanzwerte bei 14,7.
+
+**Regeln** (`valuation.ts`):
+
+| Regel | Inhalt |
+|---|---|
+| `kbv_finanz_v1` | Ziel-KBV = laufende ROE ÷ Eigenkapitalkosten, begrenzt auf 0,5–3,0. Kosten = Zins + Beta × 5 %, mindestens Zins + 4 % (`ekKostenKbv`, wie bei den Zyklikern). Offen mit Grund, wenn die ROE fehlt oder außerhalb von ±100 % liegt; kein Rückfall auf 1,3. |
+| ausgenommen | Branchen „Real estate investment trusts“, „Real estate development“, „Investment managers“, „Financial conglomerates“ (101 Titel). Sie behalten das Sektor-KBV, gekennzeichnet mit Grund. |
+| `kgv_roe_finanz_v1` | Die Profitabilitätsstufe des fairen KGV nutzt bei Finanzwerten die berichtete ROE statt der ungehebelten. Stufen und Deckel 18 bleiben. |
+| `finanz_korrektur_schutz_v1` | Wie bei den Zyklikern. Ein Vergleichslauf rechnet ohne die neuen Regeln, also mit Sektor-KBV und ungehebelter ROE. Betroffen sind Buchwert, begründetes und Forward-KGV. Senken die Regeln nur, gilt höchstens der Fair Value des Vergleichslaufs; heben sie nur, gilt mindestens dieser. Bei gemischter Richtung gibt es keinen Schutz, das ist gekennzeichnet. |
+
+- Ausgabe: `fv_kbv_finanz` und `fv_korrektur_schutz` je Titel; in der Einzelanalyse eine Zeile zur Buchwert-Methode.
+
+**Verworfene Varianten und Ausnahmen:**
+
+| Variante | hoch / mittel / niedrig | Befund |
+|---|---|---|
+| main | 384 / 866 / 92 | – |
+| Ø-Gewinn 4–5 Jahre wie bei Zyklikern | – | Abstand zu den übrigen Methoden 0,41 → 0,43, 47 offen. 21 davon mit Nettomarge über 100 %, weil der Umsatz bei Banken uneinheitlich definiert ist. |
+| beide Regeln, ohne Schutz | 391 / 868 / 83 | Bei 38 Titeln stieg der Fair Value trotz gesenktem Buchwert, weil dieser aus dem Kursband fiel: Ventas 63,6 → 100,4, Allfunds +58 %, BP Marsh +49 %. Dazu 12 Immobilienwerte auf dem Mindest-KBV. |
+| mit Schutz, ohne Immobilien | 384 / 869 / 89 | Abstand bei Vermögensverwaltern 0,65 → 0,78 und bei Beteiligungsholdings 0,43 → 0,65; beide schlechter. |
+| **gewählt:** zusätzlich ohne Vermögensverwalter und Holdings | **390 / 865 / 87** | – |
+
+**Probelauf** (gewählte Fassung, main gegen diese Änderung, 1.342 Titel):
+
+| | Wert |
+|---|---|
+| Verlässlichkeit gesamt | 384 / 866 / 92 → 390 / 865 / 87 |
+| Verlässlichkeit Finanzwerte | 114 / 138 / 23 → 120 / 137 / 18 |
+| Abstand Buchwert-Methode zu den übrigen (Median, Betrag des Logarithmus) | 0,43 → 0,32; Fälle über dem Dreifachen 36 → 26 |
+| Abstand begründetes KGV zu den übrigen | 0,30 → 0,27; Fälle über dem Dreifachen 13 → 9 |
+| Faires KGV Finanzwerte (Median) | 12 → 13 |
+| Fair Value geändert | 199, alle Finanzwerte; 129 höher, 70 niedriger; Median +5,9 % |
+| > +15 % / < −15 % | 55 / 15 |
+| Urteile | meiden → beobachten 11, beobachten → kauf 3, kauf → beobachten 2 |
+| Schutzregel | hebt 132 (20 geschützt), senkt 51 (6 geschützt), gemischt 48, keine 44 |
+| Ziel-KBV | Median 1,63 bei Kosten 8,5 %; 6 bei 0,5, 16 bei 3,0; 1 offen (Munich Re: ROE fehlt) |
+
+Beispiele:
+- Capital One 247 → 116 $ (ROE 2,2 % im Jahr der Discover-Übernahme, Ziel-KBV 0,5).
+- Citigroup 132 → 94 $ (ROE 6,7 %).
+- NN Group 91,8 → 59,6 € (ROE 5,6 %).
+- JPMorgan 229 → 276 $ (ROE 15,7 %).
+- Allianz 330 → 433 € (ROE 17,2 %).
+- BBVA 19,7 → 27,0 € (ROE 18,3 %).
+- Intesa Sanpaolo 5,75 → 8,63 €.
+
+**Verzerrung:**
+- **Wirkung:** Die Regeln nehmen renditeschwachen Banken und Versicherern die zu gute Bewertung und heben renditestarke an; der Fair Value steigt bei den meisten.
+- **Ein einzelnes Jahr:** Die laufende ROE schönt Ausnahmejahre, etwa Zinshochs oder Versicherer ohne Großschäden, und straft Sonderbelastungen, wie bei Capital One. Ein Mehrjahresschnitt war mit unseren Daten nicht belastbar (siehe oben).
+- **Euro-Banken:** Niedrige Zinsen in Euro senken die Eigenkapitalkosten und heben das Ziel-KBV; die Untergrenze Zins + 4 % dämpft das.
+- **Ausnahmen:** Die ausgenommenen Branchen behalten die alte Schieflage nach Rendite.
+
+**Grenzen:**
+- Die Spanne 0,5–3,0 ist gesetzt, nicht kalibriert.
+- Die Branchenzuordnung stammt aus dem Universum. Falsch eingeordnete Titel bekommen die falsche Regel.
+- Ein FFO-Modell für Immobilien fehlt (17 Immobilienwerte mit zu wenigen Methoden).
+- Kein Kauf- oder Verkaufssignal.

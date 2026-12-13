@@ -546,7 +546,10 @@ export function fairesKgvTeile(fund: Fund, preset: Playbook = "quality"): Faires
   if (cr && cr > 1.2) stab += 1;
   stab = Math.min(stab, 3);
 
-  const uroe = ungehebelteEkr(fund);
+  // Finanzwerte (seit 13.12.2026, kgv_roe_finanz_v1, Entscheidung des Nutzers): berichtete ROE statt ungehebelter. Die ungehebelte
+  // Rendite teilt den Gewinn durch Bilanzsumme × Investitionsanteil; bei Banken bläht der Einlagenbestand die Bilanz auf
+  // (Audit 13.12.: 76 von 107 Banken null Profitabilitätspunkte, 63 davon mit berichteter ROE ≥ 8 %; faires KGV Median 10).
+  const uroe = preset === "financial" && !fund._korrektur_roh ? null : ungehebelteEkr(fund);
   const roe = fund.roe ?? null;
   const basisRoe = uroe !== null ? uroe : roe;
   let prof: number;
@@ -783,6 +786,45 @@ export function epv(fund: Fund, _preset: Playbook = "quality"): number | null {
 export const KBV_ZYKLUS_METHOD = "kbv_zyklus_v1", KBV_ZYKLUS_MIN = 0.5, KBV_ZYKLUS_MAX = 3.0, KBV_ZYKLUS_ALT = 1.8;
 export type KbvZyklus = { methode: typeof KBV_ZYKLUS_METHOD; kbv: number | null; ekr_mitte: number | null; ek_kosten: number | null;
   jahre: number | null; von: number | null; bis: number | null; grund: string | null };
+/** Eigenkapitalkosten für die begründeten KBV: Zins + Beta × Risikoprämie, mindestens Zins + WACC_FLOOR_SPREAD (wie im DCF). */
+export function ekKostenKbv(fund: Fund): number {
+  const rfx = riskFree(fund);
+  return Math.max(rfx.value + (fund.beta ?? V.default_beta) * V.equity_risk_premium, rfx.floor);
+}
+
+/** Begründetes KBV für Finanzwerte (kbv_finanz_v1, seit 13.12.2026, Entscheidung des Nutzers). Vorher fest 1,3 × Buchwert
+ *  (Sektortabelle). Audit 13.12. (275 Finanzwerte): Buchwert-Methode ÷ übrige Methoden fiel mit der Eigenkapitalrendite von 1,76
+ *  (ROE < 5 %) auf 0,28 (ROE > 20 %); der Markt zahlt dagegen umso mehr, je höher ROE ÷ Eigenkapitalkosten (Median-KBV 1,0 → 3,3).
+ *  Jetzt Ziel-KBV = laufende ROE ÷ Eigenkapitalkosten (Gordon ohne Wachstum), begrenzt auf KBV_FINANZ_MIN–MAX.
+ *  Ohne prüfbare ROE offen, kein Rückfall auf 1,3. Ein Durchschnitt mehrerer Jahre wie bei den Zyklikern half hier nicht
+ *  (Abstand 0,41 → 0,43; Nettomargen über 100 %, weil der Umsatz bei Banken uneinheitlich definiert ist). */
+export const KBV_FINANZ_METHOD = "kbv_finanz_v1", KBV_FINANZ_MIN = 0.5, KBV_FINANZ_MAX = 3.0;
+export type KbvFinanz = { methode: typeof KBV_FINANZ_METHOD; kbv: number | null; roe: number | null; ek_kosten: number | null; grund: string | null; ausgenommen: boolean };
+/** Ausgenommene Branchen (Entscheidungen des Nutzers 13.12.2026): bisheriges Sektor-KBV, gekennzeichnet mit Grund.
+ *  Immobilienwerte: ROE ÷ Kosten erklärt ihr Markt-KBV kaum (Rangkorrelation 0,28; Banken 0,62, Versicherer 0,57), die ROE ist
+ *  durch Abschreibungen und Neubewertungen verzerrt, FFO fehlt.
+ *  Vermögensverwalter und Beteiligungsholdings: Die Rendite stammt vor allem aus Erfolgsbeteiligungen oder Neubewertungen, bei
+ *  Holdings ist der Buchwert ein Marktwert; mit dem begründeten KBV stieg der Abstand zu den übrigen Methoden (0,65 → 0,78 bzw.
+ *  0,43 → 0,65, Probelauf 13.12.). */
+export const KBV_FINANZ_AUSGENOMMEN: Record<string, string> = {
+  "real estate investment trusts": "Immobilienwert: Eigenkapitalrendite durch Abschreibungen und Neubewertungen verzerrt, FFO fehlt",
+  "real estate development": "Immobilienwert: Eigenkapitalrendite durch Abschreibungen und Neubewertungen verzerrt, FFO fehlt",
+  "investment managers": "Vermögensverwalter: Eigenkapitalrendite vor allem aus Erfolgsbeteiligungen und Neubewertungen",
+  "financial conglomerates": "Beteiligungsholding: Eigenkapitalrendite vor allem aus Neubewertungen, Buchwert ist ein Marktwert",
+};
+export function kbvFinanz(fund: Fund): KbvFinanz {
+  const offen = (grund: string, ausgenommen = false): KbvFinanz => ({ methode: KBV_FINANZ_METHOD, kbv: null, roe: null, ek_kosten: null, grund, ausgenommen });
+  const ausnahme = KBV_FINANZ_AUSGENOMMEN[(fund.industry ?? "").trim().toLowerCase()];
+  if (ausnahme) return offen(`bisheriges Sektor-KBV (${ausnahme})`, true);
+  const roe = fund.roe;
+  if (typeof roe !== "number" || !Number.isFinite(roe)) return offen("Eigenkapitalrendite fehlt");
+  if (Math.abs(roe) > 1) return offen(`Eigenkapitalrendite ${Math.round(roe * 100)} % außerhalb von ±100 %`);
+  const coe = ekKostenKbv(fund), r3 = (x: number) => Math.round(x * 1000) / 1000;
+  const roh = roe / coe, kbv = Math.max(KBV_FINANZ_MIN, Math.min(KBV_FINANZ_MAX, roh));
+  return { methode: KBV_FINANZ_METHOD, kbv: r3(kbv), roe: r3(roe), ek_kosten: r3(coe),
+    grund: roh < KBV_FINANZ_MIN ? "unter Mindest-KBV begrenzt" : roh > KBV_FINANZ_MAX ? "über Höchst-KBV begrenzt" : null, ausgenommen: false };
+}
+
 export function kbvZyklus(fund: Fund, heute = new Date()): KbvZyklus {
   const offen = (grund: string, x: Partial<KbvZyklus> = {}): KbvZyklus => ({ methode: KBV_ZYKLUS_METHOD, kbv: null, ekr_mitte: null, ek_kosten: null, jahre: null, von: null, bis: null, grund, ...x });
   const bvps = fund.book_value_ps, sh = fund.shares_out;
@@ -804,7 +846,7 @@ export function kbvZyklus(fund: Fund, heute = new Date()): KbvZyklus {
   const ekr = ni.reduce((a, b) => a + b, 0) / ni.length / (bvps * sh);
   // Untergrenze wie im DCF (Zins + WACC_FLOOR_SPREAD): ohne sie ergaben niedrige Zinsen und Betas 3 % (Oji) und ein
   // Ziel-KBV 1,8 bei 5 % Rendite (Probelauf 13.12.).
-  const rfx = riskFree(fund), coe = Math.max(rfx.value + (fund.beta ?? V.default_beta) * V.equity_risk_premium, rfx.floor);
+  const coe = ekKostenKbv(fund);
   const r3 = (x: number) => Math.round(x * 1000) / 1000;
   const roh = ekr / coe, kbv = Math.max(KBV_ZYKLUS_MIN, Math.min(KBV_ZYKLUS_MAX, roh));
   return { methode: KBV_ZYKLUS_METHOD, kbv: r3(kbv), ekr_mitte: r3(ekr), ek_kosten: r3(coe), jahre: ni.length, von: jahre[jahre.length - 1], bis: jahre[0],
@@ -816,8 +858,8 @@ export function kbvZyklus(fund: Fund, heute = new Date()): KbvZyklus {
  *  Fällt eine gesenkte Methode dadurch aus dem Kursband, stieg der Fair Value (Probelauf 13.12.: 15 von 29 Anstiegen über 15 %,
  *  Shin-Etsu × 2,35, Micron 517 → 650 $). Wie bei der Zyklusmitte: Senken die Korrekturen nur, gilt höchstens der Fair Value
  *  ohne sie (KBV fest 1,8, Faktor 1); heben sie nur an, mindestens dieser. Bei gemischter Richtung kein Schutz (gekennzeichnet). */
-export const KORREKTUR_SCHUTZ_METHOD = "zyklus_korrektur_schutz_v1";
-export type KorrekturSchutz = { methode: typeof KORREKTUR_SCHUTZ_METHOD; richtung: "senkt" | "hebt" | "gemischt" | "keine";
+export const KORREKTUR_SCHUTZ_METHOD = "zyklus_korrektur_schutz_v1", KORREKTUR_SCHUTZ_FINANZ_METHOD = "finanz_korrektur_schutz_v1";
+export type KorrekturSchutz = { methode: typeof KORREKTUR_SCHUTZ_METHOD | typeof KORREKTUR_SCHUTZ_FINANZ_METHOD; richtung: "senkt" | "hebt" | "gemischt" | "keine";
   fv_ohne: number | null; geschuetzt: boolean; gesenkt: string[]; angehoben: string[] };
 
 export function multiplePb(fund: Fund, preset: Playbook = "quality"): number | null {
@@ -828,6 +870,7 @@ export function multiplePb(fund: Fund, preset: Playbook = "quality"): number | n
   }
   if (!bvps || bvps <= 0) return null;
   if (preset === "cyclical") { if (fund._korrektur_roh) return KBV_ZYKLUS_ALT * bvps; const k = kbvZyklus(fund).kbv; return k === null ? null : k * bvps; }
+  if (preset === "financial" && !fund._korrektur_roh) { const k = kbvFinanz(fund); if (!k.ausgenommen) return k.kbv === null ? null : k.kbv * bvps; }
   return sectorAnchor(fund, SECTOR_PB) * bvps;
 }
 
@@ -940,6 +983,8 @@ export interface FairValueResult {
   zyklus_mitte: ZyklusMitte | null;
   /** Begründetes KBV der Zykliker (kbv_zyklus_v1), sonst null. */
   kbv_zyklus: KbvZyklus | null;
+  /** Begründetes KBV der Finanzwerte (kbv_finanz_v1), sonst null. */
+  kbv_finanz: KbvFinanz | null;
   /** Schutzregel der Zykliker-Korrekturen (zyklus_korrektur_schutz_v1), sonst null. */
   korrektur_schutz: KorrekturSchutz | null;
   lifecycle: PhaseResult;
@@ -1200,12 +1245,17 @@ export function fairValue(
   }
   // Korrektur-Schutz (zyklus_korrektur_schutz_v1): Vergleichslauf ohne begründetes KBV und ohne Abschreibungsfaktor.
   let korrekturSchutz: KorrekturSchutz | null = null;
-  if (preset === "cyclical" && !fund._korrektur_roh) {
+  // Seit 13.12.2026 auch für Finanzwerte (begründetes KBV kbv_finanz_v1, KGV mit berichteter ROE; Entscheidung des Nutzers):
+  // Vergleichslauf mit Sektor-KBV und ungehebelter ROE; betroffen sind Buchwert, begründetes und Forward-KGV.
+  if ((preset === "cyclical" || preset === "financial") && !fund._korrektur_roh) {
     const rohFund = { ...fund, _korrektur_roh: true };
     const roh = fairValue(rohFund, peerFunds, preset, phase);
-    const alt: Record<string, number | null> = { pb: multiplePb(rohFund, preset), ev_ebitda: multipleEvEbitda(rohFund, peerFunds, preset) };
+    const betroffen = preset === "cyclical" ? ["pb", "ev_ebitda"] : ["pb", "justified_pe", "fwd_pe"];
+    const alt: Record<string, number | null> = preset === "cyclical"
+      ? { pb: multiplePb(rohFund, preset), ev_ebitda: multipleEvEbitda(rohFund, peerFunds, preset) }
+      : { pb: multiplePb(rohFund, preset), justified_pe: justifiedPe(rohFund, preset), fwd_pe: fwdPe(rohFund, preset) };
     const gesenkt: string[] = [], angehoben: string[] = [];
-    for (const k of ["pb", "ev_ebitda"]) {
+    for (const k of betroffen) {
       const a = alt[k] !== null && (alt[k] as number) > 0 ? alt[k] : null, b = methods[k] !== null && (methods[k] as number) > 0 ? methods[k] : null;
       const va = typeof a === "number" && Number.isFinite(a) ? a : null, vb = typeof b === "number" && Number.isFinite(b) ? b : null;
       if (va === null && vb === null) continue;
@@ -1215,7 +1265,7 @@ export function fairValue(
     const ohne = roh.fair_value;
     let geschuetzt = false;
     if (fv !== null && ohne !== null && ((richtung === "senkt" && fv > ohne) || (richtung === "hebt" && fv < ohne))) { fv = ohne; geschuetzt = true; }
-    korrekturSchutz = { methode: KORREKTUR_SCHUTZ_METHOD, richtung, fv_ohne: ohne, geschuetzt, gesenkt, angehoben };
+    korrekturSchutz = { methode: preset === "financial" ? KORREKTUR_SCHUTZ_FINANZ_METHOD : KORREKTUR_SCHUTZ_METHOD, richtung, fv_ohne: ohne, geschuetzt, gesenkt, angehoben };
   }
   const ohneAnalyst = Object.entries(raw).filter(([k]) => k !== "analyst").map(([, v]) => v);
   const streuung = ohneAnalyst.length >= 2 ? Math.max(...ohneAnalyst) / Math.min(...ohneAnalyst) : null;
@@ -1296,6 +1346,7 @@ export function fairValue(
     kern_ausfall: ausfall,
     zyklus_mitte: zm,
     kbv_zyklus: preset === "cyclical" ? kbvZyklus(fund) : null,
+    kbv_finanz: preset === "financial" ? kbvFinanz(fund) : null,
     korrektur_schutz: korrekturSchutz,
     lifecycle: phase, method_weights: weights, core_methods: core, used_fallback: usedFallback,
     fair_value: fv ? Math.round(fv * 100) / 100 : null,

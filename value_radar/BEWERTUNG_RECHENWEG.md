@@ -1988,3 +1988,95 @@ App: `npm test` 713 OK. Probelauf gegen main: kein Fair Value geändert (1 Titel
 - A vor B.
 
 `npm test` 737 OK, Build OK, tsc unverändert 1.013.
+
+## 13.12.2026 · Zykliker: begründetes KBV, Abschreibungskorrektur, Schutzregel (kbv_zyklus_v1, ev_abschreibung_zykliker_v1, zyklus_korrektur_schutz_v1, Entscheidung des Nutzers)
+
+**Anlass:** Bei Zyklikern war die Verlässlichkeit am schwächsten.
+
+**Ursachen-Audit** (325 Zykliker, main nach #208):
+- Verlässlichkeit: 77 hoch, 216 mittel, 32 niedrig.
+- Häufigste Ursache der Streuung zwischen den Methoden:
+  - EV/EBITDA: 71 Titel;
+  - Ertragswert: 51 Titel;
+  - Buchwert: 43 Titel.
+
+| Befund | Messung |
+|---|---|
+| Buchwert-Wert ÷ übrige Methoden, nach Eigenkapitalrendite | < 5 %: 1,96 · > 20 %: 0,72 |
+| EV/EBITDA ÷ Ertragswert, nach Anteil der Abschreibungen am EBITDA | < 20 %: 1,17 · > 50 %: 1,81 |
+
+- Der feste Ziel-KBV von 1,8 überbewertete renditeschwache Zykliker und unterbewertete renditestarke.
+- Der EV/EBITDA-Anker ignorierte bei Zyklikern die Abschreibungen. Die Korrektur `ev_ebitda_abschreibung_v1` galt bisher nur für Quality und Inflection.
+
+**Regeln** (`valuation.ts`):
+
+| Regel | Inhalt |
+|---|---|
+| `kbv_zyklus_v1` | Ziel-KBV = Eigenkapitalrendite zur Zyklusmitte ÷ Eigenkapitalkosten (Gordon ohne Wachstum), begrenzt auf `KBV_ZYKLUS_MIN` 0,5 bis `KBV_ZYKLUS_MAX` 3,0. |
+| Eigenkapitalrendite zur Zyklusmitte | Ø Jahresgewinn (Nettomarge × Umsatz) der jüngsten 4–5 aufeinanderfolgenden Jahre der Reihe `zyklus_jahresreihe_v1` ÷ heutiges Eigenkapital (Buchwert je Aktie × Aktien). Abgeleitet und so gekennzeichnet. |
+| Eigenkapitalkosten | Zins + Beta × 5 %. Untergrenze ist Zins + `WACC_FLOOR_SPREAD` 4 %, wie im DCF. |
+| offen mit Grund | Buchwert oder Aktienzahl fehlt; Gewinnreihe fehlt oder hat eine andere Methode; weniger als 4 Jahre oder eine Lücke; jüngstes Jahr älter als 2 Jahre; Nettomarge außerhalb von ±100 %. Dann entfällt die Buchwert-Methode. Kein Rückfall auf 1,8. |
+| `ev_abschreibung_zykliker_v1` | Abschreibungsfaktor (0,5–1,0) wie bei Quality. Er wird auf das gedeckelte Multiple angewandt: min(Anker, 8,5) × Faktor. |
+| `zyklus_korrektur_schutz_v1` | Vergleichslauf ohne beide Korrekturen (KBV 1,8, Faktor 1). Senken die Korrekturen nur, gilt höchstens dessen Fair Value. Heben sie nur, gilt mindestens dieser. Bei gemischter Richtung gibt es keinen Schutz; das ist gekennzeichnet. |
+
+- Ausgabe:
+  - `fv_kbv_zyklus` und `fv_korrektur_schutz` je Titel;
+  - in der Einzelanalyse eine Zeile zur Buchwert-Methode, bei Schutz oder gemischter Richtung eine weitere.
+
+**Frühere Ablehnung (29.11., `methoden_ausreisser_v1`):**
+- Damals wurde ein begründetes KBV aus der laufenden Eigenkapitalrendite gemessen und verworfen.
+- Bei Zyklikern stieg der Abstand zum Median damals von 1,63 auf 2,01, die Fälle über 3× von 36 auf 74.
+- Mit der Rendite zur Zyklusmitte sinkt er heute von 1,84 auf 1,66, die Fälle über 3× von 72 auf 45.
+- Der Unterschied liegt in der Gewinnbasis: Die laufende Rendite eines Zyklikers misst den Zykluspunkt, nicht die Ertragskraft.
+
+**Verworfene Varianten** (alle auf denselben Eingaben, Verlässlichkeit gesamt vorher 375 / 865 / 102):
+
+| Variante | hoch / mittel / niedrig | FV geändert | > +15 % / < −15 % | Befund |
+|---|---|---|---|---|
+| nur KBV | 369 / 867 / 106 | 301 | 25 / 92 | Lumentum +167 %, AT&S +108 % |
+| nur Abschreibungsfaktor | 369 / 876 / 97 | 172 | 32 / 41 | AT&S +194 %: gesenkte EV-Methode fiel aus dem Band, es blieb nur das Analystenziel |
+| beide ohne Schutz | 378 / 865 / 99 | 305 | 26 / 123 | 15 der Anstiege über 15 % aus Bandeffekten: Shin-Etsu-Chemical (4004.T) +135 %, Micron 517 → 650 $ |
+| beide mit Schutz, Kosten ohne Untergrenze | – | – | – | Oji 3 % Eigenkapitalkosten, Mitsui & Co 5 %: Ziel-KBV nur durch niedrige Zinsen hoch |
+
+**Probelauf** (gewählte Fassung, Eingaben `bewertung-eingaben-49007689100`, 1.342 Titel, main gegen diese Änderung; Bündel identisch mit dem PR-Stand):
+
+| | Wert |
+|---|---|
+| Verlässlichkeit gesamt hoch / mittel / niedrig | 375 / 865 / 102 → 383 / 867 / 92 |
+| Verlässlichkeit Zykliker | 79 / 214 / 32 → 87 / 216 / 22 |
+| Fair Value geändert | 250 (249 Zykliker, 1 Inflection über Peer-Mediane) |
+| steigt / sinkt | 38 / 212 |
+| Median der Änderung | −18,4 % |
+| > +15 % / < −15 % | 6 / 135 |
+| Urteil beobachten → meiden | 26 |
+| Schutzregel | senkt 256 (davon 37 geschützt), hebt 40 (10 geschützt), gemischt 24, keine 5 |
+| KBV offen | 21 von 325 |
+| KBV an der Grenze | 71 bei 0,5, 24 bei 3,0 |
+| Median Ziel-KBV / Eigenkapitalkosten | 1,13 / 8,9 % |
+| Abschreibungsfaktor Zykliker | Median 0,907; unter 1 bei 190, Mindestfaktor 0,5 bei 56 |
+
+Beispiele:
+- **Micron:**
+  - Fair Value unverändert 516,57 $, weil die Schutzregel greift.
+  - Ziel-KBV 0,82: Rendite zur Zyklusmitte 14 %, Kosten 17,2 %.
+  - Verlässlichkeit niedrig → mittel.
+- **Größte Rückgänge:**
+  - Vodafone −69 %;
+  - Evonik −61 %;
+  - Charles River −59 %;
+  - Intel −57 %, Rendite zur Zyklusmitte 1,8 %.
+  - Alle vier liegen auf dem Mindest-KBV 0,5 und haben einen hohen Abschreibungsanteil.
+- **Größte Anstiege**, jeweils Richtung „hebt“ oder „gemischt“:
+  - Nippon Yusen (9104.T) +94 %: Ziel-KBV 2,5 bei 16,7 % Rendite;
+  - Ferrovial +82 %;
+  - weiter Phillips 66, LyondellBasell, Holcim und Ball mit +24 bis +31 %.
+
+**Verzerrung:**
+- Die Regeln nehmen renditeschwachen und anlagenintensiven Zyklikern die zu gute Bewertung. Gerade sie sahen mit KBV 1,8 und unkorrigiertem EV/EBITDA bisher am günstigsten aus.
+- Renditestarke Zykliker steigen nur, wenn der Vergleichslauf das zulässt.
+- Das Mindest-KBV 0,5 begrenzt den Abschlag bei Verlustphasen. Es kann Firmen mit dauerhaft negativer Rendite noch zu gut aussehen lassen; das betrifft 71 Titel.
+
+**Grenzen:**
+- Die Rendite zur Zyklusmitte teilt alte Gewinne durch das heutige Eigenkapital. Nach Kapitalerhöhungen oder Rückkäufen ist das schief.
+- Die Spanne 0,5–3,0 und die 4–5 Jahre sind gesetzt, nicht kalibriert.
+- Ein Rückgang des Medians um 18 % ist eine große Verschiebung. Sie wird im Vorwärtstest beobachtet und ist kein Kauf- oder Verkaufssignal.

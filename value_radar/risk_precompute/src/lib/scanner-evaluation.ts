@@ -68,7 +68,7 @@ export function scannerFields(input:Fund&Row,peerRows:Row[]|null=null,riskCovera
   valuation_issues:blocked?check.issues:fv.kern_ausfall?.offen?[fv.kern_ausfall.grund]:[],
   fv_kern_ausfall:fv.kern_ausfall?{methode:'fv_kernausfall_v1',...fv.kern_ausfall}:null,
   // Zyklusmitte (zyklus_mitte_v1, seit 11.12.2026): Basis, Verschiebung und Schutzregel für Scanner und Messung.
-  fv_zyklus_mitte:fv.zyklus_mitte??null,
+  fv_zyklus_mitte:fv.zyklus_mitte??null,fv_kbv_zyklus:fv.kbv_zyklus??null,fv_korrektur_schutz:fv.korrektur_schutz??null,
   // Abschreibungskorrektur des EV/EBITDA-Ankers (ev_ebitda_abschreibung_v1, seit 13.12.2026).
   fv_ev_abschreibung:fv.ev_abschreibung??null,nettoschulden_pruefung:(e.fund as Row).nettoschulden_pruefung??null,
   market_cap:r2(norm.market_cap),market_cap_source:norm.market_cap_source??null,share_count_basis:norm.share_count_basis??null,

@@ -889,6 +889,8 @@ export interface FairValueResult {
   analyst_abstand: number | null;
   confidence: "hoch" | "mittel" | "niedrig";
   reliable: boolean;
+  /** Grund der Verlässlichkeitsstufe (fv_verlaesslichkeit_grund_v1, seit 13.12.2026): Ursache, treibende Methode, fehlende Methoden. */
+  verlaesslichkeit_grund: VerlaesslichkeitGrund;
   /** Gewicht des Fair Value im fundamentalen Teil des 12M-Ziels (0–1; methodenkanten_glatt_v1). 1 bei verlässlichem Fair Value. */
   ziel_fv_gewicht: number;
   /** Spanne der eigenen tragenden Methoden in % des Medians (ohne Analystenziel); null bei weniger als zwei. */
@@ -905,6 +907,52 @@ export interface FairValueResult {
 /** Verlässlichkeit des Fair Value aus den eigenen tragenden Methoden (Werte) und dem Analystenziel als Anker (seit
  *  29.11.2026: Spanne ohne Analystenziel). Schwellen wie bisher: ≥ 3 Methoden und Spanne ≤ 35 % hoch; ≥ 2 und ≤ 60 % oder
  *  ≤ 90 % mittel; eine eigene Methode mit Anker mittel; sonst niedrig. Gedeckelt höchstens mittel. */
+/** Grund der Verlässlichkeitsstufe (fv_verlaesslichkeit_grund_v1, seit 13.12.2026, Entscheidung des Nutzers): reine Erklärung,
+ *  ändert weder Stufe noch Fair Value. Ursachen in Prüfreihenfolge: gesperrt (Datenprüfung oder Kernausfall), Rückfall,
+ *  zu wenige tragende Methoden (unter 3 inkl. Analystenziel), Spanne der eigenen Methoden über 35 %, Methoden einig, aber
+ *  begrenzt (Deckel oder Phase). Treiber der Spanne ist die Methode, ohne die die Spanne am kleinsten wäre (ab 3 eigenen
+ *  Methoden; bei zwei die von der Mitte weiter entfernte). Gemessen am 12.12.: Spanne bei 595, zu wenige Methoden bei 264 Titeln. */
+export const FV_GRUND_METHOD = "fv_verlaesslichkeit_grund_v1";
+export const METHODEN_NAMEN: Record<string, string> = {
+  justified_pe: "begründetes KGV", ev_ebitda: "EV/EBITDA", dcf: "DCF", pb: "Buchwert (KBV)", epv: "Ertragswert",
+  fwd_pe: "Forward-KGV", fwd_composite: "Forward-Mischung", hist_pe: "historisches KGV", analyst: "Analystenziel", fallback: "Rückfall",
+};
+export type VerlaesslichkeitGrund = {
+  methode: typeof FV_GRUND_METHOD;
+  ursache: "gesperrt" | "rueckfall" | "zu_wenige" | "spanne" | "begrenzt" | "einig";
+  text: string; n_methoden: number; spanne_pct: number | null;
+  treiber: string | null; treiber_seite: "tief" | "hoch" | null; spanne_ohne_treiber: number | null; fehlend: string[];
+};
+function spannePct(w: number[]): number | null {
+  const m = w.length >= 2 ? median(w) : null;
+  return m ? ((Math.max(...w) - Math.min(...w)) / m) * 100 : null;
+}
+export function verlaesslichkeitGrund(x: { eigene: Record<string, number>; hasAnchor: boolean; usedFallback: boolean; capped: boolean;
+  gesperrt: string | null; phaseBegrenzt: string | null; fehlend: string[]; confidence: "hoch" | "mittel" | "niedrig" }): VerlaesslichkeitGrund {
+  const keys = Object.keys(x.eigene), werte = keys.map((k) => x.eigene[k]), n = keys.length + (x.hasAnchor ? 1 : 0);
+  const sp = spannePct(werte), r1 = (v: number | null) => v === null ? null : Math.round(v * 10) / 10;
+  const name = (k: string) => METHODEN_NAMEN[k] ?? k, fehltText = x.fehlend.length ? `; offen oder gedämpft: ${x.fehlend.map(name).join(", ")}` : "";
+  const basis = { methode: FV_GRUND_METHOD, n_methoden: n, spanne_pct: r1(sp), treiber: null, treiber_seite: null, spanne_ohne_treiber: null, fehlend: x.fehlend } as const;
+  if (x.gesperrt) return { ...basis, ursache: "gesperrt", text: `Fair Value gesperrt: ${x.gesperrt}.` };
+  if (x.usedFallback) return { ...basis, ursache: "rueckfall", text: `Keine Methode trägt, Rückfall auf Analystenziel oder Median${fehltText}.` };
+  let treiber: string | null = null, ohne: number | null = null, seite: "tief" | "hoch" | null = null;
+  if (sp !== null && sp > 35 && keys.length >= 2) {
+    const med = median(werte)!;
+    if (keys.length >= 3) {
+      for (const k of keys) { const s2 = spannePct(keys.filter((j) => j !== k).map((j) => x.eigene[j])); if (s2 !== null && (ohne === null || s2 < ohne)) { ohne = s2; treiber = k; } }
+    } else treiber = keys.reduce((a, b) => Math.abs(Math.log(x.eigene[a] / med)) >= Math.abs(Math.log(x.eigene[b] / med)) ? a : b);
+    seite = treiber !== null && x.eigene[treiber] < med ? "tief" : "hoch";
+  }
+  const treiberText = treiber ? `; treibend: ${name(treiber)} (${seite === "tief" ? "am unteren Ende" : "am oberen Ende"})${ohne !== null ? `, ohne sie ${Math.round(ohne)} %` : ""}` : "";
+  if (n < 3 && x.confidence !== "hoch") return { ...basis, ursache: "zu_wenige", treiber, treiber_seite: seite, spanne_ohne_treiber: r1(ohne),
+    text: `Nur ${n} tragende ${n === 1 ? "Methode" : "Methoden"} (für „hoch“ mindestens 3 einschließlich Analystenziel)${fehltText}${sp !== null ? `; Spanne ${Math.round(sp)} %` : ""}${treiberText}.` };
+  if (sp !== null && sp > 35) return { ...basis, ursache: "spanne", treiber, treiber_seite: seite, spanne_ohne_treiber: r1(ohne),
+    text: `Spanne der eigenen Methoden ${Math.round(sp)} % (für „hoch“ höchstens 35 %, für „mittel“ höchstens 90 %)${treiberText}.` };
+  if (x.confidence !== "hoch") return { ...basis, ursache: "begrenzt",
+    text: `Methoden einig${sp !== null ? ` (Spanne ${Math.round(sp)} %)` : ""}, begrenzt durch ${x.capped ? "den Deckel des Fair Value (Abstand zum Kurs)" : x.phaseBegrenzt ? `die Unternehmensphase „${x.phaseBegrenzt}“` : "die Regeln der Stufe"}.` };
+  return { ...basis, ursache: "einig", text: `${n} tragende Methoden, Spanne ${sp !== null ? Math.round(sp) : 0} %.` };
+}
+
 export function fvVerlaesslichkeit(eigeneWerte: number[], hasAnchor: boolean, usedFallback: boolean, capped: boolean): { confidence: "hoch" | "mittel" | "niedrig"; reliable: boolean } {
   const nCore = eigeneWerte.length + (hasAnchor ? 1 : 0);
   const m = eigeneWerte.length ? median(eigeneWerte) : null;
@@ -1128,7 +1176,11 @@ export function fairValue(
   // Seit 29.11.2026 (Entscheidung des Nutzers): Verlustjahr, Hyperwachstum und Rückgang begrenzen die Verlässlichkeit auf
   // höchstens „mittel“ statt pauschal „niedrig“. Uneinige Methoden bleiben „niedrig“ (fvVerlaesslichkeit). Vorher waren 137
   // Titel nur wegen der Phase „niedrig“; bei 100 davon stimmen die eigenen Methoden überein.
-  if (preset !== 'financial' && PHASE_HOECHSTENS_MITTEL.includes(phase.id) && confidence === 'hoch') confidence = 'mittel';
+  const phaseBegrenzt = preset !== 'financial' && PHASE_HOECHSTENS_MITTEL.includes(phase.id) && confidence === 'hoch' ? phase.label : null;
+  if (phaseBegrenzt) confidence = 'mittel';
+  const verlaesslichkeitGrundWert = verlaesslichkeitGrund({ eigene: Object.fromEntries(eigene.map((k) => [k, core[k]])), hasAnchor, usedFallback, capped,
+    gesperrt: dataCheck.blocked ? (dataCheck.issues ?? []).join("; ") || "Datenprüfung" : ausfall?.offen ? ausfall.grund : null, phaseBegrenzt,
+    fehlend: Object.keys(weights).filter((k) => k !== "analyst" && !eigene.includes(k)), confidence });
   return {
     kern_ausfall: ausfall,
     zyklus_mitte: zm,
@@ -1152,6 +1204,7 @@ export function fairValue(
     analyst_abstand: analystAbstand,
     streuung_warnung: streuung !== null && streuung >= FV_STREUUNG_WARNUNG,
     confidence, reliable,
+    verlaesslichkeit_grund: verlaesslichkeitGrundWert,
     ziel_fv_gewicht: zielFvGewicht,
     eigene_spanne: eigeneSpanne !== null ? Math.round(eigeneSpanne * 10) / 10 : null,
     spread_pct: spread,

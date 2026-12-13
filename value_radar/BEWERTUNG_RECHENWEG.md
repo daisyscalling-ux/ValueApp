@@ -1704,3 +1704,80 @@ Eine Änderung am Fair Value ließ sich bisher nicht vorab messen. Die Rohdaten 
 **Offen (Methodenentscheidung, nicht umgesetzt):**
 - Median nur über Methoden mit Faktor > 0 bilden oder Methoden anteilig zu ihrem Faktor einrechnen, wie `zusatz_anteilig_median_v1`.
 - Schulden der Finanzsparte im Ertragswert und im EV/EBITDA abziehen (`finanzsparte` sperrt bisher nur den DCF).
+
+## 13.12.2026 · Grund der Verlässlichkeit je Titel (fv_verlaesslichkeit_grund_v1, Entscheidung des Nutzers)
+
+**Anlass:** Micron stand seit dem 11.12. auf „niedrig“ (Einführung der Zyklusmitte, Fair Value 818 → 518 $), ohne dass die App den Grund nannte. Ziel des Nutzers ist eine hohe Verlässlichkeit überall. Dafür muss zuerst je Titel sichtbar sein, was sie begrenzt.
+
+**Neu:**
+- `verlaesslichkeitGrund` (`valuation.ts`) erklärt die Stufe. Stufe und Fair Value bleiben unverändert.
+- Ursachen in Prüfreihenfolge:
+  1. gesperrt (Datenprüfung oder Kernausfall);
+  2. Rückfall;
+  3. zu wenige tragende Methoden (unter 3 einschließlich Analystenziel), mit den offenen oder gedämpften Methoden;
+  4. Spanne der eigenen Methoden über 35 %;
+  5. einig, aber begrenzt (Deckel oder Unternehmensphase).
+- Treiber der Spanne ist die Methode, ohne die die Spanne am kleinsten wäre (ab drei Methoden). Bei zwei Methoden ist es die weiter von der Mitte entfernte.
+- Scanner-Feld `fv_verlaesslichkeit_grund`. Die App zeigt den Text unter „Verlässlichkeit“ im Fazit und unter „Berechnung und Datenqualität“.
+
+**Messung** (Eingaben `bewertung-eingaben-49007689100`, Stand main 13.12. mit `median_bandanteil_v1`, 1.342 Titel):
+
+| Stufe | Ursache | Titel |
+|---|---|---|
+| hoch | einig | 360 |
+| mittel | Spanne 35–90 % | 563 |
+| mittel | zu wenige Methoden | 270 |
+| mittel | einig, begrenzt (Deckel/Phase) | 30 |
+| niedrig | Spanne über 90 % | 107 |
+| niedrig | gesperrt | 9 |
+| niedrig | zu wenige Methoden | 3 |
+
+Widersprüche zwischen „hoch“ und „einig“: 0.
+
+**Häufigste Treiber der Spanne:**
+
+| Modell | Methode | Lage | Titel |
+|---|---|---|---|
+| quality | begründetes KGV | unten | 146 |
+| quality | EV/EBITDA | oben | 114 |
+| quality | DCF | unten | 76 |
+| cyclical | Ertragswert | unten | 50 |
+| cyclical | EV/EBITDA | unten | 44 |
+| financial | begründetes KGV | unten | 35 |
+| financial | Buchwert | unten / oben | 34 / 28 |
+| cyclical | Buchwert | oben | 29 |
+
+- Micron: „Spanne der eigenen Methoden 120 %; treibend: EV/EBITDA (am oberen Ende), ohne sie 5 %“. Buchwert (219 $) und Ertragswert zur Zyklusmitte (230 $) sind sich einig, EV/EBITDA zur Zyklusmitte liegt bei 496 $. Kurs 757 $, Analystenziel 1.432 $.
+- Die Marge stieg in einem Jahr von 23 % auf 82 %. Diese Unsicherheit ist echt.
+
+**Befunde für die nächsten Methodenentscheidungen** (gemessen, nicht umgesetzt; quality, alle Titel mit mindestens zwei eigenen Methoden):
+
+EV/EBITDA ÷ übrige Methoden, nach Anteil der Abschreibungen am EBITDA:
+
+| Abschreibungen ÷ EBITDA | < 15 % | 15–25 % | 25–35 % | 35–50 % | > 50 % |
+|---|---|---|---|---|---|
+| Median | 1,21 | 1,35 | 1,52 | 1,68 | 1,94 |
+
+Der Anker (Mittel aus Vergleichsfirmen und Sektortabelle) berücksichtigt die Kapitalintensität nicht. EBITDA überzeichnet bei hohen Abschreibungen die Ertragskraft.
+
+Begründetes KGV ÷ übrige Methoden, nach Bruttomarge:
+
+| Bruttomarge | < 30 % | 30–40 % | 40–50 % | 50–65 % | > 65 % |
+|---|---|---|---|---|---|
+| Median | 0,58 | 0,67 | 0,72 | 0,85 | 0,95 |
+
+Die Punkteskala des fairen KGV (7 + Stabilität + Eigenkapitalrendite × Bruttomarge + Wachstum) nutzt die Bruttomarge als Burggraben. Sie bestraft damit Handel und Industrie strukturell. Das faire KGV liegt im Median bei 14,4, das tatsächliche bei 24,2. Die Skala ist nicht kalibriert.
+
+**Grenzen:**
+- Der Treiber ist eine rechnerische Zuordnung (größte Verringerung der Spanne), kein Nachweis, dass diese Methode falsch liegt.
+- Die Phasenbegrenzung wird nur genannt, wenn die Methoden sonst „hoch“ ergeben hätten.
+
+**Tests:** `tests/verlaesslichkeit-grund.test.mjs` (valueapp-cf, 5). Abgedeckt:
+- Micron mit Originalwerten;
+- Treiber unten;
+- zu wenige Methoden;
+- gesperrt und Rückfall;
+- begrenzt durch Phase oder Deckel;
+- einig.
+
+App: `npm test` 713 OK. Probelauf gegen main: kein Fair Value geändert (1 Titel mit 1 Cent Rundungsrauschen, das auch zwischen zwei Läufen desselben Builds auftritt).

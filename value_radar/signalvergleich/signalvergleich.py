@@ -1,6 +1,7 @@
 """Vorausschauender Signalvergleich (signal_comparison_v1, seit 29.11.2026, Entscheidung des Nutzers „erst messen, dann
 entscheiden“). Welche Kennzahl ordnet die Aktien am besten nach ihrer späteren Rendite: Abstand Fair Value zu Kurs,
-Gewinnrendite-Rang innerhalb der Branche, Composite, Quantum oder Abstand des Analystenziels (seit 13.12.2026)?
+Gewinnrendite-Rang innerhalb der Branche, Composite, Quantum oder Abstand des Analystenziels (seit 13.12.2026, absolut und
+relativ zum Sektor)?
 
 1. Tagesstand (`stand`): je Kalendertag eine kompakte Datei daten/signal_staende/JJJJ-MM-TT.json.gz aus cf_universum.json
    (Notierung, ISIN, Währung, Region, Sektor, Kurs mit nachgeprüfter Kursart, Fair Value, Gewinn je Aktie, Composite, Quantum, Urteil,
@@ -45,7 +46,34 @@ MIN_ZEITRAEUME = 4          # darunter gilt ein Ergebnis als vorläufig (ein ein
 # Analystenziel ÷ Kurs − 1, nur im Band ANALYST_BAND (wie kursziel12m in valuation.ts: 0,3- bis 3,5-facher Kurs; außerhalb
 # meist Währungs- oder Aktienbasisfehler). Ältere Stände ohne Feld zählen nicht (offen), keine Nachberechnung.
 ANALYST_BAND = (0.3, 3.5)
-SIGNALE = ('fv_abstand', 'fv_abstand_neue_regeln', 'ep_rang', 'composite', 'quantum', 'analyst_abstand')
+# analyst_abstand_relativ (seit 13.12.2026, Entscheidung des Nutzers „Stufe 4“ nach der Recherche zu Sell-Side-Zielen):
+# ln(Ziel ÷ Kurs) minus Median von ln(Ziel ÷ Kurs) im eigenen Sektor am selben Stichtag (mindestens MIN_SEKTOR Titel mit Wert,
+# sonst offen). Grund: Analystenziele sind im Mittel 24–28 % zu optimistisch, und der Optimismus ist je Branche verschieden;
+# informativ ist laut Da/Schaumburg (2011) der Abstand innerhalb der Branche, kaum das absolute Niveau. Berechnet bei der
+# Auswertung aus dem gespeicherten analyst_abstand und Sektor, nie gespeichert (kein zweiter Wert für denselben Tag).
+# Eine eigene „Optimismusbereinigung“ (Ziel ÷ Kurs ÷ Branchenmedian) hätte dieselbe Rangfolge innerhalb des Sektors und
+# wird deshalb nicht getrennt gemessen.
+SIGNALE = ('fv_abstand', 'fv_abstand_neue_regeln', 'ep_rang', 'composite', 'quantum', 'analyst_abstand', 'analyst_abstand_relativ')
+
+
+def analyst_relativ(zeilen):
+    """Setzt analyst_abstand_relativ je Zeile (dict je Symbol oder Liste); Sektoren unter MIN_SEKTOR Werten bleiben offen."""
+    liste = list(zeilen.values()) if isinstance(zeilen, dict) else list(zeilen)
+    je = {}
+    for z in liste:
+        a = z.get('analyst_abstand')
+        if _zahl(a) and a > -1 and z.get('sektor'):
+            je.setdefault(z['sektor'], []).append(z)
+    for z in liste:
+        z['analyst_abstand_relativ'] = None
+    for gruppe in je.values():
+        if len(gruppe) < MIN_SEKTOR:
+            continue
+        logs = [math.log1p(z['analyst_abstand']) for z in gruppe]
+        med = st.median(logs)
+        for z, l in zip(gruppe, logs):
+            z['analyst_abstand_relativ'] = round(l - med, 4)
+    return zeilen
 
 
 def analyst_abstand(ziel, kurs):
@@ -154,7 +182,7 @@ def _staende(ordner):
             # Regelstand aus dem gespeicherten Universumsstand neu bestimmen (ältere Dateien ohne Feld: alte Regeln).
             neu = fv_regeln(d.get('stand')) != FV_REGELN_VORHER
             staende.append((dt.datetime.fromisoformat(f.name[:10] + 'T00:00:00+00:00'),
-                            {z['s']: {**z, 'fv_abstand_neue_regeln': z.get('fv_abstand') if neu else None} for z in d['zeilen']}))
+                            analyst_relativ({z['s']: {**z, 'fv_abstand_neue_regeln': z.get('fv_abstand') if neu else None} for z in d['zeilen']})))
     return staende
 
 

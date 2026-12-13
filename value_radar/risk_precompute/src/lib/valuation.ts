@@ -695,6 +695,34 @@ export function evEbitdaAnchor(fund: Fund, peerFunds: Fund[] | null): { source: 
     : { source: "sector", value: sector, n: ms.length, peer_median: null, sector };
 }
 
+/** Abschreibungskorrektur des EV/EBITDA-Ankers (ev_ebitda_abschreibung_v1, seit 13.12.2026, Entscheidung des Nutzers).
+ *  Befund 13.12.: Im Quality-Modell lag der EV/EBITDA-Wert umso höher über den übrigen Methoden, je größer der Anteil der
+ *  Abschreibungen am EBITDA war (Median 1,21× bei unter 15 %, 1,94× über 50 %); EBITDA überzeichnet bei hoher
+ *  Kapitalintensität die Ertragskraft, der Anker (Peers und Sektortabelle) sieht das nicht. Regel: Ankermultiple ×
+ *  (1 − eigener Anteil) ÷ (1 − Sektoranteil), begrenzt auf EV_DA_FAKTOR_MIN–MAX; das entspricht EV/EBIT gegen dieselbe
+ *  Vergleichsbasis. Sektoranteile = Median 1 − EBIT/EBITDA im Universum (Eingaben 12.12.2026, 1.143 Titel mit
+ *  0 < EBIT ≤ EBITDA); die Universumszeilen tragen kein EBIT, daher keine Peer-Anteile. Ohne EBIT kein Faktor (gekennzeichnet);
+ *  EBIT ≤ 0 ergibt den Mindestfaktor. Höchstfaktor 1,0 (nur Abschlag): EV/EBITDA lag im Probelauf vom 12.12. auch bei
+ *  Abschreibungsanteil < 15 % im Median 21 % über den übrigen Methoden; ein Aufschlag hätte anlagenarme Firmen zusätzlich
+ *  geschönt (Streuung 77 von 93 schlechter). Nicht im Zykliker-Modell (eigene Zyklusmitte, Deckel 8,5×). */
+export const EV_DA_METHOD = "ev_ebitda_abschreibung_v1", EV_DA_FAKTOR_MIN = 0.5, EV_DA_FAKTOR_MAX = 1.0;
+export const DA_ANTEIL_SEKTOR: Record<string, number> = {
+  "Basic Materials": 0.344, "Communication Services": 0.472, "Consumer Cyclical": 0.251, "Consumer Defensive": 0.218,
+  "Energy": 0.436, "Financial Services": 0.055, "Healthcare": 0.240, "Industrials": 0.273, "Technology": 0.207,
+  "Utilities": 0.397, "_default": 0.261,
+};
+export type EvAbschreibung = { methode: typeof EV_DA_METHOD; faktor: number; anteil: number | null; referenz: number; sektor: string; grund: string | null };
+export function evAbschreibung(fund: Fund): EvAbschreibung {
+  const sektor = normalisierenSektor(fund.sector, fund.industry), referenz = DA_ANTEIL_SEKTOR[sektor] ?? DA_ANTEIL_SEKTOR["_default"];
+  const ebit = fund.ebit, ebitda = fund.ebitda, basis = { methode: EV_DA_METHOD, referenz, sektor } as const;
+  if (typeof ebit !== "number" || !Number.isFinite(ebit) || !ebitda || ebitda <= 0) return { ...basis, faktor: 1, anteil: null, grund: "EBIT fehlt, Anker ohne Abschreibungskorrektur" };
+  if (ebit <= 0) return { ...basis, faktor: EV_DA_FAKTOR_MIN, anteil: null, grund: "EBIT ≤ 0: Mindestfaktor" };
+  const anteil = Math.max(0, 1 - Math.min(ebit, ebitda) / ebitda);
+  const roh = (1 - anteil) / (1 - referenz);
+  return { ...basis, faktor: Math.round(Math.max(EV_DA_FAKTOR_MIN, Math.min(EV_DA_FAKTOR_MAX, roh)) * 1000) / 1000, anteil: Math.round(anteil * 1000) / 1000,
+    grund: roh < EV_DA_FAKTOR_MIN ? "unter Mindestfaktor begrenzt" : roh > EV_DA_FAKTOR_MAX ? "nur Abschlag: unterdurchschnittliche Abschreibungen ohne Aufschlag" : null };
+}
+
 /** multipleEvEbitda - EV/EBITDA-Verfahren mit Sektor-Multiple, Wachstums-
  *  aufschlag und Teil-Reversion. 1:1 aus valuation.multiple_ev_ebitda. */
 export function multipleEvEbitda(
@@ -707,6 +735,7 @@ export function multipleEvEbitda(
   if (!shares || !ebitda || ebitda <= 0) return null;
   let target = evEbitdaAnchor(fund, peerFunds).value;
   if (!cyclical) {
+    target *= evAbschreibung(fund).faktor;
     const g = fund.revenue_growth ?? 0;
     if (g > 0.10) target *= 1 + Math.min((g - 0.10) * 2.0, 0.6);
     const cur = fund.ev_ebitda;
@@ -902,6 +931,8 @@ export interface FairValueResult {
   playbook: Playbook;
   nach_herkunft: Record<string, number>;
   ev_ebitda_anchor: ReturnType<typeof evEbitdaAnchor>;
+  /** Abschreibungskorrektur des Ankers (ev_ebitda_abschreibung_v1); null im Zykliker-Modell. */
+  ev_abschreibung: EvAbschreibung | null;
 }
 
 /** Verlässlichkeit des Fair Value aus den eigenen tragenden Methoden (Werte) und dem Analystenziel als Anker (seit
@@ -1213,6 +1244,7 @@ export function fairValue(
     margin_of_safety: Math.round(mos * 1000) / 1000,
     playbook: preset,
     ev_ebitda_anchor: evEbitdaAnchor(fund, peerFunds),
+    ev_abschreibung: preset === "cyclical" ? null : evAbschreibung(fund),
     nach_herkunft: Object.fromEntries(
       Object.entries(nachHerkunft).sort((a, b) => b[1] - a[1])
         .map(([k, v]) => [k, Math.round(v * 10000) / 10000])),

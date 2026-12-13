@@ -2421,3 +2421,46 @@ Der zweite Bewertungsdurchgang des Laufs liest `kurs_cashflow` aus den Zeilen de
 - **Sektor-KBV 1,8 bei IFRS-REITs** (Buchwert zum Marktwert) ist zu großzügig: Buchwert-Methode allein GFC.PA 2,92 × Kurs, COV.PA 2,25 ×.
 
 Beide Punkte gehören in einen eigenen PR. Aufwand: Unterscheidung der Rechnungslegung, etwa 1 Tag.
+
+## 13.12.2026 · Zykliker: Zyklusmitte bei verkürzter Historie im Tief offen; Quantum offen bei offenem Fair Value (zyklus_tief_historie_v1, quantum_fv_offen_v1, Entscheidungen des Nutzers)
+
+**Anlass:** Der Nutzer fragte, warum sich Fair Value und Quantum bei SanDisk, Micron und anderen stark verändert haben. Die Prüfung trennt drei Ursachen.
+
+| Titel | Kurs | 11.12. mittags | 11.12. abends | 13.12. 11:47 | 13.12. 14:11 | Ursache |
+|---|---|---|---|---|---|---|
+| Micron | 757 | 818 | 518 | 515 | 515 | Zyklusmitte (11.12.) |
+| SanDisk | 85,6 | 113 | 77,5 | 90 | 42 | Zyklusmitte, dann Kursanker |
+| Intel | 54,7 | 40 | 40 | 47 | 20 | begründetes KBV, Abschreibungsfaktor (13.12.) |
+
+Der Composite blieb unverändert (Micron 91, SanDisk 80). Quantum folgt dem Fair Value.
+
+**Bewertung der Ursachen:**
+- **Micron: plausibel, keine Änderung.** Der Schnitt über 5 Jahre (2022–2026) enthält Boom und Einbruch. Grenze: Ein dauerhaft höheres Niveau, etwa durch KI-Speicher, sieht das Modell nicht.
+- **Intel und die übrigen Zykliker: plausibel, keine Änderung.** Im Lauf vom 13.12. haben sich 93 von 320 Zyklikern um mehr als 25 % bewegt. Firmen mit einer Eigenkapitalrendite unter den Kapitalkosten sind weniger als ihren Buchwert wert. Das feste KBV von 1,8 hatte genau sie geschönt.
+- **SanDisk: nicht plausibel.**
+  - Die Zyklusmitte stützt sich auf nur 4 Jahre (2023–2026), davon 3 mit negativer EBITDA-Marge im tiefsten Einbruch bei Flash-Speicher. Die Durchschnittsmarge beträgt 3,9 %, heute sind es 65 %.
+  - Alle eigenen Methoden liegen beim 0,07- bis 0,29-Fachen des Kurses.
+  - Der Fair Value hängt fast nur am Analystenziel (236). Ob 42 oder 90 herauskommt, entscheidet allein, ob die Kursband-Regel noch dämpft. Das kippte, als der Buchwert von 24,9 auf 7,0 fiel.
+- **Gegenprobe Beta-Deckel (0,5–2,5):** SanDisk 42,12 → 42,69, nur 4 Titel betroffen. Daran liegt es nicht; der Deckel wurde verworfen.
+
+**Regel 1, `zyklus_tief_historie_v1`:** Gilt bei weniger als 5 Jahren in der Zyklusmitte, wenn mehr als ein Jahr eine negative EBITDA-Marge hat.
+- EV/EBITDA, Ertragswert und Forward-Mischung bleiben offen.
+- Der Fair Value bleibt offen. Es gibt keine Neugewichtung aus Buchwert und Analystenziel, denn die beiden offenen Methoden tragen 60 % des Gewichts.
+- Urteil: „Daten prüfen“; Verlässlichkeit „niedrig“ mit Ursache „gesperrt“.
+- Das gemeldete Gipfel-EBITDA wäre ebenso falsch, der Fair Value läge dann bei 113.
+- Am 13.12. betroffen: nur SanDisk. Von 325 Zyklikern haben 9 nur 4 Jahre; die übrigen 8 haben höchstens ein Verlustjahr.
+- Mit 5 Jahren gilt wieder der Schnitt.
+
+**Regel 2, `quantum_fv_offen_v1`:** Ist der Fair Value offen (Kernmethoden-Ausfall oder Regel 1), bleibt auch Quantum offen, mit Grund.
+- Bisher fiel der Bewertungsteil (40 %) heraus, und die übrigen Teile wurden neu gewichtet. SanDisk stiege dadurch von 43 auf 72,7, nur weil die Bewertung fehlt (Grundsatz 8).
+- Der Composite bleibt sichtbar.
+
+**Probelauf** (Eingaben vom 13.12., main gegen Änderung):
+
+| Titel | Änderung |
+|---|---|
+| SanDisk | Fair Value 42,12 → offen; meiden → Daten prüfen; Quantum 43 → offen |
+| CABK.MC, IVZ, SBNOR.OL, SCR.PA, SDLF.L (EPS fehlt) | Quantum 48,5 / 54,8 / 62,7 / 67,4 / 51 → offen |
+| übrige Titel | keine Änderung (6857.T um 0,01, zeitabhängige Prognose) |
+
+**Grenze:** SanDisk bleibt bis zum fünften Geschäftsjahr nach der Abspaltung ohne Fair Value. Das ist voraussichtlich mit dem Abschluss im Juni 2027.

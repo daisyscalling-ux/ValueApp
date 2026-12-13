@@ -65,7 +65,7 @@ export function scannerFields(input:Fund&Row,peerRows:Row[]|null=null,riskCovera
   composite:composite===null?null:Math.round(composite),
   fair_value:blocked?null:r2(fv.fair_value),upside:r1(upside),entry:blocked?null:r2(fv.entry_price),
   quantum:blocked?null:e.q.score,target_12m:blocked?null:r2(e.kz?.ziel),
-  valuation_issues:blocked?check.issues:fv.kern_ausfall?.offen?[fv.kern_ausfall.grund]:[],
+  valuation_issues:blocked?check.issues:fv.offen_grund?[fv.offen_grund]:fv.kern_ausfall?.offen?[fv.kern_ausfall.grund]:[],
   fv_kern_ausfall:fv.kern_ausfall?{methode:'fv_kernausfall_v1',...fv.kern_ausfall}:null,
   // Zyklusmitte (zyklus_mitte_v1, seit 11.12.2026): Basis, Verschiebung und Schutzregel für Scanner und Messung.
   fv_zyklus_mitte:fv.zyklus_mitte??null,fv_kbv_zyklus:fv.kbv_zyklus??null,fv_kbv_finanz:fv.kbv_finanz??null,fv_industrie:fv.industrie??null,fv_reit_cashflow:fv.reit_cashflow??null,kurs_cashflow:istReit(e.fund)?kursCashflow(e.fund):null,fv_korrektur_schutz:fv.korrektur_schutz??null,
@@ -121,7 +121,7 @@ export function scannerFields(input:Fund&Row,peerRows:Row[]|null=null,riskCovera
   // Value-Trap-Prüfung (value_trap_signale_v1, seit 03.12.2026): nur Anzeige und Messung, ändert das Urteil nicht.
   value_trap_pruefung:(()=>{const v=valueTrapPruefung({upside:blocked?null:upside,momentum:cats.momentum??null,profil:(e.scores as Row)._health_profile??null,finanzwert:istFinanzwert(norm.sector as string|undefined,norm as Row),quelle:input._fundamental_supplement??null});
    return {method:v.method,scoreContribution:0,anzahl:v.anzahl,offen:v.offen,billig:v.billig,verdacht:v.verdacht,warnungen:v.signale.filter(x=>x.status==='warnung').map(x=>x.id),text:v.text}})(),
-  kauf_urteil:kaufUrteil({blocked,fvOffen:!!fv.kern_ausfall?.offen,fallback:fv.used_fallback,upside,quality:cats.quality??null,composite,valueTrap:!!e.scores.value_trap,streuungWarnung:fv.streuung_warnung===true}),
+  kauf_urteil:kaufUrteil({blocked,fvOffen:!!(fv.offen_grund||fv.kern_ausfall?.offen),fallback:fv.used_fallback,upside,quality:cats.quality??null,composite,valueTrap:!!e.scores.value_trap,streuungWarnung:fv.streuung_warnung===true}),
   // Seit 29.11.2026: Streuung der Methoden (höchster ÷ niedrigster Wert ohne Analystenziel), ab 4 Hinweis und kein „kauf“.
   fv_streuung:fv.methoden_streuung??null,fv_streuung_warnung:fv.streuung_warnung===true,
  };

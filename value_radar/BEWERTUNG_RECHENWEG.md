@@ -2539,3 +2539,40 @@ Titel mit offenem Fair Value und Ziel: 6 → 0. Titel ohne Ziel: 22 → 28.
   - KION (KGX.DE) führt vermutlich auch das Kundenleasing als Leasingschuld, ähnlich einer Finanzsparte; einzeln zu prüfen.
   - Siemens und drei weitere zeigen keinen Leasingposten. Wahrscheinlich ist er nur nicht aufgeschlüsselt; keine Wirkung, weil die Bewertung dieselbe Gesamtzahl nutzt.
   - Die Stichprobe ist nicht vollständig: 139 von 635 Nicht-US-Titeln außerhalb der Finanzwerte.
+
+## 13.12.2026 · DCF als Eigenkapital-Rechnung (dcf_fcfe_v1, Entscheidung des Nutzers)
+
+**Fehler im eigenen Code:** Die DCF-Basis liegt nach Zinsen, ist also ein Eigenkapital-Cashflow. Das gilt für Gewinn × Cash-Conversion und für den berichteten freien Cashflow (Yahoo). Sie wurde trotzdem mit dem WACC abgezinst und danach noch um die Nettoschulden gekürzt. Die Schulden zählten damit doppelt: einmal über den niedrigeren Zins im Nenner, einmal über den Abzug.
+
+| Regel | Wert | Begründung |
+|---|---|---|
+| Abzinsung | Eigenkapitalkosten = Zins + Beta × 5 % | passt zum Eigenkapital-Cashflow |
+| Untergrenze | Zins + 4 Pp. (ohne Tageszins 8,5 %) | unverändert (`WACC_FLOOR_SPREAD`) |
+| Abstand zum Endwachstum | ≥ 4,5 Pp. (`DCF_ABSTAND_MIN`) | unverändert |
+| Nettoschulden | kein Abzug | stecken schon in den Zinsen der Basis |
+| Schuldensperre | offen über 70 % Nettoschulden ÷ (Eigenkapitalwert + Nettoschulden) | bleibt; Eigenkapital-Cashflow hängt dann an Zinsen und Refinanzierung |
+| DCF-Diagnose | gleicher Zins (`zins_dcf`); `wacc` bleibt WACC | Checkliste ROIC > WACC |
+
+**Verworfene Variante FCFF:** Basis + Zinsen × (1 − Steuer), WACC, minus Nettoschulden. Der Zinsaufwand ist in der App nicht verdrahtet. 72 Titel hätten den DCF verloren. Median × 1,11, 32 Urteilswechsel.
+
+**Nicht geändert:** Reverse DCF und Erwartungslücke haben denselben Fehler. Sie speisen den Risikoscore, deshalb ist das eine eigene Entscheidung. EPV und EV/EBITDA rechnen auf Unternehmensebene und ziehen die Schulden zu Recht ab.
+
+**Probelauf** (1.342 Titel, Bewertungseingaben von main, 0 Fehler):
+- DCF-Wert bei 556 Titeln in beiden Ständen: Median × 1,09 (P10 0,92, P90 1,71).
+- 32 Titel haben neu einen DCF, vorher gesperrt durch die Schuldenregel oder „Eigenkapitalwert ≤ 0“. Ihr DCF liegt im Median bei 0,41 × Kurs. 0 Titel verlieren den DCF.
+- Fair Value geändert bei 533 Titeln, Median × 1,008.
+- Urteile: kauf 105 → 109, beobachten 245 → 250, meiden 964 → 955 (29 Wechsel).
+
+| Nettoschulden ÷ (Börsenwert + Nettoschulden) | Titel | DCF neu ÷ alt (Median) |
+|---|---|---|
+| Nettokasse | 131 | 0,94 |
+| unter 10 % | 188 | 1,07 |
+| 10–25 % | 166 | 1,30 |
+| über 25 % | 71 | 1,61 |
+
+**Verzerrung:**
+- Verschuldete Firmen steigen, weil der doppelte Abzug entfällt.
+- Firmen mit Nettokasse sinken leicht; ihre Zinserträge stecken schon im Gewinn.
+- Die Eigenkapitalkosten werden nicht nach Verschuldung angepasst (kein neu gehebeltes Beta). Das unterschätzt das Risiko hoch verschuldeter Firmen. Deshalb bleiben die Schuldensperre und die Modellfilter (unter 0,25 × bzw. über 4 × Kurs).
+
+Kopie: `risk_precompute/src/lib/valuation.ts` aus valueapp-cf (Branch `claude/dcf-fcfe`), Prüfsumme in `app-copies.json`.

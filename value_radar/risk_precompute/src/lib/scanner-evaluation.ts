@@ -23,7 +23,8 @@ const r2=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)?Math.round(v*100)/
  * der Risikokarte, hier offen. Kein Einfluss auf Quantum, Composite, Fair Value oder Urteil: unkalibriert, und hohe
  * Investitionen drücken den freien Cashflow (kapitalintensive Firmen erschienen sonst systematisch zu teuer).
  */
-export const EXPECTATION_GAP_METHOD='reverse_dcf_minus_revenue_growth_v1';
+/** v2 seit 13.12.2026 (reverse_dcf_fcfe_v1): Reverse DCF auf Eigenkapitalebene wie der DCF. */
+export const EXPECTATION_GAP_METHOD='reverse_dcf_minus_revenue_growth_v2';
 export function expectationGap(fund:Fund&Row,profile:string|null,blocked:boolean){
  const base={method:EXPECTATION_GAP_METHOD,scoreContribution:0 as const};
  if(blocked)return {...base,status:'Bewertungsdaten gesperrt'};

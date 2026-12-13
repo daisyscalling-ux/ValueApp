@@ -1640,10 +1640,14 @@ export function reverseDcfImpliedGrowth(fund: Fund, years?: number): number | nu
   const price = fund.price, fcf = fund.free_cashflow, shares = fund.shares_out;
   if (![price,fcf,shares].every(x=>typeof x==='number'&&Number.isFinite(x)&&x>0)) return null;
   if (price == null || fcf == null || shares == null) return null;
-  const targetEquity = price * shares + (fund.net_debt ?? 0.0);
-  // Reverse DCF bewusst mit dem Standardsteuersatz 21 % (V.tax_rate): Er speist die Erwartungslücke im Risikoscore; eine
-  // Änderung dort ist eine eigene Entscheidung (Stand 12.12.2026, oecd_cit_isin_v1 nur im Fair Value).
-  let r = wacc(fund.beta, fund.market_cap, fund.total_debt, undefined, riskFree(fund));
+  // Reverse DCF als Eigenkapital-Rechnung (reverse_dcf_fcfe_v1, seit 13.12.2026, Entscheidung des Nutzers), wie der DCF
+  // (dcf_fcfe_v1): Die Basis (Gewinn × Cash-Conversion bzw. berichteter freier Cashflow) liegt nach Zinsen. Bis 13.12. war das
+  // Ziel Börsenwert + Nettoschulden und der Zins der WACC: Schulden zählten doppelt, verschuldete Firmen mussten zu stark
+  // wachsen (Verschuldung > 25 %: vorausgesetztes Wachstum im Median 5,4 Pp. zu hoch). Jetzt Ziel = Börsenwert, Abzinsung mit
+  // den Eigenkapitalkosten (Untergrenze Zins + WACC_FLOOR_SPREAD). Mindestabstand zum Endwachstum bleibt 4 Pp.
+  const targetEquity = price * shares;
+  const rf = riskFree(fund);
+  let r = Math.max(rf.value + (fund.beta ?? V.default_beta) * V.equity_risk_premium, rf.floor);
   const gTerm = terminalGrowth(fund).value;
   if (r - gTerm < 0.04) r = gTerm + 0.04;
   const yrs = years ?? V.projection_years;

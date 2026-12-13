@@ -55,9 +55,11 @@ export interface Fund {
   /** Datenbasierte Zyklik der Pipeline (cf_universum.json: cyclicality), Pruefung in dataCyclical. */
   _cyclicality?: { method?: string; margins?: number[]; cv?: number; cyclical?: boolean;
     /** Jahresreihe (zyklus_jahresreihe_v1, seit 11.12.2026), Basis der Zyklusmitte. */
-    history?: { method?: string; rows?: { year: number; revenue?: number | null; ebitda?: number | null; ebitda_margin?: number | null }[] } | null } | null;
+    history?: { method?: string; rows?: { year: number; revenue?: number | null; ebitda?: number | null; ebitda_margin?: number | null; net_margin?: number | null }[] } | null } | null;
   /** Intern: Fair Value ohne Zyklusmitte (Schutzregel in fairValue). */
   _zyklus_roh?: boolean;
+  /** Interner Vergleichslauf der Zykliker-Korrekturschutzregel (zyklus_korrektur_schutz_v1): KBV fest 1,8, ohne Abschreibungsfaktor. */
+  _korrektur_roh?: boolean;
   /** Gepruefte Volatilitaet (letzte 252 Handelstage, annualisiert) aus der bereinigten Kurshistorie des Risikoscores. */
   _measured_vol?: { vol: number; last: string; observations: number; short: boolean } | null;
   /** Herkunft der Cash-Conversion (cash-conversion.ts), z. B. '5 Geschaeftsjahre bis 2025-12-31, ROIC'. */
@@ -704,7 +706,11 @@ export function evEbitdaAnchor(fund: Fund, peerFunds: Fund[] | null): { source: 
  *  0 < EBIT ≤ EBITDA); die Universumszeilen tragen kein EBIT, daher keine Peer-Anteile. Ohne EBIT kein Faktor (gekennzeichnet);
  *  EBIT ≤ 0 ergibt den Mindestfaktor. Höchstfaktor 1,0 (nur Abschlag): EV/EBITDA lag im Probelauf vom 12.12. auch bei
  *  Abschreibungsanteil < 15 % im Median 21 % über den übrigen Methoden; ein Aufschlag hätte anlagenarme Firmen zusätzlich
- *  geschönt (Streuung 77 von 93 schlechter). Nicht im Zykliker-Modell (eigene Zyklusmitte, Deckel 8,5×). */
+ *  geschönt (Streuung 77 von 93 schlechter).
+ *  Zykliker seit 13.12.2026 (ev_abschreibung_zykliker_v1, Entscheidung des Nutzers): derselbe Faktor auf das gedeckelte
+ *  Multiple (min(Anker, 8,5) × Faktor) zur Zyklusmitte; Anteil aus dem gemeldeten EBIT/EBITDA. Befund: EV/EBITDA ÷ Ertragswert
+ *  1,17 bei Anteil < 20 %, 1,81 über 50 % (325 Zykliker, Eingaben 12.12.). */
+export const EV_DA_ZYKLIKER_METHOD = "ev_abschreibung_zykliker_v1";
 export const EV_DA_METHOD = "ev_ebitda_abschreibung_v1", EV_DA_FAKTOR_MIN = 0.5, EV_DA_FAKTOR_MAX = 1.0;
 export const DA_ANTEIL_SEKTOR: Record<string, number> = {
   "Basic Materials": 0.344, "Communication Services": 0.472, "Consumer Cyclical": 0.251, "Consumer Defensive": 0.218,
@@ -729,19 +735,22 @@ export function multipleEvEbitda(
   fund: Fund, peerFunds: Fund[] | null, preset: Playbook = "quality",
 ): number | null {
   const cyclical = preset === "cyclical";
+  // Seit 13.12.2026 (ev_abschreibung_zykliker_v1): Abschreibungsanteil aus den gemeldeten Werten (EBIT/EBITDA desselben
+  // Abschlusses), vor der Zyklusmitte; zyklusFund ersetzt nur das EBITDA, EBIT ÷ EBITDA-Mitte wäre eine Mischung.
+  const daFaktor = cyclical && fund._korrektur_roh ? 1 : evAbschreibung(fund).faktor;
   if (cyclical) fund = zyklusFund(fund, preset);
   const shares = fund.shares_out, ebitda = fund.ebitda;
   if (fund.net_debt == null) return null;
   if (!shares || !ebitda || ebitda <= 0) return null;
   let target = evEbitdaAnchor(fund, peerFunds).value;
   if (!cyclical) {
-    target *= evAbschreibung(fund).faktor;
+    target *= daFaktor;
     const g = fund.revenue_growth ?? 0;
     if (g > 0.10) target *= 1 + Math.min((g - 0.10) * 2.0, 0.6);
     const cur = fund.ev_ebitda;
     if (cur && cur > 0) target = 0.6 * target + 0.4 * Math.min(cur, 2.5 * target);
   } else {
-    target = Math.min(target, 8.5);
+    target = Math.min(target, 8.5) * daFaktor;
   }
   const equity = target * ebitda - (fund.net_debt ?? 0.0);
   return equity > 0 ? equity / shares : null;
@@ -763,6 +772,54 @@ export function epv(fund: Fund, _preset: Playbook = "quality"): number | null {
 }
 
 /** multiplePb - Kurs-Buchwert-Verfahren. 1:1 aus valuation.multiple_pb. */
+/** Begründetes KBV für Zykliker (kbv_zyklus_v1, seit 13.12.2026, Entscheidung des Nutzers). Vorher fest 1,8 × Buchwert,
+ *  unabhängig von der Rendite: KBV-Wert ÷ übrige Methoden 1,96 bei EKR < 5 %, 0,72 bei EKR > 20 % (325 Zykliker, 12.12.).
+ *  Jetzt Ziel-KBV = EKR zur Zyklusmitte ÷ Eigenkapitalkosten (Gordon ohne Wachstum), begrenzt auf KBV_ZYKLUS_MIN–MAX.
+ *  EKR zur Zyklusmitte = Ø Jahresgewinn (Nettomarge × Umsatz) der jüngsten ZM_MIN_JAHRE–ZM_JAHRE aufeinanderfolgenden
+ *  Geschäftsjahre der geprüften Jahresreihe (zyklus_jahresreihe_v1) ÷ aktuelles Eigenkapital (Buchwert je Aktie × Aktien).
+ *  Abgeleitet und gekennzeichnet: Das Eigenkapital früherer Jahre fehlt, ein seither gewachsenes Eigenkapital senkt die EKR.
+ *  Eigenkapitalkosten = risikoloser Zins (riskFree) + Beta × Marktprämie, mindestens Zins + WACC_FLOOR_SPREAD wie im DCF.
+ *  Ohne Reihe bleibt das KBV offen. */
+export const KBV_ZYKLUS_METHOD = "kbv_zyklus_v1", KBV_ZYKLUS_MIN = 0.5, KBV_ZYKLUS_MAX = 3.0, KBV_ZYKLUS_ALT = 1.8;
+export type KbvZyklus = { methode: typeof KBV_ZYKLUS_METHOD; kbv: number | null; ekr_mitte: number | null; ek_kosten: number | null;
+  jahre: number | null; von: number | null; bis: number | null; grund: string | null };
+export function kbvZyklus(fund: Fund, heute = new Date()): KbvZyklus {
+  const offen = (grund: string, x: Partial<KbvZyklus> = {}): KbvZyklus => ({ methode: KBV_ZYKLUS_METHOD, kbv: null, ekr_mitte: null, ek_kosten: null, jahre: null, von: null, bis: null, grund, ...x });
+  const bvps = fund.book_value_ps, sh = fund.shares_out;
+  if (!(typeof bvps === "number" && bvps > 0) || !(typeof sh === "number" && sh > 0)) return offen("Buchwert oder Aktienzahl fehlt");
+  const h = fund._cyclicality?.history;
+  if (!h || h.method !== ZYKLUS_REIHE_METHODE || !Array.isArray(h.rows)) return offen("Gewinnreihe fehlt");
+  const rows = [...h.rows].filter((r) => r && Number.isInteger(r.year)).sort((a, b) => b.year - a.year);
+  const ni: number[] = [], jahre: number[] = [];
+  for (const r of rows) {
+    if (jahre.length && r.year !== jahre[jahre.length - 1] - 1) break;
+    const m = r.net_margin, u = r.revenue;
+    if (typeof m !== "number" || !Number.isFinite(m) || typeof u !== "number" || !(u > 0)) break;
+    if (Math.abs(m) > 1) return offen(`Nettomarge ${r.year} außerhalb von ±100 %`);
+    ni.push(m * u); jahre.push(r.year);
+    if (ni.length >= ZM_JAHRE) break;
+  }
+  if (ni.length < ZM_MIN_JAHRE) return offen(`Jahresgewinn für weniger als ${ZM_MIN_JAHRE} aufeinanderfolgende Jahre`);
+  if (jahre[0] < heute.getUTCFullYear() - ZM_MAX_ALTER) return offen(`jüngstes Geschäftsjahr der Reihe (${jahre[0]}) älter als ${ZM_MAX_ALTER} Jahre`);
+  const ekr = ni.reduce((a, b) => a + b, 0) / ni.length / (bvps * sh);
+  // Untergrenze wie im DCF (Zins + WACC_FLOOR_SPREAD): ohne sie ergaben niedrige Zinsen und Betas 3 % (Oji) und ein
+  // Ziel-KBV 1,8 bei 5 % Rendite (Probelauf 13.12.).
+  const rfx = riskFree(fund), coe = Math.max(rfx.value + (fund.beta ?? V.default_beta) * V.equity_risk_premium, rfx.floor);
+  const r3 = (x: number) => Math.round(x * 1000) / 1000;
+  const roh = ekr / coe, kbv = Math.max(KBV_ZYKLUS_MIN, Math.min(KBV_ZYKLUS_MAX, roh));
+  return { methode: KBV_ZYKLUS_METHOD, kbv: r3(kbv), ekr_mitte: r3(ekr), ek_kosten: r3(coe), jahre: ni.length, von: jahre[jahre.length - 1], bis: jahre[0],
+    grund: roh < KBV_ZYKLUS_MIN ? "unter Mindest-KBV begrenzt" : roh > KBV_ZYKLUS_MAX ? "über Höchst-KBV begrenzt" : null };
+}
+
+/** Schutzregel der Zykliker-Korrekturen (zyklus_korrektur_schutz_v1, seit 13.12.2026, Entscheidung des Nutzers).
+ *  Begründetes KBV (kbv_zyklus_v1) und Abschreibungsfaktor (ev_abschreibung_zykliker_v1) verschieben einzelne Methoden.
+ *  Fällt eine gesenkte Methode dadurch aus dem Kursband, stieg der Fair Value (Probelauf 13.12.: 15 von 29 Anstiegen über 15 %,
+ *  Shin-Etsu × 2,35, Micron 517 → 650 $). Wie bei der Zyklusmitte: Senken die Korrekturen nur, gilt höchstens der Fair Value
+ *  ohne sie (KBV fest 1,8, Faktor 1); heben sie nur an, mindestens dieser. Bei gemischter Richtung kein Schutz (gekennzeichnet). */
+export const KORREKTUR_SCHUTZ_METHOD = "zyklus_korrektur_schutz_v1";
+export type KorrekturSchutz = { methode: typeof KORREKTUR_SCHUTZ_METHOD; richtung: "senkt" | "hebt" | "gemischt" | "keine";
+  fv_ohne: number | null; geschuetzt: boolean; gesenkt: string[]; angehoben: string[] };
+
 export function multiplePb(fund: Fund, preset: Playbook = "quality"): number | null {
   let bvps = fund.book_value_ps;
   if ((!bvps || bvps <= 0) && preset === "financial") {
@@ -770,8 +827,8 @@ export function multiplePb(fund: Fund, preset: Playbook = "quality"): number | n
     if (price && pb && pb > 0) bvps = price / pb;
   }
   if (!bvps || bvps <= 0) return null;
-  const targetPb = preset === "cyclical" ? 1.8 : sectorAnchor(fund, SECTOR_PB);
-  return targetPb * bvps;
+  if (preset === "cyclical") { if (fund._korrektur_roh) return KBV_ZYKLUS_ALT * bvps; const k = kbvZyklus(fund).kbv; return k === null ? null : k * bvps; }
+  return sectorAnchor(fund, SECTOR_PB) * bvps;
 }
 
 /** analystTarget - Analysten-Konsensziel, plausibilitaetsgeprueft (0.3-3.5x Kurs). */
@@ -881,6 +938,10 @@ export interface FairValueResult {
   kern_ausfall: ReturnType<typeof kernAusfall>;
   /** Zyklusmitte (zyklus_mitte_v1): nur bei Zyklikern, sonst null. */
   zyklus_mitte: ZyklusMitte | null;
+  /** Begründetes KBV der Zykliker (kbv_zyklus_v1), sonst null. */
+  kbv_zyklus: KbvZyklus | null;
+  /** Schutzregel der Zykliker-Korrekturen (zyklus_korrektur_schutz_v1), sonst null. */
+  korrektur_schutz: KorrekturSchutz | null;
   lifecycle: PhaseResult;
   method_weights: Record<string, number>;
   core_methods: Record<string, number>;
@@ -1137,6 +1198,25 @@ export function fairValue(
     zm.fv_ohne = ohne; zm.geschuetzt = false;
     if (fv !== null && ohne !== null && ((zm.richtung === "abwaerts" && fv > ohne) || (zm.richtung === "aufwaerts" && fv < ohne))) { fv = ohne; zm.geschuetzt = true; }
   }
+  // Korrektur-Schutz (zyklus_korrektur_schutz_v1): Vergleichslauf ohne begründetes KBV und ohne Abschreibungsfaktor.
+  let korrekturSchutz: KorrekturSchutz | null = null;
+  if (preset === "cyclical" && !fund._korrektur_roh) {
+    const rohFund = { ...fund, _korrektur_roh: true };
+    const roh = fairValue(rohFund, peerFunds, preset, phase);
+    const alt: Record<string, number | null> = { pb: multiplePb(rohFund, preset), ev_ebitda: multipleEvEbitda(rohFund, peerFunds, preset) };
+    const gesenkt: string[] = [], angehoben: string[] = [];
+    for (const k of ["pb", "ev_ebitda"]) {
+      const a = alt[k] !== null && (alt[k] as number) > 0 ? alt[k] : null, b = methods[k] !== null && (methods[k] as number) > 0 ? methods[k] : null;
+      const va = typeof a === "number" && Number.isFinite(a) ? a : null, vb = typeof b === "number" && Number.isFinite(b) ? b : null;
+      if (va === null && vb === null) continue;
+      if (vb === null || (va !== null && vb < va * (1 - 1e-9))) gesenkt.push(k); else if (va === null || vb > va * (1 + 1e-9)) angehoben.push(k);
+    }
+    const richtung: KorrekturSchutz["richtung"] = gesenkt.length && angehoben.length ? "gemischt" : gesenkt.length ? "senkt" : angehoben.length ? "hebt" : "keine";
+    const ohne = roh.fair_value;
+    let geschuetzt = false;
+    if (fv !== null && ohne !== null && ((richtung === "senkt" && fv > ohne) || (richtung === "hebt" && fv < ohne))) { fv = ohne; geschuetzt = true; }
+    korrekturSchutz = { methode: KORREKTUR_SCHUTZ_METHOD, richtung, fv_ohne: ohne, geschuetzt, gesenkt, angehoben };
+  }
   const ohneAnalyst = Object.entries(raw).filter(([k]) => k !== "analyst").map(([, v]) => v);
   const streuung = ohneAnalyst.length >= 2 ? Math.max(...ohneAnalyst) / Math.min(...ohneAnalyst) : null;
 
@@ -1215,6 +1295,8 @@ export function fairValue(
   return {
     kern_ausfall: ausfall,
     zyklus_mitte: zm,
+    kbv_zyklus: preset === "cyclical" ? kbvZyklus(fund) : null,
+    korrektur_schutz: korrekturSchutz,
     lifecycle: phase, method_weights: weights, core_methods: core, used_fallback: usedFallback,
     fair_value: fv ? Math.round(fv * 100) / 100 : null,
     upside_pct: upside !== null ? Math.round(upside * 10) / 10 : null,
@@ -1244,7 +1326,7 @@ export function fairValue(
     margin_of_safety: Math.round(mos * 1000) / 1000,
     playbook: preset,
     ev_ebitda_anchor: evEbitdaAnchor(fund, peerFunds),
-    ev_abschreibung: preset === "cyclical" ? null : evAbschreibung(fund),
+    ev_abschreibung: evAbschreibung(fund),
     nach_herkunft: Object.fromEntries(
       Object.entries(nachHerkunft).sort((a, b) => b[1] - a[1])
         .map(([k, v]) => [k, Math.round(v * 10000) / 10000])),

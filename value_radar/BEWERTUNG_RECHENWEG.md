@@ -2488,3 +2488,54 @@ Der Composite blieb unverändert (Micron 91, SanDisk 80). Quantum folgt dem Fair
 | übrige Titel | keine Änderung (6532.T, 6857.T Fair Value um 0,01, zeitabhängige Prognose) |
 
 Titel mit offenem Fair Value und Ziel: 6 → 0. Titel ohne Ziel: 22 → 28.
+
+## 13.12.2026 · Messung Verlässlichkeit, EV/EBITDA und Leasing nach IFRS 16 (ohne Methodenänderung)
+
+**Anlass:** Fragen des Nutzers, warum so viele Fair Values nur „mittel“ verlässlich sind, ob EV/EBITDA als Methode taugt und ob Leasing die Schulden verzerrt. Grundlage: Probelauf mit main-Stand auf den Eingaben vom 13.12. (1.342 Titel).
+
+**1. Verlässlichkeit:** hoch 386, mittel 870, niedrig 86.
+- **Methoden zu weit auseinander (657 Titel):** Bei 448 läge die Spanne ohne eine einzige treibende Methode bei höchstens 35 %. Bei 185 Titeln gibt es nur zwei eigene Methoden, ein Treiber ist nicht bestimmbar. Echter Dissens auch ohne Treiber besteht bei 24.
+- **Häufigste Treiber (Wert ÷ Kurs im Median):**
+  - Quality, EV/EBITDA hoch: 100 Titel; EV/EBITDA 0,98, übrige Methoden 0,57.
+  - Quality, DCF tief: 55.
+  - Quality, begründetes KGV tief: 54, dazu 89 mit nur zwei Methoden.
+  - Finanzwerte, Forward-KGV hoch: 42.
+  - Zykliker, EV/EBITDA hoch: 33.
+  - Zykliker, Ertragswert tief: 30.
+- **Keine regionale Häufung:** Spanne als Ursache bei 49 % der US-Titel, 49 % Europa und übrige, 44 % Japan.
+- **Zu wenige Methoden (258 Titel),** je Titel nach Hauptursache:
+  - wirtschaftlich 94 (freier Cashflow ≤ 0, Wert nach Nettoschulden ≤ 0, EPS ≤ 0);
+  - eigene Regel 80 (Gewinneinbruch oder Nettoschulden > 70 % im DCF, KGV-Sperre, Konsensprüfung, Ertragswert nicht nachweislich zyklisch);
+  - nur Kursband (berechnet, aber verworfen oder gedämpft) 57;
+  - fehlende Daten 27, davon 14 Finanzwerte ohne prüfbaren Konsens.
+- Grenze: Bei Buchwert (15) und Ertragswert (23) ist „wirtschaftlich“ aus den Eingaben abgeleitet, nicht einzeln geprüft.
+
+**2. EV/EBITDA:** Die einzige marktrelative Methode, über die Peers und 40 % des heutigen Multiples.
+- 656 Titel außerhalb der Zykliker: EV/EBITDA ÷ Kurs im Median 0,94, übrige eigene Methoden 0,65.
+- Probe ohne den Anteil des heutigen Multiples:
+  - Median 0,94 → 0,90; Werte zwischen 0,8 und 1,25 × Kurs: 52 % → 32 %.
+  - Fair Value ÷ Kurs im Median 0,904 → 0,906; 14 Urteile wechseln.
+  - Verlässlichkeit gemischt: 77 mittel → hoch, 46 hoch → mittel, niedrig 86 → 100.
+- Die Nähe zum Kurs kommt also vor allem von den Peers. Die Spanne zeigt einen echten Konflikt zwischen relativer und absoluter Bewertung.
+- **Entscheidung des Nutzers:** EV/EBITDA bleibt, das heutige Multiple bleibt. Sie schon heute ausgeschlossen bei Banken, Versicherern und REITs, bei EBITDA ≤ 0 und bei Wert nach Schulden ≤ 0. Für Konzerne mit Finanzsparte gilt der Industriewert nur als Kontext.
+- **Verzerrung (Grundsatz 8):** Ohne EV/EBITDA bliebe nur die vorsichtige absolute Sicht; schon heute steht bei 1.008 von 1.342 Titeln „meiden“.
+
+**3. Leasing nach IFRS 16 außerhalb der USA:** Stichprobe von 139 Titeln (99 aus Handel, Transport, Konsumdienstleistung, Kommunikation und Gesundheitsdiensten, 40 zufällig). Jahresbilanz von Yahoo am 13.12. abgerufen.
+
+| Befund | Titel |
+|---|---|
+| Schulden der Bewertung = Yahoo „Total Debt“ (Abweichung ≤ 3 %) | 136 von 136 mit Wert |
+| „Total Debt“ = Finanzschulden + Leasing (±5 %) | 112 von 113 mit Leasingposten |
+| kein Leasingposten ausgewiesen | 23, davon 19 japanische Bilanzen nach J-GAAP |
+| „Total Debt“ fehlt bei Yahoo | 3 |
+
+- **IFRS:** Die Leasingkosten fehlen im EBITDA, die Leasingschulden zählen zu den Nettoschulden. Das ist stimmig, weder doppelt noch fehlend.
+- **J-GAAP:** Operatives Leasing steht nicht in der Bilanz, die Miete steckt im EBITDA. Das ist ebenfalls stimmig.
+- **USA:** unverändert über `us_operating_lease_v2`. Bei offener Einordnung zählt das Leasing doppelt; das ist konservativ.
+- Leasing beträgt im Median 4,2 % des Unternehmenswerts (Näherung: Börsenwert plus Nettoschulden). Hoch ist der Anteil bei Sainsbury, Kingfisher, TUI und Whitbread, dort korrekt als Schuld erfasst.
+- **Ergebnis:** Keine Leasingregel für IFRS-Firmen.
+- **Grenzen:**
+  - Bei den Vergleichsfirmen für EV/EBITDA stehen IFRS- und US-Bilanzen nebeneinander. Das betrifft die Vergleichbarkeit, nicht die Zählung.
+  - KION (KGX.DE) führt vermutlich auch das Kundenleasing als Leasingschuld, ähnlich einer Finanzsparte; einzeln zu prüfen.
+  - Siemens und drei weitere zeigen keinen Leasingposten. Wahrscheinlich ist er nur nicht aufgeschlüsselt; keine Wirkung, weil die Bewertung dieselbe Gesamtzahl nutzt.
+  - Die Stichprobe ist nicht vollständig: 139 von 635 Nicht-US-Titeln außerhalb der Finanzwerte.

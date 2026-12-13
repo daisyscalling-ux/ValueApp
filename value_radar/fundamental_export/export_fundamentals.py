@@ -8,6 +8,7 @@ from operating_lease import operating_lease
 from eps_zweitquelle import edinet_einsetzen,roic_einsetzen,roic_zeilen,gewinn_edinet_einsetzen,EDINET_DATEI
 import schulden as SCHULDEN
 import eps_pruefung as EPS_PRUEFUNG
+import split_basis as SPLIT_BASIS
 import eps_zweitquelle as EPS_ZWEIT
 UTC=dt.timezone.utc
 def stamp(): return dt.datetime.now(UTC).isoformat()
@@ -1136,9 +1137,9 @@ def schulden_nachtragen(rows,out,index):
   try:data=json.loads((out/fn).read_text(encoding='utf-8'))
   except ValueError:continue
   vorher=json.dumps(data,sort_keys=True)
-  data=ps_eps_nachtragen(eps_pruefen(schulden_einsetzen(gewinn_edinet_einsetzen(data,_edinet_doc(),row.get('isin')),row)))
+  data=SPLIT_BASIS.reihe(ps_eps_nachtragen(eps_pruefen(SPLIT_BASIS.jahresabschluss(schulden_einsetzen(gewinn_edinet_einsetzen(data,_edinet_doc(),row.get('isin')),row)))))
   if json.dumps(data,sort_keys=True)!=vorher:save(out/fn,data);n+=1
- print(f'Gesamtschulden, EDINET-Gewinn, EPS-Prüfung und EPS je Aktie nachgetragen: {n}')
+ print(f'Gesamtschulden, EDINET-Gewinn, Split-Basis, EPS-Prüfung und EPS je Aktie nachgetragen: {n}')
  return n
 def main():
  ap=argparse.ArgumentParser(); ap.add_argument('--universe',default='daten/cf_universum.json');ap.add_argument('--out',default='daten/fundamentals');ap.add_argument('--symbols',default='');ap.add_argument('--budget-min',type=float,default=120);ap.add_argument('--child');ap.add_argument('--result');args=ap.parse_args()
@@ -1199,8 +1200,10 @@ def main():
    data=gewinn_edinet_einsetzen(data,_edinet_doc(),row.get('isin'))
    data=roic_einsetzen(data,roic_zeilen)
    data=schulden_einsetzen(data,row)
+   data=SPLIT_BASIS.jahresabschluss(data)   # split_basis_v1 (13.12.2026): Aktienbasis des Kurses, nur mit Beleg
    data=eps_pruefen(data)
    data=ps_eps_nachtragen(data,old)
+   data=SPLIT_BASIS.reihe(data)
    data=per_share_archivieren(data,old)
    index['annualSupply'][symbol]={**annual_supply_status(data,time.time()),'checkedAt':stamp()}
    save(dest,data);index['listings'][symbol]=filename;index['failures'].pop(symbol,None);success+=1

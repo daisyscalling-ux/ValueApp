@@ -151,7 +151,7 @@
   {
    "app": "src/lib/scanner-evaluation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/scanner-evaluation.ts",
-   "sha256": "88665f3872fe1fee8c166a7f26ece8240f605e095e5238c82e50e6bd5c5f1e73"
+   "sha256": "e3dd4ff6187d2087ddd3575a69f57d3f057fc6a333d67e1af8af6ac634bf8e66"
   },
   {
    "app": "src/lib/scanner-stand.ts",

@@ -2539,3 +2539,22 @@ Titel mit offenem Fair Value und Ziel: 6 → 0. Titel ohne Ziel: 22 → 28.
   - KION (KGX.DE) führt vermutlich auch das Kundenleasing als Leasingschuld, ähnlich einer Finanzsparte; einzeln zu prüfen.
   - Siemens und drei weitere zeigen keinen Leasingposten. Wahrscheinlich ist er nur nicht aufgeschlüsselt; keine Wirkung, weil die Bewertung dieselbe Gesamtzahl nutzt.
   - Die Stichprobe ist nicht vollständig: 139 von 635 Nicht-US-Titeln außerhalb der Finanzwerte.
+
+## 13.12.2026 · „kauf“ nur bei Kurs ≤ Einstieg (kauf_einstieg_v1, Entscheidung des Nutzers)
+
+**Befund:** 37 von 105 „kauf“-Titeln lagen über ihrem eigenen Einstieg (Fair Value × (1 − Sicherheitsabschlag)), im Median 10 % darüber. Die Regel verlangte nur 10 % Abstand, der Abschlag liegt aber je Modell bei 18–35 % plus Risikoaufschlägen.
+
+| Regel | vorher | jetzt |
+|---|---|---|
+| kauf | Abstand ≥ 10 %, Qualität ≥ 55, Firmenprofil ≥ 55, keine Value-Trap | zusätzlich Kurs ≤ Einstieg (Gleichstand zählt) |
+| Kurs über Einstieg | kauf möglich | höchstens „beobachten“ |
+| Kurs oder Einstieg offen/ungültig | – | kein „kauf“ |
+| beobachten, meiden | unverändert | unverändert |
+
+**Probelauf** (1.342 Titel, Eingaben von main): kauf 105 → 68, beobachten 245 → 282, meiden 964 unverändert. Genau 37 Wechsel kauf → beobachten (Quality 17, Zykliker 9, Finanz 8, Inflection 3).
+
+**Verworfen:** halber Abschlag (kauf 99, zweite Schwelle neben dem angezeigten Einstieg) und angezeigter Abstand ≥ Abschlag ÷ (1 − Abschlag) (kauf 69, nutzt bei gedeckeltem Fair Value das Analystenziel: Marvell).
+
+**Verzerrung:** Titel mit hohem Abschlag (Zykliker, hohe Verschuldung, negativer FCF) brauchen mehr Abstand, wie der Abschlag es vorsieht. Der Abschlag selbst ist nicht kalibriert.
+
+Kopie: `risk_precompute/src/lib/scanner-evaluation.ts` aus valueapp-cf (Branch `claude/kauf-einstieg`), Prüfsumme in `app-copies.json`.

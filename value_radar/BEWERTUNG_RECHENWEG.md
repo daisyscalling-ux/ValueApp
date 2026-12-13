@@ -1614,6 +1614,71 @@ Bisher zog ein zusammengebrochener Cashflow- oder Ertragswert den Median nach un
 - Angepasst: `tests/kgv-anteilig-median.test.mjs` (z³ statt z²).
 - App: `npm test` 708 OK.
 
+## 13.12.2026 · Abschreibungskorrektur des EV/EBITDA-Ankers (ev_ebitda_abschreibung_v1, Entscheidung des Nutzers)
+
+**Anlass:** Ursachen-Audit der Verlässlichkeit vom 13.12. Im Quality-Modell war EV/EBITDA die häufigste Methode am oberen Ende der Spanne (114 Titel). Der Abstand wuchs mit dem Anteil der Abschreibungen am EBITDA:
+
+| Abschreibungsanteil | < 15 % | 15–25 % | 25–35 % | 35–50 % | > 50 % |
+|---|---|---|---|---|---|
+| EV/EBITDA ÷ übrige Methoden (Median) | 1,21 | 1,35 | 1,52 | 1,68 | 1,94 |
+
+EBITDA überzeichnet bei hoher Kapitalintensität die Ertragskraft. Der Anker (Peers und Sektortabelle) sah das nicht.
+
+**Regel:**
+- Ankermultiple × (1 − eigener Anteil) ÷ (1 − Sektoranteil). Das entspricht EV/EBIT gegen dieselbe Vergleichsbasis.
+- Eigener Anteil = 1 − EBIT/EBITDA. Sektoranteile (`DA_ANTEIL_SEKTOR`) = Median im Universum, Eingaben 12.12.2026, 1.143 Titel mit 0 < EBIT ≤ EBITDA. Real Estate hatte keine Stichprobe und nutzt `_default` (26,1 %).
+- Faktor begrenzt auf 0,5–1,0 (`EV_DA_FAKTOR_MIN/MAX`): **nur Abschlag**.
+- EBIT fehlt oder EBITDA ≤ 0: Faktor 1, Grund „EBIT fehlt, Anker ohne Abschreibungskorrektur“. Keine Schätzung.
+- EBIT ≤ 0: Mindestfaktor 0,5.
+- Nicht im Zykliker-Modell (eigene Zyklusmitte, Deckel 8,5×).
+- Die Universumszeilen tragen kein EBIT, daher keine Peer-Anteile, nur die Sektortabelle.
+- Ausgabe: `fv_ev_abschreibung` (Methode, Faktor, Anteil, Referenz, Sektor, Grund). Die Einzelanalyse zeigt die Zeile unter dem EV/EBITDA-Anker, bei fehlendem Anteil gelb.
+
+**Warum nur Abschlag:** Der erste Probelauf mit 0,5–1,5 verschlechterte die Streuung bei anlagenarmen Firmen (< 15 %: 77 schlechter, 16 besser). EV/EBITDA lag dort schon vorher 21 % über den übrigen Methoden. Ein Aufschlag hätte anlagenarme Firmen zusätzlich geschönt.
+
+**Probelauf** (Eingaben `bewertung-eingaben-49007689100`, 1.342 Titel, main gegen diese Änderung):
+
+| | Titel |
+|---|---|
+| Faktor im Band (< 1) | 424 |
+| nur Abschlag, Faktor 1 | 398 |
+| EBIT fehlt, Faktor 1 | 140 |
+| unter Mindestfaktor begrenzt | 48 |
+| EBIT ≤ 0, Faktor 0,5 | 7 |
+| Fair Value geändert (361 Quality, 4 Inflection) | 365 |
+| sinkt / steigt | 345 / 20 |
+| Median / Mittel der Änderung | −3,7 % / −5,7 % |
+| unter −15 % / über +15 % | 44 / 7 |
+| Urteil „beobachten“ → „meiden“ | 7 |
+| nicht verlässlich → verlässlich / umgekehrt | 30 / 13 |
+
+| Verlässlichkeit | hoch | mittel | niedrig |
+|---|---|---|---|
+| main | 360 | 863 | 119 |
+| neu | 374 | 866 | 102 |
+
+Streuung der Methoden (Median) je Abschreibungsanteil:
+
+| Anteil | Titel | vorher | nachher | besser / schlechter |
+|---|---|---|---|---|
+| < 15 % | 213 | 1,81 | 1,81 | 0 / 0 |
+| 15–25 % | 179 | 1,78 | 1,77 | 16 / 0 |
+| 25–35 % | 149 | 2,05 | 1,96 | 70 / 10 |
+| 35–50 % | 180 | 2,21 | 1,96 | 113 / 8 |
+| > 50 % | 106 | 2,33 | 1,96 | 63 / 11 |
+
+- Größte Rückgänge: Pegasystems (P) −52 % (Faktor 0,5), Enel −38 %, Avolta −38 %, WPP −35 %.
+- Microsoft 452,78 → 448,26 $; AT&T 40,34 → 39,46 $ (hoch → mittel). Micron unverändert (Zykliker).
+- **Anstiege trotz Abschlag (20):** Zwei Mechanismen der bestehenden Gewichtung:
+  - OMC, Twilio: Der niedrigere EV/EBITDA-Wert rückt weiter von den übrigen Methoden weg und verliert über den Medianabstand Gewicht (`median_bandanteil_v1`).
+  - Carrefour +98 %: Der EV/EBITDA-Wert sinkt von 4,6× auf 3× Kurs und rückt damit vom Bandfaktor 0 auf 0,41. Die Eingaben sind auffällig (EV/EBITDA 1,85, Buchwert-Methode 62 € bei Kurs 13,55 €). Offener Datenpunkt, nicht Teil dieser Änderung.
+
+**Verzerrung:** Die Regel trifft kapitalintensive Branchen (Versorger, Telekom, Handel, Werbeagenturen mit Leasing): Sie werden niedriger bewertet. Das ist gewollt, weil Abschreibungen echte Reinvestition sind. Anlagenarme Firmen bekommen keinen Aufschlag und bleiben damit eher zu hoch, wie vorher. Leasing nach IFRS 16 erhöht EBITDA und Abschreibungen; die Regel behandelt es wie eigene Anlagen. Die Sektortabelle ist ein Stichtagsmedian und keine Kalibrierung.
+
+**Grenzen:** Keine Peer-Anteile (EBIT fehlt im Universum). 140 Titel ohne EBIT bleiben unkorrigiert und gekennzeichnet. Zykliker unverändert, ihr EV/EBITDA-Problem (44 Titel am unteren Ende) bleibt offen.
+
+**Tests:** `tests/ev-abschreibung.test.mjs` (valueapp-cf, 12): kapitalintensiv, anlagenarm ohne Aufschlag, genau Sektoranteil, Mindestfaktor, EBIT ≤ 0, EBIT fehlt/nicht endlich, EBITDA ≤ 0, EBIT > EBITDA, unbekannter Sektor, Faktor stets in [0,5; 1,0], Wirkrichtung im Quality-Modell, keine Wirkung bei Zyklikern. `npm test` 720 OK, Build OK, tsc unverändert 1.013.
+
 ## 12.12.2026 · Probelauf für Fair-Value-Änderungen (bewertung_eingaben_v1, Entscheidung des Nutzers)
 
 **Anlass:** Die Prüfung des Rechenwegs vom 12.12.2026 fand mehrere Annahmen aus der Anfangszeit:

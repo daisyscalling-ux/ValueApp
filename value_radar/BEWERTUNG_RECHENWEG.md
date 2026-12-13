@@ -2080,3 +2080,22 @@ Beispiele:
 - Die Rendite zur Zyklusmitte teilt alte Gewinne durch das heutige Eigenkapital. Nach Kapitalerhöhungen oder Rückkäufen ist das schief.
 - Die Spanne 0,5–3,0 und die 4–5 Jahre sind gesetzt, nicht kalibriert.
 - Ein Rückgang des Medians um 18 % ist eine große Verschiebung. Sie wird im Vorwärtstest beobachtet und ist kein Kauf- oder Verkaufssignal.
+
+## 13.12.2026 · Nettoschulden-Prüfung auch in der Einzelanalyse (Nachtrag zu nettoschulden_pruefung_v1)
+
+**Eigener Fehler:** Regel A (Quellenwiderspruch) wirkte nur im Screener, nicht in der Einzelanalyse.
+- Der Screener vergleicht den Jahresabschluss mit dem ROIC-Bilanzfeld `net_debt` (Pipeline `roic.py`, balance-sheet, jüngstes Geschäftsjahr).
+- Die Einzelanalyse verglich mit Schulden − Kasse aus dem ROIC-EV-Block. Bei Carrefour liegt dieser Wert nahe am Abschluss: Unternehmenswert 9,64 Mrd. € bei 10,05 Mrd. € Börsenwert, also rund −0,4 Mrd. € Nettokasse (abgeleitet). Der Abstand von 0,1× EBITDA bleibt unter der Schwelle 0,5×.
+- Folge: Die Einzelanalyse zeigte bei Carrefour weiter eine Nettokasse. Im Screener sind die Nettoschulden seit #401 offen. Die Grenze stand in `FORTSCHRITT.md`.
+
+**Jetzt:**
+- `bundleLight` liest das Bilanzfeld `net_debt` des jüngsten Jahres aus dem Bilanzblock, den `/api/bundle` ohnehin abruft. Es gibt keinen zusätzlichen ROIC-Aufruf.
+- Das Feld heißt `_roic_bilanz_net_debt` und dient nur der Prüfung; die Bewertung rechnet weiter mit Schulden − Kasse.
+- Fehlt das Feld, bleibt die Prüfung aus. Es gibt keinen Rückfall auf den EV-Block.
+- Regel B braucht die Einzelanalyse nicht: Sie rechnete schon immer Schulden − Kasse.
+
+**Probelauf Screener** (Eingaben `bewertung-eingaben-49091085110`, 1.342 Titel, main gegen diese Änderung):
+- Verlässlichkeit und Urteile bei allen Titeln gleich.
+- Ein Fair Value weicht um 0,01 ab, Prognose-EPS um höchstens 0,002 %. Das ist Rundungsrauschen, dasselbe wie im Abgleich main gegen Produktion.
+
+**Grenze:** Die Wirkung in der Einzelanalyse ist nicht lokal messbar, weil dafür Live-Daten von ROIC nötig sind. Erwartet wird sie bei den 3 Titeln, bei denen Regel A im Screener greift: Carrefour, VYLR, MET. Nach dem Deploy an Carrefour prüfen.

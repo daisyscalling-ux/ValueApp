@@ -83,7 +83,9 @@ export const SCHULDEN_SEC_QUELLE=/^https:\/\/(data\.sec\.gov\/|www\.sec\.gov\/Ar
  */
 export const NETTOSCHULDEN_METHOD='nettoschulden_pruefung_v1',ND_KASSE_TOLERANZ=0.005,ND_SCHULDEN_MIN_ANTEIL=0.05,ND_QUELLEN_ABWEICHUNG_EBITDA=0.5;
 export function nettoschuldenQuellenPruefen(f:Row,before:Row,skala:number,roicWaehrung:unknown,abschlussWaehrung:unknown):void{
- const nd=finite(f.net_debt_mit_leasing)?f.net_debt_mit_leasing:f.net_debt,eb=f.ebitda,rnd=before?.net_debt;
+ // ROIC-Wert: im Screener net_debt der Universumszeile (Bilanzfeld), in der Einzelanalyse dasselbe Bilanzfeld aus bundleLight
+ // (_roic_bilanz_net_debt, seit 13.12.2026). Fehlt es dort, bleibt die Prüfung aus; kein Rückfall auf Schulden − Kasse.
+ const nd=finite(f.net_debt_mit_leasing)?f.net_debt_mit_leasing:f.net_debt,eb=f.ebitda,rnd=before&&'_roic_bilanz_net_debt' in before?before._roic_bilanz_net_debt:before?.net_debt;
  if(!finite(nd)||!finite(eb)||eb<=0||!finite(rnd)||!finite(skala)||skala<=0)return;
  if(typeof roicWaehrung!=='string'||typeof abschlussWaehrung!=='string'||roicWaehrung!==abschlussWaehrung)return;
  const roic=rnd*skala,abstand=(roic-nd)/eb;

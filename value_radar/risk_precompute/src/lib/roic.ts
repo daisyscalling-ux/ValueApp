@@ -223,6 +223,12 @@ export function bundleLight(raw: RoicRaw): Fund & Record<string, unknown> {
   // net_debt aus total_debt - cash (in valuation.ts gebraucht)
   const td = out.total_debt as number | null, cash = out.cash as number | null;
   if (td !== null && cash !== null) out.net_debt = td - cash;
+  // ROIC-Bilanzfeld net_debt des jüngsten Geschäftsjahres, wie es die Pipeline in den Screener schreibt (roic.py: balance-sheet,
+  // annual). Nur für die Quellenprüfung nettoschulden_pruefung_v1 (Regel A); die Bewertung rechnet weiter mit Schulden − Kasse.
+  // Seit 13.12.2026: vorher verglich die Einzelanalyse den Abschluss mit Schulden − Kasse aus dem EV-Block, Regel A griff dort nicht.
+  const bilanz = (Array.isArray(raw.balance) ? raw.balance : ((raw.balance as Row | null)?.data ?? (raw.balance as Row | null)?.results ?? [])) as Row[];
+  const bilanzNeu = bilanz.filter((z) => endeVon(z)).sort((a, b) => String(endeVon(b)).localeCompare(String(endeVon(a))))[0] ?? null;
+  out._roic_bilanz_net_debt = bilanzNeu ? num(gval(bilanzNeu, "net_debt")) : null;
 
   // shares_out: bevorzugt die echte Aktienzahl aus den multiples (bs_sh_out),
   // sonst aus market_cap/price ableiten. bs_sh_out ist genauer als der

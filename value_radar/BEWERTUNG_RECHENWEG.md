@@ -2083,10 +2083,11 @@ Beispiele:
 
 ## 13.12.2026 · Nettoschulden-Prüfung auch in der Einzelanalyse (Nachtrag zu nettoschulden_pruefung_v1)
 
-**Eigener Fehler:** Regel A (Quellenwiderspruch) wirkte nur im Screener, nicht in der Einzelanalyse.
-- Der Screener vergleicht den Jahresabschluss mit dem ROIC-Bilanzfeld `net_debt` (Pipeline `roic.py`, balance-sheet, jüngstes Geschäftsjahr).
-- Die Einzelanalyse verglich mit Schulden − Kasse aus dem ROIC-EV-Block. Bei Carrefour liegt dieser Wert nahe am Abschluss: Unternehmenswert 9,64 Mrd. € bei 10,05 Mrd. € Börsenwert, also rund −0,4 Mrd. € Nettokasse (abgeleitet). Der Abstand von 0,1× EBITDA bleibt unter der Schwelle 0,5×.
-- Folge: Die Einzelanalyse zeigte bei Carrefour weiter eine Nettokasse. Im Screener sind die Nettoschulden seit #401 offen. Die Grenze stand in `FORTSCHRITT.md`.
+**Korrektur 13.12.2026:** Der ursprüngliche Befund war falsch.
+- Behauptet war: Regel A wirke in der Einzelanalyse nicht, Carrefour zeige dort weiter eine Nettokasse. Diese Annahme war aus dem Unternehmenswert des Screeners abgeleitet und nicht geprüft.
+- Ein Screenshot der Einzelanalyse vom 13.12. (vor dieser Änderung) zeigt das Gegenteil: „Nettoschulden offen: Jahresabschluss −0,2× EBITDA, ROIC-Zeile 0,89× EBITDA“.
+- Schulden − Kasse aus dem ROIC-EV-Block ergibt bei Carrefour also ebenfalls rund 4,16 Mrd. €; Regel A griff schon.
+- Die Änderung gleicht nur die Vergleichsgröße an den Screener an, das Bilanzfeld `net_debt` statt Schulden − Kasse des EV-Blocks. Ob sie bei einem Titel etwas ändert, ist nicht gemessen.
 
 **Jetzt:**
 - `bundleLight` liest das Bilanzfeld `net_debt` des jüngsten Jahres aus dem Bilanzblock, den `/api/bundle` ohnehin abruft. Es gibt keinen zusätzlichen ROIC-Aufruf.
@@ -2098,4 +2099,4 @@ Beispiele:
 - Verlässlichkeit und Urteile bei allen Titeln gleich.
 - Ein Fair Value weicht um 0,01 ab, Prognose-EPS um höchstens 0,002 %. Das ist Rundungsrauschen, dasselbe wie im Abgleich main gegen Produktion.
 
-**Grenze:** Die Wirkung in der Einzelanalyse ist nicht lokal messbar, weil dafür Live-Daten von ROIC nötig sind. Erwartet wird sie bei den 3 Titeln, bei denen Regel A im Screener greift: Carrefour, VYLR, MET. Nach dem Deploy an Carrefour prüfen.
+**Grenze:** Die Wirkung in der Einzelanalyse ist nicht lokal messbar, weil dafür Live-Daten von ROIC nötig sind. Bei Carrefour ändert sich nichts.

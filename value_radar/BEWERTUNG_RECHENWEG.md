@@ -2368,3 +2368,56 @@ Abgeleitete Nettoschulden: Toyota und Deere berichten keine Kennzahl; sie sind a
 - Bei BMW enthält die Netto-Liquidität 31,4 Mrd. € Forderungen an die eigene Finanzsparte. Das ist korrekt, solange deren Eigenkapital getrennt zählt.
 
 **Nächste Prüfung:** mit dem Vorwärtstest, wie beim fairen KGV.
+
+## 13.12.2026 · REITs: Kurs/Cashflow statt KGV-Methoden (reit_kurs_cashflow_v1, Entscheidung des Nutzers)
+
+**Anlass (Messung 40 REITs, Eingaben 12.12.):** Im Finanzmodell rechnen begründetes und Forward-KGV mit dem Gewinn nach Gebäudeabschreibungen. Das ist ein Fehler unserer Methode, keine Datenlücke.
+- Das KGV liegt oft bei 35 bis 200 (VTR 164, WELL 181, DOC 200, IRM 209).
+- Begründetes KGV im Median 0,51 × Kurs, Forward-KGV 0,63 ×.
+- Bei 5 Titeln greift die Gewinneinbruch-Sperre (CCI, IRM, DOC, VTR, WELL).
+- Fair Value der 28 US-REITs im Median 0,72 × Kurs.
+
+**Verworfen:**
+- Gewinn + Abschreibungen als FFO-Näherung. Unter IFRS enthält der Gewinn Neubewertungen: SHC.L 11,5 × operativer Cashflow, BLND.L 2,4 ×, ARE negativ.
+- Peer-EV/EBITDA. Stärker gestreut (mittlere Hälfte 0,59–1,37 × Kurs), ARE negativ, WELL 87 ×.
+
+**Regel:** Wert = operativer Cashflow je Aktie × Median Kurs/Cashflow der REIT-Peers.
+
+| Punkt | Festlegung |
+|---|---|
+| Geltung | Branche „Real estate investment trusts“ im Finanzmodell; Entwickler bleiben unverändert |
+| Gewichte | Buchwert 0,35 · Kurs/Cashflow 0,50 · Analystenziel 0,15 (ersetzt begründetes KGV 0,30 und Forward-KGV 0,20) |
+| Eigener Wert offen | Cashflow fehlt oder ≤ 0; EBITDA ≤ 0; Cashflow/EBITDA außerhalb 0,3–1,5; Kurs/Cashflow außerhalb 3–60; Datenprüfung gesperrt |
+| Peers | Zeilenfeld `kurs_cashflow` (Methode und Bereich 3–60 beim Lesen erneut geprüft), mindestens 5 Werte (`PEER_PERCENTILE_MIN`); sonst offen, kein Ersatz aus einer Sektortabelle |
+| Kennzeichnung | `fv_reit_cashflow` mit Hinweis „Cashflow-Näherung, kein FFO“; Zeile unter „Berechnung und Datenqualität“ |
+| Szenarien | Cashflow wird wie EBITDA und freier Cashflow um ±12 % verschoben |
+
+Der zweite Bewertungsdurchgang des Laufs liest `kurs_cashflow` aus den Zeilen des ersten. Die App rechnet danach mit genau diesen Zeilen.
+
+**Probelauf** (Eingaben Lauf 49091085110, main gegen Änderung):
+- Außerhalb der REITs keine eigene Wirkung. 2 Titel weichen um 0,01 ab (zeitabhängige Prognose, bekannt).
+- Kurs/Cashflow vorhanden: 36 von 40. Offen bleiben 4:
+  - AED.BR, MRL.MC: Cashflow fehlt;
+  - ARE: Cashflow/EBITDA 3,3;
+  - SHC.L: Cashflow/EBITDA 0,13.
+- Peer-Median je Titel 13,3–22,1.
+
+| Kennzahl | vorher | nachher |
+|---|---|---|
+| Fair Value ÷ Kurs, Median (alle 40) | 0,83 | 1,02 |
+| US (28) | 0,72 | 0,97 |
+| Europa (12) | 1,24 | 1,46 |
+| Urteil meiden / beobachten / kauf | 27 / 7 / 6 | 21 / 11 / 8 |
+| Verlässlichkeit hoch / mittel / niedrig | 13 / 24 / 3 | 9 / 30 / 1 |
+| Ursache zu wenige Methoden | 12 | 15 |
+
+**Verzerrung (Grundsatz 8):**
+- Kurs/Cashflow ist ein Eigenkapital-Multiple. Hoch verschuldete REITs wirken gegenüber ihren Peers günstiger: COV.PA 2,43 × Kurs, URW.PA 1,94 ×, GFC.PA 2,06 ×.
+- Der Peer-Median zieht das Niveau zur Branche. Ist die ganze Branche teuer, ist das nicht sichtbar.
+- Erhaltungsinvestitionen und Working Capital sind nicht abgezogen. Es zählt nur ein Geschäftsjahr, ohne Glättung.
+
+**Grenzen und offene Punkte:**
+- **Buchwert bei US-REITs** (Anschaffungskosten nach Abschreibung): Bei 11 Titeln fehlt er oder fällt aus dem Kursband. Deshalb gibt es 15 statt 12 Fälle mit zu wenigen Methoden.
+- **Sektor-KBV 1,8 bei IFRS-REITs** (Buchwert zum Marktwert) ist zu großzügig: Buchwert-Methode allein GFC.PA 2,92 × Kurs, COV.PA 2,25 ×.
+
+Beide Punkte gehören in einen eigenen PR. Aufwand: Unterscheidung der Rechnungslegung, etwa 1 Tag.

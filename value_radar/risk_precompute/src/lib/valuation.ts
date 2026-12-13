@@ -28,6 +28,10 @@ export interface Fund {
   ticker?: string; name?: string; sector?: string; industry?: string;
   price?: number | null; market_cap?: number | null; shares_out?: number | null;
   free_cashflow?: number | null; cash_conversion?: number | null;
+  /** Operativer Cashflow (Berichtswährung umgerechnet wie die übrigen Beträge, valuation-data.ts); nur reit_kurs_cashflow_v1. */
+  operating_cashflow?: number | null;
+  /** Nur Peer-Zeilen: exportiertes Kurs/Cashflow der Zeile (kursCashflow), wird in reitCashflowAnker erneut geprüft. */
+  kurs_cashflow?: unknown;
   /** Operativer Cashflow minus Investitionen des übernommenen Jahresabschlusses (kein FCFF; fundamental-supplement.ts). */
   reported_equity_fcf?: number | null;
   net_income?: number | null; ebitda?: number | null; ebit?: number | null;
@@ -786,6 +790,68 @@ export function industrieKontext(fund: Fund, peerFunds: Fund[] | null, preset: P
     epv_industrie: iw.ok ? epv(fund, preset, true) : null };
 }
 
+/** Kurs/Cashflow für REITs (reit_kurs_cashflow_v1, seit 13.12.2026, Entscheidung des Nutzers).
+ *  Befund 13.12. (40 REITs, Eingaben 12.12.): Begründetes und Forward-KGV rechnen mit dem Gewinn nach Gebäudeabschreibungen;
+ *  KGV oft 35–200, begründetes KGV im Median 0,51 × Kurs, Forward-KGV 0,63 ×; bei 5 Titeln Gewinneinbruch-Sperre (CCI, IRM,
+ *  DOC, VTR, WELL). Fair Value der US-REITs im Median 0,72 × Kurs. Gewinn + Abschreibungen (FFO-Näherung) taugt nicht: unter
+ *  IFRS enthält der Gewinn Neubewertungen (SHC.L 11 × operativer Cashflow, ARE negativ). Der operative Cashflow enthält weder
+ *  Neubewertungen noch Verkaufsgewinne und ist bei 38 von 40 REITs vorhanden.
+ *  Regel: Wert = operativer Cashflow je Aktie × Median Kurs/Cashflow der REIT-Peers (mindestens PEER_PERCENTILE_MIN geprüfte
+ *  Peer-Werte), ersetzt im Finanzmodell begründetes und Forward-KGV (Gewicht 0,50). Offen, wenn Cashflow ≤ 0, EBITDA ≤ 0,
+ *  Cashflow/EBITDA außerhalb REIT_CF_ABGLEICH_MIN–MAX (Datenfehler oder Sondereffekt) oder zu wenige Peers. Gekennzeichnet als
+ *  Cashflow-Näherung, kein FFO: Erhaltungsinvestitionen und Working Capital sind nicht bereinigt, ein Jahr ohne Glättung.
+ *  Verzerrung (Grundsatz 8): Kurs/Cashflow ist ein Eigenkapital-Multiple; hoch verschuldete REITs wirken gegenüber den Peers
+ *  günstiger (Probelauf COV.PA, URW.PA, GFC.PA bis etwa 2 × Kurs). Der Peer-Median verschiebt das Niveau zur Branche hin; ist
+ *  die ganze Branche teuer, erscheint das nicht. Entwickler (Real estate development) bleiben im bisherigen Finanzmodell. */
+export const REIT_CF_METHOD = "reit_kurs_cashflow_v1", REIT_INDUSTRIE = "real estate investment trusts";
+export const REIT_CF_ABGLEICH_MIN = 0.3, REIT_CF_ABGLEICH_MAX = 1.5, REIT_CF_MULT_MIN = 3, REIT_CF_MULT_MAX = 60;
+export const REIT_WEIGHTS: Record<string, number> = { pb: 0.35, kurs_cashflow: 0.50, analyst: 0.15 };
+export const REIT_CF_HINWEIS = "Cashflow-Näherung, kein FFO: operativer Cashflow ohne Abzug der Erhaltungsinvestitionen, ein Geschäftsjahr";
+export function istReit(fund: Fund): boolean { return (fund.industry ?? "").trim().toLowerCase() === REIT_INDUSTRIE; }
+/** Grundgewichte des Playbooks; REITs im Finanzmodell mit Kurs/Cashflow statt der KGV-Methoden. */
+export function basisGewichte(fund: Fund, preset: Playbook): Record<string, number> {
+  return preset === "financial" && istReit(fund) ? REIT_WEIGHTS : (WEIGHTS[preset] ?? WEIGHTS.quality);
+}
+export type KursCashflow = { methode: typeof REIT_CF_METHOD; wert: number | null; ocf_ebitda: number | null; grund: string | null };
+/** Eigenes Kurs/Cashflow eines REIT (Börsenwert ÷ operativer Cashflow) mit allen Prüfungen; Peer-Wert der Universumszeile. */
+export function kursCashflow(fund: Fund): KursCashflow {
+  const offen = (grund: string, ocf_ebitda: number | null = null): KursCashflow => ({ methode: REIT_CF_METHOD, wert: null, ocf_ebitda, grund });
+  if (!istReit(fund)) return offen("kein REIT");
+  if ((fund.valuation_data ?? valuationDataCheck(fund)).blocked) return offen("Datenprüfung gesperrt");
+  const price = fund.price, sh = fund.shares_out, ocf = fund.operating_cashflow, ebitda = fund.ebitda;
+  if (!(typeof price === "number" && price > 0) || !(typeof sh === "number" && sh > 0)) return offen("Kurs oder Aktienzahl fehlt");
+  if (typeof ocf !== "number" || !Number.isFinite(ocf)) return offen("Operativer Cashflow fehlt");
+  if (ocf <= 0) return offen("Operativer Cashflow ≤ 0");
+  if (!(typeof ebitda === "number" && Number.isFinite(ebitda) && ebitda > 0)) return offen("EBITDA fehlt oder ≤ 0, Cashflow nicht abgleichbar");
+  const q = Math.round((ocf / ebitda) * 1000) / 1000;
+  if (q < REIT_CF_ABGLEICH_MIN || q > REIT_CF_ABGLEICH_MAX)
+    return offen(`Cashflow/EBITDA ${q.toLocaleString("de-DE")} außerhalb von ${REIT_CF_ABGLEICH_MIN.toLocaleString("de-DE")}–${REIT_CF_ABGLEICH_MAX.toLocaleString("de-DE")}`, q);
+  const m = (price * sh) / ocf;
+  if (m < REIT_CF_MULT_MIN || m > REIT_CF_MULT_MAX) return offen(`Kurs/Cashflow ${m.toFixed(1)} außerhalb von ${REIT_CF_MULT_MIN}–${REIT_CF_MULT_MAX}`, q);
+  return { methode: REIT_CF_METHOD, wert: Math.round(m * 100) / 100, ocf_ebitda: q, grund: null };
+}
+/** Peer-Wert einer Zeile erneut prüfen (Methode, Wertebereich); ungeprüfte Zeilen zählen nicht. */
+export function peerKursCashflow(x: unknown): number | null {
+  const k = x as Partial<KursCashflow> | null;
+  if (!k || typeof k !== "object" || k.methode !== REIT_CF_METHOD) return null;
+  const w = k.wert;
+  return typeof w === "number" && Number.isFinite(w) && w >= REIT_CF_MULT_MIN && w <= REIT_CF_MULT_MAX ? w : null;
+}
+export type ReitCashflow = KursCashflow & { peer_median: number | null; n_peers: number; wert_je_aktie: number | null; hinweis: string };
+export function reitCashflow(fund: Fund, peerFunds: Fund[] | null): ReitCashflow {
+  const eigen = kursCashflow(fund);
+  const ms = (peerFunds ?? []).map((p) => peerKursCashflow(p.kurs_cashflow)).filter((v): v is number => v !== null);
+  const med = ms.length >= PEER_PERCENTILE_MIN ? median(ms) : null;
+  const basis = { ...eigen, peer_median: med !== null ? Math.round(med * 100) / 100 : null, n_peers: ms.length, hinweis: REIT_CF_HINWEIS };
+  if (eigen.wert === null) return { ...basis, wert_je_aktie: null };
+  if (med === null) return { ...basis, grund: `nur ${ms.length} REIT-Peers mit geprüftem Kurs/Cashflow (mindestens ${PEER_PERCENTILE_MIN})`, wert_je_aktie: null };
+  return { ...basis, wert_je_aktie: ((fund.operating_cashflow as number) / (fund.shares_out as number)) * med };
+}
+/** Methode kurs_cashflow: nur REITs im Finanzmodell. */
+export function multipleKursCashflow(fund: Fund, peerFunds: Fund[] | null, preset: Playbook): number | null {
+  return preset === "financial" && istReit(fund) ? reitCashflow(fund, peerFunds).wert_je_aktie : null;
+}
+
 /** multipleEvEbitda - EV/EBITDA-Verfahren mit Sektor-Multiple, Wachstums-
  *  aufschlag und Teil-Reversion. 1:1 aus valuation.multiple_ev_ebitda. */
 export function multipleEvEbitda(
@@ -1010,7 +1076,7 @@ export const FAIR_VALUE_MIN_MULT = 0.3;
 export const TERMINAL_ANTEIL_WARN = 0.75;
 export const METHODEN_HERKUNFT: Record<string, string> = {
   justified_pe: "multiple", fwd_pe: "multiple", fwd_composite: "multiple",
-  hist_pe: "multiple", ev_ebitda: "multiple", pb: "substanz",
+  hist_pe: "multiple", ev_ebitda: "multiple", kurs_cashflow: "multiple", pb: "substanz",
   epv: "ertragskraft", dcf: "cashflow", analyst: "markt", fallback: "notbehelf",
 };
 
@@ -1103,6 +1169,8 @@ export interface FairValueResult {
   ev_abschreibung: EvAbschreibung | null;
   /** Industriegeschäft bei Finanzsparte (captive_finance_segment_v1), nur Kontext; null ohne Finanzsparte. */
   industrie: IndustrieKontext | null;
+  /** Kurs/Cashflow der REITs im Finanzmodell (reit_kurs_cashflow_v1); sonst null. */
+  reit_cashflow: ReitCashflow | null;
 }
 
 /** Verlässlichkeit des Fair Value aus den eigenen tragenden Methoden (Werte) und dem Analystenziel als Anker (seit
@@ -1116,7 +1184,7 @@ export interface FairValueResult {
 export const FV_GRUND_METHOD = "fv_verlaesslichkeit_grund_v1";
 export const METHODEN_NAMEN: Record<string, string> = {
   justified_pe: "begründetes KGV", ev_ebitda: "EV/EBITDA", dcf: "DCF", pb: "Buchwert (KBV)", epv: "Ertragswert",
-  fwd_pe: "Forward-KGV", fwd_composite: "Forward-Mischung", hist_pe: "historisches KGV", analyst: "Analystenziel", fallback: "Rückfall",
+  fwd_pe: "Forward-KGV", fwd_composite: "Forward-Mischung", hist_pe: "historisches KGV", kurs_cashflow: "Kurs/Cashflow (REIT-Peers)", analyst: "Analystenziel", fallback: "Rückfall",
 };
 export type VerlaesslichkeitGrund = {
   methode: typeof FV_GRUND_METHOD;
@@ -1257,9 +1325,10 @@ export function fairValue(
     fwd_pe: fwdPe(fund, preset),
     fwd_composite: fwdComposite(fund, preset),
     hist_pe: histPe(fund, preset),
+    kurs_cashflow: multipleKursCashflow(fund, peerFunds, preset),
     analyst: analystTarget(fund),
   };
-  const weights = phaseWeights(fund, preset, WEIGHTS[preset] ?? WEIGHTS.quality, phase);
+  const weights = phaseWeights(fund, preset, basisGewichte(fund, preset), phase);
   const price = fund.price ?? null;
 
   // 1) verfuegbare positive Methoden im Playbook
@@ -1443,6 +1512,7 @@ export function fairValue(
     ev_ebitda_anchor: evEbitdaAnchor(fund, peerFunds),
     ev_abschreibung: evAbschreibung(fund),
     industrie: industrieKontext(fund, peerFunds, preset),
+    reit_cashflow: preset === "financial" && istReit(fund) ? reitCashflow(fund, peerFunds) : null,
     nach_herkunft: Object.fromEntries(
       Object.entries(nachHerkunft).sort((a, b) => b[1] - a[1])
         .map(([k, v]) => [k, Math.round(v * 10000) / 10000])),
@@ -1935,7 +2005,7 @@ function szenarioFund(
   }
   f._wachstum_delta = vz * gDelta;
   const op = 1.0 + vz * opDelta;
-  for (const k of ["free_cashflow", "ebitda", "eps_forward", "eps_trailing", "net_income"]) {
+  for (const k of ["free_cashflow", "ebitda", "eps_forward", "eps_trailing", "net_income", "operating_cashflow"]) {
     if (f[k] !== null && f[k] !== undefined) f[k] = (f[k] as number) * op;
   }
   if (f.operating_margin !== null && f.operating_margin !== undefined) {
@@ -1979,7 +2049,7 @@ export function szenarioMatrix(
   const upside: Record<string, number | null> = {};
 
   const phase = analysePhase(fund);
-  const weights = phaseWeights(fund, preset, WEIGHTS[preset], phase);
+  const weights = phaseWeights(fund, preset, basisGewichte(fund, preset), phase);
   // Seit 17.11.2026: je Szenario dieselben Kernmethoden wie im Base-Fair-Value (core_methods ohne Rückfall), Werte aus
   // method_values. Vorher kamen sie aus `methods` (Anzeige der drei nächsten Methoden); bei vier Kernmethoden fehlte eine
   // in allen Szenarien, und das Bewertungsrisiko blieb offen (META, MSFT).

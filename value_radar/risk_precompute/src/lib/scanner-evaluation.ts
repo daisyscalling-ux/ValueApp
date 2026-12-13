@@ -81,6 +81,8 @@ export function scannerFields(input:Fund&Row,peerRows:Row[]|null=null,riskCovera
   ev_ebitda_anchor:fv.ev_ebitda_anchor?.source??null,
   health_source:(e.scores as Row)._health_source??null,health_raw:(e.scores as Row)._health_raw??null,health_profile:(e.scores as Row)._health_profile??null,health_parts:((e.scores as Row)._health_risk?.parts??[]).map((p:Row)=>p.name),
   cash_conversion:typeof e.fund.cash_conversion==='number'?Math.round(e.fund.cash_conversion*1000)/1000:null,cash_conversion_source:e.fund.cash_conversion_source??null,cash_conversion_origin:e.fund.cash_conversion_origin??null,fv_confidence:fv.confidence,fv_reliable:fv.reliable,
+  // Grund der Verlässlichkeit (fv_verlaesslichkeit_grund_v1, seit 13.12.2026): Ursache, Treiber, fehlende Methoden.
+  fv_verlaesslichkeit_grund:fv.verlaesslichkeit_grund??null,
   // Diagnose (seit 16.11.2026, keine Rechenwirkung): Eingang, Teilnote und Massstab je Bewertungskennzahl sowie die
   // Teile der Katalysator-Note, damit der Abgleich App gegen Screener die Ursache einer Composite-Abweichung zeigt.
   // Seit 17.11.2026: Forward-KGV, PEG und FCF-Rendite aus value-inputs.ts (gleiche Methode in App und Screener); die Peers

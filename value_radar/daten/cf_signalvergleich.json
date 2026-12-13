@@ -1,8 +1,8 @@
 {
  "schema": 1,
  "method": "signal_comparison_v1",
- "ausgewertet": "2026-12-12T02:41:42.437376+00:00",
- "staende": 57,
+ "ausgewertet": "2026-12-13T00:07:48.285026+00:00",
+ "staende": 58,
  "erster_stand": "2026-10-13",
  "scoreContribution": 0,
  "regeln": {
@@ -24,8 +24,8 @@
  ],
  "horizonte": {
   "1M": {
-   "paare": 2666,
-   "starttage": 2,
+   "paare": 3178,
+   "starttage": 3,
    "unabhaengige_zeitraeume": 1,
    "vorlaeufig": true,
    "value_trap": {
@@ -34,32 +34,32 @@
     "grund": "zu wenige Werte (je Gruppe mindestens 10)"
    },
    "fv_abstand": {
-    "n": 2643,
-    "rangkorrelation": 0.0619,
-    "oberes_fuenftel": 0.0109,
-    "unteres_fuenftel": 0.0071
+    "n": 3149,
+    "rangkorrelation": 0.0749,
+    "oberes_fuenftel": 0.0123,
+    "unteres_fuenftel": 0.0059
    },
    "fv_abstand_neue_regeln": {
     "n": 0,
     "grund": "zu wenige Werte"
    },
    "ep_rang": {
-    "n": 2609,
-    "rangkorrelation": -0.0084,
-    "oberes_fuenftel": 0.0117,
-    "unteres_fuenftel": 0.0157
+    "n": 3111,
+    "rangkorrelation": 0.0084,
+    "oberes_fuenftel": 0.0139,
+    "unteres_fuenftel": 0.0129
    },
    "composite": {
-    "n": 2643,
-    "rangkorrelation": 0.1195,
-    "oberes_fuenftel": 0.0235,
-    "unteres_fuenftel": -0.003
+    "n": 3149,
+    "rangkorrelation": 0.1287,
+    "oberes_fuenftel": 0.0236,
+    "unteres_fuenftel": -0.0032
    },
    "quantum": {
-    "n": 2643,
-    "rangkorrelation": 0.0436,
-    "oberes_fuenftel": 0.0113,
-    "unteres_fuenftel": 0.0003
+    "n": 3149,
+    "rangkorrelation": 0.0555,
+    "oberes_fuenftel": 0.0119,
+    "unteres_fuenftel": -0.0017
    }
   },
   "3M": {
@@ -101,8 +101,8 @@
  },
  "horizonte_kursart_ungeprueft": {
   "1M": {
-   "paare": 42248,
-   "starttage": 38,
+   "paare": 43583,
+   "starttage": 39,
    "unabhaengige_zeitraeume": 2,
    "vorlaeufig": true,
    "value_trap": {
@@ -111,32 +111,32 @@
     "grund": "zu wenige Werte (je Gruppe mindestens 10)"
    },
    "fv_abstand": {
-    "n": 42100,
-    "rangkorrelation": 0.0085,
-    "oberes_fuenftel": -0.0089,
-    "unteres_fuenftel": -0.0148
+    "n": 43424,
+    "rangkorrelation": 0.01,
+    "oberes_fuenftel": -0.0083,
+    "unteres_fuenftel": -0.0141
    },
    "fv_abstand_neue_regeln": {
     "n": 0,
     "grund": "zu wenige Werte"
    },
    "ep_rang": {
-    "n": 41739,
-    "rangkorrelation": 0.0733,
-    "oberes_fuenftel": 0.0062,
-    "unteres_fuenftel": -0.0175
+    "n": 43047,
+    "rangkorrelation": 0.0725,
+    "oberes_fuenftel": 0.0063,
+    "unteres_fuenftel": -0.0169
    },
    "composite": {
-    "n": 42100,
-    "rangkorrelation": -0.0518,
-    "oberes_fuenftel": -0.0136,
-    "unteres_fuenftel": -0.0027
+    "n": 43424,
+    "rangkorrelation": -0.047,
+    "oberes_fuenftel": -0.013,
+    "unteres_fuenftel": -0.0028
    },
    "quantum": {
-    "n": 42100,
-    "rangkorrelation": -0.0271,
-    "oberes_fuenftel": -0.0055,
-    "unteres_fuenftel": 0.0009
+    "n": 43424,
+    "rangkorrelation": -0.025,
+    "oberes_fuenftel": -0.0049,
+    "unteres_fuenftel": 0.0008
    }
   },
   "3M": {

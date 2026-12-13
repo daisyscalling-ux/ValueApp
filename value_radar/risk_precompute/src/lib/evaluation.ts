@@ -77,7 +77,7 @@ export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=n
  else{fund.cash_conversion=null;fund.cash_conversion_source=null;fund.cash_conversion_origin=null;}
  // DCF-Sperren (seit 22.11.2026): immer hier neu bestimmt, mitgelieferte Werte zählen nicht (valuation.ts, dcfSperre).
  fund.gewinn_knick=cc&&cc.value>0?gewinnKnick(cc):null;
- fund.finanzsparte=finanzsparte(fund.isin);
+ fund.finanzsparte=finanzsparte(fund.isin,Date.now(),fund.currency);
  // Forward-KGV, PEG, FCF-Rendite in beiden Wegen aus denselben geprüften Feldern (seit 17.11.2026, value-inputs.ts).
  applyValueInputs(fund);
  const playbook=classifyPlaybook(fund);

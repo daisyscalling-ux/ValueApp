@@ -51,7 +51,7 @@
   {
    "app": "src/lib/evaluation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/evaluation.ts",
-   "sha256": "c53e081bef17ac9843126621d3fc53d07358e7c1349d6507ea4777ee76c4de95"
+   "sha256": "f76ef7ec1582861981e4166d8d3e37c46a29c73ce12d8f65d4179b236c22f549"
   },
   {
    "app": "src/lib/financial-health.ts",
@@ -61,7 +61,7 @@
   {
    "app": "src/lib/finanzsparte.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/finanzsparte.ts",
-   "sha256": "3e4dd923fafbfb868caf9bbc36bc192da4b7103846b913dad3495db397ff07d1"
+   "sha256": "90179a2a9d726fae24927cebc4856c30cea3271294a6f8435e42605c2a2f6182"
   },
   {
    "app": "src/lib/fuehrung-recht.ts",
@@ -106,7 +106,7 @@
   {
    "app": "src/lib/peer-valuation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/peer-valuation.ts",
-   "sha256": "5e83ceb924542fd64886fac441240af8c792a8b9dbce51fd71b95fcd657f6adb"
+   "sha256": "cc4ed5eebbd6b4b9b1971350fda783f093f7c5984c67e7eb7af659ba25ca55cb"
   },
   {
    "app": "src/lib/phase-data.ts",
@@ -151,7 +151,7 @@
   {
    "app": "src/lib/scanner-evaluation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/scanner-evaluation.ts",
-   "sha256": "43015a1dcd416c8eeeca34fc009d1e3924fd3862141a82e8cfd2f90cba9b574c"
+   "sha256": "f39933c5345ac938ef0a3dee797fe26fa8c7fafa743f89d95416addc5479befb"
   },
   {
    "app": "src/lib/scanner-stand.ts",
@@ -196,7 +196,7 @@
   {
    "app": "src/lib/valuation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/valuation.ts",
-   "sha256": "2837ae67502d8b85f7fb40efced67d6958da263b01cf41dbe2fd37126abdd58c"
+   "sha256": "759f4ff125ba00e71d3d35532b80430665259e4d03a72a892920f9a0aca68145"
   },
   {
    "app": "src/lib/value-inputs.ts",

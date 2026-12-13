@@ -21,6 +21,8 @@ export function peerFundFromRow(r:Row):Fund&Row{
  return {ticker:String(r.listing_symbol??r.ticker??''),ev_ebitda:n(r.ev_ebitda),pb:n(r.pb),
   pe_forward:vi?n(vi.pe_forward):price&&price>0&&epsF&&epsF>0?price/epsF:null,peg:vi?n(vi.peg):null,fcf_yield:vi?n(vi.fcf_yield):null,
   roe:pct(r.roe),gross_margin:pct(r.gross_margin),
-  revenue_growth:pct(r.revenue_growth),net_debt_ebitda:n(r.net_debt_ebitda)};
+  revenue_growth:pct(r.revenue_growth),net_debt_ebitda:n(r.net_debt_ebitda),
+  // ISIN seit 13.12.2026: Peers mit Finanzsparte zählen nicht für den EV/EBITDA-Anker (anker_ohne_finanzsparte_v1).
+  isin:typeof r.isin==='string'?r.isin:null};
 }
 export function peerFundsFromRows(rows:Row[]|null|undefined):(Fund&Row)[]{return Array.isArray(rows)?rows.filter(r=>r&&typeof r==='object').map(peerFundFromRow):[]}

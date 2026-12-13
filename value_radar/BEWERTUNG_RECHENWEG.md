@@ -2278,3 +2278,93 @@ Beispiele:
 - Die 10 Titel ohne tragende Methoden bleiben bewusst offen; kein Auffüllen.
 
 **Verzerrung:** Die Forward-Mischung drückt den Fair Value von Hochwachstumstiteln eher nach unten. Bei „mittel“ und Analystenziel im Mix ist die Wirkung begrenzt. Sie bleibt als bekannte Schieflage stehen.
+
+## 13.12.2026 · Finanzsparte: Segmentwerte als Kontext (captive_finance_segment_v1, anker_ohne_finanzsparte_v1, Entscheidungen des Nutzers)
+
+**Anlass:** 18 kuratierte Konzerne mit Finanzsparte, alle im Modell der Zykliker. Die Konzern-Nettoschulden enthalten das Finanzierungsgeschäft. Bezogen auf den Börsenwert:
+
+| Konzern | Nettoschulden ÷ Börsenwert |
+|---|---|
+| Nissan | 8,9 |
+| Renault | 6,5 |
+| VW | 4,9 |
+| Ford | 3,1 |
+| BMW | 2,1 |
+
+EV/EBITDA und Ertragswert fallen deshalb aus oder werden winzig: Toyota 0,26 und 0,13 × Kurs, Deere 0,21 und 0,09 ×.
+
+**Verworfen:** Beide Methoden sperren wie den DCF. Dann bleiben nur Buchwert und Analystenziel. 12 von 18 Fair Values stiegen, keiner sank (CAT 0,52 → 1,51 × Kurs); das widerspricht Grundsatz 8.
+
+**Gebaut:**
+- **Segmentwerte je Konzern** (`finanzsparte.ts`):
+  - Nettoschulden, EBITDA und EBIT des Industriegeschäfts;
+  - EBITDA und EBIT des Konzerns aus demselben Bericht;
+  - Eigenkapital der Finanzsparte.
+
+  Dazu kommen Quell-URL, sha256 des Dokuments, Fundstelle, Stichtag, Berichtszeitraum, Prüfdatum und Ablauf. Abgeleitete Nettoschulden tragen ihre Herleitung (`nettoschulden_abgeleitet`).
+- **Prüfung beim Lesen.** Die Segmentwerte gelten nur, wenn:
+  - die Herkunft vollständig ist und die Prüfung nicht abgelaufen;
+  - der Stichtag höchstens 550 Tage alt ist;
+  - die Währung gleich der Kennzahlenwährung ist;
+  - EBIT ≤ EBITDA und das Eigenkapital ≥ 0 ist;
+  - der Anteil des Industriegeschäfts am EBITDA 5–150 % beträgt;
+  - das Konzern-EBITDA, auf 12 Monate hochgerechnet, beim 0,5- bis 2-Fachen des Kennzahlen-EBITDA liegt.
+- **Industrie-Bewertung:** Multiple × (Konzern-EBITDA zur Zyklusmitte × Anteil des Industriegeschäfts) − Nettoschulden des Industriegeschäfts + Eigenkapital der Finanzsparte zum Buchwert.
+  - Der Ertragswert rechnet mit einem WACC, der nur die Nettoschulden des Industriegeschäfts als Fremdkapital zählt.
+  - Der Peer-Anker lässt Peers mit kuratierter Finanzsparte weg, weil deren Konzern-Multiple die Finanzschulden enthält (Ford 51,7 ×). Bleiben weniger als 5 Peers, gilt die Sektortabelle.
+
+**Abgrenzung:** Das Industriegeschäft ist jeweils so abgegrenzt, wie der Konzern seine Nettoliquidität des Industriegeschäfts berichtet:
+
+| Konzern | Industriegeschäft |
+|---|---|
+| BMW | Automobile + Motorräder |
+| VW | Konzernbereich Automobile |
+| Mercedes | Konzern − Mercedes-Benz Financial Services |
+| Daimler Truck | Konzern − Financial Services, einschließlich Trucks Asia (aufgegebener Bereich) |
+| Toyota | Nicht-Finanzgeschäft |
+| Deere | Equipment Operations |
+| Nissan | Automobile & Eliminierungen |
+| Ford | Ford Blue + Model e + Ford Pro |
+
+Abgeleitete Nettoschulden: Toyota und Deere berichten keine Kennzahl; sie sind aus der Segmentbilanz abgeleitet und in der App gekennzeichnet. Ford nutzt das erste Halbjahr 2026 (10-Q); für den Abgleich wird es auf 12 Monate hochgerechnet.
+
+**Daten** (geprüft 13.12.2026, nur von den Investor-Relations-Seiten der Konzerne, keine SEC-Abrufe):
+
+| Konzern | Status |
+|---|---|
+| BMW, VW, Mercedes, Daimler Truck, Toyota, Deere | gültig |
+| Nissan | offen: Industrie-EBITDA 8 Mrd. ¥ = 1 % des Konzerns |
+| Ford | offen: Kennzahlen-EBITDA 3,6 Mrd. $ gegen 20 Mrd. $ laut Bericht (Sonderposten 2025) |
+| GM, Caterpillar, PACCAR, Honda, Renault | keine Werte: Abruf mit 403 bzw. 401 abgelehnt, nicht erneut angefragt |
+| Volvo | keine Werte: Bot-Sperrseite, nicht umgangen |
+| Porsche | keine Werte: Eigenkapital der Finanzsparte nicht berichtet |
+| Yamaha | keine Werte: weder Nettoschulden des Industriegeschäfts noch Eigenkapital der Finanzsparte berichtet |
+| Iveco | keine Werte: Bericht auf der Seite nicht gefunden |
+| Stellantis | nicht eingetragen: ausgewiesenes EBITDA 2025 negativ (−19,2 Mrd. €), wäre abgewiesen worden |
+
+**Probelauf** (Eingaben vom 12.12., Wirkung, wenn die Industrie-Bewertung zählen würde; Fair Value ÷ Kurs):
+
+| Konzern | bisher | mit Industrie-Bewertung |
+|---|---|---|
+| BMW | 1,01 | 3,0 |
+| VW | 1,48 | 2,73 |
+| Mercedes | 1,31 | 2,2 |
+| Toyota | 1,02 | 1,31 |
+| Daimler Truck | 0,83 | 1,01 |
+| Deere | 0,57 | 0,52 |
+
+- Ohne Daten wären bei 10 Konzernen EV/EBITDA und Ertragswert offen geblieben; 8 dieser 10 Fair Values wären gestiegen.
+- Der bereinigte Peer-Anker änderte wenig: BMW und Daimler Truck 7,98 → 6,95; bei Toyota, Mercedes und VW gilt die Sektortabelle.
+- Ursache der Sprünge: Bei BMW, VW und Mercedes liegen Netto-Liquidität plus Eigenkapital der Finanzsparte über dem Börsenwert. Der Markt bewertet das Autogeschäft also mit null oder weniger.
+
+**Entscheidung des Nutzers:** Nur Kontext.
+- Die Industrie-Bewertung steht in der Einzelanalyse und im Scanner-Feld `fv_industrie`, mit `scoreContribution: 0`.
+- EV/EBITDA und Ertragswert im Fair Value rechnen weiter mit den Konzern-Nettoschulden und sind gekennzeichnet („enthält die Schulden der Finanzsparte“).
+- Probelauf über alle 1.342 Titel: 0 Fair Values, Urteile oder Verlässlichkeiten geändert. Zwei Abweichungen von 0,01 kommen aus der zeitabhängigen Forward-Schätzung zwischen den beiden Läufen.
+
+**Grenzen:**
+- Die Zyklusmitte bleibt die des Konzerns, mit dem Anteil aus einem Berichtsjahr.
+- Das Eigenkapital der Finanzsparte zählt zum Buchwert; der Markt bewertet Finanzsparten teils darunter.
+- Bei BMW enthält die Netto-Liquidität 31,4 Mrd. € Forderungen an die eigene Finanzsparte. Das ist korrekt, solange deren Eigenkapital getrennt zählt.
+
+**Nächste Prüfung:** mit dem Vorwärtstest, wie beim fairen KGV.

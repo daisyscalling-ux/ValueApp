@@ -3,6 +3,7 @@ import { PEER_PERCENTILE_MIN } from './peer-valuation';
 import { FORWARD_METHOD } from './fundamental-supplement';
 import type { GewinnKnick } from './cash-conversion';
 import type { Finanzsparte } from './finanzsparte';
+import { finanzsparte as finanzsparteVon } from './finanzsparte';
 import { steuersatz, type Steuersatz } from './steuersatz';
 /**
  * valuation.ts - Portierung des Bewertungskerns aus valuation.py
@@ -691,13 +692,21 @@ export function fwdPe(fund: Fund, preset: Playbook = "quality"): number | null {
  *  Der Peer-Median lag am 13.11.2026 im Median 36 % ueber der Tabelle; das Mittel daempft, dass ein teurer Markt
  *  sich selbst als fair bestaetigt. Vorher genuegte ein einziger Peer fuer den reinen Peer-Median. */
 export const EV_EBITDA_PEER_SHARE = 0.5;
-export function evEbitdaAnchor(fund: Fund, peerFunds: Fund[] | null): { source: "peers" | "sector"; value: number; n: number; peer_median: number | null; sector: number } {
-  const ms = (peerFunds ?? []).map((p) => p.ev_ebitda).filter((v): v is number => typeof v === "number" && Number.isFinite(v) && v > 0 && v < 60);
+/** Peer-Anker bei Finanzsparte (anker_ohne_finanzsparte_v1, seit 13.12.2026, Entscheidung des Nutzers): Rechnet ein Konzern mit
+ *  Segmentwerten (Industriegeschäft), zählen Peers mit kuratierter Finanzsparte nicht für den Median, weil deren
+ *  Konzern-EV/EBITDA die Schulden der Finanzierung enthält (Ford 51,7×, Probelauf 12.12.). Ohne genug übrige Peers gilt die
+ *  Sektortabelle. `ausgeschlossen`: Zahl der entfernten Peers. */
+export const ANKER_FINANZSPARTE_METHOD = "anker_ohne_finanzsparte_v1";
+export function evEbitdaAnchor(fund: Fund, peerFunds: Fund[] | null, bereinigen = false): { source: "peers" | "sector"; value: number; n: number; peer_median: number | null; sector: number; ausgeschlossen: number } {
+  const alle = peerFunds ?? [];
+  const peers = bereinigen ? alle.filter((p) => !finanzsparteVon(p.isin)) : alle;
+  const ausgeschlossen = alle.length - peers.length;
+  const ms = peers.map((p) => p.ev_ebitda).filter((v): v is number => typeof v === "number" && Number.isFinite(v) && v > 0 && v < 60);
   const med = ms.length >= PEER_PERCENTILE_MIN ? median(ms) : null;
   const sector = sectorAnchor(fund, SECTOR_EV_EBITDA);
   return med !== null
-    ? { source: "peers", value: EV_EBITDA_PEER_SHARE * med + (1 - EV_EBITDA_PEER_SHARE) * sector, n: ms.length, peer_median: med, sector }
-    : { source: "sector", value: sector, n: ms.length, peer_median: null, sector };
+    ? { source: "peers", value: EV_EBITDA_PEER_SHARE * med + (1 - EV_EBITDA_PEER_SHARE) * sector, n: ms.length, peer_median: med, sector, ausgeschlossen }
+    : { source: "sector", value: sector, n: ms.length, peer_median: null, sector, ausgeschlossen };
 }
 
 /** Abschreibungskorrektur des EV/EBITDA-Ankers (ev_ebitda_abschreibung_v1, seit 13.12.2026, Entscheidung des Nutzers).
@@ -732,45 +741,98 @@ export function evAbschreibung(fund: Fund): EvAbschreibung {
     grund: roh < EV_DA_FAKTOR_MIN ? "unter Mindestfaktor begrenzt" : roh > EV_DA_FAKTOR_MAX ? "nur Abschlag: unterdurchschnittliche Abschreibungen ohne Aufschlag" : null };
 }
 
+/** Industriegeschäft bei Konzernen mit Finanzsparte (captive_finance_segment_v1, seit 13.12.2026, Entscheidung des Nutzers).
+ *  EV/EBITDA, Ertragswert und der EV-Teil des Forward-Composite rechnen mit den geprüften Segmentwerten (finanzsparte.ts):
+ *  EBITDA bzw. EBIT × Anteil des Industriegeschäfts aus demselben Bericht (die Zyklusmitte bleibt die des Konzerns),
+ *  abzüglich Nettoschulden des Industriegeschäfts, zuzüglich Eigenkapital der Finanzsparte zum Buchwert. Der Ertragswert
+ *  zinst mit einem WACC, der nur die Nettoschulden des Industriegeschäfts als Fremdkapital zählt (Bruttoschulden ohne
+ *  Finanzsparte sind nicht erhoben). Fehlen die Segmentwerte oder sind sie ungültig, bleiben diese Methoden offen.
+ *  Plausibilität: Konzern-EBITDA des Berichts zwischen SEGMENT_EBITDA_ABGLEICH_MIN und _MAX des Kennzahlen-EBITDA
+ *  (fängt Einheiten- und Zuordnungsfehler). */
+export const SEGMENT_EBITDA_ABGLEICH_MIN = 0.5, SEGMENT_EBITDA_ABGLEICH_MAX = 2.0;
+export type IndustrieWerte =
+  | { ok: true; method: string; ebitda_faktor: number; ebit_faktor: number | null; nettoschulden: number; ek_finanzsparte: number;
+      abzug: number; ebit_industrie: number; ebitda_industrie: number; periode_ende: string; monate: number; source_url: string; fundstelle: string;
+      nettoschulden_abgeleitet: string | null; grund_epv: string | null }
+  | { ok: false; grund: string };
+/** null: kein Konzern mit Finanzsparte. */
+export function industrieWerte(fund: Fund): IndustrieWerte | null {
+  const fs = fund.finanzsparte;
+  if (!fs) return null;
+  const sg = fs.segment;
+  if (!sg) return { ok: false, grund: `${fs.segment_grund ?? "Segmentwerte der Finanzsparte fehlen"}; Nettoschulden enthalten das Finanzierungsgeschäft (${fs.sparte})` };
+  const eb = fund.ebitda;
+  if (!eb || eb <= 0) return { ok: false, grund: "EBITDA fehlt oder ≤ 0" };
+  const q = sg.ebitda_konzern * (12 / (sg.monate ?? 12)) / eb;
+  if (q < SEGMENT_EBITDA_ABGLEICH_MIN || q > SEGMENT_EBITDA_ABGLEICH_MAX)
+    return { ok: false, grund: `Segmentwerte passen nicht zu den Kennzahlen: Konzern-EBITDA im Bericht (auf 12 Monate) ${q.toFixed(2)} × Kennzahlen-EBITDA (erlaubt ${SEGMENT_EBITDA_ABGLEICH_MIN}–${SEGMENT_EBITDA_ABGLEICH_MAX})` };
+  return { ok: true, method: sg.method, ebitda_faktor: sg.anteil_ebitda, ebit_faktor: sg.anteil_ebit, nettoschulden: sg.nettoschulden_industrie,
+    ek_finanzsparte: sg.ek_finanzsparte, abzug: sg.nettoschulden_industrie - sg.ek_finanzsparte, ebit_industrie: sg.ebit_industrie,
+    ebitda_industrie: sg.ebitda_industrie, periode_ende: sg.periode_ende, monate: sg.monate ?? 12, source_url: sg.source_url, fundstelle: sg.fundstelle,
+    nettoschulden_abgeleitet: sg.nettoschulden_abgeleitet ?? null,
+    grund_epv: sg.anteil_ebit === null ? "EBIT-Anteil des Industriegeschäfts nicht bestimmbar (EBIT ≤ 0 oder außerhalb der Grenzen)" : null };
+}
+
+/** Kontext statt Fair Value (Entscheidung des Nutzers, 13.12.2026): Probelauf 12.12. mit Segmentwerten hob BMW 1,01 → 3,0 ×
+ *  Kurs, VW 1,48 → 2,73, Mercedes 1,31 → 2,2, weil Netto-Liquidität plus Eigenkapital der Finanzsparte dort über dem
+ *  Börsenwert liegen; ein Beleg aus realisierten Kursen fehlt. Die Industrie-Bewertung wird daher gezeigt, zählt aber nicht
+ *  (scoreContribution 0); EV/EBITDA und Ertragswert im Fair Value rechnen weiter mit den Konzern-Nettoschulden und sind in der
+ *  Einzelanalyse als „enthält die Schulden der Finanzsparte" gekennzeichnet. */
+export type IndustrieKontext = IndustrieWerte & { scoreContribution: 0; ev_ebitda_industrie: number | null; epv_industrie: number | null };
+export function industrieKontext(fund: Fund, peerFunds: Fund[] | null, preset: Playbook): IndustrieKontext | null {
+  const iw = industrieWerte(fund);
+  if (!iw) return null;
+  return { ...iw, scoreContribution: 0, ev_ebitda_industrie: iw.ok ? multipleEvEbitda(fund, peerFunds, preset, true) : null,
+    epv_industrie: iw.ok ? epv(fund, preset, true) : null };
+}
+
 /** multipleEvEbitda - EV/EBITDA-Verfahren mit Sektor-Multiple, Wachstums-
  *  aufschlag und Teil-Reversion. 1:1 aus valuation.multiple_ev_ebitda. */
 export function multipleEvEbitda(
-  fund: Fund, peerFunds: Fund[] | null, preset: Playbook = "quality",
+  fund: Fund, peerFunds: Fund[] | null, preset: Playbook = "quality", industrie = false,
 ): number | null {
   const cyclical = preset === "cyclical";
   // Seit 13.12.2026 (ev_abschreibung_zykliker_v1): Abschreibungsanteil aus den gemeldeten Werten (EBIT/EBITDA desselben
   // Abschlusses), vor der Zyklusmitte; zyklusFund ersetzt nur das EBITDA, EBIT ÷ EBITDA-Mitte wäre eine Mischung.
-  const daFaktor = cyclical && fund._korrektur_roh ? 1 : evAbschreibung(fund).faktor;
+  // industrie = true: Bewertung des Industriegeschäfts (captive_finance_segment_v1), nur Kontext (scoreContribution 0).
+  const iwx = industrie ? industrieWerte(fund) : null;
+  if (industrie && !iwx?.ok) return null;
+  const iw = iwx && iwx.ok ? iwx : null;
+  const daFaktor = cyclical && fund._korrektur_roh ? 1 : evAbschreibung(iw ? { ...fund, ebit: iw.ebit_industrie, ebitda: iw.ebitda_industrie } : fund).faktor;
   if (cyclical) fund = zyklusFund(fund, preset);
-  const shares = fund.shares_out, ebitda = fund.ebitda;
-  if (fund.net_debt == null) return null;
+  const shares = fund.shares_out, ebitda = fund.ebitda ? fund.ebitda * (iw ? iw.ebitda_faktor : 1) : fund.ebitda;
+  if (fund.net_debt == null && !iw) return null;
   if (!shares || !ebitda || ebitda <= 0) return null;
-  let target = evEbitdaAnchor(fund, peerFunds).value;
+  let target = evEbitdaAnchor(fund, peerFunds, !!iw).value;
   if (!cyclical) {
     target *= daFaktor;
     const g = fund.revenue_growth ?? 0;
     if (g > 0.10) target *= 1 + Math.min((g - 0.10) * 2.0, 0.6);
-    const cur = fund.ev_ebitda;
+    const cur = iw ? null : fund.ev_ebitda; // Konzern-Multiple enthält die Schulden der Finanzsparte
     if (cur && cur > 0) target = 0.6 * target + 0.4 * Math.min(cur, 2.5 * target);
   } else {
     target = Math.min(target, 8.5) * daFaktor;
   }
-  const equity = target * ebitda - (fund.net_debt ?? 0.0);
+  const equity = target * ebitda - (iw ? iw.abzug : (fund.net_debt ?? 0.0));
   return equity > 0 ? equity / shares : null;
 }
 
 /** epv - Earnings Power Value (Greenwald). 1:1 aus valuation.epv. */
-export function epv(fund: Fund, _preset: Playbook = "quality"): number | null {
+export function epv(fund: Fund, _preset: Playbook = "quality", industrie = false): number | null {
+  const iwx = industrie ? industrieWerte(fund) : null;
+  if (industrie && (!iwx?.ok || iwx.ebit_faktor === null)) return null;
+  const iw = iwx && iwx.ok ? iwx : null;
   if (_preset === "cyclical") fund = zyklusFund(fund, _preset);
-  if (fund.net_debt == null) return null;
-  const ebit = ebitEstimate(fund);
+  if (fund.net_debt == null && !iw) return null;
+  const ebitK = ebitEstimate(fund);
+  const ebit = ebitK && iw ? ebitK * iw.ebit_faktor! : ebitK;
   const shares = fund.shares_out;
   if (!ebit || !shares || ebit <= 0) return null;
   const tax = steuersatz(fund.isin).wert;
   const nopat = ebit * (1 - tax);
-  const w = wacc(fund.beta, fund.market_cap, fund.total_debt, tax, riskFree(fund));
+  const w = wacc(fund.beta, fund.market_cap, iw ? Math.max(iw.nettoschulden, 0) : fund.total_debt, tax, riskFree(fund));
   const evEpv = nopat / w;
-  const equity = evEpv - (fund.net_debt ?? 0.0);
+  const equity = evEpv - (iw ? iw.abzug : (fund.net_debt ?? 0.0));
   return equity > 0 ? equity / shares : null;
 }
 
@@ -1039,6 +1101,8 @@ export interface FairValueResult {
   ev_ebitda_anchor: ReturnType<typeof evEbitdaAnchor>;
   /** Abschreibungskorrektur des Ankers (ev_ebitda_abschreibung_v1); null im Zykliker-Modell. */
   ev_abschreibung: EvAbschreibung | null;
+  /** Industriegeschäft bei Finanzsparte (captive_finance_segment_v1), nur Kontext; null ohne Finanzsparte. */
+  industrie: IndustrieKontext | null;
 }
 
 /** Verlässlichkeit des Fair Value aus den eigenen tragenden Methoden (Werte) und dem Analystenziel als Anker (seit
@@ -1378,6 +1442,7 @@ export function fairValue(
     playbook: preset,
     ev_ebitda_anchor: evEbitdaAnchor(fund, peerFunds),
     ev_abschreibung: evAbschreibung(fund),
+    industrie: industrieKontext(fund, peerFunds, preset),
     nach_herkunft: Object.fromEntries(
       Object.entries(nachHerkunft).sort((a, b) => b[1] - a[1])
         .map(([k, v]) => [k, Math.round(v * 10000) / 10000])),

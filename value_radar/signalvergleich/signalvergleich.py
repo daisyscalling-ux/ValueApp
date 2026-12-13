@@ -1,6 +1,6 @@
 """Vorausschauender Signalvergleich (signal_comparison_v1, seit 29.11.2026, Entscheidung des Nutzers „erst messen, dann
 entscheiden“). Welche Kennzahl ordnet die Aktien am besten nach ihrer späteren Rendite: Abstand Fair Value zu Kurs,
-Gewinnrendite-Rang innerhalb der Branche, Composite oder Quantum?
+Gewinnrendite-Rang innerhalb der Branche, Composite, Quantum oder Abstand des Analystenziels (seit 13.12.2026)?
 
 1. Tagesstand (`stand`): je Kalendertag eine kompakte Datei daten/signal_staende/JJJJ-MM-TT.json.gz aus cf_universum.json
    (Notierung, ISIN, Währung, Region, Sektor, Kurs mit nachgeprüfter Kursart, Fair Value, Gewinn je Aktie, Composite, Quantum, Urteil,
@@ -41,7 +41,18 @@ MIN_PAARE = 200
 MIN_ZEITRAEUME = 4          # darunter gilt ein Ergebnis als vorläufig (ein einziger Marktzeitraum kann alles erklären)
 # fv_abstand_neue_regeln: nur Stände mit den Fair-Value-Regeln seit 29.11.2026 (fv_stetig_v1, methoden_ausreisser_v1),
 # damit alte und neue Regeln nicht gemischt bewertet werden; fv_abstand enthält beide (gekennzeichnet).
-SIGNALE = ('fv_abstand', 'fv_abstand_neue_regeln', 'ep_rang', 'composite', 'quantum')
+# analyst_abstand (seit 13.12.2026, Entscheidung des Nutzers „erst messen“ statt höherer Gewichtung bei unsicherem Fair Value):
+# Analystenziel ÷ Kurs − 1, nur im Band ANALYST_BAND (wie kursziel12m in valuation.ts: 0,3- bis 3,5-facher Kurs; außerhalb
+# meist Währungs- oder Aktienbasisfehler). Ältere Stände ohne Feld zählen nicht (offen), keine Nachberechnung.
+ANALYST_BAND = (0.3, 3.5)
+SIGNALE = ('fv_abstand', 'fv_abstand_neue_regeln', 'ep_rang', 'composite', 'quantum', 'analyst_abstand')
+
+
+def analyst_abstand(ziel, kurs):
+    if not _zahl(ziel) or not _zahl(kurs) or ziel <= 0 or kurs <= 0:
+        return None
+    q = ziel / kurs
+    return round(q - 1, 4) if ANALYST_BAND[0] <= q <= ANALYST_BAND[1] else None
 
 
 def _zahl(v):
@@ -84,6 +95,7 @@ def stand_aus_universum(u):
                        'ep': round(eps / p, 6) if _zahl(eps) else None,
                        'composite': c if _zahl(c) and 0 <= c <= 100 else None, 'quantum': q if _zahl(q) and 0 <= q <= 100 else None,
                        'urteil': r.get('kauf_urteil'), 'konf': r.get('fv_confidence'),
+                       'analyst_abstand': analyst_abstand(r.get('target_mean'), p),
                        # Seit 30.11.2026 (Long/Short): Abschluss- und Kurswährung ohne Umrechnung, die Gewinnrendite ist dann nicht vergleichbar.
                        'fx_offen': 'Umrechnung offen' in str(r.get('report_fx_status') or ''),
                        # Seit 03.12.2026 (Value-Trap-Prüfung, value_trap_signale_v1): Verdacht und Anzahl der Warnsignale je Stand,

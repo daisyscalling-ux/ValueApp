@@ -127,10 +127,6 @@ class FairValueRegeln(unittest.TestCase):
         self.assertEqual(sv.stand_aus_universum({'stand': '2026-11-29 21:30 UTC', 'kandidaten': []})['fv_regeln'], 'stetig_ausreisser_v1')
 
 
-if __name__ == '__main__':
-    unittest.main()
-
-
 class ValueTrap(unittest.TestCase):
     """Seit 03.12.2026: Value-Trap-Verdacht im Tagesstand und Messung billig mit gegen ohne Verdacht."""
     def test_felder_nur_aus_gueltiger_zeile(self):
@@ -154,3 +150,40 @@ class ValueTrap(unittest.TestCase):
         r = sv._value_trap_messung(mit + ohne + teuer)
         self.assertEqual((r['mit_verdacht'], r['ohne_verdacht'], r['mittel_mit'], r['mittel_ohne'], r['abstand']), (10, 12, -0.02, 0.01, -0.03))
         self.assertIn('zu wenige', sv._value_trap_messung(mit[:9] + ohne)['grund'])
+
+
+class Analystenziel(unittest.TestCase):
+    """Seit 13.12.2026: Abstand des Analystenziels als eigenes Signal, nur im Band 0,3- bis 3,5-facher Kurs."""
+    def test_band_und_ungueltige_werte(self):
+        self.assertEqual(sv.analyst_abstand(120.0, 100.0), 0.2)
+        self.assertEqual(sv.analyst_abstand(30.0, 100.0), -0.7)
+        self.assertEqual(sv.analyst_abstand(350.0, 100.0), 2.5)
+        for ziel, kurs in [(29.9, 100.0), (351.0, 100.0), (0, 100.0), (-5, 100.0), (None, 100.0), ('120', 100.0), (float('nan'), 100.0), (120.0, 0), (True, 100.0)]:
+            self.assertIsNone(sv.analyst_abstand(ziel, kurs), (ziel, kurs))
+
+    @mock.patch.object(sv, 'kursart', return_value=SCHLUSS)
+    def test_stand_traegt_signal(self, _):
+        rows = [zeile(1, target_mean=150.0), zeile(2, target_mean=1000.0), zeile(3)]
+        z = {r['s']: r for r in sv.stand_aus_universum({'stand': '2026-12-14 05:00 UTC', 'kandidaten': rows})['zeilen']}
+        self.assertEqual((z['NYSE:T1']['analyst_abstand'], z['NYSE:T2']['analyst_abstand'], z['NYSE:T3']['analyst_abstand']), (0.5, None, None))
+
+    def test_auswertung_und_alte_staende_ohne_feld(self):
+        with tempfile.TemporaryDirectory() as d:
+            o = pathlib.Path(d)
+            schreibe(o, '2026-01-01', [z(i, 100.0, i, analyst_abstand=i / 100) for i in range(250)])
+            schreibe(o, '2026-02-01', [z(i, 100.0 - i / 10, i) for i in range(250)])
+            with mock.patch.object(sv, 'MIN_PAARE', 200):
+                h = sv.auswerten(o, splits_von=lambda s: [])['horizonte']['1M']
+            self.assertAlmostEqual(h['analyst_abstand']['rangkorrelation'], -1.0)
+            self.assertEqual(h['analyst_abstand']['n'], 250)
+        with tempfile.TemporaryDirectory() as d:
+            o = pathlib.Path(d)
+            schreibe(o, '2026-01-01', [z(i, 100.0, i) for i in range(250)])
+            schreibe(o, '2026-02-01', [z(i, 101.0, i) for i in range(250)])
+            with mock.patch.object(sv, 'MIN_PAARE', 200):
+                h = sv.auswerten(o, splits_von=lambda s: [])['horizonte']['1M']
+            self.assertEqual(h['analyst_abstand'], {'n': 0, 'grund': 'zu wenige Werte'}, 'alte Stände ohne Feld: offen')
+
+
+if __name__ == '__main__':
+    unittest.main()

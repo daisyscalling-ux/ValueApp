@@ -19,6 +19,7 @@ unverändert.
 | `ep_rang` | Perzentil der Gewinnrendite (Gewinn je Aktie ÷ Kurs) im eigenen Sektor am Stichtag; Verluste zählen als niedrigste Gewinnrendite | kein Gewinn je Aktie oder Sektor unter 10 Titeln |
 | `composite` | Composite-Score des Scanners | außerhalb 0–100 |
 | `quantum` | Quantum-Score des Scanners | außerhalb 0–100 |
+| `analyst_abstand` | Analystenziel (`target_mean`) ÷ Kurs − 1, seit 13.12.2026 | kein positives Ziel, oder Ziel unter dem 0,3- bzw. über dem 3,5-fachen Kurs (wie das 12M-Ziel; außerhalb meist Währungs- oder Aktienbasisfehler) |
 
 Urteil (`kauf_urteil`) und Verlässlichkeit (`fv_confidence`) werden mitgespeichert, um später nach ihnen zu trennen.
 
@@ -105,3 +106,22 @@ Das Signal `fv_abstand_neue_regeln` zählt nur Stände ab den neuen Fair-Value-R
 - `_value_trap_messung` vergleicht je Horizont die Überrendite gegen den Median der Region: billige Titel mit Verdacht gegen billige Titel ohne Verdacht. Je Gruppe mindestens 10 Werte (`VT_MIN_GRUPPE`), sonst mit Grund offen.
 - Ergebnis unter `horizonte.<Zeitraum>.value_trap`.
 - Erste Monatswerte etwa ab dem 03.01.2027. Erst danach entscheidet der Nutzer über eine Wirkung aufs Urteil.
+
+## 13.12.2026 · Analystenziel als eigenes Signal (Entscheidung des Nutzers „erst messen“)
+
+**Anlass:** Vorschlag, das Analystenziel bei nur „mittel“ oder „niedrig“ verlässlichem Fair Value höher zu gewichten, weil Analysten bessere Daten und Werkzeuge haben.
+
+**Messung vom 13.12.** (1.314 Titel mit Fair Value):
+- Analystenziel ÷ Kurs im Median: 1,14 bei hoher, 1,17 bei mittlerer, 1,15 bei niedriger Verlässlichkeit. Bei 86–91 % der Titel liegt das Ziel über dem Kurs.
+- Die Ziele sind also über alle Stufen gleich optimistisch und nicht gerade dort besser, wo unsere Modelle unsicher sind.
+- Probe mit Analystengewicht 30 % (mittel) bzw. 45 % (niedrig) statt 15 %:
+  - Fair Value im Median +2,7 % bzw. +12,7 %;
+  - am stärksten Western Digital und Seagate (+124 %), Speicherzykliker am Gipfel wie SanDisk.
+- Das Analystenziel zählt bereits im Fair Value (15 %), als Anker für die Methodenzahl, im 12M-Ziel (20–40 %) und in der Kursattraktivität (Empfehlungen, 15 %).
+
+**Regel:** Keine Gewichtsänderung. Ab dem Tagesstand vom 14.12.2026 läuft `analyst_abstand` als eigenes Signal mit.
+- Ältere Stände haben das Feld nicht und zählen nicht. Bestehende Tage werden nie überschrieben.
+- Erste vorläufige Werte frühestens Mitte Januar 2027 (1M), belastbarer ab März bzw. Juni 2027 (3M, 6M).
+- Danach entscheidet der Nutzer über die Gewichtung, mit dem Vergleich zu `fv_abstand`.
+
+**Verzerrung (Grundsatz 8):** Eine höhere Gewichtung ohne Messung hebt unsichere Bewertungen systematisch an, am stärksten bei Zyklikern am Gipfel und bei Titeln mit veralteten Zielen nach Kursrückgängen (27.11.: 83 von 100 Zielen über +60 % bei Titeln mehr als 40 % unter dem 52-Wochen-Hoch).

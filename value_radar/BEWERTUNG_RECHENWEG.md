@@ -2173,3 +2173,37 @@ Beispiele:
 - Die Branchenzuordnung stammt aus dem Universum. Falsch eingeordnete Titel bekommen die falsche Regel.
 - Ein FFO-Modell für Immobilien fehlt (17 Immobilienwerte mit zu wenigen Methoden).
 - Kein Kauf- oder Verkaufssignal.
+
+## 13.12.2026 · Audit Inflection: keine Methodenänderung (Entscheidung des Nutzers)
+
+**Bestand** (38 Titel; Eingaben `bewertung-eingaben-49091085110`, Stand main mit #400–#406):
+- Verlässlichkeit: 6 hoch, 32 mittel, 0 niedrig.
+
+| Ursache | Titel | Phase |
+|---|---|---|
+| begrenzt: Methoden einig (Spanne 0–34 %), Phase „Starkes Wachstum“ höchstens „mittel“ (Regel vom 29.11.) | 10 | alle Starkes Wachstum |
+| zu wenige Methoden: Prognose-EPS, positives EBITDA oder DCF fehlen, z. B. RKLB, SMCI, CVNA, ZEAL | 10 | alle Starkes Wachstum |
+| Spanne der Methoden | 12 | 11 Starkes Wachstum, 1 reif |
+| einig („hoch“) | 6 | reif oder unbekannt |
+
+- 31 der 38 Titel sind in der Phase „Starkes Wachstum“. Für sie ist „hoch“ nach der Phasenregel ausgeschlossen.
+- Eine Methodenänderung könnte die Verlässlichkeit daher höchstens bei einem Titel heben (MTX.DE, reif).
+
+**Methoden** (Wert ÷ Median der übrigen):
+
+| Methode | Titel | Median | Quartile |
+|---|---|---|---|
+| Forward-KGV | 19 | 1,27 | 0,98–1,53 |
+| Forward-Mischung | 30 | 0,72 | 0,64–0,86 |
+| DCF | 26 | 0,92 | 0,47–1,25 |
+| Analystenziel | 35 | 1,16 | 0,75–1,73 |
+
+- Die Forward-Mischung liegt systematisch unter den übrigen Methoden und treibt 8 der 12 Streufälle (Eli Lilly, Palantir, DSV, Reddit, argenx).
+- Ursache ist ihr EV-Teil: Sektor-EV/EBITDA auf das EBITDA des nächsten Jahres, Wachstum auf höchstens 30 % begrenzt. Für Hochwachstum ist das zu niedrig.
+
+**Entscheidung:** Keine Methodenänderung.
+- Ein wachstumsabhängiges Multiple wäre eine neue, ungeprüfte Annahme, und wegen der Phasenregel bliebe die Verlässlichkeit fast unverändert.
+- Das Niveau des fairen KGV wirkt über das Forward-KGV auch hier und wird als Nächstes geprüft.
+- Die 10 Titel ohne tragende Methoden bleiben bewusst offen; kein Auffüllen.
+
+**Verzerrung:** Die Forward-Mischung drückt den Fair Value von Hochwachstumstiteln eher nach unten. Bei „mittel“ und Analystenziel im Mix ist die Wirkung begrenzt. Sie bleibt als bekannte Schieflage stehen.

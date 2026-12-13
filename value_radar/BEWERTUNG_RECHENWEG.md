@@ -1910,3 +1910,81 @@ Die Punkteskala des fairen KGV (7 + Stabilität + Eigenkapitalrendite × Bruttom
 - einig.
 
 App: `npm test` 713 OK. Probelauf gegen main: kein Fair Value geändert (1 Titel mit 1 Cent Rundungsrauschen, das auch zwischen zwei Läufen desselben Builds auftritt).
+
+## 13.12.2026 · Nettoschulden-Prüfung (nettoschulden_pruefung_v1, Entscheidung des Nutzers)
+
+**Anlass:** Carrefour lag im Probelauf zur Abschreibungskorrektur mit +98 % auffällig hoch. Ursache war ein Fehler im eigenen Code: Es fehlte eine Plausibilitätsprüfung der Nettoschulden.
+- Der Yahoo-Jahresabschluss meldet Gesamtschulden von 5,26 Mrd. € bei 6,18 Mrd. € Kasse.
+- Die App bildete daraus Nettoschulden von −0,92 Mrd. €, also eine Nettokasse, und ersetzte damit den ROIC-Wert von 4,15 Mrd. €.
+- Laut Geschäftsbericht betragen die Nettofinanzschulden zum 31.12.2025 3,965 Mrd. € (Pressemitteilung Q4/GJ 2025, carrefour.com).
+
+**Bestand** (Eingaben 12.12.2026, bewertete Werte nach Ergänzung und Umrechnung, 1.342 Titel):
+
+| Befund | Titel |
+|---|---|
+| Nettoschulden = Gesamtschulden − Kasse (stimmig) | 1.238 |
+| Abschluss höher als ROIC (≥ 0,5× EBITDA): ROIC ließ Schulden weg, Abschluss gilt zu Recht | 196 |
+| **A:** Abschluss niedriger als ROIC (≥ 0,5× EBITDA) | 3 (Carrefour, VYLR, MET) |
+| **B:** Nettoschulden = −Kasse, obwohl dieselbe ROIC-Zeile Schulden meldet | 20 (13 ohne Finanzwerte) |
+| Nettoschulden fehlen | 11 |
+
+- Bei B kommt der Wert aus dem ROIC-Bilanzfeld `net_debt` (Pipeline `roic.py`). Das Feld enthält dort nur die negative Kasse.
+- Die Einzelanalyse rechnet dagegen schon immer Schulden minus Kasse (`roic.ts`). Screener und Einzelanalyse wichen bei diesen Titeln deshalb voneinander ab.
+- Beispiele für weggelassene Schulden, als Vielfaches des EBITDA: NTN 7,8×, Kawasaki Heavy 5,3×, E.ON 4,75×, SFS 3,0×, Knorr-Bremse 1,8×, Vestas 1,6×.
+
+**Regeln** (`fundamental-supplement.ts`):
+- **A (Quellenwiderspruch):**
+  - Bedingung: Die Nettoschulden aus dem Jahresabschluss liegen um mindestens `ND_QUELLEN_ABWEICHUNG_EBITDA` = 0,5 × EBITDA unter denen der ROIC-Zeile.
+  - Verglichen werden Beträge, beide bezogen auf das EBITDA des Abschlusses.
+  - Geprüft wird nur, wenn ROIC-Zeile und Abschluss dieselbe Währung haben; sonst bleibt der Fall ungeprüft.
+  - Folge: Die Nettoschulden bleiben offen, EBITDA und EBIT entfallen. Damit entfallen EV/EBITDA, DCF und Ertragswert, jeweils mit Grund.
+  - Nach oben gilt der Abschluss.
+  - Bewusst nicht gewählt: der höhere Wert. Er wäre ohne Nachweis.
+- **B (Schulden weggelassen):**
+  - Bedingung: |Nettoschulden + Kasse| ≤ `ND_KASSE_TOLERANZ` = 0,5 % von (Schulden + Kasse), und die Schulden betragen mindestens `ND_SCHULDEN_MIN_ANTEIL` = 5 % davon.
+  - Folge: Nettoschulden = Gesamtschulden − Kasse derselben Zeile. Gekennzeichnet mit `net_debt_anbieter` und Hinweis.
+- Ausgabe:
+  - `nettoschulden_pruefung` mit Methode, Regel und Werten;
+  - in der Einzelanalyse eine gelbe Zeile mit dem Grund.
+
+**Erster Probelauf verworfen:** Regel A verglich zunächst die Nettoschulden je EBITDA der jeweiligen Quelle. Sie schlug dadurch bei 73 statt 3 Titeln an, etwa bei Datadog (ROIC-EBITDA 51× gegen 4,5×) und Boeing (+238 %).
+
+**Probelauf** (Eingaben `bewertung-eingaben-49007689100`, 1.342 Titel, main gegen diese Änderung):
+
+| | Titel |
+|---|---|
+| Regel A / Regel B ausgelöst | 3 / 20 |
+| Fair Value geändert | 21 (15 durch die Regeln, 6 als Folge über Peer-Mediane im 2. Durchgang, −0,3 bis −2,7 %) |
+| sinkt / steigt | 18 / 3 |
+| Verlässlichkeit hoch / mittel / niedrig | 374 / 865 / 103 → 375 / 865 / 102 |
+| Urteil geändert | 3 |
+
+- NTN: 1.288 → 727 ¥ (−44 %).
+- Carrefour: 23,27 → 13,97 € (−40 %), EV-Methoden offen.
+- Kawasaki Heavy: 1.894 → 1.525 ¥ (−20 %), Verlässlichkeit hoch → niedrig.
+- E.ON: 26,67 → 21,67 € (−19 %).
+- Knorr-Bremse: 71,08 → 58,75 € (−17 %).
+- VYLR: 65,23 → 84,94 $ (+30 %).
+  - Mit offenen Nettoschulden entfallen auch DCF und Ertragswert.
+  - Es bleiben begründetes KGV, Buchwert und Analystenziel.
+  - Offen heißt hier: weniger Methoden, nicht vorsichtiger.
+- Vestas und Evolution: nahezu unverändert. Ihre EV-Methoden hatten wegen des Bandfaktors schon vorher kein Gewicht.
+
+**Verzerrung:** Regel B nimmt Firmen mit hoher Verschuldung die zu gute Bewertung. Bisher sahen gerade die am höchsten verschuldeten (NTN, Kawasaki, E.ON) am besten aus. Regel A trifft nur Quellenwidersprüche nach unten. Dass der Abschluss bei 196 Titeln höhere Schulden meldet, bleibt unangetastet; der vorsichtigere Wert gilt dort bereits.
+
+**Grenzen:**
+- Die Einzelanalyse lädt das ROIC-Bilanzfeld `net_debt` nicht. Regel A greift dort nicht, Carrefour und VYLR zeigen dort weiter eine Nettokasse. Behebung: Der Worker lädt den ROIC-Bilanzendpunkt zusätzlich, mittlerer Aufwand.
+- 11 Titel ohne Nettoschulden bleiben wie bisher ohne EV-Methoden.
+- ROIC-Zeilen, deren Nettoschulden anders als Schulden − Kasse definiert sind (z. B. Nordic Semiconductor), bleiben ungeprüft.
+
+**Tests:** `tests/nettoschulden-pruefung.test.mjs` (valueapp-cf, 12). Abgedeckt:
+- Carrefour, E.ON;
+- Abschluss höher als ROIC;
+- Schwelle;
+- Umrechnung und abweichende Währung;
+- abweichendes ROIC-EBITDA (Datadog);
+- Leasing-Bereinigung;
+- fehlende oder ungültige Felder;
+- A vor B.
+
+`npm test` 737 OK, Build OK, tsc unverändert 1.013.

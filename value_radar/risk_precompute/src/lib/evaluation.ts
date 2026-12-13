@@ -8,7 +8,7 @@ import {peerFundsFromRows} from './peer-valuation';
 import {verifiedCashConversion,cashConversionFromSupplement,gewinnKnick} from './cash-conversion';
 import {finanzsparte} from './finanzsparte';
 import {normalizeMarketCap,convertReportCurrency} from './valuation-data';
-import {applyForwardEstimate,applySupplement,applyAnalystRatings,applyEarningsSurprises} from './fundamental-supplement';
+import {applyForwardEstimate,applySupplement,applyAnalystRatings,applyEarningsSurprises,nettoschuldenZeilePruefen} from './fundamental-supplement';
 import {applyValueInputs} from './value-inputs';
 import {historyFromRoicRaw,HISTORY_FIELDS,ROIC_RAW_METHOD} from './roic';
 import {financialHealth,healthProfile,healthRank,type HealthDistribution} from './financial-health';
@@ -59,6 +59,8 @@ export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=n
  normalizeMarketCap(fund,fund._fundamental_supplement??null,Date.now(),fund._supplement_symbol??'');
  // Scanner: Berichtswährung umrechnen und Prognose-EPS nur als geprüfter Konsens (Einzelanalyse: bereits in bundleLight).
  if('_fundamental_supplement' in fund)convertReportCurrency(fund,fund._fundamental_supplement?.fx??null);
+ // Nettoschulden-Prüfung B (seit 13.12.2026, nettoschulden_pruefung_v1): Anbieterwert = −Kasse trotz gemeldeter Schulden.
+ nettoschuldenZeilePruefen(fund);
  if('_fundamental_supplement' in fund)applyForwardEstimate(fund,fund._fundamental_supplement??null,Date.now(),fund._supplement_symbol??'');
  // Scanner: Analystenempfehlungen aus derselben Ergänzungsdatei (Einzelanalyse: bereits in bundleLight).
  if('_fundamental_supplement' in fund)applyAnalystRatings(fund,fund._fundamental_supplement??null,Date.now(),fund._supplement_symbol??'');

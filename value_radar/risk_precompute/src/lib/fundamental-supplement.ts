@@ -67,6 +67,45 @@ export const SCHULDEN_SEC_METHODE='sec_finanzschulden_v1',SCHULDEN_FREI_METHODE=
  *  Dadurch verwarf die App alle diese Ersatzwerte, Nettoschulden und EV-Methoden fielen weg (WDC: Fair Value nur aus dem
  *  Analystenziel, Urteil „kauf“). Fehler im eigenen Code vom 06.12.2026. */
 export const SCHULDEN_SEC_QUELLE=/^https:\/\/(data\.sec\.gov\/|www\.sec\.gov\/Archives\/edgar\/data\/)/;
+/**
+ * Nettoschulden-Prüfung (nettoschulden_pruefung_v1, seit 13.12.2026, Entscheidung des Nutzers).
+ * Befund 13.12. (Eingaben 12.12., 1.342 Titel): 1.238 bewertete Nettoschulden sind in sich stimmig (Schulden − Kasse).
+ * A) Quellenwiderspruch nach unten: Die Nettoschulden aus dem Jahresabschluss (Gesamtschulden − Kasse) liegen um mindestens
+ *    ND_QUELLEN_ABWEICHUNG_EBITDA × EBITDA unter den Nettoschulden der ROIC-Zeile (Carrefour −0,92 statt 4,15 Mrd. €, laut
+ *    Geschäftsbericht 3,97 Mrd. €; VYLR). Verglichen werden Beträge, beide auf das EBITDA des Abschlusses bezogen; nur wenn
+ *    ROIC-Zeile und Abschluss dieselbe Währung haben (sonst ungeprüft). Nicht je EBITDA der jeweiligen Quelle: ein
+ *    abweichendes ROIC-EBITDA (Datadog 51× gegen 4,5×) löste sonst 73 statt 3 Fälle aus (Probelauf 13.12.).
+ *    Dann bleiben die Nettoschulden offen, EBITDA und EBIT entfallen (EV-Methoden aus), mit Grund. Kein Raten, keine Wahl
+ *    des höheren Werts. Nach oben (Abschluss höher, 196 Titel) gilt der Abschluss: ROIC lässt dort oft Schulden weg.
+ * B) Schulden weggelassen: net_debt = −Kasse (Toleranz ND_KASSE_TOLERANZ), obwohl dieselbe Zeile Gesamtschulden von mindestens
+ *    ND_SCHULDEN_MIN_ANTEIL von (Schulden + Kasse) meldet (20 Titel, z. B. E.ON, Kawasaki Heavy, Vestas). Dann gilt
+ *    Gesamtschulden − Kasse derselben Zeile, gekennzeichnet. So rechnet die Einzelanalyse ohnehin (roic.ts).
+ */
+export const NETTOSCHULDEN_METHOD='nettoschulden_pruefung_v1',ND_KASSE_TOLERANZ=0.005,ND_SCHULDEN_MIN_ANTEIL=0.05,ND_QUELLEN_ABWEICHUNG_EBITDA=0.5;
+export function nettoschuldenQuellenPruefen(f:Row,before:Row,skala:number,roicWaehrung:unknown,abschlussWaehrung:unknown):void{
+ const nd=finite(f.net_debt_mit_leasing)?f.net_debt_mit_leasing:f.net_debt,eb=f.ebitda,rnd=before?.net_debt;
+ if(!finite(nd)||!finite(eb)||eb<=0||!finite(rnd)||!finite(skala)||skala<=0)return;
+ if(typeof roicWaehrung!=='string'||typeof abschlussWaehrung!=='string'||roicWaehrung!==abschlussWaehrung)return;
+ const roic=rnd*skala,abstand=(roic-nd)/eb;
+ if(abstand<ND_QUELLEN_ABWEICHUNG_EBITDA)return;
+ const z=(v:number)=>(Math.round(v*100)/100).toLocaleString('de-DE');
+ const grund=`Nettoschulden offen: Jahresabschluss ${z(nd/eb)}× EBITDA, ROIC-Zeile ${z(roic/eb)}× EBITDA (beide auf das EBITDA des Abschlusses). Die Quellen widersprechen sich, EV-Methoden entfallen`;
+ f.nettoschulden_pruefung={method:NETTOSCHULDEN_METHOD,regel:'quellen_widerspruch',abschluss_je_ebitda:Math.round(nd/eb*1000)/1000,roic_je_ebitda:Math.round(roic/eb*1000)/1000,grund};
+ for(const k of ['net_debt','net_debt_mit_leasing','net_debt_ebitda','ebitda','ebit','leasing_bereinigt'])delete f[k];
+ f.nettoschulden_status=grund;f.supplement_status=(f.supplement_status??'')+' · '+grund;
+}
+export function nettoschuldenZeilePruefen(f:Row):void{
+ if(f.nettoschulden_pruefung)return;
+ const nd=f.net_debt,td=f.total_debt,c=f.cash;
+ if(!finite(nd)||!finite(td)||!finite(c)||td<=0||c<0)return;
+ const summe=td+c;
+ if(Math.abs(nd+c)>ND_KASSE_TOLERANZ*summe||td<ND_SCHULDEN_MIN_ANTEIL*summe)return;
+ const neu=td-c;
+ f.nettoschulden_pruefung={method:NETTOSCHULDEN_METHOD,regel:'schulden_weggelassen',anbieter:nd,neu};
+ f.net_debt_anbieter=nd;f.net_debt=neu;
+ if(finite(f.ebitda)&&f.ebitda>0)f.net_debt_ebitda=neu/f.ebitda;
+ f.nettoschulden_status='Nettoschulden = Gesamtschulden − Kasse derselben Zeile: Der Anbieterwert entsprach nur der negativen Kasse, die gemeldeten Schulden fehlten';
+}
 export function pruefeSchuldenErsatz(a:Row,now=Date.now()):{verworfen:boolean;hinweis:string|null}{
  const q=a?.field_sources?.total_debt,w=a?.fields?.total_debt;
  if(!q||(q.derivation!==SCHULDEN_SEC_METHODE&&q.derivation!==SCHULDEN_FREI_METHODE))return {verworfen:false,hinweis:null};
@@ -232,6 +271,7 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
   if(!finite(f.net_debt_ebitda)&&finite(f.net_debt)&&finite(f.ebitda)&&f.ebitda>0)f.net_debt_ebitda=f.net_debt/f.ebitda;
   if(kept.length){f.supplement_retained_fields=kept;f.supplement_status+=` · Aus der ROIC-Zeile desselben Geschäftsjahres beibehalten: ${kept.join(', ')}`;}
  }
+ nettoschuldenQuellenPruefen(f,before,annualScale,before.risk_financial?.currency??a.currency,a.currency);
  if(finite(f.price)&&f.price>0){if(finite(f.eps_trailing)&&f.eps_trailing>0)f.pe_trailing=f.price/f.eps_trailing;if(finite(f.book_value_ps)&&f.book_value_ps>0)f.pb=f.price/f.book_value_ps;}
  // CFO-capex is not unlevered FCFF. Never insert it in the existing EV-DCF.
  if(ersatz.hinweis)f.supplement_status+=' · '+ersatz.hinweis;

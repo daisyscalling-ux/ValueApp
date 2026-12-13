@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "long_short_ep_sector_v1",
- "erstellt": "2026-12-13T01:35:25+00:00",
+ "erstellt": "2026-12-13T09:22:03+00:00",
  "scoreContribution": 0,
  "regeln": {
   "termin_tage": 14,
@@ -3234,6 +3234,67 @@
   ],
   "short": [
    {
+    "s": "CPH:ROCK_B",
+    "name": "ROCKWOOL A/S Class A",
+    "sektor": "Non-energy minerals",
+    "region": "Europa ohne GB",
+    "currency": "DKK",
+    "yahoo": "ROCK-B.CO",
+    "price": 174.0,
+    "score": 80,
+    "eingaben": {
+     "abruf": "2026-12-12T14:05:39.682Z",
+     "rsi14": 36,
+     "sma200": -0.10999073945344273,
+     "vol": 0.3935478073021399,
+     "sma50": -0.0965,
+     "r12_1": 0.0311,
+     "r1m": -0.1952,
+     "r5": 0.0064,
+     "vol20": 0.6399,
+     "hoch52": -0.2596,
+     "meldung": {
+      "datum": "2026-11-25",
+      "ueberraschung_pct": -9.8,
+      "gegen_markt": -0.173936
+     },
+     "termin": "2027-02-03"
+    },
+    "bewertung": {
+     "score": 80,
+     "teile": {
+      "drift": 30,
+      "momentum": 0.0,
+      "trend": 20.0,
+      "staerke": 15.0,
+      "lage": 15
+     },
+     "status": "setup",
+     "gruende": [
+      "Zahlen am 2026-11-25: Überraschung -9.8 %, Reaktion gegen Markt -17.4 %",
+      "2/2 Trendschnitte in Richtung (50 Tage -10 %, 200 Tage -11 %)",
+      "1 Monat -19.5 %, RSI 36"
+     ],
+     "warnungen": [
+      "Schwankung zuletzt erhöht: 20 Tage 64 % gegen 1 Jahr 39 %"
+     ],
+     "plan": {
+      "stopp_pct": 0.1109,
+      "ziel_pct": 0.2217,
+      "crv": 2.0,
+      "groesse": 0.9
+     }
+    },
+    "kontext": {
+     "fair_value": 240.22,
+     "target_12m": 190.8,
+     "kauf_urteil": "meiden",
+     "fv_confidence": "mittel",
+     "value_trap": false,
+     "pe": 192.5
+    }
+   },
+   {
     "s": "NYSE:CIEN",
     "name": "Ciena Corporation",
     "sektor": "Electronic technology",
@@ -4297,61 +4358,6 @@
      "fv_confidence": "mittel",
      "value_trap": true,
      "pe": 6.9
-    }
-   },
-   {
-    "s": "NYSE:ALB",
-    "name": "Albemarle Corporation",
-    "sektor": "Process industries",
-    "region": "USA",
-    "currency": "USD",
-    "yahoo": "ALB",
-    "price": 78.61,
-    "score": 68,
-    "eingaben": {
-     "abruf": "2026-12-12T14:02:57.564Z",
-     "rsi14": 34.7,
-     "sma200": -0.42507315471063567,
-     "vol": 0.5225455667952719,
-     "sma50": -0.1418,
-     "r12_1": -0.2713,
-     "r1m": -0.1809,
-     "r5": -0.0726,
-     "vol20": 0.4377,
-     "hoch52": -0.6333,
-     "meldung": null,
-     "termin": "2027-02-10"
-    },
-    "bewertung": {
-     "score": 68,
-     "teile": {
-      "drift": 0,
-      "momentum": 18.1,
-      "trend": 20.0,
-      "staerke": 15.0,
-      "lage": 15
-     },
-     "status": "setup",
-     "gruende": [
-      "Momentum 12-1 -27 %",
-      "2/2 Trendschnitte in Richtung (50 Tage -14 %, 200 Tage -43 %)",
-      "1 Monat -18.1 %, RSI 35"
-     ],
-     "warnungen": [],
-     "plan": {
-      "stopp_pct": 0.1472,
-      "ziel_pct": 0.2944,
-      "crv": 2.0,
-      "groesse": 0.68
-     }
-    },
-    "kontext": {
-     "fair_value": 139.61,
-     "target_12m": 115.98,
-     "kauf_urteil": "meiden",
-     "fv_confidence": "mittel",
-     "value_trap": true,
-     "pe": null
     }
    }
   ],

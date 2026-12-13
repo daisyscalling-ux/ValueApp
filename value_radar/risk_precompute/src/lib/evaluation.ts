@@ -149,7 +149,11 @@ export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=n
  // Rückfall für das historische KGV: das KGV zum letzten Geschäftsjahresende (ROIC), nicht das heutige (seit 20.11.2026).
  if(!targetFund.hist_pe_median&&targetFund.pe_year_end)targetFund.hist_pe_median=targetFund.pe_year_end;
  const kzLive=kursziel12m(targetFund,playbook);
- const kz=stand&&Number.isFinite(faktor)&&faktor>0?zielAusScannerStand(kzLive,stand,faktor,display.price??null):kzLive;
+ // 12M-Ziel offen bei offenem Fair Value (ziel_fv_offen_v1, seit 13.12.2026, Entscheidung des Nutzers): Ohne Fair Value
+ // fehlt der fundamentale Teil; Analystenziel und Marktlage allein ergaben sonst ein Ziel (SanDisk +60 % bei offenem Fair Value).
+ const fvOffen=fv.offen_grund??(fv.kern_ausfall?.offen?fv.kern_ausfall.grund:null);
+ const zielOffen=fvOffen?`12M-Ziel offen: ${fvOffen.replace(/\.$/,'')}. Analystenziel und Marktlage allein ergeben kein Ziel.`:null;
+ const kz=zielOffen?null:stand&&Number.isFinite(faktor)&&faktor>0?zielAusScannerStand(kzLive,stand,faktor,display.price??null):kzLive;
  const analyst=(fund.analyst_buy!==undefined||fund.analyst_hold!==undefined)
   ?{buy:Number(fund.analyst_buy??0),hold:Number(fund.analyst_hold??0),sell:Number(fund.analyst_sell??0)}:null;
  // Wie in der Pipeline (scoring.py, bis 12.11.2026): Analysten-Skepsis = Konsensziel gegen eigenen Fair Value;
@@ -159,10 +163,9 @@ export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=n
  // Quantum offen bei offenem Fair Value (quantum_fv_offen_v1, seit 13.12.2026, Entscheidung des Nutzers): Ohne Bewertungsteil
  // (40 %) hob die Neugewichtung den Wert (SanDisk 43 -> 72,7), eine fehlende Bewertung darf nicht besser aussehen.
  const q0=quantumScore(scores.composite,fv,analyst,scores.category_scores.momentum,null,skepsis,trend);
- const qOffen=fv.offen_grund??(fv.kern_ausfall?.offen?fv.kern_ausfall.grund:null);
- const q=qOffen?{...q0,score:null,offen:'Quantum offen: '+qOffen}:q0;
+ const q=fvOffen?{...q0,score:null,offen:'Quantum offen: '+fvOffen}:q0;
  display._fv_wert=fv.fair_value;display._stand_herkunft=standHerkunft;display._composite_live=scores.composite;display._upside_live=fv.upside_pct;
  // Dieselben Peers fuer Szenarien und Bewertungsrisiko (szenarioMatrix), sonst passt Base nicht zum Fair Value.
  display._peer_funds=peerArg;
- return {fund:display,playbook,fv,scores,altZforHealth,kz,q,peerCount:peers.length,standHerkunft};
+ return {fund:display,playbook,fv,scores,altZforHealth,kz,zielOffen,q,peerCount:peers.length,standHerkunft};
 }

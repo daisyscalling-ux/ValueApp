@@ -51,7 +51,7 @@
   {
    "app": "src/lib/evaluation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/evaluation.ts",
-   "sha256": "ccd043ad66be0c23f601b9e5cd1fed981ee81b4ec2c24cd5c689155cea8ee3e0"
+   "sha256": "93ba3e1b29c26f62356394c27889216d0b5f9c13b4142b21f8fe769fc6dac9f9"
   },
   {
    "app": "src/lib/financial-health.ts",

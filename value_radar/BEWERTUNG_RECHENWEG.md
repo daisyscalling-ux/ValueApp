@@ -2612,3 +2612,18 @@ Abgleich der App-Kopien `valuation.ts`, `scanner-evaluation.ts` und `qa-checks.t
 - Steigende Fair Values: Sinkt das begründete KGV unter das Kursband, verliert es sein Gewicht, und die übrigen Methoden tragen den Wert. Das ist die Wirkung des Kursankers; die neue Kontextzahl macht sie sichtbar.
 
 **Pipeline:** Neues Feld `fv_ohne_kursanker` in `ts_bewertung.FELDER`, Test in `tests/test_ts_bewertung.py`. `kgv_inputs` enthält jetzt `wachstum_huerde` und `wachstum_faktor`.
+
+## 13.12.2026 · Reverse DCF auf Eigenkapitalebene (reverse_dcf_fcfe_v1, Konstrukt 0.13, Entscheidung des Nutzers)
+
+Abgleich von `valuation.ts`, `scanner-evaluation.ts` und `risk-construct.ts` aus valueapp-cf (Branch `claude/reverse-dcf-fcfe`).
+
+**Änderung:**
+- Der Reverse DCF der Erwartungslücke hatte denselben Doppelabzug der Schulden wie der alte DCF.
+- Ziel ist jetzt der Börsenwert statt Börsenwert + Nettoschulden. Abgezinst wird mit den Eigenkapitalkosten statt dem WACC.
+- Die Methode der Erwartungslücke heißt `reverse_dcf_minus_revenue_growth_v2`.
+
+**Probelauf** (1.342 Titel):
+- Das vorausgesetzte Wachstum sinkt im Median um 0,9 Pp. Bei Verschuldung über 25 % sind es −5,4 Pp., bei Nettokasse +0,6 Pp.
+- Die Punkte der Erwartungslücke ändern sich bei 472 Titeln, das Mittel sinkt von 38,7 auf 34,4.
+
+Regeln, Verzerrung und Tests stehen in valueapp-cf `RISIKOSCORE.md`, Abschnitt „Version 0.13“. Nach dem Tageslauf `daily-risk` bitte die tatsächliche Wirkung auf den Score gegen diesen Probelauf prüfen.

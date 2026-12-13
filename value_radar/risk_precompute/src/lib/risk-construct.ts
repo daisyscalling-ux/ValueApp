@@ -17,7 +17,8 @@ import {domesticStandard,DOMESTIC_CAPITAL_REASON,DOMESTIC_LCR_REASON} from './do
 type Row=Record<string,any>;
 /** Risikoscore rechnet mit Leasing (seit 23.11.2026): die Bewertung nimmt es bei US-GAAP heraus (fundamental-supplement.ts). */
 const nettoschuldenRisiko=(f:Fund&Row):number|null=>finite((f as Row).net_debt_mit_leasing)?(f as Row).net_debt_mit_leasing as number:finite(f.net_debt)?f.net_debt as number:null;
-export const CONSTRUCT_VERSION='0.12';
+/** 0.13 seit 13.12.2026: Erwartungslücke mit dem Reverse DCF auf Eigenkapitalebene (reverse_dcf_fcfe_v1), siehe RISIKOSCORE.md. */
+export const CONSTRUCT_VERSION='0.13';
 export type Block='Kursrisiko'|'Finanzielle Verwundbarkeit'|'Umfeldstress'|'Bewertungsrisiko'|'Wettbewerbsanfälligkeit';
 export type ConstructMetric=RiskMetric&{block:Block};
 export const BLOCK_WEIGHTS:Record<Block,number>={'Kursrisiko':30,'Finanzielle Verwundbarkeit':25,'Umfeldstress':15,'Bewertungsrisiko':15,'Wettbewerbsanfälligkeit':15};
@@ -113,7 +114,7 @@ export function valuationMetrics(fund:Fund&Row,fv:FairValueResult|undefined,prof
  const implied=rdcf?reverseDcfImpliedGrowth(rdcf.fund):null,growth=fund.revenue_growth;
  if(!finite(implied))out.push(noFcf?evEbitdaFallback(reference,peerRows,fallbackWhy):open(B,gapName,10,'Reverse DCF liefert kein eindeutiges vorausgesetztes Wachstum.'));
  else if(!finite(growth)||growth<=-0.9||growth>=5)out.push(open(B,gapName,10,'Gültiges Umsatzwachstum des letzten Geschäftsjahres fehlt.'));
- else{const gap=implied-growth;out.push(metric(B,gapName,10,lin(gap,0,.15),pct(implied)+' vorausgesetzt · '+pct(growth)+' Umsatzwachstum','Reverse DCF (Cashflow-Wachstum'+(rdcf?.quelle==='normalisiert'?', Basis Gewinn × geprüfte Cash-Conversion wie im DCF':', Basis berichteter freier Cashflow')+') gegen Umsatzwachstum des letzten Geschäftsjahres. 0 Punkte ohne Lücke, 100 Punkte ab 15 Prozentpunkten. Verschiedene Größen: Hinweis auf hohe Erwartungen, kein Beweis.'))}
+ else{const gap=implied-growth;out.push(metric(B,gapName,10,lin(gap,0,.15),pct(implied)+' vorausgesetzt · '+pct(growth)+' Umsatzwachstum','Reverse DCF auf Eigenkapitalebene (Cashflow-Wachstum'+(rdcf?.quelle==='normalisiert'?', Basis Gewinn × geprüfte Cash-Conversion wie im DCF':', Basis berichteter freier Cashflow')+', Ziel Börsenwert, abgezinst mit den Eigenkapitalkosten) gegen Umsatzwachstum des letzten Geschäftsjahres. 0 Punkte ohne Lücke, 100 Punkte ab 15 Prozentpunkten. Verschiedene Größen: Hinweis auf hohe Erwartungen, kein Beweis.'))}
  const r=valuationRisk(fund.price,fv,szenarioMatrix(fund,(fund as Row)._peer_funds??null,fv.playbook));
  if(r.reason||!r.values)out.push(open(B,bearName,5,r.reason||'Szenarien fehlen.'));
  else{const down=Math.max(0,1-r.values.bear/(fund.price as number));out.push(metric(B,bearName,5,lin(down,0,.6),down>0?pct(down)+' Abstand':'Kurs auf oder unter Bear','Rückgang bis zum Bear-Rechenwert derselben Kernmethoden. 0 Punkte auf oder unter Bear, 100 Punkte ab 60 % Abstand. Modellabstand, keine Kursprognose.'))}

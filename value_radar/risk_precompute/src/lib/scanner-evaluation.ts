@@ -78,7 +78,9 @@ export function scannerFields(input:Fund&Row,peerRows:Row[]|null=null,riskCovera
   // Zyklusmitte (zyklus_mitte_v1, seit 11.12.2026): Basis, Verschiebung und Schutzregel für Scanner und Messung.
   fv_zyklus_mitte:fv.zyklus_mitte??null,fv_kbv_zyklus:fv.kbv_zyklus??null,fv_kbv_finanz:fv.kbv_finanz??null,fv_industrie:fv.industrie??null,fv_reit_cashflow:fv.reit_cashflow??null,kurs_cashflow:istReit(e.fund)?kursCashflow(e.fund):null,fv_korrektur_schutz:fv.korrektur_schutz??null,
   // Abschreibungskorrektur des EV/EBITDA-Ankers (ev_ebitda_abschreibung_v1, seit 13.12.2026).
-  fv_ev_abschreibung:fv.ev_abschreibung??null,nettoschulden_pruefung:(e.fund as Row).nettoschulden_pruefung??null,
+  fv_ev_abschreibung:fv.ev_abschreibung??null,
+  // Fair Value ohne Kursanker (fv_ohne_kursanker_v1, seit 13.12.2026): nur Kontext, scoreContribution 0.
+  fv_ohne_kursanker:blocked?null:(fv.ohne_kursanker??null),nettoschulden_pruefung:(e.fund as Row).nettoschulden_pruefung??null,
   market_cap:r2(norm.market_cap),market_cap_source:norm.market_cap_source??null,share_count_basis:norm.share_count_basis??null,
   annual_supplement_applied:!!norm.annual_supplement_applied,supplement_annual_end:norm.supplement_annual_end??null,supplement_retained_fields:norm.supplement_retained_fields??null,
   expectation_gap:expectationGap(norm,(e.scores as Row)._health_profile??null,blocked),
@@ -109,7 +111,7 @@ export function scannerFields(input:Fund&Row,peerRows:Row[]|null=null,riskCovera
    kgv_inputs:(()=>{const f=e.fund as Row,n=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)?Math.round(v*10000)/10000:null,b=epsBasis(e.fund);
     return {preset:fv.playbook??null,faires_kgv:n(fairesKgv(e.fund,fv.playbook)),eps:n(b.eps),eps_source:b.source,free_cashflow:n(f.free_cashflow),net_debt_ebitda:n(f.net_debt_ebitda),
      current_ratio:n(f.current_ratio),uroe:n(ungehebelteEkr(e.fund as any)),roe:n(f.roe),gross_margin:n(f.gross_margin),revenue_growth:n(f.revenue_growth),earnings_growth:n(f.earnings_growth),
-     wachstum:n(fairesKgvTeile(e.fund,fv.playbook).g),wachstum_quelle:fairesKgvTeile(e.fund,fv.playbook).g_quelle,net_income:n(f.net_income),total_assets:n(f.total_assets),operating_cashflow:n(f.operating_cashflow),
+     wachstum:n(fairesKgvTeile(e.fund,fv.playbook).g),wachstum_quelle:fairesKgvTeile(e.fund,fv.playbook).g_quelle,wachstum_huerde:n(fairesKgvTeile(e.fund,fv.playbook).huerde),wachstum_faktor:n(fairesKgvTeile(e.fund,fv.playbook).wachstum_faktor),net_income:n(f.net_income),total_assets:n(f.total_assets),operating_cashflow:n(f.operating_cashflow),
      capex_share:n(investitionsanteil(e.fund).wert),capex_share_source:investitionsanteil(e.fund).quelle,capex_share_period:investitionsanteil(e.fund).periode}})(),
    // Seit 22.11.2026 (Messung US-Abstand, Entscheidung des Nutzers): Eingänge und Teilwerte des DCF je Titel.
    dcf_inputs:(()=>{const z=dcfZerlegung(e.fund,fv.playbook),n=(v:unknown,k=10000)=>typeof v==='number'&&Number.isFinite(v)?Math.round(v*k)/k:null,m=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)?Math.round(v):null;

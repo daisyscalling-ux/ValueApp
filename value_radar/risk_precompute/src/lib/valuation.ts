@@ -571,7 +571,25 @@ export function ungehebelteEkr(fund: Fund): number | null {
  * und Margenpunkte, differenziertes Wachstum. Cap je Playbook.
  */
 /** Bestandteile des fairen KGV (seit 22.11.2026, für den QA-Abgleich K1): gleiche Rechnung wie bisher, nur mit offengelegten Stufen. */
-export type FairesKgvTeile = { stab: number; prof: number; pos: number; moat: number; gp: number; g: number; g_quelle: WachstumQuelle; uroe: number | null; faires_kgv: number };
+/** Wachstumspunkte an die Rendite gekoppelt (wachstum_rendite_v1, seit 13.12.2026, Entscheidung des Nutzers). Wachstum schafft nur
+ *  Wert, wenn die Rendite auf das eingesetzte Kapital über den Kapitalkosten liegt (Wert des Wachstums ∝ 1 − Kapitalkosten ÷
+ *  Rendite). Vorher gab es 0–9 Wachstumspunkte unabhängig von der Rendite; 294 Titel bekamen sie bei einer Rendite unter den
+ *  Kapitalkosten. Jetzt: Wachstumspunkte × Faktor, voll ab Rendite ≥ Hürde, linear auf 0 bei halber Hürde (stetig, keine Kante).
+ *  Rendite wie im Profitabilitätsteil: ungehebelte Eigenkapitalrendite, bei Finanzwerten die berichtete. Hürde passend dazu:
+ *  WACC für die ungehebelte Rendite, Eigenkapitalkosten (mit Untergrenze) für die berichtete. Ohne Rendite Faktor 1 mit Grund. */
+export const WACHSTUM_RENDITE_METHODE = "wachstum_rendite_v1";
+export function wachstumHuerde(fund: Fund, ungehebelt: boolean): number {
+  if (typeof (fund as Record<string, unknown>)._wachstum_huerde === "number") return (fund as Record<string, unknown>)._wachstum_huerde as number;
+  const rf = riskFree(fund);
+  if (ungehebelt) return wacc(fund.beta, fund.market_cap, fund.total_debt, steuersatz(fund.isin).wert, rf);
+  return Math.max(rf.value + (fund.beta ?? V.default_beta) * V.equity_risk_premium, rf.floor);
+}
+export function wachstumFaktor(rendite: number | null, huerde: number): number {
+  if (rendite === null || !Number.isFinite(rendite) || !(huerde > 0)) return 1;
+  return Math.max(0, Math.min(1, (rendite - huerde / 2) / (huerde / 2)));
+}
+export type FairesKgvTeile = { stab: number; prof: number; pos: number; moat: number; gp: number; gp_roh: number; wachstum_faktor: number;
+  huerde: number; rendite: number | null; g: number; g_quelle: WachstumQuelle; uroe: number | null; faires_kgv: number };
 export function fairesKgvTeile(fund: Fund, preset: Playbook = "quality"): FairesKgvTeile {
   const base = 7.0;
   let stab = 0.0;
@@ -605,11 +623,12 @@ export function fairesKgvTeile(fund: Fund, preset: Playbook = "quality"): Faires
            : g < 0.10 ? 3 : g < 0.15 ? 4 : g < 0.20 ? 5 : g < 0.25 ? 6
            : g < 0.35 ? 7.5 : 9;
 
-  let fairPe = base + stab + moat + gp;
+  const huerde = wachstumHuerde(fund, uroe !== null), wf = wachstumFaktor(basisRoe, huerde), gpEff = gp * wf;
+  let fairPe = base + stab + moat + gpEff;
   if (preset === "inflection") fairPe *= 1.1;
   const cap = preset === "inflection" ? 50 : preset === "quality" ? 42
             : preset === "financial" ? 18 : 16;
-  return { stab, prof, pos, moat, gp, g, g_quelle: wb.quelle, uroe, faires_kgv: Math.max(6.0, Math.min(fairPe, cap)) };
+  return { stab, prof, pos, moat, gp: gpEff, gp_roh: gp, wachstum_faktor: wf, huerde, rendite: basisRoe, g, g_quelle: wb.quelle, uroe, faires_kgv: Math.max(6.0, Math.min(fairPe, cap)) };
 }
 
 export function fairesKgv(fund: Fund, preset: Playbook = "quality"): number | null {
@@ -1207,6 +1226,30 @@ export interface FairValueResult {
   industrie: IndustrieKontext | null;
   /** Kurs/Cashflow der REITs im Finanzmodell (reit_kurs_cashflow_v1); sonst null. */
   reit_cashflow: ReitCashflow | null;
+  /** Fair Value ohne Kursanker (fv_ohne_kursanker_v1), nur Kontext; null bei offenem Fair Value oder Rückfall. */
+  ohne_kursanker: FvOhneKursanker | null;
+}
+/** Fair Value ohne Kursanker (fv_ohne_kursanker_v1, seit 13.12.2026, Entscheidung des Nutzers), reiner Kontext
+ *  (scoreContribution 0). Der Fair Value schwächt Methoden weit vom Kurs (Kursband 0,25–4 × Kurs, Zykliker 0,12–5 ×) und weit
+ *  vom Median ab (fv_stetig_v1). Das stabilisiert, zieht den Wert aber zum Kurs: Ohne Anker läge er im Median 4 % tiefer, bei 416
+ *  von 1.332 Titeln mehr als 10 % tiefer, bei 139 mehr als 10 % höher (Messung 13.12.). Hier dieselben Methoden mit ihren
+ *  Grundgewichten und den Zusatzfaktoren, die nicht vom Kurs abhängen (Gewinneinbruch beim begründeten KGV), ohne Kursband,
+ *  Medianabstand und Deckel. Ändert weder Fair Value noch Urteil. */
+export const FV_OHNE_KURSANKER_METHODE = "fv_ohne_kursanker_v1";
+export type FvOhneKursanker = { methode: typeof FV_OHNE_KURSANKER_METHODE; wert: number; zum_fair_value_pct: number | null; zum_kurs_pct: number | null;
+  methoden: string[]; scoreContribution: 0 };
+export function fvOhneKursanker(raw: Record<string, number>, weights: Record<string, number>, zusatz: Record<string, number>,
+  fairValueWert: number | null, price: number | null): FvOhneKursanker | null {
+  if (fairValueWert === null) return null;
+  const keys = Object.keys(raw).filter((k) => raw[k] > 0 && Number.isFinite(raw[k]) && (weights[k] ?? 0) * (zusatz[k] ?? 1) > 0);
+  if (!keys.length) return null;
+  const w = (k: string) => (weights[k] ?? 0) * Math.max(0, Math.min(1, zusatz[k] ?? 1));
+  const sw = keys.reduce((a, k) => a + w(k), 0);
+  if (!(sw > 0)) return null;
+  const wert = keys.reduce((a, k) => a + raw[k] * w(k), 0) / sw;
+  const pct = (b: number | null) => b && b > 0 ? Math.round((wert / b - 1) * 1000) / 10 : null;
+  return { methode: FV_OHNE_KURSANKER_METHODE, wert: Math.round(wert * 100) / 100, zum_fair_value_pct: pct(fairValueWert), zum_kurs_pct: pct(price),
+    methoden: keys, scoreContribution: 0 };
 }
 
 /** Verlässlichkeit des Fair Value aus den eigenen tragenden Methoden (Werte) und dem Analystenziel als Anker (seit
@@ -1222,10 +1265,27 @@ export const METHODEN_NAMEN: Record<string, string> = {
   justified_pe: "begründetes KGV", ev_ebitda: "EV/EBITDA", dcf: "DCF", pb: "Buchwert (KBV)", epv: "Ertragswert",
   fwd_pe: "Forward-KGV", fwd_composite: "Forward-Mischung", hist_pe: "historisches KGV", kurs_cashflow: "Kurs/Cashflow (REIT-Peers)", analyst: "Analystenziel", fallback: "Rückfall",
 };
+/** Methodenfamilien (methodenfamilien_v1, seit 13.12.2026, Entscheidung des Nutzers): Methoden auf derselben Datenbasis sind
+ *  keine unabhängige Bestätigung. Forward-KGV, begründetes KGV, historisches KGV und Forward-Mischung beruhen alle auf dem
+ *  Gewinn je Aktie (die Forward-Mischung enthält das Forward-KGV zur Hälfte); DCF und Ertragswert sind beide Barwerte des
+ *  Gewinns bzw. EBIT. Für „hoch“ zählen deshalb mindestens 3 Familien einschließlich Analystenziel, nicht nur 3 Methoden.
+ *  Messung 13.12. (1.342 Titel): 216 Titel mit doppelter Familie (181 Finanzwerte), 14 davon fallen von „hoch“ auf „mittel“.
+ *  Die Spanne bleibt über alle Methoden (Familien-Mediane würden widersprüchliche KGV-Werte glätten, 42 Banken stiegen). */
+export const FAMILIEN_METHODE = "methodenfamilien_v1";
+export const METHODEN_FAMILIE: Record<string, string> = {
+  justified_pe: "gewinn_multiple", hist_pe: "gewinn_multiple", fwd_pe: "gewinn_multiple", fwd_composite: "gewinn_multiple",
+  ev_ebitda: "ev_multiple", dcf: "barwert", epv: "barwert", pb: "buchwert", kurs_cashflow: "cashflow_multiple",
+};
+export const FAMILIEN_NAMEN: Record<string, string> = {
+  gewinn_multiple: "Gewinn-Multiple", ev_multiple: "EV-Multiple", barwert: "Barwert", buchwert: "Buchwert", cashflow_multiple: "Cashflow-Multiple",
+};
+export function methodenFamilien(keys: string[]): string[] {
+  return [...new Set(keys.filter((k) => k !== "analyst" && k !== "fallback").map((k) => METHODEN_FAMILIE[k] ?? k))];
+}
 export type VerlaesslichkeitGrund = {
   methode: typeof FV_GRUND_METHOD;
-  ursache: "gesperrt" | "rueckfall" | "zu_wenige" | "spanne" | "begrenzt" | "einig";
-  text: string; n_methoden: number; spanne_pct: number | null;
+  ursache: "gesperrt" | "rueckfall" | "zu_wenige" | "familien" | "spanne" | "begrenzt" | "einig";
+  text: string; n_methoden: number; n_familien: number; spanne_pct: number | null;
   treiber: string | null; treiber_seite: "tief" | "hoch" | null; spanne_ohne_treiber: number | null; fehlend: string[];
 };
 function spannePct(w: number[]): number | null {
@@ -1237,7 +1297,8 @@ export function verlaesslichkeitGrund(x: { eigene: Record<string, number>; hasAn
   const keys = Object.keys(x.eigene), werte = keys.map((k) => x.eigene[k]), n = keys.length + (x.hasAnchor ? 1 : 0);
   const sp = spannePct(werte), r1 = (v: number | null) => v === null ? null : Math.round(v * 10) / 10;
   const name = (k: string) => METHODEN_NAMEN[k] ?? k, fehltText = x.fehlend.length ? `; offen oder gedämpft: ${x.fehlend.map(name).join(", ")}` : "";
-  const basis = { methode: FV_GRUND_METHOD, n_methoden: n, spanne_pct: r1(sp), treiber: null, treiber_seite: null, spanne_ohne_treiber: null, fehlend: x.fehlend } as const;
+  const fam = methodenFamilien(keys), nFam = fam.length + (x.hasAnchor ? 1 : 0);
+  const basis = { methode: FV_GRUND_METHOD, n_methoden: n, n_familien: nFam, spanne_pct: r1(sp), treiber: null, treiber_seite: null, spanne_ohne_treiber: null, fehlend: x.fehlend } as const;
   if (x.gesperrt) return { ...basis, ursache: "gesperrt", text: `Fair Value gesperrt: ${x.gesperrt}.` };
   if (x.usedFallback) return { ...basis, ursache: "rueckfall", text: `Keine Methode trägt, Rückfall auf Analystenziel oder Median${fehltText}.` };
   let treiber: string | null = null, ohne: number | null = null, seite: "tief" | "hoch" | null = null;
@@ -1251,6 +1312,12 @@ export function verlaesslichkeitGrund(x: { eigene: Record<string, number>; hasAn
   const treiberText = treiber ? `; treibend: ${name(treiber)} (${seite === "tief" ? "am unteren Ende" : "am oberen Ende"})${ohne !== null ? `, ohne sie ${Math.round(ohne)} %` : ""}` : "";
   if (n < 3 && x.confidence !== "hoch") return { ...basis, ursache: "zu_wenige", treiber, treiber_seite: seite, spanne_ohne_treiber: r1(ohne),
     text: `Nur ${n} tragende ${n === 1 ? "Methode" : "Methoden"} (für „hoch“ mindestens 3 einschließlich Analystenziel)${fehltText}${sp !== null ? `; Spanne ${Math.round(sp)} %` : ""}${treiberText}.` };
+  if (nFam < 3 && n >= 3 && x.confidence !== "hoch" && !(sp !== null && sp > 35)) {
+    const doppelt = fam.filter((f) => keys.filter((k) => (METHODEN_FAMILIE[k] ?? k) === f).length > 1)
+      .map((f) => `${keys.filter((k) => (METHODEN_FAMILIE[k] ?? k) === f).map(name).join(" und ")} beruhen beide auf derselben Basis (${FAMILIEN_NAMEN[f] ?? f})`);
+    return { ...basis, ursache: "familien",
+      text: `${n} tragende Methoden, aber nur ${nFam} unabhängige Datenbasen${x.hasAnchor ? " einschließlich Analystenziel" : ""} (für „hoch“ mindestens 3)${doppelt.length ? `: ${doppelt.join("; ")}` : ""}${sp !== null ? `; Spanne ${Math.round(sp)} %` : ""}.` };
+  }
   if (sp !== null && sp > 35) return { ...basis, ursache: "spanne", treiber, treiber_seite: seite, spanne_ohne_treiber: r1(ohne),
     text: `Spanne der eigenen Methoden ${Math.round(sp)} % (für „hoch“ höchstens 35 %, für „mittel“ höchstens 90 %)${treiberText}.` };
   if (x.confidence !== "hoch") return { ...basis, ursache: "begrenzt",
@@ -1258,13 +1325,15 @@ export function verlaesslichkeitGrund(x: { eigene: Record<string, number>; hasAn
   return { ...basis, ursache: "einig", text: `${n} tragende Methoden, Spanne ${sp !== null ? Math.round(sp) : 0} %.` };
 }
 
-export function fvVerlaesslichkeit(eigeneWerte: number[], hasAnchor: boolean, usedFallback: boolean, capped: boolean): { confidence: "hoch" | "mittel" | "niedrig"; reliable: boolean } {
+export function fvVerlaesslichkeit(eigeneWerte: number[], hasAnchor: boolean, usedFallback: boolean, capped: boolean, familien?: number): { confidence: "hoch" | "mittel" | "niedrig"; reliable: boolean } {
   const nCore = eigeneWerte.length + (hasAnchor ? 1 : 0);
+  // methodenfamilien_v1: ohne Angabe zählt jede Methode als eigene Familie (Verhalten bis 13.12.2026).
+  const nFam = (familien ?? eigeneWerte.length) + (hasAnchor ? 1 : 0);
   const m = eigeneWerte.length ? median(eigeneWerte) : null;
   const sp = eigeneWerte.length >= 2 && m ? ((Math.max(...eigeneWerte) - Math.min(...eigeneWerte)) / m) * 100 : eigeneWerte.length === 1 ? 0 : 999;
   let confidence: "hoch" | "mittel" | "niedrig", reliable: boolean;
   if (usedFallback || nCore === 0) { confidence = "niedrig"; reliable = false; }
-  else if (nCore >= 3 && sp <= 35) { confidence = "hoch"; reliable = true; }
+  else if (nCore >= 3 && nFam >= 3 && sp <= 35) { confidence = "hoch"; reliable = true; }
   else if (nCore >= 2 && sp <= 90) { confidence = "mittel"; reliable = true; }
   else if (nCore === 1 && hasAnchor) { confidence = "mittel"; reliable = true; }
   else { confidence = "niedrig"; reliable = false; }
@@ -1494,7 +1563,7 @@ export function fairValue(
   const eigeneWerte = eigene.map((k) => core[k]);
   const eigenMed = eigeneWerte.length ? median(eigeneWerte) : null;
   const analystAbstand = hasAnchor && eigenMed && core.analyst ? Math.round((core.analyst / eigenMed) * 100) / 100 : null;
-  let { confidence, reliable } = fvVerlaesslichkeit(eigeneWerte, hasAnchor, usedFallback, capped);
+  let { confidence, reliable } = fvVerlaesslichkeit(eigeneWerte, hasAnchor, usedFallback, capped, methodenFamilien(eigene).length);
   if (dataCheck.blocked) { confidence = "niedrig"; reliable = false; }
   if (ausfall?.offen) { confidence = "niedrig"; reliable = false; }
   if (tiefGrund) { confidence = "niedrig"; reliable = false; }
@@ -1556,6 +1625,7 @@ export function fairValue(
     ev_abschreibung: evAbschreibung(fund),
     industrie: industrieKontext(fund, peerFunds, preset),
     reit_cashflow: preset === "financial" && istReit(fund) ? reitCashflow(fund, peerFunds) : null,
+    ohne_kursanker: usedFallback ? null : fvOhneKursanker(raw, weights, { justified_pe: kgvFaktor(fund) }, fv, price),
     nach_herkunft: Object.fromEntries(
       Object.entries(nachHerkunft).sort((a, b) => b[1] - a[1])
         .map(([k, v]) => [k, Math.round(v * 10000) / 10000])),

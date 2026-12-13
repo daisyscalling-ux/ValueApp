@@ -116,7 +116,7 @@
   {
    "app": "src/lib/qa-checks.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/qa-checks.ts",
-   "sha256": "e2d18481e8989106c18846ea25addae74da62dc62bbe4ad98448206ec3c3edbe"
+   "sha256": "91777f32b3b7d38f060fd0ba6bc05954a5c0293901bceac41da02841d9d97005"
   },
   {
    "app": "src/lib/risk-construct.ts",
@@ -151,7 +151,7 @@
   {
    "app": "src/lib/scanner-evaluation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/scanner-evaluation.ts",
-   "sha256": "e3dd4ff6187d2087ddd3575a69f57d3f057fc6a333d67e1af8af6ac634bf8e66"
+   "sha256": "959065afb051453a2f55985a11a2ab01e6db59552e8dd8ce172e889aa588e8eb"
   },
   {
    "app": "src/lib/scanner-stand.ts",
@@ -196,7 +196,7 @@
   {
    "app": "src/lib/valuation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/valuation.ts",
-   "sha256": "1a9e49930184f561eb5c32c4ac1a1bdb1c20304376307b9d6b2405464cc46def"
+   "sha256": "ed97aebb456469f326e5f77f40446439fbb364d197df1d524d86cbee8b5fa43c"
   },
   {
    "app": "src/lib/value-inputs.ts",

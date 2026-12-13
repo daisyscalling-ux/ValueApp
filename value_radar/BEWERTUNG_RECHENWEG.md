@@ -2595,3 +2595,20 @@ Kopie: `risk_precompute/src/lib/scanner-evaluation.ts` aus valueapp-cf (Branch `
 - Die Eigenkapitalkosten werden nicht nach Verschuldung angepasst (kein neu gehebeltes Beta). Das unterschätzt das Risiko hoch verschuldeter Firmen. Deshalb bleiben die Schuldensperre und die Modellfilter (unter 0,25 × bzw. über 4 × Kurs).
 
 Kopie: `risk_precompute/src/lib/valuation.ts` aus valueapp-cf (Branch `claude/dcf-fcfe-v2`), Prüfsumme in `app-copies.json`.
+
+## 13.12.2026 · Methodenfamilien, Wachstum an Rendite, Fair Value ohne Kursanker (Entscheidungen des Nutzers)
+
+Abgleich der App-Kopien `valuation.ts`, `scanner-evaluation.ts` und `qa-checks.ts` aus valueapp-cf. Die Branches sind gestapelt: `claude/methodenfamilien` → `claude/wachstum-rendite` → `claude/fv-ohne-kursanker`. Einzelheiten stehen in valueapp-cf `FORTSCHRITT.md`.
+
+| Regel | Methode | Wirkung im Probelauf (1.342 Titel) |
+|---|---|---|
+| „hoch“ braucht mindestens 3 Familien einschließlich Analystenziel (Gewinn-Multiple, EV-Multiple, Barwert, Buchwert, Cashflow-Multiple) | `methodenfamilien_v1` | hoch 380 → 366 (11 Finanzwerte, 3 Inflection); Fair Value und Urteil unverändert |
+| Wachstumspunkte im fairen KGV × Faktor: voll ab Rendite ≥ Kapitalkosten, 0 bei halber Hürde (WACC zur ungehebelten Rendite, Eigenkapitalkosten zur ROE) | `wachstum_rendite_v1` | faires KGV bei 291 Titeln im Median × 0,90; Fair Value bei 132 (75 runter, 57 hoch über das Kursband); kauf 69 → 67 |
+| Fair Value ohne Kursanker als Kontext (Grundgewichte, ohne Kursband, Medianabstand und Deckel), `scoreContribution: 0` | `fv_ohne_kursanker_v1` | Fair Value und Urteil unverändert; 329 Titel mehr als 10 % tiefer, 43 mehr als 10 % höher |
+
+**Verzerrung:**
+- Familien: Finanzwerte sehen weniger sicher aus, nicht teurer.
+- Wachstum: Kapitalintensive Firmen mit niedriger Rendite und Banken mit ROE unter den Eigenkapitalkosten verlieren Punkte.
+- Steigende Fair Values: Sinkt das begründete KGV unter das Kursband, verliert es sein Gewicht, und die übrigen Methoden tragen den Wert. Das ist die Wirkung des Kursankers; die neue Kontextzahl macht sie sichtbar.
+
+**Pipeline:** Neues Feld `fv_ohne_kursanker` in `ts_bewertung.FELDER`, Test in `tests/test_ts_bewertung.py`. `kgv_inputs` enthält jetzt `wachstum_huerde` und `wachstum_faktor`.

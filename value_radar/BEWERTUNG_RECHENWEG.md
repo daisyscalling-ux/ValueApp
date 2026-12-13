@@ -1623,6 +1623,77 @@ Variante „relativ“, Methodenstreuung je Sektor (besser / schlechter):
 - Ein Niveau, das auf Übereinstimmung abgestimmt ist, wäre eine Kalibrierung, die nicht gemessen wurde.
 - Prüfmaßstab sind deshalb realisierte Kurse im Vorwärtstest (`VORWAERTSTEST.md`), nicht die Spanne.
 
+**Prüfung des Niveaus (13.12.2026, Entscheidung des Nutzers: Niveau bleibt, keine Methodenänderung)**
+
+Messung: Stand main (mit Finanzwerte-Änderung), Eingaben vom 12.12., 704 Quality-Titel.
+
+| Größe | Median |
+|---|---|
+| faires KGV | 16,0 |
+| tatsächliches KGV (662 mit positivem Gewinn) | 25,1 |
+| faires ÷ tatsächliches KGV | 0,65 (Quartile 0,45 / 0,88) |
+| begründetes KGV ÷ Kurs (617) | 0,66 |
+| DCF ÷ Kurs (531) | 0,68 |
+| EV/EBITDA ÷ Kurs (656) | 0,94 |
+| Analystenziel ÷ Kurs (700) | 1,13 |
+| Fair Value ÷ Kurs | 0,90 |
+
+Urteile Quality: 530 meiden, 104 beobachten, 57 kauf, 13 „Daten prüfen“. Zum Vergleich faires ÷ tatsächliches KGV im Median: Finanzwerte 13 ÷ 14,4, Zykliker 13 ÷ 21, Inflection 27,5 ÷ 37.
+
+Bestandteile (Median): Stabilität 2, Rentabilität 3, Marge 2, Burggraben 4, Wachstum 2.
+- 131 Titel haben Rentabilität 0 (ungehebelte EKR unter 5 %), damit Burggraben 0.
+- 103 davon haben ein positives KGV, 29 eine berichtete ROE ≥ 10 % (stark fremdfinanziert).
+- Kein Titel erreicht die Obergrenze 42, keiner die Untergrenze 6.
+
+| Bruttomarge | n | faires KGV | tatsächliches KGV |
+|---|---|---|---|
+| unter 30 % | 152 | 12,8 | 21,4 |
+| 30–40 % | 119 | 14,5 | 26,5 |
+| 40–50 % | 96 | 17,0 | 25,1 |
+| 50–65 % | 129 | 20,7 | 27,8 |
+| über 65 % | 148 | 24,5 | 26,0 |
+
+| Umsatzwachstum (3 J.) | n | faires KGV | tatsächliches KGV |
+|---|---|---|---|
+| unter 0 % | 111 | 11,5 | 24,3 |
+| 0–3 % | 107 | 14,5 | 23,8 |
+| 3–7 % | 190 | 15,5 | 24,8 |
+| 7–15 % | 194 | 20,0 | 26,1 |
+| über 15 % | 60 | 20,8 | 31,2 |
+
+Der Markt zahlt fast unabhängig von Marge und Wachstum rund 25. Die Stufen staffeln dagegen stark, vor allem nach der Marge.
+
+Ursachen getrennt:
+- **Kein Rechenfehler.** Die Stufen werden wie dokumentiert angewandt.
+- **Formelvergleich.** Ein Gordon-KGV (Ausschüttung 60 %, EK-Kosten 8,5 %, Wachstum 4 %) ergibt etwa 14, Graham (8,5 + 2 × 5) etwa 18,5. Das Niveau 16 liegt dazwischen. Der Markt mit 25 unterstellt höheres Wachstum oder niedrigere Kapitalkosten.
+- **Belege aus realisierten Kursen fehlen.**
+  - Der Vorwärtstest läuft erst seit 19./21.11.; der 1M-Horizont ist um den 21.12. fällig.
+  - Der Langfrist-Backtest (`backtest_langfrist_ergebnis.json`, S&P 500, Stand 08.12., n = 17.798, Anteil, der den Markt nach 1 Jahr schlägt, oberes gegen unteres Drittel):
+
+    | Faktor | Spread |
+    |---|---|
+    | KGV | −5,0 Punkte |
+    | Umsatzwachstum | +4,1 |
+    | Margentrend | +5,2 |
+    | Bruttomarge | −3,5 |
+
+  - Das niedrige KGV schlug den Markt also öfter. Das spricht nicht für ein höheres Niveau, sagt aber auch nichts über das richtige Niveau, weil nur Ränge verglichen werden.
+  - Der Margeneffekt ist mit dem KGV vermischt (hohe Marge, hohes KGV).
+  - Die z-Werte sind wegen überlappender Monatsstichproben zu hoch.
+
+Verworfene Wege:
+- **Anlehnung an das Marktniveau** (Skala × Index-KGV ÷ langjähriges Mittel): Der Fair Value würde dem Kurs folgen. Das ist zirkulär.
+- **Gordon-Formel statt Stufen:** Das Niveau bliebe ähnlich, die Reihenfolge änderte sich. Ohne Beleg gibt es keinen Grund für den Umbau.
+- **Marge schwächer gewichten:** Der Beleg ist schwach (vermischt, nur S&P 500).
+
+Verzerrung (Grundsatz 8):
+- Das Niveau lässt Quality-Titel systematisch teurer aussehen als Finanzwerte (0,65 gegen 0,9 des tatsächlichen KGV). Das ist offen benannt, nicht behoben.
+- Ein Anheben nur für Quality würde dagegen mehr Titel als die heutigen 57 auf „kauf“ heben, ohne dass ein Kursbeleg vorliegt.
+
+**Nächste Prüfung:** nach dem 3M-Horizont des Vorwärtstests (etwa 21.02.2027). Maßstab ist, ob „Fair Value über Kurs“ bei Quality besser abschneidet als „unter Kurs“, getrennt nach Margenstufe.
+
+Randbefund, nicht Teil dieser Prüfung: Sony (6758.T) hat im Datensatz einen Jahresgewinn von −327 Mrd. ¥ (EPS −54). Das ist vermutlich ein Sondereffekt der Abspaltung der Finanzsparte. Das wurde nicht geprüft.
+
 ## 13.12.2026 · Medianabstand nach Bandanteil (median_bandanteil_v1, Entscheidung des Nutzers)
 
 **Anlass:** Probelauf vom 12.12. In `methodenFaktoren` zählten im Median für die Ausreißerprüfung auch Methoden, die selbst Faktor 0 erhalten. Ein Ertragswert knapp über null bestimmte so ohne eigenes Gewicht, wie stark die übrigen Methoden gedämpft werden:

@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "long_short_ep_sector_v1",
- "erstellt": "2026-12-13T12:24:47+00:00",
+ "erstellt": "2026-12-13T14:13:40+00:00",
  "scoreContribution": 0,
  "regeln": {
   "termin_tage": 14,
@@ -29,7 +29,7 @@
  },
  "grundlage": "Rückblick 2008–2025: Gewinnrendite bestes Fünftel +9,9 % gegen schlechtestes +3,8 % Überrendite im Jahr; Momentum und Qualität ohne Vorteil.",
  "heute": {
-  "stand": "2026-12-13 11:47 UTC",
+  "stand": "2026-12-13 14:11 UTC",
   "fv_regeln": "stetig_ausreisser_v1",
   "long": [
    {
@@ -80,8 +80,8 @@
     "isin": "US0200021014",
     "currency": "USD",
     "country": "US",
-    "fair_value": 425.72,
-    "target_12m": 289.11,
+    "fair_value": 425.58,
+    "target_12m": 289.09,
     "kauf_urteil": "kauf",
     "fv_confidence": "hoch",
     "value_trap": false,
@@ -188,8 +188,8 @@
     "isin": "FR0000125007",
     "currency": "EUR",
     "country": "FR",
-    "fair_value": 92.02,
-    "target_12m": 84.72,
+    "fair_value": 80.61,
+    "target_12m": 82.91,
     "kauf_urteil": "beobachten",
     "fv_confidence": "mittel",
     "value_trap": false,
@@ -261,7 +261,7 @@
     "fair_value": 384.53,
     "target_12m": 548.05,
     "kauf_urteil": "meiden",
-    "fv_confidence": "hoch",
+    "fv_confidence": "mittel",
     "value_trap": false,
     "health": 20.3,
     "lifecycle_phase": "mature",
@@ -437,7 +437,7 @@
     "isin": "US5500211090",
     "currency": "USD",
     "country": "US",
-    "fair_value": 157.56,
+    "fair_value": 157.55,
     "target_12m": 111.69,
     "kauf_urteil": "beobachten",
     "fv_confidence": "mittel",
@@ -510,8 +510,8 @@
     "isin": "NO0003733800",
     "currency": "NOK",
     "country": "NO",
-    "fair_value": 113.9,
-    "target_12m": 110.07,
+    "fair_value": 109.53,
+    "target_12m": 109.3,
     "kauf_urteil": "beobachten",
     "fv_confidence": "mittel",
     "value_trap": false,
@@ -545,8 +545,8 @@
     "isin": "US16119P1084",
     "currency": "USD",
     "country": "US",
-    "fair_value": 264.95,
-    "target_12m": 183.91,
+    "fair_value": 309.32,
+    "target_12m": 190.96,
     "kauf_urteil": "beobachten",
     "fv_confidence": "mittel",
     "value_trap": false,
@@ -582,8 +582,8 @@
     "isin": "IT0001233417",
     "currency": "EUR",
     "country": "IT",
-    "fair_value": 2.73,
-    "target_12m": 2.44,
+    "fair_value": 2.62,
+    "target_12m": 2.42,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
@@ -654,10 +654,10 @@
     "isin": "NL0000360618",
     "currency": "EUR",
     "country": "NL",
-    "fair_value": 47.81,
-    "target_12m": 41.06,
+    "fair_value": 38.93,
+    "target_12m": 39.53,
     "kauf_urteil": "beobachten",
-    "fv_confidence": "mittel",
+    "fv_confidence": "hoch",
     "value_trap": false,
     "health": 19.3,
     "lifecycle_phase": "capital_return",
@@ -689,8 +689,8 @@
     "isin": "JP3359600008",
     "currency": "JPY",
     "country": "JP",
-    "fair_value": 670.06,
-    "target_12m": 531.05,
+    "fair_value": 306.81,
+    "target_12m": 466.23,
     "kauf_urteil": "meiden",
     "fv_confidence": "hoch",
     "value_trap": false,
@@ -982,8 +982,8 @@
     "isin": "JP3322930003",
     "currency": "JPY",
     "country": "JP",
-    "fair_value": 3441.99,
-    "target_12m": 2909.69,
+    "fair_value": 2452,
+    "target_12m": 2749.49,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
@@ -1056,8 +1056,8 @@
     "isin": "US92840M1027",
     "currency": "USD",
     "country": "US",
-    "fair_value": 157.06,
-    "target_12m": 159.95,
+    "fair_value": 145.65,
+    "target_12m": 158.14,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
@@ -1344,8 +1344,8 @@
     "isin": "US1266501006",
     "currency": "USD",
     "country": "US",
-    "fair_value": 81.63,
-    "target_12m": 92.43,
+    "fair_value": 84.36,
+    "target_12m": 92.87,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
@@ -1379,8 +1379,8 @@
     "isin": "ES0105066007",
     "currency": "EUR",
     "country": "ES",
-    "fair_value": 28.62,
-    "target_12m": 29.59,
+    "fair_value": 27.8,
+    "target_12m": 29.46,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
@@ -1451,9 +1451,9 @@
     "isin": "JP3657400002",
     "currency": "JPY",
     "country": "JP",
-    "fair_value": 2617.35,
-    "target_12m": 1796.94,
-    "kauf_urteil": "beobachten",
+    "fair_value": 1170.31,
+    "target_12m": 1545.19,
+    "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
     "health": 58.3,
@@ -1598,10 +1598,10 @@
     "isin": "JP3292200007",
     "currency": "JPY",
     "country": "JP",
-    "fair_value": 3264.36,
-    "target_12m": 2458.34,
+    "fair_value": 1409.67,
+    "target_12m": 2123.07,
     "kauf_urteil": "meiden",
-    "fv_confidence": "mittel",
+    "fv_confidence": "hoch",
     "value_trap": false,
     "health": 40.3,
     "lifecycle_phase": "mature",
@@ -1633,8 +1633,8 @@
     "isin": "US3687361044",
     "currency": "USD",
     "country": "US",
-    "fair_value": 217.17,
-    "target_12m": 240.87,
+    "fair_value": 214.69,
+    "target_12m": 240.48,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
@@ -2061,7 +2061,7 @@
     "4W": 28
    }
   },
-  "stand": "2026-12-13 11:47 UTC",
+  "stand": "2026-12-13 14:11 UTC",
   "long": [
    {
     "s": "NASDAQ:PANW",
@@ -2115,8 +2115,8 @@
      }
     },
     "kontext": {
-     "fair_value": 173.18,
-     "target_12m": 383.56,
+     "fair_value": 131.95,
+     "target_12m": 377.02,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -2175,10 +2175,10 @@
      }
     },
     "kontext": {
-     "fair_value": 251.15,
-     "target_12m": 356.8,
+     "fair_value": 176.52,
+     "target_12m": 398.3,
      "kauf_urteil": "meiden",
-     "fv_confidence": "hoch",
+     "fv_confidence": "niedrig",
      "value_trap": false,
      "pe": 27.3
     }
@@ -2235,8 +2235,8 @@
      }
     },
     "kontext": {
-     "fair_value": 88.16,
-     "target_12m": 125.19,
+     "fair_value": 57.39,
+     "target_12m": 120.31,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -2295,8 +2295,8 @@
      }
     },
     "kontext": {
-     "fair_value": 143.24,
-     "target_12m": 162.65,
+     "fair_value": 132.52,
+     "target_12m": 160.95,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -2357,7 +2357,7 @@
      }
     },
     "kontext": {
-     "fair_value": 6278,
+     "fair_value": 6278.01,
      "target_12m": 5218.22,
      "kauf_urteil": "beobachten",
      "fv_confidence": "mittel",
@@ -2417,10 +2417,10 @@
      }
     },
     "kontext": {
-     "fair_value": 8664.57,
-     "target_12m": 8050.99,
-     "kauf_urteil": "beobachten",
-     "fv_confidence": "mittel",
+     "fair_value": 6632.41,
+     "target_12m": 7710.25,
+     "kauf_urteil": "meiden",
+     "fv_confidence": "hoch",
      "value_trap": false,
      "pe": 11.1
     }
@@ -2600,9 +2600,9 @@
     },
     "kontext": {
      "fair_value": 68.73,
-     "target_12m": 137.27,
+     "target_12m": 136.29,
      "kauf_urteil": "meiden",
-     "fv_confidence": "niedrig",
+     "fv_confidence": "mittel",
      "value_trap": false,
      "pe": 23.8
     }
@@ -2719,8 +2719,8 @@
      }
     },
     "kontext": {
-     "fair_value": 2728.8,
-     "target_12m": 3464.39,
+     "fair_value": 2144.82,
+     "target_12m": 3362.79,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -2834,8 +2834,8 @@
      }
     },
     "kontext": {
-     "fair_value": 310.25,
-     "target_12m": 354.71,
+     "fair_value": 310.04,
+     "target_12m": 354.68,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -2948,8 +2948,8 @@
      }
     },
     "kontext": {
-     "fair_value": 4.95,
-     "target_12m": 5.06,
+     "fair_value": 4.41,
+     "target_12m": 4.97,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -3113,8 +3113,8 @@
      }
     },
     "kontext": {
-     "fair_value": 5744.31,
-     "target_12m": 4948.74,
+     "fair_value": 5638.78,
+     "target_12m": 4930.6,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -3168,8 +3168,8 @@
      }
     },
     "kontext": {
-     "fair_value": 12379.21,
-     "target_12m": 13377.88,
+     "fair_value": 12379.93,
+     "target_12m": 13378,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -3223,8 +3223,8 @@
      }
     },
     "kontext": {
-     "fair_value": 42.33,
-     "target_12m": 25.39,
+     "fair_value": 42.94,
+     "target_12m": 25.49,
      "kauf_urteil": "beobachten",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -3289,7 +3289,7 @@
      "fair_value": 240.22,
      "target_12m": 190.8,
      "kauf_urteil": "meiden",
-     "fv_confidence": "mittel",
+     "fv_confidence": "hoch",
      "value_trap": false,
      "pe": 192.5
     }
@@ -3462,8 +3462,8 @@
      }
     },
     "kontext": {
-     "fair_value": 15.12,
-     "target_12m": 12.84,
+     "fair_value": 11.15,
+     "target_12m": 12.2,
      "kauf_urteil": "beobachten",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -3517,8 +3517,8 @@
      }
     },
     "kontext": {
-     "fair_value": 244.09,
-     "target_12m": 209.78,
+     "fair_value": 191.36,
+     "target_12m": 201.41,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -3737,7 +3737,7 @@
      }
     },
     "kontext": {
-     "fair_value": 78.42,
+     "fair_value": 78.4,
      "target_12m": 133.71,
      "kauf_urteil": "meiden",
      "fv_confidence": "niedrig",
@@ -3849,8 +3849,8 @@
      }
     },
     "kontext": {
-     "fair_value": 361.23,
-     "target_12m": 224.74,
+     "fair_value": 355.8,
+     "target_12m": 223.88,
      "kauf_urteil": "kauf",
      "fv_confidence": "hoch",
      "value_trap": false,
@@ -3963,7 +3963,7 @@
      }
     },
     "kontext": {
-     "fair_value": 157.56,
+     "fair_value": 157.55,
      "target_12m": 111.69,
      "kauf_urteil": "beobachten",
      "fv_confidence": "mittel",
@@ -4132,9 +4132,9 @@
      }
     },
     "kontext": {
-     "fair_value": 729.52,
-     "target_12m": 702.64,
-     "kauf_urteil": "beobachten",
+     "fair_value": 534.91,
+     "target_12m": 670.78,
+     "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
      "pe": null
@@ -4187,8 +4187,8 @@
      }
     },
     "kontext": {
-     "fair_value": 6812.7,
-     "target_12m": 7015.35,
+     "fair_value": 6488.29,
+     "target_12m": 6955.93,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -4242,8 +4242,8 @@
      }
     },
     "kontext": {
-     "fair_value": 72.28,
-     "target_12m": 44.77,
+     "fair_value": 67.24,
+     "target_12m": 43.96,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -4352,8 +4352,8 @@
      }
     },
     "kontext": {
-     "fair_value": 49.95,
-     "target_12m": 44.3,
+     "fair_value": 48.07,
+     "target_12m": 44,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": true,

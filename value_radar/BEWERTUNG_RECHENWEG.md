@@ -2696,3 +2696,11 @@ Entscheidung des Nutzers nach Prüfung von KION. Code in `risk_precompute/src/li
 - **Offen:** Bei 19 von 20 Rückfällen ist der gemeldete Wert ein FCFF vor Zinsen im Eigenkapital-DCF. Dafür braucht es eine eigene Entscheidung.
 - **Grenze:** Die Python-Reihe `fcf_reihe` (nur Anzeige) nutzt weiter `cf_free_cash_flow`.
 - Details in `valueapp-cf/RISIKOSCORE.md`, Version 0.15.
+
+## Unternehmens-DCF für den gemeldeten freien Cashflow (dcf_fcff_v1, Konstrukt 0.16, 14.12.2026)
+
+Kopien aus valueapp-cf (`valuation.ts`, `scanner-evaluation.ts`, `risk-construct.ts`).
+- Der gemeldete FCF (ROIC `ttm_free_cash_flow_firm`, vor Zinsen) wird mit dem WACC abgezinst; danach werden die Nettoschulden abgezogen.
+- Die normalisierte Basis (Gewinn × Cash-Conversion) bleibt bei `dcf_fcfe_v1`.
+- Der Reverse DCF zielt beim gemeldeten FCF auf Börsenwert + Nettoschulden (Erwartungslücke `…_v4`).
+- Probelauf über 1.342 Titel: 16 DCF, 15 Fair Values und 31 Erwartungslücken ändern sich. 1 Urteil wechselt (COLO-B „kauf“ → „beobachten“). Regeln, Begründung und Grenzen stehen in valueapp-cf `RISIKOSCORE.md` (0.16).

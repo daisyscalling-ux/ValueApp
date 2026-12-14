@@ -76,8 +76,8 @@ class AppStandTests(unittest.TestCase):
  def test_detects_mismatch(self):
   with tempfile.TemporaryDirectory() as d:
    f=Path(d)/'rc.ts'
-   f.write_text("export const CONSTRUCT_VERSION='0.16';\nexport const BLOCK_WEIGHTS:Record<Block,number>={'Kursrisiko':25,'Umfeldstress':15};",encoding='utf-8')
-   v,b=cc.app_stand(f);self.assertEqual(v,'0.16');self.assertNotEqual(v,cc.CONSTRUCT_VERSION);self.assertEqual(b,{'Kursrisiko':25.0,'Umfeldstress':15.0})
+   f.write_text("export const CONSTRUCT_VERSION='99.0';\nexport const BLOCK_WEIGHTS:Record<Block,number>={'Kursrisiko':25,'Umfeldstress':15};",encoding='utf-8')
+   v,b=cc.app_stand(f);self.assertEqual(v,'99.0');self.assertNotEqual(v,cc.CONSTRUCT_VERSION);self.assertEqual(b,{'Kursrisiko':25.0,'Umfeldstress':15.0})
    f.write_text('kein Konstrukt',encoding='utf-8');self.assertEqual(cc.app_stand(f),(None,None))
 
 class PeerSelectionTests(unittest.TestCase):

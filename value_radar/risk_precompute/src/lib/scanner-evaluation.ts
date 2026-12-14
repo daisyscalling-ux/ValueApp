@@ -24,7 +24,8 @@ const r2=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)?Math.round(v*100)/
  * Investitionen drücken den freien Cashflow (kapitalintensive Firmen erschienen sonst systematisch zu teuer).
  */
 /** v2 seit 13.12.2026 (reverse_dcf_fcfe_v1): Reverse DCF auf Eigenkapitalebene wie der DCF. */
-export const EXPECTATION_GAP_METHOD='reverse_dcf_minus_revenue_growth_v3';
+/** v4 seit 14.12.2026 (dcf_fcff_v1): gemeldeter FCF (vor Zinsen) mit WACC gegen Börsenwert + Nettoschulden. */
+export const EXPECTATION_GAP_METHOD='reverse_dcf_minus_revenue_growth_v4';
 export function expectationGap(fund:Fund&Row,profile:string|null,blocked:boolean){
  const base={method:EXPECTATION_GAP_METHOD,scoreContribution:0 as const};
  if(blocked)return {...base,status:'Bewertungsdaten gesperrt'};
@@ -32,7 +33,7 @@ export function expectationGap(fund:Fund&Row,profile:string|null,blocked:boolean
  const inp=reverseDcfInput(fund);
  // Seit 14.12.2026 (fcf_capex_nachweis_v1): Fehlt der Investitionsnachweis des gemeldeten FCF, steht dieser Grund im Status.
  if(!inp){const g=fcfBasis(fund).grund;return {...base,status:g?g+'; Reverse DCF nicht anwendbar':'Weder Gewinn × geprüfte Cash-Conversion noch berichteter freier Cashflow positiv, Reverse DCF nicht anwendbar'};}
- const implied=reverseDcfImpliedGrowth(inp.fund),g=fund.revenue_growth;
+ const implied=reverseDcfImpliedGrowth(inp.fund,undefined,inp.ebene),g=fund.revenue_growth;
  if(typeof implied!=='number'||!Number.isFinite(implied))return {...base,status:'Reverse DCF liefert kein eindeutiges vorausgesetztes Wachstum'};
  if(typeof g!=='number'||!Number.isFinite(g)||g<=-0.9||g>=5)return {...base,status:'Gültiges Umsatzwachstum fehlt'};
  return {...base,status:null,implied_growth:r1(implied*100),revenue_growth:r1(g*100),gap_pp:r1((implied-g)*100),cashflow_basis:inp.quelle};

@@ -30,7 +30,7 @@ BLOCKS = {'Kursrisiko': 30, 'Finanzielle Verwundbarkeit': 25, 'Umfeldstress': 15
 # war. Gewichte und Bloecke sind seit 0.9 unveraendert; 0.10-0.12 sind Zuschlaege ausserhalb der 100 Gewichtspunkte,
 # 0.13-0.15 Rechendetails des Reverse DCF (siehe limitations). test_risk_construct_coverage prueft Version und Bloecke
 # gegen die Kopie (app_stand), damit die Angabe nicht wieder veraltet.
-CONSTRUCT_VERSION = '0.15'
+CONSTRUCT_VERSION = '0.16'
 METHOD = 'offline-input-availability-v2'
 MIN_OBSERVATIONS = 505
 SHORT_OBSERVATIONS = 253

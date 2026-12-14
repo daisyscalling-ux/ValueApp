@@ -2707,3 +2707,10 @@ Entscheidung des Nutzers nach Prüfung von KION. Code in `risk_precompute/src/li
 - Neu erkannt werden die ROIC-Schlüssel `cf_cash_from_oper` und `cf_cap_expenditures`. Gesucht wurde bisher nach `cf_cash_from_operations` und `cf_capital_expenditures`.
 
 **Wirkung:** Der Pfad läuft nur mit ROIC-Schlüssel, also nicht in den GitHub-Läufen. Veröffentlichte Daten ändern sich nicht. Die Cash-Conversion der App (`cash-conversion.ts`) verlangt schon immer ein Investitionsfeld. Tests: `tests/test_roic_fcf_nachweis.py` (7), im Workflow `precompute-3tage`.
+## Unternehmens-DCF für den gemeldeten freien Cashflow (dcf_fcff_v1, Konstrukt 0.16, 14.12.2026)
+
+Kopien aus valueapp-cf (`valuation.ts`, `scanner-evaluation.ts`, `risk-construct.ts`).
+- Der gemeldete FCF (ROIC `ttm_free_cash_flow_firm`, vor Zinsen) wird mit dem WACC abgezinst; danach werden die Nettoschulden abgezogen.
+- Die normalisierte Basis (Gewinn × Cash-Conversion) bleibt bei `dcf_fcfe_v1`.
+- Der Reverse DCF zielt beim gemeldeten FCF auf Börsenwert + Nettoschulden (Erwartungslücke `…_v4`).
+- Probelauf über 1.342 Titel: 16 DCF, 15 Fair Values und 31 Erwartungslücken ändern sich. 1 Urteil wechselt (COLO-B „kauf“ → „beobachten“). Regeln, Begründung und Grenzen stehen in valueapp-cf `RISIKOSCORE.md` (0.16).

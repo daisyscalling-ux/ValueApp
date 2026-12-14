@@ -1,4 +1,4 @@
-"""Taegliche Abdeckungsmessung des Risiko-Konstrukts (Version 0.8) fuer das ganze Universum.
+"""Taegliche Abdeckungsmessung des Risiko-Konstrukts fuer das ganze Universum (Version siehe CONSTRUCT_VERSION).
 
 Prueft je Notierung und Kennzahl, ob die Eingangsdaten offline vorliegen. Das ist eine
 Datenverfuegbarkeit, kein nachgerechneter Score: Die App rechnet mit Live-Daten (ROIC-Abruf,
@@ -26,7 +26,11 @@ from listing_identity import listing_matches as _shared_listing_matches  # noqa:
 
 DATA = Path(os.environ.get('RISK_DATA_DIR') or Path(__file__).resolve().parents[1] / 'daten')
 BLOCKS = {'Kursrisiko': 30, 'Finanzielle Verwundbarkeit': 25, 'Umfeldstress': 15, 'Bewertungsrisiko': 15, 'Wettbewerbsanfälligkeit': 15}
-CONSTRUCT_VERSION = '0.8'
+# Seit 14.12.2026: Stand der App-Kopie src/lib/risk-construct.ts. Bis dahin stand hier fest 0.8, obwohl die App bei 0.15
+# war. Gewichte und Bloecke sind seit 0.9 unveraendert; 0.10-0.12 sind Zuschlaege ausserhalb der 100 Gewichtspunkte,
+# 0.13-0.15 Rechendetails des Reverse DCF (siehe limitations). test_risk_construct_coverage prueft Version und Bloecke
+# gegen die Kopie (app_stand), damit die Angabe nicht wieder veraltet.
+CONSTRUCT_VERSION = '0.15'
 METHOD = 'offline-input-availability-v2'
 MIN_OBSERVATIONS = 505
 SHORT_OBSERVATIONS = 253
@@ -496,7 +500,18 @@ def build(universe, shards, risk, annuals, now=None):
             'appOnlyMetrics': [{'block': b, 'metric': n} for b, n in app_only],
             'limitations': ['Measures whether offline inputs exist, not the score the app computes with live data.',
                             'Peer stress mirrors the app peer selection (selectPeers) and counts the first five peers with a precomputed current drawdown.',
-                            'Corporate FCF uses operating cash flow minus capex from the dated annual record, not the FCFF of the app.']}
+                            'Corporate FCF uses operating cash flow minus capex from the dated annual record, not the FCFF of the app.',
+                            'Reverse DCF inputs are simplified: no equity-level FCF (0.13), no DCF discount rate (0.14) and no capex evidence check for the reported FCF (0.15); only the availability of a positive cash flow is tested.',
+                            'Surcharges outside the 100 weight points (confirmed events, SEC governance 0.10-0.12) are not measured.']}
+
+
+def app_stand(pfad):
+    """Konstruktversion und Blockgewichte aus der App-Kopie risk-construct.ts (fuer den Gleichstandstest)."""
+    text = Path(pfad).read_text(encoding='utf-8')
+    v = re.search(r"CONSTRUCT_VERSION='([^']+)'", text)
+    b = re.search(r"BLOCK_WEIGHTS:Record<Block,number>=\{([^}]*)\}", text)
+    bloecke = {k: float(w) for k, w in re.findall(r"'([^']+)':(\d+(?:\.\d+)?)", b.group(1))} if b else None
+    return (v.group(1) if v else None), bloecke
 
 
 def annual_records(folder):

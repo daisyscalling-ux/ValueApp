@@ -1,6 +1,6 @@
 # Abdeckung des Risiko-Konstrukts
 
-Stand 10.11.2026, Konstrukt Version 0.8. `risk_construct_coverage.py` läuft täglich in `daily-risk` (eigener Schritt mit `continue-on-error`) und schreibt `daten/cf_risk_construct_coverage.json`.
+Stand 10.11.2026, Konstrukt Version 0.8 (Versionsangabe seit 14.12.2026: 0.15, siehe unten). `risk_construct_coverage.py` läuft täglich in `daily-risk` (eigener Schritt mit `continue-on-error`) und schreibt `daten/cf_risk_construct_coverage.json`.
 
 ## Was gemessen wird
 
@@ -194,3 +194,26 @@ Japan: Inlandsstandard und KM1-Nachträge (12.11.2026):
 - Ablauf in `regulatory_export/INTL_BANKS.md`.
 
 US-Bank-Kreditqualität aus dem BHCF-Archiv (12.11.2026): Die Kreditqualität ist jetzt für alle 22 zugeordneten Holdings importiert, aus derselben (korrigierten) FFIEC-Datei zum 30.06.2026 wie das Kapital. Probelauf: 13 US-Banken neu gefüllt, Bank-Kreditqualität offen 34 → 21. Ablauf und Grenzen stehen in `regulatory_export/BHCF.md`.
+
+## Versionsangabe richtiggestellt (14.12.2026)
+
+**Befund:** `cf_risk_construct_coverage.json` meldete `constructVersion` „0.8“, fest im Skript eingetragen. Die App steht bei 0.15. Die Angabe war seit dem 10.11. nicht nachgezogen. Das war ein eigener Fehler.
+
+**Prüfung, was die Messung abbildet:**
+
+| Version | Änderung | Wirkung auf die Messung |
+|---|---|---|
+| 0.9 | EV/EBITDA-Ersatz für den Reverse DCF | abgebildet (seit 10.11.) |
+| 0.10–0.12 | Führung und Recht aus SEC-Meldungen | Zuschlag außerhalb der 100 Gewichtspunkte, nicht gemessen |
+| 0.13 | Reverse DCF auf Eigenkapitalebene | vereinfacht: nur „positiver Cashflow vorhanden“ |
+| 0.14 | Zins des DCF im Reverse DCF | keine Wirkung auf die Verfügbarkeit |
+| 0.15 | Investitionsnachweis für den gemeldeten FCF | vereinfacht: Das Skript rechnet selbst operativen Cashflow minus Investitionen und nutzt nie einen FCF ohne Abzug |
+
+Die Blockgewichte (30/25/15/15/15) und die Gewichte je Kennzahl stimmen mit der App überein.
+
+**Änderung:**
+- `CONSTRUCT_VERSION` ist jetzt „0.15“.
+- `limitations` nennen die Vereinfachungen beim Reverse DCF und die nicht gemessenen Zuschläge.
+- Neuer Test `AppStandTests`: Er liest die App-Kopie `src/lib/risk-construct.ts` (`app_stand`) und schlägt fehl, wenn Version oder Blockgewichte abweichen. Negativfälle: abweichende Version und Gewichte, Datei ohne Konstrukt.
+
+**Probelauf** (Daten von main, 14.12.2026, 1.342 Notierungen, alter gegen neuer Code): Es ändern sich nur `constructVersion` und `limitations`. Das durchschnittlich belegte Gewicht bleibt unverändert: 81,6 befüllt, 1,5 fehlend, 14,2 nur App, 2,7 bewusst offen.

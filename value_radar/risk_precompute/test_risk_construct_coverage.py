@@ -64,7 +64,21 @@ class CoverageTests(unittest.TestCase):
    (d/'cf_risk.json').write_text(json.dumps({'stocks':{'NYSE:C1':{'statistics':STATS}}}))
    (d/'fundamentals'/'NYSE_C1.json').write_text(json.dumps({'annual':annual(),'market':{'currency':'USD'}}))
    cc.main(d);r=json.loads((d/'cf_risk_construct_coverage.json').read_text(encoding='utf-8'))
-   self.assertEqual(r['listings'],4);self.assertEqual(r['constructVersion'],'0.8')
+   self.assertEqual(r['listings'],4);self.assertEqual(r['constructVersion'],cc.CONSTRUCT_VERSION)
+
+class AppStandTests(unittest.TestCase):
+ """Seit 14.12.2026: Version und Bloecke der Messung muessen zur App-Kopie passen (vorher stand fest 0.8 bei App 0.15)."""
+ KOPIE=Path(__file__).resolve().parent/'src'/'lib'/'risk-construct.ts'
+ def test_version_and_blocks_match_app_copy(self):
+  v,b=cc.app_stand(self.KOPIE)
+  self.assertEqual(v,cc.CONSTRUCT_VERSION,'Konstruktversion der App weicht ab: Messung pruefen und CONSTRUCT_VERSION nachziehen')
+  self.assertEqual(b,{k:float(w) for k,w in cc.BLOCKS.items()})
+ def test_detects_mismatch(self):
+  with tempfile.TemporaryDirectory() as d:
+   f=Path(d)/'rc.ts'
+   f.write_text("export const CONSTRUCT_VERSION='0.16';\nexport const BLOCK_WEIGHTS:Record<Block,number>={'Kursrisiko':25,'Umfeldstress':15};",encoding='utf-8')
+   v,b=cc.app_stand(f);self.assertEqual(v,'0.16');self.assertNotEqual(v,cc.CONSTRUCT_VERSION);self.assertEqual(b,{'Kursrisiko':25.0,'Umfeldstress':15.0})
+   f.write_text('kein Konstrukt',encoding='utf-8');self.assertEqual(cc.app_stand(f),(None,None))
 
 class PeerSelectionTests(unittest.TestCase):
  def test_listing_matches_like_app(self):

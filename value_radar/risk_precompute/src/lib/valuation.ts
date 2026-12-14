@@ -26,7 +26,7 @@ export interface Fund {
   capital_return_period?: CapitalPeriod;
   pe_history?: PeObservation[];
   dividend_yield?: number | null;
-  ticker?: string; name?: string; sector?: string; industry?: string;
+  ticker?: string; name?: string; sector?: string; industry?: string; country?: string | null;
   price?: number | null; market_cap?: number | null; shares_out?: number | null;
   free_cashflow?: number | null; cash_conversion?: number | null;
   /** Operativer Cashflow (Berichtswährung umgerechnet wie die übrigen Beträge, valuation-data.ts); nur reit_kurs_cashflow_v1. */
@@ -1023,7 +1023,7 @@ export function ekKostenKbv(fund: Fund): number {
  *  Ohne prüfbare ROE offen, kein Rückfall auf 1,3. Ein Durchschnitt mehrerer Jahre wie bei den Zyklikern half hier nicht
  *  (Abstand 0,41 → 0,43; Nettomargen über 100 %, weil der Umsatz bei Banken uneinheitlich definiert ist). */
 export const KBV_FINANZ_METHOD = "kbv_finanz_v1", KBV_FINANZ_MIN = 0.5, KBV_FINANZ_MAX = 3.0;
-export type KbvFinanz = { methode: typeof KBV_FINANZ_METHOD; kbv: number | null; roe: number | null; ek_kosten: number | null; grund: string | null; ausgenommen: boolean };
+export type KbvFinanz = { methode: typeof KBV_FINANZ_METHOD; kbv: number | null; roe: number | null; ek_kosten: number | null; grund: string | null; ausgenommen: boolean ; immobilien_nav?: typeof KBV_IMMOBILIEN_NAV_METHOD };
 /** Ausgenommene Branchen (Entscheidungen des Nutzers 13.12.2026): bisheriges Sektor-KBV, gekennzeichnet mit Grund.
  *  Immobilienwerte: ROE ÷ Kosten erklärt ihr Markt-KBV kaum (Rangkorrelation 0,28; Banken 0,62, Versicherer 0,57), die ROE ist
  *  durch Abschreibungen und Neubewertungen verzerrt, FFO fehlt.
@@ -1036,9 +1036,28 @@ export const KBV_FINANZ_AUSGENOMMEN: Record<string, string> = {
   "investment managers": "Vermögensverwalter: Eigenkapitalrendite vor allem aus Erfolgsbeteiligungen und Neubewertungen",
   "financial conglomerates": "Beteiligungsholding: Eigenkapitalrendite vor allem aus Neubewertungen, Buchwert ist ein Marktwert",
 };
+/** Immobilienwerte mit Zeitwertbilanzierung (kbv_immobilien_nav_v1, seit 14.12.2026, Entscheidung des Nutzers).
+ *  Befund 14.12. (59 REITs und Immobilienentwickler im Finanzmodell): Das Sektor-KBV 1,8 passt nur zur Kostenbilanzierung
+ *  (US-GAAP, J-GAAP: Gebäude zu fortgeführten Anschaffungskosten, Markt-KBV USA im Median 2,31). Nach IFRS (IAS 40) und
+ *  Swiss GAAP FER stehen die Immobilien zum Zeitwert in der Bilanz, der Buchwert entspricht etwa dem Nettovermögenswert
+ *  (NAV); Markt-KBV dieser 30 Titel im Median 0,91, die Buchwert-Methode lag bei 1,98 × Kurs.
+ *  Regel: Zeitwert-Länder Ziel-KBV 1,0 (Buchwert = NAV); Kostenländer weiter Sektor-KBV; jedes andere oder fehlende Land
+ *  offen, weil die Bilanzierung nicht belegt ist. Das Land ist eine Näherung für den Standard (Grenzen in RISIKOSCORE.md). */
+export const KBV_IMMOBILIEN_NAV_METHOD = "kbv_immobilien_nav_v1", KBV_IMMOBILIEN_NAV = 1.0;
+export const IMMOBILIEN_ZEITWERT_LAENDER = ["GB", "FR", "DE", "CH", "SE", "BE", "ES", "NL", "IT", "FI", "NO", "DK", "AT", "IE", "AU", "SG", "HK", "CA"];
+export const IMMOBILIEN_KOSTEN_LAENDER = ["US", "JP"];
+const IMMOBILIEN_BRANCHEN = ["real estate investment trusts", "real estate development"];
 export function kbvFinanz(fund: Fund): KbvFinanz {
   const offen = (grund: string, ausgenommen = false): KbvFinanz => ({ methode: KBV_FINANZ_METHOD, kbv: null, roe: null, ek_kosten: null, grund, ausgenommen });
-  const ausnahme = KBV_FINANZ_AUSGENOMMEN[(fund.industry ?? "").trim().toLowerCase()];
+  const branche = (fund.industry ?? "").trim().toLowerCase(), ausnahme = KBV_FINANZ_AUSGENOMMEN[branche];
+  if (IMMOBILIEN_BRANCHEN.includes(branche)) {
+    const land = typeof fund.country === "string" ? fund.country.trim().toUpperCase() : "";
+    if (IMMOBILIEN_ZEITWERT_LAENDER.includes(land))
+      return { methode: KBV_FINANZ_METHOD, kbv: KBV_IMMOBILIEN_NAV, roe: null, ek_kosten: null, ausgenommen: false, immobilien_nav: KBV_IMMOBILIEN_NAV_METHOD,
+        grund: `Immobilienwert mit Zeitwertbilanzierung (Land ${land}): Buchwert ≈ Nettovermögenswert, Ziel-KBV ${KBV_IMMOBILIEN_NAV.toLocaleString("de-DE", { minimumFractionDigits: 1 })}` };
+    if (!IMMOBILIEN_KOSTEN_LAENDER.includes(land))
+      return offen(land ? `Immobilienwert: Bilanzierung im Land ${land} nicht belegt (Zeitwert oder Anschaffungskosten), Buchwert-Methode offen` : "Immobilienwert: Land fehlt, Bilanzierung nicht belegt, Buchwert-Methode offen");
+  }
   if (ausnahme) return offen(`bisheriges Sektor-KBV (${ausnahme})`, true);
   const roe = fund.roe;
   if (typeof roe !== "number" || !Number.isFinite(roe)) return offen("Eigenkapitalrendite fehlt");

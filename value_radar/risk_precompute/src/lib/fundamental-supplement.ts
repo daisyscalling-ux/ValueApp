@@ -163,12 +163,33 @@ export function pruefeGewinnErsatz(a:Row):{verworfen:boolean;hinweis:string|null
  const mrd=(x:number)=>(x/1e9).toLocaleString('de-DE',{maximumFractionDigits:1});
  return {verworfen:false,hinweis:`Jahresgewinn ${mrd(ni)} Mrd ¥ aus dem EDINET-Bericht ${q.docID}${finite(q.ersetzter_wert)?` statt ${mrd(q.ersetzter_wert)} Mrd ¥ (Anbieter)`:''}; EPS beider Quellen gleich.${typeof q.grund==='string'?' '+q.grund+'.':''}`};
 }
+/**
+ * Offenes EPS der Split-Prüfung gilt auch ohne übernommenen Jahresabschluss (split_eps_offen_v1, seit 14.12.2026).
+ * Befund Lauf 14.12.: Bei QIA.DE setzte die Pipeline das EPS des Abschlusses 2025 offen (Kursbereinigung 0,95 ohne Beleg
+ * durch die Aktienzahl). Der Abschluss wurde in der App aber nicht übernommen; damit blieb das gleich alte Anbieter-EPS
+ * (2,04 $, genau der verworfene Wert) stehen und ging ins begründete KGV. Jetzt: Steht in der Ergänzungsdatei derselben
+ * Notierung ein offener Befund (split_basis_v1 oder split_basis_klein_v1, Grund und Stichtag vorhanden) und kennt die Datei
+ * keinen neueren Abschluss, wird auch das EPS aus anderen Quellen entfernt, mit Grund. Ein neuerer Abschluss hebt das auf.
+ */
+export const SPLIT_EPS_OFFEN_METHODE='split_eps_offen_v1',SPLIT_BASIS_METHODEN=['split_basis_v1','split_basis_klein_v1'];
+export function splitEpsOffen(s:Row|null|undefined):string|null{
+ const b=s?.annual?.split_basis;
+ if(!b||typeof b!=='object'||!SPLIT_BASIS_METHODEN.includes(b.method)||b.status!=='offen'||typeof b.grund!=='string'||!b.grund)return null;
+ const ende=Date.parse(String(b.end??''));
+ if(!Number.isFinite(ende)||String(s?.annual?.end??'')!==String(b.end))return null;
+ const neuer=Date.parse(String(s?.latest_fiscal_end??''));
+ if(Number.isFinite(neuer)&&neuer-ende>35*DAY)return null;
+ return b.grund;
+}
 export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  const s=raw.fundamental_supplement;
  f.data_sources=[];
  if(!s||s.schema!==1||s.symbol!==raw.resolved_symbol){f.supplement_status=raw.supplement_status??'Keine datierte Ersatzquelle verfügbar';return;}
  if(!age(s.retrieved_at,now,7*DAY)){f.supplement_status='Ersatzdaten veraltet oder ungültig datiert';return;}
  f.supplement_status=[raw.supplement_status,...(s.issues??[])].filter(Boolean).join(' · ')||'Datierte Ersatzquelle verfügbar';
+ // split_eps_offen_v1: offenes EPS der Split-Prüfung auch gegen Anbieterwerte, bevor ein Jahresblock übernommen wird.
+ const splitOffen=splitEpsOffen(s);
+ if(splitOffen){delete f.eps_trailing;delete f.pe_trailing;f.eps_trailing_comparable=false;f.split_eps_offen=splitOffen;}
  const m=s.market;
  const quoteScale=unitRate(m?.currency,f.currency);
  // Seit 21.11.2026 (Entscheidung des Nutzers nach QA-Lauf): maßgeblich ist das Alter der Kursangabe (quote_at ≤ 4 Tage),

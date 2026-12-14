@@ -88,6 +88,23 @@ mit und ohne Regel.
   Beleg. Das EPS bleibt offen, bis der nächste Abschluss nach dem Split vorliegt.
 - Gibt es keine heutige Aktienzahl, bleibt das EPS bei wesentlichem Split offen. Gemessen: 0 Fälle außer QH.
 
+## Offenes EPS auch gegen Anbieterwerte (`split_eps_offen_v1`, 14.12.2026)
+
+Eigener Fehler aus `split_basis_klein_v1`, gefunden beim Abgleich des Laufs vom 14.12.:
+
+- QIA.DE hat einen offenen Befund (Faktor 0,95, Aktienzahl 0,9931).
+- Die App übernahm den Jahresabschluss nicht (Bericht USD, Notierung EUR).
+- Deshalb blieb das gleich alte Anbieter-EPS (2,04 $, genau der verworfene Wert) im begründeten KGV.
+
+Die App (`fundamental-supplement.ts`, Kopie in `risk_precompute/src/lib`) entfernt jetzt bei einem offenen Befund auch das EPS anderer Quellen, mit Grund. Voraussetzungen:
+
+- gleiche Notierung;
+- Datei höchstens 7 Tage alt;
+- Stichtag des Befunds = Stichtag des Abschlusses;
+- kein Abschluss, der mehr als 35 Tage neuer ist.
+
+**Probelauf** (Eingaben des Laufs vom 14.12., Uhr fest auf 19:29 UTC): nur QIA.DE, Fair Value 47,71 → 50,08. Kein Urteil und kein Composite ändern sich.
+
 ## Kleine Faktoren (`split_basis_klein_v1`, 14.12.2026, Entscheidung des Nutzers)
 
 ### Befund

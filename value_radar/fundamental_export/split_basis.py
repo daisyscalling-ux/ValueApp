@@ -21,6 +21,17 @@ Regel:
   Jahres mit demselben Faktor, gekennzeichnet als „Beleg aus Nachbarjahr“. Unklare Jahre bleiben unverändert und werden
   nicht geöffnet: Über viele Jahre ändert sich die Aktienzahl auch durch Rückkäufe und Ausgaben, eine Abweichung ist dort
   kein Beleg für einen Fehler (Messung 13.12.2026: sonst 295 Jahre offen, darunter bereits bereinigte wie Novo 2022).
+Kleine Faktoren (split_basis_klein_v1, seit 14.12.2026, Entscheidung des Nutzers): 1/WESENTLICH < F < WESENTLICH und
+|ln F| > ln(KLEIN_TOLERANZ). Befund 14.12.2026 (8 Titel): echte Aktienereignisse (Gratisaktien AI.PA 1,1, Zusammenlegung
+RKT.L 0,96) neben Kursbereinigungen ohne neue Aktien (Abspaltungen CMCSA, FDX, SPGI, HON; Kapitalmaßnahmen QIA, JMAT).
+Bei Abspaltungen enthält das EPS des Abschlusses noch das abgespaltene Geschäft, Teilen durch F wäre falsch.
+  - q ≈ F auf ± KLEIN_TOLERANZ und q näher an F als an 1, EPS ≈ Gewinn ÷ Aktienzahl (± KLEIN_TOLERANZ): EPS ÷ F,
+    Aktienzahl × F wie bei wesentlichen Splits (bzw. nur Aktienzahl, wenn das EPS schon bereinigt ist).
+  - sonst EPS offen mit Grund und verworfenem Wert, bis ein Abschluss nach dem Ereignis vorliegt. Das gilt auch, wenn
+    die Quelle den Abschluss schon bereinigt hätte (q ≈ 1): Das ist an der Aktienzahl nicht von einer Abspaltung zu
+    unterscheiden.
+  - Faktoren mit |ln F| ≤ ln(KLEIN_TOLERANZ) bleiben unberücksichtigt (unter der Messgenauigkeit der Aktienzahl).
+  - Die Reihe je Aktie bleibt bei kleinen Faktoren unverändert (Grenze, siehe SPLIT_BASIS.md).
 Verzerrung: Die Regel ändert nur Werte, deren Basis die Aktienzahl belegt. Unklare Fälle werden offen, nicht geschätzt.
 Ein unbereinigtes EPS lässt einen Titel nach einem Split um den Faktor F zu billig aussehen (KGV 1,2 statt 9,3 bei SanDisk);
 die Regel nimmt diesen Vorteil weg und gibt keinem Titel einen neuen.
@@ -28,8 +39,10 @@ die Regel nimmt diesen Vorteil weg und gibt keinem Titel einen neuen.
 import math
 
 METHODE = 'split_basis_v1'
+KLEIN_METHODE = 'split_basis_klein_v1'
 WESENTLICH = 1.5
 TOLERANZ = 1.25
+KLEIN_TOLERANZ = 1.02
 
 
 def _zahl(v):
@@ -50,8 +63,31 @@ def wesentlich(f):
     return _zahl(f) and f > 0 and (f >= WESENTLICH or f <= 1 / WESENTLICH)
 
 
-def _nahe(x, ziel):
-    return _zahl(x) and x > 0 and _zahl(ziel) and ziel > 0 and abs(math.log(x / ziel)) <= math.log(TOLERANZ)
+def klein(f):
+    """Kleiner Faktor: nicht wesentlich, aber über der Messgenauigkeit der Aktienzahl."""
+    return _zahl(f) and f > 0 and not wesentlich(f) and abs(math.log(f)) > math.log(KLEIN_TOLERANZ)
+
+
+def _nahe(x, ziel, toleranz=TOLERANZ):
+    return _zahl(x) and x > 0 and _zahl(ziel) and ziel > 0 and abs(math.log(x / ziel)) <= math.log(toleranz)
+
+
+def befund_klein(f, aktien_heute, aktien_abschluss, eps=None, gewinn=None):
+    """Wie befund(), aber für kleine Faktoren mit enger Toleranz und ohne Fall 'bereinigt' (q ≈ 1 ist bei kleinem F
+    nicht von einer Kursbereinigung ohne neue Aktien, etwa einer Abspaltung, zu unterscheiden)."""
+    if not (_zahl(aktien_heute) and _zahl(aktien_abschluss)) or aktien_heute <= 0 or aktien_abschluss <= 0:
+        return 'unklar'
+    q = aktien_heute / aktien_abschluss
+    if not _nahe(q, f, KLEIN_TOLERANZ) or abs(math.log(q / f)) >= abs(math.log(q)):
+        return 'unklar'
+    if not (_zahl(eps) and _zahl(gewinn)) or eps == 0 or gewinn == 0:
+        return 'unklar'
+    r = eps * aktien_abschluss / gewinn
+    if _nahe(r, 1.0, KLEIN_TOLERANZ):
+        return 'unbereinigt'
+    if _nahe(r * f, 1.0, KLEIN_TOLERANZ):
+        return 'nur_aktien'
+    return 'unklar'
 
 
 def befund(f, aktien_heute, aktien_abschluss, eps=None, gewinn=None):
@@ -87,15 +123,16 @@ def _jahresabschluss(data, heute):
     if not isinstance(a, dict) or not isinstance(a.get('fields'), dict) or not a.get('end'):
         return
     alt = a.get('split_basis')
-    if isinstance(alt, dict) and alt.get('method') == METHODE and alt.get('end') == a['end']:
+    if isinstance(alt, dict) and alt.get('method') in (METHODE, KLEIN_METHODE) and alt.get('end') == a['end']:
         return   # schon geprüft (idempotent); ein neuer Abschluss trägt keinen Vermerk
     f, liste = faktor(data.get('splits'), a['end'])
-    if not wesentlich(f):
+    ist_klein = klein(f)
+    if not (wesentlich(f) or ist_klein):
         return
     fe = a['fields']
     ws = fe.get('weighted_shares')
-    b = befund(f, heute, ws, fe.get('eps_trailing'), fe.get('net_income'))
-    basis = {'method': METHODE, 'end': a['end'], 'faktor': round(f, 6), 'splits': liste,
+    b = (befund_klein if ist_klein else befund)(f, heute, ws, fe.get('eps_trailing'), fe.get('net_income'))
+    basis = {'method': KLEIN_METHODE if ist_klein else METHODE, 'end': a['end'], 'faktor': round(f, 6), 'splits': liste,
              'aktien_heute': heute, 'aktien_abschluss': ws,
              'verhaeltnis': round(heute / ws, 4) if _zahl(heute) and _zahl(ws) and ws > 0 else None}
     if b == 'bereinigt':
@@ -105,7 +142,7 @@ def _jahresabschluss(data, heute):
         neu = {'weighted_shares': ws * f}
         if b == 'unbereinigt':
             neu['eps_trailing'] = fe['eps_trailing'] / f
-        hinweis = (f"{'Gewinn je Aktie und Aktienzahl' if b == 'unbereinigt' else 'Aktienzahl'} um Split bereinigt "
+        hinweis = (f"{'Gewinn je Aktie und Aktienzahl' if b == 'unbereinigt' else 'Aktienzahl'} um {'Aktienereignis' if ist_klein else 'Split'} bereinigt "
                    f"(Faktor {f:g} nach dem Stichtag {a['end']}); belegt durch die Aktienzahl ({heute:.4g} heute zu "
                    f"{ws:.4g} im Abschluss) und Gewinn ÷ Aktienzahl")
         a['split_basis'] = {**basis, 'status': 'bereinigt' if b == 'unbereinigt' else 'nur_aktien_bereinigt',
@@ -113,13 +150,19 @@ def _jahresabschluss(data, heute):
         fe.update(neu)
         q = a.setdefault('field_sources', {})
         for k in neu:
-            q[k] = {**(q.get(k) or {}), 'split_bereinigung': METHODE, 'split_faktor': round(f, 6)}
+            q[k] = {**(q.get(k) or {}), 'split_bereinigung': basis['method'], 'split_faktor': round(f, 6)}
         if hinweis not in data.setdefault('issues', []):
             data['issues'].append(hinweis)
         return
     eps = fe.get('eps_trailing')
-    grund = (f"EPS offen: Split mit Faktor {f:g} nach dem Stichtag {a['end']}, Aktienbasis unklar "
-             f"(Aktienzahl heute zu Abschluss {basis['verhaeltnis']}, erwartet 1 oder {f:g}, oder EPS passt nicht zu Gewinn ÷ Aktienzahl)")
+    if ist_klein:
+        grund = (f"EPS offen: Kursbereinigung mit Faktor {f:g} nach dem Stichtag {a['end']}, die Aktienzahl belegt sie nicht "
+                 f"(heute zu Abschluss {basis['verhaeltnis']}, erwartet {f:g} ± {round((KLEIN_TOLERANZ - 1) * 100)} %); vermutlich "
+                 f"Abspaltung oder Kapitalmaßnahme, das EPS des Abschlusses passt dann nicht zum heutigen Kurs. Offen bis zum "
+                 f"nächsten Abschluss")
+    else:
+        grund = (f"EPS offen: Split mit Faktor {f:g} nach dem Stichtag {a['end']}, Aktienbasis unklar "
+                 f"(Aktienzahl heute zu Abschluss {basis['verhaeltnis']}, erwartet 1 oder {f:g}, oder EPS passt nicht zu Gewinn ÷ Aktienzahl)")
     a['split_basis'] = {**basis, 'status': 'offen', 'verworfener_wert': eps, 'grund': grund}
     if _zahl(eps):
         fe['eps_trailing'] = None

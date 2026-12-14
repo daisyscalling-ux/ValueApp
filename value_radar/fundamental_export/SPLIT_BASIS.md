@@ -1,6 +1,6 @@
 # Aktienbasis nach Splits (`split_basis_v1`)
 
-Stand: 13.12.2026. Code: `split_basis.py`. Tests: `test_split_basis.py` (17 Fälle, im Workflow `fundamentals-daily.yml`).
+Stand: 14.12.2026. Code: `split_basis.py`. Tests: `test_split_basis.py` (28 Fälle, im Workflow `fundamentals-daily.yml`).
 
 ## Befund
 
@@ -83,8 +83,76 @@ mit und ohne Regel.
 
 ## Grenzen
 
-- Kleine Faktoren (Gratisaktien 10 %, Spin-off-Anpassungen) bleiben unbereinigt, weil die Aktienzahl sie nicht von
-  Rückkäufen trennt. Betroffen sind 11 Titel mit höchstens 10 % Abweichung, u. a. Air Liquide 6,08 statt etwa 5,53.
+- ~~Kleine Faktoren bleiben unbereinigt.~~ Seit 14.12.2026 geregelt, siehe `split_basis_klein_v1` unten.
 - Bei CVNA wäre das Yahoo-EPS 1,69 vermutlich richtig. Die Aktienzahl im 10-K umfasst aber nur Klasse A, deshalb fehlt der
   Beleg. Das EPS bleibt offen, bis der nächste Abschluss nach dem Split vorliegt.
 - Gibt es keine heutige Aktienzahl, bleibt das EPS bei wesentlichem Split offen. Gemessen: 0 Fälle außer QH.
+
+## Kleine Faktoren (`split_basis_klein_v1`, 14.12.2026, Entscheidung des Nutzers)
+
+### Befund
+
+Am 14.12.2026 haben 8 Dateien einen kleinen Faktor nach dem Stichtag (1/1,5 < F < 1,5). Früher waren es 11; 3 Titel haben
+inzwischen einen neueren Abschluss. q ist die heutige Aktienzahl ÷ Aktienzahl des Abschlusses.
+
+| Titel | F | q | Art |
+|---|---|---|---|
+| AI.PA | 1,1 | 1,099 | Gratisaktien (1 je 10), durch die Aktienzahl belegt |
+| RKT.L | 0,96 | 0,968 | Zusammenlegung, durch die Aktienzahl belegt |
+| FDX | 1,241 | 0,980 | Abspaltung (FedEx Freight), nur der Kurs ist bereinigt |
+| CMCSA | 1,067 | 0,955 | Abspaltung, nur der Kurs ist bereinigt |
+| SPGI | 1,057 | 0,950 | Abspaltung, nur der Kurs ist bereinigt |
+| HON | 0,9535 | 0,494 | Abspaltung, Aktienbasis ohnehin widersprüchlich („Daten prüfen“) |
+| QIA.DE | 0,95 | 0,993 | Kapitalmaßnahme, Aktienzahl kaum verändert |
+| JMAT.L | 0,75 | 0,965 | Kapitalmaßnahme, Verlust |
+
+Bei Abspaltungen enthält das EPS des Abschlusses noch das abgespaltene Geschäft. Durch F teilen wäre falsch, das alte
+EPS passt aber auch nicht zum heutigen Kurs. Das Vorjahres-Ist der Analysten taugt nicht als Beleg: Es ist bereinigt
+(Air Liquide 5,80 gegen 6,08 bzw. 5,53).
+
+### Regel
+
+| Fall | Bedingung | Folge |
+|---|---|---|
+| belegt | q ≈ F auf ± 2 % (`KLEIN_TOLERANZ`), q näher an F als an 1, EPS ≈ Gewinn ÷ Aktienzahl auf ± 2 % | EPS ÷ F, Aktienzahl × F |
+| EPS schon bereinigt | wie belegt, aber EPS ≈ Gewinn ÷ (Aktienzahl × F) | nur Aktienzahl × F |
+| sonst | auch bei q ≈ 1 | EPS offen mit Grund und verworfenem Wert, bis ein Abschluss nach dem Ereignis vorliegt |
+| unter Messgenauigkeit | \|ln F\| ≤ ln 1,02 | keine Prüfung |
+
+- Die Toleranz ist enger als bei wesentlichen Splits (± 25 %). Rückkäufe verschieben die Aktienzahl um einige Prozent im
+  Jahr und würden sonst als Beleg zählen.
+- q ≈ 1 heißt bei kleinem F nicht „bereits bereinigt“: Das ist an der Aktienzahl nicht von einer Abspaltung zu
+  unterscheiden. Hätte die Quelle den Abschluss schon bereinigt, bliebe das EPS bis zum nächsten Abschluss trotzdem offen.
+- Kennzeichnung wie bisher in `annual.split_basis`, aber mit `method: split_basis_klein_v1`, Hinweis in `issues`.
+- Die Reihe je Aktie bleibt bei kleinen Faktoren unverändert.
+
+### Probelauf
+
+Grundlage: Bewertungseingaben aus Lauf 49255435667 (1.342 Titel). Die neue Regel lief auf die eingebetteten
+Ergänzungsdateien, danach derselbe App-Rechenweg wie main. Geändert sind nur die 8 Titel, sonst nichts.
+
+| Titel | EPS | Fair Value | Urteil |
+|---|---|---|---|
+| AI.PA | 6,08 → 5,53 | 87,68 unverändert | meiden |
+| RKT.L | 4,87 → 5,07 | 72,81 → 59,40 | kauf → beobachten |
+| CMCSA | 5,39 → offen | 61,47 → 35,34 | kauf (bleibt) |
+| FDX | 18,55 → offen | 248,46 → 262,93 | meiden |
+| SPGI | 14,66 → offen | 395,22 → 394,96 | meiden |
+| HON, QIA.DE, JMAT.L | → offen | unverändert | unverändert |
+
+- Bei offenem EPS fehlen das begründete KGV (30 % des Gewichts, unter der Schwelle für offenen Fair Value) und die
+  Prognose („Prognose nicht prüfbar“).
+- RKT.L: Mit dem höheren EPS liegt das berichtete EPS weiter über dem Vorjahres-Ist der Analysten, und die Gewinnbasis
+  wechselt auf den Konsens. Das Urteil hing vorher an dieser Schwelle.
+- CMCSA: Ohne EPS bleiben nur EV/EBITDA und Analystenziel. Der Upside sinkt von 133 % auf 34 %, das Urteil bleibt „kauf“.
+
+### Verzerrung und Grenzen
+
+- Ohne Regel sahen Titel nach Gratisaktien um F zu billig aus und Titel nach Abspaltungen zu billig, weil das EPS das
+  abgegebene Geschäft enthielt. Die Regel nimmt beides weg.
+- Offene Kennzahlen heben heute den Value-Score, weil er über die verbleibenden Kennzahlen neu gewichtet (CMCSA 78 → 97,
+  FDX 70 → 81, SPGI dagegen 47 → 28). Composite CMCSA 62 → 67. Das ist eine Eigenschaft des Value-Scores, nicht dieser
+  Regel; ein eigener OPL-Punkt.
+- Die Reihe je Aktie bleibt bei kleinen Faktoren unverändert, die Wachstumsraten innerhalb der Reihe sind dadurch in sich
+  stimmig.
+

@@ -54,10 +54,12 @@ class Jahresabschluss(unittest.TestCase):
         self.assertEqual(d['annual']['fields']['eps_trailing'], 73.76)
         self.assertNotIn('split_basis', d['annual'])
 
-    def test_kleiner_faktor_zaehlt_nicht(self):
-        d = S.jahresabschluss(datei(splits=[{'date': '2026-11-20', 'ratio': 1.1}]))
-        self.assertEqual(d['annual']['fields']['eps_trailing'], 73.76)
-        self.assertNotIn('split_basis', d['annual'])
+    def test_faktor_unter_messgenauigkeit_zaehlt_nicht(self):
+        # |ln F| ≤ ln(1,02): von Rückkäufen nicht zu trennen, keine Prüfung
+        for r in (1.015, 0.99):
+            d = S.jahresabschluss(datei(splits=[{'date': '2026-11-20', 'ratio': r}]))
+            self.assertEqual(d['annual']['fields']['eps_trailing'], 73.76)
+            self.assertNotIn('split_basis', d['annual'])
 
     def test_reverse_split_dupont(self):
         d = S.jahresabschluss(datei(eps=-1.86, ws=419.2e6, gewinn=-779e6, heute=132.5e6, splits=[{'date': '2026-06-24', 'ratio': 0.333333}], ende='2025-12-31'))
@@ -123,6 +125,90 @@ class Reihe(unittest.TestCase):
     def test_reihe_idempotent(self):
         d = S.reihe(datei(reihe=[jahr('2024-06-30', -4.63, None, -672e6), jahr('2025-06-30', -11.32, 146e6, -1641e6)]))
         self.assertEqual(S.reihe(copy.deepcopy(d)), d)
+
+
+def klein(eps, ws, gewinn, heute, ratio, ende='2025-12-31', datum='2026-06-08'):
+    return datei(eps=eps, ws=ws, gewinn=gewinn, heute=heute, splits=[{'date': datum, 'ratio': ratio}], ende=ende)
+
+
+class KleineFaktoren(unittest.TestCase):
+    """split_basis_klein_v1 (seit 14.12.2026): Werte aus den Ergänzungsdateien vom 14.12.2026."""
+
+    def test_gratisaktien_air_liquide_belegt_und_bereinigt(self):
+        d = S.jahresabschluss(klein(6.08, 578601974.0, 6.08 * 578601974.0, 636075321.0 * 0.99945, 1.1))
+        f, sb = d['annual']['fields'], d['annual']['split_basis']
+        self.assertAlmostEqual(f['eps_trailing'], 6.08 / 1.1)
+        self.assertAlmostEqual(f['weighted_shares'], 578601974.0 * 1.1)
+        self.assertEqual(sb['method'], S.KLEIN_METHODE)
+        self.assertEqual(sb['status'], 'bereinigt')
+        self.assertEqual(sb['vorher']['eps_trailing'], 6.08)
+        self.assertEqual(d['annual']['field_sources']['eps_trailing']['split_bereinigung'], S.KLEIN_METHODE)
+        self.assertTrue(any('Aktienereignis' in i for i in d['issues']))
+
+    def test_zusammenlegung_reckitt_belegt_und_bereinigt(self):
+        d = S.jahresabschluss(klein(4.866667, 653897005.0, 4.866667 * 653897005.0, 653897005.0 * 0.9675, 0.96, datum='2026-02-02'))
+        self.assertAlmostEqual(d['annual']['fields']['eps_trailing'], 4.866667 / 0.96)
+        self.assertEqual(d['annual']['split_basis']['status'], 'bereinigt')
+
+    def test_abspaltungen_ohne_beleg_oeffnen_eps(self):
+        # Aktienzahl ändert sich nicht wie der Kursfaktor: FedEx 1,241 (q 0,98), Comcast 1,067 (q 0,955), S&P 1,057 (q 0,95)
+        for eps, ws, q, r in ((18.548, 239e6, 0.9799, 1.241), (5.392, 3709e6, 0.9549, 1.067), (14.654, 305.1e6, 0.9502, 1.057)):
+            d = S.jahresabschluss(klein(eps, ws, eps * ws, ws * q, r))
+            sb = d['annual']['split_basis']
+            self.assertIsNone(d['annual']['fields']['eps_trailing'], r)
+            self.assertEqual(sb['status'], 'offen')
+            self.assertEqual(sb['method'], S.KLEIN_METHODE)
+            self.assertEqual(sb['verworfener_wert'], eps)
+            self.assertIn('eps_trailing', d['annual']['missing_fields'])
+            self.assertTrue(any('vermutlich Abspaltung' in i for i in d['issues']))
+
+    def test_aktienzahl_unveraendert_ist_kein_beleg(self):
+        # q ≈ 1 bei kleinem F: bereits bereinigt oder Abspaltung, nicht unterscheidbar, also offen (Qiagen 0,95, q 0,993)
+        d = S.jahresabschluss(klein(2.043, 207936000.0, 2.043 * 207936000.0, 207936000.0 * 0.9931, 0.95))
+        self.assertIsNone(d['annual']['fields']['eps_trailing'])
+        self.assertEqual(d['annual']['split_basis']['status'], 'offen')
+
+    def test_q_naeher_an_eins_als_an_f_zaehlt_nicht(self):
+        # F = 1,03, q = 1,01: liegt in ± 2 % um F, aber näher an 1
+        d = S.jahresabschluss(klein(2.0, 100e6, 200e6, 101e6, 1.03))
+        self.assertEqual(d['annual']['split_basis']['status'], 'offen')
+
+    def test_knapp_ausserhalb_der_toleranz_oeffnet(self):
+        d = S.jahresabschluss(klein(6.08, 578601974.0, 6.08 * 578601974.0, 578601974.0 * 1.1 * 1.025, 1.1))
+        self.assertEqual(d['annual']['split_basis']['status'], 'offen')
+
+    def test_eps_passt_nicht_zu_gewinn_oeffnet(self):
+        # Aktienzahl belegt den Faktor, aber EPS weicht 5 % von Gewinn ÷ Aktienzahl ab
+        d = S.jahresabschluss(klein(6.08, 578601974.0, 6.08 * 578601974.0 / 1.05, 578601974.0 * 1.1, 1.1))
+        self.assertEqual(d['annual']['split_basis']['status'], 'offen')
+        self.assertIsNone(d['annual']['fields']['eps_trailing'])
+
+    def test_eps_schon_bereinigt_nur_aktienzahl(self):
+        d = S.jahresabschluss(klein(6.08 / 1.1, 578601974.0, 6.08 * 578601974.0, 578601974.0 * 1.1, 1.1))
+        self.assertEqual(d['annual']['split_basis']['status'], 'nur_aktien_bereinigt')
+        self.assertAlmostEqual(d['annual']['fields']['eps_trailing'], 6.08 / 1.1)
+        self.assertAlmostEqual(d['annual']['fields']['weighted_shares'], 578601974.0 * 1.1)
+
+    def test_ohne_aktienzahl_heute_offen(self):
+        d = S.jahresabschluss(klein(6.08, 578601974.0, 6.08 * 578601974.0, None, 1.1))
+        self.assertEqual(d['annual']['split_basis']['status'], 'offen')
+
+    def test_idempotent_und_neuer_abschluss_neu_geprueft(self):
+        d = S.jahresabschluss(klein(6.08, 578601974.0, 6.08 * 578601974.0, 578601974.0 * 1.1, 1.1))
+        nach = copy.deepcopy(d)
+        self.assertEqual(S.jahresabschluss(d), nach)
+        # Abschluss nach dem Ereignis: kein Faktor mehr, keine Prüfung
+        neu = klein(6.5, 636e6, 6.5 * 636e6, 636e6, 1.1, ende='2026-12-31')
+        S.jahresabschluss(neu)
+        self.assertEqual(neu['annual']['fields']['eps_trailing'], 6.5)
+        self.assertNotIn('split_basis', neu['annual'])
+
+    def test_reihe_bleibt_bei_kleinem_faktor_unveraendert(self):
+        d = klein(6.08, 578601974.0, 6.08 * 578601974.0, 578601974.0 * 1.1, 1.1)
+        d['per_share']['jahre'] = [jahr('2025-12-31', 6.08, 578601974.0, 6.08 * 578601974.0)]
+        S.reihe(d)
+        self.assertEqual(d['per_share']['jahre'][0]['fields']['eps_diluted'], 6.08)
+        self.assertNotIn('split_basis', d['per_share']['jahre'][0])
 
 
 if __name__ == '__main__':

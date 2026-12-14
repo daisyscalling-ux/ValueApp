@@ -36,7 +36,7 @@
    ],
    "market": {
     "currency": "GBP",
-    "quote_at": "2026-12-11T17:48:32+00:00",
+    "quote_at": "2026-12-14T07:20:00+00:00",
     "source": "Yahoo Finance",
     "source_url": "https://finance.yahoo.com/quote/GSK.L/",
     "name": "GSK plc",
@@ -92,7 +92,7 @@
    ],
    "market": {
     "currency": "GBP",
-    "quote_at": "2026-12-11T16:39:14+00:00",
+    "quote_at": "2026-12-14T07:20:00+00:00",
     "source": "Yahoo Finance",
     "source_url": "https://finance.yahoo.com/quote/ULVR.L/",
     "name": "Unilever PLC",
@@ -215,7 +215,7 @@
    }
   }
  },
- "generatedAt": "2026-12-13T22:59:39.748487+00:00",
+ "generatedAt": "2026-12-14T08:11:17.022323+00:00",
  "report": {
   "targets": 4,
   "resolved": 4,

@@ -128,9 +128,37 @@ const rowsOf = (r: unknown): Row[] => {
  *  Screener): EV-Reihe (3 Jahre) → reihe_umsatz/ebitda/fcf, umsatz_3j; Multiples (5 Jahre) → pe_history und KGV-Band;
  *  GuV/Cashflow (3 Jahre) → phase_history, capital_return_period. Fehlt ein Block, entsteht das Feld nicht. */
 export const ROIC_RAW_METHOD = 'roic_raw_blocks_v1';
-export const HISTORY_FIELDS = ['reihe_umsatz','reihe_ebitda','reihe_fcf','umsatz_3j','jahresreihe','jahresreihe_status','jahresreihe_hinweis','pe_history','pe_hist_min','pe_hist_max','pe_hist_median','phase_history','capital_return_period'] as const;
+export const HISTORY_FIELDS = ['reihe_umsatz','reihe_ebitda','reihe_fcf','umsatz_3j','jahresreihe','jahresreihe_status','jahresreihe_hinweis','pe_history','pe_hist_min','pe_hist_max','pe_hist_median','phase_history','capital_return_period','fcf_investitionen'] as const;
 /** Stichtag einer ROIC-Zeile (period_end_date), für den Periodenabgleich mit dem Jahresabschluss der Ergänzungsdatei. */
 function endeVon(z: Row | null | undefined): string | null { const v = String(gval(z, "period_end_date") ?? ""); return /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : null; }
+
+/** Investitionsnachweis für den gemeldeten freien Cashflow (fcf_capex_nachweis_v1, seit 14.12.2026, Entscheidung des Nutzers).
+ *  ROIC rechnet cf_free_cash_flow = operativer Cashflow − Investitionen. Fehlen die Investitionsfelder (KION: Auszahlungen nur
+ *  unter „sonstige Investitionen“), ist der FCF gleich dem operativen Cashflow und der FCFF (ttm_free_cash_flow_firm) enthält
+ *  keinen Capex-Abzug (KION 1,36 Mrd € statt eigenem FCF 0,71 Mrd €). Messung 14.12.: 316 von 1.334 Titeln mit FCF = OCF,
+ *  7 davon mit DCF auf gemeldeter Basis. Nachweis gilt, wenn die Cashflow-Zeile desselben Stichtags wie die EV-Zeile ein
+ *  Investitionsfeld meldet oder ihr FCF vom operativen Cashflow abweicht. Sonst bleibt der gemeldete FCF ungeprüft (valuation.ts,
+ *  fcfBasis). Gewinn × geprüfte Cash-Conversion ist nicht betroffen: Sie verlangt ohnehin gemeldete Investitionen. */
+export const FCF_CAPEX_METHOD = 'fcf_capex_nachweis_v1';
+export const FCF_CAPEX_FELDER = ['cf_cap_expenditures','cf_capital_expenditures','cf_purchase_of_fixed_prod_assets','cf_acquis_fxd_and_intang_detailed','cf_chg_in_fxd_and_intang_ast_detailed','cf_acquisition_of_intang_assets'] as const;
+/** Gleichheit von FCF und operativem Cashflow: Abstand höchstens 0,1 % (mindestens 1 Einheit). */
+export const FCF_CAPEX_GLEICH = 0.001;
+export type FcfInvestitionen = { method: string; nachweis: boolean; grund: string | null; ende: string | null };
+export function fcfInvestitionsnachweis(cashflow: unknown, evZeile: Row | null | undefined): FcfInvestitionen {
+  const offen = (grund: string, ende: string | null = null): FcfInvestitionen => ({ method: FCF_CAPEX_METHOD, nachweis: false, grund, ende });
+  // Zuordnung über den Stichtag, ohne Stichtag über das Geschäftsjahr (ROIC liefert beide; die EV-Zeile hat bisher immer ein Datum).
+  const jahr = num(gval(evZeile, "fiscal_year")), ende = endeVon(evZeile) ?? (jahr !== null ? `Geschäftsjahr ${jahr}` : null);
+  if (!evZeile || !ende) return offen('Stichtag des gemeldeten freien Cashflows fehlt');
+  const passt = (r: Row) => endeVon(evZeile) ? endeVon(r) === endeVon(evZeile) : num(gval(r, "fiscal_year")) === jahr;
+  const z = rowsOf(cashflow).find((r) => passt(r) && String(gval(r, "period_type") ?? "annual") === "annual");
+  if (!z) return offen(`Cashflow-Rechnung zum Stichtag ${ende} fehlt; Investitionen nicht prüfbar`, ende);
+  if (FCF_CAPEX_FELDER.some((k) => num(z[k]) !== null)) return { method: FCF_CAPEX_METHOD, nachweis: true, grund: null, ende };
+  const fcf = num(z.cf_free_cash_flow), ocf = num(z.cf_cash_from_oper);
+  if (fcf === null || ocf === null) return offen(`Freier oder operativer Cashflow zum Stichtag ${ende} fehlt; Investitionen nicht prüfbar`, ende);
+  if (Math.abs(fcf - ocf) <= Math.max(1, Math.abs(ocf) * FCF_CAPEX_GLEICH))
+    return offen(`Freier Cashflow ohne Investitionsabzug: Quelle meldet keine Investitionen, FCF = operativer Cashflow (${ende})`, ende);
+  return { method: FCF_CAPEX_METHOD, nachweis: true, grund: null, ende };
+}
 export function historyFromRoicRaw(raw: Pick<RoicRaw, 'enterprise_value'|'multiples'|'income'|'cashflow'>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   // Mehrjahresreihen fuer die Saeulendiagramme (Umsatz/EBITDA/FCF): enterprise_value liefert 5 Jahre, neuestes zuerst;
@@ -166,6 +194,8 @@ export function historyFromRoicRaw(raw: Pick<RoicRaw, 'enterprise_value'|'multip
     out.pe_hist_median = peSummary.median;
   }
   Object.assign(out, phaseInputs(raw as RoicRaw));
+  // Investitionsnachweis für den gemeldeten FCF (fcf_capex_nachweis_v1): dieselbe EV-Zeile wie free_cashflow in bundleLight.
+  out.fcf_investitionen = fcfInvestitionsnachweis(raw.cashflow, evAlle[0]);
   return out;
 }
 

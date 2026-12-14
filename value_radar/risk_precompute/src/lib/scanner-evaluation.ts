@@ -7,7 +7,7 @@
 import {valueTrapPruefung} from './value-trap';
 import {istFinanzwert} from './scores';
 import {evaluateStock} from './evaluation';
-import {analystTarget,fcfBasis,reverseDcfImpliedGrowth,reverseDcfInput,fairesKgv,fairesKgvTeile,ungehebelteEkr,investitionsanteil,epsBasis,dcfZerlegung,istReit,kursCashflow,type Fund} from './valuation';
+import {analystTarget,fcfBasis,reverseDcfImpliedGrowth,reverseDcfInput,fairesKgv,fairesKgvTeile,ungehebelteEkr,investitionsanteil,epsBasis,dcfZerlegung,istReit,kursCashflow,FV_REGELN_VERSION,type Fund} from './valuation';
 import {valuationDataCheck} from './valuation-data';
 import type {HealthDistribution} from './financial-health';
 
@@ -84,7 +84,7 @@ export function scannerFields(input:Fund&Row,peerRows:Row[]|null=null,riskCovera
  const upside=blocked?null:displayUpside(e.fund as Fund&Row,fv);
  const composite=blocked?null:e.scores.composite;
  return {
-  scanner_method:SCANNER_METHOD,playbook:e.playbook,lifecycle_phase:fv.lifecycle?.id??null,
+  scanner_method:SCANNER_METHOD,fv_regeln:FV_REGELN_VERSION,playbook:e.playbook,lifecycle_phase:fv.lifecycle?.id??null,
   composite:composite===null?null:Math.round(composite),
   fair_value:blocked?null:r2(fv.fair_value),upside:r1(upside),entry:blocked?null:r2(fv.entry_price),
   quantum:blocked?null:e.q.score,target_12m:blocked?null:r2(e.kz?.ziel),

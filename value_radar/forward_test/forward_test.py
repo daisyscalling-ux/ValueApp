@@ -53,7 +53,11 @@ def stand_zeit(stand):
 
 # Fair-Value-Regeln (seit 29.11.2026): fv_stetig_v1 und methoden_ausreisser_v1 wurden am 29.11.2026 um 14:45 UTC gemergt.
 # Die Zeile traegt keine eigene Versionskennung; der Stand des Universums entscheidet (der Scanner rechnet immer mit main).
-FV_REGELN = [('2026-11-29T14:46:00+00:00', 'stetig_ausreisser_v1')]
+FV_REGELN = [('2026-11-29T14:46:00+00:00', 'stetig_ausreisser_v1'),
+             # Seit 14.12.2026 (fv_regeln_kennung_v1, Entscheidung des Nutzers): Schnitt nach dem letzten Merge des Tages
+             # (20:23 UTC). Seit dem 29.11. waren 32 Commits an den Bewertungsdateien in derselben Reihe gelandet, weil diese Liste nicht
+             # nachgezogen wurde. Der Name ist zugleich FV_REGELN_VERSION der App (valuation.ts), die der Scanner in jede Zeile schreibt.
+             ('2026-12-14T20:24:00+00:00', 'bewertung_14_12_2026')]
 FV_REGELN_VORHER = 'vor_29_11_2026'
 
 
@@ -67,11 +71,29 @@ def fv_regeln(stand):
     return name
 
 
-def fingerabdruck(r, stand=None):
+def regel_von_zeilen(zeilen, stand):
+    """Regelstand eines Universumsstands (fv_regeln_kennung_v1): die Kennung aus den Zeilen, wenn alle dieselbe bekannte tragen;
+    ohne Kennung (Staende vor dem 15.12.2026) nach der Zeit. Mehrere oder unbekannte Kennungen: 'unbekannt' (eigene Kohorte,
+    nie gemischt). Rueckgabe (regel, quelle)."""
+    werte = {r.get('fv_regeln') for r in zeilen or [] if isinstance(r, dict) and r.get('fv_regeln') is not None}
+    if not werte:
+        return fv_regeln(stand), 'zeit'
+    namen = {n for _, n in FV_REGELN}
+    if len(werte) == 1 and next(iter(werte)) in namen:
+        return next(iter(werte)), 'zeile'
+    return 'unbekannt', 'zeile'
+
+
+def regel_des_stands(s):
+    """Regelstand einer Stand-Datei: gespeicherte Kennung, sonst nach der Zeit (aeltere Staende)."""
+    return s.get('fv_regeln') or fv_regeln(s.get('stand'))
+
+
+def fingerabdruck(r, stand=None, regel=None):
     """Methodenstand der Zeile (Versionen und Kennzeichnungen der Regeln), damit spaeter nach Methode getrennt wird."""
     vi = r.get('value_inputs') if isinstance(r.get('value_inputs'), dict) else {}
     teile = {
-        'fv_regeln': fv_regeln(stand),
+        'fv_regeln': regel or fv_regeln(stand),
         'scanner_method': r.get('scanner_method'),
         'value_inputs': vi.get('method'),
         'eps_basis': 'ja' if 'eps_basis' in r else 'nein',
@@ -100,9 +122,20 @@ def kohorte_von(s):
     if s.get('schema') != 2:
         return 'vorversion'
     k = s.get('kohorte')
-    if k == 'aktuell' and fv_regeln(s.get('stand')) == FV_REGELN_VORHER:
+    if k != 'aktuell':
+        return k
+    # Seit 14.12.2026: jede abgeloeste Regel heisst nach dem Tag, an dem sie abgeloest wurde (aktuell_vor_TT_MM_JJJJ; die App
+    # liest dieses Muster), nur der neueste Regelstand ist "aktuell". Unbekannte Kennung: eigene Kohorte.
+    regel = regel_des_stands(s)
+    if regel == FV_REGELN_VORHER:
         return 'aktuell_' + FV_REGELN_VORHER
-    return k
+    namen = [n for _, n in FV_REGELN]
+    if regel not in namen:
+        return 'aktuell_unbekannte_regeln'
+    i = namen.index(regel)
+    if i == len(namen) - 1:
+        return 'aktuell'
+    return 'aktuell_vor_' + dt.datetime.fromisoformat(FV_REGELN[i + 1][0]).strftime('%d_%m_%Y')
 
 
 def gegenlaeufig(r):
@@ -136,6 +169,7 @@ def schnappschuss(doc, quelle, kohorte, commit=None, roh=None):
     if stand_zeit(stand) is None:
         raise ValueError('Universum ohne gueltigen Stand')
     eintraege, gleich, kurse, methoden, ohne_schluss, gleich_ohne = [], [], {}, {}, {}, {}
+    regel, regel_quelle = regel_von_zeilen(doc.get('kandidaten'), stand)
     for r in doc.get('kandidaten') or []:
         sym = r.get('listing_symbol')
         p = zahl(r.get('price'))
@@ -149,7 +183,7 @@ def schnappschuss(doc, quelle, kohorte, commit=None, roh=None):
                 k = grund or 'kein Schlusskurs'
                 gleich_ohne[k] = gleich_ohne.get(k, 0) + 1
             else:
-                teile, fp = fingerabdruck(r, stand)
+                teile, fp = fingerabdruck(r, stand, regel)
                 methoden[fp] = teile
                 gleich.append({
                     'listing_symbol': sym, 'isin': r.get('isin'), 'currency': r.get('currency'), 'region': region(r.get('country')),
@@ -166,7 +200,7 @@ def schnappschuss(doc, quelle, kohorte, commit=None, roh=None):
             k = grund or 'kein Schlusskurs'
             ohne_schluss[k] = ohne_schluss.get(k, 0) + 1
             continue
-        teile, fp = fingerabdruck(r, stand)
+        teile, fp = fingerabdruck(r, stand, regel)
         methoden[fp] = teile
         eintraege.append({
             'listing_symbol': sym, 'isin': r.get('isin'), 'currency': r.get('currency'), 'region': region(r.get('country')),
@@ -177,7 +211,8 @@ def schnappschuss(doc, quelle, kohorte, commit=None, roh=None):
             'oben': 'fair_value' if g[0] > 0 else 'ziel_12m',
             'fv_reliable': r.get('fv_reliable'), 'kauf_urteil': r.get('kauf_urteil'), 'playbook': r.get('playbook'),
             'fingerabdruck': fp})
-    return {'schema': 2, 'method': METHODE, 'stand': stand, 'kohorte': kohorte, 'min_abstand': MIN_ABSTAND,
+    return {'schema': 2, 'method': METHODE, 'stand': stand, 'kohorte': kohorte, 'fv_regeln': regel, 'fv_regeln_quelle': regel_quelle,
+            'min_abstand': MIN_ABSTAND,
             'kursart_methode': kurszeit.METHODE, 'gegenlaeufig_ohne_schlusskurs': ohne_schluss,
             'quelle': {'pfad': quelle, 'commit': commit, 'sha256': hashlib.sha256(roh).hexdigest() if roh else None},
             'erstellt': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),

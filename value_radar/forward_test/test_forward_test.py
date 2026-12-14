@@ -159,7 +159,7 @@ class Schlusskurs(unittest.TestCase):
 
     def test_schema_1_ist_immer_vorversion(self):
         self.assertEqual(ft.kohorte_von({'schema': 1, 'kohorte': 'aktuell'}), 'vorversion')
-        self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'aktuell', 'stand': '2026-12-01 05:00 UTC'}), 'aktuell')
+        self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'aktuell', 'stand': '2026-12-16 05:00 UTC'}), 'aktuell')
         alt = ft.schnappschuss(universum('2026-11-19 13:04 UTC', {}, [zeile('NYSE:A', 100, 80, 120)]), 'x', 'aktuell')
         alt['schema'] = 1
         for k, v in alt['kurse'].items():
@@ -192,7 +192,58 @@ class FairValueRegeln(unittest.TestCase):
         neu1 = ft.schnappschuss(universum('2026-12-31 05:00 UTC', markt, [zeile('NYSE:A', 125, 80, 120)]), 'x', 'aktuell')
         erg = ft.auswerten([alt0, neu0, alt1, neu1], jetzt=dt.datetime(2027, 1, 15, tzinfo=dt.timezone.utc), splits_von=lambda s: [])
         k = sorted((z['kohorte'], z['zeitraum'], z['n']) for z in erg['ergebnisse'])
-        self.assertEqual(k, [('aktuell', '1M', 1), ('aktuell_vor_29_11_2026', '1M', 1)])
+        self.assertEqual(k, [('aktuell_vor_14_12_2026', '1M', 1), ('aktuell_vor_29_11_2026', '1M', 1)])
+
+
+class RegelKennung(unittest.TestCase):
+    """Seit 14.12.2026 (fv_regeln_kennung_v1): Kennung je Zeile, Schnitt 14.12. 20:24 UTC, gemischte Reihe 29.11.-14.12. getrennt."""
+    def test_schnitt_nach_zeit(self):
+        self.assertEqual(ft.fv_regeln('2026-12-14 20:23 UTC'), 'stetig_ausreisser_v1')
+        self.assertEqual(ft.fv_regeln('2026-12-14 20:24 UTC'), 'bewertung_14_12_2026')
+        self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'aktuell', 'stand': '2026-12-14 00:04 UTC'}), 'aktuell_vor_14_12_2026')
+        self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'aktuell', 'stand': '2026-11-28 05:16 UTC'}), 'aktuell_vor_29_11_2026')
+        self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'aktuell', 'stand': '2026-12-15 00:30 UTC'}), 'aktuell')
+
+    def test_kennung_der_zeilen(self):
+        z = lambda **k: dict(zeile('NYSE:A', 100, 80, 120), **k)
+        self.assertEqual(ft.regel_von_zeilen([z()], '2026-12-15 00:30 UTC'), ('bewertung_14_12_2026', 'zeit'))
+        self.assertEqual(ft.regel_von_zeilen([z(fv_regeln='bewertung_14_12_2026')] * 2, '2026-12-15 00:30 UTC'), ('bewertung_14_12_2026', 'zeile'))
+        self.assertEqual(ft.regel_von_zeilen([z(fv_regeln='bewertung_14_12_2026'), z(fv_regeln='stetig_ausreisser_v1')], 'x'),
+                         ('unbekannt', 'zeile'), 'gemischte Kennungen nie zusammenlegen')
+        self.assertEqual(ft.regel_von_zeilen([z(fv_regeln='bewertung_99_99_9999')], '2026-12-15 00:30 UTC'), ('unbekannt', 'zeile'))
+        self.assertEqual(ft.regel_von_zeilen([z(fv_regeln='bewertung_14_12_2026'), z()], 'x'), ('bewertung_14_12_2026', 'zeile'),
+                         'Zeilen ohne Kennung (ohne Fair Value) aendern nichts')
+
+    def test_zeilenkennung_geht_vor_zeit(self):
+        u = universum('2026-12-14 21:00 UTC', {}, [dict(zeile('NYSE:A', 100, 80, 120), fv_regeln='stetig_ausreisser_v1')])
+        s = ft.schnappschuss(u, 'x', 'aktuell')
+        self.assertEqual((s['fv_regeln'], s['fv_regeln_quelle']), ('stetig_ausreisser_v1', 'zeile'))
+        self.assertEqual(ft.kohorte_von(s), 'aktuell_vor_14_12_2026', 'Lauf mit altem Code nach dem Schnitt bleibt in der alten Reihe')
+        s2 = ft.schnappschuss(universum('2026-12-15 00:30 UTC', {}, [dict(zeile('NYSE:A', 100, 80, 120), fv_regeln='bewertung_14_12_2026')]), 'x', 'aktuell')
+        self.assertEqual(ft.kohorte_von(s2), 'aktuell')
+        r = zeile('NYSE:A', 100, 80, 120)
+        self.assertNotEqual(ft.fingerabdruck(r, s['stand'], 'stetig_ausreisser_v1')[1], ft.fingerabdruck(r, s['stand'], 'bewertung_14_12_2026')[1])
+
+    def test_unbekannte_kennung_eigene_kohorte(self):
+        s = {'schema': 2, 'kohorte': 'aktuell', 'stand': '2026-12-15 00:30 UTC', 'fv_regeln': 'unbekannt'}
+        self.assertEqual(ft.kohorte_von(s), 'aktuell_unbekannte_regeln')
+        self.assertEqual(ft.kohorte_von(dict(s, kohorte='vorversion')), 'vorversion')
+
+    def test_drei_reihen_nicht_gemischt(self):
+        a, markt = zeile('NYSE:A', 100, 80, 120), {f'NYSE:M{i}': 110 for i in range(25)}
+        st = [ft.schnappschuss(universum(t, {}, [a]), 'x', 'aktuell') for t in ('2026-11-28 05:00 UTC', '2026-12-01 05:00 UTC', '2026-12-16 05:00 UTC')]
+        en = [ft.schnappschuss(universum(t, markt, [zeile('NYSE:A', 125, 80, 120)]), 'x', 'aktuell')
+              for t in ('2026-12-29 05:00 UTC', '2027-01-02 05:00 UTC', '2027-01-17 05:00 UTC')]
+        erg = ft.auswerten(st + en, jetzt=dt.datetime(2027, 2, 1, tzinfo=dt.timezone.utc), splits_von=lambda s: [])
+        k = sorted((z['kohorte'], z['zeitraum'], z['n']) for z in erg['ergebnisse'])
+        self.assertEqual(k, [('aktuell', '1M', 1), ('aktuell_vor_14_12_2026', '1M', 1), ('aktuell_vor_29_11_2026', '1M', 1)])
+
+    def test_kennung_gleich_app(self):
+        ts = (Path(__file__).resolve().parents[1] / 'risk_precompute/src/lib/valuation.ts').read_text()
+        import re
+        m = re.search(r'export const FV_REGELN_VERSION = "([a-z0-9_]+)"', ts)
+        self.assertIsNotNone(m)
+        self.assertEqual(m.group(1), ft.FV_REGELN[-1][1], 'neue App-Regeln brauchen einen neuen Schnitt in FV_REGELN')
 
 
 class Gleichlaeufig(unittest.TestCase):

@@ -304,6 +304,26 @@ class ReferenceTests(unittest.TestCase):
   r=sec_annual({'cik':1067701,'facts':{'us-gaap':g}},'1067701',now)
   self.assertEqual(r['fields']['revenue'],3695e6,'contract revenue only when no total is reported')
 
+ def test_sec_revenue_including_assessed_tax_last(self):
+  # Jacobs/Hormel melden nur RevenueFromContractWithCustomerIncludingAssessedTax (seit 14.12.2026). Vorher kein SEC-Abschluss.
+  now=dt.date(2026,12,14)
+  fact=lambda v,end='2026-10-02',start='2025-09-27',form='10-K':{'val':v,'end':end,'start':start,'filed':'2026-11-20','form':form,'accn':'0001628280-26-075495'}
+  g={'RevenueFromContractWithCustomerIncludingAssessedTax':{'units':{'USD':[fact(15776851000),fact(12029783000,'2025-09-26','2024-09-28')]}},
+     'EarningsPerShareDiluted':{'units':{'USD/shares':[fact(5.31)]}},'NetIncomeLoss':{'units':{'USD':[fact(642e6)]}}}
+  r=sec_annual({'cik':52988,'facts':{'us-gaap':g}},'52988',now)
+  self.assertEqual(r['end'],'2026-10-02');self.assertEqual(r['fields']['revenue'],15776851000)
+  self.assertAlmostEqual(r['fields']['revenue_growth'],15776851000/12029783000-1)
+  self.assertEqual(r['field_sources']['revenue_growth']['tag'],'RevenueFromContractWithCustomerIncludingAssessedTax')
+  # Rangfolge: Gesamtumsatz und ASC 606 ohne Steuern gehen vor
+  for tag,v in (('Revenues',16e9),('RevenueFromContractWithCustomerExcludingAssessedTax',15.5e9),('SalesRevenueNet',15.6e9)):
+   h={**g,tag:{'units':{'USD':[fact(v)]}}}
+   self.assertEqual(sec_annual({'cik':52988,'facts':{'us-gaap':h}},'52988',now)['fields']['revenue'],v,tag)
+  # Negativ: falsche CIK, Quartalsbericht, zu kurze Periode, fremde Einreichungsart
+  self.assertIsNone(sec_annual({'cik':1,'facts':{'us-gaap':g}},'52988',now))
+  for kaputt in (dict(form='10-Q'),dict(start='2026-07-04'),dict(form='8-K')):
+   h={**g,'RevenueFromContractWithCustomerIncludingAssessedTax':{'units':{'USD':[fact(15776851000,**kaputt)]}}}
+   self.assertIsNone(sec_annual({'cik':52988,'facts':{'us-gaap':h}},'52988',now),kaputt)
+
  def test_sec_mapping_exact_exchange_and_ambiguous_identity(self):
   from reference_data import sec_listing_map
   m=sec_listing_map({'fields':['cik','ticker','exchange'],'data':[[1,'ABC','Nasdaq'],[2,'ABC','NYSE'],[3,'BAD','NYSE'],[4,'BAD','NYSE']]})

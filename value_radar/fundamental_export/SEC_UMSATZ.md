@@ -127,3 +127,38 @@ Leasing (385 Blöcke mit Diagnose): 36 bisher offene Titel werden eingeordnet, 1
 **Grenzen:**
 - Die Tag-Ursache ist nur für Camden und die drei ASC-606-Fälle belegt. Bei Republic Services und Blackstone ist nicht geprüft, warum `Revenues` abweicht.
 - Abweichungen von 2–10 % bleiben stehen: Ameriprise, Brown & Brown, Chevron, KeyCorp, Arch Capital, EQT.
+
+## Umsatz-Tag mit Verbrauchsteuern (14. Dezember 2026)
+
+**Anlass:** Bei J (Jacobs) und HRL (Hormel) fehlte der Jahresabschluss des Geschäftsjahres 2026, obwohl der 10-K vorliegt (`sec_jahre`: J bis 02.10.2026, HRL bis 25.10.2026). In der Bewertung galt deshalb noch das Geschäftsjahr 2025. Bei J blieb die Prognose gesperrt.
+
+**Ursache (Fehler im eigenen Code):** `sec_annual` kannte den Tag `RevenueFromContractWithCustomerIncludingAssessedTax` nicht. Ohne Umsatz kam kein SEC-Abschluss zustande, es galt nur Yahoo. Das SEC-Umsatzarchiv (`risk_precompute/sec_revenue_history.py`) führt den Tag seit dem 20.11.
+
+**Messung** (439 Titel mit SEC-Umsatzreihe):
+
+| Konzept des jüngsten Jahres | Titel | in `sec_annual` |
+|---|---|---|
+| `RevenueFromContractWithCustomerExcludingAssessedTax` | 227 | ja |
+| `Revenues` | 185 | ja |
+| `RevenueFromContractWithCustomerIncludingAssessedTax` | 18 | **nein → jetzt ja** |
+| `Revenue` (IFRS, 20-F: AZN, BP, GSK, RIO, UL, WPP, TRI, CCEP, FER) | 9 | nein, gewollt (nur US-GAAP-10-K) |
+
+Die 18 Titel: AKAM, ARE, BALL, CPRT, CRWD, DUK, HAL, HRL, J, JBHT, KHC, NCLH, NEE, ODFL, SJM, TJX, VLO, WYNN.
+- Bei 15 ist der SEC-Umsatz gleich dem heutigen Yahoo-Abschluss.
+- Abweichend: ARE +2,8 %, DUK −1,5 %, NEE −5,9 %. Das Kundenumsatz-Feld ist dort nur ein Teil des Gesamtumsatzes.
+- Die Abweichungen liegen unter der Schwelle des Umsatz-Ersatzes (10 %). Gilt der SEC-Umsatz, verschieben sich die Margen leicht nach oben (NEE etwa +6 % relativ). Das ist dieselbe Grenze wie beim schon genutzten ASC-606-Feld ohne Steuern.
+
+**Regel:** Der Tag steht an letzter Stelle, wie in `sec_revenue_history.CONCEPTS`. Gesamtumsatz und ASC 606 ohne Steuern gehen vor.
+
+**Wirkung:**
+- Ab dem nächsten `fundamentals-daily`: Die 18 Titel bekommen den geprüften SEC-10-K-Abschluss, mit Abgleich gegen Yahoo (`enrich_matching_annual`). J und HRL bekommen das Geschäftsjahr 2026.
+- Ein lokaler Probelauf ist nicht möglich, weil companyfacts nur im Workflow mit `SEC_USER_AGENT` abgerufen werden. Nach dem Lauf prüfen: Abschlussquelle, Stichtag und Umsatz der 18 Titel, sowie EPS-Prüfung und Prognose bei J.
+
+**Übrige Titel mit neuerem Geschäftsjahr als dem Abschluss (18 von 20):** alle innerhalb der 120-Tage-Frist (`annual_overdue_120d_v1`: 0 überfällig).
+- 7 US-Titel ohne eingereichten 10-K: A, ADBE, AVGO, DE, HPE, KEYS, SNPS.
+- 11 Titel, bei denen Yahoo das neue Jahr noch nicht liefert: 3697.T, 4751.T, CPG.L, DPLM.L, EZJ.L, IFX.DE, IMB.L, NDA.DE, SGE.L, TKA.DE, TUI1.DE.
+
+**Test:** `test_sec_revenue_including_assessed_tax_last`.
+- Abschluss und Wachstum aus dem Tag.
+- Rangfolge der drei vorrangigen Tags.
+- Negativfälle: falsche CIK, 10-Q, zu kurze Periode, 8-K.

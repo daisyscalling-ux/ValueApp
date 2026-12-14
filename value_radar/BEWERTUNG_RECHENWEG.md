@@ -2714,3 +2714,22 @@ Kopien aus valueapp-cf (`valuation.ts`, `scanner-evaluation.ts`, `risk-construct
 - Die normalisierte Basis (Gewinn × Cash-Conversion) bleibt bei `dcf_fcfe_v1`.
 - Der Reverse DCF zielt beim gemeldeten FCF auf Börsenwert + Nettoschulden (Erwartungslücke `…_v4`).
 - Probelauf über 1.342 Titel: 16 DCF, 15 Fair Values und 31 Erwartungslücken ändern sich. 1 Urteil wechselt (COLO-B „kauf“ → „beobachten“). Regeln, Begründung und Grenzen stehen in valueapp-cf `RISIKOSCORE.md` (0.16).
+
+## Immobilien mit Zeitwertbilanzierung: Ziel-KBV 1,0 (kbv_immobilien_nav_v1, 14.12.2026)
+
+Entscheidung des Nutzers (OPL P09). Kopie von `valuation.ts` aus valueapp-cf#234.
+
+- **Befund** (59 REITs und Immobilienentwickler im Finanzmodell): Das feste Sektor-KBV 1,8 passt nur zur
+  Kostenbilanzierung.
+  - USA: Markt-KBV im Median 2,31; die Buchwert-Methode ergibt 0,78 × Kurs.
+  - Außerhalb USA/Japan (IFRS/IAS 40, Swiss GAAP FER, Buchwert ≈ NAV): Markt-KBV 0,91; die Buchwert-Methode ergab
+    1,98 × Kurs.
+- **Regel:** Zeitwert-Länder (`IMMOBILIEN_ZEITWERT_LAENDER`) bekommen Ziel-KBV 1,0. USA und Japan behalten das
+  Sektor-KBV. Bei anderem oder fehlendem Land bleibt die Methode offen, mit Grund. `fv_kbv_finanz` trägt dann
+  `immobilien_nav: "kbv_immobilien_nav_v1"`.
+- **Probelauf** (1.342 Titel, Eingaben aus Lauf 49255435667, zweiter Durchgang mit Peer-Kurs/Cashflow, gegen main):
+  - 25 Fair Values sinken, im Median −10,9 % (−7,3 bis −19,5 %).
+  - MRL.MC wechselt von kauf zu beobachten, LAND.L von beobachten zu meiden.
+  - Außerhalb der Immobilien keine Wirkung.
+- **Grenzen:** Das Land ist eine Näherung für den Standard (IAS 40 erlaubt auch das Kostenmodell). Abschläge für
+  latente Steuern (EPRA NTA) fehlen.

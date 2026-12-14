@@ -338,8 +338,33 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
 export const FORWARD_METHOD='consensus_ntm_blend_v1';
 export const ESTIMATE_SOURCE_METHOD='consensus_0y_1y_v1';
 export const FORWARD_MIN_ANALYSTS=3, FORWARD_MAX_FACTOR=2, ESTIMATE_MAX_AGE_DAYS=7, FORWARD_BASIS_TOLERANCE=0.25, FORWARD_MAX_GROWTH=3;
+/**
+ * Gewinnbasis der letzten vier Quartale (konsens_quartalsbasis_v1, seit 14.12.2026, Entscheidung des Nutzers).
+ * Yahoo-Ist der Analysten (yahoo_earnings_history_v1, meist bereinigt) gegen das berichtete verwässerte Quartals-EPS
+ * (yahoo_quarterly_actuals_v1), dieselben vier jüngsten Quartalsstichtage. Verhältnis = Summe bereinigt ÷ Summe berichtet.
+ * – Höchstens ×QUARTAL_BASIS_MAX (und mindestens 1/QUARTAL_BASIS_MAX): gleiche Basis. Eine Abweichung über Faktor 2 im
+ *   Geschäftsjahr war dann ein Einmaleffekt, der Konsens gilt (gekennzeichnet, eps_forward_check 'quartale_gleiche_basis').
+ * – Darüber: dauerhaft bereinigte Basis. Gesperrte Prognosen bleiben offen; gültige bekommen nur einen Hinweis
+ *   (eps_forward_basis, scoreContribution 0).
+ * Ohne vier passende, frische Quartale (Abruf ≤ QUARTAL_MAX_AGE_DAYS, jüngstes Quartal ≤ QUARTAL_MAX_END_DAYS) bleibt es offen.
+ */
+export const QUARTAL_BASIS_METHOD='konsens_quartalsbasis_v1', QUARTAL_BASIS_MAX=1.33, QUARTAL_MAX_AGE_DAYS=45, QUARTAL_MAX_END_DAYS=200;
+export function quartalsBasis(s:Row|null|undefined,now=Date.now()):{verhaeltnis:number,bereinigt:number,berichtet:number,quartale:string[]}|{grund:string}{
+ const su=s?.surprises,qi=s?.quartal_ist;
+ if(!su||su.method!=='yahoo_earnings_history_v1'||!su.usable||!qi||qi.method!=='yahoo_quarterly_actuals_v1'||!qi.usable)return {grund:'Quartalszahlen fehlen'};
+ if(!age(su.as_of,now,QUARTAL_MAX_AGE_DAYS*DAY)||!age(qi.as_of,now,QUARTAL_MAX_AGE_DAYS*DAY))return {grund:'Quartalszahlen veraltet'};
+ const ist=new Map<string,number>();
+ for(const q of (Array.isArray(qi.quartale)?qi.quartale:[]))if(typeof q?.quarter_end==='string'&&finite(q.eps_diluted))ist.set(q.quarter_end,q.eps_diluted);
+ const qs=(Array.isArray(su.quarters)?su.quarters:[]).filter((q:Row)=>typeof q?.quarter_end==='string'&&Number.isFinite(Date.parse(q.quarter_end))).sort((a:Row,b:Row)=>Date.parse(b.quarter_end)-Date.parse(a.quarter_end)).slice(0,4);
+ if(qs.length<4||qs.some((q:Row)=>!finite(q.eps_actual)||!ist.has(q.quarter_end)))return {grund:'keine vier Quartale mit bereinigtem und berichtetem EPS'};
+ if(!age(qs[0].quarter_end,now,QUARTAL_MAX_END_DAYS*DAY))return {grund:'jüngstes Quartal zu alt'};
+ const bereinigt=qs.reduce((x:number,q:Row)=>x+q.eps_actual,0),berichtet=qs.reduce((x:number,q:Row)=>x+(ist.get(q.quarter_end) as number),0);
+ if(!(bereinigt>0)||!(berichtet>0))return {grund:'Gewinn der letzten vier Quartale ≤ 0'};
+ return {verhaeltnis:bereinigt/berichtet,bereinigt,berichtet,quartale:qs.map((q:Row)=>q.quarter_end)};
+}
+const zahl=(x:number,d=2)=>x.toLocaleString('de-DE',{maximumFractionDigits:d,minimumFractionDigits:d});
 export function applyForwardEstimate(f:Row,s:Row|null|undefined,now=Date.now(),symbol?:string|null):void{
- delete f.eps_forward_no_profit;
+ delete f.eps_forward_no_profit;delete f.eps_forward_basis;
  const open=(reason:string)=>{delete f.eps_forward;delete f.eps_forward_estimate;delete f.eps_forward_check;f.eps_forward_source=null;f.eps_forward_method=null;f.eps_forward_status=reason;};
  const e=s?.estimates;
  if(!s||s.schema!==1||(symbol!=null&&s.symbol!==symbol))return open('Keine Konsensschätzung für diese Notierung');
@@ -376,13 +401,30 @@ export function applyForwardEstimate(f:Row,s:Row|null|undefined,now=Date.now(),s
  let check='faktor_2';
  if(Math.max(value/t,t/value)>FORWARD_MAX_FACTOR){
   const sameBasis=ya!==null&&Math.max(ya/t,t/ya)<=1+FORWARD_BASIS_TOLERANCE;
-  if(!sameBasis)return open(`Konsens weicht mehr als Faktor ${FORWARD_MAX_FACTOR} vom berichteten EPS ab, und das Vorjahres-Ist der Analysten passt nicht zum berichteten EPS (bereinigte Gewinnbasis oder Sondereffekt)`);
-  if(Math.max(value/ya!,ya!/value)>FORWARD_MAX_GROWTH)return open(`Konsens mehr als das ${FORWARD_MAX_GROWTH}-Fache des Vorjahres-Ist (gleiche Gewinnbasis); als Prognose nicht übernommen`);
-  check='gleiche_basis_bis_3fach';
+  if(sameBasis){
+   if(Math.max(value/ya!,ya!/value)>FORWARD_MAX_GROWTH)return open(`Konsens mehr als das ${FORWARD_MAX_GROWTH}-Fache des Vorjahres-Ist (gleiche Gewinnbasis); als Prognose nicht übernommen`);
+   check='gleiche_basis_bis_3fach';
+  }else{
+   // Seit 14.12.2026 (konsens_quartalsbasis_v1): gültig, wenn die letzten vier Quartale bereinigt und berichtet dieselbe Basis zeigen.
+   const qb=quartalsBasis(s,now),basis='Konsens weicht mehr als Faktor '+FORWARD_MAX_FACTOR+' vom berichteten EPS ab, und das Vorjahres-Ist der Analysten passt nicht zum berichteten EPS';
+   if('grund' in qb)return open(`${basis}; Gewinnbasis der letzten vier Quartale nicht prüfbar (${qb.grund})`);
+   if(Math.max(qb.verhaeltnis,1/qb.verhaeltnis)>QUARTAL_BASIS_MAX)return open(`${basis}; auch in den letzten vier Quartalen liegt der bereinigte Gewinn beim ${zahl(qb.verhaeltnis)}-Fachen des berichteten (dauerhaft bereinigte Gewinnbasis)`);
+   // Konsens gegen das bereinigte Ist der letzten vier Quartale (gleiche Quelle und Währung wie die Schätzung).
+   if(Math.max(ntm/qb.bereinigt,qb.bereinigt/ntm)>FORWARD_MAX_GROWTH)return open(`${basis}; Konsens mehr als das ${FORWARD_MAX_GROWTH}-Fache des bereinigten Ist der letzten vier Quartale`);
+   check='quartale_gleiche_basis';
+   f.eps_forward_basis={method:QUARTAL_BASIS_METHOD,verhaeltnis:qb.verhaeltnis,quartale:qb.quartale,scoreContribution:0,
+    hinweis:`Prognose trotz Abweichung über Faktor ${FORWARD_MAX_FACTOR} zum Jahres-EPS übernommen: In den letzten vier Quartalen (bis ${qb.quartale[0]}) liegen bereinigter und berichteter Gewinn gleichauf (×${zahl(qb.verhaeltnis)}); die Abweichung im Geschäftsjahr gilt als Einmaleffekt`};
+  }
+ }
+ if(check!=='quartale_gleiche_basis'){
+  // Hinweis bei gültiger Prognose, wenn die Analysten dauerhaft auf bereinigter Basis rechnen (nur Anzeige).
+  const qb=quartalsBasis(s,now);
+  if(!('grund' in qb)&&qb.verhaeltnis>QUARTAL_BASIS_MAX)f.eps_forward_basis={method:QUARTAL_BASIS_METHOD,verhaeltnis:qb.verhaeltnis,quartale:qb.quartale,scoreContribution:0,
+   hinweis:`Bereinigte Gewinnbasis: In den letzten vier Quartalen (bis ${qb.quartale[0]}) liegt das Analysten-Ist beim ${zahl(qb.verhaeltnis)}-Fachen des berichteten Gewinns. Forward-KGV und PEG wirken dadurch günstiger als der berichtete Gewinn; zählt nicht in die Bewertung`};
  }
  f.eps_forward=value;f.eps_forward_method=FORWARD_METHOD;f.eps_forward_status=null;f.eps_forward_check=check;
  f.eps_forward_estimate={check,year_ago_eps:ya,weight_0y:Math.round(w0*1000)/1000,avg_0y:p0.avg,avg_1y:p1.avg,analysts_0y:p0.analysts,analysts_1y:p1.analysts,currency:e.currency,as_of:e.as_of,fiscal_end_0y:p0.fiscal_end,source_url:e.source_url};
- f.eps_forward_source=`Analystenkonsens 12 Monate (${e.source}; ${Math.round(w0*100)} % laufendes, ${100-Math.round(w0*100)} % nächstes Geschäftsjahr; ${p0.analysts}/${p1.analysts} Analysten; Stand ${String(e.as_of).slice(0,10)}`+(check==='faktor_2'?')':`; über Faktor 2 zum berichteten EPS, gleiche Gewinnbasis wie das Vorjahres-Ist, höchstens ×${FORWARD_MAX_GROWTH})`);
+ f.eps_forward_source=`Analystenkonsens 12 Monate (${e.source}; ${Math.round(w0*100)} % laufendes, ${100-Math.round(w0*100)} % nächstes Geschäftsjahr; ${p0.analysts}/${p1.analysts} Analysten; Stand ${String(e.as_of).slice(0,10)}`+(check==='faktor_2'?')':check==='quartale_gleiche_basis'?`; über Faktor 2 zum Jahres-EPS, letzte vier Quartale gleiche Gewinnbasis, höchstens ×${FORWARD_MAX_GROWTH} des Quartals-Ist)`:`; über Faktor 2 zum berichteten EPS, gleiche Gewinnbasis wie das Vorjahres-Ist, höchstens ×${FORWARD_MAX_GROWTH})`);
 }
 
 // Analystenempfehlungen (seit 17.11.2026, Entscheidung des Nutzers): einzige Quelle für App und Screener ist der

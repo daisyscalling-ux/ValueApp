@@ -1,12 +1,12 @@
 {
  "schema": 1,
  "method": "offline-input-availability-v2",
- "constructVersion": "0.8",
- "generatedAt": "2026-12-14T13:12:26.423644+00:00",
+ "constructVersion": "0.16",
+ "generatedAt": "2026-12-14T19:54:55.635577+00:00",
  "listings": 1342,
  "overallAverageWeight": {
-  "filled": 81.6,
-  "missing": 1.5,
+  "filled": 81.5,
+  "missing": 1.6,
   "app_only": 14.2,
   "by_design": 2.7
  },
@@ -65,8 +65,8 @@
   "corporate": {
    "listings": 1127,
    "averageWeight": {
-    "filled": 83.8,
-    "missing": 1.2,
+    "filled": 83.7,
+    "missing": 1.3,
     "app_only": 15.0,
     "by_design": 0.0
    },
@@ -97,11 +97,11 @@
     },
     "Bewertungsrisiko": {
      "weight": 15,
-     "filled": 9.32,
-     "missing": 0.68,
+     "filled": 9.31,
+     "missing": 0.69,
      "app_only": 5.0,
      "by_design": 0.0,
-     "filledShareOfMeasurable": 0.932
+     "filledShareOfMeasurable": 0.931
     },
     "Wettbewerbsanfälligkeit": {
      "weight": 15,
@@ -222,12 +222,12 @@
    "block": "Bewertungsrisiko",
    "metric": "Erwartungslücke Reverse DCF",
    "weight": 10,
-   "missingListings": 77,
-   "filledListings": 1050,
-   "weightedGap": 770,
+   "missingListings": 78,
+   "filledListings": 1049,
+   "weightedGap": 780,
    "reasons": {
     "Währungskonflikt: Stammaktie, Aktienbasis noch nicht in der Abschlussdatei": 59,
-    "Kein positiver Cashflow und kein positives EV/EBITDA": 13,
+    "Kein positiver Cashflow und kein positives EV/EBITDA": 14,
     "Währungskonflikt: ADR oder unklare Aktienbasis": 4,
     "Kein positiver Cashflow und weniger als drei Peers mit EV/EBITDA": 1
    }
@@ -512,6 +512,8 @@
  "limitations": [
   "Measures whether offline inputs exist, not the score the app computes with live data.",
   "Peer stress mirrors the app peer selection (selectPeers) and counts the first five peers with a precomputed current drawdown.",
-  "Corporate FCF uses operating cash flow minus capex from the dated annual record, not the FCFF of the app."
+  "Corporate FCF uses operating cash flow minus capex from the dated annual record, not the FCFF of the app.",
+  "Reverse DCF inputs are simplified: no equity-level FCF (0.13), no DCF discount rate (0.14) and no capex evidence check for the reported FCF (0.15); only the availability of a positive cash flow is tested.",
+  "Surcharges outside the 100 weight points (confirmed events, SEC governance 0.10-0.12) are not measured."
  ]
 }

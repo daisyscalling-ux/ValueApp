@@ -1644,12 +1644,12 @@ export function reverseDcfImpliedGrowth(fund: Fund, years?: number): number | nu
   // (dcf_fcfe_v1): Die Basis (Gewinn × Cash-Conversion bzw. berichteter freier Cashflow) liegt nach Zinsen. Bis 13.12. war das
   // Ziel Börsenwert + Nettoschulden und der Zins der WACC: Schulden zählten doppelt, verschuldete Firmen mussten zu stark
   // wachsen (Verschuldung > 25 %: vorausgesetztes Wachstum im Median 5,4 Pp. zu hoch). Jetzt Ziel = Börsenwert, Abzinsung mit
-  // den Eigenkapitalkosten (Untergrenze Zins + WACC_FLOOR_SPREAD). Mindestabstand zum Endwachstum bleibt 4 Pp.
+  // den Eigenkapitalkosten (Untergrenze Zins + WACC_FLOOR_SPREAD). Seit 14.12.2026 (reverse_dcf_abstand_v1, Entscheidung des
+  // Nutzers) derselbe Zins wie der DCF (dcfZins, Mindestabstand zum Endwachstum DCF_ABSTAND_MIN = 4,5 Pp. statt 4 Pp.).
+  // Wirkt nur bei niedrigen Zinsen (Messung: 88 von 1.342 Titeln, 78 Japan, 10 Schweden; vorausgesetztes Wachstum +0,9 Pp.).
   const targetEquity = price * shares;
-  const rf = riskFree(fund);
-  let r = Math.max(rf.value + (fund.beta ?? V.default_beta) * V.equity_risk_premium, rf.floor);
   const gTerm = terminalGrowth(fund).value;
-  if (r - gTerm < 0.04) r = gTerm + 0.04;
+  const r = dcfZins(fund, riskFree(fund), gTerm).r;
   const yrs = years ?? V.projection_years;
   if(!Number.isInteger(yrs)||yrs<2||yrs>50||!Number.isFinite(targetEquity)||targetEquity<=0)return null;
 

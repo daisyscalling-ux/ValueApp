@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "long_short_ep_sector_v1",
- "erstellt": "2026-12-14T13:43:44+00:00",
+ "erstellt": "2026-12-14T19:31:52+00:00",
  "scoreContribution": 0,
  "regeln": {
   "termin_tage": 14,
@@ -29,31 +29,31 @@
  },
  "grundlage": "Rückblick 2008–2025: Gewinnrendite bestes Fünftel +9,9 % gegen schlechtestes +3,8 % Überrendite im Jahr; Momentum und Qualität ohne Vorteil.",
  "heute": {
-  "stand": "2026-12-14 13:01 UTC",
+  "stand": "2026-12-14 19:29 UTC",
   "fv_regeln": "stetig_ausreisser_v1",
   "long": [
    {
     "s": "XETR:VNA",
     "sektor": "Finance",
-    "ep": 0.230319,
+    "ep": 0.231799,
     "rang": 1.0,
     "sektor_n": 114,
-    "price": 18.8,
-    "kind": "handel",
+    "price": 18.68,
+    "kind": "schluss",
     "region": "Europa ohne GB",
     "name": "Vonovia SE",
     "isin": "DE000A1ML7J1",
     "currency": "EUR",
     "country": "DE",
-    "fair_value": 41.18,
-    "target_12m": 23.7,
+    "fair_value": 36.75,
+    "target_12m": 23.15,
     "kauf_urteil": "meiden",
-    "fv_confidence": "hoch",
+    "fv_confidence": "mittel",
     "value_trap": false,
     "health": null,
     "lifecycle_phase": "unknown",
     "price_day": "2026-12-14",
-    "pe": 4.2,
+    "pe": 4.3,
     "umsetzbarkeit": {
      "ampel": "gruen",
      "gruende": [],
@@ -62,7 +62,7 @@
       "sma200_abstand": -0.0718,
       "risiko_abruf": "2026-12-14T09:56:13.735Z",
       "termin": "2027-03-05",
-      "boersenwert_eur": 15564978117
+      "boersenwert_eur": 15942542318
      },
      "groesse": 1.04
     }
@@ -70,24 +70,24 @@
    {
     "s": "NYSE:ALL",
     "sektor": "Finance",
-    "ep": 0.151609,
+    "ep": 0.151676,
     "rang": 1.0,
     "sektor_n": 96,
-    "price": 251.04,
-    "kind": "schluss",
+    "price": 250.93,
+    "kind": "handel",
     "region": "USA",
     "name": "Allstate Corporation (The)",
     "isin": "US0200021014",
     "currency": "USD",
     "country": "US",
-    "fair_value": 447.67,
-    "target_12m": 292.6,
+    "fair_value": 447.64,
+    "target_12m": 292.69,
     "kauf_urteil": "kauf",
     "fv_confidence": "mittel",
     "value_trap": false,
     "health": null,
     "lifecycle_phase": "mature",
-    "price_day": "2026-12-11",
+    "price_day": "2026-12-14",
     "pe": 6.6,
     "umsetzbarkeit": {
      "ampel": "gruen",
@@ -97,7 +97,7 @@
       "sma200_abstand": 0.0658,
       "risiko_abruf": "2026-12-14T09:48:54.271Z",
       "termin": "2027-02-03",
-      "boersenwert_eur": 57411942214
+      "boersenwert_eur": 57466829348
      },
      "groesse": 1.14
     }
@@ -105,25 +105,25 @@
    {
     "s": "NASDAQ:SMCI",
     "sektor": "Electronic technology",
-    "ep": 0.151066,
+    "ep": 0.151981,
     "rang": 1.0,
     "sektor_n": 62,
-    "price": 21.58,
-    "kind": "schluss",
+    "price": 21.45,
+    "kind": "handel",
     "region": "USA",
     "name": "Super Micro Computer, Inc.",
     "isin": "US86800U3023",
     "currency": "USD",
     "country": "US",
     "fair_value": 43.6,
-    "target_12m": 34.53,
+    "target_12m": 34.81,
     "kauf_urteil": "beobachten",
     "fv_confidence": "mittel",
     "value_trap": false,
     "health": 19.1,
     "lifecycle_phase": "hypergrowth",
-    "price_day": "2026-12-11",
-    "pe": 6.6,
+    "price_day": "2026-12-14",
+    "pe": 6.8,
     "umsetzbarkeit": {
      "ampel": "rot",
      "gruende": [
@@ -135,7 +135,7 @@
       "sma200_abstand": -0.3215,
       "risiko_abruf": "2026-12-14T09:47:34.868Z",
       "termin": "2027-02-02",
-      "boersenwert_eur": 13147991294
+      "boersenwert_eur": 13516598093
      },
      "groesse": 0.31
     }
@@ -143,11 +143,11 @@
    {
     "s": "NASDAQ:ADBE",
     "sektor": "Technology services",
-    "ep": 0.080321,
+    "ep": 0.080666,
     "rang": 1.0,
     "sektor_n": 54,
-    "price": 207.89,
-    "kind": "schluss",
+    "price": 207.0,
+    "kind": "handel",
     "region": "USA",
     "name": "Adobe Inc.",
     "isin": "US00724F1012",
@@ -160,8 +160,8 @@
     "value_trap": false,
     "health": 89.9,
     "lifecycle_phase": "operating_leverage",
-    "price_day": "2026-12-11",
-    "pe": 12.5,
+    "price_day": "2026-12-14",
+    "pe": 12.4,
     "umsetzbarkeit": {
      "ampel": "gruen",
      "gruende": [],
@@ -170,7 +170,7 @@
       "sma200_abstand": -0.1465,
       "risiko_abruf": "2026-12-14T09:52:45.909Z",
       "termin": null,
-      "boersenwert_eur": 74778916821
+      "boersenwert_eur": 75397608133
      },
      "groesse": 0.71
     }
@@ -178,25 +178,25 @@
    {
     "s": "EURONEXT:SGO",
     "sektor": "Producer manufacturing",
-    "ep": 0.076556,
+    "ep": 0.077005,
     "rang": 1.0,
     "sektor_n": 46,
-    "price": 75.5,
-    "kind": "handel",
+    "price": 75.06,
+    "kind": "schluss",
     "region": "Europa ohne GB",
     "name": "Compagnie de Saint-Gobain SA",
     "isin": "FR0000125007",
     "currency": "EUR",
     "country": "FR",
-    "fair_value": 80.61,
-    "target_12m": 82.91,
+    "fair_value": 80.68,
+    "target_12m": 83.48,
     "kauf_urteil": "beobachten",
     "fv_confidence": "mittel",
     "value_trap": false,
     "health": 57.6,
     "lifecycle_phase": "mature",
     "price_day": "2026-12-14",
-    "pe": 12.9,
+    "pe": 13.1,
     "umsetzbarkeit": {
      "ampel": "gruen",
      "gruende": [],
@@ -205,7 +205,7 @@
       "sma200_abstand": 0.0077,
       "risiko_abruf": "2026-12-14T09:55:11.573Z",
       "termin": "2027-02-18",
-      "boersenwert_eur": 36327159212
+      "boersenwert_eur": 36804635286
      },
      "groesse": 1.01
     }
@@ -213,25 +213,25 @@
    {
     "s": "NYSE:ZTS",
     "sektor": "Health technology",
-    "ep": 0.073956,
+    "ep": 0.07509,
     "rang": 1.0,
     "sektor_n": 44,
-    "price": 81.4,
-    "kind": "schluss",
+    "price": 80.17,
+    "kind": "handel",
     "region": "USA",
     "name": "Zoetis Inc.",
     "isin": "US98978V1035",
     "currency": "USD",
     "country": "US",
-    "fair_value": 114.95,
-    "target_12m": 91.95,
+    "fair_value": 114.88,
+    "target_12m": 91.65,
     "kauf_urteil": "kauf",
     "fv_confidence": "mittel",
     "value_trap": false,
     "health": 66.1,
     "lifecycle_phase": "mature",
-    "price_day": "2026-12-11",
-    "pe": 13.5,
+    "price_day": "2026-12-14",
+    "pe": 13.4,
     "umsetzbarkeit": {
      "ampel": "gruen",
      "gruende": [],
@@ -240,7 +240,7 @@
       "sma200_abstand": -0.0563,
       "risiko_abruf": "2026-12-14T09:49:45.319Z",
       "termin": "2027-02-11",
-      "boersenwert_eur": 30567591835
+      "boersenwert_eur": 30293459869
      },
      "groesse": 0.78
     }
@@ -283,27 +283,62 @@
     }
    },
    {
+    "s": "NYSE:EIX",
+    "sektor": "Utilities",
+    "ep": 0.184387,
+    "rang": 1.0,
+    "sektor_n": 32,
+    "price": 62.64,
+    "kind": "handel",
+    "region": "USA",
+    "name": "Edison International",
+    "isin": "US2810201077",
+    "currency": "USD",
+    "country": "US",
+    "fair_value": 80.93,
+    "target_12m": 66.71,
+    "kauf_urteil": "beobachten",
+    "fv_confidence": "mittel",
+    "value_trap": false,
+    "health": 22,
+    "lifecycle_phase": "mature",
+    "price_day": "2026-12-14",
+    "pe": 5.4,
+    "umsetzbarkeit": {
+     "ampel": "gruen",
+     "gruende": [],
+     "eingaben": {
+      "vol": 0.363,
+      "sma200_abstand": -0.0801,
+      "risiko_abruf": "2026-12-14T09:48:07.412Z",
+      "termin": "2027-02-17",
+      "boersenwert_eur": 22315525063
+     },
+     "groesse": 0.83
+    }
+   },
+   {
     "s": "NYSE:LII",
     "sektor": "Producer manufacturing",
-    "ep": 0.063556,
+    "ep": 0.064002,
     "rang": 1.0,
-    "sektor_n": 33,
-    "price": 358.58,
-    "kind": "schluss",
+    "sektor_n": 32,
+    "price": 356.08,
+    "kind": "handel",
     "region": "USA",
     "name": "Lennox International, Inc.",
     "isin": "US5261071071",
     "currency": "USD",
     "country": "US",
-    "fair_value": 325.61,
-    "target_12m": 366.85,
+    "fair_value": 325.39,
+    "target_12m": 365.48,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
     "health": 65.1,
     "lifecycle_phase": "mature",
-    "price_day": "2026-12-11",
-    "pe": 15.7,
+    "price_day": "2026-12-14",
+    "pe": 15.6,
     "umsetzbarkeit": {
      "ampel": "gelb",
      "gruende": [
@@ -314,68 +349,33 @@
       "sma200_abstand": -0.1922,
       "risiko_abruf": "2026-12-14T09:48:35.408Z",
       "termin": "2027-02-03",
-      "boersenwert_eur": 11336838436
+      "boersenwert_eur": 11228395813
      },
      "groesse": 0.72
     }
    },
    {
-    "s": "NYSE:EIX",
-    "sektor": "Utilities",
-    "ep": 0.190531,
-    "rang": 1.0,
-    "sektor_n": 32,
-    "price": 60.62,
-    "kind": "schluss",
-    "region": "USA",
-    "name": "Edison International",
-    "isin": "US2810201077",
-    "currency": "USD",
-    "country": "US",
-    "fair_value": 80.93,
-    "target_12m": 65.87,
-    "kauf_urteil": "kauf",
-    "fv_confidence": "mittel",
-    "value_trap": false,
-    "health": 22,
-    "lifecycle_phase": "mature",
-    "price_day": "2026-12-11",
-    "pe": 5.2,
-    "umsetzbarkeit": {
-     "ampel": "gruen",
-     "gruende": [],
-     "eingaben": {
-      "vol": 0.363,
-      "sma200_abstand": -0.0801,
-      "risiko_abruf": "2026-12-14T09:48:07.412Z",
-      "termin": "2027-02-17",
-      "boersenwert_eur": 21558041901
-     },
-     "groesse": 0.83
-    }
-   },
-   {
     "s": "CPH:NOVO_B",
     "sektor": "Health technology",
-    "ep": 0.081006,
+    "ep": 0.082574,
     "rang": 1.0,
     "sektor_n": 31,
-    "price": 284.3,
-    "kind": "handel",
+    "price": 278.9,
+    "kind": "schluss",
     "region": "Europa ohne GB",
     "name": "Novo Nordisk A/S Class B",
     "isin": "DK0062498333",
     "currency": "DKK",
     "country": "DK",
-    "fair_value": 552.36,
-    "target_12m": 336.29,
+    "fair_value": 551.91,
+    "target_12m": 333.3,
     "kauf_urteil": "kauf",
     "fv_confidence": "mittel",
     "value_trap": false,
     "health": 68,
     "lifecycle_phase": "mature",
     "price_day": "2026-12-14",
-    "pe": 12.4,
+    "pe": 12.1,
     "umsetzbarkeit": {
      "ampel": "gruen",
      "gruende": [],
@@ -384,7 +384,7 @@
       "sma200_abstand": 0.0397,
       "risiko_abruf": "2026-12-14T09:53:47.779Z",
       "termin": "2027-02-03",
-      "boersenwert_eur": 168824256206
+      "boersenwert_eur": 164317169973
      },
      "groesse": 0.68
     }
@@ -396,7 +396,7 @@
     "rang": 1.0,
     "sektor_n": 29,
     "price": 5.46,
-    "kind": "handel",
+    "kind": "schluss",
     "region": "Grossbritannien",
     "name": "Investec plc",
     "isin": "GB00B17BBQ50",
@@ -419,7 +419,7 @@
       "sma200_abstand": -0.0673,
       "risiko_abruf": "2026-12-14T09:57:21.562Z",
       "termin": "2027-05-20",
-      "boersenwert_eur": 4115913634
+      "boersenwert_eur": 4106316089
      },
      "groesse": 1.23
     }
@@ -427,25 +427,25 @@
    {
     "s": "NASDAQ:LULU",
     "sektor": "Consumer non-durables",
-    "ep": 0.138587,
+    "ep": 0.141818,
     "rang": 1.0,
     "sektor_n": 29,
-    "price": 95.68,
-    "kind": "schluss",
+    "price": 93.5,
+    "kind": "handel",
     "region": "USA",
     "name": "lululemon athletica inc.",
     "isin": "US5500211090",
     "currency": "USD",
     "country": "US",
-    "fair_value": 155.56,
-    "target_12m": 111.38,
+    "fair_value": 155.43,
+    "target_12m": 110.81,
     "kauf_urteil": "beobachten",
     "fv_confidence": "mittel",
     "value_trap": false,
     "health": 62.2,
     "lifecycle_phase": "mature",
-    "price_day": "2026-12-11",
-    "pe": 7.2,
+    "price_day": "2026-12-14",
+    "pe": 7.1,
     "umsetzbarkeit": {
      "ampel": "gelb",
      "gruende": [
@@ -456,7 +456,7 @@
       "sma200_abstand": -0.2194,
       "risiko_abruf": "2026-12-14T09:47:22.261Z",
       "termin": "2027-03-16",
-      "boersenwert_eur": 9090627101
+      "boersenwert_eur": 8950486267
      },
      "groesse": 0.64
     }
@@ -464,25 +464,25 @@
    {
     "s": "EURONEXT:CSG",
     "sektor": "Electronic technology",
-    "ep": 0.082933,
+    "ep": 0.08508,
     "rang": 1.0,
     "sektor_n": 28,
-    "price": 8.32,
-    "kind": "handel",
+    "price": 8.11,
+    "kind": "schluss",
     "region": "Europa ohne GB",
     "name": "CSG N.V.",
     "isin": "NL0015073TS8",
     "currency": "EUR",
     "country": "NL",
-    "fair_value": 24.94,
-    "target_12m": 13.57,
+    "fair_value": 23.56,
+    "target_12m": 13.12,
     "kauf_urteil": "kauf",
     "fv_confidence": "mittel",
     "value_trap": false,
     "health": 24.7,
     "lifecycle_phase": "hypergrowth",
     "price_day": "2026-12-14",
-    "pe": 12.2,
+    "pe": 11.8,
     "umsetzbarkeit": {
      "ampel": "offen",
      "gruende": [
@@ -493,25 +493,25 @@
       "sma200_abstand": -0.4941,
       "risiko_abruf": "2026-12-14T13:04:55.141Z",
       "termin": null,
-      "boersenwert_eur": 8483000000
+      "boersenwert_eur": 8200000000
      }
     }
    },
    {
     "s": "OSL:ORK",
     "sektor": "Consumer non-durables",
-    "ep": 0.104364,
+    "ep": 0.104745,
     "rang": 1.0,
     "sektor_n": 27,
-    "price": 110.0,
-    "kind": "handel",
+    "price": 109.6,
+    "kind": "schluss",
     "region": "Europa ohne GB",
     "name": "Orkla ASA",
     "isin": "NO0003733800",
     "currency": "NOK",
     "country": "NO",
-    "fair_value": 115.79,
-    "target_12m": 110.41,
+    "fair_value": 115.74,
+    "target_12m": 110.74,
     "kauf_urteil": "beobachten",
     "fv_confidence": "hoch",
     "value_trap": false,
@@ -527,7 +527,7 @@
       "sma200_abstand": 0.0462,
       "risiko_abruf": "2026-12-14T09:56:50.260Z",
       "termin": "2027-02-10",
-      "boersenwert_eur": 9540018003
+      "boersenwert_eur": 9610165194
      },
      "groesse": 1.4
     }
@@ -535,24 +535,24 @@
    {
     "s": "NASDAQ:CHTR",
     "sektor": "Consumer services",
-    "ep": 0.20602,
+    "ep": 0.205669,
     "rang": 1.0,
-    "sektor_n": 26,
-    "price": 175.76,
-    "kind": "schluss",
+    "sektor_n": 25,
+    "price": 176.06,
+    "kind": "handel",
     "region": "USA",
     "name": "Charter Communications, Inc.",
     "isin": "US16119P1084",
     "currency": "USD",
     "country": "US",
-    "fair_value": 382.47,
-    "target_12m": 202.57,
-    "kauf_urteil": "beobachten",
+    "fair_value": 383.18,
+    "target_12m": 202.96,
+    "kauf_urteil": "kauf",
     "fv_confidence": "mittel",
     "value_trap": false,
     "health": 18.8,
     "lifecycle_phase": "mature",
-    "price_day": "2026-12-11",
+    "price_day": "2026-12-14",
     "pe": 4.9,
     "umsetzbarkeit": {
      "ampel": "gelb",
@@ -564,7 +564,7 @@
       "sma200_abstand": 0.1398,
       "risiko_abruf": "2026-12-14T09:46:59.852Z",
       "termin": "2027-01-29",
-      "boersenwert_eur": 18591935034
+      "boersenwert_eur": 18668625709
      },
      "groesse": 0.52
     }
@@ -572,18 +572,18 @@
    {
     "s": "MIL:A2A",
     "sektor": "Utilities",
-    "ep": 0.110599,
+    "ep": 0.110092,
     "rang": 1.0,
     "sektor_n": 23,
-    "price": 2.17,
-    "kind": "handel",
+    "price": 2.18,
+    "kind": "schluss",
     "region": "Europa ohne GB",
     "name": "A2A S.p.A.",
     "isin": "IT0001233417",
     "currency": "EUR",
     "country": "IT",
-    "fair_value": 2.62,
-    "target_12m": 2.42,
+    "fair_value": 2.63,
+    "target_12m": 2.43,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
@@ -599,7 +599,7 @@
       "sma200_abstand": -0.0529,
       "risiko_abruf": "2026-12-14T09:56:33.606Z",
       "termin": "2027-02-17",
-      "boersenwert_eur": 6788220798
+      "boersenwert_eur": 6838226107
      },
      "groesse": 1.44
     }
@@ -607,25 +607,25 @@
    {
     "s": "NASDAQ:PDD",
     "sektor": "Retail trade",
-    "ep": 0.107955,
+    "ep": 0.114134,
     "rang": 1.0,
     "sektor_n": 22,
-    "price": 91.52,
-    "kind": "schluss",
+    "price": 86.39,
+    "kind": "handel",
     "region": "USA",
     "name": "PDD Holdings Inc.",
     "isin": "US7223041028",
     "currency": "USD",
     "country": "US",
-    "fair_value": 204.31,
-    "target_12m": 118.57,
+    "fair_value": 199.93,
+    "target_12m": 116.2,
     "kauf_urteil": "kauf",
     "fv_confidence": "mittel",
     "value_trap": false,
     "health": 89.9,
     "lifecycle_phase": "hypergrowth",
-    "price_day": "2026-12-11",
-    "pe": 9.3,
+    "price_day": "2026-12-14",
+    "pe": 8.8,
     "umsetzbarkeit": {
      "ampel": "gruen",
      "gruende": [],
@@ -634,7 +634,7 @@
       "sma200_abstand": 0.0387,
       "risiko_abruf": "2026-12-14T09:49:28.342Z",
       "termin": "2027-03-25",
-      "boersenwert_eur": 120396713680
+      "boersenwert_eur": 114568944432
      },
      "groesse": 0.85
     }
@@ -642,25 +642,25 @@
    {
     "s": "EURONEXT:SBMO",
     "sektor": "Industrial services",
-    "ep": 0.137006,
+    "ep": 0.139031,
     "rang": 1.0,
     "sektor_n": 21,
-    "price": 35.4,
-    "kind": "handel",
+    "price": 35.1,
+    "kind": "schluss",
     "region": "Europa ohne GB",
     "name": "SBM Offshore NV",
     "isin": "NL0000360618",
     "currency": "EUR",
     "country": "NL",
-    "fair_value": 38.94,
-    "target_12m": 39.55,
+    "fair_value": 39.05,
+    "target_12m": 39.43,
     "kauf_urteil": "beobachten",
     "fv_confidence": "hoch",
     "value_trap": false,
     "health": 19.3,
     "lifecycle_phase": "capital_return",
     "price_day": "2026-12-14",
-    "pe": 7.4,
+    "pe": 7.2,
     "umsetzbarkeit": {
      "ampel": "gruen",
      "gruende": [],
@@ -669,7 +669,7 @@
       "sma200_abstand": 0.0524,
       "risiko_abruf": "2026-12-14T09:57:14.369Z",
       "termin": "2027-02-18",
-      "boersenwert_eur": 5855999017
+      "boersenwert_eur": 5783783783
      },
      "groesse": 0.93
     }
@@ -687,8 +687,8 @@
     "isin": "JP3906000009",
     "currency": "JPY",
     "country": "JP",
-    "fair_value": 4178.87,
-    "target_12m": 3860.65,
+    "fair_value": 4176.42,
+    "target_12m": 3860.26,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
@@ -755,18 +755,18 @@
    {
     "s": "EURONEXT:GBLB",
     "sektor": "Finance",
-    "ep": -0.061252,
+    "ep": -0.061139,
     "rang": 0.0,
     "sektor_n": 114,
-    "price": 80.65,
-    "kind": "handel",
+    "price": 80.8,
+    "kind": "schluss",
     "region": "Europa ohne GB",
     "name": "Groupe Bruxelles Lambert SA",
     "isin": "BE0003797140",
     "currency": "EUR",
     "country": "BE",
     "fair_value": 116.85,
-    "target_12m": 89.47,
+    "target_12m": 89.49,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
@@ -782,7 +782,7 @@
       "sma200_abstand": 0.0503,
       "risiko_abruf": "2026-12-14T09:56:25.914Z",
       "termin": "2027-02-25",
-      "boersenwert_eur": 9431713696
+      "boersenwert_eur": 9437553766
      },
      "groesse": 1.97
     }
@@ -790,24 +790,24 @@
    {
     "s": "NYSE:ARE",
     "sektor": "Finance",
-    "ep": -0.224289,
+    "ep": -0.221755,
     "rang": 0.0,
     "sektor_n": 96,
-    "price": 37.63,
-    "kind": "schluss",
+    "price": 38.06,
+    "kind": "handel",
     "region": "USA",
     "name": "Alexandria Real Estate Equities, Inc.",
     "isin": "US0152711091",
     "currency": "USD",
     "country": "US",
-    "fair_value": 90.14,
-    "target_12m": 49.42,
+    "fair_value": 91.43,
+    "target_12m": 49.95,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
     "health": null,
     "lifecycle_phase": "startup",
-    "price_day": "2026-12-11",
+    "price_day": "2026-12-14",
     "pe": null,
     "umsetzbarkeit": {
      "ampel": "gruen",
@@ -817,7 +817,7 @@
       "sma200_abstand": -0.1951,
       "risiko_abruf": "2026-12-14T09:47:33.868Z",
       "termin": "2027-01-25",
-      "boersenwert_eur": 6056991748
+      "boersenwert_eur": 6190590025
      },
      "groesse": 0.68
     }
@@ -825,24 +825,24 @@
    {
     "s": "NASDAQ:RKLB",
     "sektor": "Electronic technology",
-    "ep": -0.006626,
+    "ep": -0.006459,
     "rang": 0.0,
     "sektor_n": 62,
-    "price": 55.84,
-    "kind": "schluss",
+    "price": 57.28,
+    "kind": "handel",
     "region": "USA",
     "name": "Rocket Lab Corporation",
     "isin": "US7731211089",
     "currency": "USD",
     "country": "US",
     "fair_value": 90.32,
-    "target_12m": 78.27,
+    "target_12m": 78.34,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
     "health": 1.1,
     "lifecycle_phase": "hypergrowth",
-    "price_day": "2026-12-11",
+    "price_day": "2026-12-14",
     "pe": null,
     "umsetzbarkeit": {
      "ampel": "rot",
@@ -854,7 +854,7 @@
       "sma200_abstand": -0.2704,
       "risiko_abruf": "2026-12-14T09:54:01.473Z",
       "termin": "2027-02-25",
-      "boersenwert_eur": 32617419495
+      "boersenwert_eur": 32740085292
      },
      "groesse": 0.31
     }
@@ -862,24 +862,24 @@
    {
     "s": "NASDAQ:CRWV",
     "sektor": "Technology services",
-    "ep": -0.068957,
+    "ep": -0.069554,
     "rang": 0.0,
     "sektor_n": 54,
-    "price": 40.75,
-    "kind": "schluss",
+    "price": 40.4,
+    "kind": "handel",
     "region": "USA",
     "name": "CoreWeave, Inc.",
     "isin": "US21873S1087",
     "currency": "USD",
     "country": "US",
     "fair_value": 108.1,
-    "target_12m": 65.2,
+    "target_12m": 68.22,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
     "health": 1.1,
     "lifecycle_phase": "hypergrowth",
-    "price_day": "2026-12-11",
+    "price_day": "2026-12-14",
     "pe": null,
     "umsetzbarkeit": {
      "ampel": "rot",
@@ -891,7 +891,7 @@
       "sma200_abstand": -0.5185,
       "risiko_abruf": "2026-12-14T09:49:41.679Z",
       "termin": "2027-02-25",
-      "boersenwert_eur": 17808267171
+      "boersenwert_eur": 18632036094
      },
      "groesse": 0.29
     }
@@ -899,25 +899,25 @@
    {
     "s": "EURONEXT:BESI",
     "sektor": "Producer manufacturing",
-    "ep": 0.012139,
+    "ep": 0.012099,
     "rang": 0.0,
     "sektor_n": 46,
-    "price": 136.75,
-    "kind": "handel",
+    "price": 137.2,
+    "kind": "schluss",
     "region": "Europa ohne GB",
     "name": "BE Semiconductor Industries N.V.",
     "isin": "NL0012866412",
     "currency": "EUR",
     "country": "NL",
-    "fair_value": 161.19,
-    "target_12m": 179.57,
+    "fair_value": 162.06,
+    "target_12m": 180.04,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
     "health": 89.9,
     "lifecycle_phase": "mature",
     "price_day": "2026-12-14",
-    "pe": 82,
+    "pe": 82.6,
     "umsetzbarkeit": {
      "ampel": "gelb",
      "gruende": [
@@ -928,7 +928,7 @@
       "sma200_abstand": -0.351,
       "risiko_abruf": "2026-12-14T09:54:40.825Z",
       "termin": "2027-02-25",
-      "boersenwert_eur": 10766664752
+      "boersenwert_eur": 10837810114
      },
      "groesse": 0.51
     }
@@ -936,24 +936,24 @@
    {
     "s": "NASDAQ:VTRS",
     "sektor": "Health technology",
-    "ep": -0.15625,
+    "ep": -0.15456,
     "rang": 0.0,
     "sektor_n": 44,
-    "price": 19.2,
-    "kind": "schluss",
+    "price": 19.41,
+    "kind": "handel",
     "region": "USA",
     "name": "Viatris Inc.",
     "isin": "US92556V1061",
     "currency": "USD",
     "country": "US",
     "fair_value": 22,
-    "target_12m": 20.48,
+    "target_12m": 20.5,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
     "health": 9,
     "lifecycle_phase": "startup",
-    "price_day": "2026-12-11",
+    "price_day": "2026-12-14",
     "pe": null,
     "umsetzbarkeit": {
      "ampel": "gelb",
@@ -965,7 +965,7 @@
       "sma200_abstand": 0.1642,
       "risiko_abruf": "2026-12-14T09:47:48.903Z",
       "termin": "2027-02-25",
-      "boersenwert_eur": 20343743805
+      "boersenwert_eur": 20407318004
      },
      "groesse": 0.96
     }
@@ -983,8 +983,8 @@
     "isin": "JP3322930003",
     "currency": "JPY",
     "country": "JP",
-    "fair_value": 2464,
-    "target_12m": 2769.81,
+    "fair_value": 2467.07,
+    "target_12m": 2770.31,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
@@ -1010,24 +1010,24 @@
    {
     "s": "NASDAQ:LITE",
     "sektor": "Producer manufacturing",
-    "ep": -0.161731,
+    "ep": -0.15584,
     "rang": 0.0,
-    "sektor_n": 33,
-    "price": 574.78,
-    "kind": "schluss",
+    "sektor_n": 32,
+    "price": 596.51,
+    "kind": "handel",
     "region": "USA",
     "name": "Lumentum Holdings Inc.",
     "isin": "US55024U1097",
     "currency": "USD",
     "country": "US",
-    "fair_value": 384.4,
-    "target_12m": 732.33,
+    "fair_value": 384.58,
+    "target_12m": 745.66,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
     "health": 67.1,
     "lifecycle_phase": "hypergrowth",
-    "price_day": "2026-12-11",
+    "price_day": "2026-12-14",
     "pe": null,
     "umsetzbarkeit": {
      "ampel": "rot",
@@ -1039,7 +1039,7 @@
       "sma200_abstand": -0.2916,
       "risiko_abruf": "2026-12-14T09:53:26.627Z",
       "termin": "2027-02-02",
-      "boersenwert_eur": 48173636663
+      "boersenwert_eur": 51092819245
      },
      "groesse": 0.29
     }
@@ -1047,25 +1047,25 @@
    {
     "s": "NYSE:VST",
     "sektor": "Utilities",
-    "ep": 0.017377,
+    "ep": 0.016809,
     "rang": 0.0,
     "sektor_n": 32,
-    "price": 125.45,
-    "kind": "schluss",
+    "price": 129.69,
+    "kind": "handel",
     "region": "USA",
     "name": "Vistra Corp.",
     "isin": "US92840M1027",
     "currency": "USD",
     "country": "US",
-    "fair_value": 93.53,
-    "target_12m": 149.86,
+    "fair_value": 93.82,
+    "target_12m": 150.92,
     "kauf_urteil": "meiden",
     "fv_confidence": "hoch",
     "value_trap": false,
     "health": 22.2,
     "lifecycle_phase": "mature",
-    "price_day": "2026-12-11",
-    "pe": 57.5,
+    "price_day": "2026-12-14",
+    "pe": 58.8,
     "umsetzbarkeit": {
      "ampel": "gelb",
      "gruende": [
@@ -1076,7 +1076,7 @@
       "sma200_abstand": -0.1541,
       "risiko_abruf": "2026-12-14T09:49:23.839Z",
       "termin": "2027-02-25",
-      "boersenwert_eur": 39350335474
+      "boersenwert_eur": 40194117079
      },
      "groesse": 0.55
     }
@@ -1084,18 +1084,18 @@
    {
     "s": "EURONEXT:ABVX",
     "sektor": "Health technology",
-    "ep": -0.071669,
+    "ep": -0.072421,
     "rang": 0.0,
     "sektor_n": 31,
-    "price": 67.45,
-    "kind": "handel",
+    "price": 66.75,
+    "kind": "schluss",
     "region": "Europa ohne GB",
     "name": "Abivax SA",
     "isin": "FR0012333284",
     "currency": "EUR",
     "country": "FR",
     "fair_value": 131.72,
-    "target_12m": 101.96,
+    "target_12m": 101.66,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
@@ -1113,7 +1113,7 @@
       "sma200_abstand": -0.2852,
       "risiko_abruf": "2026-12-14T09:55:38.356Z",
       "termin": "2027-03-22",
-      "boersenwert_eur": 5940892602
+      "boersenwert_eur": 5879601153
      },
      "groesse": 0.36
     }
@@ -1121,19 +1121,19 @@
    {
     "s": "LSE:ZEG",
     "sektor": "Finance",
-    "ep": -0.012768,
+    "ep": -0.012626,
     "rang": 0.0,
     "sektor_n": 29,
-    "price": 19.58,
-    "kind": "handel",
+    "price": 19.8,
+    "kind": "schluss",
     "region": "Grossbritannien",
     "name": "Zegona Communications Plc",
     "isin": "GB00BVGBY890",
     "currency": "GBP",
     "country": "GB",
     "fair_value": 22.3,
-    "target_12m": 20.48,
-    "kauf_urteil": "beobachten",
+    "target_12m": 20.95,
+    "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
     "health": null,
@@ -1148,7 +1148,7 @@
       "sma200_abstand": 0.105,
       "risiko_abruf": "2026-12-14T09:47:09.606Z",
       "termin": "2027-06-15",
-      "boersenwert_eur": 5005605228
+      "boersenwert_eur": 5303022495
      },
      "groesse": 0.83
     }
@@ -1156,24 +1156,24 @@
    {
     "s": "NYSE:KHC",
     "sektor": "Consumer non-durables",
-    "ep": -0.200651,
+    "ep": -0.202881,
     "rang": 0.0,
     "sektor_n": 29,
-    "price": 24.57,
-    "kind": "schluss",
+    "price": 24.3,
+    "kind": "handel",
     "region": "USA",
     "name": "The Kraft Heinz Company",
     "isin": "US5007541064",
     "currency": "USD",
     "country": "US",
     "fair_value": 25.18,
-    "target_12m": 24.94,
-    "kauf_urteil": "beobachten",
+    "target_12m": 24.91,
+    "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
     "health": 77.8,
     "lifecycle_phase": "startup",
-    "price_day": "2026-12-11",
+    "price_day": "2026-12-14",
     "pe": null,
     "umsetzbarkeit": {
      "ampel": "gruen",
@@ -1183,7 +1183,7 @@
       "sma200_abstand": 0.0552,
       "risiko_abruf": "2026-12-14T09:48:31.290Z",
       "termin": "2027-02-10",
-      "boersenwert_eur": 26882326436
+      "boersenwert_eur": 26812303282
      },
      "groesse": 1.03
     }
@@ -1191,18 +1191,18 @@
    {
     "s": "EURONEXT:SOI",
     "sektor": "Electronic technology",
-    "ep": -0.057476,
+    "ep": -0.057799,
     "rang": 0.0,
     "sektor_n": 28,
-    "price": 107.35,
-    "kind": "handel",
+    "price": 106.75,
+    "kind": "schluss",
     "region": "Europa ohne GB",
     "name": "Soitec SA",
     "isin": "FR0013227113",
     "currency": "EUR",
     "country": "FR",
     "fair_value": 165.16,
-    "target_12m": 139.77,
+    "target_12m": 139.96,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
@@ -1220,7 +1220,7 @@
       "sma200_abstand": -0.0609,
       "risiko_abruf": "2026-12-14T09:57:36.317Z",
       "termin": "2027-05-25",
-      "boersenwert_eur": 3838682026
+      "boersenwert_eur": 3856577979
      },
      "groesse": 0.28
     }
@@ -1228,18 +1228,18 @@
    {
     "s": "XETR:PUM",
     "sektor": "Consumer non-durables",
-    "ep": -0.216083,
+    "ep": -0.223128,
     "rang": 0.0,
     "sektor_n": 27,
-    "price": 20.27,
-    "kind": "handel",
+    "price": 19.63,
+    "kind": "schluss",
     "region": "Europa ohne GB",
     "name": "PUMA SE",
     "isin": "DE0006969603",
     "currency": "EUR",
     "country": "DE",
-    "fair_value": 27.77,
-    "target_12m": 25.72,
+    "fair_value": 27.74,
+    "target_12m": 24.52,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": true,
@@ -1255,7 +1255,7 @@
       "sma200_abstand": -0.0861,
       "risiko_abruf": "2026-12-14T09:57:54.012Z",
       "termin": "2027-02-25",
-      "boersenwert_eur": 3379916459
+      "boersenwert_eur": 2918416542
      },
      "groesse": 0.65
     }
@@ -1263,24 +1263,24 @@
    {
     "s": "NYSE:SKYD",
     "sektor": "Consumer services",
-    "ep": -0.002833,
+    "ep": -0.002567,
     "rang": 0.0,
-    "sektor_n": 26,
-    "price": 7.06,
-    "kind": "schluss",
+    "sektor_n": 25,
+    "price": 7.79,
+    "kind": "handel",
     "region": "USA",
     "name": "Skydance Corporation",
     "isin": "US69932A2042",
     "currency": "USD",
     "country": "US",
-    "fair_value": 6.6,
-    "target_12m": 7.96,
+    "fair_value": 6.8,
+    "target_12m": 8.3,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
     "health": 7.5,
     "lifecycle_phase": "startup",
-    "price_day": "2026-12-11",
+    "price_day": "2026-12-14",
     "pe": null,
     "umsetzbarkeit": {
      "ampel": "gelb",
@@ -1292,7 +1292,7 @@
       "sma200_abstand": -0.2567,
       "risiko_abruf": "2026-12-14T09:49:01.273Z",
       "termin": "2027-02-24",
-      "boersenwert_eur": 32707781242
+      "boersenwert_eur": 36483537858
      },
      "groesse": 0.53
     }
@@ -1300,25 +1300,25 @@
    {
     "s": "CPH:ORSTED",
     "sektor": "Utilities",
-    "ep": 0.012362,
+    "ep": 0.01223,
     "rang": 0.0,
     "sektor_n": 23,
-    "price": 153.7,
-    "kind": "handel",
+    "price": 155.35,
+    "kind": "schluss",
     "region": "Europa ohne GB",
     "name": "Orsted",
     "isin": "DK0060094928",
     "currency": "DKK",
     "country": "DK",
-    "fair_value": 152.8,
-    "target_12m": 160.23,
+    "fair_value": 153.75,
+    "target_12m": 161.67,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
     "health": 9.2,
     "lifecycle_phase": "unknown",
     "price_day": "2026-12-14",
-    "pe": 80.1,
+    "pe": 81.8,
     "umsetzbarkeit": {
      "ampel": "gruen",
      "gruende": [],
@@ -1327,7 +1327,7 @@
       "sma200_abstand": 0.0376,
       "risiko_abruf": "2026-12-14T09:56:20.915Z",
       "termin": "2027-02-04",
-      "boersenwert_eur": 26880380222
+      "boersenwert_eur": 27454747321
      },
      "groesse": 0.85
     }
@@ -1335,25 +1335,25 @@
    {
     "s": "NYSE:CVS",
     "sektor": "Retail trade",
-    "ep": 0.01734,
+    "ep": 0.01746,
     "rang": 0.0,
     "sektor_n": 22,
-    "price": 80.16,
-    "kind": "schluss",
+    "price": 79.61,
+    "kind": "handel",
     "region": "USA",
     "name": "CVS Health Corporation",
     "isin": "US1266501006",
     "currency": "USD",
     "country": "US",
-    "fair_value": 84.36,
-    "target_12m": 92.87,
+    "fair_value": 84.55,
+    "target_12m": 92.8,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
     "health": 4.9,
     "lifecycle_phase": "mature",
-    "price_day": "2026-12-11",
-    "pe": 57.7,
+    "price_day": "2026-12-14",
+    "pe": 57.5,
     "umsetzbarkeit": {
      "ampel": "gruen",
      "gruende": [],
@@ -1362,7 +1362,7 @@
       "sma200_abstand": -0.0976,
       "risiko_abruf": "2026-12-14T09:52:55.769Z",
       "termin": "2027-02-09",
-      "boersenwert_eur": 94789880693
+      "boersenwert_eur": 94470603400
      },
      "groesse": 0.86
     }
@@ -1370,18 +1370,18 @@
    {
     "s": "BME:CLNX",
     "sektor": "Industrial services",
-    "ep": -0.020647,
+    "ep": -0.020495,
     "rang": 0.0,
     "sektor_n": 21,
-    "price": 25.67,
-    "kind": "handel",
+    "price": 25.86,
+    "kind": "schluss",
     "region": "Europa ohne GB",
     "name": "Cellnex Telecom S.A.",
     "isin": "ES0105066007",
     "currency": "EUR",
     "country": "ES",
-    "fair_value": 27.8,
-    "target_12m": 29.47,
+    "fair_value": 32.35,
+    "target_12m": 30.24,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
@@ -1397,7 +1397,7 @@
       "sma200_abstand": -0.0329,
       "risiko_abruf": "2026-12-14T09:53:16.257Z",
       "termin": "2027-02-25",
-      "boersenwert_eur": 16852858722
+      "boersenwert_eur": 16951183452
      },
      "groesse": 1.04
     }
@@ -1513,15 +1513,15 @@
     "region": "Japan"
    },
    {
-    "long": "NYSE:LII",
-    "short": "NYSE:GNRC",
-    "sektor": "Producer manufacturing",
-    "region": "USA"
-   },
-   {
     "long": "NYSE:EIX",
     "short": "NYSE:VST",
     "sektor": "Utilities",
+    "region": "USA"
+   },
+   {
+    "long": "NYSE:LII",
+    "short": "NYSE:GNRC",
+    "sektor": "Producer manufacturing",
     "region": "USA"
    },
    {
@@ -1624,25 +1624,25 @@
    {
     "s": "NYSE:GNRC",
     "sektor": "Producer manufacturing",
-    "ep": 0.013086,
-    "rang": 0.0312,
-    "sektor_n": 33,
-    "price": 205.56,
-    "kind": "schluss",
+    "ep": 0.012995,
+    "rang": 0.0323,
+    "sektor_n": 32,
+    "price": 207.0,
+    "kind": "handel",
     "region": "USA",
     "name": "Generac Holdings Inc.",
     "isin": "US3687361044",
     "currency": "USD",
     "country": "US",
-    "fair_value": 214.69,
-    "target_12m": 240.48,
+    "fair_value": 214.96,
+    "target_12m": 241.86,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
     "health": 40,
     "lifecycle_phase": "mature",
-    "price_day": "2026-12-11",
-    "pe": 76.4,
+    "price_day": "2026-12-14",
+    "pe": 77.7,
     "umsetzbarkeit": {
      "ampel": "gelb",
      "gruende": [
@@ -1653,7 +1653,7 @@
       "sma200_abstand": -0.0654,
       "risiko_abruf": "2026-12-14T09:48:19.099Z",
       "termin": "2027-02-10",
-      "boersenwert_eur": 11206816211
+      "boersenwert_eur": 11394904924
      },
      "groesse": 0.49
     }
@@ -1661,18 +1661,18 @@
    {
     "s": "XETR:BAYN",
     "sektor": "Health technology",
-    "ep": -0.069121,
+    "ep": -0.065785,
     "rang": 0.0333,
     "sektor_n": 31,
-    "price": 53.24,
-    "kind": "handel",
+    "price": 55.94,
+    "kind": "schluss",
     "region": "Europa ohne GB",
     "name": "Bayer AG",
     "isin": "DE000BAY0017",
     "currency": "EUR",
     "country": "DE",
     "fair_value": 62.75,
-    "target_12m": 58.05,
+    "target_12m": 59.42,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
@@ -1690,7 +1690,7 @@
       "sma200_abstand": 0.1845,
       "risiko_abruf": "2026-12-14T09:53:58.977Z",
       "termin": "2027-02-24",
-      "boersenwert_eur": 52422149016
+      "boersenwert_eur": 55703445449
      },
      "groesse": 0.76
     }
@@ -1698,24 +1698,24 @@
    {
     "s": "NASDAQ:TTWO",
     "sektor": "Technology services",
-    "ep": -0.006984,
+    "ep": -0.007515,
     "rang": 0.0377,
     "sektor_n": 54,
-    "price": 231.96,
-    "kind": "schluss",
+    "price": 215.56,
+    "kind": "handel",
     "region": "USA",
     "name": "Take-Two Interactive Software, Inc.",
     "isin": "US8740541094",
     "currency": "USD",
     "country": "US",
     "fair_value": 78.28,
-    "target_12m": 229.68,
+    "target_12m": 226.29,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
     "health": 52.4,
     "lifecycle_phase": "startup",
-    "price_day": "2026-12-11",
+    "price_day": "2026-12-14",
     "pe": null,
     "umsetzbarkeit": {
      "ampel": "gruen",
@@ -1725,7 +1725,7 @@
       "sma200_abstand": 0.0517,
       "risiko_abruf": "2026-12-14T09:54:25.944Z",
       "termin": "2027-02-09",
-      "boersenwert_eur": 40134972899
+      "boersenwert_eur": 38631382131
      },
      "groesse": 0.8
     }
@@ -1733,25 +1733,25 @@
    {
     "s": "MIL:STMMI",
     "sektor": "Electronic technology",
-    "ep": 0.004439,
+    "ep": 0.004476,
     "rang": 0.0741,
     "sektor_n": 28,
-    "price": 38.3,
-    "kind": "handel",
+    "price": 37.98,
+    "kind": "schluss",
     "region": "Europa ohne GB",
     "name": "STMicroelectronics NV",
     "isin": "NL0000226223",
     "currency": "EUR",
     "country": "IT",
-    "fair_value": 11.43,
-    "target_12m": 23.43,
+    "fair_value": 11.52,
+    "target_12m": 23.56,
     "kauf_urteil": "meiden",
     "fv_confidence": "niedrig",
     "value_trap": false,
     "health": 34.5,
     "lifecycle_phase": "decline",
     "price_day": "2026-12-14",
-    "pe": 229.3,
+    "pe": 229.6,
     "umsetzbarkeit": {
      "ampel": "gelb",
      "gruende": [
@@ -1762,22 +1762,22 @@
       "sma200_abstand": -0.1666,
       "risiko_abruf": "2026-12-14T09:49:42.821Z",
       "termin": "2027-01-28",
-      "boersenwert_eur": 34003363204
+      "boersenwert_eur": 34253158342
      },
      "groesse": 0.5
     }
    }
   ],
   "fuenftel": {
-   "long": 249,
-   "short": 249
+   "long": 246,
+   "short": 246
   },
-  "bewertet": 1139,
+  "bewertet": 1135,
   "offen": {
-   "ohne Gewinn je Aktie": 24,
+   "ohne Gewinn je Aktie": 29,
    "Währungskonflikt: Abschluss- und Kurswährung ohne Umrechnung": 2,
    "Gewinnrendite außerhalb von ±25 %: Einmaleffekt oder Datenfehler wahrscheinlich": 15,
-   "Gruppe aus Sektor und Region mit weniger als 10 auswertbaren Titeln": 160
+   "Gruppe aus Sektor und Region mit weniger als 10 auswertbaren Titeln": 159
   }
  },
  "messung": {
@@ -2062,7 +2062,7 @@
     "4W": 28
    }
   },
-  "stand": "2026-12-14 13:01 UTC",
+  "stand": "2026-12-14 19:29 UTC",
   "long": [
    {
     "s": "NASDAQ:PANW",
@@ -2071,7 +2071,7 @@
     "region": "USA",
     "currency": "USD",
     "yahoo": "PANW",
-    "price": 439.82,
+    "price": 434.27,
     "score": 100,
     "eingaben": {
      "abruf": "2026-12-14T09:51:16.951Z",
@@ -2116,12 +2116,12 @@
      }
     },
     "kontext": {
-     "fair_value": 131.95,
-     "target_12m": 377.02,
+     "fair_value": 134.02,
+     "target_12m": 380.14,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
-     "pe": 1099.6
+     "pe": 1116.8
     }
    },
    {
@@ -2176,8 +2176,8 @@
      }
     },
     "kontext": {
-     "fair_value": 176.77,
-     "target_12m": 398.92,
+     "fair_value": 178.39,
+     "target_12m": 402.59,
      "kauf_urteil": "meiden",
      "fv_confidence": "niedrig",
      "value_trap": false,
@@ -2191,7 +2191,7 @@
     "region": "USA",
     "currency": "USD",
     "yahoo": "DIS",
-    "price": 131.7,
+    "price": 132.35,
     "score": 88,
     "eingaben": {
      "abruf": "2026-12-14T09:51:00.306Z",
@@ -2237,11 +2237,11 @@
     },
     "kontext": {
      "fair_value": 57.39,
-     "target_12m": 120.31,
+     "target_12m": 120.62,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
-     "pe": 23.4
+     "pe": 23.5
     }
    },
    {
@@ -2251,7 +2251,7 @@
     "region": "USA",
     "currency": "USD",
     "yahoo": "TGT",
-    "price": 164.3,
+    "price": 161.72,
     "score": 86,
     "eingaben": {
      "abruf": "2026-12-14T09:54:16.169Z",
@@ -2296,12 +2296,12 @@
      }
     },
     "kontext": {
-     "fair_value": 114.06,
-     "target_12m": 158.02,
+     "fair_value": 113.25,
+     "target_12m": 157.46,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
-     "pe": 20.2
+     "pe": 20.1
     }
    },
    {
@@ -2311,7 +2311,7 @@
     "region": "Europa ohne GB",
     "currency": "PLN",
     "yahoo": "LPP.WA",
-    "price": 31680.0,
+    "price": 32040.0,
     "score": 84,
     "eingaben": {
      "abruf": "2026-12-14T09:56:16.228Z",
@@ -2358,12 +2358,12 @@
      }
     },
     "kontext": {
-     "fair_value": 22623.24,
-     "target_12m": 28672.31,
+     "fair_value": 22649.16,
+     "target_12m": 28933.42,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
-     "pe": 39
+     "pe": 39.6
     }
    },
    {
@@ -2373,7 +2373,7 @@
     "region": "USA",
     "currency": "USD",
     "yahoo": "A",
-    "price": 176.13,
+    "price": 175.24,
     "score": 81,
     "eingaben": {
      "abruf": "2026-12-14T09:47:10.110Z",
@@ -2423,7 +2423,7 @@
      "kauf_urteil": "Daten prüfen",
      "fv_confidence": "mittel",
      "value_trap": false,
-     "pe": 38.5
+     "pe": 38.3
     }
    },
    {
@@ -2433,7 +2433,7 @@
     "region": "USA",
     "currency": "USD",
     "yahoo": "DLTR",
-    "price": 147.88,
+    "price": 147.89,
     "score": 80,
     "eingaben": {
      "abruf": "2026-12-14T09:47:03.341Z",
@@ -2479,11 +2479,11 @@
     },
     "kontext": {
      "fair_value": 68.73,
-     "target_12m": 136.29,
+     "target_12m": 135.88,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
-     "pe": 23.8
+     "pe": 23.6
     }
    },
    {
@@ -2493,7 +2493,7 @@
     "region": "Europa ohne GB",
     "currency": "SEK",
     "yahoo": "SECT-B.ST",
-    "price": 408.0,
+    "price": 408.6,
     "score": 80,
     "eingaben": {
      "abruf": "2026-12-14T09:54:34.214Z",
@@ -2538,12 +2538,12 @@
      }
     },
     "kontext": {
-     "fair_value": 239.57,
-     "target_12m": 381.77,
+     "fair_value": 239.17,
+     "target_12m": 380.82,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
-     "pe": 139.7
+     "pe": 139
     }
    },
    {
@@ -2553,7 +2553,7 @@
     "region": "Europa ohne GB",
     "currency": "PLN",
     "yahoo": "BFT.WA",
-    "price": 6380.0,
+    "price": 6440.0,
     "score": 77,
     "eingaben": {
      "abruf": "2026-12-14T09:56:37.598Z",
@@ -2599,11 +2599,11 @@
     },
     "kontext": {
      "fair_value": 6673.11,
-     "target_12m": 6548.73,
+     "target_12m": 6507.7,
      "kauf_urteil": "beobachten",
      "fv_confidence": "mittel",
      "value_trap": false,
-     "pe": 36.4
+     "pe": 35.9
     }
    },
    {
@@ -2613,7 +2613,7 @@
     "region": "Europa ohne GB",
     "currency": "DKK",
     "yahoo": "DEMANT.CO",
-    "price": 376.4,
+    "price": 375.4,
     "score": 70,
     "eingaben": {
      "abruf": "2026-12-14T09:57:00.421Z",
@@ -2653,8 +2653,8 @@
      }
     },
     "kontext": {
-     "fair_value": 291.89,
-     "target_12m": 351.8,
+     "fair_value": 292.01,
+     "target_12m": 352.08,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -2668,7 +2668,7 @@
     "region": "Europa ohne GB",
     "currency": "DKK",
     "yahoo": "GMAB.CO",
-    "price": 3823.0,
+    "price": 3676.0,
     "score": 70,
     "eingaben": {
      "abruf": "2026-12-14T09:54:57.852Z",
@@ -2708,12 +2708,12 @@
      }
     },
     "kontext": {
-     "fair_value": 3776.15,
-     "target_12m": 3991.99,
-     "kauf_urteil": "meiden",
+     "fair_value": 3780.98,
+     "target_12m": 3903.53,
+     "kauf_urteil": "beobachten",
      "fv_confidence": "mittel",
      "value_trap": false,
-     "pe": 36.7
+     "pe": 34.4
     }
    },
    {
@@ -2723,7 +2723,7 @@
     "region": "Europa ohne GB",
     "currency": "EUR",
     "yahoo": "SPM.MI",
-    "price": 5.0,
+    "price": 4.96,
     "score": 70,
     "eingaben": {
      "abruf": "2026-12-14T09:56:55.929Z",
@@ -2768,11 +2768,11 @@
     },
     "kontext": {
      "fair_value": 4.31,
-     "target_12m": 4.96,
+     "target_12m": 4.95,
      "kauf_urteil": "meiden",
      "fv_confidence": "hoch",
      "value_trap": false,
-     "pe": 31.3
+     "pe": 31.2
     }
    },
    {
@@ -2782,7 +2782,7 @@
     "region": "USA",
     "currency": "USD",
     "yahoo": "FTNT",
-    "price": 173.11,
+    "price": 170.29,
     "score": 70,
     "eingaben": {
      "abruf": "2026-12-14T09:51:15.965Z",
@@ -2822,12 +2822,12 @@
      }
     },
     "kontext": {
-     "fair_value": 86.9,
-     "target_12m": 148.76,
+     "fair_value": 86.94,
+     "target_12m": 148.64,
      "kauf_urteil": "meiden",
      "fv_confidence": "hoch",
      "value_trap": false,
-     "pe": 71.5
+     "pe": 71.4
     }
    },
    {
@@ -2837,7 +2837,7 @@
     "region": "Europa ohne GB",
     "currency": "NOK",
     "yahoo": "KOG.OL",
-    "price": 393.1,
+    "price": 396.7,
     "score": 70,
     "eingaben": {
      "abruf": "2026-12-14T09:55:26.366Z",
@@ -2877,12 +2877,12 @@
      }
     },
     "kontext": {
-     "fair_value": 116.34,
-     "target_12m": 348.14,
+     "fair_value": 119.01,
+     "target_12m": 352.42,
      "kauf_urteil": "beobachten",
      "fv_confidence": "mittel",
      "value_trap": false,
-     "pe": 42.9
+     "pe": 43.9
     }
    },
    {
@@ -2932,8 +2932,8 @@
      }
     },
     "kontext": {
-     "fair_value": 5653.65,
-     "target_12m": 4937.58,
+     "fair_value": 5637.16,
+     "target_12m": 4934.75,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -2987,8 +2987,8 @@
      }
     },
     "kontext": {
-     "fair_value": 12386.76,
-     "target_12m": 13327.82,
+     "fair_value": 12388.7,
+     "target_12m": 13328.15,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -3002,7 +3002,7 @@
     "region": "Europa ohne GB",
     "currency": "EUR",
     "yahoo": "PUIG.MC",
-    "price": 22.3,
+    "price": 22.18,
     "score": 69,
     "eingaben": {
      "abruf": "2026-12-14T09:57:53.761Z",
@@ -3042,8 +3042,8 @@
      }
     },
     "kontext": {
-     "fair_value": 42.94,
-     "target_12m": 25.5,
+     "fair_value": 42.82,
+     "target_12m": 25.44,
      "kauf_urteil": "beobachten",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -3057,7 +3057,7 @@
     "region": "USA",
     "currency": "USD",
     "yahoo": "CSCO",
-    "price": 117.58,
+    "price": 120.58,
     "score": 69,
     "eingaben": {
      "abruf": "2026-12-14T09:50:56.902Z",
@@ -3097,12 +3097,12 @@
      }
     },
     "kontext": {
-     "fair_value": 85.65,
-     "target_12m": 116.14,
+     "fair_value": 85.97,
+     "target_12m": 118.48,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
-     "pe": 35.3
+     "pe": 37
     }
    },
    {
@@ -3152,8 +3152,8 @@
      }
     },
     "kontext": {
-     "fair_value": 6105.23,
-     "target_12m": 7197.01,
+     "fair_value": 6107.94,
+     "target_12m": 7197.51,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -3167,7 +3167,7 @@
     "region": "Europa ohne GB",
     "currency": "EUR",
     "yahoo": "KRZ.IR",
-    "price": 108.3,
+    "price": 108.2,
     "score": 67,
     "eingaben": {
      "abruf": "2026-12-14T09:55:28.367Z",
@@ -3208,11 +3208,11 @@
     },
     "kontext": {
      "fair_value": 57.1,
-     "target_12m": 98.4,
+     "target_12m": 97.96,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
-     "pe": 27.3
+     "pe": 27
     }
    }
   ],
@@ -3224,7 +3224,7 @@
     "region": "USA",
     "currency": "USD",
     "yahoo": "CIEN",
-    "price": 243.01,
+    "price": 254.82,
     "score": 80,
     "eingaben": {
      "abruf": "2026-12-14T09:47:52.800Z",
@@ -3269,11 +3269,11 @@
     },
     "kontext": {
      "fair_value": 269.19,
-     "target_12m": 316.76,
+     "target_12m": 321.73,
      "kauf_urteil": "beobachten",
      "fv_confidence": "mittel",
      "value_trap": false,
-     "pe": 41.8
+     "pe": 44.1
     }
    },
    {
@@ -3283,7 +3283,7 @@
     "region": "USA",
     "currency": "USD",
     "yahoo": "HRL",
-    "price": 18.62,
+    "price": 18.87,
     "score": 72,
     "eingaben": {
      "abruf": "2026-12-14T09:48:23.100Z",
@@ -3330,12 +3330,12 @@
      }
     },
     "kontext": {
-     "fair_value": null,
-     "target_12m": null,
-     "kauf_urteil": "Daten prüfen",
+     "fair_value": 13.33,
+     "target_12m": 18.9,
+     "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
-     "pe": 21.4
+     "pe": 20.3
     }
    },
    {
@@ -3345,7 +3345,7 @@
     "region": "Europa ohne GB",
     "currency": "EUR",
     "yahoo": "ALO.PA",
-    "price": 8.83,
+    "price": 8.8,
     "score": 70,
     "eingaben": {
      "abruf": "2026-12-14T09:55:56.538Z",
@@ -3386,11 +3386,11 @@
     },
     "kontext": {
      "fair_value": 11.15,
-     "target_12m": 12.2,
+     "target_12m": 12.17,
      "kauf_urteil": "beobachten",
      "fv_confidence": "mittel",
      "value_trap": false,
-     "pe": 14.9
+     "pe": 14.7
     }
    },
    {
@@ -3400,7 +3400,7 @@
     "region": "Europa ohne GB",
     "currency": "EUR",
     "yahoo": "KER.PA",
-    "price": 168.22,
+    "price": 166.84,
     "score": 70,
     "eingaben": {
      "abruf": "2026-12-14T09:55:09.579Z",
@@ -3440,12 +3440,12 @@
      }
     },
     "kontext": {
-     "fair_value": 191.36,
-     "target_12m": 201.41,
+     "fair_value": 190.48,
+     "target_12m": 200.92,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
-     "pe": 283.9
+     "pe": 282.3
     }
    },
    {
@@ -3455,7 +3455,7 @@
     "region": "Europa ohne GB",
     "currency": "EUR",
     "yahoo": "PRX.AS",
-    "price": 33.02,
+    "price": 32.54,
     "score": 70,
     "eingaben": {
      "abruf": "2026-12-14T09:54:53.849Z",
@@ -3495,8 +3495,8 @@
      }
     },
     "kontext": {
-     "fair_value": 85.7,
-     "target_12m": 49.4,
+     "fair_value": 86.35,
+     "target_12m": 49.63,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -3510,7 +3510,7 @@
     "region": "Europa ohne GB",
     "currency": "EUR",
     "yahoo": "STLAM.MI",
-    "price": 3.21,
+    "price": 2.92,
     "score": 70,
     "eingaben": {
      "abruf": "2026-12-14T09:56:34.105Z",
@@ -3550,8 +3550,8 @@
      }
     },
     "kontext": {
-     "fair_value": 4.66,
-     "target_12m": 4.27,
+     "fair_value": 4.61,
+     "target_12m": 4.21,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -3565,7 +3565,7 @@
     "region": "USA",
     "currency": "USD",
     "yahoo": "ADBE",
-    "price": 207.89,
+    "price": 207.0,
     "score": 70,
     "eingaben": {
      "abruf": "2026-12-14T09:52:45.909Z",
@@ -3610,7 +3610,7 @@
      "kauf_urteil": "Daten prüfen",
      "fv_confidence": "hoch",
      "value_trap": false,
-     "pe": 12.5
+     "pe": 12.4
     }
    },
    {
@@ -3620,7 +3620,7 @@
     "region": "USA",
     "currency": "USD",
     "yahoo": "COIN",
-    "price": 97.53,
+    "price": 95.26,
     "score": 70,
     "eingaben": {
      "abruf": "2026-12-14T09:47:00.857Z",
@@ -3660,12 +3660,12 @@
      }
     },
     "kontext": {
-     "fair_value": 57.17,
-     "target_12m": 129.12,
+     "fair_value": 57.67,
+     "target_12m": 128.91,
      "kauf_urteil": "meiden",
      "fv_confidence": "hoch",
      "value_trap": false,
-     "pe": 21.9
+     "pe": 21.7
     }
    },
    {
@@ -3675,7 +3675,7 @@
     "region": "USA",
     "currency": "USD",
     "yahoo": "CRWV",
-    "price": 40.75,
+    "price": 40.4,
     "score": 70,
     "eingaben": {
      "abruf": "2026-12-14T09:49:41.679Z",
@@ -3718,7 +3718,7 @@
     },
     "kontext": {
      "fair_value": 108.1,
-     "target_12m": 65.2,
+     "target_12m": 68.22,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -3732,7 +3732,7 @@
     "region": "USA",
     "currency": "USD",
     "yahoo": "FSLR",
-    "price": 144.56,
+    "price": 144.11,
     "score": 70,
     "eingaben": {
      "abruf": "2026-12-14T09:47:13.255Z",
@@ -3772,12 +3772,12 @@
      }
     },
     "kontext": {
-     "fair_value": 355.8,
-     "target_12m": 223.88,
+     "fair_value": 355.96,
+     "target_12m": 224.48,
      "kauf_urteil": "kauf",
      "fv_confidence": "hoch",
      "value_trap": false,
-     "pe": 10.2
+     "pe": 10.3
     }
    },
    {
@@ -3787,7 +3787,7 @@
     "region": "USA",
     "currency": "USD",
     "yahoo": "HOOD",
-    "price": 67.13,
+    "price": 67.37,
     "score": 70,
     "eingaben": {
      "abruf": "2026-12-14T09:53:05.755Z",
@@ -3828,11 +3828,11 @@
     },
     "kontext": {
      "fair_value": 60.75,
-     "target_12m": 88.88,
+     "target_12m": 89.12,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
-     "pe": 32.7
+     "pe": 33.1
     }
    },
    {
@@ -3842,7 +3842,7 @@
     "region": "USA",
     "currency": "USD",
     "yahoo": "LULU",
-    "price": 95.68,
+    "price": 93.5,
     "score": 70,
     "eingaben": {
      "abruf": "2026-12-14T09:47:22.261Z",
@@ -3886,12 +3886,12 @@
      }
     },
     "kontext": {
-     "fair_value": 155.56,
-     "target_12m": 111.38,
+     "fair_value": 155.43,
+     "target_12m": 110.81,
      "kauf_urteil": "beobachten",
      "fv_confidence": "mittel",
      "value_trap": false,
-     "pe": 7.2
+     "pe": 7.1
     }
    },
    {
@@ -3901,7 +3901,7 @@
     "region": "USA",
     "currency": "USD",
     "yahoo": "PODD",
-    "price": 134.8,
+    "price": 136.07,
     "score": 70,
     "eingaben": {
      "abruf": "2026-12-14T09:47:31.870Z",
@@ -3941,12 +3941,12 @@
      }
     },
     "kontext": {
-     "fair_value": 197.84,
-     "target_12m": 166.9,
+     "fair_value": 197.85,
+     "target_12m": 168.27,
      "kauf_urteil": "kauf",
      "fv_confidence": "mittel",
      "value_trap": false,
-     "pe": 38.7
+     "pe": 39.8
     }
    },
    {
@@ -3956,7 +3956,7 @@
     "region": "USA",
     "currency": "USD",
     "yahoo": "SKYD",
-    "price": 7.06,
+    "price": 7.79,
     "score": 70,
     "eingaben": {
      "abruf": "2026-12-14T09:49:01.273Z",
@@ -3996,8 +3996,8 @@
      }
     },
     "kontext": {
-     "fair_value": 6.6,
-     "target_12m": 7.96,
+     "fair_value": 6.8,
+     "target_12m": 8.3,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -4106,8 +4106,8 @@
      }
     },
     "kontext": {
-     "fair_value": 6448.79,
-     "target_12m": 6897.78,
+     "fair_value": 6314.05,
+     "target_12m": 6718.82,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -4121,7 +4121,7 @@
     "region": "Europa ohne GB",
     "currency": "EUR",
     "yahoo": "KGX.DE",
-    "price": 30.72,
+    "price": 30.44,
     "score": 70,
     "eingaben": {
      "abruf": "2026-12-14T09:57:42.810Z",
@@ -4161,8 +4161,8 @@
      }
     },
     "kontext": {
-     "fair_value": 62.88,
-     "target_12m": 43.25,
+     "fair_value": 48.23,
+     "target_12m": 40.86,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -4176,7 +4176,7 @@
     "region": "USA",
     "currency": "USD",
     "yahoo": "KKR",
-    "price": 90.1,
+    "price": 89.13,
     "score": 69,
     "eingaben": {
      "abruf": "2026-12-14T09:53:19.953Z",
@@ -4216,8 +4216,8 @@
      }
     },
     "kontext": {
-     "fair_value": 74.27,
-     "target_12m": 101.54,
+     "fair_value": 74.08,
+     "target_12m": 101.42,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -4231,7 +4231,7 @@
     "region": "Europa ohne GB",
     "currency": "EUR",
     "yahoo": "MBG.DE",
-    "price": 37.91,
+    "price": 37.38,
     "score": 69,
     "eingaben": {
      "abruf": "2026-12-14T09:55:14.358Z",
@@ -4271,12 +4271,12 @@
      }
     },
     "kontext": {
-     "fair_value": 48.07,
-     "target_12m": 44,
+     "fair_value": 47.19,
+     "target_12m": 43.8,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": true,
-     "pe": 6.9
+     "pe": 7
     }
    },
    {
@@ -4286,7 +4286,7 @@
     "region": "USA",
     "currency": "USD",
     "yahoo": "ALB",
-    "price": 78.61,
+    "price": 79.59,
     "score": 68,
     "eingaben": {
      "abruf": "2026-12-14T09:47:24.866Z",
@@ -4326,8 +4326,8 @@
      }
     },
     "kontext": {
-     "fair_value": 92.86,
-     "target_12m": 108.56,
+     "fair_value": 87.65,
+     "target_12m": 106.46,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": true,

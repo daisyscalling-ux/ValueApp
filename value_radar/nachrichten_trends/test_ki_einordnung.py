@@ -90,7 +90,9 @@ class Ablauf(unittest.TestCase):
  def test_budget_alter_groesse_abbruch(self):
   with tempfile.TemporaryDirectory() as tmp:
    daten = daten_anlegen(tmp)
-   T.schreibe(daten / 'ki_kosten.json', {'schema': 1, 'monate': {'2026-11': {'usd': 0.2, 'laeufe': 9, 'funktionen': {'trends_einordnung': {'usd': 0.1999, 'laeufe': 9}}, 'tokens': {'ein': 0, 'aus': 0}}}})
+   # Anteil aus ki/kosten.py statt fester Zahl: Die Neuaufteilung am 09.12.2026 (0,20 → 0,25 $) ließ den Test sonst ins Leere laufen.
+   anteil = K.KO.ANTEILE[K.FUNKTION]
+   T.schreibe(daten / 'ki_kosten.json', {'schema': 1, 'monate': {'2026-11': {'usd': anteil, 'laeufe': 9, 'funktionen': {K.FUNKTION: {'usd': anteil - 0.0001, 'laeufe': 9}}, 'tokens': {'ein': 0, 'aus': 0}}}})
    c = FakeClient(GUT)
    self.assertIsNone(K.ausfuehren(daten, c, JETZT)[0]); self.assertEqual(c.aufrufe, [], 'kein Aufruf bei erschöpftem Budget')
    self.assertIn('Monatsbudget', K.ausfuehren(daten, c, JETZT)[1])

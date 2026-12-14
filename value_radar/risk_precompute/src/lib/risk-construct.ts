@@ -92,7 +92,7 @@ export function specialistValuationMetrics(fund:Fund&Row,fv:FairValueResult|unde
 
 // Ersatz für die Erwartungslücke, wenn der Reverse DCF kein Wachstum liefert (freier Cashflow negativ oder fehlend):
 // EV/EBITDA gegenüber dem Median der Peers aus derselben Universumsquelle. 0 Punkte ohne Aufschlag, 100 Punkte ab +100 %.
-export const EV_EBITDA_FALLBACK='Bewertung gegenüber Peers · EV/EBITDA (Ersatz ohne positiven Cashflow)';
+export const EV_EBITDA_FALLBACK='Bewertung gegenüber Peers · EV/EBITDA (Ersatz, wenn Reverse DCF nicht anwendbar)';
 export function evEbitdaFallback(reference:Row|null,peerRows:Row[],why:string):ConstructMetric{
  const B:Block='Bewertungsrisiko',own=reference?.ev_ebitda,symbol=String(reference?.listing_symbol||reference?.ticker||'');
  const peers=peerRows.filter(p=>String(p.listing_symbol||p.ticker||'')!==symbol).map(p=>p.ev_ebitda).filter((x:unknown):x is number=>finite(x)&&x>0);

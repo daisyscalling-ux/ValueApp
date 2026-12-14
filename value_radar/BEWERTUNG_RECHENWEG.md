@@ -2697,6 +2697,18 @@ Entscheidung des Nutzers nach Prüfung von KION. Code in `risk_precompute/src/li
 - **Grenze:** Die Python-Reihe `fcf_reihe` (nur Anzeige) nutzt weiter `cf_free_cash_flow`.
 - Details in `valueapp-cf/RISIKOSCORE.md`, Version 0.15.
 
+## „kauf“ nur mit Gegenprobe ohne Kursanker (kauf_gegenprobe_v1, 14.12.2026)
+
+Entscheidung des Nutzers (OPL P08). Kopie von `scanner-evaluation.ts` aus valueapp-cf#235.
+
+- **Befund** (1.314 Titel): Kursband und Medianabstand (`fv_stetig_v1`) heben den Fair Value bei 326 Titeln um mehr
+  als 10 % und senken ihn nur bei 44. Von 66 „kauf“ hingen 5 am Anker.
+- **Regel:** „kauf“ gilt nur, wenn der Kurs auch beim Einstieg ohne Kursanker liegt (`fv_ohne_kursanker.wert` ×
+  (1 − Sicherheitsabschlag)). Ist der Wert ohne Kursanker offen, gibt es kein „kauf“. Fair Value, Einstieg und die übrigen
+  Urteile bleiben unverändert.
+- **Probelauf** (1.342 Titel, Eingaben aus Lauf 49255435667, gegen main): PLUS.L, FTK.DE, PGR, 6857.T und 9022.T
+  wechseln von kauf zu beobachten, danach 61 statt 66 „kauf“. Sonst keine Wirkung.
+
 ## FCF-Reihe des Python-Dashboards mit Investitionsnachweis (14.12.2026)
 
 `roic.cashflow_reihe` (Cash-Conversion im lokalen Streamlit-Dashboard, `fcf_reihe`) nahm `cf_free_cash_flow` ungeprüft. Bei Firmen, deren ROIC-FCF dem operativen Cashflow gleicht (KION 2025: 1.131,8 Mio. statt eigener 709,5 Mio.), war die Reihe zu hoch. Jetzt gilt dieselbe Regel wie in der App (`fcf_capex_nachweis_v1`, valueapp-cf `src/lib/roic.ts`):

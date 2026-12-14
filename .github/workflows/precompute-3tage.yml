@@ -84,6 +84,9 @@ jobs:
       - name: ROIC-EPS verwässert zuerst (seit 03.12.2026)
         working-directory: value_radar
         run: python -m unittest discover -s tests -p test_roic_eps.py -v
+      - name: ROIC-FCF-Reihe nur mit Investitionsnachweis (seit 14.12.2026)
+        working-directory: value_radar
+        run: python -m unittest discover -s tests -p test_roic_fcf_nachweis.py -v
       - working-directory: value_radar
         run: python -m unittest discover -s tests -p 'test_*continuity.py' -v
       - working-directory: value_radar

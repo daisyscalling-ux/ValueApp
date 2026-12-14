@@ -2696,3 +2696,14 @@ Entscheidung des Nutzers nach Prüfung von KION. Code in `risk_precompute/src/li
 - **Offen:** Bei 19 von 20 Rückfällen ist der gemeldete Wert ein FCFF vor Zinsen im Eigenkapital-DCF. Dafür braucht es eine eigene Entscheidung.
 - **Grenze:** Die Python-Reihe `fcf_reihe` (nur Anzeige) nutzt weiter `cf_free_cash_flow`.
 - Details in `valueapp-cf/RISIKOSCORE.md`, Version 0.15.
+
+## FCF-Reihe des Python-Dashboards mit Investitionsnachweis (14.12.2026)
+
+`roic.cashflow_reihe` (Cash-Conversion im lokalen Streamlit-Dashboard, `fcf_reihe`) nahm `cf_free_cash_flow` ungeprüft. Bei Firmen, deren ROIC-FCF dem operativen Cashflow gleicht (KION 2025: 1.131,8 Mio. statt eigener 709,5 Mio.), war die Reihe zu hoch. Jetzt gilt dieselbe Regel wie in der App (`fcf_capex_nachweis_v1`, valueapp-cf `src/lib/roic.ts`):
+
+- Gemeldeter FCF zählt mit Investitionsfeld (auch 0) oder mit mehr als 0,1 % Abstand zum operativen Cashflow.
+- Sonst gilt operativer Cashflow minus Investitionen, wenn beide vorliegen.
+- Sonst bleibt das Jahr offen.
+- Neu erkannt werden die ROIC-Schlüssel `cf_cash_from_oper` und `cf_cap_expenditures`. Gesucht wurde bisher nach `cf_cash_from_operations` und `cf_capital_expenditures`.
+
+**Wirkung:** Der Pfad läuft nur mit ROIC-Schlüssel, also nicht in den GitHub-Läufen. Veröffentlichte Daten ändern sich nicht. Die Cash-Conversion der App (`cash-conversion.ts`) verlangt schon immer ein Investitionsfeld. Tests: `tests/test_roic_fcf_nachweis.py` (7), im Workflow `precompute-3tage`.

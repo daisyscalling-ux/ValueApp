@@ -452,6 +452,33 @@ def cashflow_annual(t: str, limit: int = 2):
     return d if isinstance(d, list) else (d or {}).get("data")
 
 
+# Seit 14.12.2026 (fcf_capex_nachweis_v1, wie valueapp-cf src/lib/roic.ts): Der gemeldete freie Cashflow zaehlt nur mit
+# Investitionsnachweis. ROIC meldet bei manchen Firmen FCF = operativer Cashflow, ohne Investitionen abzuziehen (KION
+# 2025: 1.131,8 Mio. statt eigener 709,5 Mio.). Ohne Nachweis bleibt das Jahr offen statt zu hoch.
+FCF_CAPEX_FELDER = ("cf_cap_expenditures", "cf_capital_expenditures", "cf_purchase_of_fixed_prod_assets",
+                    "cf_acquis_fxd_and_intang_detailed", "cf_chg_in_fxd_and_intang_ast_detailed",
+                    "cf_acquisition_of_intang_assets", "capital_expenditure", "capitalExpenditure", "cf_capex")
+FCF_CAPEX_GLEICH = 0.001
+_OCF_FELDER = ("cf_cash_from_oper", "cf_cash_from_operations", "operating_cash_flow",
+               "cf_net_cash_from_operating_activities", "netCashProvidedByOperatingActivities")
+
+
+def fcf_mit_nachweis(z: dict):
+    """Freier Cashflow eines Jahres oder None. Gemeldeter FCF nur, wenn ein Investitionsfeld vorliegt (auch 0) oder der FCF
+    um mehr als 0,1 % vom operativen Cashflow abweicht; sonst operativer Cashflow minus Investitionen, sonst None."""
+    capex = next((v for v in (_num(z.get(k)) for k in FCF_CAPEX_FELDER) if v is not None), None)
+    ocf = _num(_g(z, *_OCF_FELDER))
+    f = _num(_g(z, "cf_free_cash_flow", "free_cash_flow", "freeCashFlow", "cf_fcf"))
+    if f is not None:
+        if capex is not None:
+            return f
+        if ocf is not None and abs(f - ocf) > FCF_CAPEX_GLEICH * max(abs(ocf), 1e-9):
+            return f
+    if ocf is not None and capex is not None:
+        return ocf - abs(capex)
+    return None
+
+
 def cashflow_reihe(t: str, jahre: int = 6) -> dict:
     """Freier Cashflow und Nettogewinn je Geschaeftsjahr - fuer die
     Cash-Conversion.
@@ -479,16 +506,7 @@ def cashflow_reihe(t: str, jahre: int = 6) -> dict:
     for z in cf:
         if not isinstance(z, dict):
             continue
-        f = _num(_g(z, "cf_free_cash_flow", "free_cash_flow", "freeCashFlow",
-                    "cf_fcf"))
-        if f is None:
-            ocf = _num(_g(z, "cf_cash_from_operations", "operating_cash_flow",
-                          "cf_net_cash_from_operating_activities",
-                          "netCashProvidedByOperatingActivities"))
-            capex = _num(_g(z, "cf_capital_expenditures", "capital_expenditure",
-                            "capitalExpenditure", "cf_capex"))
-            if ocf is not None and capex is not None:
-                f = ocf - abs(capex)
+        f = fcf_mit_nachweis(z)
         if f is not None:
             cf_map[_jahr(z)] = f
     for z in inc:

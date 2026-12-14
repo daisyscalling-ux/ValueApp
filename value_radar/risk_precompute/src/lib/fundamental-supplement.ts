@@ -348,6 +348,11 @@ export const FORWARD_MIN_ANALYSTS=3, FORWARD_MAX_FACTOR=2, ESTIMATE_MAX_AGE_DAYS
  *   (eps_forward_basis, scoreContribution 0).
  * Ohne vier passende, frische Quartale (Abruf ≤ QUARTAL_MAX_AGE_DAYS, jüngstes Quartal ≤ QUARTAL_MAX_END_DAYS) bleibt es offen.
  */
+// Seit 14.12.2026 (konsens_waehrung_v1): Erkennung einer falsch gekennzeichneten Konsenswährung, nur für den Grundtext.
+// Passt das Vorjahres-Ist ohne Umrechnung mindestens KONSENS_WAEHRUNG_FAKTOR-mal besser zum berichteten EPS als mit
+// Umrechnung, meldet die Quelle vermutlich Werte in Notierungswährung unter der Berichtswährung (GMAB, YAR, NOD, NSIS,
+// ROCK). Die Prognose bleibt offen wie zuvor (Identität vor Inhalt); es ändert sich nur der Grund.
+export const KONSENS_WAEHRUNG_FAKTOR=2;
 export const QUARTAL_BASIS_METHOD='konsens_quartalsbasis_v1', QUARTAL_BASIS_MAX=1.33, QUARTAL_MAX_AGE_DAYS=45, QUARTAL_MAX_END_DAYS=200;
 export function quartalsBasis(s:Row|null|undefined,now=Date.now()):{verhaeltnis:number,bereinigt:number,berichtet:number,quartale:string[]}|{grund:string}{
  const su=s?.surprises,qi=s?.quartal_ist;
@@ -405,6 +410,10 @@ export function applyForwardEstimate(f:Row,s:Row|null|undefined,now=Date.now(),s
    if(Math.max(value/ya!,ya!/value)>FORWARD_MAX_GROWTH)return open(`Konsens mehr als das ${FORWARD_MAX_GROWTH}-Fache des Vorjahres-Ist (gleiche Gewinnbasis); als Prognose nicht übernommen`);
    check='gleiche_basis_bis_3fach';
   }else{
+   if(scale!==1&&finite(p0.year_ago_eps)&&p0.year_ago_eps>0){
+    const roh=p0.year_ago_eps/t,um=p0.year_ago_eps*scale/t,ab=(x:number)=>Math.max(x,1/x);
+    if(ab(roh)*KONSENS_WAEHRUNG_FAKTOR<ab(um))return open(`Konsenswährung vermutlich falsch gekennzeichnet: als ${e.currency} gemeldet, das Vorjahres-Ist passt aber ohne Umrechnung zum berichteten EPS in ${f.currency} (×${zahl(roh)} statt ×${zahl(um)} nach Umrechnung); Prognose offen, bis die Währung belegt ist`);
+   }
    // Seit 14.12.2026 (konsens_quartalsbasis_v1): gültig, wenn die letzten vier Quartale bereinigt und berichtet dieselbe Basis zeigen.
    const qb=quartalsBasis(s,now),basis='Konsens weicht mehr als Faktor '+FORWARD_MAX_FACTOR+' vom berichteten EPS ab, und das Vorjahres-Ist der Analysten passt nicht zum berichteten EPS';
    if('grund' in qb)return open(`${basis}; Gewinnbasis der letzten vier Quartale nicht prüfbar (${qb.grund})`);

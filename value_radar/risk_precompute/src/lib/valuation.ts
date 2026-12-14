@@ -449,10 +449,10 @@ export function fcfBasis(fund: Fund, conversion?: number | null): FcfBasis {
 /** Cashflow-Basis für den Reverse DCF (Erwartungslücke), seit 16.11.2026 dieselbe wie im DCF (Entscheidung des Nutzers):
  *  Gewinn × geprüfte Cash-Conversion, sonst berichteter FCFF. Nach einem übernommenen Jahresblock gibt es keinen
  *  berichteten FCFF mehr (CFO − Capex ist kein FCFF); ohne beide bleibt die Lücke offen. */
-export function reverseDcfInput(fund: Fund): { fund: Fund; quelle: "normalisiert" | "gemeldet" } | null {
+export function reverseDcfInput(fund: Fund): { fund: Fund; quelle: "normalisiert" | "gemeldet"; ebene: DcfEbene } | null {
   const b = fcfBasis(fund);
   if (!(b.basis && b.basis > 0)) return null;
-  return { fund: { ...fund, free_cashflow: b.basis }, quelle: b.quelle };
+  return { fund: { ...fund, free_cashflow: b.basis }, quelle: b.quelle, ebene: dcfEbene(b.quelle) };
 }
 
 /** Zerlegung des zweistufigen DCF (seit 22.11.2026, Messung US-Abstand): gleiche Rechnung wie bisher, nur mit offengelegten
@@ -463,7 +463,7 @@ export type DcfZerlegung = {
   fcf_basis: number | null; fcf_quelle: FcfBasis["quelle"] | null; conversion: number | null;
   g1: number | null; g1_quelle: WachstumQuelle | null; g_term: number; g_term_quelle: TerminalGrowth["source"];
   rf: number; rf_quelle: RiskFree["source"]; beta: number; re: number; wacc_roh: number; untergrenze: number;
-  r: number; r_bindung: "eigenkapitalkosten" | "untergrenze" | "abstand_endwachstum"; methode: typeof DCF_METHODE;
+  r: number; r_bindung: "eigenkapitalkosten" | "wacc" | "untergrenze" | "abstand_endwachstum"; methode: typeof DCF_METHODE | typeof DCF_METHODE_FCFF;
   fremdanteil: number | null; pv_explizit: number | null; pv_endwert: number | null; nettoschulden: number | null; aktien: number | null;
 };
 /** Gründe, aus denen der DCF trotz vorhandener Eingänge offen bleibt (seit 22.11.2026, Entscheidung des Nutzers nach Prüfung
@@ -491,6 +491,27 @@ export function dcfSperre(fund: Fund, preset: Playbook = "quality"): string | nu
  *  direkt der Eigenkapitalwert, ohne Abzug der Nettoschulden. Messung 13.12. (1.342 Titel): DCF-Wert im Median × 1,09,
  *  bei Nettoschulden > 25 % des Unternehmenswerts × 1,62, bei Nettokasse × 0,94. Siehe BEWERTUNG-DCF.md. */
 export const DCF_METHODE = "dcf_fcfe_v1", DCF_ABSTAND_MIN = 0.045;
+/** Unternehmens-DCF für den gemeldeten freien Cashflow (dcf_fcff_v1, seit 14.12.2026, Entscheidung des Nutzers). Der
+ *  gemeldete Wert (ROIC ttm_free_cash_flow_firm) ist ein FCFF vor Zinsen. Auf Eigenkapitalebene fehlte ihm die Schuldenlast
+ *  (16 Titel, GIS mit Nettoschulden 73 % des Börsenwerts). Jetzt passt der Zins zum Cashflow: Abzinsung mit dem WACC
+ *  (Eigenkapitalkosten und Fremdkapitalkosten Zins + 1,5 Pp. nach Steuern, gewichtet mit Börsenwert und Bruttoschulden,
+ *  Untergrenze Zins + WACC_FLOOR_SPREAD, Abstand zum Endwachstum ≥ DCF_ABSTAND_MIN), dann Abzug der Nettoschulden. Die
+ *  normalisierte Basis (Gewinn × Cash-Conversion) liegt nach Zinsen und bleibt bei dcf_fcfe_v1. Grenze: Die
+ *  Fremdkapitalkosten sind pauschal, nicht gemessen. */
+export const DCF_METHODE_FCFF = "dcf_fcff_v1";
+export type DcfEbene = "eigenkapital" | "unternehmen";
+/** Ebene der Cashflow-Basis: gemeldeter FCF = Unternehmens-Cashflow (vor Zinsen), Gewinn × Conversion = Eigenkapital-Cashflow. */
+export const dcfEbene = (quelle: FcfBasis["quelle"] | null | undefined): DcfEbene => quelle === "gemeldet" ? "unternehmen" : "eigenkapital";
+/** Kapitalkosten des Unternehmens-DCF: WACC mit Untergrenze und Mindestabstand zum Endwachstum (wie dcfZins). */
+export function dcfWacc(fund: Fund, rfx: Pick<RiskFree, "value" | "floor"> = riskFree(fund), gTerm: number = terminalGrowth(fund).value):
+  { r: number; wacc_roh: number; bindung: DcfZerlegung["r_bindung"] } {
+  const re = rfx.value + (fund.beta ?? V.default_beta) * V.equity_risk_premium, tax = steuersatz(fund.isin).wert;
+  const e = fund.market_cap ?? 0, d = fund.total_debt ?? 0, tot = e + d;
+  const w = tot <= 0 ? re : (e / tot) * re + (d / tot) * (rfx.value + 0.015) * (1 - tax);
+  let r = Math.max(w, rfx.floor), bindung: DcfZerlegung["r_bindung"] = r > w + 1e-12 ? "untergrenze" : "wacc";
+  if (r - gTerm < DCF_ABSTAND_MIN) { r = gTerm + DCF_ABSTAND_MIN; bindung = "abstand_endwachstum"; }
+  return { r, wacc_roh: w, bindung };
+}
 export function dcfZins(fund: Fund, rfx: Pick<RiskFree, "value" | "floor"> = riskFree(fund), gTerm: number = terminalGrowth(fund).value):
   { r: number; re: number; bindung: DcfZerlegung["r_bindung"] } {
   const re = rfx.value + (fund.beta ?? V.default_beta) * V.equity_risk_premium;
@@ -504,16 +525,20 @@ export function dcfZerlegung(fund: Fund, preset: Playbook = "quality", conversio
   const e = fund.market_cap ?? 0, d = fund.total_debt ?? 0, tot = e + d;
   const tax = steuersatz(fund.isin).wert;
   const gTerm = tg.value;
-  // WACC bleibt als Kontext in der Zerlegung (Messung, Checkliste), zinst den DCF aber nicht mehr ab.
-  const { r, re, bindung } = dcfZins(fund, rfx, gTerm);
+  // Eigenkapital-Basis: Eigenkapitalkosten (dcf_fcfe_v1), WACC nur als Kontext. Gemeldeter FCF (vor Zinsen): WACC und Abzug
+  // der Nettoschulden (dcf_fcff_v1, seit 14.12.2026).
+  const ebene = dcfEbene(fb.basis ? fb.quelle : null);
+  const ek = dcfZins(fund, rfx, gTerm), re = ek.re;
   const wRoh = tot <= 0 ? re : (e / tot) * re + (d / tot) * (rfx.value + 0.015) * (1 - tax);
+  const uw = ebene === "unternehmen" ? dcfWacc(fund, rfx, gTerm) : null;
+  const r = uw ? uw.r : ek.r, bindung = uw ? uw.bindung : ek.bindung;
   const wb = wachstumBasis(fund, 0.06);
   let g1 = wb.g; const g1q = wb.quelle;
   const cap = preset === "inflection" ? 0.25 : 0.16;
   g1 = Math.max(Math.min(g1, cap), -0.03);
   const out: DcfZerlegung = { wert: null, grund: null, fcf_basis: fb.basis, fcf_quelle: fb.basis ? fb.quelle : null, conversion: fb.conversion,
     g1, g1_quelle: g1q, g_term: gTerm, g_term_quelle: tg.source, rf: rfx.value, rf_quelle: rfx.source, beta, re, wacc_roh: wRoh, untergrenze: rfx.floor,
-    r, r_bindung: bindung, methode: DCF_METHODE, fremdanteil: tot > 0 ? d / tot : null, pv_explizit: null, pv_endwert: null, nettoschulden: fund.net_debt ?? null, aktien: fund.shares_out ?? null };
+    r, r_bindung: bindung, methode: uw ? DCF_METHODE_FCFF : DCF_METHODE, fremdanteil: tot > 0 ? d / tot : null, pv_explizit: null, pv_endwert: null, nettoschulden: fund.net_debt ?? null, aktien: fund.shares_out ?? null };
   if (preset === "cyclical") return { ...out, grund: "Zyklisches Modell ohne DCF" };
   const sperre = dcfSperre(fund, preset);
   if (sperre) return { ...out, grund: sperre };
@@ -529,7 +554,8 @@ export function dcfZerlegung(fund: Fund, preset: Playbook = "quality", conversio
   }
   const terminal = (cf * (1 + gTerm)) / (r - gTerm) / Math.pow(1 + r, years);
   // Eigenkapital-Cashflow abgezinst = Eigenkapitalwert; die Nettoschulden stecken schon in den Zinsen der Basis.
-  const equity = pv + terminal;
+  // Unternehmens-Cashflow abgezinst = Unternehmenswert; Eigenkapitalwert = Unternehmenswert − Nettoschulden (dcf_fcff_v1).
+  const equity = uw ? pv + terminal - fund.net_debt : pv + terminal;
   // Schuldensperre bleibt (konservativ): Unternehmenswert = Eigenkapitalwert + Nettoschulden. Bei sehr hoher Verschuldung
   // hängt der Eigenkapital-Cashflow an Zinsen und Refinanzierung, die das zweistufige Modell nicht abbildet.
   const ev = equity + (fund.net_debt ?? 0), hebel = ev > 0 ? (fund.net_debt ?? 0) / ev : null;
@@ -1654,7 +1680,7 @@ export function fairValue(
  * reverseDcfImpliedGrowth - welches Anfangswachstum rechtfertigt den heutigen
  * Kurs? Bisektion ueber dasselbe zweistufige DCF. 1:1 aus Python.
  */
-export function reverseDcfImpliedGrowth(fund: Fund, years?: number): number | null {
+export function reverseDcfImpliedGrowth(fund: Fund, years?: number, ebene: DcfEbene = "eigenkapital"): number | null {
   const price = fund.price, fcf = fund.free_cashflow, shares = fund.shares_out;
   if (![price,fcf,shares].every(x=>typeof x==='number'&&Number.isFinite(x)&&x>0)) return null;
   if (price == null || fcf == null || shares == null) return null;
@@ -1665,9 +1691,12 @@ export function reverseDcfImpliedGrowth(fund: Fund, years?: number): number | nu
   // den Eigenkapitalkosten (Untergrenze Zins + WACC_FLOOR_SPREAD). Seit 14.12.2026 (reverse_dcf_abstand_v1, Entscheidung des
   // Nutzers) derselbe Zins wie der DCF (dcfZins, Mindestabstand zum Endwachstum DCF_ABSTAND_MIN = 4,5 Pp. statt 4 Pp.).
   // Wirkt nur bei niedrigen Zinsen (Messung: 88 von 1.342 Titeln, 78 Japan, 10 Schweden; vorausgesetztes Wachstum +0,9 Pp.).
-  const targetEquity = price * shares;
+  // Seit 14.12.2026 (reverse_dcf_fcff_v1, wie dcf_fcff_v1): Für den gemeldeten FCF (vor Zinsen) ist das Ziel Börsenwert +
+  // Nettoschulden und der Zins der WACC; ohne Nettoschulden kein Wert.
   const gTerm = terminalGrowth(fund).value;
-  const r = dcfZins(fund, riskFree(fund), gTerm).r;
+  if (ebene === "unternehmen" && !(typeof fund.net_debt === "number" && Number.isFinite(fund.net_debt))) return null;
+  const targetEquity = price * shares + (ebene === "unternehmen" ? fund.net_debt as number : 0);
+  const r = ebene === "unternehmen" ? dcfWacc(fund, riskFree(fund), gTerm).r : dcfZins(fund, riskFree(fund), gTerm).r;
   const yrs = years ?? V.projection_years;
   if(!Number.isInteger(yrs)||yrs<2||yrs>50||!Number.isFinite(targetEquity)||targetEquity<=0)return null;
 
@@ -2071,11 +2100,13 @@ export function dcfDiagnose(fund: Fund, preset: Playbook = "quality"): DcfDiagno
   let g1 = wachstumBasis(fund, 0.06).g;
   const cap = preset === "inflection" ? 0.25 : 0.16;
   g1 = Math.max(Math.min(g1, cap), -0.03);
-  // Gleiche Abzinsung wie der DCF (dcf_fcfe_v1): Eigenkapitalkosten, kein Abzug der Nettoschulden.
-  const r = dcfZins(fund, riskFree(fund), gTerm).r;
+  // Gleiche Abzinsung wie der DCF: Eigenkapitalkosten ohne Abzug der Nettoschulden (dcf_fcfe_v1), beim gemeldeten FCF
+  // WACC und Abzug der Nettoschulden (dcf_fcff_v1, seit 14.12.2026).
+  const unternehmen = dcfEbene(basis.quelle) === "unternehmen";
+  const r = unternehmen ? dcfWacc(fund, riskFree(fund), gTerm).r : dcfZins(fund, riskFree(fund), gTerm).r;
   const waccWert = wacc(fund.beta, fund.market_cap, fund.total_debt, steuersatz(fund.isin).wert, riskFree(fund));
 
-  const netDebt = 0.0;
+  const netDebt = unternehmen ? fund.net_debt ?? 0.0 : 0.0;
   const teile = dcfTeile(fcf, shares, netDebt, g1, gTerm, r, years);
 
   const multGenutzt = (1 + gTerm) / (r - gTerm);
@@ -2089,7 +2120,8 @@ export function dcfDiagnose(fund: Fund, preset: Playbook = "quality"): DcfDiagno
     }
   }
   const mcap = fund.market_cap ?? (price ? price * shares : null);
-  const multHeute = mcap && fcf ? mcap / fcf : null;
+  // Beim Unternehmens-Cashflow (dcf_fcff_v1) Unternehmenswert je Cashflow, sonst Börsenwert je Cashflow.
+  const multHeute = mcap && fcf ? (mcap + netDebt) / fcf : null;
 
   const hinweise: string[] = [];
   const ta = teile.terminal_anteil;

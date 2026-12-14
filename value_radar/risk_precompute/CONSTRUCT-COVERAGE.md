@@ -217,3 +217,5 @@ Die Blockgewichte (30/25/15/15/15) und die Gewichte je Kennzahl stimmen mit der 
 - Neuer Test `AppStandTests`: Er liest die App-Kopie `src/lib/risk-construct.ts` (`app_stand`) und schlägt fehl, wenn Version oder Blockgewichte abweichen. Negativfälle: abweichende Version und Gewichte, Datei ohne Konstrukt.
 
 **Probelauf** (Daten von main, 14.12.2026, 1.342 Notierungen, alter gegen neuer Code): Es ändern sich nur `constructVersion` und `limitations`. Das durchschnittlich belegte Gewicht bleibt unverändert: 81,6 befüllt, 1,5 fehlend, 14,2 nur App, 2,7 bewusst offen.
+
+**Nachtrag 14.12.2026, Konstrukt 0.16 (`dcf_fcff_v1`):** `CONSTRUCT_VERSION` steht auf 0.16. Die Messung bildet den Reverse DCF weiter vereinfacht ab und prüft nur, ob ein positiver Cashflow vorliegt. Die Wahl des Unternehmens-DCF für den gemeldeten FCF ändert daran nichts. Der Negativtest von `AppStandTests` setzte fest „0.16“ als abweichende Version ein und hätte jetzt fälschlich angeschlagen. Er nutzt nun „99.0“.

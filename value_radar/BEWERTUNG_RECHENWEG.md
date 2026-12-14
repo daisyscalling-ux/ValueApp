@@ -2671,3 +2671,14 @@ Neues Scannerfeld `eps_forward_basis` (FELDER in `ts_bewertung.py`).
 - Europa und Japan profitieren kaum, weil Yahoo dort oft keine Quartalszahlen liefert (88 Titel nicht prüfbar).
 
 Regeln und Tests stehen in valueapp-cf `FORTSCHRITT.md` (14.12.2026) und `tests/konsens-quartalsbasis.test.mjs`.
+
+## Reverse DCF mit dem Zins des DCF (reverse_dcf_abstand_v1, 14.12.2026)
+
+**Entscheidung des Nutzers:** Der Reverse DCF zinst mit `dcfZins` ab, also mit demselben Zins wie der DCF. Der Abstand zum Endwachstum ist 4,5 statt 4 Pp. Erwartungslücke `reverse_dcf_minus_revenue_growth_v3`, Konstrukt 0.14.
+
+**Probelauf** (Lauf 49166500398, 1.342 Titel):
+- Betroffen sind 88 Titel mit niedrigem Zins (78 Japan, 10 Schweden). Das vorausgesetzte Wachstum steigt dort im Median um 0,9 Pp.
+- Lückenpunkte bei 28 Titeln höher (bis +7,3).
+- Fair Value und Urteile unverändert.
+
+Regeln, Verzerrung und Tests stehen in valueapp-cf `RISIKOSCORE.md`, Version 0.14.

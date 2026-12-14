@@ -35,7 +35,9 @@ FELDER = ("scanner_method", "playbook", "lifecycle_phase", "composite", "fair_va
           # Seit 12.12.2026: Gewinnsteuersatz je Sitzland (oecd_cit_isin_v1) für DCF und Ertragswert.
           "fv_steuersatz", "fv_verlaesslichkeit_grund",
           # Seit 13.12.2026: Fair Value ohne Kursanker (fv_ohne_kursanker_v1), nur Kontext.
-          "fv_ohne_kursanker")
+          "fv_ohne_kursanker",
+          # Seit 14.12.2026: Gewinnbasis des Konsens über die letzten vier Quartale (konsens_quartalsbasis_v1), nur Hinweis.
+          "eps_forward_basis")
 PRIVAT_ERLAUBT = {"_analyst_trend", "_cash_conversion_history", "_risk_coverage", "_pruef_eingang", "_cyclicality",
                   "_fundamental_supplement", "_supplement_symbol", "_rates"}
 

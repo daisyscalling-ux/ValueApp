@@ -2627,3 +2627,47 @@ Abgleich von `valuation.ts`, `scanner-evaluation.ts` und `risk-construct.ts` aus
 - Die Punkte der Erwartungslücke ändern sich bei 472 Titeln, das Mittel sinkt von 38,7 auf 34,4.
 
 Regeln, Verzerrung und Tests stehen in valueapp-cf `RISIKOSCORE.md`, Abschnitt „Version 0.13“. Nach dem Tageslauf `daily-risk` bitte die tatsächliche Wirkung auf den Score gegen diesen Probelauf prüfen.
+
+## Prognose-EPS über die Quartalsbasis (konsens_quartalsbasis_v1, 14.12.2026)
+
+**Befund:** 161 von 1.342 Titeln hatten kein Prognose-EPS, weil der Konsens mehr als Faktor 2 vom berichteten EPS abwich und das Vorjahres-Ist der Analysten nicht zum berichteten EPS passte. Ursachen (Messung auf dem Scannerlauf vom 14.12., 00:04):
+
+| Ursache | Titel |
+|---|---|
+| Analysten auf bereinigter Basis, eigenes Jahres-EPS stimmig (Gewinn ÷ Aktienzahl, gleiche Periode) | 133 |
+| davon berichtet niedriger als das Analysten-Ist (Abschreibungen, Sonderlasten) | 123 |
+| davon berichtet höher (Einmalgewinne) | 10 |
+| EPS je Stammaktie weicht von Gewinn ÷ Aktienzahl ab (Vorzugs- und Hybridkapital, Minderheiten) | 10 |
+| Vergleich mit dem Anbieter-EPS, weil kein aktueller Jahresabschluss übernommen wurde | 14 |
+| davon fehlt der neue Abschluss (EZJ, IFX, J; Geschäftsjahr 2026 bekannt, nicht geliefert) | 3 |
+| Konsenswährung falsch gekennzeichnet (GMAB, YAR) | 2 |
+| Daten fehlen (EPS 0 oder Ist 0) | 2 |
+
+Ein Fehler im eigenen Code lag nicht vor. Die Sperre war bei allen Titeln begründet. Die nordischen Titel GMAB, YAR, NOD, NSIS und ROCK liefern den Yahoo-Konsens in Notierungswährung, gekennzeichnet als Berichtswährung. Sie bleiben wie bisher offen, weil die Kennzeichnung nicht stimmt (Identität vor Inhalt).
+
+**Entscheidung des Nutzers:** Quartalsprüfung. Der Konsens gilt auch über Faktor 2, wenn bereinigter und berichteter Gewinn der letzten vier Quartale höchstens ×1,33 auseinanderliegen. Dann war die Abweichung im Geschäftsjahr ein Einmaleffekt.
+- Quellen: Yahoo-Ist der Analysten (`surprises`, `yahoo_earnings_history_v1`) und berichtetes verwässertes Quartals-EPS (`quartal_ist`, `yahoo_quarterly_actuals_v1`), dieselben vier jüngsten Stichtage.
+- Frische: Abruf ≤ 45 Tage, jüngstes Quartal ≤ 200 Tage. Beide Summen > 0. Der Konsens ist höchstens das Dreifache des bereinigten Quartals-Ist (`FORWARD_MAX_GROWTH`).
+- Kennzeichnung `eps_forward_check: quartale_gleiche_basis`, `eps_forward_basis` (Methode, Verhältnis, Quartale, `scoreContribution: 0`) und Quellentext.
+- PEG bleibt bei diesen Titeln offen. Ein Wachstum gegen ein Einmaleffektjahr wäre Scheinwachstum (OMV vorher PEG 0,04).
+- Liegt das Verhältnis über ×1,33, bleibt die Prognose offen. Der Grund nennt jetzt das Verhältnis oder warum die Quartale nicht prüfbar sind.
+- Gültige Prognosen mit dauerhaft bereinigter Basis (über ×1,33) bekommen nur einen Hinweis. Sie zählen nicht anders.
+
+Neues Scannerfeld `eps_forward_basis` (FELDER in `ts_bewertung.py`).
+
+**Probelauf** (Eingaben aus Lauf 49166500398, 1.342 Titel, alter gegen neuen Build):
+- Prognose neu gültig bei 25 Titeln: ALAB, ALNY, CCI, COF, CVNA, EXPE, GLW, HSY, IR, LOOMIS.ST, MET, NESTE.HE, NHY.OL, NXPI, OMV.VI, OXY, PKN.WA, PODD, PSX, REP.MC, SALM.OL, SHOP, SOBI.ST, SWK, VLO. Keine Prognose fällt weg.
+- Weiter offen: 136 Titel. 88 sind nicht prüfbar (Quartalszahlen fehlen oder es gibt keine vier passenden Quartale, vor allem Europa und Japan). 45 haben eine dauerhaft bereinigte Basis, 3 einen Quartalsgewinn ≤ 0.
+- Hinweis „bereinigte Gewinnbasis“ bei 41 gültigen Prognosen.
+- Urteile: kauf 67 → 69 (ALNY, PODD). Sonst ALAB meiden → beobachten, OMV meiden → beobachten, TOM.OL meiden → beobachten, CVNA beobachten → meiden, 8411.T beobachten → meiden.
+- Fair Value bei 6 Titeln geändert. ALAB 87,78 → 238,70 (Streuung 14,2, Urteil höchstens beobachten), ALNY 217 → 286, PODD 138 → 198, MET 68,6 → 81,3 (Verlässlichkeit hoch → niedrig), COF 153 → 172, CVNA 82 → 55.
+- Value-Note bei 159 weiteren Titeln über die Peers verschoben (Median −0,4, −12,6 bis +9,3). Bei 43 Titeln reicht die Zahl der Peers mit Prognose jetzt für Forward-KGV und PEG im Peer-Vergleich.
+- CVNA gilt nur mit den Eingaben vor split_basis_v1. Mit bereinigten Fundamentaldaten ist das EPS offen, die Prognose also nicht prüfbar.
+
+**Verzerrung:**
+- Die Regel öffnet nur Titel, deren jüngste Quartale die Bereinigung nicht mehr brauchen. Firmen, die dauerhaft bereinigen (Abschreibungen auf Zukäufe, Aktienvergütung), bleiben offen. Sie sähen sonst mit dem bereinigten Konsens systematisch billig aus.
+- Einmalverluste im Jahres-EPS machen die Titel nicht billiger: Der PEG bleibt offen. Das begründete KGV rechnet weiter mit dem berichteten EPS (bei berichtet > 1,4 × Konsens mit dem Konsens, `epsBasis`).
+- Grenze bei ×1,33: ALAB (1,32) und MET (1,32) liegen knapp darunter, TWLO (0,75, also ×1,34 in die andere Richtung) knapp darüber. Die Grenze ist nicht kalibriert. Sie entspricht der bisherigen Toleranz für die Gewinnbasis (25 % in die andere Richtung).
+- Europa und Japan profitieren kaum, weil Yahoo dort oft keine Quartalszahlen liefert (88 Titel nicht prüfbar).
+
+Regeln und Tests stehen in valueapp-cf `FORTSCHRITT.md` (14.12.2026) und `tests/konsens-quartalsbasis.test.mjs`.

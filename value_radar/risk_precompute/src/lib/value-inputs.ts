@@ -5,7 +5,8 @@
  * forwardPE/pegRatio und die ROIC-FCF-Rendite. Jetzt rechnen beide Wege dieselbe Funktion aus denselben geprüften Feldern:
  *
  *  - pe_forward = Kurs / geprüftes 12M-Prognose-EPS (eps_forward mit FORWARD_METHOD aus applyForwardEstimate).
- *  - peg        = pe_forward / erwartetes EPS-Wachstum in % (Prognose-EPS gegenüber berichtetem EPS, gleiche Basis geprüft).
+ *  - peg        = pe_forward / erwartetes EPS-Wachstum in % (Prognose-EPS gegenüber berichtetem EPS, gleiche Basis geprüft);
+ *                 offen, wenn die Prognose nur über die Quartalsbasis gilt (Jahres-EPS durch Einmaleffekt verzerrt).
  *  - fcf_yield  = freier Cashflow des Unternehmens (FCFF, ROIC ttm_free_cash_flow_firm) / Unternehmenswert
  *                 (Börsenwert + Nettoschulden). FCFF ist der Cashflow vor Zinsen; geteilt durch den Börsenwert würde er
  *                 verschuldete Firmen systematisch billig erscheinen lassen.
@@ -53,6 +54,9 @@ export function valueInputs(f: Row): ValueInputs {
   } else {
     out.pe_forward = price / epsF;
     if (!pos(epsT)) out.open.peg = 'Berichtetes EPS fehlt oder ≤ 0';
+    // Seit 14.12.2026 (konsens_quartalsbasis_v1): Prognose nur über die Quartalsbasis geprüft, das Jahres-EPS ist durch einen
+    // Einmaleffekt verzerrt (Abweichung über Faktor 2). Ein Wachstum dagegen wäre Scheinwachstum (OMV: PEG 0,04), deshalb offen.
+    else if (f.eps_forward_check === 'quartale_gleiche_basis') out.open.peg = 'Wachstum nicht messbar: Jahres-EPS durch Einmaleffekt verzerrt, Prognose nur über die letzten vier Quartale geprüft';
     else {
       const growthPct = (epsF / epsT - 1) * 100;
       if (growthPct <= 0) out.worst.peg = 'Kein erwartetes Gewinnwachstum (Prognose-EPS ≤ berichtetes EPS)';

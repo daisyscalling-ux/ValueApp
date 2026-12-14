@@ -59,12 +59,14 @@ export function einstiegOhneAnker(ohne:{wert?:unknown}|null|undefined,margin:unk
  if(typeof w!=='number'||!Number.isFinite(w)||w<=0||typeof margin!=='number'||!Number.isFinite(margin)||margin<0||margin>=1)return null;
  return Math.round(w*(1-margin)*100)/100;
 }
-export function kaufUrteil(x:{blocked:boolean;fvOffen?:boolean;fallback:boolean;upside:number|null;quality:number|null;composite:number|null;valueTrap:boolean;streuungWarnung?:boolean;kurs:number|null;einstieg:number|null;einstiegOhneAnker:number|null}):'kauf'|'beobachten'|'meiden'|'Daten prüfen'{
+/** Seit 14.12.2026 (value_mindestabdeckung_v1, Entscheidung des Nutzers): ohne Bewertungskategorie (weniger als 3 von 5
+ *  Kennzahlen oder keine) kein „kauf“, höchstens „beobachten“. */
+export function kaufUrteil(x:{blocked:boolean;fvOffen?:boolean;fallback:boolean;upside:number|null;quality:number|null;composite:number|null;valueTrap:boolean;streuungWarnung?:boolean;kurs:number|null;einstieg:number|null;einstiegOhneAnker:number|null;bewertungOffen:boolean}):'kauf'|'beobachten'|'meiden'|'Daten prüfen'{
  if(x.blocked||x.fvOffen)return 'Daten prüfen';
  const belastbar=!x.fallback,comp=x.composite??0;
  const kauf=belastbar&&x.upside!==null&&x.upside>=10&&(x.quality??0)>=55&&comp>=55&&!x.valueTrap&&unterEinstieg(x.kurs,x.einstieg)===true;
  const knapp=belastbar&&x.upside!==null&&x.upside>=0&&comp>=50&&!kauf;
- return kauf&&(x.streuungWarnung||unterEinstieg(x.kurs,x.einstiegOhneAnker)!==true)?'beobachten':kauf?'kauf':knapp?'beobachten':'meiden';
+ return kauf&&(x.streuungWarnung||x.bewertungOffen!==false||unterEinstieg(x.kurs,x.einstiegOhneAnker)!==true)?'beobachten':kauf?'kauf':knapp?'beobachten':'meiden';
 }
 
 /** Angezeigter Upside wie bisher: Modellwert, bei gedeckeltem Fair Value das gepruefte Analystenziel. */
@@ -144,7 +146,7 @@ export function scannerFields(input:Fund&Row,peerRows:Row[]|null=null,riskCovera
   // Value-Trap-Prüfung (value_trap_signale_v1, seit 03.12.2026): nur Anzeige und Messung, ändert das Urteil nicht.
   value_trap_pruefung:(()=>{const v=valueTrapPruefung({upside:blocked?null:upside,momentum:cats.momentum??null,profil:(e.scores as Row)._health_profile??null,finanzwert:istFinanzwert(norm.sector as string|undefined,norm as Row),quelle:input._fundamental_supplement??null});
    return {method:v.method,scoreContribution:0,anzahl:v.anzahl,offen:v.offen,billig:v.billig,verdacht:v.verdacht,warnungen:v.signale.filter(x=>x.status==='warnung').map(x=>x.id),text:v.text}})(),
-  kauf_urteil:kaufUrteil({blocked,fvOffen:!!(fv.offen_grund||fv.kern_ausfall?.offen),fallback:fv.used_fallback,upside,quality:cats.quality??null,composite,valueTrap:!!e.scores.value_trap,streuungWarnung:fv.streuung_warnung===true,kurs:blocked?null:(norm.price??null),einstieg:blocked?null:(fv.entry_price??null),einstiegOhneAnker:blocked?null:einstiegOhneAnker(fv.ohne_kursanker,fv.margin_of_safety)}),
+  kauf_urteil:kaufUrteil({blocked,fvOffen:!!(fv.offen_grund||fv.kern_ausfall?.offen),fallback:fv.used_fallback,upside,quality:cats.quality??null,composite,valueTrap:!!e.scores.value_trap,streuungWarnung:fv.streuung_warnung===true,kurs:blocked?null:(norm.price??null),einstieg:blocked?null:(fv.entry_price??null),einstiegOhneAnker:blocked?null:einstiegOhneAnker(fv.ohne_kursanker,fv.margin_of_safety),bewertungOffen:typeof cats.valuation!=='number'}),
   // Seit 29.11.2026: Streuung der Methoden (höchster ÷ niedrigster Wert ohne Analystenziel), ab 4 Hinweis und kein „kauf“.
   fv_streuung:fv.methoden_streuung??null,fv_streuung_warnung:fv.streuung_warnung===true,
  };

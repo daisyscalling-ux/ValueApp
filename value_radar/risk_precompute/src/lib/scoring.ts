@@ -34,6 +34,15 @@ const METRIC_MAP: Record<string, [Category, boolean]> = {
 
 const PATHOLOGICAL_IF_NEGATIVE = new Set(["pe_forward", "peg", "ev_ebitda", "pb"]);
 
+/** Mindestabdeckung der Bewertungskategorie (value_mindestabdeckung_v1, seit 14.12.2026, Entscheidung des Nutzers).
+ *  Befund 14.12. (1.341 Titel): Offene Kennzahlen fallen aus der Kategorie, der Rest wird neu gewichtet. Bei nur noch einer
+ *  Kennzahl (22 Titel, meist KBV) lag der Value-Score im Median bei 100 (68 % ≥ 70); III.L war damit „kauf“. Mit weniger als
+ *  VALUE_MIN_KENNZAHLEN der 5 Bewertungskennzahlen (eine schlechteste Note zählt als vorhanden) bleibt die Kategorie offen mit
+ *  Grund und zählt nicht ins Composite; „kauf“ setzt sie voraus (kaufUrteil). Die Schwelle ist nicht kalibriert: 3 von 5 ist die
+ *  Mehrheit der Kennzahlen. */
+export const VALUE_ABDECKUNG_METHODE = "value_mindestabdeckung_v1", VALUE_MIN_KENNZAHLEN = 3;
+export const VALUE_KENNZAHLEN = Object.entries(METRIC_MAP).filter(([, [c]]) => c === "valuation").map(([m]) => m);
+
 // SCORE_PRESETS, exakt aus config
 const SCORE_PRESETS: Record<string, Record<Category, number>> = {
   quality:    { valuation: 0.25, quality: 0.25, growth: 0.20, health: 0.15, momentum: 0.10, catalyst: 0.05 },
@@ -91,6 +100,8 @@ export interface ScoreResult {
   metric_source: Record<string, "peers" | "scale" | "rule">;
   /** Offene Kennzahlen mit Grund; zählen nicht in ihre Kategorie (seit 17.11.2026). */
   metric_open: Record<string, string>;
+  /** Offene Kategorien trotz vorhandener Kennzahlen, mit Grund (value_mindestabdeckung_v1, seit 14.12.2026). */
+  category_open: Record<string, string>;
   _inputs?: Record<string, number | null>;
   peer_count: Record<string, number>;
 }
@@ -146,8 +157,15 @@ export function scoreStock(
   // Kategorie ohne vorhandene Kennzahl bleibt offen (null) und zählt nicht ins Composite (seit 17.11.2026).
   const catScores: Record<string, number | null> = {};
   const catNeutral: Record<string, boolean> = {};
+  const categoryOpen: Record<string, string> = {};
   for (const cat of Object.keys(weights)) {
     const vals = catValues[cat] ?? [];
+    if (cat === "valuation" && vals.length > 0 && vals.length < VALUE_MIN_KENNZAHLEN) {
+      const offen = VALUE_KENNZAHLEN.filter((m) => m in metricOpen);
+      categoryOpen.valuation = `Nur ${vals.length} von ${VALUE_KENNZAHLEN.length} Bewertungskennzahlen vorhanden (mindestens ${VALUE_MIN_KENNZAHLEN}); offen: ${offen.join(", ")}`;
+      catScores[cat] = null; catNeutral[cat] = true;
+      continue;
+    }
     catScores[cat] = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
     catNeutral[cat] = !vals.length;
   }
@@ -183,6 +201,7 @@ export function scoreStock(
     breakdown,
     metric_source: metricSource,
     metric_open: metricOpen,
+    category_open: categoryOpen,
     peer_count: peerCount,
     _inputs: Object.fromEntries(Object.keys(METRIC_MAP).map((m) => [m, (fund as Record<string, number | null>)[m] ?? null])),
   };

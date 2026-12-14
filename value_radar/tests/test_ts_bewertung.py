@@ -295,8 +295,11 @@ class AppRechenweg(unittest.TestCase):
         # Diagnose nur bei gesperrten Zeilen: Rohwerte fuer die Ursachensuche
         self.assertEqual(b['valuation_check_inputs']['price'],80.0);self.assertEqual(b['valuation_check_inputs']['52w_high'],28.7)
         self.assertNotIn('valuation_check_inputs',a)
-        # Erwartungsluecke nur als Kontext (scoreContribution 0), gesperrte Zeile mit Grund
-        self.assertEqual(a['expectation_gap']['scoreContribution'],0);self.assertIsInstance(a['expectation_gap']['gap_pp'],float)
+        # Erwartungsluecke nur als Kontext (scoreContribution 0), gesperrte Zeile mit Grund.
+        # Seit 14.12.2026 (fcf_capex_nachweis_v1): Die Testzeile hat keine ROIC-Cashflow-Zeile, der gemeldete FCF hat also
+        # keinen Investitionsnachweis; Reverse DCF und Luecke bleiben offen und nennen den Grund.
+        self.assertEqual(a['expectation_gap']['scoreContribution'],0);self.assertNotIn('gap_pp',a['expectation_gap'])
+        self.assertIn('Investitionsnachweis',a['expectation_gap']['status'])
         self.assertEqual(b['expectation_gap']['status'],'Bewertungsdaten gesperrt')
 
 

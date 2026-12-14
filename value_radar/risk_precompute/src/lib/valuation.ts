@@ -240,6 +240,12 @@ export function dataCyclical(fund: Fund): boolean {
  *  nachgewiesener Margenschwankung (dataCyclical) und zyklischer Branche (branchenZyklisch), sonst würde struktureller
  *  Niedergang als Tal gelesen. Schutz in
  *  fairValue: Eine Absenkung darf den Fair Value nicht erhöhen (wegfallende Methoden), eine Anhebung ihn nicht senken. */
+/** Regelstand des Fair Value für den Vorwärtstest (fv_regeln_kennung_v1, seit 14.12.2026, Entscheidung des Nutzers). Der Scanner
+ *  schreibt ihn in jede Zeile; die Pipeline (forward_test.py, FV_REGELN) trennt Stände danach und mischt nie zwei Regelstände.
+ *  Seit dem 29.11. landeten 31 Fair-Value-Änderungen in derselben Reihe, weil die Trennung nur über eine Zeitliste lief, die
+ *  von Hand nachgezogen werden musste. Bei jeder Änderung an Fair Value oder 12M-Ziel neuen Namen vergeben und in FV_REGELN
+ *  der Pipeline eintragen; ein Test der Pipeline prüft, dass beide übereinstimmen. */
+export const FV_REGELN_VERSION = "bewertung_14_12_2026";
 export const ZYKLUS_MITTE_METHODE = "zyklus_mitte_v1", ZYKLUS_REIHE_METHODE = "zyklus_jahresreihe_v1";
 /** Höchstens so viele Jahre im Schnitt, mindestens ZM_MIN_JAHRE; jüngstes Jahr höchstens ZM_MAX_ALTER Jahre alt. */
 export const ZM_JAHRE = 5, ZM_MIN_JAHRE = 4, ZM_MAX_ALTER = 2;

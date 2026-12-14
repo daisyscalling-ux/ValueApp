@@ -17,7 +17,7 @@ import tempfile
 
 METHODE = "ts-evaluate-v1"
 ALT = "python-v1"
-FELDER = ("scanner_method", "playbook", "lifecycle_phase", "composite", "fair_value", "upside", "entry", "quantum",
+FELDER = ("scanner_method", "fv_regeln", "playbook", "lifecycle_phase", "composite", "fair_value", "upside", "entry", "quantum",
           "target_12m", "fv_confidence", "fv_reliable", "valuation_issues", "momentum", "quality", "value", "growth",
           "catalyst", "health", "cat_neutral", "value_trap", "vt_warnung", "kauf_urteil", "share_count_basis",
           "annual_supplement_applied", "supplement_annual_end", "supplement_retained_fields", "score_diagnostics",

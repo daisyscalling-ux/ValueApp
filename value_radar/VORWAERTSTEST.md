@@ -181,3 +181,31 @@ bleiben unverändert. Der Workflow ruft den Nachtrag täglich vor der Auswertung
 - Dividenden sind nicht enthalten.
 
 **Tests:** 4 neue (26 grün).
+
+## 14.12.2026 · Neuer Schnitt und Regelkennung je Zeile (Entscheidung des Nutzers)
+Zwischen dem 29.11. und dem 14.12.2026 kamen 32 Commits an die Bewertungsdateien (`valuation.ts`, `scanner-evaluation.ts`,
+`fundamental-supplement.ts`, `scoring.ts`), unter anderem Zyklusmitte, Korrektur-Schutz, KBV-Ausfall und offenes Split-EPS.
+`FV_REGELN` wurde dabei nicht ergänzt. Die Reihe „aktuell“ seit dem 29.11. mischt deshalb mehrere Regelstände. Entscheidung:
+Schnitt heute plus Kennung in der Zeile (`fv_regeln_kennung_v1`), kein Neustart, nichts wird verworfen.
+
+- **Schnitt:** `FV_REGELN` erhält `('2026-12-14T20:24:00+00:00', 'bewertung_14_12_2026')`, nach dem letzten Merge des Tages.
+- **Kennung je Zeile:** Die App schreibt `fv_regeln` (Konstante `FV_REGELN_VERSION` in `valuation.ts`) in jede bewertete
+  Zeile. `ts_bewertung.py` übernimmt das Feld. Der Schnappschuss liest die Kennung aus den Zeilen und speichert sie im Stand
+  (`fv_regeln`, `fv_regeln_quelle`: `zeile` oder `zeit`). Ohne Kennung (alle Stände bis 14.12.) gilt die Zeit wie bisher.
+- **Kohorten:** Nur der neueste Regelstand heißt `aktuell`. Jeder abgelöste heißt nach dem Tag seiner Ablösung:
+  `aktuell_vor_29_11_2026` (19.11.–29.11.) und neu `aktuell_vor_14_12_2026` (30.11.–14.12., gemischter Stand). Mehrere oder
+  unbekannte Kennungen in einem Stand ergeben `aktuell_unbekannte_regeln`. Die App blendet diese Kohorte in der Standliste
+  aus, weil sie nicht zum Muster passt. Ein Stand mischt nie zwei Kennungen.
+- **Pflege:** Ändert sich der Fair Value, wird `FV_REGELN_VERSION` in der App erhöht und `FV_REGELN` hier ergänzt. Ein Test
+  prüft, dass die Kopie in `risk_precompute/src/lib/valuation.ts` und der letzte Eintrag in `FV_REGELN` gleich sind.
+- **Probelauf (Kopie von main, 30 Stände):** Im Index wechseln 14 Stände von `aktuell` nach `aktuell_vor_14_12_2026`.
+  `vorversion` (7) und `aktuell_vor_29_11_2026` (9) bleiben gleich. Die feste Wertung ist unverändert (nur `vorversion` 1M,
+  n=614), weil noch kein 1M-Zeitraum der späteren Reihen fällig ist.
+- **Folge:** Erste 1M-Werte der neuen Reihe frühestens Mitte Januar 2027. Die Reihe 30.11.–14.12. läuft gekennzeichnet aus.
+  Sie zeigt einen Mischstand und eignet sich nicht, um eine einzelne Regel zu beurteilen.
+- **Grenzen:** Die Kennung ist eine Hand-Version, kein Hash des Codes. Wird eine Fair-Value-Änderung ohne neue Version
+  gemergt, mischt die Reihe wieder. Der Test erzwingt nur Gleichheit zwischen App und Pipeline, nicht die Erhöhung.
+- **Offen:** Der Signalvergleich (`signalvergleich.py`) zählt für `fv_abstand_neue_regeln` weiter alle Stände nach dem
+  29.11. zusammen, also auch beide Reihen. Die Anpassung (nur neuester Regelstand) ist klein, aber eine eigene Methodenfrage.
+
+**Tests:** 6 neue, 2 angepasst (32 grün).

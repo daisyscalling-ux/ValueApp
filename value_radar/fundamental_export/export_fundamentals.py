@@ -479,7 +479,10 @@ def ps_eps_nachtragen(data,old=None,wiederherstellung=None):
  return data
 # Gesamtumsatz zuerst (11.11.2026): RevenueFromContractWithCustomer... (ASC 606) enthaelt keine Miet-, Leasing-, Zins- oder
 # Praemienertraege; bei United Rentals, ADM, GM, REITs und Banken war der Umsatz dadurch bis zu 99 % zu niedrig.
-TAGS={'revenue':['Revenues','RevenueFromContractWithCustomerExcludingAssessedTax','SalesRevenueNet'],'net_income':['NetIncomeLoss'],'eps_trailing':['EarningsPerShareDiluted'],'gross_profit':['GrossProfit'],'ebit':['OperatingIncomeLoss'],'weighted_shares':['WeightedAverageNumberOfDilutedSharesOutstanding'],'operating_cashflow':['NetCashProvidedByUsedInOperatingActivities'],'capex':['PaymentsToAcquirePropertyPlantAndEquipment'],'cash':['CashAndCashEquivalentsAtCarryingValue'],'total_assets':['Assets'],'equity':['StockholdersEquity']}
+# Umsatz (seit 14.12.2026 auch RevenueFromContractWithCustomerIncludingAssessedTax, zuletzt; Reihenfolge wie
+# risk_precompute/sec_revenue_history.CONCEPTS, siehe SEC_UMSATZ.md). Vorher fehlte der Tag: 18 US-Titel (u. a. Jacobs,
+# Hormel, Valero) bekamen nie einen SEC-Abschluss, J und HRL blieben dadurch ein Geschäftsjahr zurück.
+TAGS={'revenue':['Revenues','RevenueFromContractWithCustomerExcludingAssessedTax','SalesRevenueNet','RevenueFromContractWithCustomerIncludingAssessedTax'],'net_income':['NetIncomeLoss'],'eps_trailing':['EarningsPerShareDiluted'],'gross_profit':['GrossProfit'],'ebit':['OperatingIncomeLoss'],'weighted_shares':['WeightedAverageNumberOfDilutedSharesOutstanding'],'operating_cashflow':['NetCashProvidedByUsedInOperatingActivities'],'capex':['PaymentsToAcquirePropertyPlantAndEquipment'],'cash':['CashAndCashEquivalentsAtCarryingValue'],'total_assets':['Assets'],'equity':['StockholdersEquity']}
 def sec_revenue_growth(facts,accn,end):
  """{'value','tag','prior_end'} oder None: aktueller und Vorjahresumsatz mit demselben Tag aus derselben Einreichung."""
  for tag in TAGS['revenue']:

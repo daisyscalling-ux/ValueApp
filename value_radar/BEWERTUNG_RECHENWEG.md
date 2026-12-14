@@ -2682,3 +2682,17 @@ Regeln und Tests stehen in valueapp-cf `FORTSCHRITT.md` (14.12.2026) und `tests/
 - Fair Value und Urteile unverändert.
 
 Regeln, Verzerrung und Tests stehen in valueapp-cf `RISIKOSCORE.md`, Version 0.14.
+
+## Gemeldeter freier Cashflow nur mit Investitionsnachweis (fcf_capex_nachweis_v1, Konstrukt 0.15, 14.12.2026)
+
+Entscheidung des Nutzers nach Prüfung von KION. Code in `risk_precompute/src/lib/roic.ts` (`fcfInvestitionsnachweis`) und `valuation.ts` (`fcfBasis`, `fcfNachweis`); identische Kopien aus `valueapp-cf`.
+
+- **Befund:** ROIC meldet bei 279 von 1.334 Titeln keine Investitionsfelder, obwohl der Investitions-Cashflow negativ ist. `cf_free_cash_flow` ist dort gleich dem operativen Cashflow, und der FCFF enthält keinen Capex-Abzug. KION: FCFF 1.364 Mio €, eigener FCF laut Geschäftsbericht 709,5 Mio €.
+- **Regel:** Der Rückfall des DCF auf den gemeldeten FCF (ohne geprüfte Cash-Conversion) zählt nur, wenn die ROIC-Cashflow-Zeile desselben Stichtags ein Investitionsfeld meldet oder ihr FCF um mehr als 0,1 % vom operativen Cashflow abweicht. Sonst bleiben DCF und Reverse DCF offen, mit Grund. Die Erwartungslücke im Risikokonstrukt fällt auf den EV/EBITDA-Ersatz.
+- **Prüfung beim Lesen:** Der Nachweis wird im Scanner aus den ROIC-Rohblöcken neu gerechnet. Ein mitgelieferter Wert wird verworfen.
+- **Probelauf** (Eingaben aus Lauf 49166500398, Scanner-Bundle main gegen Branch):
+  - Fair Value bei 13 Titeln geändert, kein Urteil und kein Composite. KION 62,88 → 48,14; Omnicom 169,14 → 78,84; Veolia 65,04 → 43,82.
+  - Erwartungslücke bei 46 Titeln neu offen; dort wirkt der EV/EBITDA-Ersatz.
+- **Offen:** Bei 19 von 20 Rückfällen ist der gemeldete Wert ein FCFF vor Zinsen im Eigenkapital-DCF. Dafür braucht es eine eigene Entscheidung.
+- **Grenze:** Die Python-Reihe `fcf_reihe` (nur Anzeige) nutzt weiter `cf_free_cash_flow`.
+- Details in `valueapp-cf/RISIKOSCORE.md`, Version 0.15.

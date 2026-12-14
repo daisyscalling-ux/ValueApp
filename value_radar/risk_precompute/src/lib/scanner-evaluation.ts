@@ -7,7 +7,7 @@
 import {valueTrapPruefung} from './value-trap';
 import {istFinanzwert} from './scores';
 import {evaluateStock} from './evaluation';
-import {analystTarget,reverseDcfImpliedGrowth,reverseDcfInput,fairesKgv,fairesKgvTeile,ungehebelteEkr,investitionsanteil,epsBasis,dcfZerlegung,istReit,kursCashflow,type Fund} from './valuation';
+import {analystTarget,fcfBasis,reverseDcfImpliedGrowth,reverseDcfInput,fairesKgv,fairesKgvTeile,ungehebelteEkr,investitionsanteil,epsBasis,dcfZerlegung,istReit,kursCashflow,type Fund} from './valuation';
 import {valuationDataCheck} from './valuation-data';
 import type {HealthDistribution} from './financial-health';
 
@@ -30,7 +30,8 @@ export function expectationGap(fund:Fund&Row,profile:string|null,blocked:boolean
  if(blocked)return {...base,status:'Bewertungsdaten gesperrt'};
  if(profile==='bank'||profile==='insurer'||profile==='specialist_financial')return {...base,status:'Finanzmodell: siehe Risikokarte der Einzelanalyse'};
  const inp=reverseDcfInput(fund);
- if(!inp)return {...base,status:'Weder Gewinn × geprüfte Cash-Conversion noch berichteter freier Cashflow positiv, Reverse DCF nicht anwendbar'};
+ // Seit 14.12.2026 (fcf_capex_nachweis_v1): Fehlt der Investitionsnachweis des gemeldeten FCF, steht dieser Grund im Status.
+ if(!inp){const g=fcfBasis(fund).grund;return {...base,status:g?g+'; Reverse DCF nicht anwendbar':'Weder Gewinn × geprüfte Cash-Conversion noch berichteter freier Cashflow positiv, Reverse DCF nicht anwendbar'};}
  const implied=reverseDcfImpliedGrowth(inp.fund),g=fund.revenue_growth;
  if(typeof implied!=='number'||!Number.isFinite(implied))return {...base,status:'Reverse DCF liefert kein eindeutiges vorausgesetztes Wachstum'};
  if(typeof g!=='number'||!Number.isFinite(g)||g<=-0.9||g>=5)return {...base,status:'Gültiges Umsatzwachstum fehlt'};

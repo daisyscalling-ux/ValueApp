@@ -5,6 +5,7 @@ import type { GewinnKnick } from './cash-conversion';
 import type { Finanzsparte } from './finanzsparte';
 import { finanzsparte as finanzsparteVon } from './finanzsparte';
 import { steuersatz, type Steuersatz } from './steuersatz';
+import { FCF_CAPEX_METHOD } from './roic';
 /**
  * valuation.ts - Portierung des Bewertungskerns aus valuation.py
  * Methode: Python lesen, 1:1 uebersetzen, gegen Python-Ausgabe testen.
@@ -407,8 +408,18 @@ export interface FcfBasis {
   conversion: number | null; quelle: "normalisiert" | "gemeldet";
   /** Faktor, mit dem der Jahresüberschuss wegen eines vermuteten Sondereffekts gekürzt wurde (epsBasis), sonst null. */
   sondereffekt_faktor?: number | null;
+  /** Grund, aus dem der gemeldete freie Cashflow nicht zählt (fcf_capex_nachweis_v1), sonst null. */
+  grund?: string | null;
 }
 
+/** Prüft den Investitionsnachweis beim Lesen erneut auf Methode und Form; ohne gültigen Nachweis zählt der gemeldete FCF nicht. */
+export function fcfNachweis(fund: Fund): { ok: boolean; grund: string | null } {
+  const n = (fund as Record<string, any>).fcf_investitionen;
+  if (!n || typeof n !== "object" || n.method !== FCF_CAPEX_METHOD || typeof n.nachweis !== "boolean")
+    return { ok: false, grund: "Investitionsnachweis für den gemeldeten freien Cashflow fehlt (ROIC-Cashflow-Rechnung nicht geprüft)" };
+  if (n.nachweis) return { ok: true, grund: null };
+  return { ok: false, grund: typeof n.grund === "string" && n.grund ? n.grund : "Freier Cashflow ohne Investitionsnachweis" };
+}
 export function fcfBasis(fund: Fund, conversion?: number | null): FcfBasis {
   const gemeldet = fund.free_cashflow ?? null;
   const conv = conversion ?? fund.cash_conversion ?? null;
@@ -423,9 +434,16 @@ export function fcfBasis(fund: Fund, conversion?: number | null): FcfBasis {
   if (conv !== null && conv <= 0) return { basis: null, gemeldet, normalisiert: null, conversion: conv, quelle: "normalisiert", sondereffekt_faktor: faktor };
   const normal = conv && ni && ni > 0 ? ni * conv : null;
   let basis: number | null, quelle: "normalisiert" | "gemeldet";
+  let grund: string | null = null;
   if (normal && normal > 0) { basis = normal; quelle = "normalisiert"; }
-  else { basis = gemeldet; quelle = "gemeldet"; }
-  return { basis, gemeldet, normalisiert: normal, conversion: conv, quelle, sondereffekt_faktor: faktor };
+  else {
+    // Investitionsnachweis (fcf_capex_nachweis_v1, seit 14.12.2026, Entscheidung des Nutzers): Der gemeldete freie Cashflow
+    // zählt nur, wenn die Quelle Investitionen meldet oder ihr FCF vom operativen Cashflow abweicht (roic.ts). Sonst offen.
+    const nw = fcfNachweis(fund);
+    quelle = "gemeldet";
+    if (gemeldet !== null && !nw.ok) { basis = null; grund = nw.grund; } else basis = gemeldet;
+  }
+  return { basis, gemeldet, normalisiert: normal, conversion: conv, quelle, sondereffekt_faktor: faktor, grund };
 }
 
 /** Cashflow-Basis für den Reverse DCF (Erwartungslücke), seit 16.11.2026 dieselbe wie im DCF (Entscheidung des Nutzers):
@@ -501,7 +519,7 @@ export function dcfZerlegung(fund: Fund, preset: Playbook = "quality", conversio
   if (sperre) return { ...out, grund: sperre };
   const shares = fund.shares_out, fcf = fb.basis;
   if (fund.net_debt == null) return { ...out, grund: "Nettoschulden fehlen" };
-  if (!fcf || !shares || fcf <= 0) return { ...out, grund: !shares ? "Aktienzahl fehlt" : "Freier Cashflow fehlt oder ≤ 0" };
+  if (!fcf || !shares || fcf <= 0) return { ...out, grund: !shares ? "Aktienzahl fehlt" : fb.grund ?? "Freier Cashflow fehlt oder ≤ 0" };
   const years = Math.max(Math.floor(V.projection_years), 2);
   let pv = 0.0, cf = fcf;
   for (let t = 1; t <= years; t++) {

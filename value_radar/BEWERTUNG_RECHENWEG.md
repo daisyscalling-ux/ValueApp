@@ -2745,3 +2745,15 @@ Entscheidung des Nutzers (OPL P09). Kopie von `valuation.ts` aus valueapp-cf#234
   - Außerhalb der Immobilien keine Wirkung.
 - **Grenzen:** Das Land ist eine Näherung für den Standard (IAS 40 erlaubt auch das Kostenmodell). Abschläge für
   latente Steuern (EPRA NTA) fehlen.
+
+## Mindestabdeckung der Bewertungskategorie (value_mindestabdeckung_v1, 14.12.2026)
+
+Entscheidung des Nutzers (OPL P23). Kopien von `scoring.ts` und `scanner-evaluation.ts` aus valueapp-cf#236.
+
+- **Befund** (1.341 Titel): Offene Bewertungskennzahlen fallen aus der Kategorie, der Rest wird neu gewichtet. Bei nur
+  einer verbliebenen Kennzahl (22 Titel, meist KBV) lag der Value-Score im Median bei 100.
+- **Regel:** Die Kategorie zählt nur mit mindestens 3 von 5 Kennzahlen (schlechteste Note zählt als vorhanden), sonst
+  offen mit Grund und nicht im Firmenprofil. „kauf“ setzt sie voraus.
+- **Probelauf** (1.342 Titel, Eingaben aus Lauf 49255435667, gegen main): 115 Kategorien offen, Firmenprofil dort im
+  Median −6. 15 Urteile, davon kauf → beobachten III.L, INDU-C.ST, INVE-B.ST, LEG.DE; kauf → meiden PAH3.DE.
+

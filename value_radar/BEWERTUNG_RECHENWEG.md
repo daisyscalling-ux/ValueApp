@@ -2697,6 +2697,40 @@ Entscheidung des Nutzers nach Prüfung von KION. Code in `risk_precompute/src/li
 - **Grenze:** Die Python-Reihe `fcf_reihe` (nur Anzeige) nutzt weiter `cf_free_cash_flow`.
 - Details in `valueapp-cf/RISIKOSCORE.md`, Version 0.15.
 
+## Schutzregel: Ausnahme bei ausgefallenem Buchwert (korrektur_schutz_kbv_ausfall_v1, 14.12.2026)
+
+Entscheidung des Nutzers nach dem Vergleich mit dem Python-Dashboard (Micron: Streamlit 831 $, App 515 $).
+
+**Zerlegung Micron** (Kurs 756,75 $):
+
+| Schritt | Streamlit (`valuation.py`) | App |
+|---|---|---|
+| EV/EBITDA (Multiple 8,5) | 849 (EBITDA 108,8 Mrd, Gipfel) | 496 (EBITDA 62,3 Mrd zur Zyklusmitte) |
+| Ertragswert | 453 | 230 |
+| Buchwert | KBV 1,8 → 220, verworfen | KBV 0,82 → 100, verworfen |
+| Analystenziel | 1.418 | 1.421 |
+| Fair Value | 831 | ohne Zyklusmitte 808, mit 648, nach Schutzregel 515 |
+
+Kein Rechenfehler. Die Schutzregel `zyklus_korrektur_schutz_v1` hielt 515 fest, weil das Verwerfen des Buchwerts den Wert hob. Der Vergleichswert beruht aber auf dem festen KBV 1,8, das `kbv_zyklus_v1` als zu hoch verworfen hat.
+
+**Regel:** Bei Zyklikern entfällt der Schutz, wenn alle drei Bedingungen gelten:
+
+1. Nur der Buchwert wurde gesenkt.
+2. Der Buchwert fehlt im Kern.
+3. Mindestens `KBV_AUSFALL_MIN_TRAGEND = 2` eigene Methoden (ohne Analystenziel) tragen mit mindestens halbem Gewicht.
+
+Wurde auch EV/EBITDA über den Abschreibungsfaktor gesenkt, gilt der Schutz unverändert. Kennzeichnung: `fv_korrektur_schutz.kbv_ausfall` (Methode, tragende Methoden).
+
+**Verworfen:** Den Buchwert im Vergleichslauf gar nicht zurückzusetzen. Das änderte 70 Fair Values, darunter LITE +167 % und ECHO +49 %, bei denen nur das Analystenziel übrig bliebe.
+
+**Probelauf** (1.342 Titel, gegen main):
+
+- 9 Fair Values steigen, Median +11 %: MU, EBAY, AKRBP.OL, NDX1.DE, ROCK-B.CO, NKT.CO, EQNR.OL, EDV.L, SMIN.L.
+- Urteile und Composite ändern sich nicht. Der Quantum ändert sich bei 7 Titeln.
+- 66 Zykliker bleiben geschützt.
+
+**Grenze:** Streamlit rechnet weiter mit Gipfel-EBITDA und festem KBV 1,8. Die Werte beider Oberflächen sind bei Zyklikern nicht vergleichbar.
+
 ## „kauf“ nur mit Gegenprobe ohne Kursanker (kauf_gegenprobe_v1, 14.12.2026)
 
 Entscheidung des Nutzers (OPL P08). Kopie von `scanner-evaluation.ts` aus valueapp-cf#235.

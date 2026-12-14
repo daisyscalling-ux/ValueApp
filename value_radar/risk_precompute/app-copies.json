@@ -196,7 +196,7 @@
   {
    "app": "src/lib/valuation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/valuation.ts",
-   "sha256": "817110052322f6376555c15377dc809dd640e8a82eb3b780716228c8a42f25a7"
+   "sha256": "3251fad9034446c6aba2c9513ab32f916643af58a834aebbe4d7bbde24868c48"
   },
   {
    "app": "src/lib/value-inputs.ts",

@@ -1102,8 +1102,18 @@ export function kbvZyklus(fund: Fund, heute = new Date()): KbvZyklus {
  *  Shin-Etsu × 2,35, Micron 517 → 650 $). Wie bei der Zyklusmitte: Senken die Korrekturen nur, gilt höchstens der Fair Value
  *  ohne sie (KBV fest 1,8, Faktor 1); heben sie nur an, mindestens dieser. Bei gemischter Richtung kein Schutz (gekennzeichnet). */
 export const KORREKTUR_SCHUTZ_METHOD = "zyklus_korrektur_schutz_v1", KORREKTUR_SCHUTZ_FINANZ_METHOD = "finanz_korrektur_schutz_v1";
+/** Ausnahme bei ausgefallenem Buchwert (korrektur_schutz_kbv_ausfall_v1, seit 14.12.2026, Entscheidung des Nutzers). Befund
+ *  14.12.: Micron 515 $ statt 648 $, weil das begründete KBV 0,82 den Buchwert aus dem Kern warf und die Schutzregel deshalb
+ *  den Vergleichswert mit dem festen KBV 1,8 festhielt, das kbv_zyklus_v1 gerade als zu hoch verworfen hat. Jetzt entfällt der
+ *  Schutz bei Zyklikern, wenn (1) nur der Buchwert gesenkt wurde, (2) er im Kern fehlt und (3) mindestens
+ *  KBV_AUSFALL_MIN_TRAGEND eigene Methoden (ohne Analystenziel) mit mindestens halbem Gewicht tragen. Bedingung 3 hält den
+ *  Bandeffekt vom 13.12. fern: Bleibt fast nur das Analystenziel, gilt der Schutz weiter (Probelauf 14.12.: LITE +167 %,
+ *  ECHO +49 % ohne sie). Wurde auch EV/EBITDA (Abschreibungsfaktor) gesenkt, gilt der Schutz unverändert. */
+export const KBV_AUSFALL_METHOD = "korrektur_schutz_kbv_ausfall_v1", KBV_AUSFALL_MIN_TRAGEND = 2;
 export type KorrekturSchutz = { methode: typeof KORREKTUR_SCHUTZ_METHOD | typeof KORREKTUR_SCHUTZ_FINANZ_METHOD; richtung: "senkt" | "hebt" | "gemischt" | "keine";
-  fv_ohne: number | null; geschuetzt: boolean; gesenkt: string[]; angehoben: string[] };
+  fv_ohne: number | null; geschuetzt: boolean; gesenkt: string[]; angehoben: string[];
+  /** Ausnahme KBV_AUSFALL_METHOD: Schutz entfiel; tragend = eigene Methoden mit mindestens halbem Gewicht. */
+  kbv_ausfall?: { methode: typeof KBV_AUSFALL_METHOD; tragend: string[] } | null };
 
 export function multiplePb(fund: Fund, preset: Playbook = "quality"): number | null {
   let bvps = fund.book_value_ps;
@@ -1568,8 +1578,14 @@ export function fairValue(
     const richtung: KorrekturSchutz["richtung"] = gesenkt.length && angehoben.length ? "gemischt" : gesenkt.length ? "senkt" : angehoben.length ? "hebt" : "keine";
     const ohne = roh.fair_value;
     let geschuetzt = false;
-    if (fv !== null && ohne !== null && ((richtung === "senkt" && fv > ohne) || (richtung === "hebt" && fv < ohne))) { fv = ohne; geschuetzt = true; }
-    korrekturSchutz = { methode: preset === "financial" ? KORREKTUR_SCHUTZ_FINANZ_METHOD : KORREKTUR_SCHUTZ_METHOD, richtung, fv_ohne: ohne, geschuetzt, gesenkt, angehoben };
+    const verletzt = fv !== null && ohne !== null && ((richtung === "senkt" && fv > ohne) || (richtung === "hebt" && fv < ohne));
+    // Ausnahme korrektur_schutz_kbv_ausfall_v1: nur der Buchwert gesenkt, aus dem Kern gefallen, eigene Methoden tragen.
+    const tragendEigen = Object.keys(core).filter((k) => k !== "analyst" && k !== "fallback" && faktoren[k] >= 0.5);
+    const kbvAusfall = verletzt && preset === "cyclical" && richtung === "senkt" && gesenkt.length === 1 && gesenkt[0] === "pb"
+      && !("pb" in core) && tragendEigen.length >= KBV_AUSFALL_MIN_TRAGEND
+      ? { methode: KBV_AUSFALL_METHOD as typeof KBV_AUSFALL_METHOD, tragend: tragendEigen } : null;
+    if (verletzt && !kbvAusfall) { fv = ohne; geschuetzt = true; }
+    korrekturSchutz = { methode: preset === "financial" ? KORREKTUR_SCHUTZ_FINANZ_METHOD : KORREKTUR_SCHUTZ_METHOD, richtung, fv_ohne: ohne, geschuetzt, gesenkt, angehoben, kbv_ausfall: kbvAusfall };
   }
   const ohneAnalyst = Object.entries(raw).filter(([k]) => k !== "analyst").map(([, v]) => v);
   const streuung = ohneAnalyst.length >= 2 ? Math.max(...ohneAnalyst) / Math.min(...ohneAnalyst) : null;

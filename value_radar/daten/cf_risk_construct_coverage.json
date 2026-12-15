@@ -2,13 +2,13 @@
  "schema": 1,
  "method": "offline-input-availability-v2",
  "constructVersion": "0.16",
- "generatedAt": "2026-12-14T19:54:55.635577+00:00",
+ "generatedAt": "2026-12-15T00:40:17.826310+00:00",
  "listings": 1342,
  "overallAverageWeight": {
   "filled": 81.5,
-  "missing": 1.6,
+  "missing": 1.7,
   "app_only": 14.2,
-  "by_design": 2.7
+  "by_design": 2.6
  },
  "profiles": {
   "bank": {
@@ -81,11 +81,11 @@
     },
     "Finanzielle Verwundbarkeit": {
      "weight": 25,
-     "filled": 24.88,
-     "missing": 0.12,
+     "filled": 24.78,
+     "missing": 0.22,
      "app_only": 0.0,
      "by_design": 0.0,
-     "filledShareOfMeasurable": 0.995
+     "filledShareOfMeasurable": 0.991
     },
     "Umfeldstress": {
      "weight": 15,
@@ -97,11 +97,11 @@
     },
     "Bewertungsrisiko": {
      "weight": 15,
-     "filled": 9.31,
-     "missing": 0.69,
+     "filled": 9.35,
+     "missing": 0.65,
      "app_only": 5.0,
      "by_design": 0.0,
-     "filledShareOfMeasurable": 0.931
+     "filledShareOfMeasurable": 0.935
     },
     "Wettbewerbsanfälligkeit": {
      "weight": 15,
@@ -116,8 +116,8 @@
   "insurer": {
    "listings": 54,
    "averageWeight": {
-    "filled": 59.8,
-    "missing": 1.3,
+    "filled": 60.0,
+    "missing": 1.1,
     "app_only": 10.0,
     "by_design": 28.9
    },
@@ -148,11 +148,11 @@
     },
     "Bewertungsrisiko": {
      "weight": 15,
-     "filled": 8.89,
-     "missing": 1.11,
+     "filled": 9.07,
+     "missing": 0.93,
      "app_only": 5.0,
      "by_design": 0.0,
-     "filledShareOfMeasurable": 0.889
+     "filledShareOfMeasurable": 0.907
     },
     "Wettbewerbsanfälligkeit": {
      "weight": 15,
@@ -167,10 +167,10 @@
   "specialist_financial": {
    "listings": 74,
    "averageWeight": {
-    "filled": 70.5,
-    "missing": 5.0,
+    "filled": 69.4,
+    "missing": 6.6,
     "app_only": 10.0,
-    "by_design": 14.5
+    "by_design": 14.1
    },
    "blocks": {
     "Kursrisiko": {
@@ -183,11 +183,11 @@
     },
     "Finanzielle Verwundbarkeit": {
      "weight": 25,
-     "filled": 17.97,
-     "missing": 2.57,
+     "filled": 16.82,
+     "missing": 4.12,
      "app_only": 0.0,
-     "by_design": 4.46,
-     "filledShareOfMeasurable": 0.875
+     "by_design": 4.05,
+     "filledShareOfMeasurable": 0.803
     },
     "Umfeldstress": {
      "weight": 15,
@@ -222,14 +222,39 @@
    "block": "Bewertungsrisiko",
    "metric": "Erwartungslücke Reverse DCF",
    "weight": 10,
-   "missingListings": 78,
-   "filledListings": 1049,
-   "weightedGap": 780,
+   "missingListings": 73,
+   "filledListings": 1054,
+   "weightedGap": 730,
    "reasons": {
     "Währungskonflikt: Stammaktie, Aktienbasis noch nicht in der Abschlussdatei": 59,
-    "Kein positiver Cashflow und kein positives EV/EBITDA": 14,
+    "Kein positiver Cashflow und kein positives EV/EBITDA": 9,
     "Währungskonflikt: ADR oder unklare Aktienbasis": 4,
     "Kein positiver Cashflow und weniger als drei Peers mit EV/EBITDA": 1
+   }
+  },
+  {
+   "profile": "specialist_financial",
+   "block": "Finanzielle Verwundbarkeit",
+   "metric": "Nettofinanzschulden / Eigenkapital",
+   "weight": 15,
+   "missingListings": 17,
+   "filledListings": 37,
+   "weightedGap": 255,
+   "reasons": {
+    "Eigenkapital, Schulden, Kasse oder Bilanzsumme fehlen oder Währungskonflikt": 17
+   }
+  },
+  {
+   "profile": "corporate",
+   "block": "Finanzielle Verwundbarkeit",
+   "metric": "FCFF-Marge",
+   "weight": 10,
+   "missingListings": 22,
+   "filledListings": 1105,
+   "weightedGap": 220,
+   "reasons": {
+    "ROIC liefert keinen FCFF oder Umsatz (TTM)": 21,
+    "Cashflow, Investitionen oder Umsatz fehlen (Näherung über den Ersatzabschluss)": 1
    }
   },
   {
@@ -261,18 +286,6 @@
    }
   },
   {
-   "profile": "specialist_financial",
-   "block": "Finanzielle Verwundbarkeit",
-   "metric": "Nettofinanzschulden / Eigenkapital",
-   "weight": 15,
-   "missingListings": 10,
-   "filledListings": 42,
-   "weightedGap": 150,
-   "reasons": {
-    "Eigenkapital, Schulden, Kasse oder Bilanzsumme fehlen oder Währungskonflikt": 10
-   }
-  },
-  {
    "profile": "corporate",
    "block": "Kursrisiko",
    "metric": "Volatilität",
@@ -298,19 +311,6 @@
     "Verkürzte Historie: größter Rückgang erst ab zwei Handelsjahren": 8,
     "Weniger als ein Handelsjahr (Neuemission)": 1,
     "Kennzahl in der Vorberechnung noch nicht vorhanden": 1
-   }
-  },
-  {
-   "profile": "corporate",
-   "block": "Finanzielle Verwundbarkeit",
-   "metric": "FCFF-Marge",
-   "weight": 10,
-   "missingListings": 10,
-   "filledListings": 1117,
-   "weightedGap": 100,
-   "reasons": {
-    "ROIC liefert keinen FCFF oder Umsatz (TTM)": 9,
-    "Cashflow, Investitionen oder Umsatz fehlen (Näherung über den Ersatzabschluss)": 1
    }
   },
   {
@@ -362,28 +362,27 @@
    }
   },
   {
-   "profile": "insurer",
-   "block": "Bewertungsrisiko",
-   "metric": "Erwartungslücke Eigenkapitalrendite",
-   "weight": 10,
-   "missingListings": 6,
-   "filledListings": 48,
-   "weightedGap": 60,
-   "reasons": {
-    "Währungskonflikt: Stammaktie, Aktienbasis noch nicht in der Abschlussdatei": 5,
-    "KBV fehlt oder unplausibel": 1
-   }
-  },
-  {
    "profile": "specialist_financial",
    "block": "Finanzielle Verwundbarkeit",
    "metric": "Eigenkapitalrendite",
    "weight": 10,
-   "missingListings": 4,
-   "filledListings": 70,
-   "weightedGap": 40,
+   "missingListings": 5,
+   "filledListings": 69,
+   "weightedGap": 50,
    "reasons": {
-    "Jahresergebnis oder Eigenkapital fehlt": 4
+    "Jahresergebnis oder Eigenkapital fehlt": 5
+   }
+  },
+  {
+   "profile": "insurer",
+   "block": "Bewertungsrisiko",
+   "metric": "Erwartungslücke Eigenkapitalrendite",
+   "weight": 10,
+   "missingListings": 5,
+   "filledListings": 49,
+   "weightedGap": 50,
+   "reasons": {
+    "Währungskonflikt: Stammaktie, Aktienbasis noch nicht in der Abschlussdatei": 5
    }
   },
   {

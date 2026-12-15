@@ -2672,6 +2672,48 @@ Neues Scannerfeld `eps_forward_basis` (FELDER in `ts_bewertung.py`).
 
 Regeln und Tests stehen in valueapp-cf `FORTSCHRITT.md` (14.12.2026) und `tests/konsens-quartalsbasis.test.mjs`.
 
+## Abgeleitetes Quartals-EPS für die Konsensbasis (quartal_eps_aus_gewinn_v1, 15.12.2026, Entscheidung des Nutzers)
+
+**Befund** (Universum 15.12., 02:51 UTC): 88 Titel hatten kein Prognose-EPS, weil die Gewinnbasis der letzten vier Quartale nicht prüfbar war (P12).
+
+| Ursache | Titel | Umgang |
+|---|---|---|
+| Quartal vorhanden, Yahoo liefert kein verwässertes EPS, nur den Gewinn | 33 | jetzt Ableitung |
+| jüngstes Quartal noch nicht in der Quartals-GuV (Verzug) | 12 | löst sich mit dem nächsten Abruf |
+| keine Quartalszahlen (fast nur London, Paris, Schweiz: Halbjahresberichter) | 40 | offen, keine freie Quelle |
+| Gewinn der letzten vier Quartale ≤ 0 | 3 | offen |
+
+**Regel:** Fehlt das EPS eines Quartals, gilt Quartalsgewinn der Stammaktionäre ÷ verwässerte Aktienzahl des letzten Jahresabschlusses. Das gilt nur für die Prüfung der Gewinnbasis, nie für KGV oder Fair Value. Bedingungen:
+
+| Bedingung | Wert |
+|---|---|
+| Gewinn ÷ Aktienzahl trifft das Jahres-EPS | ±2 % |
+| Jahresabschluss höchstens | 456 Tage alt |
+| gleiche Währung von Abschluss und Quartalen | ja |
+| kein Split seit Beginn des ältesten Quartals (oder seit dem Abschluss) | ja, ungültiges Split-Datum sperrt |
+| kein offener Befund der Split-Prüfung | ja |
+| Gegenprobe: mindestens ein Quartal im Fenster mit geliefertem EPS, jedes trifft die Ableitung | ±10 % (Bezug mindestens Jahres-EPS ÷ 4) |
+
+Die abgeleiteten Quartale stehen maschinenlesbar in `eps_forward_basis.eps_abgeleitet` und im Hinweistext der Einzelanalyse. Der Exporter speichert dafür `net_income_common` je Quartal.
+
+**Genauigkeit** (alle 644 Quartale von 312 Titeln, bei denen Yahoo EPS und Gewinn liefert): Abweichung der Ableitung im Median 0,7 %, P90 3,7 %, P95 6,3 %. Die Ausreißer über 33 % (12 Quartale) haben zwei Ursachen: Splits (5802.T, 5803.T, 6861.T, 8267.T, die Split-Sperre greift) und mehrere Aktiengattungen oder Fehler im Yahoo-EPS (SRT3.DE, FE, 9503.T, 543A.T, 6472.T, 6762.T). Deshalb gibt es die Gegenprobe; ohne sie wäre Sartorius (geliefert 0,96 gegen abgeleitet 0,42) durchgerutscht.
+
+**Probelauf** (Eingaben des Laufs 49397775314, Uhr fest auf 02:51 UTC, Quartalsgewinne für die 361 betroffenen Titel einmalig abgerufen; ohne Gewinne ist das Ergebnis bei allen 1.342 Titeln gleich main):
+
+| Ergebnis für die 33 Titel | Titel |
+|---|---|
+| Prognose gilt neu | 10: 3405.T, 6981.T, 7011.T, 7211.T, ADM, CVS, FIS, HUM, KGX.DE, VNA.DE |
+| offen: dauerhaft bereinigte Basis | 9: DIM.PA, DSV.CO, EVK.DE, LEG.DE, LTMC.MI, R3NK.DE, RHM.DE, ZAL.DE, ZBH |
+| offen: Konsens über dem Dreifachen des Quartals-Ist | 2 |
+| offen: Ableitung gesperrt (Gegenprobe fehlt 2, verfehlt 2, Jahres-EPS nicht getroffen 2, Jahres-EPS offen 1) | 7 |
+| unverändert offen: jüngstes Quartal fehlt in der Quartals-GuV (8630.T, AKE.PA, IFX.DE), Analysten-Ist fehlt (HAG.DE), Gewinn Q4 2025 fehlt (MRL.MC) | 5 |
+
+Dazu bekommen 4 Titel mit schon gültiger Prognose einen neuen Hinweis zur bereinigten Basis (ADEN.SW, AIG, RWE.DE, XYZ; `scoreContribution: 0`). Kein Urteil wechselt. Composite steigt bei ADM 19 → 37 und 7011.T 35 → 42, weil die Bewertungskategorie erst mit der Prognose die Mindestabdeckung erreicht. Ein Fair Value ändert sich: Vonovia 39,49 → 25,24. Ursache ist nicht die Genauigkeit der Ableitung (abgeleitet nur Q4 2025, die drei Gegenproben passen), sondern dass mit dem vierten Quartal die bestehende Regel `konsens_quartalsbasis_v1` greift, knapp an der Grenze (×0,752 bei Grenze ×0,752). Danach gilt der bereinigte Konsens 1,76 €, das Forward-KGV kommt hinzu, und der Korrektur-Schutz greift.
+
+**Verzerrung:** Die Ableitung macht Titel nur prüfbar; das Ergebnis kann „gültig“ oder „offen“ sein (10 gegen 18 im Probelauf). Abweichungen der Jahres-Aktienzahl von der Quartals-Aktienzahl (Rückkäufe, Ausgaben) liegen meist unter 5 % und damit weit innerhalb der Toleranz ×1,33 der Basisprüfung. Halbjahresberichter bleiben offen; das trifft systematisch London und Paris.
+
+**Grenzen:** Die Grenze ×1,33 der Basisprüfung ist nicht kalibriert; Titel nahe der Grenze (Vonovia) können zwischen offen und gültig wechseln. Bis der nächste fundamentals-daily `net_income_common` schreibt, wirkt die Regel nicht. Die Regelkennung des Vorwärtstests steigt auf `bewertung_15_12_2026`.
+
 ## Reverse DCF mit dem Zins des DCF (reverse_dcf_abstand_v1, 14.12.2026)
 
 **Entscheidung des Nutzers:** Der Reverse DCF zinst mit `dcfZins` ab, also mit demselben Zins wie der DCF. Der Abstand zum Endwachstum ist 4,5 statt 4 Pp. Erwartungslücke `reverse_dcf_minus_revenue_growth_v3`, Konstrukt 0.14.

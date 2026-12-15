@@ -202,7 +202,8 @@ class RegelKennung(unittest.TestCase):
         self.assertEqual(ft.fv_regeln('2026-12-14 20:24 UTC'), 'bewertung_14_12_2026')
         self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'aktuell', 'stand': '2026-12-14 00:04 UTC'}), 'aktuell_vor_14_12_2026')
         self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'aktuell', 'stand': '2026-11-28 05:16 UTC'}), 'aktuell_vor_29_11_2026')
-        self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'aktuell', 'stand': '2026-12-15 00:30 UTC'}), 'aktuell')
+        self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'aktuell', 'stand': '2026-12-15 00:30 UTC'}), 'aktuell_vor_15_12_2026')
+        self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'aktuell', 'stand': '2026-12-16 00:30 UTC'}), 'aktuell')
 
     def test_kennung_der_zeilen(self):
         z = lambda **k: dict(zeile('NYSE:A', 100, 80, 120), **k)
@@ -219,8 +220,10 @@ class RegelKennung(unittest.TestCase):
         s = ft.schnappschuss(u, 'x', 'aktuell')
         self.assertEqual((s['fv_regeln'], s['fv_regeln_quelle']), ('stetig_ausreisser_v1', 'zeile'))
         self.assertEqual(ft.kohorte_von(s), 'aktuell_vor_14_12_2026', 'Lauf mit altem Code nach dem Schnitt bleibt in der alten Reihe')
-        s2 = ft.schnappschuss(universum('2026-12-15 00:30 UTC', {}, [dict(zeile('NYSE:A', 100, 80, 120), fv_regeln='bewertung_14_12_2026')]), 'x', 'aktuell')
+        s2 = ft.schnappschuss(universum('2026-12-16 00:30 UTC', {}, [dict(zeile('NYSE:A', 100, 80, 120), fv_regeln='bewertung_15_12_2026')]), 'x', 'aktuell')
         self.assertEqual(ft.kohorte_von(s2), 'aktuell')
+        s3 = ft.schnappschuss(universum('2026-12-16 00:30 UTC', {}, [dict(zeile('NYSE:A', 100, 80, 120), fv_regeln='bewertung_14_12_2026')]), 'x', 'aktuell')
+        self.assertEqual(ft.kohorte_von(s3), 'aktuell_vor_15_12_2026', 'Lauf vor dem Merge bleibt trotz spaeterer Zeit in seiner Reihe')
         r = zeile('NYSE:A', 100, 80, 120)
         self.assertNotEqual(ft.fingerabdruck(r, s['stand'], 'stetig_ausreisser_v1')[1], ft.fingerabdruck(r, s['stand'], 'bewertung_14_12_2026')[1])
 

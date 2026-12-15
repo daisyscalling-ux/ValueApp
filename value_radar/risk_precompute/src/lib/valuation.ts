@@ -245,7 +245,8 @@ export function dataCyclical(fund: Fund): boolean {
  *  Seit dem 29.11. landeten 31 Fair-Value-Änderungen in derselben Reihe, weil die Trennung nur über eine Zeitliste lief, die
  *  von Hand nachgezogen werden musste. Bei jeder Änderung an Fair Value oder 12M-Ziel neuen Namen vergeben und in FV_REGELN
  *  der Pipeline eintragen; ein Test der Pipeline prüft, dass beide übereinstimmen. */
-export const FV_REGELN_VERSION = "bewertung_14_12_2026";
+// 15.12.2026: bewertung_15_12_2026 (quartal_eps_aus_gewinn_v1: abgeleitetes Quartals-EPS in der Prüfung der Konsensbasis).
+export const FV_REGELN_VERSION = "bewertung_15_12_2026";
 export const ZYKLUS_MITTE_METHODE = "zyklus_mitte_v1", ZYKLUS_REIHE_METHODE = "zyklus_jahresreihe_v1";
 /** Höchstens so viele Jahre im Schnitt, mindestens ZM_MIN_JAHRE; jüngstes Jahr höchstens ZM_MAX_ALTER Jahre alt. */
 export const ZM_JAHRE = 5, ZM_MIN_JAHRE = 4, ZM_MAX_ALTER = 2;

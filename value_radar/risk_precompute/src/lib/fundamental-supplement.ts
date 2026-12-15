@@ -375,20 +375,65 @@ export const FORWARD_MIN_ANALYSTS=3, FORWARD_MAX_FACTOR=2, ESTIMATE_MAX_AGE_DAYS
 // ROCK). Die Prognose bleibt offen wie zuvor (Identität vor Inhalt); es ändert sich nur der Grund.
 export const KONSENS_WAEHRUNG_FAKTOR=2;
 export const QUARTAL_BASIS_METHOD='konsens_quartalsbasis_v1', QUARTAL_BASIS_MAX=1.33, QUARTAL_MAX_AGE_DAYS=45, QUARTAL_MAX_END_DAYS=200;
-export function quartalsBasis(s:Row|null|undefined,now=Date.now()):{verhaeltnis:number,bereinigt:number,berichtet:number,quartale:string[]}|{grund:string}{
+/**
+ * Abgeleitetes Quartals-EPS (quartal_eps_aus_gewinn_v1, seit 15.12.2026, Entscheidung des Nutzers „Ableiten“).
+ * Yahoo lässt das verwässerte Quartals-EPS bei 33 Titeln leer (v. a. JP, US, DE) und liefert nur den Gewinn der
+ * Stammaktionäre. Fehlt das EPS eines Quartals, gilt Quartalsgewinn ÷ verwässerte Aktienzahl des letzten Jahresabschlusses,
+ * nur für die Prüfung der Gewinnbasis (nie für KGV oder Fair Value) und nur wenn:
+ * – der Jahresabschluss Gewinn, EPS und Aktienzahl hat und Gewinn ÷ Aktienzahl das Jahres-EPS auf ±QUARTAL_EPS_TOLERANZ trifft;
+ * – Abschluss und Quartale dieselbe Währung haben und der Abschluss höchstens QUARTAL_EPS_ABSCHLUSS_MAX_TAGE alt ist;
+ * – kein Split seit Beginn des ältesten verwendeten Quartals (oder seit dem Abschluss, falls früher) und kein offener
+ *   Befund der Split-Prüfung;
+ * – Gegenprobe: Mindestens ein Quartal desselben Vier-Quartals-Fensters hat geliefertes EPS und Gewinn, und die Ableitung
+ *   trifft jedes solche Quartal auf ±QUARTAL_EPS_GEGENPROBE (Bezug: der größere Wert aus |EPS| und |Jahres-EPS| ÷ 4, damit
+ *   Quartale nahe null nicht sperren). Probelauf 15.12.: Median-Abweichung 0,7 %, P90 3,7 % über 644 Quartale; ohne
+ *   Gegenprobe wäre Sartorius (Vorzugsaktien, geliefert 0,96 gegen abgeleitet 0,42) durchgerutscht.
+ * Die abgeleiteten Quartale werden im Ergebnis genannt und in der Einzelanalyse gekennzeichnet.
+ */
+export const QUARTAL_EPS_METHOD='quartal_eps_aus_gewinn_v1', QUARTAL_EPS_TOLERANZ=0.02, QUARTAL_EPS_ABSCHLUSS_MAX_TAGE=456, QUARTAL_EPS_GEGENPROBE=0.1;
+type QuartalsBasis={verhaeltnis:number,bereinigt:number,berichtet:number,quartale:string[],abgeleitet:string[]};
+function aktienzahlFuerQuartale(s:Row,qi:Row,quartale:string[],now:number,proben:{eps:number,gewinn:number}[]):{aktien:number}|{grund:string}{
+ const a=s?.annual,f=a?.fields??{},sh=f.weighted_shares,ni=f.net_income,eps=f.eps_trailing,ende=Date.parse(String(a?.end??''));
+ if(!finite(sh)||sh<=0||!finite(ni)||!finite(eps)||eps===0||!Number.isFinite(ende))return {grund:'Jahresabschluss ohne Gewinn, EPS oder Aktienzahl'};
+ if(Math.abs(ni/sh-eps)>Math.abs(eps)*QUARTAL_EPS_TOLERANZ)return {grund:'Gewinn ÷ Aktienzahl trifft das Jahres-EPS nicht'};
+ if(a.currency!==qi.currency)return {grund:'Währung von Abschluss und Quartalen verschieden'};
+ if(now-ende>QUARTAL_EPS_ABSCHLUSS_MAX_TAGE*DAY)return {grund:'Jahresabschluss zu alt'};
+ if(splitEpsOffen(s))return {grund:'Split-Prüfung offen'};
+ const aeltestes=Math.min(...quartale.map(q=>Date.parse(q)))-92*DAY,ab=Math.min(aeltestes,ende);
+ if((Array.isArray(s.splits)?s.splits:[]).some((x:Row)=>{const t=Date.parse(String(x?.date??''));return !Number.isFinite(t)||(t>ab&&t<=now);}))return {grund:'Split im Zeitraum'};
+ if(!proben.length)return {grund:'kein Quartal mit geliefertem EPS zur Gegenprobe'};
+ const bezug=Math.abs(eps)/4;
+ if(proben.some(p=>Math.abs(p.gewinn/sh-p.eps)>QUARTAL_EPS_GEGENPROBE*Math.max(Math.abs(p.eps),bezug)))return {grund:'Gegenprobe am gelieferten Quartals-EPS verfehlt (z. B. mehrere Aktiengattungen)'};
+ return {aktien:sh};
+}
+export function quartalsBasis(s:Row|null|undefined,now=Date.now()):QuartalsBasis|{grund:string}{
  const su=s?.surprises,qi=s?.quartal_ist;
  if(!su||su.method!=='yahoo_earnings_history_v1'||!su.usable||!qi||qi.method!=='yahoo_quarterly_actuals_v1'||!qi.usable)return {grund:'Quartalszahlen fehlen'};
  if(!age(su.as_of,now,QUARTAL_MAX_AGE_DAYS*DAY)||!age(qi.as_of,now,QUARTAL_MAX_AGE_DAYS*DAY))return {grund:'Quartalszahlen veraltet'};
- const ist=new Map<string,number>();
- for(const q of (Array.isArray(qi.quartale)?qi.quartale:[]))if(typeof q?.quarter_end==='string'&&finite(q.eps_diluted))ist.set(q.quarter_end,q.eps_diluted);
+ const ist=new Map<string,number>(),gewinn=new Map<string,number>();
+ for(const q of (Array.isArray(qi.quartale)?qi.quartale:[])){
+  if(typeof q?.quarter_end!=='string')continue;
+  if(finite(q.eps_diluted))ist.set(q.quarter_end,q.eps_diluted);
+  if(finite(q.net_income_common))gewinn.set(q.quarter_end,q.net_income_common);
+ }
  const qs=(Array.isArray(su.quarters)?su.quarters:[]).filter((q:Row)=>typeof q?.quarter_end==='string'&&Number.isFinite(Date.parse(q.quarter_end))).sort((a:Row,b:Row)=>Date.parse(b.quarter_end)-Date.parse(a.quarter_end)).slice(0,4);
- if(qs.length<4||qs.some((q:Row)=>!finite(q.eps_actual)||!ist.has(q.quarter_end)))return {grund:'keine vier Quartale mit bereinigtem und berichtetem EPS'};
+ if(qs.length<4||qs.some((q:Row)=>!finite(q.eps_actual)||!(ist.has(q.quarter_end)||gewinn.has(q.quarter_end))))return {grund:'keine vier Quartale mit bereinigtem und berichtetem EPS'};
+ const abgeleitet=qs.filter((q:Row)=>!ist.has(q.quarter_end)).map((q:Row)=>q.quarter_end as string);
+ if(abgeleitet.length){
+  const proben=qs.filter((q:Row)=>ist.has(q.quarter_end)&&gewinn.has(q.quarter_end)).map((q:Row)=>({eps:ist.get(q.quarter_end) as number,gewinn:gewinn.get(q.quarter_end) as number}));
+  const az=aktienzahlFuerQuartale(s as Row,qi,qs.map((q:Row)=>q.quarter_end),now,proben);
+  if('grund' in az)return {grund:`keine vier Quartale mit bereinigtem und berichtetem EPS; Ableitung aus dem Quartalsgewinn nicht möglich: ${az.grund}`};
+  for(const e of abgeleitet)ist.set(e,(gewinn.get(e) as number)/az.aktien);
+ }
  if(!age(qs[0].quarter_end,now,QUARTAL_MAX_END_DAYS*DAY))return {grund:'jüngstes Quartal zu alt'};
  const bereinigt=qs.reduce((x:number,q:Row)=>x+q.eps_actual,0),berichtet=qs.reduce((x:number,q:Row)=>x+(ist.get(q.quarter_end) as number),0);
  if(!(bereinigt>0)||!(berichtet>0))return {grund:'Gewinn der letzten vier Quartale ≤ 0'};
- return {verhaeltnis:bereinigt/berichtet,bereinigt,berichtet,quartale:qs.map((q:Row)=>q.quarter_end)};
+ return {verhaeltnis:bereinigt/berichtet,bereinigt,berichtet,quartale:qs.map((q:Row)=>q.quarter_end),abgeleitet};
 }
 const zahl=(x:number,d=2)=>x.toLocaleString('de-DE',{maximumFractionDigits:d,minimumFractionDigits:d});
+// quartal_eps_aus_gewinn_v1: Kennzeichnung abgeleiteter Quartale (maschinenlesbar und als Text).
+const ableitung=(qb:QuartalsBasis)=>qb.abgeleitet.length?{eps_abgeleitet:{method:QUARTAL_EPS_METHOD,quartale:qb.abgeleitet}}:{};
+const ableitungText=(qb:QuartalsBasis)=>qb.abgeleitet.length?`. Berichtetes EPS für ${qb.abgeleitet.join(', ')} abgeleitet (Quartalsgewinn ÷ verwässerte Aktienzahl des letzten Jahresabschlusses, ${QUARTAL_EPS_METHOD}), weil die Quelle es nicht liefert`:'';
 export function applyForwardEstimate(f:Row,s:Row|null|undefined,now=Date.now(),symbol?:string|null):void{
  delete f.eps_forward_no_profit;delete f.eps_forward_basis;
  const open=(reason:string)=>{delete f.eps_forward;delete f.eps_forward_estimate;delete f.eps_forward_check;f.eps_forward_source=null;f.eps_forward_method=null;f.eps_forward_status=reason;};
@@ -442,15 +487,15 @@ export function applyForwardEstimate(f:Row,s:Row|null|undefined,now=Date.now(),s
    // Konsens gegen das bereinigte Ist der letzten vier Quartale (gleiche Quelle und Währung wie die Schätzung).
    if(Math.max(ntm/qb.bereinigt,qb.bereinigt/ntm)>FORWARD_MAX_GROWTH)return open(`${basis}; Konsens mehr als das ${FORWARD_MAX_GROWTH}-Fache des bereinigten Ist der letzten vier Quartale`);
    check='quartale_gleiche_basis';
-   f.eps_forward_basis={method:QUARTAL_BASIS_METHOD,verhaeltnis:qb.verhaeltnis,quartale:qb.quartale,scoreContribution:0,
-    hinweis:`Prognose trotz Abweichung über Faktor ${FORWARD_MAX_FACTOR} zum Jahres-EPS übernommen: In den letzten vier Quartalen (bis ${qb.quartale[0]}) liegen bereinigter und berichteter Gewinn gleichauf (×${zahl(qb.verhaeltnis)}); die Abweichung im Geschäftsjahr gilt als Einmaleffekt`};
+   f.eps_forward_basis={method:QUARTAL_BASIS_METHOD,verhaeltnis:qb.verhaeltnis,quartale:qb.quartale,scoreContribution:0,...ableitung(qb),
+    hinweis:`Prognose trotz Abweichung über Faktor ${FORWARD_MAX_FACTOR} zum Jahres-EPS übernommen: In den letzten vier Quartalen (bis ${qb.quartale[0]}) liegen bereinigter und berichteter Gewinn gleichauf (×${zahl(qb.verhaeltnis)}); die Abweichung im Geschäftsjahr gilt als Einmaleffekt`+ableitungText(qb)};
   }
  }
  if(check!=='quartale_gleiche_basis'){
   // Hinweis bei gültiger Prognose, wenn die Analysten dauerhaft auf bereinigter Basis rechnen (nur Anzeige).
   const qb=quartalsBasis(s,now);
-  if(!('grund' in qb)&&qb.verhaeltnis>QUARTAL_BASIS_MAX)f.eps_forward_basis={method:QUARTAL_BASIS_METHOD,verhaeltnis:qb.verhaeltnis,quartale:qb.quartale,scoreContribution:0,
-   hinweis:`Bereinigte Gewinnbasis: In den letzten vier Quartalen (bis ${qb.quartale[0]}) liegt das Analysten-Ist beim ${zahl(qb.verhaeltnis)}-Fachen des berichteten Gewinns. Forward-KGV und PEG wirken dadurch günstiger als der berichtete Gewinn; zählt nicht in die Bewertung`};
+  if(!('grund' in qb)&&qb.verhaeltnis>QUARTAL_BASIS_MAX)f.eps_forward_basis={method:QUARTAL_BASIS_METHOD,verhaeltnis:qb.verhaeltnis,quartale:qb.quartale,scoreContribution:0,...ableitung(qb),
+   hinweis:`Bereinigte Gewinnbasis: In den letzten vier Quartalen (bis ${qb.quartale[0]}) liegt das Analysten-Ist beim ${zahl(qb.verhaeltnis)}-Fachen des berichteten Gewinns. Forward-KGV und PEG wirken dadurch günstiger als der berichtete Gewinn; zählt nicht in die Bewertung`+ableitungText(qb)};
  }
  f.eps_forward=value;f.eps_forward_method=FORWARD_METHOD;f.eps_forward_status=null;f.eps_forward_check=check;
  f.eps_forward_estimate={check,year_ago_eps:ya,weight_0y:Math.round(w0*1000)/1000,avg_0y:p0.avg,avg_1y:p1.avg,analysts_0y:p0.analysts,analysts_1y:p1.analysts,currency:e.currency,as_of:e.as_of,fiscal_end_0y:p0.fiscal_end,source_url:e.source_url};

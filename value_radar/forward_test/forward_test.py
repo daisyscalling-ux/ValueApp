@@ -57,7 +57,10 @@ FV_REGELN = [('2026-11-29T14:46:00+00:00', 'stetig_ausreisser_v1'),
              # Seit 14.12.2026 (fv_regeln_kennung_v1, Entscheidung des Nutzers): Schnitt nach dem letzten Merge des Tages
              # (20:23 UTC). Seit dem 29.11. waren 32 Commits an den Bewertungsdateien in derselben Reihe gelandet, weil diese Liste nicht
              # nachgezogen wurde. Der Name ist zugleich FV_REGELN_VERSION der App (valuation.ts), die der Scanner in jede Zeile schreibt.
-             ('2026-12-14T20:24:00+00:00', 'bewertung_14_12_2026')]
+             ('2026-12-14T20:24:00+00:00', 'bewertung_14_12_2026'),
+             # Seit 15.12.2026: quartal_eps_aus_gewinn_v1 (abgeleitetes Quartals-EPS in der Konsensbasis). Massgeblich ist die
+             # Kennung in den Zeilen; die Zeit gilt nur fuer Staende ohne Kennung (bis 15.12. 00:00).
+             ('2026-12-15T10:00:00+00:00', 'bewertung_15_12_2026')]
 FV_REGELN_VORHER = 'vor_29_11_2026'
 
 

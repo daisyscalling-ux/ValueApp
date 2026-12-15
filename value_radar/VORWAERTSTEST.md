@@ -209,3 +209,6 @@ Schnitt heute plus Kennung in der Zeile (`fv_regeln_kennung_v1`), kein Neustart,
   29.11. zusammen, also auch beide Reihen. Die Anpassung (nur neuester Regelstand) ist klein, aber eine eigene Methodenfrage.
 
 **Tests:** 6 neue, 2 angepasst (32 grün).
+
+## 15.12.2026 · Regelkennung bewertung_15_12_2026
+Die Ableitung des Quartals-EPS (`quartal_eps_aus_gewinn_v1`) ändert Prognosen und einen Fair Value (Vonovia). Deshalb neue Kennung `bewertung_15_12_2026` und neuer Eintrag in `FV_REGELN`. Die Zeit (15.12. 10:00 UTC) gilt nur für Stände ohne Kennung. Danach entscheidet die Kennung in den Zeilen. Der Stand vom 15.12. 00:00 heißt damit `aktuell_vor_15_12_2026`, eine Reihe mit 1 bis 2 Ständen. Ein Lauf mit dem alten Code nach der Zeit bleibt über seine Zeilenkennung in seiner Reihe. Tests: 32 grün (3 angepasst).

@@ -717,11 +717,14 @@ def quartal_ist(frame,info,ys,now=None):
   try:end=dt.datetime.fromisoformat(str(key).replace('Z','+00:00')).date()
   except ValueError:continue
   c=col or {};rev=number(c.get('Total Revenue'));eps=number(c.get('Diluted EPS'))
+  # Seit 15.12.2026 (quartal_eps_aus_gewinn_v1): auch der Gewinn der Stammaktionaere. Yahoo laesst das verwaesserte
+  # Quartals-EPS bei 33 Titeln leer (v. a. JP, US, DE) und liefert nur den Gewinn; die App leitet das EPS daraus ab.
+  ni=number(c.get('Net Income Common Stockholders'))
   # Yahoo laesst einzelne Werte leer (Amazon Q2 2026 ohne Umsatz). Das Quartal bleibt, der fehlende Wert ist None
   # (seit 30.11.2026; vorher fiel das Quartal weg und erzeugte eine scheinbare Halbjahresluecke bei 41 US-Titeln).
   if rev is not None and rev<=0:rev=None
-  if rev is None and eps is None:continue
-  out['quartale'].append({'quarter_end':end.isoformat(),'revenue':rev,'eps_diluted':eps})
+  if rev is None and eps is None and ni is None:continue
+  out['quartale'].append({'quarter_end':end.isoformat(),'revenue':rev,'eps_diluted':eps,'net_income_common':ni})
  out['quartale'].sort(key=lambda q:q['quarter_end'],reverse=True)
  if not out['currency']:out['reason']='Waehrung fehlt'
  elif not out['quartale']:out['reason']='Keine Quartalszahlen'
@@ -739,7 +742,7 @@ def quartale_zusammenfuehren(neu,alt):
  for q in neu.get('quartale') or []:
   a=je.get(q['quarter_end']) or {}
   # Leerer Wert im neuen Abruf, Wert im alten Stand desselben Quartals: uebernehmen und kennzeichnen.
-  felder=[k for k in ('revenue','eps_diluted') if q.get(k) is None and a.get(k) is not None]
+  felder=[k for k in ('revenue','eps_diluted','net_income_common') if q.get(k) is None and a.get(k) is not None]
   neue.append({**q,**{k:a[k] for k in felder},'ergaenzt_aus_vorstand':felder} if felder else q)
  alte=[{**q,'aus_vorstand':True} for q in alt.get('quartale') or [] if q.get('quarter_end') not in da]
  m={**neu,'quartale':sorted(neue+alte,key=lambda q:q['quarter_end'],reverse=True)[:QUARTAL_IST_MAX]}

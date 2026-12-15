@@ -58,6 +58,18 @@ class Ist(unittest.TestCase):
         self.assertIsNone(quartale_zusammenfuehren(None, {'method': 'x'}))
         self.assertIs(quartale_zusammenfuehren(neu, {**alt, 'currency': 'EUR'}), neu, 'andere Währung: nichts übernommen')
 
+    def test_gewinn_je_quartal(self):
+        """Seit 15.12.2026 (quartal_eps_aus_gewinn_v1): Gewinn der Stammaktionaere je Quartal, auch ohne EPS."""
+        nur_gewinn = quartal_ist({'2026-09-30T00:00:00.000Z': {'Total Revenue': 5e9, 'Net Income Common Stockholders': 2.6e10},
+                                  '2026-06-30T00:00:00.000Z': {'Net Income Common Stockholders': 6.4e9},
+                                  '2026-03-31T00:00:00.000Z': {'Net Income Common Stockholders': 'NaN'}}, INFO, 'X', JETZT)
+        self.assertEqual([(q['quarter_end'], q['eps_diluted'], q['net_income_common']) for q in nur_gewinn['quartale']],
+                         [('2026-09-30', None, 2.6e10), ('2026-06-30', None, 6.4e9)], 'nur Gewinn reicht, ungueltiger Wert faellt weg')
+        alt = quartal_ist({'2026-06-30T00:00:00.000Z': {'Total Revenue': 4e9, 'Net Income Common Stockholders': 7e9}}, INFO, 'X', JETZT)
+        neu = quartal_ist({'2026-06-30T00:00:00.000Z': {'Total Revenue': 4e9}}, INFO, 'X', JETZT)
+        m = quartale_zusammenfuehren(neu, alt)
+        self.assertEqual((m['quartale'][0]['net_income_common'], m['quartale'][0]['ergaenzt_aus_vorstand']), (7e9, ['net_income_common']))
+
     def test_halbjahresberichter_offen(self):
         k = quartal_konsens(EPS, UMS, INFO, 'X', JETZT)
         halb = quartal_ist({'2026-06-30T00:00:00.000Z': {'Total Revenue': 5e9}, '2025-12-31T00:00:00.000Z': {'Total Revenue': 5e9}}, INFO, 'X', JETZT)

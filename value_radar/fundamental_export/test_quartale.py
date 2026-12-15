@@ -91,8 +91,13 @@ class Ist(unittest.TestCase):
 
     def test_neuabruf(self):
         h = JETZT.date()
-        alt = {'method': QUARTAL_IST_METHOD, 'usable': True, 'as_of': '2026-11-20T00:00:00+00:00'}
+        alt = {'method': QUARTAL_IST_METHOD, 'usable': True, 'as_of': '2026-11-20T00:00:00+00:00',
+               'quartale': [{'quarter_end': '2026-09-30', 'eps_diluted': 1.0, 'net_income_common': None}]}
         self.assertFalse(quartale_abrufen(alt, False, h)); self.assertTrue(quartale_abrufen(alt, True, h), 'Termin vorbei')
+        # Seit 15.12.2026: Stand ohne das Feld net_income_common (vor quartal_eps_aus_gewinn_v1) einmalig neu abfragen;
+        # ein Feld mit Wert None zaehlt als neuer Stand (Yahoo liefert den Gewinn nicht), sonst wuerde taeglich neu gefragt.
+        self.assertTrue(quartale_abrufen({**alt, 'quartale': [{'quarter_end': '2026-09-30', 'eps_diluted': 1.0}]}, False, h))
+        self.assertTrue(quartale_abrufen({**alt, 'quartale': []}, False, h))
         self.assertTrue(quartale_abrufen(None, False, h)); self.assertTrue(quartale_abrufen({**alt, 'as_of': '2026-10-01'}, False, h))
         self.assertTrue(quartale_abrufen({**alt, 'usable': False}, False, h))
 

@@ -772,6 +772,9 @@ def quartale_abrufen(alt,termine,heute=None):
  ohnehin neu abgefragt werden (Termin vorbei): spart an den uebrigen Tagen je Titel eine Yahoo-Anfrage."""
  heute=heute or dt.datetime.now(UTC).date()
  if termine or not alt or alt.get('method')!=QUARTAL_IST_METHOD or not alt.get('usable'):return True
+ # Seit 15.12.2026: Stand vor quartal_eps_aus_gewinn_v1 (kein Quartal traegt das Feld net_income_common) einmalig neu
+ # abfragen. Sonst kaemen die Quartalsgewinne erst nach bis zu 30 Tagen (nach dem ersten Lauf: 147 von 1.319 Dateien).
+ if not any('net_income_common' in q for q in alt.get('quartale') or []):return True
  try:return (heute-dt.date.fromisoformat(str(alt.get('as_of'))[:10])).days>TERMINE_NEU_TAGE
  except ValueError:return True
 

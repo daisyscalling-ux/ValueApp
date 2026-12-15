@@ -2712,7 +2712,7 @@ Dazu bekommen 4 Titel mit schon gültiger Prognose einen neuen Hinweis zur berei
 
 **Verzerrung:** Die Ableitung macht Titel nur prüfbar; das Ergebnis kann „gültig“ oder „offen“ sein (10 gegen 18 im Probelauf). Abweichungen der Jahres-Aktienzahl von der Quartals-Aktienzahl (Rückkäufe, Ausgaben) liegen meist unter 5 % und damit weit innerhalb der Toleranz ×1,33 der Basisprüfung. Halbjahresberichter bleiben offen; das trifft systematisch London und Paris.
 
-**Grenzen:** Die Grenze ×1,33 der Basisprüfung ist nicht kalibriert; Titel nahe der Grenze (Vonovia) können zwischen offen und gültig wechseln. Bis der nächste fundamentals-daily `net_income_common` schreibt, wirkt die Regel nicht. Die Regelkennung des Vorwärtstests steigt auf `bewertung_15_12_2026`.
+**Grenzen:** Die Grenze ×1,33 der Basisprüfung ist nicht kalibriert; Titel nahe der Grenze (Vonovia) können zwischen offen und gültig wechseln. Bis der nächste fundamentals-daily `net_income_common` schreibt, wirkt die Regel nicht. **Eigenes Versäumnis, behoben am 15.12.:** Der Exporter fragt die Quartals-GuV nur nach 30 Tagen oder nach einem Berichtstermin neu ab. Nach dem ersten Lauf hatten deshalb nur 147 von 1.319 Dateien den Quartalsgewinn, von den 361 betroffenen Titeln 1, von den 10 Zieltiteln keiner. Der Probelauf hatte die Gewinne für alle eingesetzt. Jetzt wird ein Stand ohne das Feld einmalig neu abgefragt. Die Regelkennung des Vorwärtstests steigt auf `bewertung_15_12_2026`.
 
 ## Reverse DCF mit dem Zins des DCF (reverse_dcf_abstand_v1, 14.12.2026)
 

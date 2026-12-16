@@ -2,7 +2,7 @@
  "schema": 1,
  "method": "offline-input-availability-v2",
  "constructVersion": "0.16",
- "generatedAt": "2026-12-16T12:22:52.538738+00:00",
+ "generatedAt": "2026-12-16T17:12:27.934402+00:00",
  "listings": 1342,
  "overallAverageWeight": {
   "filled": 81.5,
@@ -116,8 +116,8 @@
   "insurer": {
    "listings": 54,
    "averageWeight": {
-    "filled": 60.0,
-    "missing": 1.1,
+    "filled": 59.7,
+    "missing": 1.4,
     "app_only": 10.0,
     "by_design": 28.9
    },
@@ -132,11 +132,11 @@
     },
     "Finanzielle Verwundbarkeit": {
      "weight": 25,
-     "filled": 6.11,
-     "missing": 0.0,
+     "filled": 5.83,
+     "missing": 0.28,
      "app_only": 0.0,
      "by_design": 18.89,
-     "filledShareOfMeasurable": 1.0
+     "filledShareOfMeasurable": 0.955
     },
     "Umfeldstress": {
      "weight": 15,
@@ -419,6 +419,18 @@
    "weightedGap": 15,
    "reasons": {
     "Weniger als drei Peers ausgewählt": 3
+   }
+  },
+  {
+   "profile": "insurer",
+   "block": "Finanzielle Verwundbarkeit",
+   "metric": "Solvenzquote",
+   "weight": 15,
+   "missingListings": 1,
+   "filledListings": 21,
+   "weightedGap": 15,
+   "reasons": {
+    "Geprüfte Solvenzquote fehlt": 1
    }
   },
   {

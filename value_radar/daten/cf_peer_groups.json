@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "method": "issuer-business-groups-v1",
-  "generatedAt": "2026-12-15T23:50:53.448876+00:00",
+  "generatedAt": "2026-12-16T03:08:58.765103+00:00",
   "inputSha256": "ad625cf73a8b56c6d5c007b48189d0c72908f55b1cbd3dda38aea5316035825e",
   "summary": {
     "inputListings": 1342,
@@ -67563,7 +67563,7 @@
         "label": "Insurance - Life",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/MFC/profile/",
-        "observedAt": "2026-11-16T00:35:45.112925+00:00",
+        "observedAt": "2026-12-16T03:08:55.900020+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -83770,7 +83770,7 @@
         "label": "Asset Management",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/ROSE.L/profile/",
-        "observedAt": "2026-12-15T00:14:04.685652+00:00",
+        "observedAt": "2026-12-16T03:08:57.078714+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [

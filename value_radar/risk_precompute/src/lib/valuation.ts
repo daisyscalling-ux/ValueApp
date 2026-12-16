@@ -950,6 +950,72 @@ export function reitCashflow(fund: Fund, peerFunds: Fund[] | null): ReitCashflow
   if (med === null) return { ...basis, grund: `nur ${ms.length} REIT-Peers mit geprüftem Kurs/Cashflow (mindestens ${PEER_PERCENTILE_MIN})`, wert_je_aktie: null };
   return { ...basis, wert_je_aktie: ((fund.operating_cashflow as number) / (fund.shares_out as number)) * med };
 }
+/** EV/Umsatz für wachsende Verlustbringer (ev_umsatz_kontext_v1, seit 16.12.2026, Entscheidung des Nutzers: zunächst nur
+ *  Kontext, scoreContribution 0; Aufnahme in den Fair Value erst nach Messung). Befund 15.12. (Universum 18:47 UTC): 79 Titel
+ *  mit EPS ≤ 0, alle mit Fair Value aus EV/EBITDA, KBV, Ertragswert oder DCF; bei Verlust sagen diese wenig. Nur 10 davon
+ *  wachsen ≥ 15 % p. a. (ANT, CRWV, ABVX.PA, RKLB, LITE, SPCX, CRWD, BE, IP, DHER.DE); die übrigen 69 sind Zykliker im Tief,
+ *  Sonderabschreibungen oder schrumpfende Firmen, bei denen die Marge das Problem ist, nicht das frühe Wachstum. Für sie
+ *  erscheint kein Umsatz-Multiple.
+ *  Regel: eigenes EV/Umsatz = (Kurs × Aktien + Nettoschulden) ÷ Umsatz (evUmsatz, auf jeder Universumszeile für die Peers);
+ *  Vergleichswert = (Median der geprüften Peer-Werte × Umsatz − Nettoschulden) ÷ Aktien, mindestens PEER_PERCENTILE_MIN Peers.
+ *  Keine Sektortabelle: Gemessene Branchen-Multiples liegen nicht vor, eine erfundene Tabelle wäre eine ungeprüfte Kalibrierung.
+ *  Bedingungen: EPS ≤ 0, geprüfte Dreijahresreihe des Umsatzes (umsatzCagr3, kein Ersatz) mit ≥ EV_UMSATZ_WACHSTUM_MIN p. a.,
+ *  kein Finanzmodell.
+ *  Verzerrung (Grundsatz 8): Ein Umsatz-Multiple übersieht die Marge. Die Peers sind meist profitable Firmen derselben Branche;
+ *  ihr Multiple setzt deren Marge voraus, ein Verlustbringer sieht daran gemessen zu gut aus. Deshalb steht die Bruttomarge
+ *  neben dem Median der Peers. In Hype-Phasen sind Umsatz-Multiples der ganzen Branche überhöht; der Peer-Median zeigt das nicht. */
+export const EV_UMSATZ_METHOD = "ev_umsatz_v1", EV_UMSATZ_KONTEXT_METHOD = "ev_umsatz_kontext_v1";
+export const EV_UMSATZ_WACHSTUM_MIN = 0.15, EV_UMSATZ_MULT_MIN = 0.05, EV_UMSATZ_MULT_MAX = 100;
+export const EV_UMSATZ_HINWEIS = "Nur Kontext: zählt nicht im Fair Value, im Urteil oder in den Scores. Ein Umsatz-Multiple übersieht die Marge; die Peers sind meist profitabel.";
+export type EvUmsatz = { methode: typeof EV_UMSATZ_METHOD; wert: number | null; grund: string | null };
+/** Eigenes EV/Umsatz mit Prüfungen; Peer-Wert der Universumszeile. */
+export function evUmsatz(fund: Fund): EvUmsatz {
+  const offen = (grund: string): EvUmsatz => ({ methode: EV_UMSATZ_METHOD, wert: null, grund });
+  if ((fund.valuation_data ?? valuationDataCheck(fund)).blocked) return offen("Datenprüfung gesperrt");
+  const price = fund.price, sh = fund.shares_out, rev = fund.revenue, nd = fund.net_debt;
+  if (!(typeof price === "number" && price > 0) || !(typeof sh === "number" && sh > 0)) return offen("Kurs oder Aktienzahl fehlt");
+  if (!(typeof rev === "number" && Number.isFinite(rev) && rev > 0)) return offen("Umsatz fehlt oder ≤ 0");
+  if (typeof nd !== "number" || !Number.isFinite(nd)) return offen("Nettoschulden fehlen");
+  const ev = price * sh + nd;
+  if (ev <= 0) return offen("Unternehmenswert ≤ 0 (Nettoliquidität über dem Börsenwert)");
+  const m = ev / rev;
+  if (m < EV_UMSATZ_MULT_MIN || m > EV_UMSATZ_MULT_MAX) return offen(`EV/Umsatz ${m.toFixed(2)} außerhalb von ${EV_UMSATZ_MULT_MIN}–${EV_UMSATZ_MULT_MAX}`);
+  return { methode: EV_UMSATZ_METHOD, wert: Math.round(m * 100) / 100, grund: null };
+}
+/** Peer-Wert einer Zeile erneut prüfen (Methode, Wertebereich); ungeprüfte Zeilen zählen nicht. */
+export function peerEvUmsatz(x: unknown): number | null {
+  const k = x as Partial<EvUmsatz> | null;
+  if (!k || typeof k !== "object" || k.methode !== EV_UMSATZ_METHOD) return null;
+  const w = k.wert;
+  return typeof w === "number" && Number.isFinite(w) && w >= EV_UMSATZ_MULT_MIN && w <= EV_UMSATZ_MULT_MAX ? w : null;
+}
+export type UmsatzKontext = {
+  methode: typeof EV_UMSATZ_KONTEXT_METHOD; scoreContribution: 0; wachstum: number; wachstum_von: number; wachstum_bis: number;
+  eigen: number | null; peer_median: number | null; n_peers: number; wert_je_aktie: number | null; zum_kurs_pct: number | null;
+  bruttomarge: number | null; peer_bruttomarge: number | null; grund: string | null; hinweis: string;
+};
+/** null: kein wachsender Verlustbringer (EPS > 0 oder fehlt, Finanzmodell, Wachstum < Schwelle oder Dreijahresreihe fehlt). */
+export function umsatzKontext(fund: Fund, peerFunds: Fund[] | null, preset: Playbook): UmsatzKontext | null {
+  const eps = fund.eps_trailing;
+  if (preset === "financial" || !(typeof eps === "number" && Number.isFinite(eps) && eps <= 0)) return null;
+  const u = umsatzCagr3(fund);
+  if (!u || !(u.cagr >= EV_UMSATZ_WACHSTUM_MIN)) return null;
+  const peers = peerFunds ?? [];
+  const ms = peers.map((p) => peerEvUmsatz((p as Record<string, unknown>).ev_umsatz)).filter((v): v is number => v !== null);
+  const gms = peers.map((p) => p.gross_margin).filter((v): v is number => typeof v === "number" && Number.isFinite(v) && v > -1 && v <= 1);
+  const gm = fund.gross_margin;
+  const eigen = evUmsatz(fund), med = ms.length >= PEER_PERCENTILE_MIN ? median(ms) : null;
+  const basis = { methode: EV_UMSATZ_KONTEXT_METHOD as typeof EV_UMSATZ_KONTEXT_METHOD, scoreContribution: 0 as const, wachstum: u.cagr, wachstum_von: u.von, wachstum_bis: u.bis,
+    eigen: eigen.wert, peer_median: med !== null ? Math.round(med * 100) / 100 : null, n_peers: ms.length,
+    bruttomarge: typeof gm === "number" && Number.isFinite(gm) ? gm : null, peer_bruttomarge: gms.length >= PEER_PERCENTILE_MIN ? median(gms) : null,
+    hinweis: EV_UMSATZ_HINWEIS };
+  if (eigen.wert === null) return { ...basis, wert_je_aktie: null, zum_kurs_pct: null, grund: eigen.grund };
+  if (med === null) return { ...basis, wert_je_aktie: null, zum_kurs_pct: null, grund: `nur ${ms.length} Peers mit geprüftem EV/Umsatz (mindestens ${PEER_PERCENTILE_MIN})` };
+  const w = (med * (fund.revenue as number) - (fund.net_debt as number)) / (fund.shares_out as number);
+  if (!(w > 0)) return { ...basis, wert_je_aktie: null, zum_kurs_pct: null, grund: "Nettoschulden über dem Unternehmenswert zum Peer-Median" };
+  return { ...basis, wert_je_aktie: Math.round(w * 100) / 100, zum_kurs_pct: Math.round((w / (fund.price as number) - 1) * 1000) / 10, grund: null };
+}
+
 /** Methode kurs_cashflow: nur REITs im Finanzmodell. */
 export function multipleKursCashflow(fund: Fund, peerFunds: Fund[] | null, preset: Playbook): number | null {
   return preset === "financial" && istReit(fund) ? reitCashflow(fund, peerFunds).wert_je_aktie : null;
@@ -1306,6 +1372,8 @@ export interface FairValueResult {
   industrie: IndustrieKontext | null;
   /** Kurs/Cashflow der REITs im Finanzmodell (reit_kurs_cashflow_v1); sonst null. */
   reit_cashflow: ReitCashflow | null;
+  /** EV/Umsatz für wachsende Verlustbringer (ev_umsatz_kontext_v1), nur Kontext; sonst null. */
+  umsatz_kontext: UmsatzKontext | null;
   /** Fair Value ohne Kursanker (fv_ohne_kursanker_v1), nur Kontext; null bei offenem Fair Value oder Rückfall. */
   ohne_kursanker: FvOhneKursanker | null;
 }
@@ -1711,6 +1779,8 @@ export function fairValue(
     ev_abschreibung: evAbschreibung(fund),
     industrie: industrieKontext(fund, peerFunds, preset),
     reit_cashflow: preset === "financial" && istReit(fund) ? reitCashflow(fund, peerFunds) : null,
+    // EV/Umsatz für wachsende Verlustbringer (ev_umsatz_kontext_v1, seit 16.12.2026): nur Kontext, scoreContribution 0.
+    umsatz_kontext: umsatzKontext(fund, peerFunds, preset),
     ohne_kursanker: usedFallback ? null : fvOhneKursanker(raw, weights, { justified_pe: kgvFaktor(fund) }, fv, price),
     nach_herkunft: Object.fromEntries(
       Object.entries(nachHerkunft).sort((a, b) => b[1] - a[1])

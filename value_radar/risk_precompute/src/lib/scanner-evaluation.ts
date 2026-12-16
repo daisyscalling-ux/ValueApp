@@ -7,7 +7,7 @@
 import {valueTrapPruefung} from './value-trap';
 import {istFinanzwert} from './scores';
 import {evaluateStock} from './evaluation';
-import {analystTarget,fcfBasis,reverseDcfImpliedGrowth,reverseDcfInput,fairesKgv,fairesKgvTeile,ungehebelteEkr,investitionsanteil,epsBasis,dcfZerlegung,istReit,kursCashflow,FV_REGELN_VERSION,type Fund} from './valuation';
+import {analystTarget,fcfBasis,reverseDcfImpliedGrowth,reverseDcfInput,fairesKgv,fairesKgvTeile,ungehebelteEkr,investitionsanteil,epsBasis,dcfZerlegung,istReit,kursCashflow,evUmsatz,FV_REGELN_VERSION,type Fund} from './valuation';
 import {valuationDataCheck} from './valuation-data';
 import type {HealthDistribution} from './financial-health';
 
@@ -91,7 +91,9 @@ export function scannerFields(input:Fund&Row,peerRows:Row[]|null=null,riskCovera
   valuation_issues:blocked?check.issues:fv.offen_grund?[fv.offen_grund]:fv.kern_ausfall?.offen?[fv.kern_ausfall.grund]:[],
   fv_kern_ausfall:fv.kern_ausfall?{methode:'fv_kernausfall_v1',...fv.kern_ausfall}:null,
   // Zyklusmitte (zyklus_mitte_v1, seit 11.12.2026): Basis, Verschiebung und Schutzregel für Scanner und Messung.
-  fv_zyklus_mitte:fv.zyklus_mitte??null,fv_kbv_zyklus:fv.kbv_zyklus??null,fv_kbv_finanz:fv.kbv_finanz??null,fv_industrie:fv.industrie??null,fv_reit_cashflow:fv.reit_cashflow??null,kurs_cashflow:istReit(e.fund)?kursCashflow(e.fund):null,fv_korrektur_schutz:fv.korrektur_schutz??null,
+  fv_zyklus_mitte:fv.zyklus_mitte??null,fv_kbv_zyklus:fv.kbv_zyklus??null,fv_kbv_finanz:fv.kbv_finanz??null,fv_industrie:fv.industrie??null,fv_reit_cashflow:fv.reit_cashflow??null,kurs_cashflow:istReit(e.fund)?kursCashflow(e.fund):null,
+  // EV/Umsatz (ev_umsatz_v1, seit 16.12.2026): Peer-Wert jeder Zeile; Kontext der wachsenden Verlustbringer, scoreContribution 0.
+  ev_umsatz:evUmsatz(e.fund),fv_umsatz_kontext:fv.umsatz_kontext??null,fv_korrektur_schutz:fv.korrektur_schutz??null,
   // Abschreibungskorrektur des EV/EBITDA-Ankers (ev_ebitda_abschreibung_v1, seit 13.12.2026).
   fv_ev_abschreibung:fv.ev_abschreibung??null,
   // Fair Value ohne Kursanker (fv_ohne_kursanker_v1, seit 13.12.2026): nur Kontext, scoreContribution 0.

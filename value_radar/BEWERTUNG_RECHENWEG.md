@@ -2714,6 +2714,47 @@ Dazu bekommen 4 Titel mit schon gültiger Prognose einen neuen Hinweis zur berei
 
 **Grenzen:** Die Grenze ×1,33 der Basisprüfung ist nicht kalibriert; Titel nahe der Grenze (Vonovia) können zwischen offen und gültig wechseln. Bis der nächste fundamentals-daily `net_income_common` schreibt, wirkt die Regel nicht. **Eigenes Versäumnis, behoben am 15.12.:** Der Exporter fragt die Quartals-GuV nur nach 30 Tagen oder nach einem Berichtstermin neu ab. Nach dem ersten Lauf hatten deshalb nur 147 von 1.319 Dateien den Quartalsgewinn, von den 361 betroffenen Titeln 1, von den 10 Zieltiteln keiner. Der Probelauf hatte die Gewinne für alle eingesetzt. Jetzt wird ein Stand ohne das Feld einmalig neu abgefragt. Die Regelkennung des Vorwärtstests steigt auf `bewertung_15_12_2026`.
 
+## EV/Umsatz für wachsende Verlustbringer als Kontext (ev_umsatz_kontext_v1, 16.12.2026, Entscheidung des Nutzers)
+
+**Anlass:** Ein Lernvideo zur Methodenwahl („match the tool to the company“) empfiehlt für wachsende Firmen mit Verlust ein Umsatz-Multiple. Die Playbooks wählen die Methoden bereits nach Firmentyp: Banken über KBV, Zykliker über EV/EBITDA, KBV und Ertragswert, reife Firmen über DCF und KGV, REITs über Kurs/Cashflow. Bei Verlust fällt das KGV weg. Eine Umsatz-Methode fehlte.
+
+**Befund** (Universum 15.12., 18:47 UTC): 79 Titel mit EPS ≤ 0, alle mit Fair Value aus EV/EBITDA, KBV, Ertragswert oder DCF. Mit geprüfter Dreijahresreihe wachsen 8 davon um mindestens 15 % p. a. Die übrigen sind Zykliker im Tief (Ford, Dow, Intel), Firmen mit Sonderabschreibungen (Sony, Bayer) oder schrumpfende Firmen (Puma, Stellantis). Bei ihnen liegt das Problem in der Marge, nicht im frühen Wachstum; ein Umsatz-Multiple wäre dort falsch. Meine erste Zählung (10) hatte das Ersatzwachstum aus dem letzten Jahr mitgezählt (ANT, ABVX.PA); beide haben keine geprüfte Reihe und keinen Umsatz in den Kennzahlen.
+
+**Entscheidung:** Zunächst nur Kontext (`scoreContribution: 0`). Fair Value, Urteil und Scores bleiben unverändert. Über die Aufnahme in den Fair Value entscheidet der Nutzer nach der Prüfung (unten).
+
+| Regel | Wert |
+|---|---|
+| eigenes EV/Umsatz (`evUmsatz`, Feld `ev_umsatz` jeder Universumszeile) | (Kurs × Aktien + Nettoschulden) ÷ Umsatz |
+| gültiger Bereich | 0,05–100; Unternehmenswert ≤ 0, fehlende Nettoschulden, fehlender Umsatz oder gesperrte Datenprüfung: offen mit Grund |
+| Kontext nur, wenn | EPS ≤ 0, kein Finanzmodell, geprüfte Dreijahresreihe des Umsatzes (`umsatzCagr3`, kein Ersatz) ≥ 15 % p. a. |
+| Vergleichswert je Aktie | (Median EV/Umsatz der Peers × Umsatz − Nettoschulden) ÷ Aktien |
+| Peers | mindestens 5 mit geprüftem `ev_umsatz` (Methode und Bereich werden beim Lesen erneut geprüft) |
+| daneben | Bruttomarge des Titels und Median der Peers |
+
+Keine Sektortabelle: Gemessene Branchen-Multiples für EV/Umsatz liegen nicht vor, eine geschätzte Tabelle wäre eine ungeprüfte Kalibrierung. Fehlen Peers, bleibt der Wert offen.
+
+**Anzeige:** Kachel „Umsatz-Multiple (Kontext)“ unter „Gegenprüfungen“ mit Abstand zum Kurs, nie als „gut“ oder „Warnung“. Dazu eine gelbe Zeile unter „Berechnung und Datenqualität“.
+
+**Probelauf** (Eingaben des Laufs 49652298351, Uhr fest auf 15.12. 23:30 UTC, gegen main): Außer den beiden neuen Feldern ändert sich bei keinem der 1.342 Titel ein Feld. `ev_umsatz` hat bei 1.290 Titeln einen Wert. Offen sind 16 ohne Umsatz, 16 mit Nettoliquidität über dem Börsenwert, 13 ohne Nettoschulden, 4 mit gesperrter Datenprüfung, 1 ohne Kurs oder Aktienzahl und 2 außerhalb des Bereichs.
+
+| Titel | Wachstum p. a. | EV/Umsatz | Median Peers | Wert je Aktie | zum Kurs | Fair Value |
+|---|---|---|---|---|---|---|
+| BE | 23,2 % | 25,9 | 3,1 | 20,84 | −88 % | 57,19 |
+| CRWD | 25,5 % | 47,8 | 16,6 | 81,93 | −64 % | 256,24 |
+| CRWV | 373,4 % | 7,2 | 5,3 | 18,60 | −53 % | 75,01 |
+| DHER.DE | 18,9 % | 1,0 | 1,4 | 54,83 | +46 % | 17,56 |
+| LITE | 48,9 % | 17,2 | 4,5 | 153,38 | −73 % | 247,34 |
+| RKLB | 56,9 % | 58,7 | 4,1 | 4,96 | −91 % | 90,32 |
+| IP, SPCX | – | – | offen: nur 4 Peers | – | – | – |
+
+Der Umsatzvergleich liegt bei 5 von 6 Titeln weit unter dem Kurs und dem Fair Value. Ein möglicher Grund: Die Peers wachsen langsamer, und der Median bildet das Wachstum nicht ab. Gemessen ist das nicht.
+
+**Verzerrung:** Ein Umsatz-Multiple übersieht die Marge. Die Peers sind meist profitabel; an ihrem Multiple gemessen sieht ein Verlustbringer zu gut aus. Deshalb steht die Bruttomarge daneben, etwa CRWV 14,6 % gegen 70,8 % der Peers. In Hype-Phasen sind die Multiples der ganzen Branche überhöht; der Peer-Median zeigt das nicht. Umgekehrt kann der Median schnell wachsende Titel unterschätzen, wenn die Peers langsam wachsen. Beides spricht dafür, die Zahl vorerst nur zu zeigen.
+
+**Grenzen:** 8 Titel, davon 2 offen; Aussagen über die Treffsicherheit sind damit nicht möglich. Die Schwelle von 15 % ist eine gesetzte Grenze, nicht gemessen. Die Peers stammen aus der allgemeinen Peer-Auswahl, nicht aus einer Auswahl nach Wachstum.
+
+**Prüfung am 27.01.2027:** Für die Titel mit Kontext gegenüberstellen, wie sich Kurs, Fair Value und Umsatzvergleich seit dem 16.12. entwickelt haben, und ob sich Titel oder Peers geändert haben. Danach entscheidet der Nutzer: weiter nur Kontext, Aufnahme in den Fair Value mit festem Gewicht, oder Fair Value der Gruppe offen.
+
 ## Reverse DCF mit dem Zins des DCF (reverse_dcf_abstand_v1, 14.12.2026)
 
 **Entscheidung des Nutzers:** Der Reverse DCF zinst mit `dcfZins` ab, also mit demselben Zins wie der DCF. Der Abstand zum Endwachstum ist 4,5 statt 4 Pp. Erwartungslücke `reverse_dcf_minus_revenue_growth_v3`, Konstrukt 0.14.

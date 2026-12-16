@@ -25,6 +25,8 @@ export function peerFundFromRow(r:Row):Fund&Row{
   // ISIN seit 13.12.2026: Peers mit Finanzsparte zählen nicht für den EV/EBITDA-Anker (anker_ohne_finanzsparte_v1).
   isin:typeof r.isin==='string'?r.isin:null,
   // Kurs/Cashflow der REIT-Zeile (reit_kurs_cashflow_v1, seit 13.12.2026); reitCashflowAnker prüft Methode und Bereich erneut.
-  kurs_cashflow:r.kurs_cashflow&&typeof r.kurs_cashflow==='object'?r.kurs_cashflow:null};
+  kurs_cashflow:r.kurs_cashflow&&typeof r.kurs_cashflow==='object'?r.kurs_cashflow:null,
+  // EV/Umsatz der Zeile (ev_umsatz_v1, seit 16.12.2026); umsatzKontext prüft Methode und Bereich erneut.
+  ev_umsatz:r.ev_umsatz&&typeof r.ev_umsatz==='object'?r.ev_umsatz:null};
 }
 export function peerFundsFromRows(rows:Row[]|null|undefined):(Fund&Row)[]{return Array.isArray(rows)?rows.filter(r=>r&&typeof r==='object').map(peerFundFromRow):[]}

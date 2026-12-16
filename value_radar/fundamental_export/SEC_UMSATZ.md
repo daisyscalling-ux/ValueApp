@@ -162,3 +162,48 @@ Die 18 Titel: AKAM, ARE, BALL, CPRT, CRWD, DUK, HAL, HRL, J, JBHT, KHC, NCLH, NE
 - Abschluss und Wachstum aus dem Tag.
 - Rangfolge der drei vorrangigen Tags.
 - Negativfälle: falsche CIK, 10-Q, zu kurze Periode, 8-K.
+
+## Stichtag bei 52/53-Wochen-Jahren (`stichtag_5253_v1`, 16. Dezember 2026, P35)
+
+**Befund (eigener Fehler).** Yahoo und ROIC führen das Geschäftsjahr mit dem Monatsende (Apple 30.09.2026). SEC führt den echten Stichtag (26.09.2026). An drei Stellen galt der SEC-Abschluss deshalb als älter:
+
+- `build_supplement`: SEC nur, wenn `sec.end >= annual.end`;
+- `preserve_annual`: Der alte Block bleibt, wenn sein Stichtag später ist;
+- App `applySupplement`: kein Abschluss vor der ROIC-Periode.
+
+Betroffen sind 33 Titel, darunter AAPL, NVDA, PEP, INTC, KHC, COST, AZO, NTAP und HAS. Ihr Yahoo-Block stammte vom 07.12. Er war älter als die 7 Tage, die die App für den Jahresabschluss zulässt. Bei allen 33 fiel der Abschluss deshalb weg, und die App rechnete nur mit der ROIC-Zeile. AMAT hatte den SEC-Block (25.10.), die App verwarf ihn gegen die ROIC-Periode 31.10.
+
+**Regel.** Ein Stichtag gilt erst als älter, wenn er mehr als `ABGLEICH_STICHTAG_TAGE` = 7 Tage vor dem anderen liegt (`stichtag_aelter`). Diese Toleranz gilt im Exporter für beide Stellen und in der App (`STICHTAG_5253_TAGE`). Ein 52/53-Wochen-Jahr endet höchstens 6 Tage vor dem Monatsende. Zwei echte Geschäftsjahre liegen rund 365 Tage auseinander und bleiben getrennt.
+
+**Probelauf** (1.342 Titel, Eingaben vom 15.12., Uhr fest auf 15.12. 23:30 UTC):
+
+| Variante | Ergebnis |
+|---|---|
+| Stichtag der 33 Titel auf SEC verschoben, Abrufzeit frisch, Code von main | Abschluss nur bei KHC angewandt (ohne ROIC-Periode) |
+| dieselben Eingaben, neuer Code | Abschluss bei allen 33 angewandt (inklusive AMAT) |
+
+- Mit dem neuen Code ändern sich 116 Titel, die übrigen über Peer-Mediane:
+  - Fair Value bei 96;
+  - Verlässlichkeit bei 14;
+  - Urteil bei 2: AMAT beobachten → meiden (Fair Value 409,79 → 277,15), NTAP kauf → meiden (249,94 → 142,39).
+- Weitere große Änderungen:
+  - INTC 46,30 → 19,98;
+  - LITE 247,34 → 384,37;
+  - KHC 38,41 → 25,18;
+  - RL 467,79 → 393,58;
+  - TPR 183,44 → 159,18.
+- CRL: Die Kappung auf das Analystenziel entfällt, die Upside zeigt −69,8 % statt 10,8 %.
+- Mit dem neuen Exporter und dem alten App-Code bliebe der Zustand wie heute. Ohne Deploy der App ändert sich also nichts.
+
+**Grenzen.**
+- Im Probelauf blieben die Beträge die von Yahoo; verschoben wurden nur Stichtag und Abrufzeit. Mit dem echten SEC-Block ist der Umsatz bei 31 Titeln gleich, bei HAS 14 % höher und bei NTAP 9,9 % niedriger. Bei HAS greift die Regel `umsatz_ersatz_gesamtumsatz_v1`, wenn Gewinn und EPS passen.
+- AZO und COST fehlt im Yahoo-Abschluss das verwässerte EPS. Ihre KGV-Methoden fehlten im Probelauf deshalb. Die SEC liefert das EPS, nachprüfbar erst nach dem nächsten `fundamentals-daily`.
+- BALL und HAL bleiben bei Yahoo. Die Ursache ist ohne die companyfacts-Daten nicht geklärt.
+
+**Verzerrung.** Der Fehler traf nur Firmen mit 52/53-Wochen-Jahr: Handel, Halbleiter, Konsumgüter. Ihr Abschluss fiel nach 7 Tagen weg, bei Firmen mit Monatsende nicht. Die Toleranz gleicht das aus. Sie lässt keinen echten Vorjahresabschluss als aktuell gelten.
+
+**Tests.**
+- `test_export_fundamentals.py`:
+  - `test_stichtag_5253_wochen`;
+  - `test_sec_block_mit_5253_stichtag_verdraengt_yahoo_monatsende`.
+- App `tests/fundamental-supplement.test.mjs`: 4 Tage gilt, 8 Tage nicht.

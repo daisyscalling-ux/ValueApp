@@ -21,7 +21,9 @@ def save(path,data):
  path.parent.mkdir(parents=True,exist_ok=True)
  tmp=path.with_suffix('.tmp'); tmp.write_text(json.dumps(data,ensure_ascii=False,allow_nan=False),encoding='utf-8'); tmp.replace(path)
 def preserve_annual(data,old):
- if old and old.get('annual') and (not data.get('annual') or old['annual']['end']>data['annual']['end']):
+ # Seit 16.12.2026 (stichtag_5253_v1): mit der Toleranz des Periodenabgleichs, sonst verdrängte der alte Yahoo-Block (Monatsende)
+ # den neuen SEC-Block desselben 52/53-Wochen-Jahres (Stichtag einige Tage davor).
+ if old and old.get('annual') and (not data.get('annual') or stichtag_aelter(data['annual']['end'],old['annual']['end'])):
   data['annual']=old['annual'];data['annual_retrieved_at']=old.get('annual_retrieved_at',old['retrieved_at']);data['issues'].append('Retained prior annual block; refresh did not provide newer statements')
  else:
   data['annual_retrieved_at']=data['retrieved_at']
@@ -535,6 +537,15 @@ ABGLEICH_STICHTAG_TAGE=7
 UMSATZ_ERSATZ_SCHWELLE=0.10
 UMSATZ_ERSATZ_METHODE='umsatz_ersatz_gesamtumsatz_v1'
 ABGLEICH_OHNE_UMSATZ=('total_debt','cash','total_assets','equity','total_liabilities','operating_cashflow','capex','interest_expense')
+# 52/53-Wochen-Jahre (stichtag_5253_v1, seit 16.12.2026): Yahoo führt das Monatsende (31.12.), SEC den echten Stichtag (27.12.).
+# Vorher galt der SEC-Abschluss nur bei Stichtag ≥ Yahoo-Stichtag; 33 Titel blieben so auf Yahoo (AAPL, NVDA, PEP, INTC, JNJ, KHC
+# u. a.), bei AZO und COST ohne verwässertes EPS. Jetzt gilt dieselbe Toleranz wie im Periodenabgleich (ABGLEICH_STICHTAG_TAGE).
+STICHTAG_5253_METHODE='stichtag_5253_v1'
+def stichtag_aelter(a,b,toleranz=None):
+ """True, wenn Stichtag a mehr als die Toleranz (Tage) vor Stichtag b liegt; ungültiges Datum: Textvergleich wie bisher."""
+ toleranz=ABGLEICH_STICHTAG_TAGE if toleranz is None else toleranz
+ try:return (dt.date.fromisoformat(str(b)[:10])-dt.date.fromisoformat(str(a)[:10])).days>toleranz
+ except (TypeError,ValueError):return str(a)<str(b)
 def _gleich(x,y,rel=0.001):return abs(x-y)<=max(abs(x),abs(y),1)*rel
 def _eps_gleich(x,y):return abs(x-y)<=0.0100001 or abs(x-y)<=max(abs(x),abs(y))*0.005
 def enrich_matching_annual(primary,secondary):
@@ -1035,7 +1046,7 @@ def collect(row):
    req=urllib.request.Request(f'https://data.sec.gov/api/xbrl/companyfacts/CIK{int(cik):010d}.json',headers={'User-Agent':ua,'Accept':'application/json'})
    with urllib.request.urlopen(req,timeout=12) as response: sec_roh=response.read()
    sec_daten=json.loads(sec_roh); sec=sec_annual(sec_daten,cik)
-   if sec and (not annual or sec['end']>=annual['end']): annual=enrich_matching_annual(sec,annual)
+   if sec and (not annual or not stichtag_aelter(sec['end'],annual['end'])): annual=enrich_matching_annual(sec,annual)
   except Exception: errors.append('SEC unavailable; no replacement fabricated')
  # Reviewed issuer releases bridge the interval before structured 10-K facts
  # appear. Data records, not issuer-specific valuation code; automatically

@@ -1,6 +1,6 @@
 import unittest,datetime as dt
 from export_fundamentals import native_risk_annual
-from export_fundamentals import eps_halten,EPS_HALTEN_METHODE,_eps_wiederherstellung,yahoo_annual,sec_annual,yahoo_symbol,preserve_annual,enrich_matching_annual,select_registered_rows,annual_diagnostics,corrected_london_retry
+from export_fundamentals import eps_halten,EPS_HALTEN_METHODE,_eps_wiederherstellung,yahoo_annual,sec_annual,yahoo_symbol,preserve_annual,enrich_matching_annual,stichtag_aelter,select_registered_rows,annual_diagnostics,corrected_london_retry
 NOW=dt.date(2026,10,15)
 class Tests(unittest.TestCase):
  def test_native_risk_statement_is_independent_of_valuation_changes(self):
@@ -107,6 +107,24 @@ class Tests(unittest.TestCase):
   for annual in [None,{'end':'2025-06-30'}]:
    d=preserve_annual({'annual':annual,'retrieved_at':'2026-10-15','issues':[]},old)
    self.assertEqual(d['annual']['end'],'2026-06-30');self.assertEqual(d['annual_retrieved_at'],'2026-10-01')
+ def test_stichtag_5253_wochen(self):
+  """Seit 16.12.2026 (stichtag_5253_v1): SEC-Stichtag einige Tage vor dem Yahoo-Monatsende gilt als dasselbe Jahr."""
+  self.assertFalse(stichtag_aelter('2025-12-27','2025-12-31'))
+  self.assertFalse(stichtag_aelter('2026-01-25','2026-01-31'),'NVDA: 6 Tage')
+  self.assertFalse(stichtag_aelter('2025-12-31','2025-12-27'),'neuerer Stichtag ist nie älter')
+  self.assertTrue(stichtag_aelter('2026-06-22','2026-06-30'),'8 Tage: anderes Jahr oder Fehler, nicht übernehmen')
+  self.assertTrue(stichtag_aelter('2025-09-30','2026-09-26'),'Vorjahr')
+  self.assertTrue(stichtag_aelter('2025-12-31','2026-1-5'),'ungültiges Datum: Textvergleich wie bisher')
+  self.assertFalse(stichtag_aelter('2026-1-5','2025-12-31'))
+ def test_sec_block_mit_5253_stichtag_verdraengt_yahoo_monatsende(self):
+  old={'retrieved_at':'2026-12-10T00:00:00+00:00','annual':{'end':'2025-12-31','period_type':'annual','currency':'USD','source':'Yahoo annual statements','fields':{'revenue':100,'net_income':10,'eps_trailing':None}}}
+  sec={'end':'2025-12-27','period_type':'annual','currency':'USD','source':'SEC companyfacts / US-GAAP','fields':{'revenue':100,'net_income':10,'eps_trailing':2.5}}
+  d=preserve_annual({'annual':sec,'retrieved_at':'2026-12-16T00:00:00+00:00','issues':[]},old)
+  self.assertEqual(d['annual']['end'],'2025-12-27');self.assertEqual(d['annual']['fields']['eps_trailing'],2.5)
+  self.assertNotIn('Retained prior annual block; refresh did not provide newer statements',d['issues'])
+  zu_alt={**sec,'end':'2025-12-22'}
+  d=preserve_annual({'annual':zu_alt,'retrieved_at':'2026-12-16T00:00:00+00:00','issues':[]},old)
+  self.assertEqual(d['annual']['end'],'2025-12-31','9 Tage: alter Block bleibt')
  def test_reject_old_tables_behind_info(self):
   frames={'income':{'2025-08-31':{'Total Revenue':37378,'Diluted EPS':7.59}}}
   self.assertIsNone(yahoo_annual(frames,{'symbol':'MU','lastFiscalYearEnd':1788393600},NOW))

@@ -3,6 +3,8 @@ type Row=Record<string,any>;
 const DAY=86400000;
 /** Gleiche Periode: Stichtage höchstens so viele Tage auseinander (Jahresblock, Reihen). */
 export const SAME_PERIOD_DAYS=35;
+/** Toleranz für 52/53-Wochen-Jahre (stichtag_5253_v1), wie ABGLEICH_STICHTAG_TAGE im Exporter. */
+export const STICHTAG_5253_TAGE=7;
 const finite=(x:unknown):x is number=>typeof x==='number'&&Number.isFinite(x);
 // Unit conversion only. FX rates come from the ECB file; ADR ratios only from share_basis (issuer-reviewed or the double check below).
 export const unitRate=(from:unknown,to:unknown):number|null=>{
@@ -227,7 +229,9 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  const primary=latestRows(raw.income,true)[0];
  const primaryDate=primary?period(primary):null;
  const candidate=Date.parse(a.end);
- if(primaryDate!==null&&candidate<primaryDate)return;
+ // 52/53-Wochen-Jahre (stichtag_5253_v1, seit 16.12.2026): ROIC und Yahoo führen das Monatsende (AAPL 30.09.), SEC den echten
+ // Stichtag (26.09.). Ein Abschluss bis STICHTAG_5253_TAGE vor der ROIC-Periode ist dasselbe Geschäftsjahr, nicht älter.
+ if(primaryDate!==null&&candidate<primaryDate-STICHTAG_5253_TAGE*DAY)return;
  const fields:Row={...a.fields};
  const ersatz=pruefeUmsatzErsatz(a);
  const schulden=pruefeSchuldenErsatz(a,now);

@@ -140,7 +140,10 @@ CREDIT_FIELDS = {'basel_pillar3_cr1': ('defaultedLoans', 'nonDefaultedLoans'), '
 def credit_amounts(c):
     a, b = CREDIT_FIELDS[c['type']]
     return c.get(a), c.get(b)
-CREDIT_MAX_AGE_DAYS = 270   # wie Bankquartal; aeltere CR1-Werte bleiben offen
+# Gesonderter CR1-Block (intl_cr1_takt_v1, seit 17.12.2026, Entscheidung des Nutzers): CR1 erscheint in Japan nur halbjaehrlich,
+# spaetestens 4 Monate nach dem Stichtag (Bankengesetz). 6 Monate Takt + 4 Monate Frist = 310 Tage; mit 270 Tagen fehlte
+# der Wert zweimal im Jahr bis zu 5 Wochen. Aeltere CR1-Werte bleiben offen. KM1 bleibt bei 270 Tagen.
+CREDIT_MAX_AGE_DAYS = 310
 CREDIT_MAX_RATIO = .5       # Plausibilitaet: mehr als die Haelfte ausgefallener Kredite gilt als Lesefehler
 
 

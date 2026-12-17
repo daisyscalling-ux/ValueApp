@@ -181,7 +181,9 @@ def build_eu(universe,capital,mapping,now,km1=None,dr_review=None):
  out.update(state='ready',summary={'euBanks':len(stocks),'rejected':dict(Counter(rejected.values()))})
  return out
 
-INTL_CREDIT_MAX_AGE_DAYS=270
+# Gesonderter CR1-Block: 310 Tage (intl_cr1_takt_v1, seit 17.12.2026; Halbjahrestakt + 4 Monate Offenlegungsfrist), wie import_intl_banks.py und intl-bank.ts.
+INTL_CREDIT_MAX_AGE_DAYS=310
+DOMESTIC_MAX_AGE_DAYS=270   # Inlandsstandard (Japan): Beleg <= 270 Tage, wie domestic-standard.ts; vor 17.12. ueber INTL_CREDIT_MAX_AGE_DAYS
 # Quellenart -> Methode (Basel CR1 ausgefallen; UK CR1 notleidend nach EBA/UK-Definition).
 CR1_SOURCES={'basel_pillar3_cr1':'basel-cr1-default-v1','uk_pillar3_cr1':'uk-cr1-npl-v1'}
 CR1_DEFINITIONS={'basel-cr1-default-v1':'Defaulted / (defaulted + non-defaulted) gross carrying value of loans, Basel Pillar 3 table CR1.','uk-cr1-npl-v1':'Non-performing / (performing + non-performing) gross carrying amount of loans and advances, UK Pillar 3 table UK CR1 (EBA definition).'}
@@ -202,7 +204,7 @@ def domestic_record_problem(row,d,now):
  if not valid_isin(row.get('isin')) or row.get('security_type') not in ('stock','common','common_stock','equity') or row.get('share_class') not in (None,'','common','ordinary') or row.get('listing_reference_status') in ('expired','input_mismatch'):
   return 'listing_identity_unverified'
  p=str(d.get('period',''))
- if d.get('standard') not in DOMESTIC_STANDARDS or not re.fullmatch(r'\d{4}-\d{2}-\d{2}',p) or not 0<=(now.date()-dt.date.fromisoformat(p)).days<=INTL_CREDIT_MAX_AGE_DAYS:
+ if d.get('standard') not in DOMESTIC_STANDARDS or not re.fullmatch(r'\d{4}-\d{2}-\d{2}',p) or not 0<=(now.date()-dt.date.fromisoformat(p)).days<=DOMESTIC_MAX_AGE_DAYS:
   return 'domestic_evidence_stale_or_unknown'
  if not _proof(d.get('source')) or not _proof(d.get('lcrRule')):return 'domestic_evidence_unverified'
  return ''

@@ -26,7 +26,7 @@ Regel: Ein Eintrag in `reviewed-key-metrics.json` kann einen Block `credit` mit 
 | Prüfung | Stelle | Folge bei Verstoß |
 |---|---|---|
 | Stichtag gültig und nicht nach dem KM1-Stichtag | Import, Kontext, Vorberechnung, App | Kreditqualität offen |
-| Höchstalter 270 Tage (wie Bankquartal) | Import, Kontext, Vorberechnung, App | Kreditqualität offen |
+| Höchstalter 310 Tage (Halbjahrestakt + 4 Monate Offenlegungsfrist, seit 17.12.2026; vorher 270) | Import, Kontext, Vorberechnung, App | Kreditqualität offen |
 | Quelle `basel_pillar3_cr1`, https, SHA-256, Fundstelle | Import, Kontext, Vorberechnung, App | Kreditqualität offen |
 | Ausgefallene ≤ 50 % der Kredite, nicht ausgefallene > 0 | Import | Kreditqualität offen |
 | Nicht zugleich `defaultedLoans` am Eintrag (Doppelangabe) | Import | Kreditqualität offen |
@@ -38,13 +38,13 @@ Werte (Kredite, Zeile 1 der CR1, Millionen Yen, Konzern, Stichtag 31.03.2026):
 | Bank | Ausgefallen | Nicht ausgefallen | Quote | Fundstelle |
 |---|---:|---:|---:|---|
 | MUFG | 1.315.526 | 122.176.641 | 1,07 % | Basel III Disclosure FY2025, PDF-Seite 30 |
-| SMFG | 1.379.454 | 110.071.947 | 1,24 % | SMBC Group Annual Report 2026, Basel-Teil, PDF-Seite 6 (gedruckt 62) |
+| SMFG | 1.379.454 | 110.071.557 | 1,24 % | SMBC Group Annual Report 2026, Basel-Teil, PDF-Seite 6 (gedruckt 62) |
 | Mizuho | 905.598 | 91.108.974 | 0,98 % | Integrated Report 2026 (Appendix), PDF-Seite 67 |
 | Sumitomo Mitsui Trust | 77.231 | 31.904.850 | 0,24 % | Annual Report 2026 Financial Data Section, PDF-Seite 277 |
 
 Der Bericht von Sumitomo Mitsui Trust stammt aus der Einreichung bei der Singapurer Börse (SGX), weil www.smtg.jp den Jahresbericht 2026 noch nicht bereitstellt. Die quartalsweisen Basel-Dateien auf www.smtg.jp enthalten keine CR1.
 
-Verzerrung: Die CR1-Quote ist bis zu neun Monate älter als die Kapitalquoten. In einer Phase steigender Ausfälle wirkt die Bank dadurch zu gut. Das Höchstalter von 270 Tagen begrenzt den Abstand. Der Stichtag ist in der App sichtbar. Die Halbjahreswerte zum 30.09.2026 erscheinen etwa im Dezember und werden dann eingetragen. Ohne Aktualisierung laufen die Märzwerte am 26.12.2026 ab und die Kreditqualität ist wieder offen.
+Verzerrung: Die CR1-Quote ist bis zu neun Monate älter als die Kapitalquoten. In einer Phase steigender Ausfälle wirkt die Bank dadurch zu gut. Das Höchstalter begrenzt den Abstand (seit 17.12.2026 310 Tage, siehe unten). Der Stichtag ist in der App sichtbar.
 
 Probelauf 11.11.2026: Kreditqualität bei 4 Notierungen neu gefüllt (TSE:8306, 8316, 8411, 8309), sonst keine Änderung. Shizuoka bleibt offen, weil keine CR1 erhoben wurde (Quelle `bank_capital_release`). Die übrigen japanischen Banken sind im Abschnitt „Japan: Inlandsstandard und Nachträge“ beschrieben.
 
@@ -167,3 +167,45 @@ Nordea Finnland (NDA-FI.HE), Nachtrag 12.11.2026:
 - Behoben in `listing_identity.py` und `listing-identity.ts`, identisch in valueapp-cf. Das Trennzeichen vor einem oder zwei Großbuchstaben am Ende wird vereinheitlicht, sonst bleibt alles exakt.
 - Weiterhin abgelehnt: `HEL:NDA_SE`, `HEL:NDA`, `HEL:NDAFI`, `STO:NDA_FI` und `STO:HMB` gegen `HM-B.ST`.
 - Wirksam ab dem nächsten precompute-3tage-Lauf, der die Notierung neu auflöst.
+
+## Höchstalter des gesonderten CR1-Blocks: 310 Tage (`intl_cr1_takt_v1`, 17. Dezember 2026, Entscheidung des Nutzers)
+
+**Befund.** Mit 270 Tagen liefen die CR1-Werte der 7 japanischen Banken (Stichtag 31.03.2026) am 26.12.2026 ab. Die Halbjahreswerte zum 30.09.2026 waren am 17.12. bei keiner Bank veröffentlicht:
+- MUFG hat für das Halbjahr 2025 die japanische Ausgabe am 27.01.2026 veröffentlicht, die englische am 26.02.2026;
+- SMFG am 15.01.2026;
+- andere japanische Banken Ende Januar.
+
+Das Bankengesetz verlangt die Offenlegung binnen 4 Monaten nach dem Halbjahr. Diese Lücke von bis zu 5 Wochen entstand mit 270 Tagen zweimal im Jahr: Ende Dezember bis Ende Januar und Ende Juni bis Ende Juli. Sie lag nicht an fehlenden Daten, sondern an der Regel.
+
+**Regel.** Der gesonderte CR1-Block gilt bis zum Stichtag + 310 Tage: 6 Monate Takt plus 4 Monate Offenlegungsfrist. Beispiele:
+- 31.03. gilt bis 04.02.;
+- 30.09. gilt bis 06.08.
+
+| Stelle | Konstante |
+|---|---|
+| Import | `CREDIT_MAX_AGE_DAYS` |
+| Kontext | `INTL_CREDIT_MAX_AGE_DAYS` |
+| Fristenliste | `review_deadlines.py` |
+| App | `INTL_CREDIT_MAX_AGE_DAYS` in `intl-bank.ts` |
+
+Die Regel gilt nur für den gesonderten Block: 7 japanische Banken, 3 britische mit UK CR1. KM1, Kapitalquoten, LCR und der japanische Inlandsstandard bleiben bei 270 Tagen. Der Inlandsstandard nutzte bisher dieselbe Konstante; er hat jetzt eine eigene (`DOMESTIC_MAX_AGE_DAYS`).
+
+**Probelauf** (Bestand vom 17.12.2026, Zahl der Banken mit gültigem CR1-Block von 10):
+
+| Tag | main | neu |
+|---|---:|---:|
+| 26.12.2026 | 10 | 10 |
+| 27.12.2026 | 3 | 10 |
+| 04.02.2027 | 3 | 10 |
+| 05.02.2027 | 3 | 3 |
+| 28.03.2027 | 0 | 3 |
+
+Die britischen Werte zum 30.06.2026 gelten bis 06.05.2027 statt 27.03.2027.
+
+**Verzerrung.** Die Quote darf bis gut 10 Monate alt sein. Steigen die Ausfälle, sieht die Bank bis zu 40 Tage länger zu gut aus. Der Stichtag steht in der App. Erscheint ein Bericht später als die gesetzliche Frist, bleibt die Quote offen.
+
+**Grenzen.**
+- Jährliches CR1 (Valiant, Schweiz) bleibt offen. 310 Tage decken nur den Halbjahrestakt.
+- Die Halbjahreswerte zum 30.09.2026 trage ich ein, sobald sie erscheinen (voraussichtlich Mitte bis Ende Januar).
+
+**Korrektur SMFG.** SMFG hat die Quelldatei am 11.11.2026 ersetzt (neue SHA-256). Darin stehen 110.071.557 statt der abgelegten 110.071.947 Mio. Yen nicht ausgefallene Kredite. Die Quote bleibt bei 1,24 %. Ob die Bank korrigiert oder ich falsch gelesen habe, lässt sich nicht mehr klären. Eingetragen ist der Wert der aktuellen Datei mit ihrer Prüfsumme.

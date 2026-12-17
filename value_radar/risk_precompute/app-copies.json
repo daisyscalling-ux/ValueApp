@@ -76,7 +76,7 @@
   {
    "app": "src/lib/intl-bank.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/intl-bank.ts",
-   "sha256": "2aaa04f00a664d33e654b40edeca819efab2f03db5ef38fdc57c1d6bb23e0201"
+   "sha256": "8181e4e0f76024dac8bd7796b6dbc19e6a9b144795f174a1c9a7f2373087dedf"
   },
   {
    "app": "src/lib/isin-korrektur.ts",

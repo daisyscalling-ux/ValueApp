@@ -3,6 +3,10 @@ import {depositaryOrigin} from './depositary';
 // Gemeinsame Prüfung für Score und Anzeige; Spiegel von verifiedIntlCapital in der täglichen Vorberechnung.
 type Row=Record<string,any>;
 export const INTL_MAX_AGE_DAYS=270;
+// Gesonderter CR1-Block (intl_cr1_takt_v1, seit 17.12.2026, Entscheidung des Nutzers): CR1 erscheint in Japan nur halbjährlich,
+// spätestens 4 Monate nach dem Stichtag (Bankengesetz). 6 Monate Takt + 4 Monate Frist = 310 Tage; mit 270 Tagen fehlte der Wert
+// zweimal im Jahr bis zu 5 Wochen (26.12. bis Ende Januar). Gilt nur für den gesonderten Block, nicht für KM1.
+export const INTL_CREDIT_MAX_AGE_DAYS=310;
 const DAY=86400000;
 const dateOnly=(v:any)=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v));
 const fraction=(v:any)=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=1;
@@ -17,10 +21,10 @@ export const CREDIT_METHODS:Record<string,{source:string;label:string;definition
 export type IntlCredit={period:string;separate:boolean;sourceUrl:string;sourceDetail:string;method:string};
 export type IntlBank={period:string;holdingName:string;regulator:string;source:string;cet1:number;lcr:number|null;nsfr:number|null;requirement:{value:number;headroom:number}|null;defaulted:number|null;credit:IntlCredit|null;sourceUrl:string;sourceKind:string;sourceDetail:string};
 const SHA=/^[0-9a-f]{64}$/;
-// Gesonderter CR1-Stichtag: höchstens 270 Tage alt, nicht nach dem KM1-Stichtag, eigene Quelle mit SHA-256 und Fundstelle.
+// Gesonderter CR1-Stichtag: höchstens INTL_CREDIT_MAX_AGE_DAYS (310) Tage alt, nicht nach dem KM1-Stichtag, eigene Quelle mit SHA-256 und Fundstelle.
 function separateCr1(cr:Row,c:Row,now:number){
  const age=(now-Date.parse(cr.period))/DAY;
- return cr.periodBasis==='separate_cr1'&&dateOnly(cr.period)&&cr.period<=c.period&&age>=0&&age<=INTL_MAX_AGE_DAYS&&CREDIT_METHODS[cr.method]?.source===cr.sourceType&&SHA.test(cr.sourceFileSha256||'')&&typeof cr.sourceUrl==='string'&&cr.sourceUrl.startsWith('https://')&&typeof cr.sourceDetail==='string'&&cr.sourceDetail.trim()!=='';
+ return cr.periodBasis==='separate_cr1'&&dateOnly(cr.period)&&cr.period<=c.period&&age>=0&&age<=INTL_CREDIT_MAX_AGE_DAYS&&CREDIT_METHODS[cr.method]?.source===cr.sourceType&&SHA.test(cr.sourceFileSha256||'')&&typeof cr.sourceUrl==='string'&&cr.sourceUrl.startsWith('https://')&&typeof cr.sourceDetail==='string'&&cr.sourceDetail.trim()!=='';
 }
 // Begründung, wenn keine Anforderung vorliegt: bei Berichtsquellen fehlt sie in der Quelle, sonst veröffentlicht die Aufsicht keine.
 export function missingRequirementReason(x:IntlBank){return REPORT_SOURCES.has(x.sourceKind)?'Der verwendete Bericht der Bank nennt keine CET1-Anforderung; eine KM1-Tabelle mit Anforderung liegt zu diesem Stichtag nicht vor.':'Die Aufsicht ('+x.regulator+') veröffentlicht keine bankspezifische Anforderung.'}

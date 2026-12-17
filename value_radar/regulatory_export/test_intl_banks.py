@@ -53,13 +53,23 @@ class IntlBankImportTests(unittest.TestCase):
         self.assertEqual(r['mappingReviewExpires'], '2027-01-01')
         self.assertIn('X', r['open'])
 
+    def test_cr1_hoechstalter_310_tage(self):
+        """intl_cr1_takt_v1: gesonderter CR1-Block gilt bis Stichtag + 310 Tage (Halbjahrestakt + 4 Monate Offenlegungsfrist)."""
+        credit = {'period': '2026-01-03', 'defaultedLoans': 1315526, 'nonDefaultedLoans': 122176641, 'loanUnit': 'JPY_million', 'type': 'basel_pillar3_cr1',
+                  'url': 'https://example.org/b3.pdf', 'sha256': 'c' * 64, 'location': 'PDF page 30, CR1 row 1'}
+        e = {'isin': 'JP3902900004', 'period': '2026-06-30', 'credit': credit}
+        self.assertEqual(intl.CREDIT_MAX_AGE_DAYS, 310)
+        self.assertEqual(intl.credit_problem(e, NOW), '')                                     # 310 Tage
+        self.assertEqual(intl.credit_problem({**e, 'credit': {**credit, 'period': '2026-01-02'}}, NOW), 'credit_period_stale')   # 311 Tage
+        self.assertEqual(intl.credit_problem({**e, 'credit': {**credit, 'period': '2026-02-12'}}, NOW), '')  # 270 Tage, wie bisher
+
     def test_separate_cr1_period(self):
         """Japan: CR1 nur jaehrlich; eigener Stichtag, eigene Quelle, Fehler verwerfen nur die Kreditqualitaet."""
         credit = {'period': '2026-03-31', 'defaultedLoans': 1315526, 'nonDefaultedLoans': 122176641, 'loanUnit': 'JPY_million', 'type': 'basel_pillar3_cr1',
                   'url': 'https://example.org/b3.pdf', 'sha256': 'c' * 64, 'location': 'PDF page 30, CR1 row 1'}
         e = {'isin': 'JP3902900004', 'issuer': 'MUFG', 'jurisdiction': 'JP', 'regulator': 'JFSA', 'period': '2026-06-30', 'cet1_ratio': .14, 'tier1_ratio': .15,
              'total_capital_ratio': .17, 'lcr': 1.5, 'credit': credit, 'source': {'type': 'basel_pillar3_km1', 'url': 'https://example.org/km1.pdf', 'sha256': 'b' * 64}}
-        bad = {'credit_period_stale': {'period': '2026-01-30'}, 'credit_period_invalid': {'period': '2026-09-30'},
+        bad = {'credit_period_stale': {'period': '2026-01-02'}, 'credit_period_invalid': {'period': '2026-09-30'},
                'credit_values_invalid': {'defaultedLoans': 900, 'nonDefaultedLoans': 100}, 'credit_source_unverified': {'type': 'basel_pillar3_km1'}}
         cases = [e] + [{**e, 'isin': f'JP000000000{n}', 'credit': {**credit, **v}} for n, v in enumerate(bad.values())]
         cases.append({**e, 'isin': 'JP0000000009', 'defaultedLoans': 1, 'nonDefaultedLoans': 99})

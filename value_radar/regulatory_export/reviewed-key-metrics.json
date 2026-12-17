@@ -302,12 +302,12 @@
    "credit": {
     "period": "2026-03-31",
     "defaultedLoans": 1379454,
-    "nonDefaultedLoans": 110071947,
+    "nonDefaultedLoans": 110071557,
     "loanUnit": "JPY_million",
     "type": "basel_pillar3_cr1",
     "url": "https://www.smfg.co.jp/english/investor/library/annual/fy2025e_f02_pdf/fy2025e_f02_24.pdf",
-    "sha256": "2e63b8253c57e7ae2280ae93b02afe26775153c31d6d25aae6ed42641b3a771c",
-    "location": "SMBC Group Annual Report 2026, Basel III Information Sumitomo Mitsui Financial Group (consolidated), PDF page 6 (printed page 62), CR1 Credit quality of assets as of March 31, 2026, row 1 Loans, columns a and b, millions of yen"
+    "sha256": "adda8bbaf06731a092eede1e95292f027a3b5c9fcdb7389a19f8613c226a4c66",
+    "location": "SMBC Group Annual Report 2026, Basel III Information Sumitomo Mitsui Financial Group (consolidated), PDF page 6 (printed page 62), CR1 Credit quality of assets as of March 31, 2026, row 1 Loans, columns a and b, millions of yen; file replaced by the bank on 2026-11-11 (PDF ModDate), re-read 2026-12-17: row 1 b = 110,071,557 (previously recorded 110,071,947 from the earlier file)"
    }
   },
   {

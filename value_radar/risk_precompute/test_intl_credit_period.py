@@ -19,11 +19,16 @@ class SeparateCreditPeriodTests(unittest.TestCase):
         c=run()['creditQuality']
         self.assertEqual((c['period'],c['periodBasis'],c['sourceFileSha256'],c['sourceDetail']),('2026-03-31','separate_cr1','c'*64,'PDF page 30, CR1 row 1'))
         self.assertEqual(c['scoreContribution'],0)
+    def test_hoechstalter_310_tage(self):
+        # intl_cr1_takt_v1: 310 Tage gilt (2026-01-05 bis 2026-11-11), 311 Tage nicht; 285 Tage galten vorher nicht (270).
+        self.assertEqual(run(creditPeriod='2026-01-05')['creditQuality']['period'],'2026-01-05')
+        self.assertEqual(run(creditPeriod='2026-01-30')['creditQuality']['period'],'2026-01-30')
+        self.assertIsNone(run(creditPeriod='2026-01-04')['creditQuality'])
     def test_same_period_without_block_unchanged(self):
         c=run(creditPeriod=None,creditSource=None)['creditQuality']
         self.assertEqual(c['period'],'2026-06-30');self.assertNotIn('periodBasis',c)
     def test_invalid_blocks_drop_only_credit(self):
-        for change in ({'creditPeriod':'2026-01-30'},{'creditPeriod':'2026-09-30'},{'creditSource':{**SRC,'sha256':'x'}},{'creditSource':{**SRC,'type':'basel_pillar3_km1'}},
+        for change in ({'creditPeriod':'2026-01-04'},{'creditPeriod':'2026-09-30'},{'creditSource':{**SRC,'sha256':'x'}},{'creditSource':{**SRC,'type':'basel_pillar3_km1'}},
                        {'creditSource':{**SRC,'url':'http://example.org'}},{'creditSource':None},{'creditPeriod':None}):
             r=run(**change)
             self.assertIsNone(r['creditQuality'],change);self.assertEqual(r['metrics']['cet1_ratio']['value'],.14)

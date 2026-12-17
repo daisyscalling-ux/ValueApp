@@ -3,7 +3,7 @@
 Liest nur Dateien, ruft nichts ab. Zwei Arten von Fristen:
 - ausdrueckliche Pruefdaten in kuratierten Dateien (reviewExpires, review_expires, mappingReviewExpires);
 - abgeleitete Fristen aus dem Stichtag: internationale Bankkennzahlen und Kreditqualitaet (CR1) gelten
-  INTL_CREDIT_MAX_AGE_DAYS = 270 Tage nach Stichtag (regulatory_context.py).
+  Kapital/LCR 270 Tage, gesonderte Kreditqualitaet INTL_CREDIT_MAX_AGE_DAYS = 310 Tage nach Stichtag (regulatory_context.py).
 Aufruf: python review_deadlines.py [Tage, Standard 60] -> Markdown-Tabelle der Fristen innerhalb dieses Fensters.
 """
 import datetime as dt
@@ -12,7 +12,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MAX_AGE_DAYS = 270   # wie INTL_CREDIT_MAX_AGE_DAYS / KM1_MAX_AGE_DAYS in regulatory_context.py
+MAX_AGE_DAYS = 270   # wie KM1_MAX_AGE_DAYS in regulatory_context.py
+CREDIT_MAX_AGE_DAYS = 310   # wie INTL_CREDIT_MAX_AGE_DAYS (intl_cr1_takt_v1, seit 17.12.2026)
 KEYS = ('reviewExpires', 'review_expires', 'mappingReviewExpires')
 CURATED = ['regulatory_export/*.json', 'daten/regulatory/*.json', 'risk_precompute/reviewed-*.json', 'daten/universum_zusatz.json']
 
@@ -45,14 +46,14 @@ def explicit(doc, source):
 
 
 def derived(intl, source='daten/regulatory/intl-bank-metrics.json'):
-    """Stichtag + 270 Tage fuer Kennzahlen (period) und Kreditqualitaet (creditPeriod) internationaler Banken."""
+    """Stichtag + 270 Tage fuer Kennzahlen (period), + 310 Tage fuer die gesonderte Kreditqualitaet (creditPeriod) internationaler Banken."""
     out = []
     for isin, v in (intl.get('issuers') or {}).items():
         name = v.get('issuer') or isin
-        for key, what in (('period', 'Kapital/LCR'), ('creditPeriod', 'Kreditqualität (CR1)')):
+        for key, what, tage in (('period', 'Kapital/LCR', MAX_AGE_DAYS), ('creditPeriod', 'Kreditqualität (CR1)', CREDIT_MAX_AGE_DAYS)):
             d = _date(v.get(key)) if v.get(key) else None
             if d:
-                out.append({'expires': d + dt.timedelta(days=MAX_AGE_DAYS), 'source': source, 'what': f'{name}: {what}, Stichtag {d}', 'kind': 'Stichtag + 270 Tage'})
+                out.append({'expires': d + dt.timedelta(days=tage), 'source': source, 'what': f'{name}: {what}, Stichtag {d}', 'kind': f'Stichtag + {tage} Tage'})
     return out
 
 

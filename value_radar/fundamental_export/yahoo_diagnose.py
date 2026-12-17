@@ -119,12 +119,15 @@ def bericht(dateien, versorgung):
     gruende = Counter()
     ohne = 0
     meldungen = Counter()
+    bestaetigung = Counter()
     for d in dateien:
         e = (d or {}).get('yahoo_abschluss')
         if not isinstance(e, dict) or e.get('methode') != METHODE:
             ohne += 1
             continue
         gruende[e.get('grund') or 'unbekannt'] += 1
+        if e.get('bestaetigung'):  # yahoo_abschluss_bestaetigt_v1 (seit 17.12.2026)
+            bestaetigung[e['bestaetigung']] += 1
         for m in e.get('meldungen') or []:
             meldungen[str(m)[:120]] += 1
     zustaende = Counter((v or {}).get('state') for v in (versorgung or {}).values())
@@ -132,6 +135,7 @@ def bericht(dateien, versorgung):
     veraltet = zustaende.get('retained_stale', 0)
     anteil = round(veraltet / gesamt, 4) if gesamt else None
     eintrag = {'methode': METHODE, 'gruende': dict(sorted(gruende.items())), 'ohne_diagnose': ohne,
+               'bestaetigung': dict(sorted(bestaetigung.items())),
                'haeufigste_meldungen': [{'text': t, 'anzahl': n} for t, n in meldungen.most_common(5)],
                'versorgung': dict(sorted((str(k), v) for k, v in zustaende.items())), 'anteil_veraltet': anteil,
                'warnschwelle': WARN_ANTEIL_VERALTET}

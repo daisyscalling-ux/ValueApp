@@ -309,6 +309,11 @@ jobs:
         run: |
           python -m pip install "openpyxl==3.1.5"
           python value_radar/wirtschaft/reihen.py value_radar/daten | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Abhaengigkeit je Firma von den Branchentreibern messen (Kontext, scoreContribution 0)
+        if: always() && !cancelled()
+        continue-on-error: true
+        timeout-minutes: 10
+        run: python value_radar/wirtschaft/treiber_messung.py value_radar/daten | tee -a "$GITHUB_STEP_SUMMARY"
       - name: SEC-Jahresreihen je Titel fuer die Kennzahlen-Tabelle schreiben
         if: always() && !cancelled()
         continue-on-error: true
@@ -366,6 +371,7 @@ jobs:
             value_radar/daten/cf_risk_workplan.json
             value_radar/daten/cf_sec_cashflow_history.json
             value_radar/daten/cf_wirtschaft_reihen.json
+            value_radar/daten/cf_wirtschaft_treiber.json
             value_radar/daten/cf_roic_history.json
             value_radar/daten/cf_history_backfill_balances.json
             value_radar/daten/cf_financial_history.json
@@ -392,6 +398,7 @@ jobs:
           if test -s value_radar/daten/cf_risk_validation.json; then git add value_radar/daten/cf_risk_validation.json; fi
           if test -s value_radar/daten/cf_monatskurse.json; then git add value_radar/daten/cf_monatskurse.json; fi
           if test -s value_radar/daten/cf_wirtschaft_reihen.json; then git add value_radar/daten/cf_wirtschaft_reihen.json; fi
+          if test -s value_radar/daten/cf_wirtschaft_treiber.json; then git add value_radar/daten/cf_wirtschaft_treiber.json; fi
           git diff --cached --quiet && exit 0
           git commit -m 'Risikodaten aktualisiert [skip ci]'
           for attempt in 1 2 3; do

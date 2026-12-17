@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "long_short_ep_sector_v1",
- "erstellt": "2026-12-17T04:29:24+00:00",
+ "erstellt": "2026-12-17T10:36:01+00:00",
  "scoreContribution": 0,
  "regeln": {
   "termin_tage": 14,
@@ -97,7 +97,7 @@
       "sma200_abstand": 0.0455,
       "risiko_abruf": "2026-12-16T16:50:49.876Z",
       "termin": "2027-02-03",
-      "boersenwert_eur": 56858282590
+      "boersenwert_eur": 57012326890
      },
      "groesse": 1.14
     }
@@ -135,7 +135,7 @@
       "sma200_abstand": -0.3346,
       "risiko_abruf": "2026-12-16T16:49:31.648Z",
       "termin": "2027-02-02",
-      "boersenwert_eur": 13727505499
+      "boersenwert_eur": 13764696985
      },
      "groesse": 0.31
     }
@@ -170,7 +170,7 @@
       "sma200_abstand": 0.017,
       "risiko_abruf": "2026-12-16T16:50:32.213Z",
       "termin": "2027-02-09",
-      "boersenwert_eur": 15160963998
+      "boersenwert_eur": 15202039106
      },
      "groesse": 0.81
     }
@@ -243,7 +243,7 @@
       "sma200_abstand": -0.095,
       "risiko_abruf": "2026-12-16T16:51:47.653Z",
       "termin": "2027-02-11",
-      "boersenwert_eur": 29318172586
+      "boersenwert_eur": 29397603360
      },
      "groesse": 0.78
     }
@@ -280,7 +280,7 @@
       "sma200_abstand": -0.0494,
       "risiko_abruf": "2026-12-16T16:51:51.697Z",
       "termin": "2027-02-04",
-      "boersenwert_eur": 1578679766
+      "boersenwert_eur": 1583231374
      },
      "groesse": 0.67
     }
@@ -352,7 +352,7 @@
       "sma200_abstand": -0.2042,
       "risiko_abruf": "2026-12-16T16:50:34.373Z",
       "termin": "2027-02-03",
-      "boersenwert_eur": 10945869243
+      "boersenwert_eur": 10975524531
      },
      "groesse": 0.72
     }
@@ -387,7 +387,7 @@
       "sma200_abstand": -0.0377,
       "risiko_abruf": "2026-12-16T16:50:04.334Z",
       "termin": "2027-02-17",
-      "boersenwert_eur": 22526884405
+      "boersenwert_eur": 22587915762
      },
      "groesse": 0.82
     }
@@ -422,7 +422,7 @@
       "sma200_abstand": -0.0804,
       "risiko_abruf": "2026-12-16T16:59:37.700Z",
       "termin": "2027-05-20",
-      "boersenwert_eur": 3990999655
+      "boersenwert_eur": 3981484247
      },
      "groesse": 1.23
     }
@@ -459,7 +459,7 @@
       "sma200_abstand": -0.2566,
       "risiko_abruf": "2026-12-16T16:49:18.144Z",
       "termin": "2027-03-16",
-      "boersenwert_eur": 8687335098
+      "boersenwert_eur": 8710871413
      },
      "groesse": 0.65
     }
@@ -494,7 +494,7 @@
       "sma200_abstand": 0.0552,
       "risiko_abruf": "2026-12-16T16:59:05.270Z",
       "termin": "2027-02-10",
-      "boersenwert_eur": 9556747898
+      "boersenwert_eur": 9564244078
      },
      "groesse": 1.4
     }
@@ -528,8 +528,8 @@
      ],
      "eingaben": {
       "vol": null,
-      "sma200_abstand": -0.5037,
-      "risiko_abruf": "2026-12-16T23:43:24.607Z",
+      "sma200_abstand": -0.517,
+      "risiko_abruf": "2026-12-17T04:30:46.131Z",
       "termin": null,
       "boersenwert_eur": 7938000000
      }
@@ -567,7 +567,7 @@
       "sma200_abstand": 0.1293,
       "risiko_abruf": "2026-12-16T16:48:52.075Z",
       "termin": "2027-01-29",
-      "boersenwert_eur": 18315021229
+      "boersenwert_eur": 18364641522
      },
      "groesse": 0.52
     }
@@ -602,7 +602,7 @@
       "sma200_abstand": -0.0057,
       "risiko_abruf": "2026-12-16T16:51:24.889Z",
       "termin": "2027-03-25",
-      "boersenwert_eur": 115033456735
+      "boersenwert_eur": 115345113148
      },
      "groesse": 0.84
     }
@@ -709,7 +709,7 @@
       "sma200_abstand": -0.1546,
       "risiko_abruf": "2026-12-16T16:59:20.360Z",
       "termin": "2027-02-12",
-      "boersenwert_eur": 9073592199
+      "boersenwert_eur": 9080709398
      },
      "groesse": 0.89
     }
@@ -747,7 +747,7 @@
       "sma200_abstand": -0.3016,
       "risiko_abruf": "2026-12-16T16:52:09.008Z",
       "termin": "2027-02-10",
-      "boersenwert_eur": 1680012592
+      "boersenwert_eur": 1684856360
      },
      "groesse": 0.69
     }
@@ -819,7 +819,7 @@
       "sma200_abstand": -0.1562,
       "risiko_abruf": "2026-12-16T16:49:26.994Z",
       "termin": "2027-01-25",
-      "boersenwert_eur": 6294317916
+      "boersenwert_eur": 6311370908
      },
      "groesse": 0.68
     }
@@ -856,7 +856,7 @@
       "sma200_abstand": -0.2538,
       "risiko_abruf": "2026-12-16T16:56:11.458Z",
       "termin": "2027-02-25",
-      "boersenwert_eur": 29908080008
+      "boersenwert_eur": 29989108999
      },
      "groesse": 0.31
     }
@@ -893,7 +893,7 @@
       "sma200_abstand": null,
       "risiko_abruf": null,
       "termin": null,
-      "boersenwert_eur": 936848560173
+      "boersenwert_eur": 939386733589
      }
     }
    },
@@ -964,7 +964,7 @@
       "sma200_abstand": 0.1495,
       "risiko_abruf": "2026-12-16T16:49:46.584Z",
       "termin": "2027-02-25",
-      "boersenwert_eur": 20668870778
+      "boersenwert_eur": 20724868279
      },
      "groesse": 0.95
     }
@@ -1001,7 +1001,7 @@
       "sma200_abstand": -0.2724,
       "risiko_abruf": "2026-12-16T16:53:36.743Z",
       "termin": "2027-02-10",
-      "boersenwert_eur": 4413882413
+      "boersenwert_eur": 4426608403
      },
      "groesse": 0.33
     }
@@ -1075,7 +1075,7 @@
       "sma200_abstand": -0.2773,
       "risiko_abruf": "2026-12-16T16:55:30.774Z",
       "termin": "2027-02-02",
-      "boersenwert_eur": 51435151632
+      "boersenwert_eur": 51574503220
      },
      "groesse": 0.3
     }
@@ -1112,7 +1112,7 @@
       "sma200_abstand": -0.1249,
       "risiko_abruf": "2026-12-16T16:51:25.385Z",
       "termin": "2027-02-25",
-      "boersenwert_eur": 40616370128
+      "boersenwert_eur": 40726410742
      },
      "groesse": 0.56
     }
@@ -1147,7 +1147,7 @@
       "sma200_abstand": 0.0034,
       "risiko_abruf": "2026-12-16T16:58:49.331Z",
       "termin": "2027-03-15",
-      "boersenwert_eur": 9982597767
+      "boersenwert_eur": 9958797093
      },
      "groesse": 1.38
     }
@@ -1182,7 +1182,7 @@
       "sma200_abstand": 0.0148,
       "risiko_abruf": "2026-12-16T16:50:29.021Z",
       "termin": "2027-02-10",
-      "boersenwert_eur": 25975190234
+      "boersenwert_eur": 26045563974
      },
      "groesse": 1.02
     }
@@ -1291,7 +1291,7 @@
       "sma200_abstand": -0.1781,
       "risiko_abruf": "2026-12-16T16:51:00.855Z",
       "termin": "2027-02-24",
-      "boersenwert_eur": 36008654418
+      "boersenwert_eur": 36106211497
      },
      "groesse": 0.52
     }
@@ -1326,7 +1326,7 @@
       "sma200_abstand": -0.1233,
       "risiko_abruf": "2026-12-16T16:54:59.892Z",
       "termin": "2027-02-09",
-      "boersenwert_eur": 90867343688
+      "boersenwert_eur": 91113527635
      },
      "groesse": 0.87
     }
@@ -1431,7 +1431,7 @@
       "sma200_abstand": -0.1803,
       "risiko_abruf": "2026-12-16T16:52:25.310Z",
       "termin": "2027-02-04",
-      "boersenwert_eur": 2976092807
+      "boersenwert_eur": 2984673400
      },
      "groesse": 0.68
     }
@@ -1608,7 +1608,7 @@
       "sma200_abstand": 0.084,
       "risiko_abruf": "2026-12-16T16:54:20.643Z",
       "termin": "2027-02-02",
-      "boersenwert_eur": 3877244935
+      "boersenwert_eur": 3888423706
      },
      "groesse": 0.76
     }
@@ -1645,7 +1645,7 @@
       "sma200_abstand": -0.0667,
       "risiko_abruf": "2026-12-16T16:50:16.251Z",
       "termin": "2027-02-10",
-      "boersenwert_eur": 11854955201
+      "boersenwert_eur": 11887073447
      },
      "groesse": 0.49
     }
@@ -1717,7 +1717,7 @@
       "sma200_abstand": -0.0582,
       "risiko_abruf": "2026-12-16T16:56:37.617Z",
       "termin": "2027-02-09",
-      "boersenwert_eur": 35129783363
+      "boersenwert_eur": 35224959345
      },
      "groesse": 0.77
     }
@@ -1754,7 +1754,7 @@
       "sma200_abstand": 0.1668,
       "risiko_abruf": "2026-12-16T16:59:52.967Z",
       "termin": "2027-03-02",
-      "boersenwert_eur": 6415427754
+      "boersenwert_eur": 6411988215
      },
      "groesse": 0.79
     }

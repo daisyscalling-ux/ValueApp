@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "long_short_ep_sector_v1",
- "erstellt": "2026-12-16T23:42:07+00:00",
+ "erstellt": "2026-12-17T04:29:24+00:00",
  "scoreContribution": 0,
  "regeln": {
   "termin_tage": 14,
@@ -29,7 +29,7 @@
  },
  "grundlage": "Rückblick 2008–2025: Gewinnrendite bestes Fünftel +9,9 % gegen schlechtestes +3,8 % Überrendite im Jahr; Momentum und Qualität ohne Vorteil.",
  "heute": {
-  "stand": "2026-12-16 23:39 UTC",
+  "stand": "2026-12-17 04:26 UTC",
   "fv_regeln": "bewertung_15_12_2026",
   "long": [
    {
@@ -80,7 +80,7 @@
     "isin": "US0200021014",
     "currency": "USD",
     "country": "US",
-    "fair_value": 447.44,
+    "fair_value": 447.42,
     "target_12m": 290.81,
     "kauf_urteil": "kauf",
     "fv_confidence": "mittel",
@@ -120,7 +120,7 @@
     "kauf_urteil": "beobachten",
     "fv_confidence": "mittel",
     "value_trap": false,
-    "health": 18.8,
+    "health": 18.7,
     "lifecycle_phase": "hypergrowth",
     "price_day": "2026-12-16",
     "pe": 6.9,
@@ -231,7 +231,7 @@
     "kauf_urteil": "kauf",
     "fv_confidence": "mittel",
     "value_trap": false,
-    "health": 66.6,
+    "health": 66.5,
     "lifecycle_phase": "mature",
     "price_day": "2026-12-16",
     "pe": 12.9,
@@ -251,11 +251,11 @@
    {
     "s": "TSE:4902",
     "sektor": "Producer manufacturing",
-    "ep": 0.110157,
+    "ep": 0.108861,
     "rang": 1.0,
     "sektor_n": 34,
-    "price": 554.3,
-    "kind": "schluss",
+    "price": 560.9,
+    "kind": "handel",
     "region": "Japan",
     "name": "Konica Minolta, Inc.",
     "isin": "JP3300600008",
@@ -266,10 +266,10 @@
     "kauf_urteil": "meiden",
     "fv_confidence": "hoch",
     "value_trap": false,
-    "health": 20,
+    "health": 19.9,
     "lifecycle_phase": "capital_return",
-    "price_day": "2026-12-16",
-    "pe": 9.1,
+    "price_day": "2026-12-17",
+    "pe": 9.2,
     "umsetzbarkeit": {
      "ampel": "gelb",
      "gruende": [
@@ -303,7 +303,7 @@
     "kauf_urteil": "kauf",
     "fv_confidence": "mittel",
     "value_trap": false,
-    "health": 68.5,
+    "health": 68.4,
     "lifecycle_phase": "capital_return",
     "price_day": "2026-12-16",
     "pe": 12.1,
@@ -338,7 +338,7 @@
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
-    "health": 65.6,
+    "health": 65.5,
     "lifecycle_phase": "mature",
     "price_day": "2026-12-16",
     "pe": 15.1,
@@ -370,12 +370,12 @@
     "isin": "US2810201077",
     "currency": "USD",
     "country": "US",
-    "fair_value": 80.82,
-    "target_12m": 66.57,
+    "fair_value": 80.84,
+    "target_12m": 66.58,
     "kauf_urteil": "beobachten",
     "fv_confidence": "mittel",
     "value_trap": false,
-    "health": 21.6,
+    "health": 21.5,
     "lifecycle_phase": "mature",
     "price_day": "2026-12-16",
     "pe": 5.4,
@@ -440,12 +440,12 @@
     "isin": "US5500211090",
     "currency": "USD",
     "country": "US",
-    "fair_value": 156.82,
+    "fair_value": 156.8,
     "target_12m": 109.62,
     "kauf_urteil": "beobachten",
     "fv_confidence": "mittel",
     "value_trap": false,
-    "health": 62.8,
+    "health": 62.7,
     "lifecycle_phase": "mature",
     "price_day": "2026-12-16",
     "pe": 6.8,
@@ -482,7 +482,7 @@
     "kauf_urteil": "beobachten",
     "fv_confidence": "hoch",
     "value_trap": false,
-    "health": 59.5,
+    "health": 59.4,
     "lifecycle_phase": "capital_return",
     "price_day": "2026-12-16",
     "pe": 9.6,
@@ -529,7 +529,7 @@
      "eingaben": {
       "vol": null,
       "sma200_abstand": -0.5037,
-      "risiko_abruf": "2026-12-16T18:04:02.112Z",
+      "risiko_abruf": "2026-12-16T23:43:24.607Z",
       "termin": null,
       "boersenwert_eur": 7938000000
      }
@@ -553,7 +553,7 @@
     "kauf_urteil": "beobachten",
     "fv_confidence": "mittel",
     "value_trap": false,
-    "health": 18.5,
+    "health": 18.4,
     "lifecycle_phase": "mature",
     "price_day": "2026-12-16",
     "pe": 4.7,
@@ -585,7 +585,7 @@
     "isin": "US7223041028",
     "currency": "USD",
     "country": "US",
-    "fair_value": 199.5,
+    "fair_value": 199.51,
     "target_12m": 116.11,
     "kauf_urteil": "kauf",
     "fv_confidence": "mittel",
@@ -625,7 +625,7 @@
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
-    "health": 20.2,
+    "health": 20.1,
     "lifecycle_phase": "mature",
     "price_day": "2026-12-16",
     "pe": 9.2,
@@ -717,11 +717,11 @@
    {
     "s": "TSE:6753",
     "sektor": "Consumer durables",
-    "ep": 0.162333,
+    "ep": 0.160903,
     "rang": 1.0,
     "sektor_n": 22,
-    "price": 450.0,
-    "kind": "schluss",
+    "price": 454.0,
+    "kind": "handel",
     "region": "Japan",
     "name": "Sharp Corporation",
     "isin": "JP3359600008",
@@ -732,9 +732,9 @@
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
-    "health": 17.8,
+    "health": 17.7,
     "lifecycle_phase": "unknown",
-    "price_day": "2026-12-16",
+    "price_day": "2026-12-17",
     "pe": 6.2,
     "umsetzbarkeit": {
      "ampel": "rot",
@@ -972,11 +972,11 @@
    {
     "s": "TSE:3436",
     "sektor": "Producer manufacturing",
-    "ep": -0.015308,
+    "ep": -0.014568,
     "rang": 0.0,
     "sektor_n": 34,
-    "price": 2195.0,
-    "kind": "schluss",
+    "price": 2306.5,
+    "kind": "handel",
     "region": "Japan",
     "name": "SUMCO Corporation",
     "isin": "JP3322930003",
@@ -989,7 +989,7 @@
     "value_trap": false,
     "health": 28,
     "lifecycle_phase": "startup",
-    "price_day": "2026-12-16",
+    "price_day": "2026-12-17",
     "pe": null,
     "umsetzbarkeit": {
      "ampel": "rot",
@@ -1098,7 +1098,7 @@
     "kauf_urteil": "meiden",
     "fv_confidence": "hoch",
     "value_trap": false,
-    "health": 21.9,
+    "health": 21.8,
     "lifecycle_phase": "mature",
     "price_day": "2026-12-16",
     "pe": 58.9,
@@ -1404,11 +1404,11 @@
    {
     "s": "TSE:7731",
     "sektor": "Consumer durables",
-    "ep": -0.166497,
+    "ep": -0.163224,
     "rang": 0.0,
     "sektor_n": 22,
-    "price": 1571.0,
-    "kind": "schluss",
+    "price": 1602.5,
+    "kind": "handel",
     "region": "Japan",
     "name": "Nikon Corp.",
     "isin": "JP3657400002",
@@ -1421,7 +1421,7 @@
     "value_trap": false,
     "health": 92.5,
     "lifecycle_phase": "decline",
-    "price_day": "2026-12-16",
+    "price_day": "2026-12-17",
     "pe": null,
     "umsetzbarkeit": {
      "ampel": "gruen",
@@ -1581,11 +1581,11 @@
    {
     "s": "TSE:6473",
     "sektor": "Producer manufacturing",
-    "ep": 0.017753,
+    "ep": 0.017854,
     "rang": 0.0303,
     "sektor_n": 34,
-    "price": 2118.0,
-    "kind": "schluss",
+    "price": 2106.0,
+    "kind": "handel",
     "region": "Japan",
     "name": "JTEKT Corporation",
     "isin": "JP3292200007",
@@ -1598,8 +1598,8 @@
     "value_trap": false,
     "health": 40.3,
     "lifecycle_phase": "capital_return",
-    "price_day": "2026-12-16",
-    "pe": 56.3,
+    "price_day": "2026-12-17",
+    "pe": 56.0,
     "umsetzbarkeit": {
      "ampel": "gruen",
      "gruende": [],
@@ -1810,28 +1810,28 @@
   }
  },
  "messung": {
-  "staende": 61,
+  "staende": 62,
   "erster_stand": "2026-10-13",
   "horizonte": {
    "1M": {
-    "starttage": 6,
+    "starttage": 7,
     "unabhaengige_zeitraeume": 1,
     "vorlaeufig": true,
     "liste": {
-     "n_long": 51,
-     "n_short": 51,
-     "ohne_rendite": 138,
-     "long_pct": 1.32,
-     "short_pct": 8.63,
-     "abstand_pp": -7.3
+     "n_long": 113,
+     "n_short": 113,
+     "ohne_rendite": 54,
+     "long_pct": 1.8,
+     "short_pct": 5.82,
+     "abstand_pp": -4.03
     },
     "fuenftel": {
-     "n_long": 652,
-     "n_short": 652,
-     "ohne_rendite": 1652,
-     "long_pct": -0.93,
-     "short_pct": 3.2,
-     "abstand_pp": -4.13
+     "n_long": 1264,
+     "n_short": 1276,
+     "ohne_rendite": 910,
+     "long_pct": -0.97,
+     "short_pct": 2.7,
+     "abstand_pp": -3.67
     },
     "nach_ampel": {
      "long": {
@@ -2091,7 +2091,7 @@
     "4W": 28
    }
   },
-  "stand": "2026-12-16 23:39 UTC",
+  "stand": "2026-12-17 04:26 UTC",
   "long": [
    {
     "s": "NASDAQ:PANW",
@@ -2385,8 +2385,8 @@
      }
     },
     "kontext": {
-     "fair_value": 7258.48,
-     "target_12m": 6809.77,
+     "fair_value": 7258.78,
+     "target_12m": 6809.82,
      "kauf_urteil": "beobachten",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -2447,7 +2447,7 @@
      }
     },
     "kontext": {
-     "fair_value": 32939.02,
+     "fair_value": 32939.06,
      "target_12m": 30250.81,
      "kauf_urteil": "beobachten",
      "fv_confidence": "mittel",
@@ -2808,7 +2808,7 @@
     "region": "Japan",
     "currency": "JPY",
     "yahoo": "2269.T",
-    "price": 4791.0,
+    "price": 4738.0,
     "score": 70,
     "eingaben": {
      "abruf": "2026-12-16T16:53:02.478Z",
@@ -2853,7 +2853,7 @@
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
-     "pe": 37.0
+     "pe": 36.6
     }
    },
    {
@@ -2863,7 +2863,7 @@
     "region": "Japan",
     "currency": "JPY",
     "yahoo": "6532.T",
-    "price": 14415.0,
+    "price": 14380.0,
     "score": 70,
     "eingaben": {
      "abruf": "2026-12-16T16:54:22.173Z",
@@ -2894,7 +2894,9 @@
       "2/2 Trendschnitte in Richtung (50 Tage +19 %, 200 Tage +92 %)",
       "1 Monat +16.4 %, RSI 60"
      ],
-     "warnungen": [],
+     "warnungen": [
+      "Zahlen in 28 Tagen (innerhalb von 4 Wochen)"
+     ],
      "plan": {
       "stopp_pct": 0.164,
       "ziel_pct": 0.3279,
@@ -2903,12 +2905,12 @@
      }
     },
     "kontext": {
-     "fair_value": 12402.07,
-     "target_12m": 13437.38,
+     "fair_value": 12403.51,
+     "target_12m": 13437.62,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
-     "pe": 57.9
+     "pe": 57.7
     }
    },
    {
@@ -3631,7 +3633,7 @@
      }
     },
     "kontext": {
-     "fair_value": 52.8,
+     "fair_value": 52.78,
      "target_12m": 122.53,
      "kauf_urteil": "meiden",
      "fv_confidence": "hoch",
@@ -3798,7 +3800,7 @@
      }
     },
     "kontext": {
-     "fair_value": 60.53,
+     "fair_value": 60.54,
      "target_12m": 87.07,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
@@ -3916,7 +3918,7 @@
      }
     },
     "kontext": {
-     "fair_value": 156.82,
+     "fair_value": 156.8,
      "target_12m": 109.62,
      "kauf_urteil": "beobachten",
      "fv_confidence": "mittel",
@@ -4041,7 +4043,7 @@
     "region": "Japan",
     "currency": "JPY",
     "yahoo": "4755.T",
-    "price": 561.8,
+    "price": 569.1,
     "score": 70,
     "eingaben": {
      "abruf": "2026-12-16T16:53:57.996Z",
@@ -4096,7 +4098,7 @@
     "region": "Japan",
     "currency": "JPY",
     "yahoo": "6753.T",
-    "price": 450.0,
+    "price": 454.0,
     "score": 70,
     "eingaben": {
      "abruf": "2026-12-16T16:52:09.008Z",
@@ -4310,62 +4312,58 @@
     }
    },
    {
-    "s": "ATHEX:PPC",
-    "name": "Public Power Corporation S.A.",
-    "sektor": "Utilities",
-    "region": "Europa ohne GB",
-    "currency": "EUR",
-    "yahoo": "PPC.AT",
-    "price": 20.9,
-    "score": 68,
+    "s": "NYSE:LEN",
+    "name": "Lennar Corporation",
+    "sektor": "Consumer durables",
+    "region": "USA",
+    "currency": "USD",
+    "yahoo": "LEN",
+    "price": 69.93,
+    "score": 69,
     "eingaben": {
-     "abruf": "2026-12-16T16:58:57.008Z",
-     "rsi14": 29.9,
-     "sma200": -0.0453434218219575,
-     "vol": 0.2824268315947571,
-     "sma50": -0.0995,
-     "r12_1": 0.2875,
-     "r1m": -0.0891,
-     "r5": -0.0916,
-     "vol20": 0.3357,
-     "hoch52": -0.1778,
-     "meldung": {
-      "datum": "2026-11-16",
-      "ueberraschung_pct": -43.86,
-      "gegen_markt": -0.02312
-     },
-     "termin": "2027-03-18"
+     "abruf": "2026-12-16T16:50:32.706Z",
+     "rsi14": 32.7,
+     "sma200": -0.1635571331063539,
+     "vol": 0.4054041444961447,
+     "sma50": -0.1227,
+     "r12_1": -0.2839,
+     "r1m": -0.1453,
+     "r5": -0.0637,
+     "vol20": 0.3981,
+     "hoch52": -0.4075,
+     "meldung": null,
+     "termin": "2026-12-16"
     },
     "bewertung": {
-     "score": 68,
+     "score": 69,
      "teile": {
-      "drift": 30,
-      "momentum": 0.0,
+      "drift": 0,
+      "momentum": 18.9,
       "trend": 20.0,
-      "staerke": 13.4,
-      "lage": 5.0
+      "staerke": 15.0,
+      "lage": 15
      },
      "status": "setup",
      "gruende": [
-      "Zahlen am 2026-11-16: Überraschung -43.9 %, Reaktion gegen Markt -2.3 %",
-      "2/2 Trendschnitte in Richtung (50 Tage -10 %, 200 Tage -5 %)",
-      "1 Monat -8.9 %, RSI 30"
+      "Momentum 12-1 -28 %",
+      "2/2 Trendschnitte in Richtung (50 Tage -12 %, 200 Tage -16 %)",
+      "1 Monat -14.5 %, RSI 33"
      ],
      "warnungen": [],
      "plan": {
-      "stopp_pct": 0.0796,
-      "ziel_pct": 0.1591,
+      "stopp_pct": 0.1142,
+      "ziel_pct": 0.2284,
       "crv": 2.0,
-      "groesse": 1.26
+      "groesse": 0.88
      }
     },
     "kontext": {
-     "fair_value": 28.19,
-     "target_12m": 23.83,
-     "kauf_urteil": "beobachten",
+     "fair_value": 109.27,
+     "target_12m": 80.8,
+     "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
-     "pe": 24.7
+     "pe": 8.7
     }
    }
   ],
@@ -4376,27 +4374,27 @@
    "bewertet": 1328
   },
   "messung": {
-   "setup_staende": 16,
+   "setup_staende": 17,
    "horizonte": {
     "2W": {
      "long": {
-      "n": 74,
-      "treffer": 0.365,
-      "mittel_pct": -1.87,
+      "n": 78,
+      "treffer": 0.551,
+      "mittel_pct": -0.49,
       "ausgang": {
        "ziel": 0,
-       "stopp": 20,
-       "keins": 54
+       "stopp": 17,
+       "keins": 61
       }
      },
      "short": {
-      "n": 66,
-      "treffer": 0.485,
-      "mittel_pct": -1.82,
+      "n": 75,
+      "treffer": 0.507,
+      "mittel_pct": -1.67,
       "ausgang": {
        "ziel": 0,
-       "stopp": 3,
-       "keins": 63
+       "stopp": 5,
+       "keins": 70
       }
      }
     },

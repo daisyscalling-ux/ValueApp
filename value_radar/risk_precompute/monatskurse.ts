@@ -5,8 +5,10 @@
 type Row = Record<string, any>;
 export const MONATSKURSE_METHODE = 'monatsschluss_total_return_v1';
 export const MONATSKURSE_SCHEMA = 1;
-/** Höchstens so viele Monate bleiben gespeichert (5 Jahre). */
-export const MONATE_MAX = 60;
+/** Höchstens so viele Monate bleiben gespeichert: 72 Renditen = 60 Schätz- plus 12 Testmonate (Entscheidung 17.12.2026). */
+export const MONATE_MAX = 73;
+/** Jahre, die der Risikolauf für die Monatsschlüsse abruft. Sechs Jahre ergäben nur 70 Renditen (erster Monat unvollständig). */
+export const MONATSKURSE_JAHRE = 7;
 /** Ein Monat zählt nur mit mindestens so vielen Handelstagen; sonst fehlt er (z. B. Börsengang mitten im Monat). */
 export const MIN_TAGE_JE_MONAT = 10;
 
@@ -32,6 +34,18 @@ export function monatsschluesse(h: Row, inputSymbol: string, now = Date.now()): 
   const punkte = [...monate].filter(([, v]) => v.tage >= MIN_TAGE_JE_MONAT).map(([m, v]) => [m, v.datum, v.kurs]).slice(-MONATE_MAX);
   return { schema: MONATSKURSE_SCHEMA, methode: MONATSKURSE_METHODE, inputSymbol, symbol: h.symbol ?? inputSymbol, currency: h.currency,
     adjustment: h.adjustment, provider: h.provider || 'ROIC', retrievedAt: h.retrievedAt, punkte };
+}
+
+/** Schneidet eine längere Abrufreihe exakt auf das bisherige Fünfjahresfenster zurück (gleicher Beginn wie riskHistory
+ *  mit years=5). Risikokennzahlen, Branchenvergleich und Validierung sehen damit unverändert fünf Jahre. */
+export function aufFuenfJahre(h: Row): Row {
+  if (h?.requestedYears !== MONATSKURSE_JAHRE) return h;
+  const now = Date.parse(h.retrievedAt);
+  if (!Number.isFinite(now)) throw Error('Kurshistorie: Abrufzeit fehlt.');
+  const beginn = new Date(now); beginn.setUTCFullYear(beginn.getUTCFullYear() - 5); beginn.setUTCDate(beginn.getUTCDate() + 2);
+  const from = beginn.toISOString().slice(0, 10);
+  return { ...h, bars: h.bars.filter((b: Row) => typeof b?.date === 'string' && b.date >= from), requestedYears: 5, requestedFrom: from,
+    historyNote: 'Knapp fünf Jahre angefordert; tatsächlichen Zeitraum beachten.' };
 }
 
 /** Prüft eine gespeicherte Reihe beim Lesen erneut (Grundsatz 6). Rückgabe: Fehlertext oder null. */

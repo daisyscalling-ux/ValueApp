@@ -2,7 +2,7 @@
 
 `review_deadlines.py` listet alle Fristen, ohne etwas abzurufen. Es gibt zwei Arten:
 - ausdrückliche Prüfdaten in kuratierten Dateien (`reviewExpires`, `review_expires`, `mappingReviewExpires`);
-- abgeleitete Fristen: Stichtag + 270 Tage für internationale Bankkennzahlen und die Kreditqualität (CR1).
+- abgeleitete Fristen: Stichtag + 270 Tage für internationale Bankkennzahlen, + 310 Tage für die gesonderte Kreditqualität (CR1, seit 17.12.2026, `INTL_BANKS.md`).
 
 daily-risk schreibt die Fristen der nächsten 60 Tage in die Zusammenfassung jedes Laufs. Abgelaufene Werte zählen nicht mehr; die Kennzahl wird dann offen mit Grund, nicht falsch.
 
@@ -10,7 +10,7 @@ daily-risk schreibt die Fristen der nächsten 60 Tage in die Zusammenfassung jed
 
 | Ablauf | Was | Erneuerung | frühestens |
 |---|---|---|---|
-| 26.12.2026 | Kreditqualität (CR1) von 7 japanischen Banken: MUFG, SMFG, Mizuho, SMTH, Shizuoka, Chiba, Yokohama; Stichtag 31.03.2026 | CR1 zum 30.09.2026 aus den Halbjahres-Offenlegungen (Basel III, Pillar 3) der Banken, wie bei der Erstprüfung in `reviewed-key-metrics.json` | Ende November bis Dezember (Veröffentlichung der Halbjahresberichte) |
+| ~~26.12.2026~~ 04.02.2027 | Kreditqualität (CR1) von 7 japanischen Banken: MUFG, SMFG, Mizuho, SMTH, Shizuoka, Chiba, Yokohama; Stichtag 31.03.2026 | CR1 zum 30.09.2026 aus den Halbjahres-Offenlegungen (Basel III, Pillar 3) der Banken, wie bei der Erstprüfung in `reviewed-key-metrics.json`; Höchstalter seit 17.12.2026 310 Tage | Mitte bis Ende Januar 2027 (Vorjahr: SMFG 15.01., MUFG 27.01.; gesetzliche Frist 31.01.) |
 | ~~31.12.2026~~ 31.03.2027 | Fed-Kapitalanforderungen (CET1) der US-Banken | erneuert am 01.12.2026, siehe unten | — |
 | ~~31.12.2026~~ 31.03.2027 | Crédit Agricole: Einheitenkorrektur der Säule-2-Anforderung (P2R 2026) | erneuert am 01.12.2026, siehe unten; danach SREP-Mitteilung für 2027 | — |
 

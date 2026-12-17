@@ -28,7 +28,7 @@ import statistics as st
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'forward_test'))
-from forward_test import FV_REGELN_VORHER, fv_regeln, kursart, region, rendite, splits_laden  # noqa: E402
+from forward_test import FV_REGELN, FV_REGELN_VORHER, kursart, regel_des_stands, regel_von_zeilen, region, rendite, splits_laden  # noqa: E402
 
 METHOD = 'signal_comparison_v1'
 BASIS = pathlib.Path(__file__).resolve().parents[1]
@@ -40,8 +40,17 @@ MIN_REGION = 20
 MIN_SEKTOR = 10
 MIN_PAARE = 200
 MIN_ZEITRAEUME = 4          # darunter gilt ein Ergebnis als vorläufig (ein einziger Marktzeitraum kann alles erklären)
-# fv_abstand_neue_regeln: nur Stände mit den Fair-Value-Regeln seit 29.11.2026 (fv_stetig_v1, methoden_ausreisser_v1),
-# damit alte und neue Regeln nicht gemischt bewertet werden; fv_abstand enthält beide (gekennzeichnet).
+# Fair-Value-Regelstände (fv_regelstand_getrennt_v1, seit 17.12.2026, P34, Entscheidung des Nutzers „je Regelstand“):
+# fv_abstand fasst alle Stände zusammen und ist als gemischt gekennzeichnet. fv_abstand_aktuelle_regeln zählt nur Startstände
+# mit dem neuesten Regelstand (letzter Eintrag in forward_test.FV_REGELN). fv_abstand_je_regelstand wertet jeden Regelstand
+# des Startstands getrennt aus, mit eigener Paarzahl und derselben Mindestgrenze MIN_PAARE. Maßgeblich ist die gespeicherte
+# Kennung des Stands, sonst die Uhrzeit (forward_test.regel_des_stands); eine unbekannte Kennung bildet eine eigene Gruppe.
+# Bis 17.12.2026 hieß das Signal fv_abstand_neue_regeln und fasste alle Stände seit 29.11. zusammen, auch den Mischstand.
+FV_SIGNAL_METHODE = 'fv_regelstand_getrennt_v1'
+# Regelstände ohne einheitliche Regel. stetig_ausreisser_v1: 32 Fair-Value-Änderungen ohne neue Kennung (fv_regeln_kennung_v1);
+# an einzelnen Tagen sprangen 26–36 % der Titel um mehr als 10 Prozentpunkte (02.12., 04.12., 14.12.; sonst 1–2 %).
+MISCHSTAENDE = {'stetig_ausreisser_v1': 'Mischstand 30.11.–14.12.2026: 32 Fair-Value-Änderungen ohne neue Kennung'}
+UNBEKANNT = 'unbekannte_regeln'
 # analyst_abstand (seit 13.12.2026, Entscheidung des Nutzers „erst messen“ statt höherer Gewichtung bei unsicherem Fair Value):
 # Analystenziel ÷ Kurs − 1, nur im Band ANALYST_BAND (wie kursziel12m in valuation.ts: 0,3- bis 3,5-facher Kurs; außerhalb
 # meist Währungs- oder Aktienbasisfehler). Ältere Stände ohne Feld zählen nicht (offen), keine Nachberechnung.
@@ -53,7 +62,7 @@ ANALYST_BAND = (0.3, 3.5)
 # Auswertung aus dem gespeicherten analyst_abstand und Sektor, nie gespeichert (kein zweiter Wert für denselben Tag).
 # Eine eigene „Optimismusbereinigung“ (Ziel ÷ Kurs ÷ Branchenmedian) hätte dieselbe Rangfolge innerhalb des Sektors und
 # wird deshalb nicht getrennt gemessen.
-SIGNALE = ('fv_abstand', 'fv_abstand_neue_regeln', 'ep_rang', 'composite', 'quantum', 'analyst_abstand', 'analyst_abstand_relativ')
+SIGNALE = ('fv_abstand', 'fv_abstand_aktuelle_regeln', 'ep_rang', 'composite', 'quantum', 'analyst_abstand', 'analyst_abstand_relativ')
 
 
 def analyst_relativ(zeilen):
@@ -141,7 +150,9 @@ def stand_aus_universum(u):
             z['ep_rang'] = round(i / (len(gruppe) - 1), 4)
     for z in zeilen:
         z.setdefault('ep_rang', None)
-    return {'schema': 1, 'method': METHOD, 'stand': u.get('stand'), 'fv_regeln': fv_regeln(u.get('stand')), 'zeilen': zeilen}
+    # Seit 17.12.2026 (P34): Kennung aus den Zeilen wie im Vorwärtstest (fv_regeln_kennung_v1), ohne Kennung nach der Zeit.
+    regel, quelle = regel_von_zeilen(u.get('kandidaten'), u.get('stand'))
+    return {'schema': 1, 'method': METHOD, 'stand': u.get('stand'), 'fv_regeln': regel, 'fv_regeln_quelle': quelle, 'zeilen': zeilen}
 
 
 def stand_schreiben(u, ordner=STAENDE):
@@ -174,15 +185,44 @@ def spearman(a, b):
     return sum((x - ma) * (y - mb) for x, y in zip(ra, rb)) / nenner if nenner else None
 
 
+def regelstand(d):
+    """Regelstand eines Tagesstands: gespeicherte Kennung, sonst Uhrzeit; unbekannte Kennung -> eigene Gruppe."""
+    regel = regel_des_stands(d)
+    return regel if regel == FV_REGELN_VORHER or regel in {n for _, n in FV_REGELN} else UNBEKANNT
+
+
+def _kennzahl(xs):
+    xs = sorted(xs, key=lambda x: x[0]); n = len(xs)
+    return {'n': n, 'rangkorrelation': round(spearman([a for a, _ in xs], [b for _, b in xs]), 4),
+            'oberes_fuenftel': round(st.mean([b for _, b in xs[-n // 5:]]), 4), 'unteres_fuenftel': round(st.mean([b for _, b in xs[:n // 5]]), 4)}
+
+
+def _je_regelstand(paare):
+    """fv_abstand je Regelstand des Startstands, jeder mit eigener Paarzahl (fv_regelstand_getrennt_v1)."""
+    gruppen = {}
+    for a, ex in paare:
+        if a.get('fv_abstand') is not None:
+            gruppen.setdefault(a.get('regel') or UNBEKANNT, []).append((a['fv_abstand'], ex))
+    aus = {}
+    for regel, xs in sorted(gruppen.items()):
+        e = _kennzahl(xs) if len(xs) >= MIN_PAARE else {'n': len(xs), 'grund': f'zu wenige Werte (unter {MIN_PAARE})'}
+        if regel in MISCHSTAENDE:
+            e['mischstand'] = MISCHSTAENDE[regel]
+        e['aktuell'] = regel == FV_REGELN[-1][1]
+        aus[regel] = e
+    return {'methode': FV_SIGNAL_METHODE, 'gruppen': aus}
+
+
 def _staende(ordner):
     staende = []
     for f in sorted(ordner.glob('*.json.gz')):
         d = json.loads(gzip.decompress(f.read_bytes()))
         if d.get('method') == METHOD:
-            # Regelstand aus dem gespeicherten Universumsstand neu bestimmen (ältere Dateien ohne Feld: alte Regeln).
-            neu = fv_regeln(d.get('stand')) != FV_REGELN_VORHER
+            regel = regelstand(d)
+            aktuell = regel == FV_REGELN[-1][1]
             staende.append((dt.datetime.fromisoformat(f.name[:10] + 'T00:00:00+00:00'),
-                            analyst_relativ({z['s']: {**z, 'fv_abstand_neue_regeln': z.get('fv_abstand') if neu else None} for z in d['zeilen']})))
+                            analyst_relativ({z['s']: {**z, 'regel': regel, 'fv_abstand_aktuelle_regeln': z.get('fv_abstand') if aktuell else None}
+                                             for z in d['zeilen']})))
     return staende
 
 
@@ -219,6 +259,7 @@ def _horizonte(staende, splits_von, splits, kursart_pruefen=True):
                'unabhaengige_zeitraeume': (starts[-1] - starts[0]).days // h + 1 if starts else 0}
         res['vorlaeufig'] = res['unabhaengige_zeitraeume'] < MIN_ZEITRAEUME
         res['value_trap'] = _value_trap_messung(paare)
+        res['fv_abstand_je_regelstand'] = _je_regelstand(paare)
         if len(paare) < MIN_PAARE:
             res['grund'] = f'zu wenige Daten (unter {MIN_PAARE} Titelpaare)'
         else:
@@ -227,9 +268,9 @@ def _horizonte(staende, splits_von, splits, kursart_pruefen=True):
                 if len(xs) < MIN_PAARE:
                     res[sig] = {'n': len(xs), 'grund': 'zu wenige Werte'}
                     continue
-                xs.sort(key=lambda x: x[0]); n = len(xs)
-                res[sig] = {'n': n, 'rangkorrelation': round(spearman([a for a, _ in xs], [b for _, b in xs]), 4),
-                            'oberes_fuenftel': round(st.mean([b for _, b in xs[-n // 5:]]), 4), 'unteres_fuenftel': round(st.mean([b for _, b in xs[:n // 5]]), 4)}
+                res[sig] = _kennzahl(xs)
+            if 'n' in res.get('fv_abstand', {}):
+                res['fv_abstand']['gemischt'] = 'alle Fair-Value-Regelstände zusammen; getrennt siehe fv_abstand_je_regelstand'
         ergebnis[name] = res
     return ergebnis
 
@@ -239,7 +280,8 @@ def auswerten(ordner=STAENDE, jetzt=None, splits_von=splits_laden):
     staende, splits = _staende(ordner), {}
     return {'schema': 1, 'method': METHOD, 'ausgewertet': jetzt.isoformat(), 'staende': len(staende),
             'erster_stand': staende[0][0].date().isoformat() if staende else None, 'scoreContribution': 0,
-            'regeln': {'horizonte_tage': HORIZONTE, 'toleranz_tage': TOLERANZ_TAGE, 'min_region': MIN_REGION, 'min_sektor': MIN_SEKTOR, 'min_paare': MIN_PAARE, 'min_zeitraeume': MIN_ZEITRAEUME},
+            'regeln': {'horizonte_tage': HORIZONTE, 'toleranz_tage': TOLERANZ_TAGE, 'min_region': MIN_REGION, 'min_sektor': MIN_SEKTOR, 'min_paare': MIN_PAARE, 'min_zeitraeume': MIN_ZEITRAEUME,
+                       'fv_signal': FV_SIGNAL_METHODE, 'aktueller_regelstand': FV_REGELN[-1][1]},
             'grenzen': ['Überlappende Zeiträume und gleiche Titel in mehreren Paaren: kein Signifikanztest.', 'Titel, die später nicht mehr im Universum stehen, fallen heraus (mögliche Überlebensverzerrung).'],
             'horizonte': _horizonte(staende, splits_von, splits),
             # Nur zur Orientierung: Stände vor dem 21.11.2026 ohne nachgeprüfte Kursart (Kurs kann ein Tageskurs sein).

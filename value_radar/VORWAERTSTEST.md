@@ -207,6 +207,7 @@ Schnitt heute plus Kennung in der Zeile (`fv_regeln_kennung_v1`), kein Neustart,
   gemergt, mischt die Reihe wieder. Der Test erzwingt nur Gleichheit zwischen App und Pipeline, nicht die Erhöhung.
 - **Offen:** Der Signalvergleich (`signalvergleich.py`) zählt für `fv_abstand_neue_regeln` weiter alle Stände nach dem
   29.11. zusammen, also auch beide Reihen. Die Anpassung (nur neuester Regelstand) ist klein, aber eine eigene Methodenfrage.
+  Erledigt am 17.12.2026: Trennung je Regelstand (`fv_regelstand_getrennt_v1`, `signalvergleich/SIGNALVERGLEICH.md`).
 
 **Tests:** 6 neue, 2 angepasst (32 grün).
 

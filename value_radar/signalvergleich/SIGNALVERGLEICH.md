@@ -85,6 +85,55 @@ Die Richtung passt zum Rückblick 2008–2025, aber ein Monat kann ebenso gut ei
 
 Das Signal `fv_abstand_neue_regeln` zählt nur Stände ab den neuen Fair-Value-Regeln (`fv_stetig_v1`, `methoden_ausreisser_v1`, gemergt am 29.11.2026 um 14:45 UTC). `fv_abstand` enthält alte und neue Regeln. Details stehen in `VORWAERTSTEST.md`.
 
+Seit 17.12.2026 ersetzt durch die Trennung je Regelstand (`fv_regelstand_getrennt_v1`, siehe unten).
+
+## Trennung je Regelstand (17.12.2026, `fv_regelstand_getrennt_v1`, P34)
+
+**Anlass.** `fv_abstand_neue_regeln` fasste alle Stände seit dem 29.11. zusammen. Dazu gehörte auch der Mischstand vom 30.11. bis 14.12.: Unter der Kennung `stetig_ausreisser_v1` landeten 32 Fair-Value-Änderungen ohne neue Kennung. Von Tag zu Tag sprangen dort einzelne Male 26–36 % der Titel um mehr als 10 Prozentpunkte, an normalen Tagen nur 1–2 %:
+
+| Wechsel | Titel mit Sprung > 10 %-Pkt. |
+|---|---:|
+| 01.12. → 02.12. | 26,2 % |
+| 02.12. → 04.12. | 27,4 % |
+| 13.12. → 14.12. | 35,7 % |
+| 14.12. → 15.12. (Kennung `bewertung_14_12_2026`) | 16,4 % |
+| 16.12. → 17.12. | 2,2 % |
+
+**Messung 17.12.** 62 Stände:
+
+| Regelstand | Stände | Zeitraum |
+|---|---:|---|
+| `vor_29_11_2026` | 45 | 13.10.–29.11. |
+| `stetig_ausreisser_v1` | 14 | 30.11.–14.12. |
+| `bewertung_14_12_2026` | 1 | 15.12. |
+| `bewertung_15_12_2026` | 2 | 16.–17.12. |
+
+Heute ist noch kein Paar betroffen: Alle 6.939 1M-Paare starten vor dem 29.11. Die ersten Paare mit späterem Regelstand entstehen ab dem 20.12. (30.11. plus 30 − 10 Tage). Bis Anfang Januar wären sie nur aus dem Mischstand gekommen.
+
+**Regel (Entscheidung des Nutzers „je Regelstand“).**
+
+| Signal | Inhalt |
+|---|---|
+| `fv_abstand` | alle Stände, gekennzeichnet `gemischt` |
+| `fv_abstand_aktuelle_regeln` | nur Startstände mit dem neuesten Regelstand (letzter Eintrag in `forward_test.FV_REGELN`) |
+| `fv_abstand_je_regelstand` | je Regelstand des Startstands eigene Gruppe mit Paarzahl, Rangkorrelation, Fünfteln und derselben Mindestgrenze von 200 Paaren. Gekennzeichnet sind `mischstand` (`stetig_ausreisser_v1`) und `aktuell`. Unbekannte Kennungen bilden `unbekannte_regeln`. |
+
+Maßgeblich ist die gespeicherte Kennung des Stands, sonst die Uhrzeit. Eigener Fehler, mit behoben: Der Tagesstand setzte seine Kennung nach der Uhrzeit statt nach den Zeilen. Er nutzt jetzt `regel_von_zeilen` wie der Vorwärtstest und speichert `fv_regeln_quelle`; gemischte Kennungen ergeben `unbekannt`. Bisher ohne Wirkung, alle 62 Stände stimmen überein.
+
+**Probelauf** (Kopie von main, 17.12.): alle Zahlen gleich. `fv_abstand` 1M n = 6.879, Rangkorrelation −0,0136. Neu ist nur die Gruppe `vor_29_11_2026` mit denselben Werten. `fv_abstand_aktuelle_regeln` hat n = 0.
+
+**Folge.**
+- Ab dem 20.12. erscheint `stetig_ausreisser_v1` als eigene, gekennzeichnete Gruppe.
+- Für `bewertung_15_12_2026` entstehen erste 1M-Paare ab dem 05.01.2027; die 200 Paare sind mit dem ersten Start erreicht.
+- Jeder neue Regelstand beginnt eine eigene Gruppe. Die alten Gruppen laufen weiter und werden nicht verworfen.
+
+**Grenzen.**
+- Viele kleine Gruppen haben wenige unabhängige Zeiträume. Maßgeblich bleibt `unabhaengige_zeitraeume` je Horizont, und das gilt für alle Gruppen gemeinsam.
+- Die App liest `cf_signalvergleich.json` nicht. Die Änderung betrifft nur die Pipeline.
+- `long_short.py` setzt `fv_regeln` noch nach der Uhrzeit. Das ist ein eigener Punkt, ohne Einfluss auf diese Auswertung.
+
+**Tests:** 4 neu, 1 ersetzt, 24 grün.
+
 ## Grenzen
 
 - Überlappende Zeiträume, und derselbe Titel steht in vielen Paaren. Deshalb gibt es keinen Signifikanztest; maßgeblich ist

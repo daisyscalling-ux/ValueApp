@@ -136,8 +136,8 @@ Ohne messbaren Nutzen bleibt alles Kontext.
 
 ## Entwurf der Branchentreiber (17.12.2026)
 
-Datei: `wirtschaft/branchen_treiber.json` (`branchen_treiber_entwurf_v1`, Status `entwurf`). Sie gilt erst nach der
-Prüfung durch den Nutzer; dann werden `reviewed_on` und `review_expires` (12 Monate) gesetzt.
+Datei: `wirtschaft/branchen_treiber.json` (`branchen_treiber_v1`). Vom Nutzer geprüft am 17.12.2026 (ValueApp#455):
+`reviewed_on` 2026-12-17, `review_expires` 2027-12-17. Nach Ablauf gilt die Zuordnung nicht mehr.
 
 - **Abdeckung:** 124 Branchen, 119 davon mit 1–3 Treibern. 5 bleiben offen mit Grund, zusammen 90 Titel: große
   Pharma, übrige Pharma, Medizintechnik, Gesundheitsdienstleister, Beteiligungsgesellschaften. Ihr Umsatz folgt
@@ -163,5 +163,4 @@ Prüfung durch den Nutzer; dann werden `reviewed_on` und `review_expires` (12 Mo
 ## Offene Punkte
 
 - FRED aus GitHub Actions prüfen, mit einem Abruf; danach US-Reihen ergänzen.
-- Prüfung des Branchenentwurfs durch den Nutzer.
 - Schwellen für Richtungssignal und Messung je Firma vor dem Bau festlegen.

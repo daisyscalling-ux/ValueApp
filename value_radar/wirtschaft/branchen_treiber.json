@@ -1,12 +1,12 @@
 {
  "schema": 1,
- "method": "branchen_treiber_entwurf_v1",
- "status": "entwurf",
+ "method": "branchen_treiber_v1",
+ "status": "geprueft",
  "scoreContribution": 0,
- "hinweis": "Entwurf zur Prüfung durch den Nutzer. Gilt erst nach Prüfung (reviewed_on, review_expires 12 Monate). Die Messung je Firma (Stufe 1a) hat Vorrang vor der Branche; die Richtung hier ist nur die erwartete Richtung.",
+ "hinweis": "Vom Nutzer geprüft am 17.12.2026 (ValueApp#455), gilt bis 17.12.2027. Die Messung je Firma (Stufe 1a) hat Vorrang vor der Branche; die Richtung hier ist nur die erwartete Richtung.",
  "erstellt": "2026-12-17",
- "reviewed_on": null,
- "review_expires": null,
+ "reviewed_on": "2026-12-17",
+ "review_expires": "2027-12-17",
  "treiber": {
   "ki_capex": {
    "name": "Investitionen der Cloud-Anbieter (MSFT, GOOGL, AMZN, META, ORCL)",

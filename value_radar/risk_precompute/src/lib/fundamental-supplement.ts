@@ -45,6 +45,28 @@ const FINANCIAL=['eps_trailing','eps_forward','net_income','revenue','ebit','ebi
  * ersetzte SEC-Wert und das Umsatzwachstum bleibt offen (ein Ersatz ohne Beleg überschreibt nie echte Daten).
  */
 export const UMSATZ_ERSATZ_METHODE='umsatz_ersatz_gesamtumsatz_v1',UMSATZ_ERSATZ_SCHWELLE=0.10;
+/**
+ * Bestätigter gehaltener Abschluss (yahoo_abschluss_bestaetigt_v1, seit 17.12.2026, P36, Entscheidung des Nutzers): Yahoo liefert
+ * seit Anfang Dezember 2026 die Zeilen „Total Revenue“ und „Diluted EPS“ nicht mehr (yfinance #3095, #3083). Die Pipeline hält
+ * den vorigen Block und bestätigt ihn, wenn der heutige Abruf denselben Stichtag zeigt und Jahresüberschuss und operativer
+ * Cashflow auf 0,5 % übereinstimmen. Die App prüft hier erneut: Methode, Yahoo-Quelle, gleicher Stichtag, gleiches Abrufdatum
+ * der Werte, Bestätigung höchstens 7 Tage alt und nicht vor dem Abruf, beide Werte gleich dem Block, eigene Yahoo-Werte (kein
+ * Eintrag in field_sources), gleiche Richtung und Toleranz neu gerechnet. Die Werte bleiben die des ursprünglichen Abrufs.
+ */
+export const BESTAETIGT_METHODE='yahoo_abschluss_bestaetigt_v1',BESTAETIGT_TOLERANZ=0.005,BESTAETIGT_TAGE=7;
+export function pruefeBestaetigung(s:Row,a:Row,now:number):string|null{
+ const b=s?.annual_bestaetigung;
+ if(!b||typeof b!=='object'||b.methode!==BESTAETIGT_METHODE)return null;
+ if(a?.source!=='Yahoo annual statements'||a.period_type!=='annual'||b.stichtag!==a.end)return null;
+ if(typeof s.annual_retrieved_at!=='string'||b.abgerufen_am!==s.annual_retrieved_at)return null;
+ if(!age(b.bestaetigt_am,now,BESTAETIGT_TAGE*DAY)||!(Date.parse(b.bestaetigt_am)>Date.parse(s.annual_retrieved_at)))return null;
+ for(const k of ['net_income','operating_cashflow']){
+  const g=a.fields?.[k],v=b.verglichen?.[k],h=v?.heute;
+  if(a.field_sources?.[k]||!finite(g)||!finite(h)||v.gehalten!==g||g===0||h===0||(g>0)!==(h>0))return null;
+  if(Math.abs(g-h)>BESTAETIGT_TOLERANZ*Math.max(Math.abs(g),Math.abs(h)))return null;
+ }
+ return `Jahresabschluss ${a.end} aus dem Abruf vom ${s.annual_retrieved_at.slice(0,10)}, am ${String(b.bestaetigt_am).slice(0,10)} bestätigt (yahoo_abschluss_bestaetigt_v1): gleicher Stichtag, Jahresüberschuss und operativer Cashflow unverändert. Der Anbieter liefert die Umsatzzeile seit Anfang Dezember 2026 nicht mehr.`;
+}
 export function pruefeUmsatzErsatz(a:Row):{hinweis:string|null;zuruecksetzen:number|null}{
  const q=a?.field_sources?.revenue;
  if(!q||q.derivation!==UMSATZ_ERSATZ_METHODE)return {hinweis:null,zuruecksetzen:null};
@@ -224,7 +246,9 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  const unitScale=unitRate(a.currency,f.currency);
  const annualScale=unitScale??verifiedFxScale(s,f.currency,now);
  if(annualScale===null){f.supplement_status+=` · Jahresabschluss in ${a.currency??'unbekannter Währung'}, Notierung in ${f.currency}: Währungs- und ggf. ADR-Überleitung fehlt`;return;}
- if(a.period_type!=='annual'||!age(a.end,now,460*DAY)||!age(s.annual_retrieved_at??s.retrieved_at,now,7*DAY))return;
+ const abgerufen=age(s.annual_retrieved_at??s.retrieved_at,now,7*DAY);
+ const bestaetigt=abgerufen?null:pruefeBestaetigung(s,a,now);
+ if(a.period_type!=='annual'||!age(a.end,now,460*DAY)||(!abgerufen&&!bestaetigt))return;
  if(s.latest_fiscal_end&&Date.parse(s.latest_fiscal_end)-Date.parse(a.end)>35*DAY)return;
  const primary=latestRows(raw.income,true)[0];
  const primaryDate=primary?period(primary):null;
@@ -244,6 +268,7 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  if(ersatz.zuruecksetzen){fields.revenue=ersatz.zuruecksetzen;delete fields.revenue_growth;}
  if(!finite(fields.revenue)||fields.revenue<=0)return;
  if(ersatz.hinweis)f.umsatz_ersatz=ersatz.hinweis;
+ if(bestaetigt){f.abschluss_bestaetigt=bestaetigt;f.supplement_status+=' · '+bestaetigt;}
  if(schulden.hinweis){f.schulden_ersatz=schulden.hinweis;f.supplement_status+=' · '+schulden.hinweis;}
  if(gewinn.hinweis){f.gewinn_ersatz=gewinn.hinweis;f.supplement_status+=' · '+gewinn.hinweis;}
  if(epsPruefung.hinweis){f.eps_pruefung=epsPruefung.hinweis;f.supplement_status+=' · '+epsPruefung.hinweis;}
@@ -335,7 +360,7 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  // bleibt offen. Aus den unumgerechneten Abschlusswerten (a.fields, eine Währung): `fields` rechnet total_liabilities und
  // interest_expense nicht mit um, gemischte Faktoren würden die Verhältnisse verfälschen.
  { const af:Row={...a.fields};if(ersatz.zuruecksetzen)af.revenue=ersatz.zuruecksetzen;if(schulden.verworfen)delete af.total_debt;if(gewinn.verworfen)delete af.net_income;f._finanzlage=finanzlageAusAbschluss(af);}
- f.data_sources.push({source:a.source,url:a.source_url,period_end:a.end,published_at:a.published_at,retrieved_at:s.annual_retrieved_at??s.retrieved_at,basis:'Jahresabschluss; CFO − Capex separat, kein bestätigter FCFF'});
+ f.data_sources.push({source:a.source,url:a.source_url,period_end:a.end,published_at:a.published_at,retrieved_at:s.annual_retrieved_at??s.retrieved_at,...(bestaetigt?{confirmed_at:s.annual_bestaetigung.bestaetigt_am}:{}),basis:'Jahresabschluss; CFO − Capex separat, kein bestätigter FCFF'+(bestaetigt?` · am ${String(s.annual_bestaetigung.bestaetigt_am).slice(0,10)} bestätigt (yahoo_abschluss_bestaetigt_v1)`:'')});
  const labels:Record<string,string>={revenue:'Umsatz (Gesamtumsatz)',total_debt:'Finanzschulden',cash:'Liquide Mittel',capex:'Investitionsausgaben',operating_cashflow:'Operativer Cashflow',ebit:'EBIT',ebitda:'EBITDA',gross_profit:'Bruttogewinn',net_income:'Jahresüberschuss',total_assets:'Bilanzsumme',equity:'Eigenkapital',revenue_growth:'Umsatzwachstum',weighted_shares:'Verwässerte Aktienzahl'};
  const additions=new Map<string,{source:Row,fields:string[]}>();
  for(const [key,src] of Object.entries(a.field_sources??{}) as [string,Row][]){

@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "signal_comparison_v1",
- "ausgewertet": "2026-12-17T04:29:23.404777+00:00",
+ "ausgewertet": "2026-12-17T17:17:23.505943+00:00",
  "staende": 62,
  "erster_stand": "2026-10-13",
  "scoreContribution": 0,
@@ -16,7 +16,9 @@
   "min_region": 20,
   "min_sektor": 10,
   "min_paare": 200,
-  "min_zeitraeume": 4
+  "min_zeitraeume": 4,
+  "fv_signal": "fv_regelstand_getrennt_v1",
+  "aktueller_regelstand": "bewertung_15_12_2026"
  },
  "grenzen": [
   "Überlappende Zeiträume und gleiche Titel in mehreren Paaren: kein Signifikanztest.",
@@ -33,13 +35,26 @@
     "ohne_verdacht": 0,
     "grund": "zu wenige Werte (je Gruppe mindestens 10)"
    },
+   "fv_abstand_je_regelstand": {
+    "methode": "fv_regelstand_getrennt_v1",
+    "gruppen": {
+     "vor_29_11_2026": {
+      "n": 6879,
+      "rangkorrelation": -0.0136,
+      "oberes_fuenftel": 0.0086,
+      "unteres_fuenftel": 0.0174,
+      "aktuell": false
+     }
+    }
+   },
    "fv_abstand": {
     "n": 6879,
     "rangkorrelation": -0.0136,
     "oberes_fuenftel": 0.0086,
-    "unteres_fuenftel": 0.0174
+    "unteres_fuenftel": 0.0174,
+    "gemischt": "alle Fair-Value-Regelstände zusammen; getrennt siehe fv_abstand_je_regelstand"
    },
-   "fv_abstand_neue_regeln": {
+   "fv_abstand_aktuelle_regeln": {
     "n": 0,
     "grund": "zu wenige Werte"
    },
@@ -80,6 +95,10 @@
     "ohne_verdacht": 0,
     "grund": "zu wenige Werte (je Gruppe mindestens 10)"
    },
+   "fv_abstand_je_regelstand": {
+    "methode": "fv_regelstand_getrennt_v1",
+    "gruppen": {}
+   },
    "grund": "zu wenige Daten (unter 200 Titelpaare)"
   },
   "6M": {
@@ -92,6 +111,10 @@
     "ohne_verdacht": 0,
     "grund": "zu wenige Werte (je Gruppe mindestens 10)"
    },
+   "fv_abstand_je_regelstand": {
+    "methode": "fv_regelstand_getrennt_v1",
+    "gruppen": {}
+   },
    "grund": "zu wenige Daten (unter 200 Titelpaare)"
   },
   "12M": {
@@ -103,6 +126,10 @@
     "mit_verdacht": 0,
     "ohne_verdacht": 0,
     "grund": "zu wenige Werte (je Gruppe mindestens 10)"
+   },
+   "fv_abstand_je_regelstand": {
+    "methode": "fv_regelstand_getrennt_v1",
+    "gruppen": {}
    },
    "grund": "zu wenige Daten (unter 200 Titelpaare)"
   }
@@ -118,13 +145,26 @@
     "ohne_verdacht": 0,
     "grund": "zu wenige Werte (je Gruppe mindestens 10)"
    },
+   "fv_abstand_je_regelstand": {
+    "methode": "fv_regelstand_getrennt_v1",
+    "gruppen": {
+     "vor_29_11_2026": {
+      "n": 48717,
+      "rangkorrelation": 0.0134,
+      "oberes_fuenftel": -0.0037,
+      "unteres_fuenftel": -0.0095,
+      "aktuell": false
+     }
+    }
+   },
    "fv_abstand": {
     "n": 48717,
     "rangkorrelation": 0.0134,
     "oberes_fuenftel": -0.0037,
-    "unteres_fuenftel": -0.0095
+    "unteres_fuenftel": -0.0095,
+    "gemischt": "alle Fair-Value-Regelstände zusammen; getrennt siehe fv_abstand_je_regelstand"
    },
-   "fv_abstand_neue_regeln": {
+   "fv_abstand_aktuelle_regeln": {
     "n": 0,
     "grund": "zu wenige Werte"
    },
@@ -165,6 +205,10 @@
     "ohne_verdacht": 0,
     "grund": "zu wenige Werte (je Gruppe mindestens 10)"
    },
+   "fv_abstand_je_regelstand": {
+    "methode": "fv_regelstand_getrennt_v1",
+    "gruppen": {}
+   },
    "grund": "zu wenige Daten (unter 200 Titelpaare)"
   },
   "6M": {
@@ -177,6 +221,10 @@
     "ohne_verdacht": 0,
     "grund": "zu wenige Werte (je Gruppe mindestens 10)"
    },
+   "fv_abstand_je_regelstand": {
+    "methode": "fv_regelstand_getrennt_v1",
+    "gruppen": {}
+   },
    "grund": "zu wenige Daten (unter 200 Titelpaare)"
   },
   "12M": {
@@ -188,6 +236,10 @@
     "mit_verdacht": 0,
     "ohne_verdacht": 0,
     "grund": "zu wenige Werte (je Gruppe mindestens 10)"
+   },
+   "fv_abstand_je_regelstand": {
+    "methode": "fv_regelstand_getrennt_v1",
+    "gruppen": {}
    },
    "grund": "zu wenige Daten (unter 200 Titelpaare)"
   }

@@ -11,6 +11,7 @@ import eps_pruefung as EPS_PRUEFUNG
 import split_basis as SPLIT_BASIS
 import eps_zweitquelle as EPS_ZWEIT
 import yahoo_diagnose as YAHOO_DIAGNOSE
+import yahoo_bestaetigung as YAHOO_BESTAETIGUNG
 UTC=dt.timezone.utc
 def stamp(): return dt.datetime.now(UTC).isoformat()
 def number(x):
@@ -1036,6 +1037,8 @@ def collect(row):
  # Abruf wie bisher; dazu Messung je Tabelle und yfinance-Lognachrichten (yahoo_abschluss_diagnose_v1, seit 17.12.2026, P36).
  frames,yahoo_tabellen,yahoo_meldungen=YAHOO_DIAGNOSE.tabellen_abrufen(t,lambda frame:json.loads(frame.to_json(date_format='iso')))
  yahoo_abschluss=YAHOO_DIAGNOSE.diagnose(frames,yahoo_tabellen,yahoo_meldungen,info)
+ # Vergleichswerte der neuesten Spalte für die Bestätigung des gehaltenen Blocks (yahoo_abschluss_bestaetigt_v1, 17.12.2026).
+ yahoo_abschluss['vergleich']=YAHOO_BESTAETIGUNG.vergleichswerte(frames,info)
  annual=yahoo_annual(frames,info); errors=[]
  # Keep the provider-native annual block for balance-risk ratios. SEC may
  # subsequently replace the valuation block; never merge these risk sources.
@@ -1226,6 +1229,8 @@ def main():
    data=ps_eps_nachtragen(data,old)
    data=SPLIT_BASIS.reihe(data)
    data=per_share_archivieren(data,old)
+   # Gehaltenen Yahoo-Block bestätigen, wenn nur die Umsatzzeile fehlt (yahoo_abschluss_bestaetigt_v1, seit 17.12.2026, P36).
+   data=YAHOO_BESTAETIGUNG.bestaetigen(data)
    index['annualSupply'][symbol]={**annual_supply_status(data,time.time()),'checkedAt':stamp()}
    save(dest,data);index['listings'][symbol]=filename;index['failures'].pop(symbol,None);success+=1
   except Exception as exc:

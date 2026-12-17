@@ -302,3 +302,12 @@ Die Herkunft nennt Bericht (`docID`), Prüfsumme, den ersetzten Wert und den Gru
 **Probelauf auf einer Kopie von main:** 4 Titel ersetzt (Chugai, Mitsubishi Heavy, Sompo, JPX).
 
 **Tests:** `test_gewinn_edinet.py` (Workflow `fundamentals-daily`), App `tests/gewinn-edinet.test.mjs`.
+
+## Gehaltenen Yahoo-Abschluss bestätigen (`yahoo_abschluss_bestaetigt_v1`, seit 17.12.2026)
+
+Seit Anfang Dezember liefert Yahoo die Zeilen „Total Revenue“ und „Diluted EPS“ nicht mehr. Der Fehler liegt beim Anbieter (yfinance #3095, #3083). Der gehaltene Block gilt dann weitere 7 Tage, wenn alle Bedingungen erfüllt sind:
+- der heutige Abruf zeigt denselben Stichtag;
+- es gibt kein neueres Geschäftsjahr;
+- Jahresüberschuss und operativer Cashflow stimmen auf 0,5 % überein.
+
+Es entstehen keine neuen Werte, `annual_retrieved_at` bleibt unverändert. Regeln, Messung und Probelauf (+1.063 Titel) stehen in [YAHOO_ABSCHLUSS.md](YAHOO_ABSCHLUSS.md).

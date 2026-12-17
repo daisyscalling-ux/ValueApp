@@ -61,3 +61,72 @@ Liegt der Anteil über `WARN_ANTEIL_VERALTET` = 5 %, schreibt der Lauf eine GitH
 - Bericht mit Zählung, Warnung über der Schwelle, keine Warnung bis zur Schwelle, fremde Methode zählt nicht.
 
 Die Tests sind in `fundamentals-daily.yml` aufgenommen.
+
+## Messergebnis 17.12.2026 und Behebung (yahoo_abschluss_bestaetigt_v1)
+
+**Messung** (erster Lauf mit Diagnose, 388 abgerufene Titel):
+
+| Grund | Anzahl |
+|---|---:|
+| `umsatz_fehlt` | 374 |
+| `neueres_gj_fehlt` | 10 |
+| `kein_jahr_im_fenster` | 4 |
+| `tabellen_leer` | 0 |
+
+Die Tabellen kommen vollständig, zum Beispiel ERIC mit 43 × 5 Zeilen und Spalten in der Erfolgsrechnung. Es gibt keine Drosselung, die Vermutung aus dem ersten Schritt ist widerlegt.
+
+**Ursache beim Anbieter.** Yahoo liefert im Timeseries-API seit Anfang Dezember die Zeilen „Total Revenue“ und „Diluted EPS“ nicht mehr, „Operating Revenue“ aber schon (yfinance-Issues #3095 vom 08.12. und #3083 vom 04.12.). Die Korrektur in yfinance (#3086, Ersatz über dataIdV2-Codes) liegt nur auf dem dev-Zweig. Sie ist nicht in 1.8.0 enthalten; wir nutzen 0.2.66. Im gesamten Bestand haben 1.217 Titel `latest_income_revenue_missing`.
+
+**Eigener Fehler.** `annual_diagnostics` meldete den Ausfall schon ab dem 08.12. je Titel, aber kein Bericht zählte das Feld. Das ist jetzt mit `yahoo_abschluss` behoben.
+
+**Befund.** Bei 1.206 der 1.217 Titel hat der gehaltene Block denselben Stichtag wie die neueste Spalte, die Yahoo heute liefert. Es fehlt also kein neueres Geschäftsjahr, sondern nur die Zeilenbezeichnung.
+
+**Entscheidung des Nutzers (17.12.2026): Bestätigung statt Ersatz.** Modul `yahoo_bestaetigung.py`, Feld `annual_bestaetigung`:
+
+| Regel | Wert |
+|---|---|
+| Anlass | Diagnose dieses Abrufs `umsatz_fehlt` |
+| Quelle des gehaltenen Blocks | `Yahoo annual statements`, Jahresabschluss |
+| Stichtag | neueste Spalte der heutigen Erfolgsrechnung = Stichtag des Blocks; `lastFiscalYearEnd` höchstens 35 Tage danach |
+| Währung | gleich |
+| Vergleich | Jahresüberschuss und operativer Cashflow, je ≤ 0,5 % (`TOLERANZ`), gleiche Richtung, eigene Yahoo-Werte (kein `field_sources`) |
+| Geltung | 7 Tage ab Bestätigung (`queue_policy.annual_supply_status`, App `pruefeBestaetigung`) |
+| Herkunft | `annual_retrieved_at` bleibt der Abruf der Werte; `annual_bestaetigung` trägt `bestaetigt_am`, `abgerufen_am`, die verglichenen Werte und einen Hinweis |
+
+Die App prüft beim Lesen erneut:
+- Methode und Quelle;
+- Stichtag und Abrufdatum;
+- Alter der Bestätigung: höchstens 7 Tage, nicht in der Zukunft, nach dem Abruf;
+- Gleichheit mit dem Block und Toleranz.
+
+Den Hinweis zeigt sie unter „Berechnung und Datenqualität“. `coverage.json` zählt das Ergebnis je Titel unter `yahoo_abschluss.bestaetigung`.
+
+**Probelauf auf main vom 17.12.** Die Vergleichswerte stammen aus `cash_history` desselben Abrufs (gleiche Zeilen „Net Income“ und „Operating Cash Flow“):
+
+| | vorher | nachher |
+|---|---:|---:|
+| bestätigt | – | 1.063 (alle exakt gleich) |
+| `annualSupply` `retained_stale` | 1.203 | 151 |
+| App-Tor für den Jahresabschluss (gleiche Prüffunktion, 1.753 Titel) | 436 | 1.499 |
+
+Nicht bestätigt:
+
+| Grund | Anzahl |
+|---|---:|
+| `stichtag_abweichend` | 110 |
+| `neueres_gj` | 18 |
+| `abgeleiteter_wert` | 2 |
+| `wert_abweichend` | 1 |
+| `wert_fehlt` | 1 |
+
+`stichtag_abweichend` ist im Probelauf überzeichnet: `cash_history` führt ein Jahr nur mit Investitionsausgaben. Im echten Lauf kommen die Vergleichswerte direkt aus der Tabelle. Die Wirkung baut sich mit dem Abruftakt auf, je Lauf werden rund 390 Titel neu abgerufen.
+
+**Grenzen.**
+- Eine Korrektur von Umsatz oder EPS bei unverändertem Gewinn und Cashflow wird nicht erkannt.
+- Neue Geschäftsjahre nach dem Ausfall bleiben offen, bis Yahoo den Umsatz wieder liefert oder yfinance die Korrektur veröffentlicht. Betroffen sind 18 Titel mit `neueres_gj`, dazu die Titel mit abweichendem Stichtag.
+
+**Verzerrung.** Die Regel bestätigt nur den Block desselben Geschäftsjahres. Ein Titel mit neuem Jahr wird nicht mit dem Vorjahr dargestellt.
+
+Die Regel entfällt von selbst, sobald `yahoo_annual()` wieder liefert. Dann ist der Grund `geliefert`, und es gibt keine Bestätigung. Auf eine yfinance-Version mit #3086 wechseln wir in einem eigenen Schritt mit Probelauf.
+
+Tests: `test_yahoo_bestaetigung.py` mit 9 Tests, darunter alle Negativfälle, Manipulation, die Geltung von 7 Tagen und das Abrufdatum der Werte. Die Tests stehen in `fundamentals-daily.yml`.

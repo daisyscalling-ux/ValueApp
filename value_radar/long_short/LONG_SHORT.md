@@ -57,3 +57,15 @@ Georgia).
 
 ## Tests
 `test_long_short.py` (13) und `test_setups.py` (7), aufgenommen in `fv-verlauf`.
+
+## Regelstand aus den Zeilen (17.12.2026, P37, eigener Fehler)
+
+- **Fehler:** `liste_aus_universum` hat `heute.fv_regeln` nach der Uhrzeit des Universumsstands gesetzt (`fv_regeln(stand)`). Den Signalvergleich und den Vorwärtstest hatte ich mit P34 schon auf die Kennung in den Zeilen umgestellt, Long/Short nicht.
+- **Regel:** Long/Short übernimmt den Regelstand jetzt aus `stand_aus_universum`, also aus derselben Quelle wie der Signalvergleich:
+  - Tragen alle Zeilen dieselbe bekannte Kennung, gilt diese.
+  - Fehlt die Kennung, wird nach der Uhrzeit zugeordnet; das betrifft nur Stände vor dem 15.12.
+  - Bei gemischten oder unbekannten Kennungen steht `unbekannt` da.
+  - Neues Feld `fv_regeln_quelle` mit `zeile` oder `zeit`.
+- **Messung:** 24 Versionen von `cf_long_short.json` seit 13.12. geprüft. In allen 24 war die Kennzeichnung trotzdem richtig, weil kein Lauf in die Zeit zwischen Merge und Schnittzeit fiel. Kein Programm in App oder Pipeline liest das Feld.
+- **Probelauf** (Stand 17.12. 20:05): Listen, Ampeln und Regelstand sind unverändert; neu ist nur `fv_regeln_quelle: zeile`.
+- **Tests:** `test_long_short.py` +1 mit 4 Fällen: Zeilen gegen Uhrzeit, gemischt, unbekannte Kennung, alter Stand ohne Kennung.

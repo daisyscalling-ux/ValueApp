@@ -99,6 +99,19 @@ class Messung(unittest.TestCase):
             self.assertEqual((doc['method'], doc['scoreContribution'], doc['regeln']['liste'], doc['regeln']['ep_grenze']), (ls.METHOD, 0, 20, 0.25))
             self.assertEqual(doc['heute']['long'], [])
 
+    def test_regelstand_aus_zeilen(self):
+        # P37: Kennung aus den Zeilen, nicht aus der Uhrzeit des Stands.
+        heute = lambda stand, kennungen: ls.liste_aus_universum({'stand': stand, 'kandidaten': [{'listing_symbol': f'NYSE:T{i}', 'fv_regeln': k} for i, k in enumerate(kennungen)]},
+                                                                jetzt=dt.datetime(2026, 12, 17, tzinfo=dt.timezone.utc))
+        h = heute('2026-12-17 20:05 UTC', ['bewertung_14_12_2026'] * 3)
+        self.assertEqual((h['fv_regeln'], h['fv_regeln_quelle']), ('bewertung_14_12_2026', 'zeile'), 'Uhrzeit sagt 15.12., die Zeilen 14.12.')
+        h = heute('2026-12-17 20:05 UTC', ['bewertung_14_12_2026', 'bewertung_15_12_2026'])
+        self.assertEqual((h['fv_regeln'], h['fv_regeln_quelle']), ('unbekannt', 'zeile'), 'gemischter Stand nie einer Regel zugeordnet')
+        h = heute('2026-12-17 20:05 UTC', ['erfunden_v9'])
+        self.assertEqual(h['fv_regeln'], 'unbekannt', 'unbekannte Kennung')
+        h = heute('2026-12-01 05:00 UTC', [None, None])
+        self.assertEqual((h['fv_regeln'], h['fv_regeln_quelle']), ('stetig_ausreisser_v1', 'zeit'), 'ohne Kennung nach der Zeit (ältere Stände)')
+
 
 JETZT = dt.datetime(2026, 11, 30, 12, tzinfo=dt.timezone.utc)
 R = lambda vol=0.3, abst=0.0, abruf='2026-11-30T06:00:00Z': {'retrievedAt': abruf, 'statistics': {'vol': vol, 'sma200Abstand': abst}}

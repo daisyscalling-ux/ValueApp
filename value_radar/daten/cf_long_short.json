@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "long_short_ep_sector_v1",
- "erstellt": "2026-12-17T20:07:59+00:00",
+ "erstellt": "2026-12-17T21:38:01+00:00",
  "scoreContribution": 0,
  "regeln": {
   "termin_tage": 14,
@@ -31,6 +31,7 @@
  "heute": {
   "stand": "2026-12-17 20:05 UTC",
   "fv_regeln": "bewertung_15_12_2026",
+  "fv_regeln_quelle": "zeile",
   "long": [
    {
     "s": "XETR:VNA",
@@ -491,7 +492,7 @@
      "eingaben": {
       "vol": null,
       "sma200_abstand": -0.517,
-      "risiko_abruf": "2026-12-17T15:40:50.272Z",
+      "risiko_abruf": "2026-12-17T20:09:15.838Z",
       "termin": null,
       "boersenwert_eur": 7832000000
      }

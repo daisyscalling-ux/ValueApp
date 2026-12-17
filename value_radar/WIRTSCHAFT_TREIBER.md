@@ -230,7 +230,88 @@ Risikolauf nicht an.
   71, 95, 127, 155, 149, 224, 379 Mrd. USD. Offen: Zellstoff (keine Quelle), `ip_us` und `zins_10j_us` (nicht
   abgerufen).
 
+## Messung je Firma und Richtungssignal (Stufe 1, 17.12.2026)
+
+Skript `wirtschaft/treiber_messung.py`, Datei `daten/cf_wirtschaft_treiber.json`, Methode `wirtschaft_treiber_v1`,
+`scoreContribution: 0`. Läuft täglich im Workflow `daily-risk` direkt nach den Wirtschaftsreihen.
+
+**Entscheidungen des Nutzers (17.12.2026):**
+- **Reihen: Markt + Branchentreiber.** Die Monatsrendite jeder Aktie wird gleichzeitig gegen diese Reihen gerechnet:
+  - den Markt als Kontrolle: Durchschnitt der Log-Renditen aller anderen geprüften Titel, nur Monate mit mindestens
+    100 Titeln;
+  - die 1–3 Treiber der Branche;
+  - den Dollar als Kontrolle.
+  Das sind höchstens 5 Reihen.
+- **Fenster: 46 + 12 Monate, später 6 Jahre.** 5 Jahre Kurse ergeben höchstens 59 Monatsschlüsse und 58 Renditen.
+  Die zuvor festgelegte Regel „48 + 12“ war damit nicht erreichbar; das war ein Fehler im eigenen Konzept.
+  - Geschätzt wird mit allen Monaten vor den 12 Testmonaten, mindestens 44 und höchstens 60.
+  - Sobald die Kurshistorie 6 Jahre umfasst (eigene PR), gilt automatisch 60 + 12.
+  - Statistisch ändern 46 statt 48 Monate wenig: Der Standardfehler steigt um etwa 2 %, der kritische t-Wert bleibt
+    bei etwa 2,02. Die eigentliche Grenze ist das kurze Fenster selbst; es enthält meist nur einen Zinszyklus.
+
+**Regeln:**
+- **Änderungen:**
+  - Zinsen, Salden und Raten (Rendite, Zinskurve, Vertrauen, Inflation, Kreditwachstum) als Differenz.
+  - Alle anderen Reihen als Log-Änderung.
+  - Renditen nur zwischen direkt aufeinanderfolgenden Monaten.
+- **Belastbar:** |t| ≥ 2 in der Schätzung (klassische Standardfehler) und dieselbe Richtung in den 12 Testmonaten.
+  - Testgröße: Kovarianz zwischen der Treiberänderung und der Rendite ohne die übrigen geschätzten Anteile (partielle
+    Prüfung).
+  - Nur eine belastbare Messung ersetzt die Richtung der Branche (`richtung_quelle: messung`).
+  - Widerspricht sie der Branche, wird das mit `widerspruch_zur_branche` gekennzeichnet.
+- **Region:** EU-Reihen (Konjunktur, Euro-Zinsen, Erdgas Europa) gelten nur für Titel aus der EU, dem Vereinigten
+  Königreich, der Schweiz, Norwegen, Island und Liechtenstein. Für andere Titel bleiben sie offen mit Grund
+  („keine Ersatzreihe“).
+- **Jahresreihen** (Cloud-Investitionen) gehen nicht in die Monatsmessung ein. Ihr Richtungssignal folgt der Branche.
+- **Richtungssignal:** z-Wert der Kennzahl „Mittel der letzten 3 Monate gegen das Mittel der 12 Monate davor“ (bei
+  Jahresreihen: letztes Jahr gegen Vorjahr), gemessen gegen alle früheren Werte derselben Kennzahl ab 2015.
+  - „gleich“ bei |z| ≤ 1.
+  - Kombiniert mit der Richtung der Abhängigkeit ergibt das „mehr“, „gleich“ oder „weniger“.
+  - Mindestens 36 frühere Monatswerte bzw. 4 Jahreswerte.
+  - Der Mittelwert ist der Bezug, nicht null. Ein Treiber mit stetigem Wachstum zeigt daher nur dann „steigt“, wenn
+    er schneller wächst als bisher.
+- **Prüfung der Eingaben:**
+  - Monatskurse: Methode, Notierung, Währung gleich dem Titel, dividendenbereinigt, Abruf höchstens 45 Tage alt, nur
+    abgeschlossene Monate.
+  - Wirtschaftsreihen: höchstens 72 Stunden alt.
+  - Branchenzuordnung: geprüft und nicht abgelaufen; sonst bleiben alle Titel offen.
+
+**Simulation (Zufallsdaten, Öl 8 %, Aktie 6 % Eigenschwankung je Monat, 1.000 Läufe):**
+- **Ohne echte Abhängigkeit:** 5,5 % mit t ≥ 2. Nach dem Test bleiben 3,3 % belastbar, also Zufallstreffer. Der
+  12-Monats-Test filtert damit nur gut 40 %. Bei rund 2.500 Prüfungen sind etwa 80 Zufallstreffer zu erwarten.
+- **Trefferquote bei echter Abhängigkeit (Beta):** 0,1 → 10 %, 0,2 → 32 %, 0,3 → 65 %, 0,5 → 95 %. Schwache
+  Abhängigkeiten werden meist nicht erkannt; die Richtung kommt dann aus der Branche.
+
+**Probelauf (Kopie von main, 17.12.2026, Wirtschaftsreihen aus dem Probelauf):**
+- 1.342 Titel, 1.252 mit Treibern. 0 gemessen, weil die Monatskurse erst 2 Reihen haben; sie füllen sich mit dem
+  nächsten Tageslauf.
+- 1.150 Richtungssignale (aus der Branche): 230 „mehr“, 167 „weniger“, 753 „gleich“.
+- 773 Titel haben mindestens ein Signal: 550 von 587 europäischen und 223 von 755 übrigen Titeln.
+- Offen sind 921 Zuordnungen, weil EU-Reihen nicht für Titel außerhalb Europas gelten, und 9 wegen Zellstoff.
+- Treiber mit Richtung am 17.12.:
+  - steigt: Öl (z 1,27), Erdgas (1,25), Agrar (1,09), Cloud-Investitionen (1,75);
+  - fällt: Gold (−1,58);
+  - alle übrigen gleich.
+
+**Verzerrung (Grundsatz 8):**
+- Titel außerhalb Europas haben deutlich seltener ein Signal. Das ist gewollt: kein Ersatz durch EU-Reihen. Es macht
+  US- und japanische Titel aber nicht „neutraler“; ihnen fehlt nur die Information.
+- Die Richtung der Branche ist eine Erwartung, keine Messung. Für die meisten Titel bleibt es dabei, weil die Messung
+  schwache Abhängigkeiten selten erkennt.
+- Rund 3 % Zufallstreffer bedeuten: Eine einzelne belastbare Abhängigkeit ist ein Hinweis, kein Nachweis.
+- Kein Signal ist eine Verlustwahrscheinlichkeit oder ein Kauf- oder Verkaufssignal.
+
+**Tests:** `wirtschaft/test_treiber_messung.py`, 20 Prüfungen, unter anderem:
+- Positivfälle: bekannte Koeffizienten, belastbare Abhängigkeit, Richtung aus der Branche.
+- Fehler und Rechnung: singuläre Regression, Monatslücke, Differenz gegen Log-Änderung, steigend, ruhig, kurze
+  Historie, Jahresreihe, Kombination des Signals.
+- Eingaben: Währungskonflikt, fremde Notierung, nicht dividendenbereinigt, alter Abruf, laufender Monat.
+- Zuordnung und Region: abgelaufene, ungeprüfte und künftige Prüfung, alte Wirtschaftsreihen, EU-Reihe für einen
+  US-Titel, Branche ohne Treiber.
+
 ## Offene Punkte
 
 - FRED: Ergebnis des ersten Abrufs aus GitHub Actions prüfen; danach US-Reihen den Treibern zuordnen.
-- Stufe 1, nächster Schritt: Messung je Firma und Richtungssignal (`cf_wirtschaft_treiber.json`), Anzeige in der App.
+- Erste echte Messung nach dem nächsten Tageslauf gegen diesen Probelauf prüfen.
+- Kurshistorie im Risikolauf auf 6 Jahre verlängern (eigene PR), dann gilt 60 + 12.
+- Anzeige in der App mit erneuter Prüfung unter „Berechnung und Datenqualität“ (eigene PR im Repo `valueapp-cf`).

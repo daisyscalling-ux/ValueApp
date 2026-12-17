@@ -1,0 +1,240 @@
+import datetime as dt
+import json
+import math
+import random
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import treiber_messung as T  # noqa: E402
+
+JETZT = dt.datetime(2026, 12, 18, 9, 0, tzinfo=dt.timezone.utc)
+
+
+def monate(bis='2026-11', n=59):
+    return [T._monat_plus(bis, -i) for i in range(n - 1, -1, -1)]
+
+
+def welt(n_titel=130, n_monate=59, seed=7, beta_oel=1.5):
+    """Synthetische Welt: Öl und Markt zufällig, Titel 'OEL' hängt stark am Öl, 'NULL' gar nicht."""
+    rnd = random.Random(seed)
+    ms = monate(n=n_monate + 15)
+    oel = [80.0]
+    for _ in ms[1:]:
+        oel.append(oel[-1] * math.exp(rnd.gauss(0, 0.08)))
+    dollar = [1.1]
+    for _ in ms[1:]:
+        dollar.append(dollar[-1] * math.exp(rnd.gauss(0, 0.02)))
+    markt = [rnd.gauss(0.005, 0.04) for _ in ms]
+    kurse = {}
+    titel = []
+    for i in range(n_titel):
+        tk = {0: 'OEL', 1: 'NULL', 2: 'USOEL', 3: 'KURZ'}.get(i, f'T{i}')
+        b = beta_oel if tk in ('OEL', 'USOEL') else 0.0
+        k = [100.0]
+        for j in range(1, len(ms)):
+            r = markt[j] + b * math.log(oel[j] / oel[j - 1]) + rnd.gauss(0, 0.03)
+            k.append(k[-1] * math.exp(r))
+        laenge = 20 if tk == 'KURZ' else n_monate
+        punkte = [[m, m + '-28', kk] for m, kk in zip(ms[-laenge:], k[-laenge:])]
+        kurse[tk] = {'schema': 1, 'methode': T.MONATSKURSE_METHODE, 'inputSymbol': tk, 'symbol': tk,
+                     'currency': 'USD' if tk == 'USOEL' else 'EUR', 'adjustment': 'total_return',
+                     'provider': 'ROIC', 'retrievedAt': '2026-12-18T07:30:00Z', 'punkte': punkte}
+        titel.append({'ticker': tk, 'industry': 'Oil refining/marketing' if tk in ('OEL', 'NULL', 'USOEL', 'KURZ')
+                      else 'Andere', 'country': 'US' if tk == 'USOEL' else 'DE',
+                      'currency': 'USD' if tk == 'USOEL' else 'EUR', 'isin': None})
+    reihen = {
+        'oel': {'id': 'oel', 'treiber': 'oel', 'takt': 'monatlich', 'status': 'ok',
+                'punkte': [[m, v] for m, v in zip(ms, oel)]},
+        'usd_eur': {'id': 'usd_eur', 'treiber': 'usd_eur', 'takt': 'monatlich', 'status': 'ok',
+                    'punkte': [[m, v] for m, v in zip(ms, dollar)]},
+        'ip_eu': {'id': 'ip_eu', 'treiber': 'ip_eu', 'takt': 'monatlich', 'status': 'ok',
+                  'punkte': [[m, 100 + 0.1 * j] for j, m in enumerate(ms)]},
+        'ki_capex': {'id': 'ki_capex', 'treiber': 'ki_capex', 'takt': 'jaehrlich', 'status': 'ok',
+                     'punkte': [[str(j), v] for j, v in zip(range(2019, 2026), [71, 95, 127, 155, 149, 224, 379])]},
+    }
+    branchen = {'method': T.BRANCHEN_METHODE, 'status': 'geprueft', 'reviewed_on': '2026-12-17',
+                'review_expires': '2027-12-17', 'branchen': {
+                    'Oil refining/marketing': {'treiber': [
+                        {'treiber': 'oel', 'richtung': '+', 'begruendung': 'x'},
+                        {'treiber': 'ip_eu', 'richtung': '+', 'begruendung': 'y'}]},
+                    'Andere': {'treiber': [{'treiber': 'ki_capex', 'richtung': '+', 'begruendung': 'z'}]},
+                    'Pharma': {'treiber': [], 'offen': 'Kein Treiber'}}}
+    return titel, kurse, reihen, branchen
+
+
+def schreiben(tmp, titel, kurse, reihen, branchen, erzeugt='2026-12-18T07:40:00+00:00'):
+    d, w = Path(tmp) / 'daten', Path(tmp) / 'wirtschaft'
+    d.mkdir()
+    w.mkdir()
+    (d / 'cf_universum.json').write_text(json.dumps({'stand': 'x', 'kandidaten': titel}))
+    (d / 'cf_monatskurse.json').write_text(json.dumps({'methode': T.MONATSKURSE_METHODE, 'scoreContribution': 0,
+                                                       'generatedAt': 'x', 'reihen': kurse}))
+    (d / 'cf_wirtschaft_reihen.json').write_text(json.dumps({'schema': 1, 'methode': T.REIHEN_METHODE,
+                                                             'generatedAt': erzeugt, 'reihen': reihen}))
+    (w / 'branchen_treiber.json').write_text(json.dumps(branchen))
+    return d, w
+
+
+class Rechnen(unittest.TestCase):
+    def test_kq_findet_bekannte_koeffizienten(self):
+        rnd = random.Random(1)
+        x = [[rnd.gauss(0, 1), rnd.gauss(0, 1)] for _ in range(200)]
+        y = [0.5 + 2 * a - 1 * b + rnd.gauss(0, 0.1) for a, b in x]
+        erg = T.kq(y, x)
+        self.assertAlmostEqual(erg['b'][1], 2, delta=0.05)
+        self.assertAlmostEqual(erg['b'][2], -1, delta=0.05)
+        self.assertGreater(abs(erg['t'][1]), 50)
+
+    def test_kq_singulaer(self):
+        self.assertIsNone(T.kq([1.0, 2.0, 3.0, 4.0], [[1.0, 2.0], [2.0, 4.0], [3.0, 6.0], [4.0, 8.0]]))
+
+    def test_renditen_nur_aufeinanderfolgend(self):
+        r = T.renditen([['2026-01', 'd', 100.0], ['2026-02', 'd', 110.0], ['2026-04', 'd', 121.0]])
+        self.assertEqual(list(r), ['2026-02'])
+        self.assertAlmostEqual(r['2026-02'], math.log(1.1))
+
+    def test_zinsen_als_differenz(self):
+        a = T.aenderungen({'id': 'zins_10j', 'takt': 'monatlich', 'punkte': [['2026-01', 2.0], ['2026-02', 2.5]]})
+        self.assertAlmostEqual(a['2026-02'], 0.5)
+        b = T.aenderungen({'id': 'oel', 'takt': 'monatlich', 'punkte': [['2026-01', 50.0], ['2026-02', 100.0]]})
+        self.assertAlmostEqual(b['2026-02'], math.log(2))
+
+
+class Dynamik(unittest.TestCase):
+    def reihe(self, werte, rid='oel'):
+        return {'id': rid, 'takt': 'monatlich', 'punkte': [[m, v] for m, v in zip(monate(n=len(werte)), werte)]}
+
+    def test_stark_steigend(self):
+        rnd = random.Random(3)
+        werte = [100 * math.exp(rnd.gauss(0, 0.01)) for _ in range(70)] + [130, 140, 150]
+        self.assertEqual(T.dynamik(self.reihe(werte))['richtung'], 'steigt')
+
+    def test_ruhig_ist_gleich(self):
+        rnd = random.Random(4)
+        werte = [100 * math.exp(rnd.gauss(0, 0.05)) for _ in range(73)]
+        werte[-3:] = [sum(werte[-15:-3]) / 12] * 3
+        self.assertEqual(T.dynamik(self.reihe(werte))['richtung'], 'gleich')
+
+    def test_zu_kurze_historie(self):
+        self.assertEqual(T.dynamik(self.reihe([100.0 + i for i in range(30)]))['status'], 'offen')
+
+    def test_jahresreihe(self):
+        d = T.dynamik({'id': 'ki_capex', 'takt': 'jaehrlich',
+                       'punkte': [[str(j), v] for j, v in zip(range(2019, 2026), [71, 95, 127, 155, 149, 224, 379])]})
+        self.assertEqual(d['status'], 'ok')
+        self.assertEqual(d['historie'], 5)
+        self.assertEqual(d['richtung'], 'steigt')
+
+    def test_signal(self):
+        self.assertEqual(T.signal({'status': 'ok', 'richtung': 'steigt'}, '+'), 'mehr')
+        self.assertEqual(T.signal({'status': 'ok', 'richtung': 'steigt'}, '−'), 'weniger')
+        self.assertEqual(T.signal({'status': 'ok', 'richtung': 'faellt'}, '−'), 'mehr')
+        self.assertEqual(T.signal({'status': 'ok', 'richtung': 'gleich'}, '+'), 'gleich')
+        self.assertIsNone(T.signal({'status': 'offen'}, '+'))
+        self.assertIsNone(T.signal({'status': 'ok', 'richtung': 'steigt'}, None))
+
+
+class Eingaben(unittest.TestCase):
+    def test_monatsreihe(self):
+        _, kurse, _, _ = welt(n_titel=5)
+        r = kurse['OEL']
+        self.assertIsNone(T.monatsreihe_pruefen(r, 'OEL', 'EUR', JETZT))
+        self.assertIn('Währungskonflikt', T.monatsreihe_pruefen(r, 'OEL', 'USD', JETZT))
+        self.assertIn('andere', T.monatsreihe_pruefen(r, 'XYZ', 'EUR', JETZT))
+        self.assertIn('dividenden', T.monatsreihe_pruefen(dict(r, adjustment='none'), 'OEL', 'EUR', JETZT))
+        self.assertIn('älter', T.monatsreihe_pruefen(dict(r, retrievedAt='2026-10-01T00:00:00Z'), 'OEL', 'EUR', JETZT))
+        laufend = dict(r, punkte=r['punkte'] + [['2026-12', '2026-12-17', 100.0]])
+        self.assertIn('abgeschlossen', T.monatsreihe_pruefen(laufend, 'OEL', 'EUR', JETZT))
+
+    def test_branchen_pruefung(self):
+        b = {'method': T.BRANCHEN_METHODE, 'status': 'geprueft', 'reviewed_on': '2026-12-17',
+             'review_expires': '2027-12-17'}
+        self.assertIsNone(T.branchen_pruefen(b, JETZT.date()))
+        self.assertIn('abgelaufen', T.branchen_pruefen(dict(b, review_expires='2026-12-01'), JETZT.date()))
+        self.assertIn('nicht geprüft', T.branchen_pruefen(dict(b, status='entwurf'), JETZT.date()))
+        self.assertIn('Zukunft', T.branchen_pruefen(dict(b, reviewed_on='2027-01-01'), JETZT.date()))
+
+
+class Bauen(unittest.TestCase):
+    def lauf(self, **abw):
+        titel, kurse, reihen, branchen = welt()
+        if 'branchen' in abw:
+            branchen = abw['branchen'](branchen)
+        if 'titel' in abw:
+            titel = abw['titel'](titel)
+        erzeugt = abw.get('erzeugt', '2026-12-18T07:40:00+00:00')
+        with tempfile.TemporaryDirectory() as tmp:
+            d, w = schreiben(tmp, titel, kurse, reihen, branchen, erzeugt)
+            return T.bauen(d, w, now=JETZT)
+
+    def test_belastbare_abhaengigkeit_und_signal(self):
+        erg = self.lauf()
+        self.assertEqual(erg['scoreContribution'], 0)
+        oel = erg['titel']['OEL']
+        self.assertEqual(oel['region'], 'europa')
+        m = oel['messung']
+        self.assertEqual((m['schaetz_monate'], m['test_monate']), (46, 12))
+        t_oel = next(x for x in oel['treiber'] if x['treiber'] == 'oel')
+        self.assertEqual(t_oel['messung']['status'], 'belastbar')
+        self.assertEqual(t_oel['messung']['richtung_gemessen'], '+')
+        self.assertEqual(t_oel['richtung_quelle'], 'messung')
+        self.assertIn('dollar', m)
+
+    def test_ohne_abhaengigkeit_bleibt_richtung_der_branche(self):
+        null = self.lauf()['titel']['NULL']
+        t_oel = next(x for x in null['treiber'] if x['treiber'] == 'oel')
+        self.assertEqual(t_oel['messung']['status'], 'nicht_belastbar')
+        self.assertEqual(t_oel['richtung_quelle'], 'branche')
+
+    def test_eu_treiber_nicht_fuer_us_titel(self):
+        us = self.lauf()['titel']['USOEL']
+        ip = next(x for x in us['treiber'] if x['treiber'] == 'ip_eu')
+        self.assertIn('außerhalb Europas', ip['messung']['grund'])
+        self.assertIsNone(ip['richtungssignal'])
+        self.assertEqual(next(x for x in us['treiber'] if x['treiber'] == 'oel')['messung']['status'], 'belastbar')
+
+    def test_kurze_historie_offen(self):
+        kurz = self.lauf()['titel']['KURZ']
+        self.assertEqual(kurz['messung']['status'], 'offen')
+        self.assertIn('mindestens 56', kurz['messung']['grund'])
+        # Das Richtungssignal kommt dann aus der Branche.
+        t_oel = next(x for x in kurz['treiber'] if x['treiber'] == 'oel')
+        self.assertEqual(t_oel['richtung_quelle'], 'branche')
+
+    def test_jahresreihe_nur_signal(self):
+        t = self.lauf()['titel']['T10']
+        k = t['treiber'][0]
+        self.assertEqual(k['messung']['grund'], 'Jahresreihe, in der Monatsmessung nicht nutzbar')
+        self.assertEqual(t['messung']['grund'], 'Kein Treiber mit Monatsreihe für diesen Titel')
+        self.assertEqual(k['richtungssignal'], 'mehr')
+
+    def test_falsche_waehrung_offen(self):
+        def tausch(titel):
+            for t in titel:
+                if t['ticker'] == 'OEL':
+                    t['currency'] = 'USD'
+            return titel
+        oel = self.lauf(titel=tausch)['titel']['OEL']
+        self.assertIn('Währungskonflikt', oel['messung']['grund'])
+
+    def test_abgelaufene_pruefung_haelt_alles_offen(self):
+        erg = self.lauf(branchen=lambda b: dict(b, review_expires='2026-12-01'))
+        self.assertTrue(all(t['status'] == 'offen' and 'abgelaufen' in t['grund'] for t in erg['titel'].values()))
+
+    def test_alte_wirtschaftsreihen_halten_alles_offen(self):
+        erg = self.lauf(erzeugt='2026-12-10T07:40:00+00:00')
+        self.assertTrue(all('älter' in t['grund'] for t in erg['titel'].values()))
+
+    def test_branche_ohne_treiber(self):
+        def pharma(titel):
+            titel[5]['industry'] = 'Pharma'
+            return titel
+        t = self.lauf(titel=pharma)['titel']['T5']
+        self.assertEqual((t['status'], t['grund']), ('offen', 'Kein Treiber'))
+
+
+if __name__ == '__main__':
+    unittest.main()

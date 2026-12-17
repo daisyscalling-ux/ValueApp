@@ -2874,3 +2874,34 @@ Entscheidung des Nutzers (OPL P23). Kopien von `scoring.ts` und `scanner-evaluat
 - **Probelauf** (1.342 Titel, Eingaben aus Lauf 49255435667, gegen main): 115 Kategorien offen, Firmenprofil dort im
   Median −6. 15 Urteile, davon kauf → beobachten III.L, INDU-C.ST, INVE-B.ST, LEG.DE; kauf → meiden PAH3.DE.
 
+
+## Quantum: Momentum nur einmal (quantum_momentum_einmal_v1, 17.12.2026)
+
+Entscheidung des Nutzers (OPL P19, Option „Nur Momentum“). Kopien von `evaluation.ts` und `scoring.ts` aus valueapp-cf
+`claude/quantum-momentum`.
+
+- **Befund** (1.342 Titel, Formel in `scoring.ts`): Das Quantum besteht aus 30 % Firmenprofil, 40 % Abstand zum Fair Value,
+  15 % Analystenvotum und 15 % Momentum. Momentum steckt aber auch im Firmenprofil (je Playbook 10–15 %). Die nominellen
+  Gewichte waren deshalb: Abstand 40 %, Momentum 18–19,5 %, Votum 15,5 %, Bewertungskennzahlen und Qualität je 4,5–9 %,
+  Wachstum 3–10,5 %, Bilanz 3–6 %. Spearman mit dem Quantum: Abstand 0,76, Firmenprofil 0,47, Votum 0,20, Momentum 0,19.
+- **Regel:** Für den Profilteil im Quantum gelten dieselben Playbook-Gewichte ohne Momentum, neu normiert. Er heißt
+  „Firmenprofil ohne Momentum“ (`QUANTUM_PROFIL_TEIL`), die Methode ist `QUANTUM_METHODE`. Das Firmenprofil selbst
+  (Composite) bleibt unverändert. Ohne übrige Kategorie bleibt der Teil offen.
+- **Nicht geändert:** Die Analystenmeinung zählt weiter dreifach (Votum, Katalysator, Analystenziel als
+  Fair-Value-Methode bei 1.330 von 1.342 Titeln, median 16 % des Fair-Value-Gewichts). Das war eine eigene Option;
+  der Nutzer hat sie nicht gewählt.
+- **Probelauf** (Scanner-Eingaben 17.12. 11:35 mit den Fundamentaldateien nach dem ersten Bestätigungslauf). Verglichen
+  wurde gegen main mit nachgezogener `fundamental-supplement.ts` (ValueApp#451), damit nur diese Wirkung zählt:
+  - Quantum geändert bei 1.287 von 1.326 Titeln; median |Δ| 0,9, p90 1,9, max 4,7 Punkte; Mittel −0,5.
+  - 114 Titel ändern sich um ≥ 2 Punkte, 23 um ≥ 3 Punkte.
+  - Urteil 0 geändert, Firmenprofil 0 geändert, kein Wechsel offen/gefüllt.
+  - Rangfolge: Top 20 zu 17 gleich, Top 50 zu 49, Top 100 zu 92.
+  - Die Korrelation von Momentum und Δ ist −0,80. Größte Rückgänge EXO.AS −4,7, SIGN.SW, SOF.BR, WELL je −4,5
+    (Momentum 79–90); größte Anstiege ZEAL.CO +3,2, PAF.L +2,9, NVDA +2,8, IP +2,7 (Momentum 19–24).
+- **Verzerrung:** Vorher sahen Titel mit starkem Kurstrend systematisch besser aus, als das genannte Gewicht von 15 % sagt.
+  Die Änderung wirkt in beide Richtungen und begünstigt keine Firmengruppe außer über den Trend selbst.
+- **Grenzen:**
+  - Die Gewichte sind weiter nicht kalibriert.
+  - Der Signalvergleich (`signalvergleich.py`, Signal „quantum“) und der Vorwärtstest mischen ab dem 17.12. beide
+    Methoden. Der Methodenname steht im App-Ergebnis (`q.methode`), nicht in `cf_universum`.
+  - Die Änderungsübersicht der App (Schwelle ±10 Punkte) schlägt durch diese Umstellung nicht an.

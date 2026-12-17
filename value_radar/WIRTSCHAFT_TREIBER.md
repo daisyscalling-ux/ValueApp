@@ -24,6 +24,13 @@ früher erkennen als der Konsens.
    Einen Prozentwert gibt es zusätzlich nur, wo mindestens 8 Jahresumsätze vorliegen (vor allem SEC-Firmen 2018–2025)
    und die Elastizität im Test außerhalb der Stichprobe hält.
 
+5. **Schwellen** (17.12.2026):
+   - **Messung je Firma:** t-Wert mindestens 2 in den ersten 48 Monaten UND dieselbe Richtung in den 12 Testmonaten.
+   - **Richtungssignal:** „gleich“, solange die Änderung des Treibers (letzte 3 Monate gegen die 12 Monate davor)
+     innerhalb von ±1 Standardabweichung seiner bisherigen Änderungen liegt.
+   - **Begründung:** Bei rund 8.000 Prüfungen wären mit t ≥ 2 rein zufällig etwa 400 auffällig. Der Test außerhalb der
+     Stichprobe filtert einen großen Teil davon.
+
 ## Heutiger Stand im Modell
 
 Ein eigenes Modell für Wirtschaft oder Nachfrage gibt es nicht. Die Wirtschaft wirkt nur indirekt über fünf Wege:
@@ -134,7 +141,24 @@ Ohne messbaren Nutzen bleibt alles Kontext.
 - **Höchstalter:** Monatsreihen 75 Tage, Quartalsreihen 150 Tage, Jahresreihen 450 Tage. Ältere Werte bleiben datiert
   sichtbar, zählen aber nicht.
 
-## Entwurf der Branchentreiber (17.12.2026)
+## Monatskurse (Stufe 1a, Datengrundlage, 17.12.2026)
+
+- Der Risikolauf (`daily-risk`, `export-risk.ts`) holt je Titel ohnehin 5 Jahre Tageskurse (ROIC, `total_return`),
+  speichert bisher aber nur Kennzahlen und 400 Tage für den Branchenvergleich.
+- Neu speichert er aus derselben Reihe den Schlusskurs des letzten Handelstags je Monat: `daten/cf_monatskurse.json`,
+  Methode `monatsschluss_total_return_v1`, `scoreContribution: 0`. Es gibt keine weitere Anfrage.
+- **Regeln:**
+  - Der laufende Monat fehlt, weil er unvollständig ist.
+  - Ein Monat mit weniger als 10 Handelstagen fehlt, z. B. bei einem Börsengang mitten im Monat.
+  - Höchstens 60 Monate.
+  - Eine fehlerhafte oder widersprüchliche Tagesreihe verwirft die ganze Reihe des Titels; sie wird nicht repariert.
+- **Prüfung beim Lesen** (`monatsreihePruefen`): Schema, Methode, Notierung, Bereinigung, Abruf höchstens 45 Tage alt,
+  Monate aufsteigend und passend zum Datum.
+- **Aufbau:** Titel, deren Risiko-Historie noch frisch ist, werden nicht neu abgerufen. Ihre Monatsreihe kommt mit dem
+  nächsten regulären Abruf, also innerhalb von etwa 7 Tagen nach dem Merge.
+- **Tests:** `test-monatskurse.ts` (5 Prüfungen, im Workflow `daily-risk.yml`).
+
+## Branchentreiber (17.12.2026)
 
 Datei: `wirtschaft/branchen_treiber.json` (`branchen_treiber_v1`). Vom Nutzer geprüft am 17.12.2026 (ValueApp#455):
 `reviewed_on` 2026-12-17, `review_expires` 2027-12-17. Nach Ablauf gilt die Zuordnung nicht mehr.

@@ -34,7 +34,7 @@ import sys
 BASIS = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BASIS / 'forward_test'))
 sys.path.insert(0, str(BASIS / 'signalvergleich'))
-from forward_test import fv_regeln, rendite, splits_laden  # noqa: E402
+from forward_test import rendite, splits_laden  # noqa: E402
 from signalvergleich import stand_aus_universum, STAENDE  # noqa: E402
 
 METHOD = 'long_short_ep_sector_v1'
@@ -232,7 +232,9 @@ def liste_aus_universum(u, risiko=None, termine=None, fx=None, jetzt=None):
     mit = lambda z: {**knapp(z), 'umsetzbarkeit': ampeln.get(z['s'])}
     pa = paare(a['long'], a['short_fuenftel'], ampeln)
     partner = {p['short'] for p in pa} - {z['s'] for z in a['short']}
-    return {'stand': u.get('stand'), 'fv_regeln': fv_regeln(u.get('stand')), 'long': [mit(z) for z in a['long']], 'short': [mit(z) for z in a['short']],
+    # Seit 17.12.2026 (P37): Regelstand aus den Zeilen wie im Signalvergleich (stand_aus_universum, fv_regeln_kennung_v1), ohne
+    # Kennung nach der Zeit; vorher immer nach der Uhrzeit. Gemischte oder unbekannte Kennungen: 'unbekannt'.
+    return {'stand': u.get('stand'), 'fv_regeln': stand['fv_regeln'], 'fv_regeln_quelle': stand['fv_regeln_quelle'], 'long': [mit(z) for z in a['long']], 'short': [mit(z) for z in a['short']],
             'paare': pa, 'paar_partner': [mit(z) for z in a['short_fuenftel'] if z['s'] in partner],
             'ampel_fuenftel': {seite: {z['s']: ampeln[z['s']]['ampel'] for z in a[key]} for seite, key in (('long', 'long_fuenftel'), ('short', 'short_fuenftel'))},
             'fuenftel': {'long': len(a['long_fuenftel']), 'short': len(a['short_fuenftel'])}, 'bewertet': a['bewertet'], 'offen': a['offen']}

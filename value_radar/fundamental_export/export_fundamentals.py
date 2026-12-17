@@ -10,6 +10,7 @@ import schulden as SCHULDEN
 import eps_pruefung as EPS_PRUEFUNG
 import split_basis as SPLIT_BASIS
 import eps_zweitquelle as EPS_ZWEIT
+import yahoo_diagnose as YAHOO_DIAGNOSE
 UTC=dt.timezone.utc
 def stamp(): return dt.datetime.now(UTC).isoformat()
 def number(x):
@@ -1032,9 +1033,9 @@ def collect(row):
  import yfinance as yf
  ys=yahoo_symbol(row); t=yf.Ticker(ys); info=t.get_info()
  if info.get('symbol','').upper()!=ys.upper(): raise ValueError('Yahoo identity mismatch')
- frames={}
- for key,attr in [('income','income_stmt'),('balance','balance_sheet'),('cashflow','cashflow')]:
-  frame=getattr(t,attr); frames[key]=json.loads(frame.to_json(date_format='iso'))
+ # Abruf wie bisher; dazu Messung je Tabelle und yfinance-Lognachrichten (yahoo_abschluss_diagnose_v1, seit 17.12.2026, P36).
+ frames,yahoo_tabellen,yahoo_meldungen=YAHOO_DIAGNOSE.tabellen_abrufen(t,lambda frame:json.loads(frame.to_json(date_format='iso')))
+ yahoo_abschluss=YAHOO_DIAGNOSE.diagnose(frames,yahoo_tabellen,yahoo_meldungen,info)
  annual=yahoo_annual(frames,info); errors=[]
  # Keep the provider-native annual block for balance-risk ratios. SEC may
  # subsequently replace the valuation block; never merge these risk sources.
@@ -1107,7 +1108,7 @@ def collect(row):
   except (OSError,ValueError):pass
  basis_path=pathlib.Path(__file__).parent/'share_basis.json'
  bases=json.loads(basis_path.read_text(encoding='utf-8')) if basis_path.exists() else {}
- return {'risk_annual':risk_annual,'annual_diagnostics':diagnostics,'fx':references.get('fx'),'share_basis':bases.get(row.get('listing_symbol') or row['ticker']) or ordinary_basis(row,annual,currency,f'https://finance.yahoo.com/quote/{ys}/'),'schema':1,'symbol':row.get('listing_symbol') or row['ticker'],'yahoo_symbol':ys,'retrieved_at':stamp(),'latest_fiscal_end':dt.datetime.fromtimestamp(latest,UTC).date().isoformat() if latest else None,'annual':annual,'market':{'currency':currency,'quote_at':dt.datetime.fromtimestamp(observed,UTC).isoformat() if observed else None,'source':'Yahoo Finance','source_url':f'https://finance.yahoo.com/quote/{ys}/','fields':market},'cash_history':yahoo_cash_history(frames,info),'estimates':consensus_estimates(estimate_table(t),info,ys),'revenue_estimates':revenue_estimates(periodic_table(t,'revenue_estimate'),periodic_table(t,'eps_trend'),info,ys),'analysts':analyst_recommendations(recommendation_rows(t),ys),'surprises':earnings_surprises(earnings_history_table(t),ys),'quartal_konsens':quartal_konsens(estimate_table(t),periodic_table(t,'revenue_estimate'),info,ys),'quartal_ist':quartal_ist(quartal_tabelle(t),info,ys) if row.get('_quartale_abrufen') else None,'splits':recent_splits(t),'operating_lease':lease,'per_share':per_share,'marktreaktion':reaktion,'issues':errors}
+ return {'risk_annual':risk_annual,'annual_diagnostics':diagnostics,'fx':references.get('fx'),'share_basis':bases.get(row.get('listing_symbol') or row['ticker']) or ordinary_basis(row,annual,currency,f'https://finance.yahoo.com/quote/{ys}/'),'schema':1,'symbol':row.get('listing_symbol') or row['ticker'],'yahoo_symbol':ys,'retrieved_at':stamp(),'latest_fiscal_end':dt.datetime.fromtimestamp(latest,UTC).date().isoformat() if latest else None,'annual':annual,'market':{'currency':currency,'quote_at':dt.datetime.fromtimestamp(observed,UTC).isoformat() if observed else None,'source':'Yahoo Finance','source_url':f'https://finance.yahoo.com/quote/{ys}/','fields':market},'cash_history':yahoo_cash_history(frames,info),'estimates':consensus_estimates(estimate_table(t),info,ys),'revenue_estimates':revenue_estimates(periodic_table(t,'revenue_estimate'),periodic_table(t,'eps_trend'),info,ys),'analysts':analyst_recommendations(recommendation_rows(t),ys),'surprises':earnings_surprises(earnings_history_table(t),ys),'quartal_konsens':quartal_konsens(estimate_table(t),periodic_table(t,'revenue_estimate'),info,ys),'quartal_ist':quartal_ist(quartal_tabelle(t),info,ys) if row.get('_quartale_abrufen') else None,'splits':recent_splits(t),'operating_lease':lease,'per_share':per_share,'marktreaktion':reaktion,'yahoo_abschluss':yahoo_abschluss,'issues':errors}
 def select_registered_rows(universe,index,symbols):
  registry=index.setdefault('registered',{})
  # Remember explicit requests even if their first provider request fails.
@@ -1237,10 +1238,12 @@ def main():
    temp.unlink(missing_ok=True);index['attempts'][symbol]=stamp();index['generated_at']=stamp();index['last_run']={'success':success,'failed':failed};save(index_path,index)
  schulden_nachtragen(rows,out,index)
  report={'generated_at':stamp(),'requested_unique':len(rows),'covered':0,'missing':[],'without_annual':[],'annual_currency_mismatch':[],'missing_analyst':[],'missing_debt':[],'missing_eps':[],'minor_unit_difference':[],'annual_gap_reasons':{},'annual_overdue':[],'annual_due':0,'annual_overdue_rule':f'{ABSCHLUSS_FRIST_METHOD}: Geschaeftsjahr seit mehr als {ABSCHLUSS_FRIST_TAGE} Tagen beendet, kein Abschluss dafuer'}
+ diagnosen=[]
  for row in rows:
   symbol=row.get('listing_symbol') or row['ticker']; filename=index['listings'].get(symbol)
   if not filename or not (out/filename).exists(): report['missing'].append(symbol);continue
   data=json.loads((out/filename).read_text(encoding='utf-8')); report['covered']+=1
+  diagnosen.append({'yahoo_abschluss':data.get('yahoo_abschluss')})
   annual=data.get('annual'); market=data.get('market',{})
   if not annual:
    report['without_annual'].append(symbol)
@@ -1255,8 +1258,12 @@ def main():
   af=abschluss_frist(data)
   if af['status']=='ueberfaellig':report['annual_overdue'].append({'symbol':symbol,'letztes_gj_ende':af['letztes_gj_ende'],'abschluss_ende':af['abschluss_ende'],'tage':af['tage']})
   elif af['status']=='frist_laeuft':report['annual_due']+=1
+ # Yahoo-Jahresabschluss (yahoo_abschluss_diagnose_v1, seit 17.12.2026): gehaltene Blöcke zählen oben als abgedeckt; hier
+ # Gründe je Lauf und Anteil der abgelaufenen gehaltenen Blöcke. Vorher blieb der Ausfall ab 07.12.2026 so unbemerkt.
+ report['yahoo_abschluss'],yahoo_warnung=YAHOO_DIAGNOSE.bericht(diagnosen,index.get('annualSupply'))
  save(out/'coverage.json',report)
  print(json.dumps({'coverage':{k:len(v) if isinstance(v,list) else v for k,v in report.items()}}))
+ if yahoo_warnung:print('::warning::'+yahoo_warnung)
  if report['annual_overdue']:
   # Sichtbar im Lauf-Log (GitHub-Annotation), ohne den Lauf scheitern zu lassen.
   print(f"::warning::Jahresabschluss ueberfaellig bei {len(report['annual_overdue'])} Titeln: "+', '.join(f"{x['symbol']} (GJ {x['letztes_gj_ende']}, {x['tage']} Tage)" for x in report['annual_overdue'][:20]))

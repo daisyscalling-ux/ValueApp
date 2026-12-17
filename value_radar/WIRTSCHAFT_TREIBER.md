@@ -20,6 +20,9 @@ früher erkennen als der Konsens.
    Wirkung auf Fair Value oder Ziel entscheidet der Nutzer erst nach einer Messung über mehrere Monate.
 3. **Prognose aufnehmen.** Zusätzlich zur Abhängigkeit wird eine Treiber-Prognose gegen den Analystenkonsens gerechnet
    und vorwärts gemessen.
+4. **Formel Stufe 2: Richtung + Prozent** (17.12.2026). Ein Richtungssignal gibt es für alle Firmen mit Treiber.
+   Einen Prozentwert gibt es zusätzlich nur, wo mindestens 8 Jahresumsätze vorliegen (vor allem SEC-Firmen 2018–2025)
+   und die Elastizität im Test außerhalb der Stichprobe hält.
 
 ## Heutiger Stand im Modell
 
@@ -77,7 +80,13 @@ Folgen:
 - **Messung:** Vorwärtstest und Signalvergleich prüfen, ob die Abweichung spätere Konsensänderungen (Umsatz und Gewinn
   nach 30, 90 und 180 Tagen) oder marktbereinigte Renditen vorhersagt. Ausgewertet wird getrennt nach Analystenzahl
   (unter 5 gegen 5 und mehr) und Richtung (über dem Konsens gegen darunter).
-- Die genaue Formel ist eine Methodenfrage an den Nutzer und wird vor dem Bau gestellt.
+- **Richtungssignal (alle):** Die Dynamik des Treibers wird mit der Richtung der Abhängigkeit kombiniert. Dynamik heißt:
+  letzte 3 Monate gegen die 12 Monate davor, bei Jahresreihen das letzte Jahr gegen den Schnitt davor. Die Richtung der
+  Abhängigkeit kommt aus der Messung je Firma, sonst aus der Branche. Ergebnis: „Treiber spricht für mehr / gleich /
+  weniger als der Konsens“. Die Schwellen für „gleich“ werden vor dem Bau festgelegt und hier eingetragen.
+- **Prozentwert (wo belastbar):** Elastizität des Jahresumsatzes zum Treiber, gemessen über mindestens 8 Jahre, mal
+  fortgeschriebene Treiberänderung. Das ergibt das vom Treiber gestützte Umsatzwachstum neben dem Konsens. Hält die
+  Elastizität im Test außerhalb der Stichprobe nicht, bleibt nur die Richtung, mit Grund.
 
 ### Stufe 3: Entscheidung über die Wirkung
 
@@ -125,8 +134,34 @@ Ohne messbaren Nutzen bleibt alles Kontext.
 - **Höchstalter:** Monatsreihen 75 Tage, Quartalsreihen 150 Tage, Jahresreihen 450 Tage. Ältere Werte bleiben datiert
   sichtbar, zählen aber nicht.
 
+## Entwurf der Branchentreiber (17.12.2026)
+
+Datei: `wirtschaft/branchen_treiber.json` (`branchen_treiber_entwurf_v1`, Status `entwurf`). Sie gilt erst nach der
+Prüfung durch den Nutzer; dann werden `reviewed_on` und `review_expires` (12 Monate) gesetzt.
+
+- **Abdeckung:** 124 Branchen, 119 davon mit 1–3 Treibern. 5 bleiben offen mit Grund, zusammen 90 Titel: große
+  Pharma, übrige Pharma, Medizintechnik, Gesundheitsdienstleister, Beteiligungsgesellschaften. Ihr Umsatz folgt
+  Patenten, Zulassungen oder dem Portfolio, nicht einer Wirtschaftsreihe.
+- **24 Treiberreihen aus 4 Quellen:**
+  - Eurostat: Industrieproduktion gesamt und für Elektronik, Kraftfahrzeuge, Chemie, Maschinenbau und Luftfahrt;
+    Bau, Einzelhandel, Verbrauchervertrauen, Inflation.
+  - EZB: 10-jährige Rendite, Zinskurve, Unternehmenskredite, Dollar.
+  - Weltbank: Öl, Gas, Kupfer, Aluminium, Eisenerz, Gold, Agrar, Dünger, Zellstoff.
+  - SEC: Investitionen der Cloud-Anbieter.
+- **Häufigste Treiber nach Titeln:** 10-jährige Rendite 302, Industrieproduktion 298, Verbrauchervertrauen 176,
+  Investitionen der Cloud-Anbieter 151 (Halbleiter, Server, Netzwerk, Chipfabrik-Ausrüster, Elektrotechnik,
+  Rechenzentrumsbau).
+- Der Dollar ist keinem Branchenwert zugeordnet. Die Währungsabhängigkeit hängt am Absatzmarkt der einzelnen Firma und
+  wird deshalb nur je Firma gemessen (1a).
+- **Grenze:** Alle Konjunkturreihen sind europäisch. Für 528 US-Titel fehlen US-Reihen (Industrieproduktion, Bau,
+  Einzelhandel), bis FRED aus GitHub Actions geprüft ist. Für 225 japanische Titel ist noch keine Quelle geprüft
+  (e-Stat/METI). Bis dahin bekommen US-Titel nur Treiber, die nicht
+  regional sind: Cloud-Investitionen und Rohstoffpreise. Europäische Reihen werden nicht als Ersatz für US- oder
+  japanische Firmen genutzt.
+- Die Richtung „+/−“ ist eine Erwartung. Ist die Messung je Firma belastbar, gilt sie vor der Branche.
+
 ## Offene Punkte
 
-- FRED aus GitHub Actions prüfen, mit einem Abruf.
-- Methodenfrage zu Stufe 2 (Formel der Treiber-Prognose) vor dem Bau.
-- Liste der Treiber je Branche (124 Branchen) als Entwurf zur Prüfung durch den Nutzer.
+- FRED aus GitHub Actions prüfen, mit einem Abruf; danach US-Reihen ergänzen.
+- Prüfung des Branchenentwurfs durch den Nutzer.
+- Schwellen für Richtungssignal und Messung je Firma vor dem Bau festlegen.

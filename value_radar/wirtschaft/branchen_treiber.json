@@ -1,0 +1,1624 @@
+{
+ "schema": 1,
+ "method": "branchen_treiber_entwurf_v1",
+ "status": "entwurf",
+ "scoreContribution": 0,
+ "hinweis": "Entwurf zur Prüfung durch den Nutzer. Gilt erst nach Prüfung (reviewed_on, review_expires 12 Monate). Die Messung je Firma (Stufe 1a) hat Vorrang vor der Branche; die Richtung hier ist nur die erwartete Richtung.",
+ "erstellt": "2026-12-17",
+ "reviewed_on": null,
+ "review_expires": null,
+ "treiber": {
+  "ki_capex": {
+   "name": "Investitionen der Cloud-Anbieter (MSFT, GOOGL, AMZN, META, ORCL)",
+   "quelle": "SEC-Abschlüsse (cf_sec_cashflow_history, cashPpe)",
+   "takt": "jährlich"
+  },
+  "ip_eu": {
+   "name": "Industrieproduktion EU",
+   "quelle": "Eurostat API sts_inpr_m B-D",
+   "takt": "monatlich"
+  },
+  "ip_eu_elektronik": {
+   "name": "Produktion Elektronik EU (C26)",
+   "quelle": "Eurostat API sts_inpr_m C26",
+   "takt": "monatlich"
+  },
+  "ip_eu_kfz": {
+   "name": "Produktion Kraftfahrzeuge EU (C29)",
+   "quelle": "Eurostat API sts_inpr_m C29",
+   "takt": "monatlich"
+  },
+  "ip_eu_chemie": {
+   "name": "Produktion Chemie EU (C20)",
+   "quelle": "Eurostat API sts_inpr_m C20",
+   "takt": "monatlich"
+  },
+  "ip_eu_maschinen": {
+   "name": "Produktion Maschinenbau EU (C28)",
+   "quelle": "Eurostat API sts_inpr_m C28",
+   "takt": "monatlich"
+  },
+  "ip_eu_luftfahrt": {
+   "name": "Produktion Luft- und Raumfahrzeuge EU (C303)",
+   "quelle": "Eurostat API sts_inpr_m C303 (Verfügbarkeit prüfen)",
+   "takt": "monatlich"
+  },
+  "bau_eu": {
+   "name": "Bauproduktion EU",
+   "quelle": "Eurostat API sts_copr_m",
+   "takt": "monatlich"
+  },
+  "einzelhandel_eu": {
+   "name": "Einzelhandelsumsatz EU (real)",
+   "quelle": "Eurostat API sts_trtu_m",
+   "takt": "monatlich"
+  },
+  "vertrauen_eu": {
+   "name": "Verbrauchervertrauen EU",
+   "quelle": "Eurostat API ei_bsco_m",
+   "takt": "monatlich"
+  },
+  "inflation_eu": {
+   "name": "Inflation HVPI EU",
+   "quelle": "Eurostat API prc_hicp_manr",
+   "takt": "monatlich"
+  },
+  "zins_10j": {
+   "name": "Rendite 10 Jahre Euroraum",
+   "quelle": "EZB-Daten-API YC SR_10Y",
+   "takt": "täglich"
+  },
+  "zinskurve": {
+   "name": "Zinskurve Euroraum 10 J minus 2 J",
+   "quelle": "EZB-Daten-API YC SR_10Y − SR_2Y",
+   "takt": "täglich"
+  },
+  "kredit_unternehmen": {
+   "name": "Kredite an Unternehmen Euroraum",
+   "quelle": "EZB-Daten-API BSI (Reihe festlegen)",
+   "takt": "monatlich"
+  },
+  "usd_eur": {
+   "name": "US-Dollar je Euro",
+   "quelle": "EZB-Daten-API EXR",
+   "takt": "täglich"
+  },
+  "oel": {
+   "name": "Ölpreis Brent",
+   "quelle": "Weltbank Pink Sheet (CMO Historical Data Monthly, CC BY 4.0)",
+   "takt": "monatlich"
+  },
+  "erdgas_eu": {
+   "name": "Erdgaspreis Europa",
+   "quelle": "Weltbank Pink Sheet (CMO Historical Data Monthly, CC BY 4.0)",
+   "takt": "monatlich"
+  },
+  "kupfer": {
+   "name": "Kupferpreis",
+   "quelle": "Weltbank Pink Sheet (CMO Historical Data Monthly, CC BY 4.0)",
+   "takt": "monatlich"
+  },
+  "aluminium": {
+   "name": "Aluminiumpreis",
+   "quelle": "Weltbank Pink Sheet (CMO Historical Data Monthly, CC BY 4.0)",
+   "takt": "monatlich"
+  },
+  "eisenerz": {
+   "name": "Eisenerzpreis",
+   "quelle": "Weltbank Pink Sheet (CMO Historical Data Monthly, CC BY 4.0)",
+   "takt": "monatlich"
+  },
+  "gold": {
+   "name": "Goldpreis",
+   "quelle": "Weltbank Pink Sheet (CMO Historical Data Monthly, CC BY 4.0)",
+   "takt": "monatlich"
+  },
+  "agrar": {
+   "name": "Agrarpreise (Getreide)",
+   "quelle": "Weltbank Pink Sheet (CMO Historical Data Monthly, CC BY 4.0)",
+   "takt": "monatlich"
+  },
+  "duenger": {
+   "name": "Düngerpreise",
+   "quelle": "Weltbank Pink Sheet (CMO Historical Data Monthly, CC BY 4.0)",
+   "takt": "monatlich"
+  },
+  "zellstoff": {
+   "name": "Holz/Zellstoff (Rohstoffindex)",
+   "quelle": "Weltbank Pink Sheet (CMO Historical Data Monthly, CC BY 4.0) (Reihe prüfen)",
+   "takt": "monatlich"
+  }
+ },
+ "branchen": {
+  "Advertising/Marketing services": {
+   "titel": 4,
+   "treiber": [
+    {
+     "treiber": "vertrauen_eu",
+     "richtung": "+",
+     "begruendung": "Werbebudgets folgen Konsum und Konjunktur"
+    },
+    {
+     "treiber": "ip_eu",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Aerospace & defense": {
+   "titel": 32,
+   "treiber": [
+    {
+     "treiber": "ip_eu_luftfahrt",
+     "richtung": "+",
+     "begruendung": "Flugzeugbau"
+    },
+    {
+     "treiber": "oel",
+     "richtung": "−",
+     "begruendung": "Airline-Kunden leiden unter Treibstoffkosten; Verteidigung folgt Haushalten (keine Reihe)"
+    }
+   ]
+  },
+  "Agricultural commodities/Milling": {
+   "titel": 6,
+   "treiber": [
+    {
+     "treiber": "agrar",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Air freight/Couriers": {
+   "titel": 11,
+   "treiber": [
+    {
+     "treiber": "ip_eu",
+     "richtung": "+",
+     "begruendung": "Warenverkehr"
+    },
+    {
+     "treiber": "oel",
+     "richtung": "−",
+     "begruendung": "Treibstoff"
+    }
+   ]
+  },
+  "Airlines": {
+   "titel": 10,
+   "treiber": [
+    {
+     "treiber": "oel",
+     "richtung": "−",
+     "begruendung": "Treibstoff"
+    },
+    {
+     "treiber": "vertrauen_eu",
+     "richtung": "+",
+     "begruendung": "Reisenachfrage"
+    }
+   ]
+  },
+  "Alternative power generation": {
+   "titel": 2,
+   "treiber": [
+    {
+     "treiber": "zins_10j",
+     "richtung": "−",
+     "begruendung": "Finanzierung"
+    },
+    {
+     "treiber": "erdgas_eu",
+     "richtung": "+",
+     "begruendung": "Strompreis"
+    }
+   ]
+  },
+  "Aluminum": {
+   "titel": 2,
+   "treiber": [
+    {
+     "treiber": "aluminium",
+     "richtung": "+",
+     "begruendung": ""
+    },
+    {
+     "treiber": "erdgas_eu",
+     "richtung": "−",
+     "begruendung": "Strom- und Energiekosten"
+    }
+   ]
+  },
+  "Apparel/Footwear": {
+   "titel": 11,
+   "treiber": [
+    {
+     "treiber": "vertrauen_eu",
+     "richtung": "+",
+     "begruendung": "Bekleidungskonsum"
+    }
+   ]
+  },
+  "Apparel/Footwear retail": {
+   "titel": 9,
+   "treiber": [
+    {
+     "treiber": "einzelhandel_eu",
+     "richtung": "+",
+     "begruendung": ""
+    },
+    {
+     "treiber": "vertrauen_eu",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Auto parts: OEM": {
+   "titel": 10,
+   "treiber": [
+    {
+     "treiber": "ip_eu_kfz",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Automotive aftermarket": {
+   "titel": 5,
+   "treiber": [
+    {
+     "treiber": "ip_eu_kfz",
+     "richtung": "+",
+     "begruendung": "Fahrzeugbestand und Produktion"
+    }
+   ]
+  },
+  "Banks - Regional": {
+   "titel": 1,
+   "treiber": [
+    {
+     "treiber": "zinskurve",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Beverages: alcoholic": {
+   "titel": 13,
+   "treiber": [
+    {
+     "treiber": "vertrauen_eu",
+     "richtung": "+",
+     "begruendung": "Premium-Konsum"
+    },
+    {
+     "treiber": "agrar",
+     "richtung": "−",
+     "begruendung": "Getreide als Kosten"
+    }
+   ]
+  },
+  "Beverages: non-alcoholic": {
+   "titel": 5,
+   "treiber": [
+    {
+     "treiber": "inflation_eu",
+     "richtung": "+",
+     "begruendung": "defensiv"
+    }
+   ]
+  },
+  "Biotechnology": {
+   "titel": 7,
+   "treiber": [
+    {
+     "treiber": "zins_10j",
+     "richtung": "−",
+     "begruendung": "Finanzierung forschender Firmen"
+    }
+   ]
+  },
+  "Broadcasting": {
+   "titel": 2,
+   "treiber": [
+    {
+     "treiber": "vertrauen_eu",
+     "richtung": "+",
+     "begruendung": "Werbemarkt"
+    }
+   ]
+  },
+  "Building products": {
+   "titel": 5,
+   "treiber": [
+    {
+     "treiber": "bau_eu",
+     "richtung": "+",
+     "begruendung": ""
+    },
+    {
+     "treiber": "zins_10j",
+     "richtung": "−",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Cable/Satellite TV": {
+   "titel": 4,
+   "treiber": [
+    {
+     "treiber": "zins_10j",
+     "richtung": "−",
+     "begruendung": "Schulden; Umsatz kaum zyklisch"
+    }
+   ]
+  },
+  "Casinos/Gaming": {
+   "titel": 6,
+   "treiber": [
+    {
+     "treiber": "vertrauen_eu",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Chemicals: agricultural": {
+   "titel": 3,
+   "treiber": [
+    {
+     "treiber": "duenger",
+     "richtung": "+",
+     "begruendung": ""
+    },
+    {
+     "treiber": "erdgas_eu",
+     "richtung": "−",
+     "begruendung": "Rohstoff für Stickstoffdünger"
+    }
+   ]
+  },
+  "Chemicals: major diversified": {
+   "titel": 10,
+   "treiber": [
+    {
+     "treiber": "ip_eu_chemie",
+     "richtung": "+",
+     "begruendung": ""
+    },
+    {
+     "treiber": "erdgas_eu",
+     "richtung": "−",
+     "begruendung": ""
+    },
+    {
+     "treiber": "oel",
+     "richtung": "−",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Chemicals: specialty": {
+   "titel": 24,
+   "treiber": [
+    {
+     "treiber": "ip_eu_chemie",
+     "richtung": "+",
+     "begruendung": ""
+    },
+    {
+     "treiber": "erdgas_eu",
+     "richtung": "−",
+     "begruendung": "Energie und Rohstoff"
+    }
+   ]
+  },
+  "Commercial printing/Forms": {
+   "titel": 2,
+   "treiber": [
+    {
+     "treiber": "ip_eu",
+     "richtung": "+",
+     "begruendung": "Auftragslage der Unternehmen"
+    },
+    {
+     "treiber": "zellstoff",
+     "richtung": "−",
+     "begruendung": "Papier als Kosten"
+    }
+   ]
+  },
+  "Computer peripherals": {
+   "titel": 10,
+   "treiber": [
+    {
+     "treiber": "ki_capex",
+     "richtung": "+",
+     "begruendung": "Speicher und Netz in Rechenzentren"
+    },
+    {
+     "treiber": "vertrauen_eu",
+     "richtung": "+",
+     "begruendung": "Endgeräte"
+    }
+   ]
+  },
+  "Computer processing hardware": {
+   "titel": 6,
+   "treiber": [
+    {
+     "treiber": "ki_capex",
+     "richtung": "+",
+     "begruendung": "Server"
+    }
+   ]
+  },
+  "Construction materials": {
+   "titel": 10,
+   "treiber": [
+    {
+     "treiber": "bau_eu",
+     "richtung": "+",
+     "begruendung": ""
+    },
+    {
+     "treiber": "erdgas_eu",
+     "richtung": "−",
+     "begruendung": "Energiekosten"
+    }
+   ]
+  },
+  "Consumer sundries": {
+   "titel": 1,
+   "treiber": [
+    {
+     "treiber": "vertrauen_eu",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Containers/Packaging": {
+   "titel": 9,
+   "treiber": [
+    {
+     "treiber": "einzelhandel_eu",
+     "richtung": "+",
+     "begruendung": "Verpackte Güter"
+    },
+    {
+     "treiber": "aluminium",
+     "richtung": "−",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Contract drilling": {
+   "titel": 2,
+   "treiber": [
+    {
+     "treiber": "oel",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Data processing services": {
+   "titel": 8,
+   "treiber": [
+    {
+     "treiber": "einzelhandel_eu",
+     "richtung": "+",
+     "begruendung": "Zahlungsvolumen"
+    }
+   ]
+  },
+  "Department stores": {
+   "titel": 8,
+   "treiber": [
+    {
+     "treiber": "einzelhandel_eu",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Discount stores": {
+   "titel": 3,
+   "treiber": [
+    {
+     "treiber": "inflation_eu",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Drugstore chains": {
+   "titel": 1,
+   "treiber": [
+    {
+     "treiber": "inflation_eu",
+     "richtung": "+",
+     "begruendung": "defensiv"
+    }
+   ]
+  },
+  "Electric utilities": {
+   "titel": 48,
+   "treiber": [
+    {
+     "treiber": "zins_10j",
+     "richtung": "−",
+     "begruendung": "Finanzierung"
+    },
+    {
+     "treiber": "erdgas_eu",
+     "richtung": "+",
+     "begruendung": "Strompreise folgen Gas; Richtung je Firma verschieden"
+    }
+   ]
+  },
+  "Electrical products": {
+   "titel": 26,
+   "treiber": [
+    {
+     "treiber": "ki_capex",
+     "richtung": "+",
+     "begruendung": "Stromversorgung und Kühlung von Rechenzentren"
+    },
+    {
+     "treiber": "bau_eu",
+     "richtung": "+",
+     "begruendung": ""
+    },
+    {
+     "treiber": "kupfer",
+     "richtung": "−",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Electronic components": {
+   "titel": 6,
+   "treiber": [
+    {
+     "treiber": "ip_eu_elektronik",
+     "richtung": "+",
+     "begruendung": ""
+    },
+    {
+     "treiber": "ip_eu_kfz",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Electronic equipment/Instruments": {
+   "titel": 13,
+   "treiber": [
+    {
+     "treiber": "ip_eu",
+     "richtung": "+",
+     "begruendung": "Industrieinvestitionen"
+    },
+    {
+     "treiber": "ip_eu_elektronik",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Electronic production equipment": {
+   "titel": 9,
+   "treiber": [
+    {
+     "treiber": "ki_capex",
+     "richtung": "+",
+     "begruendung": "Chipfabriken folgen der Nachfrage nach KI-Chips"
+    },
+    {
+     "treiber": "ip_eu_elektronik",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Electronics/Appliance stores": {
+   "titel": 1,
+   "treiber": [
+    {
+     "treiber": "vertrauen_eu",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Electronics/Appliances": {
+   "titel": 6,
+   "treiber": [
+    {
+     "treiber": "vertrauen_eu",
+     "richtung": "+",
+     "begruendung": "Konsumgüter"
+    },
+    {
+     "treiber": "einzelhandel_eu",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Engineering & construction": {
+   "titel": 32,
+   "treiber": [
+    {
+     "treiber": "bau_eu",
+     "richtung": "+",
+     "begruendung": ""
+    },
+    {
+     "treiber": "ki_capex",
+     "richtung": "+",
+     "begruendung": "Bau von Rechenzentren"
+    }
+   ]
+  },
+  "Environmental services": {
+   "titel": 2,
+   "treiber": [
+    {
+     "treiber": "ip_eu",
+     "richtung": "+",
+     "begruendung": "Abfallmengen; schwache Abhängigkeit"
+    }
+   ]
+  },
+  "Finance/Rental/Leasing": {
+   "titel": 10,
+   "treiber": [
+    {
+     "treiber": "zins_10j",
+     "richtung": "−",
+     "begruendung": "Refinanzierung"
+    },
+    {
+     "treiber": "ip_eu",
+     "richtung": "+",
+     "begruendung": "Nachfrage"
+    }
+   ]
+  },
+  "Financial Data & Stock Exchanges": {
+   "titel": 1,
+   "treiber": [
+    {
+     "treiber": "zins_10j",
+     "richtung": "−",
+     "begruendung": "schwache Abhängigkeit"
+    }
+   ]
+  },
+  "Financial conglomerates": {
+   "titel": 14,
+   "treiber": [
+    {
+     "treiber": "zinskurve",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Financial publishing/Services": {
+   "titel": 6,
+   "treiber": [
+    {
+     "treiber": "zins_10j",
+     "richtung": "−",
+     "begruendung": "Bewertungs- und Datengeschäft; schwache Abhängigkeit, Messung entscheidet"
+    }
+   ]
+  },
+  "Food distributors": {
+   "titel": 2,
+   "treiber": [
+    {
+     "treiber": "einzelhandel_eu",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Food retail": {
+   "titel": 11,
+   "treiber": [
+    {
+     "treiber": "inflation_eu",
+     "richtung": "+",
+     "begruendung": "Nominalumsatz; defensiv"
+    }
+   ]
+  },
+  "Food: major diversified": {
+   "titel": 3,
+   "treiber": [
+    {
+     "treiber": "agrar",
+     "richtung": "−",
+     "begruendung": "Rohstoffkosten"
+    }
+   ]
+  },
+  "Food: meat/fish/dairy": {
+   "titel": 8,
+   "treiber": [
+    {
+     "treiber": "agrar",
+     "richtung": "−",
+     "begruendung": "Futterkosten"
+    }
+   ]
+  },
+  "Food: specialty/candy": {
+   "titel": 14,
+   "treiber": [
+    {
+     "treiber": "agrar",
+     "richtung": "−",
+     "begruendung": "Rohstoffkosten (Kakao, Zucker; Reihe prüfen)"
+    }
+   ]
+  },
+  "Gas distributors": {
+   "titel": 12,
+   "treiber": [
+    {
+     "treiber": "zins_10j",
+     "richtung": "−",
+     "begruendung": "regulierte Netze"
+    }
+   ]
+  },
+  "Home furnishings": {
+   "titel": 1,
+   "treiber": [
+    {
+     "treiber": "bau_eu",
+     "richtung": "+",
+     "begruendung": "Umzüge und Neubau"
+    },
+    {
+     "treiber": "vertrauen_eu",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Home improvement chains": {
+   "titel": 3,
+   "treiber": [
+    {
+     "treiber": "bau_eu",
+     "richtung": "+",
+     "begruendung": ""
+    },
+    {
+     "treiber": "zins_10j",
+     "richtung": "−",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Homebuilding": {
+   "titel": 13,
+   "treiber": [
+    {
+     "treiber": "zins_10j",
+     "richtung": "−",
+     "begruendung": "Hypothekenzinsen"
+    },
+    {
+     "treiber": "bau_eu",
+     "richtung": "+",
+     "begruendung": "Bautätigkeit"
+    }
+   ]
+  },
+  "Hospital/Nursing management": {
+   "titel": 3,
+   "treiber": [
+    {
+     "treiber": "inflation_eu",
+     "richtung": "−",
+     "begruendung": "Lohnkosten"
+    }
+   ]
+  },
+  "Hotels/Resorts/Cruise lines": {
+   "titel": 9,
+   "treiber": [
+    {
+     "treiber": "vertrauen_eu",
+     "richtung": "+",
+     "begruendung": "Reisebereitschaft"
+    },
+    {
+     "treiber": "oel",
+     "richtung": "−",
+     "begruendung": "Treibstoff bei Kreuzfahrten"
+    }
+   ]
+  },
+  "Household/Personal care": {
+   "titel": 16,
+   "treiber": [
+    {
+     "treiber": "inflation_eu",
+     "richtung": "+",
+     "begruendung": "Preisdurchsetzung; defensiv, schwache Abhängigkeit"
+    }
+   ]
+  },
+  "Industrial conglomerates": {
+   "titel": 1,
+   "treiber": [
+    {
+     "treiber": "ip_eu",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Industrial machinery": {
+   "titel": 55,
+   "treiber": [
+    {
+     "treiber": "ip_eu_maschinen",
+     "richtung": "+",
+     "begruendung": ""
+    },
+    {
+     "treiber": "ip_eu",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Industrial specialties": {
+   "titel": 5,
+   "treiber": [
+    {
+     "treiber": "ip_eu",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Information technology services": {
+   "titel": 18,
+   "treiber": [
+    {
+     "treiber": "ip_eu",
+     "richtung": "+",
+     "begruendung": "IT-Projekte"
+    }
+   ]
+  },
+  "Insurance brokers/Services": {
+   "titel": 6,
+   "treiber": [
+    {
+     "treiber": "inflation_eu",
+     "richtung": "+",
+     "begruendung": "Prämienniveau"
+    }
+   ]
+  },
+  "Integrated oil": {
+   "titel": 18,
+   "treiber": [
+    {
+     "treiber": "oel",
+     "richtung": "+",
+     "begruendung": "Erlöse"
+    },
+    {
+     "treiber": "erdgas_eu",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Internet retail": {
+   "titel": 7,
+   "treiber": [
+    {
+     "treiber": "einzelhandel_eu",
+     "richtung": "+",
+     "begruendung": ""
+    },
+    {
+     "treiber": "ki_capex",
+     "richtung": "+",
+     "begruendung": "Cloud-Sparte bei einzelnen Firmen; Messung je Firma entscheidet"
+    }
+   ]
+  },
+  "Internet software/Services": {
+   "titel": 21,
+   "treiber": [
+    {
+     "treiber": "vertrauen_eu",
+     "richtung": "+",
+     "begruendung": "Werbemarkt"
+    },
+    {
+     "treiber": "ki_capex",
+     "richtung": "+",
+     "begruendung": "eigene Cloud-Sparte; Messung je Firma entscheidet"
+    }
+   ]
+  },
+  "Investment banks/Brokers": {
+   "titel": 27,
+   "treiber": [
+    {
+     "treiber": "zinskurve",
+     "richtung": "+",
+     "begruendung": ""
+    },
+    {
+     "treiber": "ip_eu",
+     "richtung": "+",
+     "begruendung": "Transaktionen"
+    }
+   ]
+  },
+  "Investment managers": {
+   "titel": 28,
+   "treiber": [
+    {
+     "treiber": "zins_10j",
+     "richtung": "−",
+     "begruendung": "Bewertung der verwalteten Vermögen; besser Aktienmarkt (keine Reihe)"
+    }
+   ]
+  },
+  "Investment trusts": {
+   "titel": 3,
+   "treiber": [],
+   "offen": "Wert folgt dem Portfolio, nicht einem Treiber"
+  },
+  "Life/Health insurance": {
+   "titel": 13,
+   "treiber": [
+    {
+     "treiber": "zins_10j",
+     "richtung": "+",
+     "begruendung": "Kapitalerträge"
+    }
+   ]
+  },
+  "Major banks": {
+   "titel": 56,
+   "treiber": [
+    {
+     "treiber": "zinskurve",
+     "richtung": "+",
+     "begruendung": "Zinsmarge"
+    },
+    {
+     "treiber": "kredit_unternehmen",
+     "richtung": "+",
+     "begruendung": "Kreditvolumen"
+    }
+   ]
+  },
+  "Major telecommunications": {
+   "titel": 5,
+   "treiber": [
+    {
+     "treiber": "zins_10j",
+     "richtung": "−",
+     "begruendung": "wie oben"
+    }
+   ]
+  },
+  "Managed health care": {
+   "titel": 5,
+   "treiber": [
+    {
+     "treiber": "inflation_eu",
+     "richtung": "−",
+     "begruendung": "Leistungskosten; defensiv"
+    }
+   ]
+  },
+  "Marine shipping": {
+   "titel": 6,
+   "treiber": [
+    {
+     "treiber": "ip_eu",
+     "richtung": "+",
+     "begruendung": "Welthandel (keine Frachtratenreihe)"
+    },
+    {
+     "treiber": "oel",
+     "richtung": "−",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Medical distributors": {
+   "titel": 6,
+   "treiber": [
+    {
+     "treiber": "inflation_eu",
+     "richtung": "+",
+     "begruendung": "Preisniveau; defensiv"
+    }
+   ]
+  },
+  "Medical specialties": {
+   "titel": 43,
+   "treiber": [],
+   "offen": "Kein belastbarer Wirtschaftstreiber; Nachfrage folgt Gesundheitsausgaben und Zulassungen"
+  },
+  "Medical/Nursing services": {
+   "titel": 5,
+   "treiber": [
+    {
+     "treiber": "inflation_eu",
+     "richtung": "−",
+     "begruendung": "Lohnkosten"
+    }
+   ]
+  },
+  "Metal fabrication": {
+   "titel": 4,
+   "treiber": [
+    {
+     "treiber": "ip_eu",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Miscellaneous commercial services": {
+   "titel": 34,
+   "treiber": [
+    {
+     "treiber": "ip_eu",
+     "richtung": "+",
+     "begruendung": "Dienstleistungen für Unternehmen folgen der Konjunktur"
+    }
+   ]
+  },
+  "Miscellaneous manufacturing": {
+   "titel": 1,
+   "treiber": [
+    {
+     "treiber": "ip_eu",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Motor vehicles": {
+   "titel": 24,
+   "treiber": [
+    {
+     "treiber": "ip_eu_kfz",
+     "richtung": "+",
+     "begruendung": "Absatz und Produktion"
+    },
+    {
+     "treiber": "vertrauen_eu",
+     "richtung": "+",
+     "begruendung": "Kaufbereitschaft"
+    },
+    {
+     "treiber": "zins_10j",
+     "richtung": "−",
+     "begruendung": "Finanzierungskosten der Käufer"
+    }
+   ]
+  },
+  "Movies/Entertainment": {
+   "titel": 8,
+   "treiber": [
+    {
+     "treiber": "vertrauen_eu",
+     "richtung": "+",
+     "begruendung": "Freizeitausgaben"
+    }
+   ]
+  },
+  "Multi-line insurance": {
+   "titel": 27,
+   "treiber": [
+    {
+     "treiber": "zins_10j",
+     "richtung": "+",
+     "begruendung": "Kapitalerträge"
+    }
+   ]
+  },
+  "Office equipment/Supplies": {
+   "titel": 1,
+   "treiber": [
+    {
+     "treiber": "ip_eu",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Oil & gas pipelines": {
+   "titel": 3,
+   "treiber": [
+    {
+     "treiber": "erdgas_eu",
+     "richtung": "+",
+     "begruendung": "Volumen; meist feste Tarife, schwache Abhängigkeit"
+    }
+   ]
+  },
+  "Oil & gas production": {
+   "titel": 2,
+   "treiber": [
+    {
+     "treiber": "oel",
+     "richtung": "+",
+     "begruendung": ""
+    },
+    {
+     "treiber": "erdgas_eu",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Oil refining/Marketing": {
+   "titel": 9,
+   "treiber": [
+    {
+     "treiber": "oel",
+     "richtung": "−",
+     "begruendung": "Rohstoffkosten; Marge hängt am Abstand Produkt zu Rohöl (keine Reihe)"
+    }
+   ]
+  },
+  "Oilfield services/Equipment": {
+   "titel": 3,
+   "treiber": [
+    {
+     "treiber": "oel",
+     "richtung": "+",
+     "begruendung": "Bohrinvestitionen"
+    }
+   ]
+  },
+  "Other consumer services": {
+   "titel": 4,
+   "treiber": [
+    {
+     "treiber": "vertrauen_eu",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Other consumer specialties": {
+   "titel": 3,
+   "treiber": [
+    {
+     "treiber": "vertrauen_eu",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Other metals/Minerals": {
+   "titel": 10,
+   "treiber": [
+    {
+     "treiber": "kupfer",
+     "richtung": "+",
+     "begruendung": "Erlöse"
+    },
+    {
+     "treiber": "eisenerz",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Other transportation": {
+   "titel": 5,
+   "treiber": [
+    {
+     "treiber": "ip_eu",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Packaged software": {
+   "titel": 44,
+   "treiber": [
+    {
+     "treiber": "ip_eu",
+     "richtung": "+",
+     "begruendung": "IT-Budgets; schwache Abhängigkeit"
+    }
+   ]
+  },
+  "Personnel services": {
+   "titel": 2,
+   "treiber": [
+    {
+     "treiber": "ip_eu",
+     "richtung": "+",
+     "begruendung": "Zeitarbeit reagiert früh auf Konjunktur"
+    }
+   ]
+  },
+  "Pharmaceuticals: generic": {
+   "titel": 1,
+   "treiber": [
+    {
+     "treiber": "inflation_eu",
+     "richtung": "−",
+     "begruendung": "Preisdruck"
+    }
+   ]
+  },
+  "Pharmaceuticals: major": {
+   "titel": 42,
+   "treiber": [],
+   "offen": "Kein belastbarer Wirtschaftstreiber; Umsatz folgt Patenten und Zulassungen"
+  },
+  "Pharmaceuticals: other": {
+   "titel": 1,
+   "treiber": [],
+   "offen": "wie Pharmaceuticals: major"
+  },
+  "Precious metals": {
+   "titel": 5,
+   "treiber": [
+    {
+     "treiber": "gold",
+     "richtung": "+",
+     "begruendung": "Erlöse"
+    }
+   ]
+  },
+  "Property/Casualty insurance": {
+   "titel": 12,
+   "treiber": [
+    {
+     "treiber": "zins_10j",
+     "richtung": "+",
+     "begruendung": "Kapitalerträge"
+    },
+    {
+     "treiber": "inflation_eu",
+     "richtung": "−",
+     "begruendung": "Schadenkosten"
+    }
+   ]
+  },
+  "Publishing: books/magazines": {
+   "titel": 1,
+   "treiber": [
+    {
+     "treiber": "vertrauen_eu",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Publishing: newspapers": {
+   "titel": 2,
+   "treiber": [
+    {
+     "treiber": "vertrauen_eu",
+     "richtung": "+",
+     "begruendung": "Werbemarkt"
+    },
+    {
+     "treiber": "zellstoff",
+     "richtung": "−",
+     "begruendung": "Papier"
+    }
+   ]
+  },
+  "Pulp & paper": {
+   "titel": 5,
+   "treiber": [
+    {
+     "treiber": "zellstoff",
+     "richtung": "+",
+     "begruendung": ""
+    },
+    {
+     "treiber": "erdgas_eu",
+     "richtung": "−",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Railroads": {
+   "titel": 10,
+   "treiber": [
+    {
+     "treiber": "ip_eu",
+     "richtung": "+",
+     "begruendung": "Güterverkehr"
+    }
+   ]
+  },
+  "Real estate development": {
+   "titel": 19,
+   "treiber": [
+    {
+     "treiber": "zins_10j",
+     "richtung": "−",
+     "begruendung": ""
+    },
+    {
+     "treiber": "bau_eu",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Real estate investment trusts": {
+   "titel": 40,
+   "treiber": [
+    {
+     "treiber": "zins_10j",
+     "richtung": "−",
+     "begruendung": "Diskontierung und Finanzierung"
+    }
+   ]
+  },
+  "Recreational products": {
+   "titel": 5,
+   "treiber": [
+    {
+     "treiber": "vertrauen_eu",
+     "richtung": "+",
+     "begruendung": "Freizeitkonsum"
+    }
+   ]
+  },
+  "Regional banks": {
+   "titel": 20,
+   "treiber": [
+    {
+     "treiber": "zinskurve",
+     "richtung": "+",
+     "begruendung": ""
+    },
+    {
+     "treiber": "kredit_unternehmen",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Restaurants": {
+   "titel": 8,
+   "treiber": [
+    {
+     "treiber": "vertrauen_eu",
+     "richtung": "+",
+     "begruendung": "Ausgehen"
+    },
+    {
+     "treiber": "agrar",
+     "richtung": "−",
+     "begruendung": "Lebensmittelkosten"
+    }
+   ]
+  },
+  "Savings banks": {
+   "titel": 3,
+   "treiber": [
+    {
+     "treiber": "zinskurve",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Semiconductors": {
+   "titel": 32,
+   "treiber": [
+    {
+     "treiber": "ki_capex",
+     "richtung": "+",
+     "begruendung": "Rechenzentren (Speicher, Beschleuniger)"
+    },
+    {
+     "treiber": "ip_eu_elektronik",
+     "richtung": "+",
+     "begruendung": "Elektronikproduktion"
+    },
+    {
+     "treiber": "ip_eu_kfz",
+     "richtung": "+",
+     "begruendung": "Automobil-Halbleiter"
+    }
+   ]
+  },
+  "Services to the health industry": {
+   "titel": 1,
+   "treiber": [],
+   "offen": "Kein belastbarer Wirtschaftstreiber; Nachfrage folgt Gesundheitsausgaben (keine passende Reihe)"
+  },
+  "Software - Application": {
+   "titel": 1,
+   "treiber": [
+    {
+     "treiber": "ip_eu",
+     "richtung": "+",
+     "begruendung": "IT-Budgets; schwache Abhängigkeit"
+    }
+   ]
+  },
+  "Specialty stores": {
+   "titel": 15,
+   "treiber": [
+    {
+     "treiber": "einzelhandel_eu",
+     "richtung": "+",
+     "begruendung": ""
+    },
+    {
+     "treiber": "vertrauen_eu",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Specialty telecommunications": {
+   "titel": 6,
+   "treiber": [
+    {
+     "treiber": "zins_10j",
+     "richtung": "−",
+     "begruendung": "wie oben"
+    }
+   ]
+  },
+  "Steel": {
+   "titel": 12,
+   "treiber": [
+    {
+     "treiber": "eisenerz",
+     "richtung": "−",
+     "begruendung": "Rohstoffkosten"
+    },
+    {
+     "treiber": "bau_eu",
+     "richtung": "+",
+     "begruendung": "Nachfrage"
+    },
+    {
+     "treiber": "ip_eu_kfz",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Telecommunications equipment": {
+   "titel": 8,
+   "treiber": [
+    {
+     "treiber": "ki_capex",
+     "richtung": "+",
+     "begruendung": "Netzwerk in Rechenzentren"
+    }
+   ]
+  },
+  "Textiles": {
+   "titel": 2,
+   "treiber": [
+    {
+     "treiber": "vertrauen_eu",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Tobacco": {
+   "titel": 5,
+   "treiber": [
+    {
+     "treiber": "inflation_eu",
+     "richtung": "+",
+     "begruendung": "Preisdurchsetzung; defensiv"
+    }
+   ]
+  },
+  "Tools & hardware": {
+   "titel": 4,
+   "treiber": [
+    {
+     "treiber": "bau_eu",
+     "richtung": "+",
+     "begruendung": "Renovierung und Bau"
+    }
+   ]
+  },
+  "Trucking": {
+   "titel": 3,
+   "treiber": [
+    {
+     "treiber": "ip_eu",
+     "richtung": "+",
+     "begruendung": ""
+    },
+    {
+     "treiber": "oel",
+     "richtung": "−",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Trucks/Construction/Farm machinery": {
+   "titel": 19,
+   "treiber": [
+    {
+     "treiber": "bau_eu",
+     "richtung": "+",
+     "begruendung": ""
+    },
+    {
+     "treiber": "agrar",
+     "richtung": "+",
+     "begruendung": "Einkommen der Landwirte"
+    },
+    {
+     "treiber": "ip_eu",
+     "richtung": "+",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Water utilities": {
+   "titel": 5,
+   "treiber": [
+    {
+     "treiber": "zins_10j",
+     "richtung": "−",
+     "begruendung": ""
+    }
+   ]
+  },
+  "Wholesale distributors": {
+   "titel": 20,
+   "treiber": [
+    {
+     "treiber": "ip_eu",
+     "richtung": "+",
+     "begruendung": "Industrienachfrage"
+    }
+   ]
+  },
+  "Wireless telecommunications": {
+   "titel": 12,
+   "treiber": [
+    {
+     "treiber": "zins_10j",
+     "richtung": "−",
+     "begruendung": "Hohe Schulden und Netzinvestitionen; Umsatz kaum zyklisch"
+    }
+   ]
+  }
+ }
+}

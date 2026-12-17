@@ -130,3 +130,17 @@ Nicht bestätigt:
 Die Regel entfällt von selbst, sobald `yahoo_annual()` wieder liefert. Dann ist der Grund `geliefert`, und es gibt keine Bestätigung. Auf eine yfinance-Version mit #3086 wechseln wir in einem eigenen Schritt mit Probelauf.
 
 Tests: `test_yahoo_bestaetigung.py` mit 9 Tests, darunter alle Negativfälle, Manipulation, die Geltung von 7 Tagen und das Abrufdatum der Werte. Die Tests stehen in `fundamentals-daily.yml`.
+
+## Nachtrag 17.12.2026: App-Kopie nachgezogen (eigener Fehler)
+
+`fundamental-supplement.ts` ist eine App-Kopie unter `risk_precompute/src/lib`. Der Pipeline-Scanner (`scanner-evaluate`, `cf_universum`) wendet den Jahresabschluss damit selbst an. Nach valueapp-cf#245 hatte ich die Kopie nicht nachgezogen. `app_copies.py` ohne Argument prüft nur die Pipeline-Kopien gegen die gespeicherte Liste und meldete deshalb „identisch“. Bis zur Korrektur ließ der Pipeline-Scanner bestätigte Blöcke nicht zu.
+
+**Probelauf** mit den Scanner-Eingaben vom 17.12. 11:35, darin die Fundamentaldateien nach dem ersten Lauf mit Bestätigung (250 bestätigt):
+
+| | Kopie von main | nachgezogen |
+|---|---:|---:|
+| Jahresabschluss angewandt | 431 | 656 |
+| Fair Value geändert | – | 326 Titel (median 1,7 %, 42 Titel ≥ 10 %; SBNOR.OL wird offen) |
+| Urteil geändert | – | 24 (12 meiden → beobachten, 10 beobachten → meiden, 1 beobachten → kauf, 1 → Daten prüfen) |
+
+**Vorkehrung.** Vor jeder App-PR mit einer Datei aus `app-copies.json` gleiche ich die Kopien mit `app_copies.py abgleichen` gegen den App-Branch ab, nicht nur gegen die Liste.

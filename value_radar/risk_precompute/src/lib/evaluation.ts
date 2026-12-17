@@ -120,6 +120,7 @@ export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=n
 
   // Composite mit den neuen Werten neu bilden (gleiche Gewichte, aber
   // Katalysator rausnehmen+renormalisieren, wenn keine Signale da).
+  let compositeOhneMomentum: number | null = null;
   {
     const W: Record<string, Record<string, number>> = {
       quality:    { valuation: 0.25, quality: 0.25, growth: 0.20, health: 0.15, momentum: 0.10, catalyst: 0.05 },
@@ -135,6 +136,16 @@ export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=n
       if (v !== undefined && v !== null) { num += v * g; den += g; }
     }
     if (den > 0) scores.composite = Math.round(num / den * 10) / 10;
+    // Quantum: Firmenprofil ohne Momentum (quantum_momentum_einmal_v1, seit 17.12.2026, P19, Entscheidung des Nutzers).
+    // Momentum fließt direkt mit 15 % ins Quantum; im Composite steckt derselbe Wert noch einmal (10–15 %), effektiv
+    // waren es 18–19,5 %. Gleiche Gewichte, Momentum herausgenommen und neu normiert; ohne übrige Kategorie offen.
+    let n2 = 0, d2 = 0;
+    for (const [k, g] of Object.entries(w)) {
+      if (k === 'momentum') continue;
+      const v = (scores.category_scores as Record<string, number>)[k];
+      if (v !== undefined && v !== null) { n2 += v * g; d2 += g; }
+    }
+    compositeOhneMomentum = d2 > 0 ? Math.round(n2 / d2 * 10) / 10 : null;
   }
 
  const display=fundInEur(fund,eur) as Fund & Record<string,any>;
@@ -162,7 +173,7 @@ export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=n
  const trend=display._analyst_trend&&typeof display._analyst_trend==='object'?display._analyst_trend:null;
  // Quantum offen bei offenem Fair Value (quantum_fv_offen_v1, seit 13.12.2026, Entscheidung des Nutzers): Ohne Bewertungsteil
  // (40 %) hob die Neugewichtung den Wert (SanDisk 43 -> 72,7), eine fehlende Bewertung darf nicht besser aussehen.
- const q0=quantumScore(scores.composite,fv,analyst,scores.category_scores.momentum,null,skepsis,trend);
+ const q0=quantumScore(compositeOhneMomentum,fv,analyst,scores.category_scores.momentum,null,skepsis,trend);
  const q=fvOffen?{...q0,score:null,offen:'Quantum offen: '+fvOffen}:q0;
  display._fv_wert=fv.fair_value;display._stand_herkunft=standHerkunft;display._composite_live=scores.composite;display._upside_live=fv.upside_pct;
  // Dieselben Peers fuer Szenarien und Bewertungsrisiko (szenarioMatrix), sonst passt Base nicht zum Fair Value.

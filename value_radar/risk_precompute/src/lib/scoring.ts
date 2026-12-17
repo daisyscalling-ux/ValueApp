@@ -218,10 +218,14 @@ export interface QuantumResult {
   parts: Record<string, number>;
   n: number;
   value_trap_warnung?: string[];
+  /** Rechenweg (quantum_momentum_einmal_v1). */
+  methode?: string;
   /** Grund, warum score offen ist (quantum_fv_offen_v1: Fair Value offen). */
   offen?: string;
 }
 
+/** Quantum mit Momentum nur einmal (seit 17.12.2026, P19): Der Composite-Teil kommt ohne Momentum-Kategorie. */
+export const QUANTUM_METHODE = "quantum_momentum_einmal_v1", QUANTUM_PROFIL_TEIL = "Firmenprofil ohne Momentum";
 export function quantumScore(
   composite: number | null,
   valu: QuantumInput | null,
@@ -234,9 +238,11 @@ export function quantumScore(
   const comps: number[] = [], wts: number[] = [];
   const parts: Record<string, number> = {};
 
+  // Seit 17.12.2026 (quantum_momentum_einmal_v1, P19): composite ist das Firmenprofil ohne Momentum (evaluation.ts);
+  // Momentum zählt nur einmal, unten mit 15 %.
   if (composite !== null && composite !== undefined) {
     comps.push(composite); wts.push(0.30);
-    parts["Qualit\u00e4t"] = Math.round(composite);
+    parts[QUANTUM_PROFIL_TEIL] = Math.round(composite);
   }
 
   const up = valu?.upside_pct ?? null;
@@ -311,7 +317,7 @@ export function quantumScore(
 
   return {
     score: Math.round(Math.max(0.0, Math.min(100.0, score)) * 10) / 10,
-    parts, n: comps.length,
+    parts, n: comps.length, methode: QUANTUM_METHODE,
     value_trap_warnung: vtSignale,
   };
 }

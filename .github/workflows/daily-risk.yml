@@ -140,6 +140,8 @@ jobs:
           node /tmp/test-broad-sector.mjs
           npx --yes esbuild@0.24.2 value_radar/risk_precompute/test-industry-context.ts --bundle --platform=node --format=esm --outfile=/tmp/test-industry-context.mjs
           node /tmp/test-industry-context.mjs
+          npx --yes esbuild@0.24.2 value_radar/risk_precompute/test-monatskurse.ts --bundle --platform=node --format=esm --outfile=/tmp/test-monatskurse.mjs
+          node /tmp/test-monatskurse.mjs
   risk:
     concurrency:
       group: roic-bulk-production
@@ -377,6 +379,7 @@ jobs:
             if test -s "value_radar/daten/$file"; then git add "value_radar/daten/$file"; fi
           done
           if test -s value_radar/daten/cf_risk_validation.json; then git add value_radar/daten/cf_risk_validation.json; fi
+          if test -s value_radar/daten/cf_monatskurse.json; then git add value_radar/daten/cf_monatskurse.json; fi
           git diff --cached --quiet && exit 0
           git commit -m 'Risikodaten aktualisiert [skip ci]'
           for attempt in 1 2 3; do

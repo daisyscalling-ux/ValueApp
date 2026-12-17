@@ -134,12 +134,13 @@ Ohne messbaren Nutzen bleibt alles Kontext.
 
 ## Quellen (Grundsatz 9)
 
-- **Nur offizielle Schnittstellen:** EZB-Daten-API, Eurostat-API, FRED (falls aus GitHub Actions erreichbar), SEC über
-  den bestehenden Weg mit `SEC_USER_AGENT`.
+- **Nur offizielle Schnittstellen:** EZB-Daten-API, Eurostat-API, Weltbank-Datei „CMO Historical Data Monthly“
+  (Pink Sheet), FRED (falls aus GitHub Actions erreichbar), SEC über den bestehenden Weg mit `SEC_USER_AGENT`.
 - Keine Scraper, kein Umgehen von Bot-Schutz.
 - Jede Reihe mit Quell-URL, `sha256`, Periode und Abrufzeit.
-- **Höchstalter:** Monatsreihen 75 Tage, Quartalsreihen 150 Tage, Jahresreihen 450 Tage. Ältere Werte bleiben datiert
-  sichtbar, zählen aber nicht.
+- **Höchstalter:** Monatsreihen 75 Tage, Quartalsreihen 150 Tage, Jahresreihen 450 Tage, gerechnet ab dem Ende der
+  Periode. Ausnahme Bauproduktion EU: 110 Tage (Entscheidung des Nutzers vom 17.12.2026), weil Eurostat sie erst etwa
+  75–80 Tage nach Monatsende veröffentlicht. Ältere Werte bleiben datiert sichtbar, zählen aber nicht.
 
 ## Monatskurse (Stufe 1a, Datengrundlage, 17.12.2026)
 
@@ -155,7 +156,9 @@ Ohne messbaren Nutzen bleibt alles Kontext.
 - **Prüfung beim Lesen** (`monatsreihePruefen`): Schema, Methode, Notierung, Bereinigung, Abruf höchstens 45 Tage alt,
   Monate aufsteigend und passend zum Datum.
 - **Aufbau:** Titel, deren Risiko-Historie noch frisch ist, werden nicht neu abgerufen. Ihre Monatsreihe kommt mit dem
-  nächsten regulären Abruf, also innerhalb von etwa 7 Tagen nach dem Merge.
+  nächsten regulären Abruf. Korrektur: Die Risiko-Historie gilt nur 18 Stunden als frisch, nicht 7 Tage. Die Datei
+  füllt sich deshalb mit dem nächsten Tageslauf, nach 1–2 Tagen. Erster Lauf nach dem Merge (17.12.): 2 Reihen, weil
+  1.328 Titel noch frisch waren.
 - **Tests:** `test-monatskurse.ts` (5 Prüfungen, im Workflow `daily-risk.yml`).
 
 ## Branchentreiber (17.12.2026)
@@ -184,7 +187,50 @@ Datei: `wirtschaft/branchen_treiber.json` (`branchen_treiber_v1`). Vom Nutzer ge
   japanische Firmen genutzt.
 - Die Richtung „+/−“ ist eine Erwartung. Ist die Messung je Firma belastbar, gilt sie vor der Branche.
 
+## Wirtschaftsreihen (Stufe 1, Datengrundlage, 17.12.2026)
+
+Skript `wirtschaft/reihen.py`, Datei `daten/cf_wirtschaft_reihen.json`, Methode `wirtschaftsreihen_v1`,
+`scoreContribution: 0`. Läuft täglich im Workflow `daily-risk` nach den SEC-Cashflows und hält bei einem Fehler den
+Risikolauf nicht an.
+
+- **Je Reihe:** Treiber, Quelle, Quell-URL, `sha256` der Antwort, Abrufzeit, Takt, Einheit, Aggregation, Höchstalter,
+  Punkte ab 2015-01, Status `ok` oder `offen` mit Grund.
+- **Identität:** Eurostat-Dimensionen müssen genau die erwartete Kategorie haben (z. B. `unit=I21`, `geo=EU27_2020`).
+  Bei der EZB müssen Reihenschlüssel und Einheit passen. Bei der Weltbank wird die Spalte über den Namen gefunden, nie
+  über die Lage, und die Einheit (z. B. `($/bbl)`) wird geprüft. Weicht etwas ab, bleibt die Reihe offen.
+- **Tagesreihen** (Renditen): Wert des letzten Handelstags je Monat, passend zu den Monatskursen. Der laufende Monat
+  fehlt.
+- **Abgeleitet und gekennzeichnet:** `zinskurve` = `zins_10j` minus `zins_2j` (`abgeleitet_aus`). Ist ein Baustein
+  offen, bleibt auch die Zinskurve offen.
+- **Cloud-Investitionen (`ki_capex`):** Summe von `cashPpe` aus der geprüften SEC-Historie für MSFT, GOOGL, AMZN, META
+  und ORCL, gebunden an Notierung und ISIN, je Kalenderjahr des Geschäftsjahresendes. Ein Jahr zählt nur, wenn alle
+  fünf Werte haben; 2026 bleibt deshalb bis zu den Jahresberichten von GOOGL, AMZN und META offen. Alle Einzelwerte
+  stehen mit Accession in `bestandteile`.
+- **Fehler beim Abruf:** Ein abgelehnter Host wird im selben Lauf nicht erneut angefragt. Der letzte erfolgreiche Stand
+  bleibt datiert mit `abruf_fehler` erhalten und zählt nur, solange er frisch ist.
+- **Quellenwechsel:** Eurostat hat die HVPI-Jahresraten von `prc_hicp_manr` (endet 2025-12) nach `prc_hicp_minr`
+  verlegt; dort heißt der Gesamtindex `coicop18=TOTAL`. Die Weltbank-Datei hat je Ausgabe eine neue Adresse; die alte
+  Adresse lieferte nur Daten bis 2024-12. Eingetragen ist die Ausgabe Dezember 2026. Wechselt die Weltbank die Adresse,
+  werden die Rohstoffreihen nach 75 Tagen offen und die Adresse muss nachgetragen werden.
+- **Kredite an Unternehmen:** Jahreswachstum der EZB (`BSI … I … A`, um Umgliederungen bereinigt), nicht der Bestand.
+- **Agrar und Dünger:** Weltbank-Indizes „Grains“ und „Fertilizers“ (2010=100).
+- **Zellstoff bleibt offen:** Das Pink Sheet hat keinen Zellstoffpreis. Der Holzindex (Stämme, Schnittholz) ist kein
+  gleichwertiger Ersatz.
+- **FRED-Test:** `ip_us` (INDPRO) und `zins_10j_us` (DGS10), noch keinem Treiber zugeordnet. Ein Abruf je Lauf aus
+  GitHub Actions; scheitert er, bleiben beide offen mit Grund. Von hier aus wird FRED nicht angefragt.
+- **Grenzen:** Eurostat-Kennzeichen wie „vorläufig“ werden nicht übernommen. AMZN meldet seine Investitionen unter
+  einem breiteren Posten (`PaymentsToAcquireProductiveAssets`) als die anderen vier. Die Lizenz des Pink Sheet ist
+  nicht einzeln bestätigt; die Weltbank-Seite verweist auf ihre Nutzungsbedingungen und auf CC BY.
+- **Tests:** `wirtschaft/test_reihen.py`, 29 Prüfungen: falsche Einheit, mehrere Reihen, falscher Schlüssel, doppelte
+  Periode, zu alte Periode, Periode in der Zukunft, Wert außerhalb des Bereichs, zu wenige Werte, fehlende Prüfsumme,
+  falsche ISIN, fehlende Firma, unvollständiges Jahr, alter SEC-Abruf, fehlende Spalte, fehlender Stand, abgelehnter
+  Host, alter Stand nach Fehler, offener Baustein.
+- **Probelauf 17.12.2026 (ohne FRED):** 24 von 27 Reihen ok, Daten ab 2015-01 (141–143 Monate). Letzte Periode:
+  Eurostat 2026-10 (Bau 2026-09, Vertrauen und Inflation 2026-11), EZB und Weltbank 2026-11. `ki_capex` 2019–2025:
+  71, 95, 127, 155, 149, 224, 379 Mrd. USD. Offen: Zellstoff (keine Quelle), `ip_us` und `zins_10j_us` (nicht
+  abgerufen).
+
 ## Offene Punkte
 
-- FRED aus GitHub Actions prüfen, mit einem Abruf; danach US-Reihen ergänzen.
-- Schwellen für Richtungssignal und Messung je Firma vor dem Bau festlegen.
+- FRED: Ergebnis des ersten Abrufs aus GitHub Actions prüfen; danach US-Reihen den Treibern zuordnen.
+- Stufe 1, nächster Schritt: Messung je Firma und Richtungssignal (`cf_wirtschaft_treiber.json`), Anzeige in der App.

@@ -112,20 +112,67 @@ class Auswertung(unittest.TestCase):
 
 
 class FairValueRegeln(unittest.TestCase):
-    def test_neue_regeln_getrennt(self):
+    def _lauf(self, starts):
+        """starts: [(tag, kopf)] je 250 Titel; spätere Stände 31 Tage danach (gleicher Regelstand egal: nur t0 zählt)."""
         with tempfile.TemporaryDirectory() as d:
             o = pathlib.Path(d)
-            for tag, stand in (('2026-11-28', '2026-11-28 05:00 UTC'), ('2026-11-30', '2026-11-30 05:00 UTC')):
-                (o / f'{tag}.json.gz').write_bytes(gzip.compress(json.dumps({'method': sv.METHOD, 'stand': stand, 'zeilen': [z(i, 100.0, i) for i in range(250)]}).encode()))
-            for tag in ('2026-12-29', '2026-12-31'):
+            for tag, kopf in starts:
+                (o / f'{tag}.json.gz').write_bytes(gzip.compress(json.dumps({'method': sv.METHOD, **kopf, 'zeilen': [z(i, 100.0, i) for i in range(250)]}).encode()))
+            for tag in ('2027-02-10', '2027-02-12', '2027-02-14', '2027-02-16'):
                 schreibe(o, tag, [z(i, 100.0 + i / 10, i) for i in range(250)])
+            return sv.auswerten(o, splits_von=lambda s: [])
+
+    def test_je_regelstand_getrennt(self):
+        """fv_regelstand_getrennt_v1 (P34): jeder Regelstand des Startstands eigene Gruppe; aktuell nur der neueste."""
+        neu = sv.FV_REGELN[-1][1]
+        doc = self._lauf([('2027-01-10', {'stand': '2026-11-28 05:00 UTC'}), ('2027-01-12', {'fv_regeln': 'stetig_ausreisser_v1'}),
+                          ('2027-01-14', {'fv_regeln': neu}), ('2027-01-16', {'fv_regeln': 'erfunden_v9'})])
+        h = doc['horizonte']['1M']
+        self.assertEqual(h['fv_abstand']['n'], 1000); self.assertIn('gemischt', h['fv_abstand'])
+        self.assertEqual(h['fv_abstand_aktuelle_regeln']['n'], 250, 'nur der neueste Regelstand')
+        self.assertNotIn('fv_abstand_neue_regeln', h)
+        g = h['fv_abstand_je_regelstand']
+        self.assertEqual(g['methode'], 'fv_regelstand_getrennt_v1')
+        self.assertEqual({k: v['n'] for k, v in g['gruppen'].items()},
+                         {'vor_29_11_2026': 250, 'stetig_ausreisser_v1': 250, neu: 250, 'unbekannte_regeln': 250})
+        self.assertIn('Mischstand', g['gruppen']['stetig_ausreisser_v1']['mischstand'])
+        self.assertNotIn('mischstand', g['gruppen'][neu])
+        self.assertEqual([k for k, v in g['gruppen'].items() if v['aktuell']], [neu])
+        self.assertIn('rangkorrelation', g['gruppen'][neu])
+        self.assertEqual(doc['regeln']['aktueller_regelstand'], neu)
+
+    def test_gruppe_unter_mindestzahl_offen(self):
+        with tempfile.TemporaryDirectory() as d:
+            o = pathlib.Path(d)
+            (o / '2027-01-10.json.gz').write_bytes(gzip.compress(json.dumps({'method': sv.METHOD, 'fv_regeln': 'stetig_ausreisser_v1',
+                                                                              'zeilen': [z(i, 100.0, i) for i in range(250)]}).encode()))
+            (o / '2027-01-11.json.gz').write_bytes(gzip.compress(json.dumps({'method': sv.METHOD, 'fv_regeln': sv.FV_REGELN[-1][1],
+                                                                              'zeilen': [z(i, 100.0, i) for i in range(50)]}).encode()))
+            schreibe(o, '2027-02-11', [z(i, 101.0, i) for i in range(250)])
             h = sv.auswerten(o, splits_von=lambda s: [])['horizonte']['1M']
-            self.assertEqual((h['fv_abstand']['n'], h['fv_abstand_neue_regeln']['n']), (500, 250), 'alte Regeln nur im Gesamtwert')
+            g = h['fv_abstand_je_regelstand']['gruppen']
+            self.assertEqual(g[sv.FV_REGELN[-1][1]], {'n': 50, 'grund': 'zu wenige Werte (unter 200)', 'aktuell': True})
+            self.assertEqual(h['fv_abstand_aktuelle_regeln'], {'n': 50, 'grund': 'zu wenige Werte'})
+
+    def test_gespeicherte_kennung_vor_uhrzeit(self):
+        """Ein Stand nach der Uhrzeit mit älterer Kennung bleibt in seinem Regelstand."""
+        self.assertEqual(sv.regelstand({'stand': '2026-12-17 04:00 UTC', 'fv_regeln': 'stetig_ausreisser_v1'}), 'stetig_ausreisser_v1')
+        self.assertEqual(sv.regelstand({'stand': '2026-11-28 04:00 UTC'}), 'vor_29_11_2026')
+        self.assertEqual(sv.regelstand({'fv_regeln': 'unbekannt'}), 'unbekannte_regeln')
 
     @mock.patch.object(sv, 'kursart', return_value=SCHLUSS)
     def test_stand_traegt_regelstand(self, _):
         self.assertEqual(sv.stand_aus_universum({'stand': '2026-11-29 04:16 UTC', 'kandidaten': []})['fv_regeln'], 'vor_29_11_2026')
         self.assertEqual(sv.stand_aus_universum({'stand': '2026-11-29 21:30 UTC', 'kandidaten': []})['fv_regeln'], 'stetig_ausreisser_v1')
+
+    @mock.patch.object(sv, 'kursart', return_value=SCHLUSS)
+    def test_stand_kennung_aus_den_zeilen(self, _):
+        """Seit 17.12.2026 (P34): wie im Vorwärtstest; Zeilenkennung vor Uhrzeit, gemischte Kennungen -> unbekannt."""
+        neu = sv.FV_REGELN[-1][1]
+        s = sv.stand_aus_universum({'stand': '2026-11-29 21:30 UTC', 'kandidaten': [zeile(1, fv_regeln=neu)]})
+        self.assertEqual((s['fv_regeln'], s['fv_regeln_quelle']), (neu, 'zeile'))
+        s = sv.stand_aus_universum({'stand': '2026-12-17 04:00 UTC', 'kandidaten': [zeile(1, fv_regeln=neu), zeile(2, fv_regeln='stetig_ausreisser_v1')]})
+        self.assertEqual((s['fv_regeln'], s['fv_regeln_quelle']), ('unbekannt', 'zeile'))
 
 
 class ValueTrap(unittest.TestCase):

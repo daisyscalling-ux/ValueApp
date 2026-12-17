@@ -230,6 +230,33 @@ Risikolauf nicht an.
   71, 95, 127, 155, 149, 224, 379 Mrd. USD. Offen: Zellstoff (keine Quelle), `ip_us` und `zins_10j_us` (nicht
   abgerufen).
 
+## Längere Kurshistorie für die Monatsschlüsse (17.12.2026)
+
+- **Anlass:** Entscheidung des Nutzers „Jetzt 46 + 12, später 6 Jahre“. Ziel ist das Fenster 60 + 12.
+- **Rechnung:** 6 Jahre reichen nicht. Der erste Monat ist unvollständig, und aus n Schlüssen entstehen n − 1 Renditen.
+  6 Jahre ergeben deshalb 71 Schlüsse und 70 Renditen, also nur 58 + 12. Für 72 Renditen sind 73 Schlüsse nötig.
+- **Umsetzung:**
+  - Der Risikolauf ruft je Titel 7 Jahre ab (`MONATSKURSE_JAHRE`) und speichert davon die letzten 73 Monatsschlüsse
+    (`MONATE_MAX`).
+  - Es bleibt bei 1 Anfrage je Titel mit 2 Seiten; die Antwort wird etwa 40 % größer.
+- **Risikokennzahlen unverändert:**
+  - `aufFuenfJahre` kürzt die Reihe vor jeder weiteren Verwendung auf genau das bisherige Fenster, also denselben
+    Beginn wie der bisherige Abruf mit 5 Jahren.
+  - Das gilt für Expected Shortfall, größten Rückgang, Volatilität, Branchenvergleich und Validierung.
+  - Gespeichert wird weiter `requestedYears: 5`.
+- **Abfall auf kürzere Fenster:**
+  - Lehnt ROIC 7 Jahre mit HTTP 402 ab, fällt der Abruf auf 5 Jahre zurück, nicht auf 2. Der Lauf merkt sich das für
+    die weiteren Titel.
+  - Die App ruft weiter ohne Angabe ab, also mit 5 Jahren (Rückfall auf 2). Die Worker-Kopie
+    `worker/risk-data.ts` ist in beiden Repos identisch.
+- **Aufbau:** Die Monatsdatei erreicht 73 Monate mit dem nächsten Neuabruf, also im nächsten Tageslauf (Frische
+  18 Stunden). Bis dahin misst `treiber_messung.py` mit dem, was da ist (mindestens 44 + 12).
+- **Tests:** `test-monatskurse.ts`, 10 Prüfungen, darunter:
+  - das Kürzen auf genau 5 Jahre;
+  - der Beginn des Abrufs bei 7 Jahren;
+  - der Rückfall bei 402 von 7 auf 5 Jahre und ohne Angabe von 5 auf 2;
+  - exportRisk speichert 73 Monate, die Risikokennzahlen sehen nur 5 Jahre.
+
 ## Messung je Firma und Richtungssignal (Stufe 1, 17.12.2026)
 
 Skript `wirtschaft/treiber_messung.py`, Datei `daten/cf_wirtschaft_treiber.json`, Methode `wirtschaft_treiber_v1`,
@@ -313,5 +340,4 @@ Skript `wirtschaft/treiber_messung.py`, Datei `daten/cf_wirtschaft_treiber.json`
 
 - FRED: Ergebnis des ersten Abrufs aus GitHub Actions prüfen; danach US-Reihen den Treibern zuordnen.
 - Erste echte Messung nach dem nächsten Tageslauf gegen diesen Probelauf prüfen.
-- Kurshistorie im Risikolauf auf 6 Jahre verlängern (eigene PR), dann gilt 60 + 12.
 - Anzeige in der App mit erneuter Prüfung unter „Berechnung und Datenqualität“ (eigene PR im Repo `valueapp-cf`).

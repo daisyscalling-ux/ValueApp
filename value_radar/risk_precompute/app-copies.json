@@ -247,7 +247,7 @@
   {
    "app": "worker/risk-data.ts",
    "pipeline": "value_radar/risk_precompute/worker/risk-data.ts",
-   "sha256": "1f96373266accae999499b259f309e9a6621fbb7ae5524a29dc1de1d0bf35f0a"
+   "sha256": "e14543a75d6c9a48a25b7fef3baaf34b3bac9cccae5a06ca6c697b232495dcc6"
   },
   {
    "app": "worker/risk-listing.ts",

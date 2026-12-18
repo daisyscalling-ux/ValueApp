@@ -75,6 +75,15 @@ def _monat_plus(m: str, n: int) -> str:
 
 # ---------------------------------------------------------------- Eingaben prüfen
 
+# Pence sind eine Einheit des Pfunds, keine andere Notierung (wie qa-checks.ts waehrungsCode). Für Renditen ist der
+# Faktor 100 ohne Wirkung; deshalb gelten GBX/GBp-Kurse für GBP-Titel als gleiche Währung.
+WAEHRUNGSEINHEIT = {'GBX': 'GBP', 'GBp': 'GBP'}
+
+
+def basiswaehrung(c) -> str | None:
+    return WAEHRUNGSEINHEIT.get(c, c) if c else None
+
+
 def monatsreihe_pruefen(r: dict, ticker: str, waehrung: str | None, now: dt.datetime) -> str | None:
     if r.get('schema') != 1 or r.get('methode') != MONATSKURSE_METHODE:
         return 'Monatskurse mit unbekanntem Schema oder Methode'
@@ -82,7 +91,7 @@ def monatsreihe_pruefen(r: dict, ticker: str, waehrung: str | None, now: dt.date
         return 'Monatskurse gehören zu einer anderen Notierung'
     if r.get('adjustment') != 'total_return':
         return 'Monatskurse nicht dividendenbereinigt'
-    if not waehrung or r.get('currency') != waehrung:
+    if not waehrung or basiswaehrung(r.get('currency')) != basiswaehrung(waehrung):
         return f'Währungskonflikt: Kurse in {r.get("currency")}, Titel in {waehrung}'
     try:
         abruf = dt.datetime.fromisoformat(str(r.get('retrievedAt')).replace('Z', '+00:00'))

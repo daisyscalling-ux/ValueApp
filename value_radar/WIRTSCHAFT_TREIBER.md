@@ -347,6 +347,46 @@ Skript `wirtschaft/treiber_messung.py`, Datei `daten/cf_wirtschaft_treiber.json`
 - Zuordnung und Region: abgelaufene, ungeprüfte und künftige Prüfung, alte Wirtschaftsreihen, EU-Reihe für einen
   US-Titel, Branche ohne Treiber.
 
+## Erste echte Messung (18.12.2026, daily-risk 08:21 UTC)
+
+**Eingaben:**
+- 1.330 Kurshistorien neu abgerufen, ohne Fehler. 1.330 Monatsreihen; 1.286 davon haben mindestens 59 Monate.
+- `historyWindowYears: 5`, also keine abgelehnte Anfrage.
+- Das Renditen-Archiv ist mit 1.218 Reihen gestartet.
+
+**Ergebnis:**
+- 552 Titel gemessen, meist mit 44–47 Schätzmonaten. Die Wirtschaftsreihen enden teils früher als die Kurse
+  (Eurostat 2026-10), deshalb liegen manche Fenster unter 46.
+- Offen sind 561 Titel, weil ihnen kein Treiber mit Monatsreihe zugeordnet ist (EU-Reihe bei Titel außerhalb Europas
+  oder nur Jahresreihe). 11 Titel haben keine neuen Monatskurse, 4 eine zu kurze Historie.
+- 807 Prüfungen, davon 54 belastbar (6,7 %; Zufall laut Simulation ~3,3 %, also etwa 27). 12 Treffer widersprechen
+  der Richtung der Branche. Der Dollar ist bei 34 von 552 Titeln belastbar.
+
+**Plausibilität:**
+- **Öl, 20 Treffer:**
+  - Positiv bei Ölförderern: XOM, CVX, SHELL, TTE, EQNR, GALP, OXY, EOG, FANG.
+  - Positiv bei Ölfeld-Dienstleistern: HAL, BKR, SUBC.
+  - Negativ bei Airlines: LHA −0,37 und RYA −0,33. DAL (−0,38, t −2,14) hielt den Test nicht.
+  - Widerspruch: Rüstung (RHM, HAG) steigt mit Öl. Das ist eher die gemeinsame Ursache 2022 (Krieg) als eine echte
+    Abhängigkeit; ein typischer Scheinzusammenhang.
+- **10-jährige Rendite, 7 Treffer:** positiv bei Versicherern (AGN, G, MAP, SCR, UNI), negativ bei Versorgern
+  (EOAN). Beides plausibel.
+- **Kupfer** bei Bergbau (FCX, BOL, KGH, 5713.T), **Aluminium** bei NHY, **Gold** bei NEM, **Verbrauchervertrauen**
+  bei Autos und Mode (VOW3, MBG, ITX, HM-B). Alles plausibel.
+- **Banken und Zinskurve:** kein Treffer. Die Vorzeichen sind meist leicht negativ; die erwartete Abhängigkeit zeigt
+  sich in diesem Fenster nicht.
+- **Halbleiter und MU:** nicht gemessen. Ihr Haupttreiber, die Cloud-Investitionen, ist eine Jahresreihe. Die EU-Reihen
+  für Elektronik und Kfz zeigen bei europäischen Halbleitern keinen Treffer.
+
+**Eigener Fehler, behoben am 18.12.:** 107 britische Titel blieben offen („Währungskonflikt: Kurse in GBX, Titel in
+GBP“). Pence sind eine Einheit des Pfunds, keine andere Notierung; das Projekt behandelt sie so bereits in
+`qa-checks.ts`. Für Renditen ist der Faktor 100 ohne Wirkung. GBX/GBp gelten jetzt für GBP-Titel als gleiche Währung.
+
+**Probelauf mit dem Fix** (Kopie von main nach dem Lauf):
+- 658 statt 552 Titel gemessen, 958 Prüfungen, 65 belastbar, 13 Widersprüche zur Branche.
+- Britische Treffer: Versorger NG, SVT und UU negativ zur Rendite, plausibel; Goldminen EDV und HOC positiv zu Gold.
+- Archiv: 1.214 fortgeschrieben, 112 neu, 4 neu begonnen wegen zu kurzer Überlappung.
+
 ## Offene Punkte
 
 - FRED: Auch aus GitHub Actions nicht erreichbar (18.12.: TimeoutError bei `ip_us` und `zins_10j_us`). Die US-Reihen

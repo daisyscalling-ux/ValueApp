@@ -143,6 +143,10 @@ class Eingaben(unittest.TestCase):
         r = kurse['OEL']
         self.assertIsNone(T.monatsreihe_pruefen(r, 'OEL', 'EUR', JETZT))
         self.assertIn('Währungskonflikt', T.monatsreihe_pruefen(r, 'OEL', 'USD', JETZT))
+        pence = dict(r, currency='GBX')
+        self.assertIsNone(T.monatsreihe_pruefen(pence, 'OEL', 'GBP', JETZT))
+        self.assertIsNone(T.monatsreihe_pruefen(dict(r, currency='GBp'), 'OEL', 'GBP', JETZT))
+        self.assertIn('Währungskonflikt', T.monatsreihe_pruefen(pence, 'OEL', 'EUR', JETZT))
         self.assertIn('andere', T.monatsreihe_pruefen(r, 'XYZ', 'EUR', JETZT))
         self.assertIn('dividenden', T.monatsreihe_pruefen(dict(r, adjustment='none'), 'OEL', 'EUR', JETZT))
         self.assertIn('älter', T.monatsreihe_pruefen(dict(r, retrievedAt='2026-10-01T00:00:00Z'), 'OEL', 'EUR', JETZT))

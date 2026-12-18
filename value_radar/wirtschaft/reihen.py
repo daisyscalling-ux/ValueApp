@@ -19,7 +19,9 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+import zipfile
 from pathlib import Path
+from xml.etree.ElementTree import ParseError, iterparse
 
 SCHEMA = 1
 METHODE = 'wirtschaftsreihen_v1'
@@ -42,6 +44,17 @@ WELTBANK = ('https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e
 FED_G17 = 'https://www.federalreserve.gov/releases/g17/Current/ipdisk/ip_sa.txt'
 TREASURY = ('https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/'
             'all/all?type=daily_treasury_yield_curve&field_tdr_date_value=all&page&_format=csv')
+# Zweite Stufe (18.12.2026): BLS (Verbraucherpreise), University of Michigan (Verbraucherstimmung), Census
+# (Einzelhandel) und Federal Reserve H.8 (Unternehmenskredite). BLS, Census und Fed sind Werke der US-Bundesregierung.
+# BLS-API v1 ohne Schlüssel: höchstens 10 Jahre je Abfrage und 25 Abfragen am Tag je Adresse; wir brauchen 4.
+BLS = 'https://api.bls.gov/publicAPI/v1/timeseries/data/'
+BLS_JAHRE_JE_ABFRAGE = 10
+UMICH = 'https://www.sca.isr.umich.edu/files/tbmics.csv'
+CENSUS_MRTS = 'https://www.census.gov/retail/mrts/www/mrtssales92-present.xlsx'
+FED_H8 = 'https://www.federalreserve.gov/datadownload/Output.aspx?rel=H8&filetype=zip'
+H8_MAX_BYTES = 400_000_000  # Schutz gegen eine aufgeblähte ZIP-Datei; gemessen 18.12.2026: 79 MB entpackt
+MONATE_EN = {m: i for i, m in enumerate(['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
+                                          'September', 'October', 'November', 'December'], start=1)}
 
 _IP = {'indic_bt': 'PRD', 's_adj': 'SCA', 'unit': 'I21', 'geo': 'EU27_2020'}
 INDEX = (10.0, 400.0)
@@ -137,6 +150,48 @@ REIHEN: list[dict] = [
     {'id': 'zinskurve_us', 'treiber': None, 'us_zwilling_fuer': 'zinskurve', 'quelle': 'abgeleitet',
      'name': 'Zinskurve USA 10 J minus 2 J', 'takt': 'monatlich', 'einheit': 'Prozentpunkte',
      'bereich': (-10.0, 10.0), 'differenz': ('zins_10j_us', 'zins_2j_us')},
+    # Zweite Stufe der US-Zwillinge (18.12.2026, Entscheidung des Nutzers: Einzelhandel real über CPI, Bau über den
+    # Fed-Index Baumaterial). Bausteine tragen treiber None und keinen us_zwilling_fuer; sie werden nicht gemessen.
+    {'id': 'bau_us', 'treiber': None, 'us_zwilling_fuer': 'bau_eu', 'quelle': 'fed',
+     'name': 'Produktion Baumaterial USA (B54100), Näherung für die Bauleistung', 'takt': 'monatlich',
+     'einheit': 'Index 2017=100, saisonbereinigt', 'bereich': INDEX, 'fed_code': 'B54100',
+     'fed_label': 'Construction supplies',
+     'hinweis': 'Baumaterial statt Bauleistung: misst die Produktion von Baustoffen, nicht den Bau selbst'},
+    {'id': 'erdgas_us', 'treiber': None, 'us_zwilling_fuer': 'erdgas_eu', 'quelle': 'weltbank',
+     'name': 'Erdgaspreis USA (Henry Hub)', 'takt': 'monatlich', 'einheit': 'USD mmbtu, Monatsdurchschnitt, nominal',
+     'bereich': PREIS, 'blatt': 'Monthly Prices', 'spalte': 'Natural gas, US', 'wb_einheit': '($/mmbtu)'},
+    {'id': 'vertrauen_us', 'treiber': None, 'us_zwilling_fuer': 'vertrauen_eu', 'quelle': 'umich',
+     'name': 'Verbraucherstimmung USA (University of Michigan, ICS)', 'takt': 'monatlich',
+     'einheit': 'Index 1966=100, nicht saisonbereinigt', 'bereich': (20.0, 150.0), 'spalte': 'ICS_ALL'},
+    {'id': 'cpi_us', 'treiber': None, 'quelle': 'bls', 'ab': '2014-01',
+     'name': 'Verbraucherpreisindex USA (CPI-U), nicht saisonbereinigt, Baustein der Inflation', 'takt': 'monatlich',
+     'einheit': 'Index 1982-84=100', 'bereich': (100.0, 1000.0), 'bls_reihe': 'CUUR0000SA0'},
+    {'id': 'cpi_us_sa', 'treiber': None, 'quelle': 'bls', 'ab': '2014-01',
+     'name': 'Verbraucherpreisindex USA (CPI-U), saisonbereinigt, Baustein des realen Einzelhandels',
+     'takt': 'monatlich', 'einheit': 'Index 1982-84=100', 'bereich': (100.0, 1000.0), 'bls_reihe': 'CUSR0000SA0'},
+    # Inflation und Einzelhandel: abgerufen, aber noch kein Zwilling (Entscheidung des Nutzers 18.12.2026). Der CPI für
+    # Oktober 2025 wurde nie erhoben; die Lücke kürzt die gemeinsame Firmenmessung unter 56 Monate. Wieder prüfen,
+    # sobald das Monatsarchiv länger ist (etwa Februar 2027).
+    {'id': 'inflation_us', 'treiber': None, 'zwilling_spaeter_fuer': 'inflation_eu', 'quelle': 'abgeleitet',
+     'name': 'Inflation USA (CPI-U)', 'takt': 'monatlich', 'einheit': 'Veränderung zum Vorjahresmonat in %',
+     'bereich': (-5.0, 30.0), 'vorjahr': 'cpi_us'},
+    {'id': 'einzelhandel_us_nominal', 'treiber': None, 'quelle': 'census',
+     'name': 'Einzelhandelsumsatz USA ohne Kfz, nominal, Baustein', 'takt': 'monatlich',
+     'einheit': 'Mio. USD, saisonbereinigt', 'bereich': (50_000.0, 5_000_000.0),
+     'zeile': 'Retail sales, total (excl. motor vehicle and parts dealers)'},
+    {'id': 'einzelhandel_us', 'treiber': None, 'zwilling_spaeter_fuer': 'einzelhandel_eu', 'quelle': 'abgeleitet',
+     'name': 'Einzelhandelsumsatz USA ohne Kfz, real (mit CPI-U bereinigt)', 'takt': 'monatlich',
+     'einheit': 'Mio. USD zu Preisen 1982-84, saisonbereinigt', 'bereich': (10_000.0, 5_000_000.0),
+     'quotient': ('einzelhandel_us_nominal', 'cpi_us_sa')},
+    {'id': 'kredit_us_rate', 'treiber': None, 'quelle': 'fed_h8', 'ab': '2014-01',
+     'name': 'Kredite an Unternehmen USA (C&I), Monatsrate annualisiert, bruchbereinigt, Baustein', 'takt': 'monatlich',
+     'einheit': 'Prozent p. a.', 'bereich': (-200.0, 200.0), 'h8_reihe': 'B1023NCBCMG',
+     'h8_label': 'Commercial and industrial loans, all commercial banks, seasonally adjusted, annual growth rate '
+                 '(break adjusted)'},
+    {'id': 'kredit_us', 'treiber': None, 'us_zwilling_fuer': 'kredit_unternehmen', 'quelle': 'abgeleitet',
+     'name': 'Kredite an Unternehmen USA (C&I), Wachstum', 'takt': 'monatlich',
+     'einheit': 'Prozent p. a., Mittel der annualisierten Monatsraten der letzten 12 Monate (bruchbereinigt)',
+     'bereich': (-30.0, 50.0), 'mittel12': 'kredit_us_rate'},
 ]
 
 # Cloud-Anbieter für ki_capex, gebunden an Notierung und ISIN (Grundsatz 3).
@@ -311,6 +366,217 @@ def treasury_lesen(roh: bytes, r: dict, heute: dt.date) -> list[list]:
     return _monatsletzte(werte, heute)
 
 
+def bls_urls(r: dict, heute: dt.date) -> list[str]:
+    """Eine Abfrage je 10 Jahre (Grenze der BLS-API v1 ohne Schlüssel), ab dem Startjahr des Bausteins."""
+    von = int(r.get('ab', AB_MONAT)[:4])
+    urls = []
+    while von <= heute.year:
+        bis = min(von + BLS_JAHRE_JE_ABFRAGE - 1, heute.year)
+        urls.append(BLS + r['bls_reihe'] + '?' + urllib.parse.urlencode({'startyear': von, 'endyear': bis}))
+        von = bis + 1
+    return urls
+
+
+def bls_lesen(antworten: list[bytes], r: dict) -> list[list]:
+    """BLS-API v1: je Antwort genau die erwartete Reihe; nur Monate M01 bis M12 (M13 ist der Jahresdurchschnitt)."""
+    werte: dict[str, float] = {}
+    for roh in antworten:
+        try:
+            d = json.loads(roh)
+        except ValueError as e:
+            raise Offen('BLS-Antwort ist kein JSON') from e
+        if d.get('status') != 'REQUEST_SUCCEEDED':
+            raise Offen('BLS-Abfrage nicht ausgeführt: ' + '; '.join(map(str, d.get('message') or []))[:160])
+        serien = ((d.get('Results') or {}).get('series')) or []
+        if len(serien) != 1 or serien[0].get('seriesID') != r['bls_reihe']:
+            raise Offen(f'BLS-Antwort ohne eindeutige Reihe {r["bls_reihe"]}')
+        for x in serien[0].get('data') or []:
+            m = re.fullmatch(r'M(\d{2})', str(x.get('period') or ''))
+            if not m or m[1] == '13' or not re.fullmatch(r'\d{4}', str(x.get('year') or '')):
+                continue
+            f = _zahl(x.get('value'))
+            if f is None:
+                continue  # z. B. „-“ für einen nicht erhobenen Monat; die Lücke bleibt sichtbar
+            monat = f'{x["year"]}-{m[1]}'
+            if monat in werte:
+                raise Offen(f'BLS-Reihe {r["bls_reihe"]} mit doppelter Periode')
+            werte[monat] = f
+    if not werte:
+        raise Offen(f'BLS-Reihe {r["bls_reihe"]} ohne Werte')
+    return [[m, werte[m]] for m in sorted(werte)]
+
+
+def umich_lesen(roh: bytes, r: dict) -> list[list]:
+    """University of Michigan, Datei tbmics.csv: Spalten Month (englischer Name), YYYY und die Indexspalte."""
+    try:
+        zeilen = list(csv.reader(io.StringIO(roh.decode('utf-8-sig'))))
+    except (UnicodeDecodeError, csv.Error) as e:
+        raise Offen('UMich-Datei ist kein lesbares CSV') from e
+    if not zeilen or [c.strip() for c in zeilen[0]] != ['Month', 'YYYY', r['spalte']]:
+        raise Offen(f'UMich-Kopf weicht ab (erwartet Month, YYYY, {r["spalte"]})')
+    werte: dict[str, float] = {}
+    for z in zeilen[1:]:
+        if not z or not ''.join(z).strip():
+            continue
+        if len(z) != 3 or z[0].strip() not in MONATE_EN or not re.fullmatch(r'\d{4}', z[1].strip()):
+            raise Offen('UMich-Zeile unerwartet')
+        f = _zahl(z[2])
+        monat = f'{z[1].strip()}-{MONATE_EN[z[0].strip()]:02d}'
+        if monat in werte:
+            raise Offen('UMich-Reihe mit doppelter Periode')
+        if f is not None and monat >= r.get('ab', AB_MONAT):
+            werte[monat] = f
+    if not werte:
+        raise Offen('UMich-Reihe ohne Werte')
+    return [[m, werte[m]] for m in sorted(werte)]
+
+
+_MON_ABK = {'Jan': 1, 'Feb': 2, 'Mar': 3, 'Apr': 4, 'May': 5, 'Jun': 6, 'Jul': 7, 'Aug': 8, 'Sep': 9, 'Oct': 10,
+            'Nov': 11, 'Dec': 12}
+
+
+def census_mrts_lesen(roh: bytes, r: dict) -> list[list]:
+    """Census, mrtssales92-present.xlsx: ein Blatt je Jahr; die Zeile wird im Abschnitt ADJUSTED über ihren Namen
+    gefunden, die Monate über die Kopfzeile („Jan. 2026“, vorläufige Werte mit „(p)“)."""
+    try:
+        import openpyxl
+    except ImportError as e:
+        raise Offen('openpyxl fehlt') from e
+    try:
+        wb = openpyxl.load_workbook(io.BytesIO(roh), read_only=True, data_only=True)
+    except Exception as e:  # noqa: BLE001 - jede Lesestörung hält die Reihe offen
+        raise Offen('Census-Datei nicht lesbar') from e
+    ab = r.get('ab', AB_MONAT)
+    werte: dict[str, float] = {}
+    for blatt in wb.sheetnames:
+        if not re.fullmatch(r'\d{4}', blatt) or blatt < ab[:4]:
+            continue
+        zeilen = list(wb[blatt].iter_rows(values_only=True))
+        spalten: dict[int, str] = {}
+        for z in zeilen[:8]:
+            for j, c in enumerate(z):
+                m = re.fullmatch(r'([A-Z][a-z]{2})\.? (\d{4})(\(p\))?', str(c or '').strip())
+                if m and m[1] in _MON_ABK:
+                    if m[2] != blatt:
+                        raise Offen(f'Census-Blatt {blatt} mit Monat aus {m[2]}')
+                    spalten[j] = f'{m[2]}-{_MON_ABK[m[1]]:02d}'
+            if spalten:
+                break
+        if not spalten:
+            raise Offen(f'Census-Blatt {blatt} ohne Monatskopf')
+        start = [i for i, z in enumerate(zeilen) if len(z) > 1 and str(z[1] or '').strip().startswith('ADJUSTED')]
+        if len(start) != 1:
+            raise Offen(f'Census-Blatt {blatt}: Abschnitt ADJUSTED nicht eindeutig')
+        treffer = [z for z in zeilen[start[0]:] if len(z) > 1 and str(z[1] or '').strip() == r['zeile']]
+        if len(treffer) != 1:
+            raise Offen(f'Census-Blatt {blatt}: Zeile „{r["zeile"]}“ nicht eindeutig ({len(treffer)} Treffer)')
+        for j, monat in spalten.items():
+            f = _zahl(treffer[0][j]) if j < len(treffer[0]) else None
+            if f is None:
+                continue
+            if monat in werte:
+                raise Offen('Census-Reihe mit doppelter Periode')
+            werte[monat] = f
+    if not werte:
+        raise Offen('Census-Reihe ohne Werte')
+    return [[m, werte[m]] for m in sorted(werte)]
+
+
+def fed_h8_lesen(roh: bytes, r: dict) -> list[list]:
+    """Federal Reserve H.8, ZIP mit H8_data.xml: Reihe über SERIES_NAME, bestätigt über die Kurzbeschreibung."""
+    try:
+        z = zipfile.ZipFile(io.BytesIO(roh))
+        info = z.getinfo('H8_data.xml')
+    except (zipfile.BadZipFile, KeyError) as e:
+        raise Offen('H.8-Datei ohne H8_data.xml') from e
+    if info.file_size > H8_MAX_BYTES:
+        raise Offen('H8_data.xml größer als erwartet')
+    code, ab = r['h8_reihe'], r.get('ab', AB_MONAT)
+    gefunden, beschreibung, werte = 0, None, {}
+    try:
+        with z.open(info) as f:
+            for _, el in iterparse(f, events=('end',)):
+                tag = el.tag.rsplit('}', 1)[-1]
+                if tag != 'Series':
+                    continue
+                if el.attrib.get('SERIES_NAME') == code:
+                    gefunden += 1
+                    if gefunden > 1:
+                        raise Offen(f'H.8-Reihe {code} nicht eindeutig (mehrere Treffer)')
+                    if el.attrib.get('FREQ') != '129' or el.attrib.get('SA') != 'SA':
+                        raise Offen(f'H.8-Reihe {code} nicht monatlich und saisonbereinigt')
+                    for a in el.iter():
+                        if a.tag.endswith('AnnotationText') and beschreibung is None:
+                            beschreibung = (a.text or '').strip()
+                        if a.tag.rsplit('}', 1)[-1] == 'Obs':
+                            t = a.attrib.get('TIME_PERIOD') or ''
+                            if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', t):
+                                raise Offen(f'H.8-Datum unerwartet: {t[:12]}')
+                            v = _zahl(a.attrib.get('OBS_VALUE'))
+                            if v is None or a.attrib.get('OBS_STATUS', 'A') != 'A' or t[:7] < ab:
+                                continue
+                            if t[:7] in werte:
+                                raise Offen(f'H.8-Reihe {code} mit doppelter Periode')
+                            werte[t[:7]] = v
+                el.clear()
+    except ParseError as e:
+        raise Offen('H8_data.xml nicht lesbar') from e
+    if gefunden != 1:
+        raise Offen(f'H.8-Reihe {code} nicht eindeutig ({gefunden} Treffer)')
+    if beschreibung != r['h8_label']:
+        raise Offen(f'H.8-Beschreibung für {code} weicht ab')
+    if not werte:
+        raise Offen(f'H.8-Reihe {code} ohne Werte')
+    return [[m, werte[m]] for m in sorted(werte)]
+
+
+def _monat_minus(monat: str, n: int) -> str:
+    j, m = (int(x) for x in monat.split('-'))
+    k = j * 12 + m - 1 - n
+    return f'{k // 12:04d}-{k % 12 + 1:02d}'
+
+
+def ableiten(r: dict, erg: dict) -> tuple[list[list], list[str], str]:
+    """Abgeleitete Reihe aus geprüften Bausteinen. Gibt Punkte, Bausteine und den Text der Ableitung zurück.
+
+    Ein Monat entsteht nur, wenn alle nötigen Werte vorhanden sind; eine Lücke im Baustein bleibt eine Lücke.
+    """
+    if 'differenz' in r:
+        art, teile = 'differenz', list(r['differenz'])
+    elif 'quotient' in r:
+        art, teile = 'quotient', list(r['quotient'])
+    elif 'vorjahr' in r:
+        art, teile = 'vorjahr', [r['vorjahr']]
+    elif 'mittel12' in r:
+        art, teile = 'mittel12', [r['mittel12']]
+    else:
+        raise Offen('Ableitung unbekannt')
+    offen = [x for x in teile if not erg.get(x) or erg[x].get('status') != 'ok']
+    if offen:
+        raise Offen('Baustein-Reihe offen: ' + ', '.join(offen))
+    a = dict(map(tuple, erg[teile[0]]['punkte']))
+    b = dict(map(tuple, erg[teile[1]]['punkte'])) if len(teile) > 1 else {}
+    punkte = []
+    for p in sorted(a):
+        if p < AB_MONAT:
+            continue
+        if art == 'differenz' and p in b:
+            punkte.append([p, round(a[p] - b[p], 6)])
+        elif art == 'quotient' and p in b and b[p] > 0:
+            punkte.append([p, round(a[p] / b[p] * 100, 3)])
+        elif art == 'vorjahr' and _monat_minus(p, 12) in a and a[_monat_minus(p, 12)] > 0:
+            punkte.append([p, round((a[p] / a[_monat_minus(p, 12)] - 1) * 100, 4)])
+        elif art == 'mittel12':
+            fenster = [_monat_minus(p, k) for k in range(12)]
+            if all(m in a for m in fenster):
+                punkte.append([p, round(sum(a[m] for m in fenster) / 12, 4)])
+    text = {'differenz': f'{teile[0]} minus {teile[-1]} je Monat',
+            'quotient': f'{teile[0]} geteilt durch {teile[-1]} mal 100 je Monat',
+            'vorjahr': f'Veränderung von {teile[0]} zum Vorjahresmonat in %',
+            'mittel12': f'Mittel von {teile[0]} über den Monat und die 11 Vormonate'}[art]
+    return punkte, teile, text
+
+
 def weltbank_lesen(roh: bytes, reihen: list[dict]) -> tuple[dict, str]:
     """Liest alle Weltbank-Reihen aus einer Datei. Spalten werden über den Namen gefunden, nie über die Lage."""
     try:
@@ -438,9 +704,11 @@ def _eintrag(r: dict, punkte: list[list], url: str, sha: str, abgerufen: str, **
     e = {
         'id': r['id'], 'treiber': r['treiber'], 'name': r['name'], 'quelle': r['quelle'], 'quelle_url': url,
         **({'us_zwilling_fuer': r['us_zwilling_fuer']} if r.get('us_zwilling_fuer') else {}),
+        **({'zwilling_spaeter_fuer': r['zwilling_spaeter_fuer']} if r.get('zwilling_spaeter_fuer') else {}),
         'sha256': sha, 'abgerufen': abgerufen, 'takt': r['takt'], 'einheit': r['einheit'],
         'aggregation': r.get('aggregation', 'wie_quelle'), 'bereich': list(r['bereich']),
         'max_alter_tage': r.get('max_alter_tage', MAX_ALTER_TAGE[r['takt']]), 'punkte': punkte,
+        **({'hinweis': r['hinweis']} if r.get('hinweis') else {}),
         **mehr,
     }
     if punkte:
@@ -526,15 +794,36 @@ def bauen(daten: Path, holer=holen, now: dt.datetime | None = None, ohne: set[st
                              lizenz='Nutzungsbedingungen der Weltbank für Datensätze; die Quellseite verweist auf CC BY, '
                              'für das Pink Sheet nicht einzeln bestätigt')
             elif r['quelle'] == 'abgeleitet':
-                a, b = (erg.get(x) for x in r['differenz'])
-                if not a or not b or a.get('status') != 'ok' or b.get('status') != 'ok':
-                    raise Offen('Baustein-Reihe offen: ' + ', '.join(
-                        x for x, y in zip(r['differenz'], (a, b)) if not y or y.get('status') != 'ok'))
-                bw = dict(map(tuple, b['punkte']))
-                punkte = [[p, round(v - bw[p], 6)] for p, v in a['punkte'] if p in bw]
-                sha = hashlib.sha256((a['sha256'] + b['sha256']).encode()).hexdigest()
-                e = _eintrag(r, punkte, None, sha, jetzt, abgeleitet_aus=list(r['differenz']),
-                             ableitung=f'{r["differenz"][0]} minus {r["differenz"][1]} je Monat')
+                punkte, teile, text = ableiten(r, erg)
+                sha = hashlib.sha256(''.join(erg[x]['sha256'] for x in teile).encode()).hexdigest()
+                e = _eintrag(r, punkte, None, sha, jetzt, abgeleitet_aus=teile, ableitung=text)
+            elif r['quelle'] == 'bls':
+                urls = bls_urls(r, now.date())
+                url = urls[0]
+                antworten = [abrufen(u) for u in urls]
+                sha = hashlib.sha256(''.join(x[1] for x in antworten).encode()).hexdigest()
+                try:
+                    punkte = bls_lesen([x[0] for x in antworten], r)
+                except Offen as ex:
+                    if 'nicht ausgeführt' in str(ex):  # Tagesgrenze o. ä.: Host im Lauf nicht erneut anfragen
+                        gesperrt[urllib.parse.urlsplit(BLS).hostname or ''] = str(ex)
+                    raise
+                e = _eintrag(r, punkte, BLS + r['bls_reihe'], sha, jetzt,
+                             quelle_code=r['bls_reihe'], abfragen=len(urls))
+            elif r['quelle'] == 'umich':
+                url = UMICH
+                roh, sha = abrufen(url)
+                e = _eintrag(r, umich_lesen(roh, r), url, sha, jetzt, quelle_spalte=r['spalte'],
+                             lizenz='Surveys of Consumers, University of Michigan; frei abrufbar, Quellenangabe nötig, '
+                             'Bedingungen nicht einzeln bestätigt')
+            elif r['quelle'] == 'census':
+                url = CENSUS_MRTS
+                roh, sha = abrufen(url)
+                e = _eintrag(r, census_mrts_lesen(roh, r), url, sha, jetzt, quelle_zeile=r['zeile'])
+            elif r['quelle'] == 'fed_h8':
+                url = FED_H8
+                roh, sha = abrufen(url)
+                e = _eintrag(r, fed_h8_lesen(roh, r), url, sha, jetzt, quelle_code=r['h8_reihe'])
             elif r['quelle'] == 'sec':
                 pfad = daten / 'cf_sec_cashflow_history.json'
                 try:

@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 import urllib.error
+import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -76,6 +77,211 @@ def fed_txt(codes=None, bis_jahr=2026, monate_letztes=10):
 def treasury_csv(tage):
     z = ['Date,"1 Mo","2 Yr","10 Yr"'] + [f'{t[5:7]}/{t[8:10]}/{t[:4]},4.1,{zwei},{zehn}' for t, zwei, zehn in tage]
     return ('\n'.join(z) + '\n').encode()
+
+
+def bls_json(reihe, monate_werte, status='REQUEST_SUCCEEDED', sid=None):
+    data = [{'year': m[:4], 'period': 'M' + m[5:], 'value': v} for m, v in monate_werte]
+    return json.dumps({'status': status, 'message': [] if status == 'REQUEST_SUCCEEDED' else ['daily threshold'],
+                       'Results': {'series': [{'seriesID': sid or reihe, 'data': data[::-1]}]}}).encode()
+
+
+def umich_csv(zeilen, kopf='Month,YYYY,ICS_ALL'):
+    namen = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October',
+             'November', 'December']
+    return (kopf + '\n' + ''.join(f'{namen[int(m[5:]) - 1]},{m[:4]},{v}\n' for m, v in zeilen)).encode()
+
+
+ZEILE = 'Retail sales, total (excl. motor vehicle and parts dealers)'
+
+
+def mrts_xlsx(jahre=range(2015, 2027), bis='2026-10', zeile=ZEILE, adjusted=1, falsches_jahr=False):
+    import openpyxl
+    wb = openpyxl.Workbook()
+    wb.remove(wb.active)
+    abk = ['Jan.', 'Feb.', 'Mar.', 'Apr.', 'May', 'Jun.', 'Jul.', 'Aug.', 'Sep.', 'Oct.', 'Nov.', 'Dec.']
+    for j in sorted(jahre, reverse=True):
+        ws = wb.create_sheet(str(j))
+        n = int(bis[5:]) if j == int(bis[:4]) else 12
+        kj = j - 1 if falsches_jahr and j == 2016 else j
+        ws.append(['Estimates of Monthly Retail and Food Services Sales by Kind of Business'])
+        ws.append([None]); ws.append([None]); ws.append(['NAICS  Code', 'Kind of Business'])
+        ws.append(['', ''] + [f'{abk[i]} {kj}' + ('(p)' if j == int(bis[:4]) and i == n - 1 else '') for i in range(n)]
+                  + ['TOTAL'])
+        ws.append(['', 'NOT ADJUSTED'])
+        ws.append(['', zeile] + [300000 + i for i in range(n)])
+        for _ in range(adjusted):
+            ws.append(['', 'ADJUSTED(2)'])
+        ws.append(['', zeile] + [400000 + 1000 * (j - 2015) + i for i in range(n)] + [''])
+    puffer = io.BytesIO()
+    wb.save(puffer)
+    return puffer.getvalue()
+
+
+H8_LABEL = next(r for r in R.REIHEN if r['id'] == 'kredit_us_rate')['h8_label']
+
+
+def h8_zip(obs, code='B1023NCBCMG', label=H8_LABEL, sa='SA', doppelt=False, ohne_datei=False):
+    def serie():
+        o = ''.join(f'<frb:Obs OBS_STATUS="{st}" OBS_VALUE="{v}" TIME_PERIOD="{t}"/>' for t, v, st in obs)
+        return (f'<kf:Series FREQ="129" SA="{sa}" SERIES_NAME="{code}"><frb:Annotations><common:Annotation>'
+                f'<common:AnnotationType>Short Description</common:AnnotationType><common:AnnotationText>{label}'
+                f'</common:AnnotationText></common:Annotation></frb:Annotations>{o}</kf:Series>')
+    xml = ('<?xml version="1.0"?><message:MessageGroup xmlns:message="m" xmlns:kf="k" xmlns:frb="f" '
+           'xmlns:common="c"><frb:DataSet><kf:Series FREQ="129" SA="SA" SERIES_NAME="B1020NCBCMG"/>'
+           + serie() * (2 if doppelt else 1) + '</frb:DataSet></message:MessageGroup>')
+    puffer = io.BytesIO()
+    with zipfile.ZipFile(puffer, 'w') as z:
+        z.writestr('H8_struct.xml' if ohne_datei else 'H8_data.xml', xml)
+    return puffer.getvalue()
+
+
+def monatsende(m):
+    import calendar
+    return f'{m}-{calendar.monthrange(int(m[:4]), int(m[5:]))[1]:02d}'
+
+
+def reihe(rid):
+    return next(r for r in R.REIHEN if r['id'] == rid)
+
+
+class Bls(unittest.TestCase):
+    def test_urls_je_zehn_jahre(self):
+        urls = R.bls_urls(reihe('cpi_us'), dt.date(2026, 12, 18))
+        self.assertEqual(len(urls), 2)
+        self.assertIn('CUUR0000SA0?startyear=2014&endyear=2023', urls[0])
+        self.assertIn('startyear=2024&endyear=2026', urls[1])
+
+    def test_zwei_antworten_werden_zusammengefuehrt(self):
+        r = reihe('cpi_us')
+        a = bls_json(r['bls_reihe'], [('2023-11', 300.0), ('2023-12', 301.0)])
+        b = json.loads(bls_json(r['bls_reihe'], [('2024-01', 302.0), ('2025-10', '-'), ('2025-11', 310.0)]))
+        b['Results']['series'][0]['data'].append({'year': '2024', 'period': 'M13', 'value': '305'})
+        p = R.bls_lesen([a, json.dumps(b).encode()], r)
+        self.assertEqual([x[0] for x in p], ['2023-11', '2023-12', '2024-01', '2025-11'],
+                         'M13 (Jahresmittel) und „-“ (nicht erhoben) zählen nicht')
+
+    def test_falsche_reihe(self):
+        r = reihe('cpi_us')
+        with self.assertRaisesRegex(R.Offen, 'eindeutige Reihe'):
+            R.bls_lesen([bls_json(r['bls_reihe'], [('2024-01', 1.0)], sid='CUSR0000SA0')], r)
+
+    def test_abfrage_abgelehnt(self):
+        r = reihe('cpi_us')
+        with self.assertRaisesRegex(R.Offen, 'nicht ausgeführt'):
+            R.bls_lesen([bls_json(r['bls_reihe'], [], status='REQUEST_NOT_PROCESSED')], r)
+
+    def test_doppelte_periode(self):
+        r = reihe('cpi_us')
+        a = bls_json(r['bls_reihe'], [('2024-01', 1.0)])
+        with self.assertRaisesRegex(R.Offen, 'doppelter'):
+            R.bls_lesen([a, a], r)
+
+
+class Umich(unittest.TestCase):
+    R_ = reihe('vertrauen_us')
+
+    def test_liest_monate(self):
+        p = R.umich_lesen(umich_csv([('2014-12', 90.0), ('2015-01', 98.1), ('2026-11', 51.5)]), self.R_)
+        self.assertEqual(p, [['2015-01', 98.1], ['2026-11', 51.5]])
+
+    def test_falscher_kopf(self):
+        with self.assertRaisesRegex(R.Offen, 'Kopf'):
+            R.umich_lesen(umich_csv([('2015-01', 98.1)], kopf='Month,YYYY,ICC'), self.R_)
+
+    def test_unbekannter_monat(self):
+        with self.assertRaisesRegex(R.Offen, 'Zeile'):
+            R.umich_lesen(b'Month,YYYY,ICS_ALL\nJanuar,2015,98\n', self.R_)
+
+    def test_doppelt(self):
+        with self.assertRaisesRegex(R.Offen, 'doppelter'):
+            R.umich_lesen(umich_csv([('2015-01', 98.1), ('2015-01', 97.0)]), self.R_)
+
+
+class CensusMrts(unittest.TestCase):
+    R_ = reihe('einzelhandel_us_nominal')
+
+    def test_bereinigte_zeile(self):
+        p = R.census_mrts_lesen(mrts_xlsx(), self.R_)
+        self.assertEqual(p[0], ['2015-01', 400000.0], 'Abschnitt ADJUSTED, nicht NOT ADJUSTED')
+        self.assertEqual(p[-1][0], '2026-10', 'vorläufiger Monat „(p)“ zählt')
+        self.assertEqual(len(p), 12 * 11 + 10)
+
+    def test_monat_aus_anderem_jahr(self):
+        with self.assertRaisesRegex(R.Offen, 'Monat aus'):
+            R.census_mrts_lesen(mrts_xlsx(falsches_jahr=True), self.R_)
+
+    def test_zeile_fehlt(self):
+        with self.assertRaisesRegex(R.Offen, 'nicht eindeutig'):
+            R.census_mrts_lesen(mrts_xlsx(zeile='Retail sales, total'), self.R_)
+
+    def test_adjusted_doppelt(self):
+        with self.assertRaisesRegex(R.Offen, 'ADJUSTED nicht eindeutig'):
+            R.census_mrts_lesen(mrts_xlsx(adjusted=2), self.R_)
+
+
+class FedH8(unittest.TestCase):
+    R_ = reihe('kredit_us_rate')
+
+    def obs(self, bis='2026-11', n=30):
+        return [(monatsende(m), 5.0, 'A') for m in monate(bis, n)]
+
+    def test_liest_reihe(self):
+        o = self.obs() + [('2026-12-31', 9.9, 'ND')]
+        p = R.fed_h8_lesen(h8_zip(o), self.R_)
+        self.assertEqual(p[-1], ['2026-11', 5.0], 'nur Status A')
+        self.assertEqual(len(p), 30)
+
+    def test_beschreibung_weicht_ab(self):
+        with self.assertRaisesRegex(R.Offen, 'Beschreibung'):
+            R.fed_h8_lesen(h8_zip(self.obs(), label='Loans and leases in bank credit'), self.R_)
+
+    def test_nicht_saisonbereinigt(self):
+        with self.assertRaisesRegex(R.Offen, 'saisonbereinigt'):
+            R.fed_h8_lesen(h8_zip(self.obs(), sa='NSA'), self.R_)
+
+    def test_doppelte_reihe(self):
+        with self.assertRaisesRegex(R.Offen, 'nicht eindeutig'):
+            R.fed_h8_lesen(h8_zip(self.obs(), doppelt=True), self.R_)
+
+    def test_ohne_datei(self):
+        with self.assertRaisesRegex(R.Offen, 'ohne H8_data'):
+            R.fed_h8_lesen(h8_zip(self.obs(), ohne_datei=True), self.R_)
+
+
+class Ableiten(unittest.TestCase):
+    def ok(self, punkte):
+        return {'status': 'ok', 'sha256': 'a' * 64, 'punkte': punkte}
+
+    def test_vorjahr_mit_luecke(self):
+        cpi = [[m, 100.0 + i] for i, m in enumerate(monate('2026-11', 36)) if m != '2025-10']
+        p, teile, text = R.ableiten(reihe('inflation_us'), {'cpi_us': self.ok(cpi)})
+        perioden = [x[0] for x in p]
+        self.assertNotIn('2025-10', perioden)
+        self.assertNotIn('2026-10', perioden, 'Vorjahresmonat fehlt: Lücke statt Schätzung')
+        self.assertIn('2026-11', perioden)
+        self.assertEqual(teile, ['cpi_us'])
+        self.assertIn('Vorjahresmonat', text)
+
+    def test_quotient(self):
+        nom = [[m, 500000.0] for m in monate('2026-10', 24)]
+        cpi = [[m, 250.0] for m in monate('2026-11', 24)]
+        p, _, _ = R.ableiten(reihe('einzelhandel_us'), {'einzelhandel_us_nominal': self.ok(nom),
+                                                         'cpi_us_sa': self.ok(cpi)})
+        self.assertEqual(p[-1], ['2026-10', 200000.0])
+
+    def test_mittel12_braucht_vollen_monatsblock(self):
+        rate = [[m, 12.0 if m >= '2026-01' else 0.0] for m in monate('2026-11', 30) if m != '2025-06']
+        p, _, _ = R.ableiten(reihe('kredit_us'), {'kredit_us_rate': self.ok(rate)})
+        perioden = [x[0] for x in p]
+        self.assertEqual(perioden[0], '2025-05')
+        self.assertNotIn('2026-05', perioden, 'Fenster mit Lücke zählt nicht')
+        self.assertEqual(perioden[perioden.index('2025-05') + 1], '2026-06', 'erst 12 Monate nach der Lücke')
+        self.assertEqual(p[-1], ['2026-11', 11.0])
+
+    def test_baustein_offen(self):
+        with self.assertRaisesRegex(R.Offen, 'cpi_us_sa'):
+            R.ableiten(reihe('einzelhandel_us'), {'einzelhandel_us_nominal': self.ok([['2026-01', 1.0]]),
+                                                  'cpi_us_sa': {'status': 'offen'}})
 
 
 class Fed(unittest.TestCase):
@@ -297,7 +503,7 @@ class Bauen(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def holer(self, aufrufe, fed_fehler=True):
+    def holer(self, aufrufe, fed_fehler=True, bls_status='REQUEST_SUCCEEDED'):
         def holen(url):
             aufrufe.append(url)
             if 'eurostat' in url:
@@ -311,6 +517,8 @@ class Bauen(unittest.TestCase):
                     return ezb_csv(s, r['ezb_einheit'], [(p + '-28', 3.0 if 'SR_10Y' in s else 2.5)
                                                          for p in monate('2026-11')])
                 return ezb_csv(s, r['ezb_einheit'], [(p, 1.1) for p in monate()])
+            if 'rel=H8' in url:
+                return h8_zip([(monatsende(m), 6.0, 'A') for m in monate('2026-11', 160)])
             if 'federalreserve' in url:
                 if fed_fehler:
                     raise urllib.error.URLError('stream reset')
@@ -319,6 +527,16 @@ class Bauen(unittest.TestCase):
                 return treasury_csv([(p + '-28', 4.0, 4.5) for p in monate('2026-11')])
             if 'worldbank' in url:
                 raise urllib.error.HTTPError(url, 403, 'Forbidden', {}, None)
+            if 'api.bls.gov' in url:
+                sid = url.split('/data/')[1].split('?')[0]
+                von, bis = int(url.split('startyear=')[1][:4]), int(url.split('endyear=')[1][:4])
+                alle = monate('2026-11', 156)
+                return bls_json(sid, [(m, 250.0 + alle.index(m) * 0.5) for m in alle if von <= int(m[:4]) <= bis],
+                                status=bls_status)
+            if 'umich' in url:
+                return umich_csv([(m, 70.0) for m in monate('2026-11', 150)])
+            if 'census' in url:
+                return mrts_xlsx()
             raise AssertionError(url)
         return holen
 
@@ -335,7 +553,7 @@ class Bauen(unittest.TestCase):
         self.assertEqual(reihen['oel']['grund'], 'Abruf abgelehnt: HTTP 403')
         self.assertEqual(reihen['zellstoff']['status'], 'offen')
         # Ein abgelehnter Host wird im selben Lauf nicht erneut angefragt.
-        self.assertEqual(sum('federalreserve' in u for u in aufrufe), 1)
+        self.assertEqual(sum('federalreserve' in u and 'rel=H8' not in u for u in aufrufe), 1)
         self.assertEqual(sum('worldbank' in u for u in aufrufe), 1)
         self.assertEqual(reihen['ip_us_kfz']['grund'], 'Abruf fehlgeschlagen: URLError')
         self.assertEqual(reihen['ip_us_kfz']['us_zwilling_fuer'], 'ip_eu_kfz')
@@ -352,6 +570,36 @@ class Bauen(unittest.TestCase):
             self.assertEqual(erg[rid]['quelle'], 'fed')
         self.assertEqual(erg['ip_us']['quelle_code'], 'B50001')
         self.assertEqual(erg['ip_us']['letzte_periode'], '2026-10')
+
+    def test_zweite_stufe_us_zwillinge(self):
+        aufrufe = []
+        erg = R.bauen(self.daten, holer=self.holer(aufrufe, fed_fehler=False), now=JETZT)['reihen']
+        for rid, eu in [('bau_us', 'bau_eu'), ('vertrauen_us', 'vertrauen_eu'), ('kredit_us', 'kredit_unternehmen')]:
+            self.assertEqual(erg[rid]['status'], 'ok', (rid, erg[rid].get('grund')))
+            self.assertEqual(erg[rid]['us_zwilling_fuer'], eu)
+            self.assertIsNone(erg[rid]['treiber'])
+        for rid, eu in [('inflation_us', 'inflation_eu'), ('einzelhandel_us', 'einzelhandel_eu')]:
+            self.assertEqual(erg[rid]['status'], 'ok', (rid, erg[rid].get('grund')))
+            self.assertNotIn('us_zwilling_fuer', erg[rid], 'noch kein Zwilling')
+            self.assertEqual(erg[rid]['zwilling_spaeter_fuer'], eu)
+        self.assertIn('Baumaterial statt Bauleistung', erg['bau_us']['hinweis'])
+        self.assertEqual(erg['einzelhandel_us']['abgeleitet_aus'], ['einzelhandel_us_nominal', 'cpi_us_sa'])
+        self.assertEqual(erg['inflation_us']['abgeleitet_aus'], ['cpi_us'])
+        self.assertEqual(erg['inflation_us']['erste_periode'], '2015-01', 'Vorjahr aus dem Baustein ab 2014')
+        self.assertAlmostEqual(erg['kredit_us']['punkte'][-1][1], 6.0)
+        self.assertEqual(erg['cpi_us']['abfragen'], 2)
+        self.assertEqual(sum('api.bls.gov' in u for u in aufrufe), 4, 'zwei Reihen je zwei Zeiträume')
+        self.assertEqual(sum('rel=H8' in u for u in aufrufe), 1)
+        # erdgas_us hängt an der Weltbank, die in diesem Lauf ablehnt.
+        self.assertEqual(erg['erdgas_us']['grund'], 'Abruf abgelehnt: HTTP 403')
+
+    def test_bls_tagesgrenze_sperrt_host(self):
+        aufrufe = []
+        erg = R.bauen(self.daten, holer=self.holer(aufrufe, bls_status='REQUEST_NOT_PROCESSED'), now=JETZT)['reihen']
+        self.assertEqual(sum('api.bls.gov' in u for u in aufrufe), 2, 'zweite Reihe fragt nicht erneut an')
+        for rid in ('cpi_us', 'cpi_us_sa', 'inflation_us', 'einzelhandel_us'):
+            self.assertEqual(erg[rid]['status'], 'offen', rid)
+        self.assertIn('nicht ausgeführt', erg['cpi_us_sa']['grund'])
 
     def test_alter_stand_bleibt_datiert_und_zaehlt_nur_frisch(self):
         frisch = {'takt': 'monatlich', 'bereich': [0.01, 1e6], 'sha256': 'b' * 64,
@@ -372,6 +620,18 @@ class Bauen(unittest.TestCase):
         erg = R.bauen(self.daten, holer=holen, now=JETZT, ohne={'fed'})['reihen']
         self.assertEqual(erg['zinskurve']['status'], 'offen')
         self.assertIn('zins_2j', erg['zinskurve']['grund'])
+
+
+class Zwillingsliste(unittest.TestCase):
+    def test_reihen_und_messung_stimmen_ueberein(self):
+        import treiber_messung as T
+        self.assertEqual({r['id']: r['us_zwilling_fuer'] for r in R.REIHEN if r.get('us_zwilling_fuer')},
+                         {us: eu for eu, us in T.US_ZWILLING.items()})
+        self.assertEqual({r['id']: r['zwilling_spaeter_fuer'] for r in R.REIHEN if r.get('zwilling_spaeter_fuer')},
+                         {us: eu for eu, us in T.US_ZWILLING_SPAETER.items()})
+        for r in R.REIHEN:
+            if r.get('us_zwilling_fuer'):
+                self.assertIsNone(r['treiber'], r['id'])
 
 
 if __name__ == '__main__':

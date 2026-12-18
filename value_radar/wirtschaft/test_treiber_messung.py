@@ -240,7 +240,19 @@ class Bauen(unittest.TestCase):
     def test_reihe_fuer(self):
         self.assertEqual(T.reihe_fuer('ip_eu_kfz', 'ausserhalb', 'US'), 'ip_us_kfz')
         self.assertEqual(T.reihe_fuer('zinskurve', 'ausserhalb', 'US'), 'zinskurve_us')
-        self.assertIsNone(T.reihe_fuer('vertrauen_eu', 'ausserhalb', 'US'), 'kein amtlicher Zwilling festgelegt')
+        # Zweite Stufe: jede regionale EU-Reihe hat einen US-Zwilling.
+        for eu, us in [('bau_eu', 'bau_us'), ('vertrauen_eu', 'vertrauen_us'), ('kredit_unternehmen', 'kredit_us'),
+                       ('erdgas_eu', 'erdgas_us')]:
+            self.assertEqual(T.reihe_fuer(eu, 'ausserhalb', 'US'), us)
+            self.assertIsNone(T.reihe_fuer(eu, 'ausserhalb', 'JP'), 'kein Zwilling für Japan')
+        # Inflation und Einzelhandel: Reihen vorhanden, aber noch kein Zwilling (Lücke CPI Oktober 2025).
+        for eu in ('inflation_eu', 'einzelhandel_eu'):
+            self.assertIsNone(T.reihe_fuer(eu, 'ausserhalb', 'US'), eu)
+        self.assertEqual(set(T.US_ZWILLING) | set(T.US_ZWILLING_SPAETER), T.REGIONAL_EU)
+        self.assertFalse(set(T.US_ZWILLING) & set(T.US_ZWILLING_SPAETER))
+        # Salden und Raten werden wie ihr EU-Gegenstück als Differenz gemessen, Niveaus als Log-Änderung.
+        for eu, us in T.US_ZWILLING.items():
+            self.assertEqual(eu in T.DIFFERENZ, us in T.DIFFERENZ, (eu, us))
         self.assertIsNone(T.reihe_fuer('ip_eu', 'ausserhalb', 'United States'), 'nur ISO-Code US')
         self.assertEqual(T.reihe_fuer('ip_eu', 'europa', 'DE'), 'ip_eu')
         self.assertEqual(T.reihe_fuer('oel', 'ausserhalb', 'JP'), 'oel')

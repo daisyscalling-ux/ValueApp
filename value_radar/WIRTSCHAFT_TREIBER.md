@@ -415,8 +415,9 @@ die amtliche US-Entsprechung. Die Alternativen „nur Gesamtgrößen“ und „n
   Namen. Sonst bleibt die Reihe offen. Frische, Wertebereich und Mindestlänge wie die übrigen Monatsreihen (75 Tage).
 - Jeder Treiber trägt `reihe` (die tatsächlich genutzte Reihe). Ein US-Zwilling trägt zusätzlich `reihe_region: "us"`;
   die App zeigt „(USA: …)“ und einen Satz unter „Berechnung und Datenqualität“.
-- Kein Zwilling für Verbrauchervertrauen, Bau, Inflation, Einzelhandel, Unternehmenskredite und Erdgas Europa; diese
-  bleiben für US-Titel offen. Japan (225 Titel) bekommt keine US-Reihe; die Quelle dort ist noch offen.
+- Zunächst kein Zwilling für Verbrauchervertrauen, Bau, Inflation, Einzelhandel, Unternehmenskredite und Erdgas Europa
+  (vier davon seit der zweiten Stufe, siehe unten). Japan (225 Titel) bekommt keine US-Reihe; die Quelle dort ist noch
+  offen.
 - Nur der ISO-Code `US` zählt. 2 Titel tragen „United States“ im Universum und bleiben ohne Zwilling (Identität vor
   Inhalt); das Landfeld ist ein eigener Befund.
 - Die App prüft die Zuordnung nach (`wtReiheFuer`): falscher Zwilling, EU-Reihe für einen US-Titel, Zwilling für
@@ -447,10 +448,113 @@ die amtliche US-Entsprechung. Die Alternativen „nur Gesamtgrößen“ und „n
 - **Verzerrung:** US-Titel bekommen jetzt mehr Signale als japanische. Das betrifft nur die Abdeckung, nicht die
   Richtung; Kontext ohne Score-Beitrag.
 
+**Prüfung nach dem Tageslauf** (daily-risk 18.12.2026, 12:27 UTC):
+- Fed G.17 und US-Finanzministerium waren aus GitHub Actions erreichbar; alle 9 US-Reihen ok, Stand 2026-11.
+
+| | Probelauf | Lauf |
+|---|---|---|
+| gemessen | 918 | 918 |
+| belastbar | 101 | 102 |
+| Signale | 1.513 | 1.513 |
+
+- US-Teil identisch: 350 US-Titel gemessen, 130 ohne Signal, 363 Treiber über Zwilling.
+- Die Abweichung von +1 belastbar kommt aus 3 europäischen Titeln an der Schwelle t ≥ 2 mit neueren Monatskursen:
+  ACX.MC und EPI-A.ST neu belastbar, WRT1V.HE nicht mehr; 1 Signal anders.
+- Die App liest die Datei mit 1.342 gültigen Titeln, rechnet 1.513 Signale gleich nach und meldet 0 Abweichungen.
+
+## US-Zwillinge, zweite Stufe (18.12.2026)
+
+**Entscheidungen des Nutzers:**
+- Einzelhandel real über den CPI.
+- Bau über den Fed-Index Baumaterial.
+- Nach dem Probelauf: „Vier jetzt, zwei später“. Inflation und Einzelhandel werden abgerufen und gespeichert, aber noch
+  nicht zugeordnet.
+
+**Neue Quellen** (je Lauf einmal; Werke der US-Bundesregierung außer UMich):
+
+| Quelle | Datei | Abrufe |
+|---|---|---|
+| BLS, Verbraucherpreise | API v1 ohne Schlüssel, `CUUR0000SA0` und `CUSR0000SA0` | 4 (2 Reihen × 2 Zeiträume) |
+| University of Michigan | `tbmics.csv` (Index der Verbraucherstimmung) | 1 |
+| Census, Einzelhandel | `mrtssales92-present.xlsx`, ein Blatt je Jahr | 1 |
+| Federal Reserve H.8 | ZIP der ganzen Veröffentlichung (8,5 MB, 79 MB XML) | 1 |
+| Fed G.17, Weltbank | wie bisher, neue Spalten | 0 |
+
+- Die Census-API (`api.census.gov`) verlangt seit dieser Messung einen Schlüssel. Daher nutzen wir die freie Excel-Datei.
+- FRED bleibt gesperrt.
+
+**Zuordnung** (`US_ZWILLING`, gleich `WT_US_ZWILLING` in der App):
+
+| Europäischer Treiber | US-Reihe | Quelle, Code | Hinweis |
+|---|---|---|---|
+| `bau_eu` | `bau_us` | G.17 B54100 „Construction supplies“ | Näherung: Baumaterial statt Bauleistung, im Namen gekennzeichnet |
+| `vertrauen_eu` | `vertrauen_us` | UMich ICS_ALL | Index 1966=100, nicht saisonbereinigt; Messung als Differenz wie die EU-Salden |
+| `kredit_unternehmen` | `kredit_us` | H.8 B1023NCBCMG (C&I, bruchbereinigt) | Abgeleitet: Mittel der annualisierten Monatsraten der letzten 12 Monate; Differenz |
+| `erdgas_eu` | `erdgas_us` | Weltbank „Natural gas, US“ | Henry Hub, USD/mmbtu |
+
+**Gespeichert, noch kein Zwilling** (`US_ZWILLING_SPAETER`, Feld `zwilling_spaeter_fuer`):
+
+| Europäischer Treiber | US-Reihe | Ableitung |
+|---|---|---|
+| `inflation_eu` | `inflation_us` | CPI-U ohne Saisonbereinigung, Veränderung zum Vorjahresmonat |
+| `einzelhandel_eu` | `einzelhandel_us` | Census, Einzelhandel ohne Kfz, saisonbereinigt (`einzelhandel_us_nominal`), geteilt durch CPI-U saisonbereinigt |
+
+**Regeln**
+- Quellidentität:
+  - BLS: genau die erwartete Reihe je Antwort; nur M01–M12, das Jahresmittel M13 zählt nicht.
+  - UMich: Kopf genau `Month, YYYY, ICS_ALL`.
+  - Census: Monatskopf mit dem Jahr des Blatts; genau ein Abschnitt ADJUSTED und darin genau eine Zeile mit dem Namen.
+  - H.8: genau eine Reihe mit dem Namen, monatlich und saisonbereinigt; die Kurzbeschreibung muss wörtlich stimmen.
+  - Weicht etwas ab, bleibt die Reihe offen.
+- BLS-Tagesgrenze: Lehnt die API ab („nicht ausgeführt“), wird der Host im Lauf nicht erneut angefragt (Grundsatz 9).
+  Aus GitHub Actions ist die Grenze von 25 Abfragen am Tag je Adresse ein Risiko, weil sich viele Läufe eine Adresse
+  teilen können. Dann bleiben CPI, Inflation und realer Einzelhandel offen und nennen den Grund.
+- Ableitungen tragen `abgeleitet_aus` und `ableitung`. Ein Monat entsteht nur, wenn alle nötigen Werte da sind.
+  Eine Lücke im Baustein bleibt eine Lücke, nie eine Schätzung.
+- Bausteine (`cpi_us`, `cpi_us_sa`, `einzelhandel_us_nominal`, `kredit_us_rate`) tragen weder `treiber` noch
+  `us_zwilling_fuer` und werden nicht gemessen. CPI und Kreditrate beginnen 2014, damit Vorjahr und 12-Monats-Mittel
+  ab 2015 vorliegen.
+
+**Befund: Der CPI für Oktober 2025 fehlt.**
+- Die BLS hat ihn wegen der Haushaltssperre 2025 nicht erhoben.
+- Folge:
+  - `inflation_us` fehlt für 10/2025 und 10/2026.
+  - `einzelhandel_us` fehlt für 10/2025.
+- Wirkung im Probelauf mit allen sechs Reihen: Die gemeinsame Firmenmessung hatte nur 54 bzw. 55 Monate statt
+  mindestens 56. 12 Titel hätten ihre Messung verloren: 8 Versicherer über die Inflation (AIZ, BRK-B, CB, EG, ERIE,
+  HIG, L, TRV), 4 Verpacker über den Einzelhandel (AMCR, BALL, PKG, SW).
+- Das Richtungssignal braucht 15 zusammenhängende Monate. Es bliebe offen: beim Einzelhandel bis etwa Februar 2027,
+  bei der Inflation bis etwa Januar 2028.
+- Deshalb sind beide noch keine Zwillinge. Wieder prüfen, sobald das Monatsarchiv länger ist (etwa Februar 2027).
+
+**Probelauf** (Kopie von main, Reihen vom 18.12., neue US-Dateien von hier einmal abgerufen, gleiche Kurse und Archiv):
+
+| | main | mit vier neuen Zwillingen |
+|---|---|---|
+| Titel gemessen | 918 | 978 |
+| belastbare Abhängigkeiten | 102 | 109 |
+| Richtungssignale | 1.513 | 1.687 |
+| US-Titel gemessen | 350 | 410 |
+| US-Titel ohne Signal | 130 | 86 |
+
+- Nicht-US-Titel: 0 geändert. Kein Titel verliert seine Messung.
+- Neue Zwilling-Treiber: 174. 6 belastbar, 162 nicht belastbar, 6 offen (Kurshistorie zu kurz).
+- Belastbar zur Verbraucherstimmung positiv: ABNB, MGM, NCLH, RCL, TGT. VRSN ist negativ, entgegen der Branchenannahme
+  „+“, und als Widerspruch gekennzeichnet.
+- Bau, Kredite und Erdgas: kein belastbarer Treffer.
+- Treiberrichtung November 2026: alle vier „gleich“ (z zwischen −0,6 und 0,5). Die 174 neuen Signale sind also „gleich“.
+- Nebenwirkung der gemeinsamen Messung: Weitere Regressoren verschieben 3 bestehende Prüfungen. APA (Öl) und CAT
+  (Getreide) sind neu belastbar, LNT (Rendite 10 J) nicht mehr. Kein Signal ändert sich.
+- **Verzerrung:** US-Titel bekommen noch mehr Abdeckung als japanische und europäische Titel mit fehlenden Reihen.
+  Das betrifft die Abdeckung, nicht die Richtung; Kontext ohne Score-Beitrag.
+- Die App muss zuerst deployt werden: Die alte App verwirft 174 Treiber der neuen Datei („Zugeordnete Reihe weicht ab“).
+  Die neue App nimmt eine Datei ohne den neuen Zwilling nur als offenen Treiber an.
+
 ## Offene Punkte
 
-- US-Reihen: ersetzt durch Federal Reserve G.17 und US-Finanzministerium (siehe oben). Erreichbarkeit aus GitHub
-  Actions im ersten Lauf prüfen. Weitere US-Zwillinge (Verbraucher, Bau, Einzelhandel, Inflation) noch offen.
+- US-Zwillinge für Inflation und Einzelhandel: Reihen werden gespeichert. Zuordnung wieder prüfen, wenn das Archiv
+  länger ist (etwa Februar 2027). Erreichbarkeit von BLS, UMich, Census und H.8 aus GitHub Actions im ersten Lauf
+  prüfen.
 - Japan: Quelle für 225 Titel noch offen (e-Stat/METI).
-- Erste echte Messung nach dem nächsten Tageslauf gegen diesen Probelauf prüfen.
+- Zweite Stufe nach dem nächsten Tageslauf gegen den Probelauf prüfen (978 / 109 / 1.687).
 - Anzeige in der App mit erneuter Prüfung unter „Berechnung und Datenqualität“ (eigene PR im Repo `valueapp-cf`).

@@ -416,6 +416,12 @@ class Pruefen(unittest.TestCase):
         e['punkte'] = [[p, 100.0] for p in monate('2026-07')]
         self.assertIn('höchstens 110', R.reihe_pruefen(e, JETZT))
 
+    def test_eigene_grenze_nur_fuer_einzelhandel_japan(self):
+        self.assertEqual(reihe('einzelhandel_jp')['max_alter_tage'], 110)
+        self.assertNotIn('max_alter_tage', reihe('ip_jp'), 'Industrieproduktion Japan bleibt bei 75 Tagen')
+        mit_eigener = {r['id'] for r in R.REIHEN if 'max_alter_tage' in r}
+        self.assertEqual(mit_eigener, {'bau_eu', 'einzelhandel_jp'})
+
     def test_periode_in_der_zukunft(self):
         self.assertIn('Zukunft', R.reihe_pruefen(eintrag([[p, 100.0] for p in monate('2027-01')]), JETZT))
 
@@ -507,6 +513,161 @@ class Weltbank(unittest.TestCase):
             R.weltbank_lesen(weltbank_xlsx(stand='Stand unbekannt'), [OEL])
 
 
+OECD_KOPF = ('DATAFLOW,REF_AREA,FREQ,MEASURE,UNIT_MEASURE,ACTIVITY,ADJUSTMENT,TRANSFORMATION,TIME_HORIZ,METHODOLOGY,'
+             'TIME_PERIOD,OBS_VALUE,OBS_STATUS,UNIT_MULT,DECIMALS,BASE_PER')
+
+
+def oecd_csv(schluessel, werte, basis='2015', mult='0', abw=None):
+    zeilen = [OECD_KOPF]
+    for i, (p, v) in enumerate(werte):
+        teile = schluessel.split('.')
+        if abw and i == 0:
+            teile = [abw.get(j, t) for j, t in enumerate(teile)]
+        zeilen.append(f'OECD.SDD.STES:DSD_STES@DF_INDSERV(4.3),{",".join(teile)},{p},{v},A,{mult},2,{basis}')
+    return ('\n'.join(zeilen) + '\n').encode()
+
+
+def mof_csv(tage, titel='Interest Rate', kopf='Date,1Y,2Y,3Y,4Y,5Y,6Y,7Y,8Y,9Y,10Y,15Y,20Y,25Y,30Y,40Y'):
+    zeilen = [f'{titel},,,,,,,,,,,,,,,(Unit : %)', kopf]
+    for tag, z2, z10 in tags_fmt(tage):
+        zeilen.append(f'{tag},0.1,{z2},-,-,-,-,-,-,-,{z10},-,-,-,-,-')
+    zeilen += [',,,,,,,,,,,,,,,', '"  If you cannot download the latest csv data, please clear the cache.",,,,,,,,,,,,,,,']
+    return ('\n'.join(zeilen) + '\n').encode()
+
+
+def tags_fmt(tage):
+    for tag, z2, z10 in tage:
+        j, m, d = tag.split('-')
+        yield f'{int(j)}/{int(m)}/{int(d)}', z2, z10
+
+
+def esri_xlsx(monate_werte, spalte='Consumer Confidence Index', titel=None, code_abw=None):
+    import openpyxl
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.append([None])
+    ws.append(['長期時系列表 ２表'])
+    ws.append([titel or 'Table 2    Consumer Confidence Index (Households of two or more persons, seasonally adjusted '
+               'series)'])
+    ws.append([None])
+    ws.append([None, None, None, None, '消費者態度指数', '消費者態度指数_前月差'])
+    ws.append([None, None, None, None, spalte, spalte + '_Month over month change'])
+    abk = ['Jan.', 'Feb.', 'Mar.', 'Apr.', 'May', 'Jun.', 'Jul.', 'Aug.', 'Sep.', 'Oct.', 'Nov.', 'Dec.']
+    for m, v in monate_werte:
+        j, mo = int(m[:4]), int(m[5:])
+        code = code_abw or int(f'{j}00{mo:02d}{mo:02d}')
+        ws.append([code, '令和', f'{mo}月', abk[mo - 1], v, '***'])
+    ws.append(['Notes:'])
+    ws.append(['7) From October 2018 the survey method was changed.'])
+    b = io.BytesIO()
+    wb.save(b)
+    return b.getvalue()
+
+
+class Oecd(unittest.TestCase):
+    r = reihe('ip_jp')
+
+    def test_liest_reihe(self):
+        p = R.oecd_lesen(oecd_csv(self.r['oecd_schluessel'], [('2026-10', 93.7), ('2026-09', 94.4), ('2014-12', 90)]),
+                         self.r)
+        self.assertEqual(p, [['2026-09', 94.4], ['2026-10', 93.7]], 'sortiert, vor 2015 fällt weg')
+
+    def test_falsches_land(self):
+        with self.assertRaisesRegex(R.Offen, 'Schlüssel'):
+            R.oecd_lesen(oecd_csv(self.r['oecd_schluessel'], [('2026-10', 93.7)], abw={0: 'KOR'}), self.r)
+
+    def test_nicht_saisonbereinigt(self):
+        with self.assertRaisesRegex(R.Offen, 'Schlüssel'):
+            R.oecd_lesen(oecd_csv(self.r['oecd_schluessel'], [('2026-10', 93.7)], abw={5: 'N'}), self.r)
+
+    def test_falsche_basis(self):
+        with self.assertRaisesRegex(R.Offen, 'Indexbasis 2020'):
+            R.oecd_lesen(oecd_csv(self.r['oecd_schluessel'], [('2026-10', 93.7)], basis='2020'), self.r)
+
+    def test_einheitenfaktor(self):
+        with self.assertRaisesRegex(R.Offen, 'Einheitenfaktor'):
+            R.oecd_lesen(oecd_csv(self.r['oecd_schluessel'], [('2026-10', 93.7)], mult='3'), self.r)
+
+    def test_doppelte_periode(self):
+        with self.assertRaisesRegex(R.Offen, 'doppelt'):
+            R.oecd_lesen(oecd_csv(self.r['oecd_schluessel'], [('2026-10', 93.7), ('2026-10', 93.8)]), self.r)
+
+    def test_kein_csv_mit_spalten(self):
+        with self.assertRaisesRegex(R.Offen, 'Spalten'):
+            R.oecd_lesen(b'<message:GenericData/>', self.r)
+
+
+class Mof(unittest.TestCase):
+    r10, r2 = reihe('zins_10j_jp'), reihe('zins_2j_jp')
+
+    def test_monatsletzter_wert_aus_beiden_dateien(self):
+        hist = mof_csv([('2026-10-30', 1.6, 2.6), ('2026-11-27', 1.7, 2.7), ('2026-11-30', 1.8, 2.71)])
+        cur = mof_csv([('2026-12-01', 1.81, 2.72)], titel='Interest Rate (December 2026)')
+        self.assertEqual(R.mof_lesen([hist, cur], self.r10, HEUTE), [['2026-10', 2.6], ['2026-11', 2.71]])
+        self.assertEqual(R.mof_lesen([hist, cur], self.r2, HEUTE)[-1], ['2026-11', 1.8])
+
+    def test_ueberlappung_muss_gleich_sein(self):
+        hist = mof_csv([('2026-11-30', 1.8, 2.71)])
+        self.assertEqual(R.mof_lesen([hist, hist], self.r10, HEUTE), [['2026-11', 2.71]])
+        anders = mof_csv([('2026-11-30', 1.8, 2.75)])
+        with self.assertRaisesRegex(R.Offen, 'widersprechen'):
+            R.mof_lesen([hist, anders], self.r10, HEUTE)
+
+    def test_strich_ist_kein_wert(self):
+        hist = mof_csv([('2026-11-27', 1.7, 2.7), ('2026-11-30', 1.8, '-')])
+        self.assertEqual(R.mof_lesen([hist], self.r10, HEUTE), [['2026-11', 2.7]])
+
+    def test_ohne_einheit(self):
+        roh = mof_csv([('2026-11-30', 1.8, 2.7)]).replace(b'(Unit : %)', b'')
+        with self.assertRaisesRegex(R.Offen, 'Einheit'):
+            R.mof_lesen([roh], self.r10, HEUTE)
+
+    def test_spalte_fehlt(self):
+        roh = mof_csv([('2026-11-30', 1.8, 2.7)], kopf='Date,1Y,2Y,3Y,4Y,5Y,6Y,7Y,8Y,9Y,10Z,15Y,20Y,25Y,30Y,40Y')
+        with self.assertRaisesRegex(R.Offen, 'Spalte 10Y'):
+            R.mof_lesen([roh], self.r10, HEUTE)
+
+    def test_doppeltes_datum(self):
+        roh = mof_csv([('2026-11-30', 1.8, 2.7), ('2026-11-30', 1.8, 2.7)])
+        with self.assertRaisesRegex(R.Offen, 'doppelt'):
+            R.mof_lesen([roh], self.r10, HEUTE)
+
+    def test_ungueltiges_datum(self):
+        roh = mof_csv([('2026-11-31', 1.8, 2.7)])
+        with self.assertRaisesRegex(R.Offen, 'Datum'):
+            R.mof_lesen([roh], self.r10, HEUTE)
+
+
+class Esri(unittest.TestCase):
+    r = reihe('vertrauen_jp')
+
+    def test_liest_reihe_ohne_laufenden_monat(self):
+        p = R.esri_lesen(esri_xlsx([('2014-12', 38.0), ('2026-10', 35.0), ('2026-11', 34.5), ('2026-12', 34.0)]),
+                         self.r, HEUTE)
+        self.assertEqual(p, [['2026-10', 35.0], ['2026-11', 34.5]])
+
+    def test_nicht_saisonbereinigt(self):
+        with self.assertRaisesRegex(R.Offen, 'saisonbereinigt'):
+            R.esri_lesen(esri_xlsx([('2026-10', 35.0)], titel='Table 1 Consumer Confidence Index (original series)'),
+                         self.r, HEUTE)
+
+    def test_spalte_fehlt(self):
+        with self.assertRaisesRegex(R.Offen, 'nicht eindeutig'):
+            R.esri_lesen(esri_xlsx([('2026-10', 35.0)], spalte='Overall livelihood'), self.r, HEUTE)
+
+    def test_code_und_monat_passen_nicht(self):
+        with self.assertRaisesRegex(R.Offen, 'Code und Monat'):
+            R.esri_lesen(esri_xlsx([('2026-10', 35.0)], code_abw=2026000909), self.r, HEUTE)
+
+    def test_doppelt(self):
+        with self.assertRaisesRegex(R.Offen, 'doppelt'):
+            R.esri_lesen(esri_xlsx([('2026-10', 35.0), ('2026-10', 35.1)]), self.r, HEUTE)
+
+    def test_kein_xlsx(self):
+        with self.assertRaisesRegex(R.Offen, 'nicht lesbar'):
+            R.esri_lesen(b'<html>', self.r, HEUTE)
+
+
 class Bauen(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -551,6 +712,15 @@ class Bauen(unittest.TestCase):
                 return umich_csv([(m, 70.0) for m in monate('2026-12', 150)])
             if 'census' in url:
                 return mrts_xlsx()
+            if 'sdmx.oecd.org' in url:
+                r = next(x for x in R.REIHEN if x['quelle'] == 'oecd' and R.oecd_url(x) == url)
+                return oecd_csv(r['oecd_schluessel'], [(m, 95.0 + (i % 7)) for i, m in enumerate(monate('2026-10', 150))])
+            if 'mof.go.jp' in url:
+                if 'historical' in url:
+                    return mof_csv([(monatsende(m), 1.0, 1.75) for m in monate('2026-11', 150)])
+                return mof_csv([('2026-12-01', 1.1, 1.8)], titel='Interest Rate (December 2026)')
+            if 'esri.cao.go.jp' in url:
+                return esri_xlsx([(m, 35.0) for m in monate('2026-12', 150)])
             raise AssertionError(url)
         return holen
 
@@ -608,6 +778,52 @@ class Bauen(unittest.TestCase):
         # erdgas_us hängt an der Weltbank, die in diesem Lauf ablehnt.
         self.assertEqual(erg['erdgas_us']['grund'], 'Abruf abgelehnt: HTTP 403')
 
+    def test_japan_zwillinge(self):
+        aufrufe = []
+        erg = R.bauen(self.daten, holer=self.holer(aufrufe), now=JETZT)['reihen']
+        for rid, eu in [('ip_jp', 'ip_eu'), ('einzelhandel_jp', 'einzelhandel_eu'), ('zins_10j_jp', 'zins_10j'),
+                        ('zinskurve_jp', 'zinskurve'), ('vertrauen_jp', 'vertrauen_eu')]:
+            self.assertEqual(erg[rid]['status'], 'ok', (rid, erg[rid].get('grund')))
+            self.assertEqual(erg[rid]['jp_zwilling_fuer'], eu)
+            self.assertIsNone(erg[rid]['treiber'])
+            self.assertNotIn('us_zwilling_fuer', erg[rid])
+        self.assertAlmostEqual(erg['zinskurve_jp']['punkte'][-1][1], 0.75)
+        self.assertEqual(erg['zinskurve_jp']['abgeleitet_aus'], ['zins_10j_jp', 'zins_2j_jp'])
+        self.assertEqual(erg['zins_10j_jp']['letzte_periode'], '2026-11', 'laufender Monat fällt weg')
+        self.assertEqual(erg['vertrauen_jp']['letzte_periode'], '2026-11', 'laufender Monat fällt weg')
+        self.assertIn('Oktober 2018', erg['vertrauen_jp']['hinweis'])
+        self.assertEqual(erg['ip_jp']['quelle_code'], 'JPN.M.PRVM.IX.BTE.Y._Z._Z.N')
+        self.assertEqual(erg['zins_10j_jp']['quelle_urls'], list(R.MOF_JGB))
+        self.assertEqual(sum('mof.go.jp' in u for u in aufrufe), 2, 'zwei Dateien für beide Laufzeiten')
+        self.assertEqual(sum('esri' in u for u in aufrufe), 1)
+        # erdgas_jp hängt an der Weltbank, die in diesem Lauf ablehnt.
+        self.assertEqual(erg['erdgas_jp']['grund'], 'Abruf abgelehnt: HTTP 403')
+        self.assertEqual(erg['erdgas_jp']['jp_zwilling_fuer'], 'erdgas_eu')
+
+    def test_oecd_mit_accept_kopf(self):
+        import urllib.request
+        gesehen = {}
+
+        class Antwort(io.BytesIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+        def urlopen(req, timeout):
+            gesehen[req.full_url] = req.get_header('Accept')
+            return Antwort(b'x')
+        alt = urllib.request.urlopen
+        urllib.request.urlopen = urlopen
+        try:
+            R.holen(R.oecd_url(reihe('ip_jp')))
+            R.holen(R.ESRI_VERTRAUEN)
+        finally:
+            urllib.request.urlopen = alt
+        self.assertEqual(gesehen[R.oecd_url(reihe('ip_jp'))], R.OECD_ACCEPT)
+        self.assertIsNone(gesehen[R.ESRI_VERTRAUEN])
+
     def test_bls_tagesgrenze_sperrt_host(self):
         aufrufe = []
         erg = R.bauen(self.daten, holer=self.holer(aufrufe, bls_status='REQUEST_NOT_PROCESSED'), now=JETZT)['reihen']
@@ -644,9 +860,12 @@ class Zwillingsliste(unittest.TestCase):
                          {us: eu for eu, us in T.US_ZWILLING.items()})
         self.assertEqual({r['id']: r['zwilling_spaeter_fuer'] for r in R.REIHEN if r.get('zwilling_spaeter_fuer')},
                          {us: eu for eu, us in T.US_ZWILLING_SPAETER.items()})
+        self.assertEqual({r['id']: r['jp_zwilling_fuer'] for r in R.REIHEN if r.get('jp_zwilling_fuer')},
+                         {jp: eu for eu, jp in T.JP_ZWILLING.items()})
         for r in R.REIHEN:
-            if r.get('us_zwilling_fuer'):
+            if r.get('us_zwilling_fuer') or r.get('jp_zwilling_fuer'):
                 self.assertIsNone(r['treiber'], r['id'])
+                self.assertFalse(r.get('us_zwilling_fuer') and r.get('jp_zwilling_fuer'), r['id'])
 
 
 if __name__ == '__main__':

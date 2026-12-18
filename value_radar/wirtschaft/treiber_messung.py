@@ -48,7 +48,8 @@ BRANCHEN_METHODE = 'branchen_treiber_v1'
 
 # Reihen, deren Änderung als Differenz gemessen wird (Zinsen, Salden, Raten). Alle anderen als Log-Änderung.
 DIFFERENZ = {'zins_10j', 'zins_2j', 'zinskurve', 'vertrauen_eu', 'inflation_eu', 'kredit_unternehmen',
-             'zins_10j_us', 'zins_2j_us', 'zinskurve_us', 'vertrauen_us', 'inflation_us', 'kredit_us'}
+             'zins_10j_us', 'zins_2j_us', 'zinskurve_us', 'vertrauen_us', 'inflation_us', 'kredit_us',
+             'zins_10j_jp', 'zins_2j_jp', 'zinskurve_jp', 'vertrauen_jp'}
 # Reihen, die nur die europäische Wirtschaft beschreiben. Sie gelten nur für Titel aus Europa (Grundsatz: kein Ersatz).
 REGIONAL_EU = {'ip_eu', 'ip_eu_elektronik', 'ip_eu_kfz', 'ip_eu_chemie', 'ip_eu_maschinen', 'ip_eu_luftfahrt',
                'bau_eu', 'einzelhandel_eu', 'vertrauen_eu', 'inflation_eu', 'zins_10j', 'zinskurve',
@@ -66,6 +67,15 @@ US_ZWILLING = {'ip_eu': 'ip_us', 'ip_eu_elektronik': 'ip_us_elektronik', 'ip_eu_
 # kürzt die gemeinsame Firmenmessung unter 56 Monate (12 Titel wären offen) und hält das Richtungssignal offen.
 US_ZWILLING_SPAETER = {'inflation_eu': 'inflation_us', 'einzelhandel_eu': 'einzelhandel_us'}
 US_LAENDER = {'US'}
+# Japan-Zwilling je europäischer Reihe (erste Stufe 18.12.2026, Entscheidung des Nutzers „Ohne Schlüssel“): OECD,
+# Finanzministerium Japan, Cabinet Office, Weltbank. Bau („Offen lassen“), Branchenproduktion (e-Stat braucht einen
+# Schlüssel, METI lehnt ab), Unternehmenskredite und Inflation bleiben für Japan offen.
+JP_ZWILLING = {'ip_eu': 'ip_jp', 'zins_10j': 'zins_10j_jp', 'zinskurve': 'zinskurve_jp',
+               'vertrauen_eu': 'vertrauen_jp', 'erdgas_eu': 'erdgas_jp', 'einzelhandel_eu': 'einzelhandel_jp'}
+# Zwilling je Land (ISO-Code wie in cf_universum.json) und die Kennzeichnung „reihe_region“ in der Ausgabe.
+ZWILLING = {'US': US_ZWILLING, 'JP': JP_ZWILLING}
+ZWILLING_REGION = {'US': 'us', 'JP': 'jp'}
+ZWILLING_TEXT = {'US': 'US-Reihe offen: ', 'JP': 'Japan-Reihe offen: '}
 DOLLAR = 'usd_eur'
 # Länder als ISO-3166-Code wie in cf_universum.json: EU27 plus Vereinigtes Königreich, Schweiz, Norwegen, Island,
 # Liechtenstein. Diese Volkswirtschaften sind eng mit dem EU-Binnenmarkt verflochten.
@@ -76,12 +86,10 @@ EUROPA = {
 
 
 def reihe_fuer(tid: str, region: str, land: str | None) -> str | None:
-    """Welche Reihe für einen Treiber gilt: die eigene, der US-Zwilling oder keine (None, bleibt offen)."""
+    """Welche Reihe für einen Treiber gilt: die eigene, der Zwilling des Landes oder keine (None, bleibt offen)."""
     if tid not in REGIONAL_EU or region == 'europa':
         return tid
-    if land in US_LAENDER and tid in US_ZWILLING:
-        return US_ZWILLING[tid]
-    return None
+    return (ZWILLING.get(land or '') or {}).get(tid)
 
 
 def notierung(t: dict) -> str:
@@ -378,7 +386,7 @@ def bauen(daten: Path, wirtschaft: Path, now: dt.datetime | None = None, archiv:
         global_grund = global_grund or 'Monatskurse mit unbekannter Methode'
     reihen = {k: v for k, v in (reihen_datei.get('reihen') or {}).items() if v.get('status') == 'ok'}
 
-    zwillinge = set(US_ZWILLING.values())
+    zwillinge = {rid for z in ZWILLING.values() for rid in z.values()}
     dyn = {k: dynamik(v) for k, v in reihen.items() if v.get('treiber') or k in zwillinge}
     aend = {k: aenderungen(v) for k, v in reihen.items() if v['takt'] == 'monatlich'}
 
@@ -447,7 +455,7 @@ def bauen(daten: Path, wirtschaft: Path, now: dt.datetime | None = None, archiv:
             if rid is None:
                 offen[tid] = 'Treiber beschreibt Europa, Titel außerhalb Europas; keine Ersatzreihe'
             elif rid not in reihen:
-                offen[tid] = (('US-Reihe offen: ' if rid != tid else 'Treiberreihe offen: ')
+                offen[tid] = ((ZWILLING_TEXT[t.get('country')] if rid != tid else 'Treiberreihe offen: ')
                               + str(((reihen_datei.get('reihen') or {}).get(rid) or {}).get('grund') or 'fehlt'))
             elif reihen[rid]['takt'] != 'monatlich':
                 offen[tid] = 'Jahresreihe, in der Monatsmessung nicht nutzbar'
@@ -493,7 +501,8 @@ def bauen(daten: Path, wirtschaft: Path, now: dt.datetime | None = None, archiv:
             if sig:
                 zaehl['signale'] += 1
             eintrag['treiber'].append({
-                'treiber': tid, 'reihe': rid, **({'reihe_region': 'us'} if rid and rid != tid else {}),
+                'treiber': tid, 'reihe': rid,
+                **({'reihe_region': ZWILLING_REGION[t.get('country')]} if rid and rid != tid else {}),
                 'richtung_branche': z.get('richtung'),
                 'messung': m or {'status': 'offen', 'grund': offen.get(tid) or messung.get('grund')},
                 'widerspruch_zur_branche': bool(gemessen and gemessen != z.get('richtung')),

@@ -53,6 +53,14 @@ UMICH = 'https://www.sca.isr.umich.edu/files/tbmics.csv'
 CENSUS_MRTS = 'https://www.census.gov/retail/mrts/www/mrtssales92-present.xlsx'
 FED_H8 = 'https://www.federalreserve.gov/datadownload/Output.aspx?rel=H8&filetype=zip'
 H8_MAX_BYTES = 400_000_000  # Schutz gegen eine aufgeblähte ZIP-Datei; gemessen 18.12.2026: 79 MB entpackt
+# Japan-Reihen (erste Stufe 18.12.2026, Entscheidung des Nutzers „Ohne Schlüssel“): OECD (Industrieproduktion,
+# Einzelhandel), Finanzministerium Japan (Renditen), Cabinet Office ESRI (Verbrauchervertrauen). e-Stat (Branchen-
+# produktion) braucht einen App-Schlüssel und METI lehnt automatische Abrufe ab (HTTP 403); beides bleibt offen.
+OECD_STES = 'https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_INDSERV,/'
+OECD_ACCEPT = 'application/vnd.sdmx.data+csv'
+MOF_JGB = ('https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/historical/jgbcme_all.csv',
+           'https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme.csv')
+ESRI_VERTRAUEN = 'https://www.esri.cao.go.jp/en/stat/shouhi/shouhi2.xlsx'
 MONATE_EN = {m: i for i, m in enumerate(['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
                                           'September', 'October', 'November', 'December'], start=1)}
 
@@ -192,6 +200,37 @@ REIHEN: list[dict] = [
      'name': 'Kredite an Unternehmen USA (C&I), Wachstum', 'takt': 'monatlich',
      'einheit': 'Prozent p. a., Mittel der annualisierten Monatsraten der letzten 12 Monate (bruchbereinigt)',
      'bereich': (-30.0, 50.0), 'mittel12': 'kredit_us_rate'},
+    # Japan-Zwillinge europäischer Treiber (erste Stufe 18.12.2026); gelten nur für Titel mit Land JP
+    # (treiber_messung.ZWILLING). Bau, Branchenproduktion, Kredite und Inflation bleiben für Japan offen.
+    *[{'id': rid, 'treiber': None, 'jp_zwilling_fuer': eu, 'quelle': 'oecd', 'name': name, 'takt': 'monatlich',
+       'einheit': 'Index 2015=100, saisonbereinigt', 'bereich': INDEX, 'oecd_schluessel': schl, 'oecd_basis': '2015',
+       **({'max_alter_tage': alter} if alter else {})}
+      for rid, eu, name, schl, alter in [
+          ('ip_jp', 'ip_eu', 'Industrieproduktion Japan (B-D, OECD)', 'JPN.M.PRVM.IX.BTE.Y._Z._Z.N', None),
+          # Die OECD übernimmt den Einzelhandel später als die Industrieproduktion (gemessen 18.12.2026: letzter Wert
+          # 2026-09, 79 Tage). Entscheidung des Nutzers: eigene Grenze 110 Tage wie bei der EU-Bauproduktion.
+          ('einzelhandel_jp', 'einzelhandel_eu', 'Einzelhandelsumsatz Japan, real (G47, OECD)',
+           'JPN.M.TOVM.IX.G47.Y._Z._Z.N', 110)]],
+    {'id': 'zins_10j_jp', 'treiber': None, 'jp_zwilling_fuer': 'zins_10j', 'quelle': 'mof',
+     'name': 'Rendite 10 Jahre japanische Staatsanleihen (Finanzministerium Japan)', 'takt': 'monatlich',
+     'einheit': 'Prozent p. a., Wert am letzten Handelstag des Monats', 'bereich': (-3.0, 15.0),
+     'spalte': '10Y', 'aggregation': 'monatsletzter_wert'},
+    {'id': 'zins_2j_jp', 'treiber': None, 'quelle': 'mof',
+     'name': 'Rendite 2 Jahre japanische Staatsanleihen, Baustein der Zinskurve', 'takt': 'monatlich',
+     'einheit': 'Prozent p. a., Wert am letzten Handelstag des Monats', 'bereich': (-3.0, 15.0),
+     'spalte': '2Y', 'aggregation': 'monatsletzter_wert'},
+    {'id': 'zinskurve_jp', 'treiber': None, 'jp_zwilling_fuer': 'zinskurve', 'quelle': 'abgeleitet',
+     'name': 'Zinskurve Japan 10 J minus 2 J', 'takt': 'monatlich', 'einheit': 'Prozentpunkte',
+     'bereich': (-5.0, 6.0), 'differenz': ('zins_10j_jp', 'zins_2j_jp')},
+    {'id': 'vertrauen_jp', 'treiber': None, 'jp_zwilling_fuer': 'vertrauen_eu', 'quelle': 'esri',
+     'name': 'Verbrauchervertrauen Japan (Cabinet Office, Consumer Confidence Index)', 'takt': 'monatlich',
+     'einheit': 'Indexpunkte (0 bis 100), Haushalte ab zwei Personen, saisonbereinigt', 'bereich': (10.0, 70.0),
+     'spalte': 'Consumer Confidence Index',
+     'hinweis': 'Erhebungsart seit Oktober 2018 Post und online; die Quelle weist auf einen möglichen Bruch hin'},
+    {'id': 'erdgas_jp', 'treiber': None, 'jp_zwilling_fuer': 'erdgas_eu', 'quelle': 'weltbank',
+     'name': 'Flüssiggaspreis Japan (LNG, Weltbank)', 'takt': 'monatlich',
+     'einheit': 'USD mmbtu, Monatsdurchschnitt, nominal', 'bereich': PREIS, 'blatt': 'Monthly Prices',
+     'spalte': 'Liquefied natural gas, Japan', 'wb_einheit': '($/mmbtu)'},
 ]
 
 # Cloud-Anbieter für ki_capex, gebunden an Notierung und ISIN (Grundsatz 3).
@@ -221,7 +260,8 @@ def periodenende(periode: str, takt: str) -> dt.date:
 
 def holen(url: str, daten: bytes | None = None) -> bytes:
     """GET, oder POST mit JSON-Körper, wenn daten gesetzt ist (BLS-API: Zeitraum nur per POST)."""
-    kopf = {'User-Agent': USER_AGENT, **({'Content-Type': 'application/json'} if daten is not None else {})}
+    kopf = {'User-Agent': USER_AGENT, **({'Content-Type': 'application/json'} if daten is not None else {}),
+            **({'Accept': OECD_ACCEPT} if url.startswith(OECD_STES) else {})}
     req = urllib.request.Request(url, data=daten, headers=kopf)
     with urllib.request.urlopen(req, timeout=TIMEOUT_S) as resp:
         return resp.read()
@@ -543,6 +583,127 @@ def fed_h8_lesen(roh: bytes, r: dict) -> list[list]:
     return [[m, werte[m]] for m in sorted(werte)]
 
 
+def oecd_url(r: dict) -> str:
+    return f'{OECD_STES}{r["oecd_schluessel"]}?startPeriod={r.get("ab", AB_MONAT)}'
+
+
+def oecd_lesen(roh: bytes, r: dict) -> list[list]:
+    """OECD SDMX-CSV. Jede Zeile muss genau zum Schlüssel passen (Land, Takt, Maß, Einheit, Wirtschaftszweig, Bereinigung)
+    und die Indexbasis tragen; eine abweichende Zeile verwirft die ganze Reihe (Grundsatz 3)."""
+    try:
+        zeilen = list(csv.DictReader(io.StringIO(roh.decode('utf-8-sig'))))
+    except (UnicodeDecodeError, csv.Error) as e:
+        raise Offen('OECD-Antwort ist kein lesbares CSV') from e
+    felder = ['REF_AREA', 'FREQ', 'MEASURE', 'UNIT_MEASURE', 'ACTIVITY', 'ADJUSTMENT', 'TRANSFORMATION', 'TIME_HORIZ',
+              'METHODOLOGY']
+    soll = dict(zip(felder, r['oecd_schluessel'].split('.')))
+    if not zeilen or any(f not in zeilen[0] for f in [*felder, 'TIME_PERIOD', 'OBS_VALUE', 'BASE_PER']):
+        raise Offen('OECD-Antwort ohne erwartete Spalten')
+    werte: dict[str, float] = {}
+    for z in zeilen:
+        if any(z[f] != v for f, v in soll.items()):
+            raise Offen('OECD-Zeile passt nicht zum Schlüssel')
+        if z['BASE_PER'] != r['oecd_basis']:
+            raise Offen(f'OECD-Indexbasis {z["BASE_PER"] or "fehlt"} statt {r["oecd_basis"]}')
+        if z.get('UNIT_MULT') not in (None, '', '0'):
+            raise Offen('OECD-Einheitenfaktor unerwartet')
+        p = z['TIME_PERIOD']
+        if not re.fullmatch(r'\d{4}-\d{2}', p):
+            raise Offen('OECD-Periode im falschen Format')
+        if p in werte:
+            raise Offen('OECD-Reihe mit doppelter Periode')
+        f = _zahl(z['OBS_VALUE'])
+        if f is not None and p >= AB_MONAT:
+            werte[p] = f
+    if not werte:
+        raise Offen('OECD-Reihe ohne Werte')
+    return [[p, werte[p]] for p in sorted(werte)]
+
+
+def mof_tage(roh: bytes, spalte: str) -> dict[str, float]:
+    """Finanzministerium Japan, englische CSV: Titelzeile mit „(Unit : %)“, dann Kopf „Date,1Y,…“, Datum JJJJ/M/T,
+    „-“ für fehlende Werte. Die Spalte wird über den Namen gefunden, nie über die Lage."""
+    try:
+        zeilen = list(csv.reader(io.StringIO(roh.decode('utf-8-sig', errors='replace'))))
+    except csv.Error as e:
+        raise Offen('MOF-Datei ist kein lesbares CSV') from e
+    if not zeilen or '(Unit : %)' not in ','.join(zeilen[0]):
+        raise Offen('MOF-Einheit Prozent nicht bestätigt')
+    kopf = [c.strip() for c in zeilen[1]] if len(zeilen) > 1 else []
+    if not kopf or kopf[0] != 'Date' or kopf.count(spalte) != 1:
+        raise Offen(f'MOF-Kopf ohne eindeutige Spalte {spalte}')
+    j = kopf.index(spalte)
+    tage: dict[str, float] = {}
+    for z in zeilen[2:]:
+        m = re.fullmatch(r'(\d{4})/(\d{1,2})/(\d{1,2})', z[0].strip()) if z else None
+        if not m:
+            continue  # Leer- und Hinweiszeilen am Dateiende
+        try:
+            tag = dt.date(*(int(x) for x in m.groups())).isoformat()
+        except ValueError as e:
+            raise Offen('MOF-Datum ungültig') from e
+        if tag in tage:
+            raise Offen('MOF-Datei mit doppeltem Datum')
+        f = _zahl(z[j]) if j < len(z) and z[j].strip() != '-' else None
+        if f is not None:
+            tage[tag] = f
+    return tage
+
+
+def mof_lesen(roh_alle: list[bytes], r: dict, heute: dt.date) -> list[list]:
+    """Historische Datei (bis Ende Vormonat) und laufende Datei (aktueller Monat) zusammen; ein Tag in beiden muss
+    denselben Wert tragen. Monatswert ist der letzte Handelstag; der laufende Monat fällt weg."""
+    tage: dict[str, float] = {}
+    for roh in roh_alle:
+        for tag, v in mof_tage(roh, r['spalte']).items():
+            if tag in tage and abs(tage[tag] - v) > 1e-9:
+                raise Offen(f'MOF-Dateien widersprechen sich am {tag}')
+            tage[tag] = v
+    punkte = [p for p in _monatsletzte(list(tage.items()), heute) if p[0] >= r.get('ab', AB_MONAT)]
+    if not punkte:
+        raise Offen('MOF-Reihe ohne Werte')
+    return punkte
+
+
+def esri_lesen(roh: bytes, r: dict, heute: dt.date) -> list[list]:
+    """Cabinet Office (ESRI), Tabelle 2 saisonbereinigt: Code JJJJ00MMMM, japanisches Jahr, Monat, englischer Monat,
+    dann die Indexspalte. Kopf und Bereinigung werden über den Text bestätigt."""
+    try:
+        import openpyxl
+    except ImportError as e:
+        raise Offen('openpyxl fehlt') from e
+    try:
+        wb = openpyxl.load_workbook(io.BytesIO(roh), read_only=True, data_only=True)
+        zeilen = list(wb[wb.sheetnames[0]].iter_rows(values_only=True))
+    except Exception as e:  # noqa: BLE001 - jede Lesestörung hält die Reihe offen
+        raise Offen('ESRI-Datei nicht lesbar') from e
+    if not any('seasonally adjusted series' in str(z[0] or '') for z in zeilen[:6] if z):
+        raise Offen('ESRI-Datei nicht als saisonbereinigt bestätigt')
+    treffer = [(i, j) for i, z in enumerate(zeilen[:12]) for j, c in enumerate(z or ())
+               if isinstance(c, str) and c.strip() == r['spalte']]
+    if len(treffer) != 1:
+        raise Offen(f'ESRI-Spalte „{r["spalte"]}“ nicht eindeutig ({len(treffer)} Treffer)')
+    kopf, spalte = treffer[0]
+    laufend = heute.strftime('%Y-%m')
+    werte: dict[str, float] = {}
+    for z in zeilen[kopf + 1:]:
+        if not z or isinstance(z[0], bool) or not isinstance(z[0], int):
+            continue
+        code = str(z[0])
+        mon = _MON_ABK.get(str(z[3] or '').strip().rstrip('.')[:3]) if len(z) > 3 else None
+        if not re.fullmatch(r'\d{4}00\d{4}', code) or mon is None or int(code[-2:]) != mon:
+            raise Offen('ESRI-Zeile unerwartet (Code und Monat passen nicht)')
+        monat = f'{code[:4]}-{mon:02d}'
+        if monat in werte:
+            raise Offen('ESRI-Reihe mit doppelter Periode')
+        f = _zahl(z[spalte]) if spalte < len(z) else None
+        if f is not None and r.get('ab', AB_MONAT) <= monat < laufend:
+            werte[monat] = f
+    if not werte:
+        raise Offen('ESRI-Reihe ohne Werte')
+    return [[m, werte[m]] for m in sorted(werte)]
+
+
 def _monat_minus(monat: str, n: int) -> str:
     j, m = (int(x) for x in monat.split('-'))
     k = j * 12 + m - 1 - n
@@ -716,7 +877,7 @@ def reihe_pruefen(e: dict, now: dt.datetime) -> str | None:
 def _eintrag(r: dict, punkte: list[list], url: str, sha: str, abgerufen: str, **mehr) -> dict:
     e = {
         'id': r['id'], 'treiber': r['treiber'], 'name': r['name'], 'quelle': r['quelle'], 'quelle_url': url,
-        **({'us_zwilling_fuer': r['us_zwilling_fuer']} if r.get('us_zwilling_fuer') else {}),
+        **{k: r[k] for k in ('us_zwilling_fuer', 'jp_zwilling_fuer') if r.get(k)},
         **({'zwilling_spaeter_fuer': r['zwilling_spaeter_fuer']} if r.get('zwilling_spaeter_fuer') else {}),
         'sha256': sha, 'abgerufen': abgerufen, 'takt': r['takt'], 'einheit': r['einheit'],
         'aggregation': r.get('aggregation', 'wie_quelle'), 'bereich': list(r['bereich']),
@@ -731,7 +892,7 @@ def _eintrag(r: dict, punkte: list[list], url: str, sha: str, abgerufen: str, **
 
 def _offen(r: dict, grund: str, url: str | None = None) -> dict:
     return {'id': r['id'], 'treiber': r['treiber'], 'name': r['name'], 'quelle': r['quelle'],
-            **({'us_zwilling_fuer': r['us_zwilling_fuer']} if r.get('us_zwilling_fuer') else {}),
+            **{k: r[k] for k in ('us_zwilling_fuer', 'jp_zwilling_fuer') if r.get(k)},
             'quelle_url': url, 'takt': r['takt'], 'einheit': r.get('einheit'), 'punkte': [],
             'status': 'offen', 'grund': grund}
 
@@ -838,6 +999,22 @@ def bauen(daten: Path, holer=holen, now: dt.datetime | None = None, ohne: set[st
                 url = FED_H8
                 roh, sha = abrufen(url)
                 e = _eintrag(r, fed_h8_lesen(roh, r), url, sha, jetzt, quelle_code=r['h8_reihe'])
+            elif r['quelle'] == 'oecd':
+                url = oecd_url(r)
+                roh, sha = abrufen(url)
+                e = _eintrag(r, oecd_lesen(roh, r), url, sha, jetzt, quelle_code=r['oecd_schluessel'],
+                             lizenz='OECD-Daten, frei nutzbar mit Quellenangabe (OECD Terms and Conditions), '
+                             'nicht einzeln bestätigt')
+            elif r['quelle'] == 'mof':
+                url = MOF_JGB[0]
+                teile = [abrufen(u) for u in MOF_JGB]
+                sha = hashlib.sha256(''.join(x[1] for x in teile).encode()).hexdigest()
+                e = _eintrag(r, mof_lesen([x[0] for x in teile], r, now.date()), url, sha, jetzt,
+                             quelle_spalte=r['spalte'], quelle_urls=list(MOF_JGB))
+            elif r['quelle'] == 'esri':
+                url = ESRI_VERTRAUEN
+                roh, sha = abrufen(url)
+                e = _eintrag(r, esri_lesen(roh, r, now.date()), url, sha, jetzt, quelle_spalte=r['spalte'])
             elif r['quelle'] == 'sec':
                 pfad = daten / 'cf_sec_cashflow_history.json'
                 try:

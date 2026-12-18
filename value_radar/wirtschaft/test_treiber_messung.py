@@ -222,20 +222,36 @@ class Bauen(unittest.TestCase):
         self.assertEqual(eu['reihe'], 'ip_eu')
         self.assertNotIn('reihe_region', eu)
 
+    @staticmethod
+    def japan(titel):
+        for t in titel:
+            if t['ticker'] == 'USOEL':
+                t['country'] = 'JP'
+        return titel
+
     def test_japan_bekommt_keinen_us_zwilling(self):
-        def japan(titel):
-            for t in titel:
-                if t['ticker'] == 'USOEL':
-                    t['country'] = 'JP'
-            return titel
         def mit_us(reihen):
             reihen['ip_us'] = dict(reihen['ip_eu'], id='ip_us', treiber=None)
             return reihen
-        us = self.lauf(titel=japan, reihen=mit_us)['titel']['USOEL']
-        ip = next(x for x in us['treiber'] if x['treiber'] == 'ip_eu')
-        self.assertIsNone(ip['reihe'])
-        self.assertIn('außerhalb Europas', ip['messung']['grund'])
+        jp = self.lauf(titel=self.japan, reihen=mit_us)['titel']['USOEL']
+        ip = next(x for x in jp['treiber'] if x['treiber'] == 'ip_eu')
+        self.assertEqual((ip['reihe'], ip['reihe_region']), ('ip_jp', 'jp'), 'Japan-Zwilling, nie der US-Zwilling')
+        self.assertIn('Japan-Reihe offen', ip['messung']['grund'])
         self.assertIsNone(ip['richtungssignal'])
+
+    def test_japan_zwilling_wird_gemessen_und_gekennzeichnet(self):
+        def mit_jp(reihen):
+            ip = reihen['ip_eu']
+            reihen['ip_jp'] = dict(ip, id='ip_jp', treiber=None, jp_zwilling_fuer='ip_eu',
+                                   punkte=[[m, v * 0.99 + (j % 3)] for j, (m, v) in enumerate(ip['punkte'])])
+            return reihen
+        erg = self.lauf(titel=self.japan, reihen=mit_jp)
+        ip = next(x for x in erg['titel']['USOEL']['treiber'] if x['treiber'] == 'ip_eu')
+        self.assertEqual((ip['reihe'], ip['reihe_region']), ('ip_jp', 'jp'))
+        self.assertIn(ip['messung']['status'], ('belastbar', 'nicht_belastbar'))
+        self.assertEqual(ip['dynamik']['status'], 'ok')
+        self.assertIsNotNone(ip['richtungssignal'])
+        self.assertIn('ip_jp', erg['treiber_dynamik'])
 
     def test_reihe_fuer(self):
         self.assertEqual(T.reihe_fuer('ip_eu_kfz', 'ausserhalb', 'US'), 'ip_us_kfz')
@@ -244,16 +260,29 @@ class Bauen(unittest.TestCase):
         for eu, us in [('bau_eu', 'bau_us'), ('vertrauen_eu', 'vertrauen_us'), ('kredit_unternehmen', 'kredit_us'),
                        ('erdgas_eu', 'erdgas_us')]:
             self.assertEqual(T.reihe_fuer(eu, 'ausserhalb', 'US'), us)
-            self.assertIsNone(T.reihe_fuer(eu, 'ausserhalb', 'JP'), 'kein Zwilling für Japan')
         # Inflation und Einzelhandel: Reihen vorhanden, aber noch kein Zwilling (Lücke CPI Oktober 2025).
         for eu in ('inflation_eu', 'einzelhandel_eu'):
             self.assertIsNone(T.reihe_fuer(eu, 'ausserhalb', 'US'), eu)
         self.assertEqual(set(T.US_ZWILLING) | set(T.US_ZWILLING_SPAETER), T.REGIONAL_EU)
         self.assertFalse(set(T.US_ZWILLING) & set(T.US_ZWILLING_SPAETER))
+        # Japan, erste Stufe ohne Schlüssel: sechs Zwillinge; Bau, Branchenproduktion, Kredite, Inflation offen.
+        for eu, jp in [('ip_eu', 'ip_jp'), ('zins_10j', 'zins_10j_jp'), ('zinskurve', 'zinskurve_jp'),
+                       ('vertrauen_eu', 'vertrauen_jp'), ('erdgas_eu', 'erdgas_jp'), ('einzelhandel_eu', 'einzelhandel_jp')]:
+            self.assertEqual(T.reihe_fuer(eu, 'ausserhalb', 'JP'), jp)
+        for eu in ('bau_eu', 'ip_eu_kfz', 'ip_eu_elektronik', 'ip_eu_maschinen', 'ip_eu_chemie', 'ip_eu_luftfahrt',
+                   'kredit_unternehmen', 'inflation_eu'):
+            self.assertIsNone(T.reihe_fuer(eu, 'ausserhalb', 'JP'), eu)
+        self.assertLessEqual(set(T.JP_ZWILLING), T.REGIONAL_EU)
+        self.assertEqual(set(T.ZWILLING), set(T.ZWILLING_REGION))
+        self.assertEqual(set(T.ZWILLING), set(T.ZWILLING_TEXT))
         # Salden und Raten werden wie ihr EU-Gegenstück als Differenz gemessen, Niveaus als Log-Änderung.
-        for eu, us in T.US_ZWILLING.items():
-            self.assertEqual(eu in T.DIFFERENZ, us in T.DIFFERENZ, (eu, us))
+        for land in T.ZWILLING.values():
+            for eu, zw in land.items():
+                self.assertEqual(eu in T.DIFFERENZ, zw in T.DIFFERENZ, (eu, zw))
         self.assertIsNone(T.reihe_fuer('ip_eu', 'ausserhalb', 'United States'), 'nur ISO-Code US')
+        self.assertIsNone(T.reihe_fuer('ip_eu', 'ausserhalb', 'Japan'), 'nur ISO-Code JP')
+        self.assertIsNone(T.reihe_fuer('ip_eu', 'ausserhalb', 'KR'), 'kein Zwilling für Korea')
+        self.assertIsNone(T.reihe_fuer('ip_eu', 'ausserhalb', None))
         self.assertEqual(T.reihe_fuer('ip_eu', 'europa', 'DE'), 'ip_eu')
         self.assertEqual(T.reihe_fuer('oel', 'ausserhalb', 'JP'), 'oel')
 

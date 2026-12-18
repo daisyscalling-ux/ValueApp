@@ -576,11 +576,96 @@ Die übrigen Quellen waren aus GitHub Actions erreichbar: Census, Fed H.8, G.17 
   belastbare Abhängigkeiten.
 - Die App liest die Lauf-Datei mit 0 Abweichungen (1.342 Titel, 1.616 Signale nachgerechnet gleich).
 
+## Japan-Zwillinge, erste Stufe (18.12.2026)
+
+**Bestand vorher** (Lauf 18.12.): 225 Titel mit Land JP, 44 gemessen, 154 ohne jedes Signal. Fast alle offenen
+Treiber sind europäische Reihen ohne Ersatz für Japan (`ip_eu` 59, `zins_10j` 40, `vertrauen_eu` 39, `bau_eu` 33,
+`ip_eu_kfz` 30, `erdgas_eu` 18, `ip_eu_elektronik` 17, `einzelhandel_eu` 16, `ip_eu_maschinen` 15, `ip_eu_chemie` 13,
+`zinskurve` 12, `kredit_unternehmen` 9, `inflation_eu` 6).
+
+**Entscheidungen des Nutzers:**
+- Umfang „Ohne Schlüssel“: nur frei abrufbare amtliche Reihen. e-Stat (Branchenproduktion) braucht einen App-Schlüssel;
+  METI lehnt automatische Abrufe ab (HTTP 403, nicht erneut angefragt).
+- Bau Japan „Offen lassen“: Die OECD hat nur Baubeginne von Wohnungen; das ist ein zu schmaler Ersatz.
+- Einzelhandel Japan: eigene Frischegrenze 110 Tage, wie bei der EU-Bauproduktion. Die OECD übernimmt die Reihe
+  später als die Industrieproduktion (gemessen 18.12.: letzter Wert 2026-09, 79 Tage; Grenze sonst 75).
+
+**Quellen** (je Lauf einmal abgerufen):
+
+| Quelle | Datei | Abrufe |
+|---|---|---|
+| OECD, Kurzfristindikatoren | SDMX-CSV `DSD_STES@DF_INDSERV`, je Reihe ein Schlüssel | 2 |
+| Finanzministerium Japan | `jgbcme_all.csv` (bis Ende Vormonat) und `jgbcme.csv` (laufender Monat) | 2 |
+| Cabinet Office (ESRI) | `shouhi2.xlsx`, Tabelle 2, saisonbereinigt | 1 |
+| Weltbank | wie bisher, Spalte „Liquefied natural gas, Japan“ | 0 |
+
+**Zuordnung** (`JP_ZWILLING`, gleich `WT_JP_ZWILLING` in der App; Kennzeichnung `reihe_region: "jp"`):
+
+| Europäischer Treiber | Japan-Reihe | Quelle, Schlüssel | Messung |
+|---|---|---|---|
+| `ip_eu` | `ip_jp` | OECD `JPN.M.PRVM.IX.BTE.Y._Z._Z.N` (B-D, Index 2015=100, saisonbereinigt) | Log-Änderung |
+| `einzelhandel_eu` | `einzelhandel_jp` | OECD `JPN.M.TOVM.IX.G47.Y._Z._Z.N` (Volumen, real, saisonbereinigt) | Log-Änderung |
+| `zins_10j` | `zins_10j_jp` | MOF, Spalte `10Y`, letzter Handelstag des Monats | Differenz |
+| `zinskurve` | `zinskurve_jp` | abgeleitet: `zins_10j_jp` minus `zins_2j_jp` (MOF `2Y`) | Differenz |
+| `vertrauen_eu` | `vertrauen_jp` | ESRI „Consumer Confidence Index“, Haushalte ab zwei Personen | Differenz |
+| `erdgas_eu` | `erdgas_jp` | Weltbank LNG Japan, USD/mmbtu | Log-Änderung |
+
+Für Japan offen bleiben: `bau_eu`, alle Branchen-Produktionen (`ip_eu_kfz`, `_elektronik`, `_maschinen`, `_chemie`,
+`_luftfahrt`), `kredit_unternehmen`, `inflation_eu`.
+
+**Regeln**
+- OECD: Jede Zeile muss in allen neun Schlüsselfeldern zum Schlüssel passen, die Indexbasis 2015 tragen und den
+  Einheitenfaktor 0 haben. Eine abweichende Zeile verwirft die Reihe. Abruf mit `Accept: application/vnd.sdmx.data+csv`.
+- MOF: Einheit „(Unit : %)“ in der Titelzeile, Spalte über den Namen; „-“ ist kein Wert. Beide Dateien werden
+  zusammengeführt; ein Tag in beiden muss denselben Wert haben, sonst bleibt die Reihe offen. Der laufende Monat fällt weg.
+- ESRI: Tabelle muss als „seasonally adjusted series“ bestätigt sein. Der Code `JJJJ00MMMM` muss zum englischen Monat
+  passen. Der laufende Monat fällt weg.
+- Die Reihen tragen `jp_zwilling_fuer`; nie zugleich `us_zwilling_fuer`. Zwilling gilt nur für den ISO-Code `JP`.
+- Hinweis an der Reihe `vertrauen_jp` und in der App: Seit Oktober 2018 wird per Post und online erhoben; die Quelle
+  weist auf einen möglichen Bruch hin. Er liegt im Schätzfenster einzelner Titel; eine Monatsdifferenz ist betroffen.
+
+**Probelauf** (Kopie von main, Reihen einmal live abgerufen, gleiche Kurse und gleiches Archiv für beide Läufe):
+
+| | main | mit Japan-Zwillingen |
+|---|---|---|
+| Titel gemessen | 978 | 1.115 |
+| belastbare Abhängigkeiten | 109 | 126 |
+| Richtungssignale | 1.687 | 1.871 |
+| JP-Titel gemessen | 44 | 181 |
+| JP-Titel ohne Signal | 154 | 27 |
+
+- Geändert: 157 Titel, alle mit Land JP. Kein Titel verliert seine Messung; kein bestehender Treiber ändert Status
+  oder Signal.
+- Neue Japan-Treiber: 184. 17 belastbar, 165 nicht belastbar, 2 offen (Kurshistorie zu kurz).
+- Belastbar:
+  - Zinskurve positiv bei 8 Banken (7186, 8306, 8308, 8309, 8316, 8331, 8354, 8411).
+  - LNG negativ bei 3 Chemiewerten (4043, 4183, 4188), wie die Branchenannahme.
+  - Rendite 10 J positiv bei 6178, 8591 und 8604; bei 8591 und 8604 entgegen der Branchenannahme „−“.
+  - Verbrauchervertrauen: 6724 positiv; 4689 negativ, entgegen „+“.
+  - Industrieproduktion: 9766 negativ, entgegen „+“.
+  - Die vier Widersprüche sind gekennzeichnet; es gilt die gemessene Richtung.
+- Treiberrichtung (letzte 3 gegen 12 Monate): `zins_10j_jp` steigt (z 1,68), `erdgas_jp` steigt (z 1,30), die übrigen
+  „gleich“. Daraus: 126 neutral, 46 Gegenwind, 12 Rückenwind.
+- Noch ohne Signal (27): 12 ohne Treiberzuordnung (Pharma, Gesundheit), 7 nur Kfz, 3 Elektronik und Kfz, 5 nur
+  Inflation. Der Einzelhandel ist mit der 110-Tage-Grenze abgedeckt.
+- App-Prüfung der Probelauf-Datei: 1.342 Titel gültig, 1.871 Signale nachgerechnet gleich, 0 Abweichungen. Die alte
+  App verwirft die 184 Japan-Treiber („Zugeordnete Reihe weicht ab“). Deshalb zuerst die App deployen. Die neue App liest
+  eine Datei ohne Japan-Reihe nur als offenen Treiber (1.687 Signale, 0 Abweichungen).
+
+**Verzerrungen (Grundsatz 8)**
+- Zinsen: Die Bank of Japan hielt die 10-jährige Rendite bis März 2024 nahe einem Zielwert. Im Schätzfenster
+  (ab etwa 2022) schwankt sie deshalb wenig. Das macht belastbare Treffer seltener, nicht häufiger. Die 8 belastbaren
+  Banken zur Zinskurve sollten mit wachsendem Archiv erneut geprüft werden.
+- LNG Japan ist großteils an den Ölpreis gebunden. Bei Titeln mit Öl und Erdgas teilen sich beide Reihen die Wirkung;
+  die einzelnen t-Werte werden kleiner. Auch das wirkt gegen, nicht für belastbare Treffer.
+- Japanische Titel bekommen jetzt fast dieselbe Abdeckung wie US-Titel. Die restliche Lücke betrifft Branchen mit
+  Kfz-, Elektronik- und Maschinenreihen. Kontext ohne Score-Beitrag.
+
 ## Offene Punkte
 
 - US-Zwillinge für Inflation und Einzelhandel: Reihen werden gespeichert. Zuordnung wieder prüfen, wenn das Archiv
-  länger ist (etwa Februar 2027). Erreichbarkeit von BLS, UMich, Census und H.8 aus GitHub Actions im ersten Lauf
-  prüfen.
-- Japan: Quelle für 225 Titel noch offen (e-Stat/METI).
-- Nach dem nächsten Tageslauf mit der Korrektur gegen den Probelauf prüfen (978 / 109 / 1.687).
-- Anzeige in der App mit erneuter Prüfung unter „Berechnung und Datenqualität“ (eigene PR im Repo `valueapp-cf`).
+  länger ist (etwa Februar 2027). BLS, UMich, Census und H.8 waren im Lauf 18.12. 17:00 UTC erreichbar.
+- Japan, zweite Stufe: Branchenproduktion (Kfz, Elektronik, Maschinen, Chemie) nur über e-Stat mit App-Schlüssel;
+  Inflation und Kredite offen. Bau bleibt offen (Entscheidung des Nutzers).
+- Erreichbarkeit von OECD, MOF und ESRI aus GitHub Actions im ersten Lauf prüfen; danach gegen den Probelauf
+  abgleichen (1.115 / 126 / 1.871).

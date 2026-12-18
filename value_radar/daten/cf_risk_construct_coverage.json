@@ -2,7 +2,7 @@
  "schema": 1,
  "method": "offline-input-availability-v2",
  "constructVersion": "0.16",
- "generatedAt": "2026-12-18T16:32:30.677720+00:00",
+ "generatedAt": "2026-12-18T17:02:07.382425+00:00",
  "listings": 1342,
  "overallAverageWeight": {
   "filled": 81.5,

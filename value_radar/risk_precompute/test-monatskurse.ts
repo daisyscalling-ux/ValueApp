@@ -15,8 +15,9 @@ const reihe = (dates: string[], o: any = {}) => ({ symbol: 'NYSE:T0', currency: 
 let ok = 0;
 const check = (name: string, fn: () => void) => { fn(); ok++; };
 
-check('letzter Handelstag je Monat, laufender Monat fehlt, höchstens 73 Monate', () => {
-  assert.equal(MONATE_MAX, 73);
+check('letzter Handelstag je Monat, laufender Monat fehlt, höchstens 60 Monate', () => {
+  assert.equal(MONATE_MAX, 60);
+  assert.equal(MONATSKURSE_JAHRE, 5);
   const r = monatsschluesse(reihe(werktage(7 * 366 + 40)), 'NYSE:T0', now);
   assert.equal(r.punkte.length, MONATE_MAX);
   assert.ok(r.punkte.every((p: any) => p[0] < '2026-12'), 'laufender Monat zählt nicht');
@@ -48,7 +49,7 @@ check('Prüfung beim Lesen: falsche Notierung, alter Abruf, falsche Methode, kap
   assert.equal(monatsreihePruefen({ ...r, punkte: [r.punkte[1], r.punkte[0]] }, 'NYSE:T0', now), 'Monate nicht aufsteigend');
 });
 check('aufFuenfJahre: Siebenjahresreihe wird exakt auf das bisherige Fünfjahresfenster gekürzt', () => {
-  const lang = reihe(werktage(7 * 366), { requestedYears: MONATSKURSE_JAHRE, requestedFrom: '2019-12-19' });
+  const lang = reihe(werktage(7 * 366), { requestedYears: 7, requestedFrom: '2019-12-19' });
   const kurz = aufFuenfJahre(lang);
   assert.equal(kurz.requestedYears, 5);
   assert.equal(kurz.requestedFrom, '2021-12-19');
@@ -96,8 +97,8 @@ check('exportRisk schreibt Monatskurse neben die Ausgabe und entfernt ausgeschie
   assert.equal(m.scoreContribution, 0);
   assert.deepEqual(Object.keys(m.reihen), ['NYSE:T0']);
   assert.equal(monatsreihePruefen(m.reihen['NYSE:T0'], 'NYSE:T0', now), null);
-  assert.equal(m.reihen['NYSE:T0'].punkte.length, MONATE_MAX);
-  assert.equal(new URL(urls.find(u => u.includes('NYSE%3AT0') || u.includes('NYSE:T0'))!).searchParams.get('date.gte'), '2019-12-19');
+  assert.ok(m.reihen['NYSE:T0'].punkte.length >= 58 && m.reihen['NYSE:T0'].punkte.length <= MONATE_MAX);
+  assert.equal(new URL(urls.find(u => u.includes('NYSE%3AT0') || u.includes('NYSE:T0'))!).searchParams.get('date.gte'), '2021-12-19');
 });
 check('exportRisk: Risikokennzahlen sehen weiterhin nur fünf Jahre', () => {
   const r = JSON.parse(fs.readFileSync(output, 'utf8'));

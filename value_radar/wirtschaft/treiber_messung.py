@@ -32,6 +32,14 @@ SIGNAL_LANG = 12
 SIGNAL_Z = 1.0
 SIGNAL_MIN_HISTORIE = {'monatlich': 36, 'jaehrlich': 4}
 
+# Archiv der Monatsrenditen (Entscheidung des Nutzers vom 18.12.2026): ROIC liefert nur 5 Jahre Kurse. Damit das Fenster
+# 60 + 12 erreicht wird, werden abgeschlossene Monatsrenditen ab jetzt fortgeschrieben. Renditen statt Kursen, weil sich
+# bereinigte Kurse bei jeder Dividende rückwirkend verschieben; die Rendite eines abgeschlossenen Monats bleibt gleich.
+ARCHIV_METHODE = 'monatsrenditen_archiv_v1'
+ARCHIV_MAX = SCHAETZ_MAX + TEST_MONATE
+ARCHIV_TOLERANZ = 0.001       # Abweichung einer Monatsrendite zwischen Archiv und neuem Abruf (Log-Rendite)
+ARCHIV_MIN_UEBERLAPPUNG = 12  # so viele gemeinsame Monate müssen übereinstimmen, sonst beginnt das Archiv neu
+
 MONATSKURSE_METHODE = 'monatsschluss_total_return_v1'
 MONATSKURSE_MAX_ALTER_TAGE = 45
 REIHEN_METHODE = 'wirtschaftsreihen_v1'
@@ -52,6 +60,11 @@ EUROPA = {
     'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT',
     'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'GB', 'CH', 'NO', 'IS', 'LI',
 }
+
+
+def notierung(t: dict) -> str:
+    """Schlüssel der Monatskurse: wie im Risikolauf (export-risk.ts) listing_symbol, sonst Ticker, in Großbuchstaben."""
+    return str(t.get('listing_symbol') or t.get('ticker') or '').strip().upper()
 
 
 def _monat_plus(m: str, n: int) -> str:
@@ -109,6 +122,47 @@ def aenderungen(reihe: dict) -> dict[str, float]:
         elif v0 > 0 and v1 > 0:
             aus[p1] = math.log(v1 / v0)
     return aus
+
+
+def archiv_laden(d: dict | None) -> dict:
+    """Archiv beim Lesen prüfen; ein ungültiges Archiv wird verworfen, nicht repariert."""
+    if not d or d.get('schema') != 1 or d.get('methode') != ARCHIV_METHODE:
+        return {}
+    aus = {}
+    for tk, e in (d.get('reihen') or {}).items():
+        r = e.get('renditen') or []
+        monate = [x[0] for x in r]
+        if (e.get('inputSymbol') != tk or not e.get('currency') or monate != sorted(set(monate))
+                or any(not re.fullmatch(r'\d{4}-\d{2}', str(m)) for m in monate)
+                or any(not isinstance(v, (int, float)) or not math.isfinite(v) or abs(v) > 3 for _, v in r)):
+            continue
+        aus[tk] = e
+    return aus
+
+
+def archiv_fortschreiben(alt: dict | None, neu: dict[str, float], tk: str, waehrung: str,
+                         jetzt: str) -> tuple[dict, str]:
+    """Verbindet archivierte Monatsrenditen mit dem neuen Abruf. Rückgabe: Eintrag und Status.
+
+    Neu gewinnt immer. Ältere Monate aus dem Archiv kommen nur dazu, wenn Notierung und Währung gleich sind und
+    mindestens 12 gemeinsame Monate übereinstimmen; sonst beginnt das Archiv mit dem neuen Abruf neu.
+    """
+    frisch = {'inputSymbol': tk, 'currency': waehrung, 'archiviert_seit': jetzt, 'aktualisiert': jetzt,
+              'renditen': [[m, round(neu[m], 10)] for m in sorted(neu)][-ARCHIV_MAX:]}
+    if not alt:
+        return frisch, 'neu'
+    if alt.get('inputSymbol') != tk or alt.get('currency') != waehrung:
+        return frisch, 'identitaet_neu'
+    altw = dict(map(tuple, alt['renditen']))
+    gemeinsam = [m for m in neu if m in altw]
+    if len(gemeinsam) < ARCHIV_MIN_UEBERLAPPUNG:
+        return frisch, 'ueberlappung_zu_kurz'
+    if any(abs(altw[m] - neu[m]) > ARCHIV_TOLERANZ for m in gemeinsam):
+        return frisch, 'widerspruch'
+    zusammen = {**{m: v for m, v in altw.items() if m < min(neu)}, **neu}
+    monate = sorted(zusammen)[-ARCHIV_MAX:]
+    return {'inputSymbol': tk, 'currency': waehrung, 'archiviert_seit': alt.get('archiviert_seit') or jetzt,
+            'aktualisiert': jetzt, 'renditen': [[m, round(zusammen[m], 10)] for m in monate]}, 'fortgeschrieben'
 
 
 def reihen_pruefen(d: dict, now: dt.datetime) -> str | None:
@@ -277,7 +331,9 @@ def signal(dyn: dict, richtung_abh: str | None) -> str | None:
 
 # ---------------------------------------------------------------- Zusammenbauen
 
-def bauen(daten: Path, wirtschaft: Path, now: dt.datetime | None = None) -> dict:
+def bauen(daten: Path, wirtschaft: Path, now: dt.datetime | None = None, archiv: dict | None = None,
+          archiv_aus: dict | None = None) -> dict:
+    """archiv: geladenes Archiv (archiv_laden); archiv_aus: wird mit dem fortgeschriebenen Archiv gefüllt."""
     now = now or dt.datetime.now(dt.timezone.utc)
     lade = lambda p: json.loads(p.read_text(encoding='utf-8'))  # noqa: E731
     universum = lade(daten / 'cf_universum.json')
@@ -297,29 +353,51 @@ def bauen(daten: Path, wirtschaft: Path, now: dt.datetime | None = None) -> dict
     # Renditen aller geprüften Titel; Grundlage für Markt und Messung
     titel = universum.get('kandidaten') or []
     rend: dict[str, dict[str, float]] = {}
+    aus_archiv: dict[str, int] = {}
+    archiv = archiv or {}
+    archiv_neu: dict[str, dict] = {}
+    archiv_status: dict[str, int] = {}
+    jetzt = now.isoformat(timespec='seconds')
     pruef: dict[str, str | None] = {}
     for t in titel:
-        tk = t.get('ticker')
+        tk = notierung(t)
         r = (kurse.get('reihen') or {}).get(tk)
         if r is None:
             pruef[tk] = 'Monatskurse fehlen (Kurshistorie noch nicht neu abgerufen)'
+            if tk in archiv:
+                archiv_neu[tk] = archiv[tk]  # unverändert behalten, aber ohne aktuelle Reihe nicht messen
             continue
         grund = monatsreihe_pruefen(r, tk, t.get('currency'), now)
         pruef[tk] = grund
         if grund is None:
-            rend[tk] = renditen(r['punkte'])
+            neu = renditen(r['punkte'])
+            eintrag_a, st = archiv_fortschreiben(archiv.get(tk), neu, tk, t.get('currency'), jetzt)
+            archiv_neu[tk] = eintrag_a
+            archiv_status[st] = archiv_status.get(st, 0) + 1
+            rend[tk] = dict(map(tuple, eintrag_a['renditen']))
+            aus_archiv[tk] = sum(1 for m in rend[tk] if m not in neu)
+        elif tk in archiv:
+            archiv_neu[tk] = archiv[tk]
     summe, anzahl = marktrenditen(rend)
 
     aus: dict[str, dict] = {}
-    zaehl = {'titel': len(titel), 'mit_treiber': 0, 'gemessen': 0, 'belastbar': 0, 'signale': 0}
+    zaehl = {'titel': len(titel), 'mit_treiber': 0, 'gemessen': 0, 'belastbar': 0, 'signale': 0,
+             'archiv': archiv_status}
+    if archiv_aus is not None:
+        archiv_aus.update({'schema': 1, 'methode': ARCHIV_METHODE, 'generatedAt': jetzt, 'scoreContribution': 0,
+                           'hinweis': 'Abgeschlossene Monatsrenditen (Log, dividendenbereinigt) je Notierung, '
+                                      'fortgeschrieben über die 5 Jahre des ROIC-Abrufs hinaus (P38).',
+                           'regeln': {'max_monate': ARCHIV_MAX, 'toleranz': ARCHIV_TOLERANZ,
+                                      'min_ueberlappung': ARCHIV_MIN_UEBERLAPPUNG},
+                           'reihen': archiv_neu})
     for t in titel:
-        tk = t.get('ticker')
+        tk = notierung(t)
         branche = t.get('industry')
         region = 'europa' if t.get('country') in EUROPA else ('offen' if not t.get('country') else 'ausserhalb')
-        eintrag = {'inputIdentity': {'listing_symbol': tk, 'currency': t.get('currency'),
-                                     'isin': t.get('isin')},
+        eintrag = {'ticker': t.get('ticker'),
+                   'inputIdentity': {'listing_symbol': tk, 'currency': t.get('currency'), 'isin': t.get('isin')},
                    'branche': branche, 'land': t.get('country'), 'region': region, 'treiber': []}
-        aus[tk] = eintrag
+        aus[t.get('ticker')] = eintrag
         if branchen_grund or global_grund:
             eintrag.update(status='offen', grund=branchen_grund or global_grund)
             continue
@@ -359,6 +437,8 @@ def bauen(daten: Path, wirtschaft: Path, now: dt.datetime | None = None) -> dict
             else:
                 messung = messen(y, markt, regr)
         eintrag['messung'] = {k: v for k, v in messung.items() if k != 'treiber'}
+        if messung.get('status') == 'ok' and aus_archiv.get(tk):
+            eintrag['messung']['archiv_monate'] = aus_archiv[tk]
         if messung.get('status') == 'ok':
             zaehl['gemessen'] += 1
             if DOLLAR in kontrolle:
@@ -411,12 +491,19 @@ def bauen(daten: Path, wirtschaft: Path, now: dt.datetime | None = None) -> dict
 def main(argv: list[str]) -> int:
     daten = Path(argv[0] if argv else 'value_radar/daten')
     wirtschaft = Path(__file__).resolve().parent
-    erg = bauen(daten, wirtschaft)
+    pfad = daten / 'cf_monatsrenditen_archiv.json'
+    try:
+        archiv = archiv_laden(json.loads(pfad.read_text(encoding='utf-8')))
+    except (OSError, ValueError):
+        archiv = {}
+    archiv_aus: dict = {}
+    erg = bauen(daten, wirtschaft, archiv=archiv, archiv_aus=archiv_aus)
+    pfad.write_text(json.dumps(archiv_aus, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     (daten / 'cf_wirtschaft_treiber.json').write_text(
         json.dumps(erg, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     a = erg['anzahl']
     print(f'Treiber je Firma: {a["titel"]} Titel, {a["mit_treiber"]} mit Treiber, {a["gemessen"]} gemessen, '
-          f'{a["belastbar"]} belastbare Abhängigkeiten, {a["signale"]} Richtungssignale')
+          f'{a["belastbar"]} belastbare Abhängigkeiten, {a["signale"]} Richtungssignale; Archiv {a["archiv"]}')
     for k, d in erg['treiber_dynamik'].items():
         print(f'  {k}: {d.get("richtung") or "offen"} {d.get("z", "")} {d.get("grund", "")}')
     return 0

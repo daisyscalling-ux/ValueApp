@@ -48,17 +48,23 @@ BRANCHEN_METHODE = 'branchen_treiber_v1'
 
 # Reihen, deren Änderung als Differenz gemessen wird (Zinsen, Salden, Raten). Alle anderen als Log-Änderung.
 DIFFERENZ = {'zins_10j', 'zins_2j', 'zinskurve', 'vertrauen_eu', 'inflation_eu', 'kredit_unternehmen',
-             'zins_10j_us', 'zins_2j_us', 'zinskurve_us'}
+             'zins_10j_us', 'zins_2j_us', 'zinskurve_us', 'vertrauen_us', 'inflation_us', 'kredit_us'}
 # Reihen, die nur die europäische Wirtschaft beschreiben. Sie gelten nur für Titel aus Europa (Grundsatz: kein Ersatz).
 REGIONAL_EU = {'ip_eu', 'ip_eu_elektronik', 'ip_eu_kfz', 'ip_eu_chemie', 'ip_eu_maschinen', 'ip_eu_luftfahrt',
                'bau_eu', 'einzelhandel_eu', 'vertrauen_eu', 'inflation_eu', 'zins_10j', 'zinskurve',
                'kredit_unternehmen', 'erdgas_eu'}
 # US-Zwilling je europäischer Reihe (seit 18.12.2026, Entscheidung des Nutzers): Für Titel mit Land US gilt die amtliche
 # US-Entsprechung (Federal Reserve G.17, US-Finanzministerium). Gekennzeichnet über „reihe“ und „reihe_region“ je Treiber.
-# Übrige europäische Reihen (Verbraucher, Bau, Inflation, Kredit, Einzelhandel, Erdgas) bleiben für US-Titel offen.
+# Seit der zweiten Stufe (18.12.2026) fehlen nur noch Inflation und Einzelhandel (US_ZWILLING_SPAETER).
 US_ZWILLING = {'ip_eu': 'ip_us', 'ip_eu_elektronik': 'ip_us_elektronik', 'ip_eu_kfz': 'ip_us_kfz',
                'ip_eu_chemie': 'ip_us_chemie', 'ip_eu_maschinen': 'ip_us_maschinen',
-               'ip_eu_luftfahrt': 'ip_us_luftfahrt', 'zins_10j': 'zins_10j_us', 'zinskurve': 'zinskurve_us'}
+               'ip_eu_luftfahrt': 'ip_us_luftfahrt', 'zins_10j': 'zins_10j_us', 'zinskurve': 'zinskurve_us',
+               # Zweite Stufe (18.12.2026): Bau über Baumaterial (Fed G.17), Verbraucherstimmung, Kredite, Erdgas.
+               'bau_eu': 'bau_us', 'vertrauen_eu': 'vertrauen_us', 'kredit_unternehmen': 'kredit_us',
+               'erdgas_eu': 'erdgas_us'}
+# Abgerufen, aber noch nicht zugeordnet (Entscheidung des Nutzers 18.12.2026): Der CPI für Oktober 2025 fehlt; die Lücke
+# kürzt die gemeinsame Firmenmessung unter 56 Monate (12 Titel wären offen) und hält das Richtungssignal offen.
+US_ZWILLING_SPAETER = {'inflation_eu': 'inflation_us', 'einzelhandel_eu': 'einzelhandel_us'}
 US_LAENDER = {'US'}
 DOLLAR = 'usd_eur'
 # Länder als ISO-3166-Code wie in cf_universum.json: EU27 plus Vereinigtes Königreich, Schweiz, Norwegen, Island,

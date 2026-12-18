@@ -228,12 +228,96 @@ class Bauen(unittest.TestCase):
         erg = self.lauf(erzeugt='2026-12-10T07:40:00+00:00')
         self.assertTrue(all('älter' in t['grund'] for t in erg['titel'].values()))
 
+    def test_monatskurse_unter_der_notierung(self):
+        # Wie im Risikolauf: Schlüssel ist listing_symbol (in Großbuchstaben), nicht der Ticker.
+        titel, kurse, reihen, branchen = welt()
+        for t in titel:
+            if t['ticker'] == 'OEL':
+                t['listing_symbol'] = 'xetra:oel'
+        r = kurse.pop('OEL')
+        kurse['XETRA:OEL'] = dict(r, inputSymbol='XETRA:OEL')
+        with tempfile.TemporaryDirectory() as tmp:
+            d, w = schreiben(tmp, titel, kurse, reihen, branchen)
+            erg = T.bauen(d, w, now=JETZT)
+        oel = erg['titel']['OEL']
+        self.assertEqual(oel['inputIdentity']['listing_symbol'], 'XETRA:OEL')
+        self.assertEqual(oel['messung']['status'], 'ok')
+
     def test_branche_ohne_treiber(self):
         def pharma(titel):
             titel[5]['industry'] = 'Pharma'
             return titel
         t = self.lauf(titel=pharma)['titel']['T5']
         self.assertEqual((t['status'], t['grund']), ('offen', 'Kein Treiber'))
+
+
+
+class Archiv(unittest.TestCase):
+    def neu(self, bis='2026-11', n=58, wert=0.01):
+        return {m: wert for m in monate(bis, n)}
+
+    def test_fortschreiben_haengt_aeltere_monate_an(self):
+        alt, st = T.archiv_fortschreiben(None, self.neu('2026-10'), 'A', 'EUR', 't0')
+        self.assertEqual(st, 'neu')
+        neu = self.neu('2026-11')
+        e, st = T.archiv_fortschreiben(alt, neu, 'A', 'EUR', 't1')
+        self.assertEqual(st, 'fortgeschrieben')
+        self.assertEqual(len(e['renditen']), 59)
+        self.assertEqual(e['renditen'][0][0], monate('2026-10', 58)[0])
+        self.assertEqual(e['archiviert_seit'], 't0')
+
+    def test_hoechstens_72_monate(self):
+        alt = {'inputSymbol': 'A', 'currency': 'EUR', 'renditen': [[m, 0.01] for m in monate('2026-10', 80)]}
+        e, _ = T.archiv_fortschreiben(alt, self.neu(), 'A', 'EUR', 't')
+        self.assertEqual(len(e['renditen']), T.ARCHIV_MAX)
+        self.assertEqual(e['renditen'][-1][0], '2026-11')
+
+    def test_widerspruch_startet_neu(self):
+        alt, _ = T.archiv_fortschreiben(None, self.neu('2026-10'), 'A', 'EUR', 't0')
+        neu = self.neu('2026-11')
+        neu['2026-05'] = 0.05
+        e, st = T.archiv_fortschreiben(alt, neu, 'A', 'EUR', 't1')
+        self.assertEqual(st, 'widerspruch')
+        self.assertEqual(len(e['renditen']), 58)
+        self.assertEqual(e['archiviert_seit'], 't1')
+
+    def test_andere_waehrung_oder_notierung_startet_neu(self):
+        alt, _ = T.archiv_fortschreiben(None, self.neu('2026-10'), 'A', 'EUR', 't0')
+        self.assertEqual(T.archiv_fortschreiben(alt, self.neu(), 'A', 'USD', 't1')[1], 'identitaet_neu')
+        self.assertEqual(T.archiv_fortschreiben(alt, self.neu(), 'B', 'EUR', 't1')[1], 'identitaet_neu')
+
+    def test_zu_kurze_ueberlappung_startet_neu(self):
+        alt, _ = T.archiv_fortschreiben(None, self.neu('2025-01', 30), 'A', 'EUR', 't0')
+        self.assertEqual(T.archiv_fortschreiben(alt, self.neu('2026-11', 20), 'A', 'EUR', 't1')[1],
+                         'ueberlappung_zu_kurz')
+
+    def test_laden_verwirft_ungueltiges(self):
+        gut = {'inputSymbol': 'A', 'currency': 'EUR', 'renditen': [['2026-01', 0.1], ['2026-02', 0.2]]}
+        d = {'schema': 1, 'methode': T.ARCHIV_METHODE, 'reihen': {
+            'A': gut, 'B': dict(gut, inputSymbol='X'), 'C': dict(gut, inputSymbol='C', renditen=[['2026-02', 0.1], ['2026-01', 0.1]]),
+            'D': dict(gut, inputSymbol='D', renditen=[['2026-01', 9.0]])}}
+        self.assertEqual(list(T.archiv_laden(d)), ['A'])
+        self.assertEqual(T.archiv_laden({'schema': 1, 'methode': 'x', 'reihen': {'A': gut}}), {})
+
+    def test_messung_nutzt_archivierte_monate(self):
+        titel, kurse, reihen, branchen = welt(n_monate=59)
+        # Kurse um 14 Monate kürzen: ohne Archiv zu kurz (44 Renditen), mit Archiv wieder 58.
+        archiv = {}
+        for tk, r in kurse.items():
+            voll = T.renditen(r['punkte'])
+            archiv[tk] = {'inputSymbol': tk, 'currency': r['currency'], 'renditen': [[m, voll[m]] for m in sorted(voll)]}
+            r['punkte'] = r['punkte'][-45:] if tk != 'KURZ' else r['punkte']
+        with tempfile.TemporaryDirectory() as tmp:
+            d, w = schreiben(tmp, titel, kurse, reihen, branchen)
+            ohne = T.bauen(d, w, now=JETZT)
+            aus: dict = {}
+            mit = T.bauen(d, w, now=JETZT, archiv=archiv, archiv_aus=aus)
+        self.assertEqual(ohne['titel']['OEL']['messung']['status'], 'offen')
+        m = mit['titel']['OEL']['messung']
+        self.assertEqual((m['status'], m['schaetz_monate'], m['archiv_monate']), ('ok', 46, 14))
+        self.assertEqual(aus['methode'], T.ARCHIV_METHODE)
+        self.assertEqual(aus['scoreContribution'], 0)
+        self.assertEqual(mit['anzahl']['archiv'], {'fortgeschrieben': 130})
 
 
 if __name__ == '__main__':

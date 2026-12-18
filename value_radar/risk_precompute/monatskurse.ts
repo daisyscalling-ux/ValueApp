@@ -5,10 +5,12 @@
 type Row = Record<string, any>;
 export const MONATSKURSE_METHODE = 'monatsschluss_total_return_v1';
 export const MONATSKURSE_SCHEMA = 1;
-/** Höchstens so viele Monate bleiben gespeichert: 72 Renditen = 60 Schätz- plus 12 Testmonate (Entscheidung 17.12.2026). */
-export const MONATE_MAX = 73;
-/** Jahre, die der Risikolauf für die Monatsschlüsse abruft. Sechs Jahre ergäben nur 70 Renditen (erster Monat unvollständig). */
-export const MONATSKURSE_JAHRE = 7;
+/** Höchstens so viele Monate bleiben gespeichert (5 Jahre). Längere Reihen entstehen im Renditen-Archiv der Messung
+ *  (value_radar/wirtschaft/treiber_messung.py, cf_monatsrenditen_archiv.json). */
+export const MONATE_MAX = 60;
+/** Jahre, die der Risikolauf abruft. Ein Abruf mit 7 Jahren wurde am 18.12.2026 von ROIC mit HTTP 402 abgelehnt;
+ *  deshalb wieder 5 Jahre (Entscheidung des Nutzers vom 18.12.2026). */
+export const MONATSKURSE_JAHRE = 5;
 /** Ein Monat zählt nur mit mindestens so vielen Handelstagen; sonst fehlt er (z. B. Börsengang mitten im Monat). */
 export const MIN_TAGE_JE_MONAT = 10;
 
@@ -39,7 +41,7 @@ export function monatsschluesse(h: Row, inputSymbol: string, now = Date.now()): 
 /** Schneidet eine längere Abrufreihe exakt auf das bisherige Fünfjahresfenster zurück (gleicher Beginn wie riskHistory
  *  mit years=5). Risikokennzahlen, Branchenvergleich und Validierung sehen damit unverändert fünf Jahre. */
 export function aufFuenfJahre(h: Row): Row {
-  if (h?.requestedYears !== MONATSKURSE_JAHRE) return h;
+  if (!(h?.requestedYears > 5)) return h;
   const now = Date.parse(h.retrievedAt);
   if (!Number.isFinite(now)) throw Error('Kurshistorie: Abrufzeit fehlt.');
   const beginn = new Date(now); beginn.setUTCFullYear(beginn.getUTCFullYear() - 5); beginn.setUTCDate(beginn.getUTCDate() + 2);

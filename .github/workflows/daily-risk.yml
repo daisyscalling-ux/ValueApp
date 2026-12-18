@@ -372,6 +372,7 @@ jobs:
             value_radar/daten/cf_sec_cashflow_history.json
             value_radar/daten/cf_wirtschaft_reihen.json
             value_radar/daten/cf_wirtschaft_treiber.json
+            value_radar/daten/cf_monatsrenditen_archiv.json
             value_radar/daten/cf_roic_history.json
             value_radar/daten/cf_history_backfill_balances.json
             value_radar/daten/cf_financial_history.json
@@ -399,6 +400,7 @@ jobs:
           if test -s value_radar/daten/cf_monatskurse.json; then git add value_radar/daten/cf_monatskurse.json; fi
           if test -s value_radar/daten/cf_wirtschaft_reihen.json; then git add value_radar/daten/cf_wirtschaft_reihen.json; fi
           if test -s value_radar/daten/cf_wirtschaft_treiber.json; then git add value_radar/daten/cf_wirtschaft_treiber.json; fi
+          if test -s value_radar/daten/cf_monatsrenditen_archiv.json; then git add value_radar/daten/cf_monatsrenditen_archiv.json; fi
           git diff --cached --quiet && exit 0
           git commit -m 'Risikodaten aktualisiert [skip ci]'
           for attempt in 1 2 3; do

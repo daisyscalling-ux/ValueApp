@@ -230,32 +230,42 @@ Risikolauf nicht an.
   71, 95, 127, 155, 149, 224, 379 Mrd. USD. Offen: Zellstoff (keine Quelle), `ip_us` und `zins_10j_us` (nicht
   abgerufen).
 
-## Längere Kurshistorie für die Monatsschlüsse (17.12.2026)
+## Längere Historie: Renditen-Archiv statt 7 Jahre Kurse (18.12.2026)
 
-- **Anlass:** Entscheidung des Nutzers „Jetzt 46 + 12, später 6 Jahre“. Ziel ist das Fenster 60 + 12.
-- **Rechnung:** 6 Jahre reichen nicht. Der erste Monat ist unvollständig, und aus n Schlüssen entstehen n − 1 Renditen.
-  6 Jahre ergeben deshalb 71 Schlüsse und 70 Renditen, also nur 58 + 12. Für 72 Renditen sind 73 Schlüsse nötig.
-- **Umsetzung:**
-  - Der Risikolauf ruft je Titel 7 Jahre ab (`MONATSKURSE_JAHRE`) und speichert davon die letzten 73 Monatsschlüsse
-    (`MONATE_MAX`).
-  - Es bleibt bei 1 Anfrage je Titel mit 2 Seiten; die Antwort wird etwa 40 % größer.
-- **Risikokennzahlen unverändert:**
-  - `aufFuenfJahre` kürzt die Reihe vor jeder weiteren Verwendung auf genau das bisherige Fenster, also denselben
-    Beginn wie der bisherige Abruf mit 5 Jahren.
-  - Das gilt für Expected Shortfall, größten Rückgang, Volatilität, Branchenvergleich und Validierung.
-  - Gespeichert wird weiter `requestedYears: 5`.
-- **Abfall auf kürzere Fenster:**
-  - Lehnt ROIC 7 Jahre mit HTTP 402 ab, fällt der Abruf auf 5 Jahre zurück, nicht auf 2. Der Lauf merkt sich das für
-    die weiteren Titel.
-  - Die App ruft weiter ohne Angabe ab, also mit 5 Jahren (Rückfall auf 2). Die Worker-Kopie
-    `worker/risk-data.ts` ist in beiden Repos identisch.
-- **Aufbau:** Die Monatsdatei erreicht 73 Monate mit dem nächsten Neuabruf, also im nächsten Tageslauf (Frische
-  18 Stunden). Bis dahin misst `treiber_messung.py` mit dem, was da ist (mindestens 44 + 12).
-- **Tests:** `test-monatskurse.ts`, 10 Prüfungen, darunter:
-  - das Kürzen auf genau 5 Jahre;
-  - der Beginn des Abrufs bei 7 Jahren;
-  - der Rückfall bei 402 von 7 auf 5 Jahre und ohne Angabe von 5 auf 2;
-  - exportRisk speichert 73 Monate, die Risikokennzahlen sehen nur 5 Jahre.
+- **17.12.:** ValueApp#460 stellte den Abruf auf 7 Jahre um, damit die Messung 60 + 12 Monate erreicht. 6 Jahre hätten
+  nur 58 + 12 ergeben.
+- **18.12., Ergebnis im Tageslauf:** ROIC lehnt 7 Jahre ab.
+  - Der Abruf fiel nach HTTP 402 auf 5 Jahre zurück (`historyWindowYears: 5`).
+  - CBOE wurde neu abgerufen und hat weiter 59 Monate ab 2022-01.
+  - Die Risikowerte blieben unverändert: alle 1.628 Historien mit `requestedYears: 5`.
+- **Entscheidung des Nutzers (18.12.): „46 + 12 und selbst fortschreiben“.**
+  - Der Abruf geht zurück auf 5 Jahre (`MONATSKURSE_JAHRE = 5`, `MONATE_MAX = 60`). Damit entfällt die abgelehnte
+    Anfrage je Lauf.
+  - `worker/risk-data.ts` behält die Möglichkeit für 7 Jahre; die App nutzt sie nicht.
+- **Renditen-Archiv** `daten/cf_monatsrenditen_archiv.json` (`monatsrenditen_archiv_v1`, `scoreContribution: 0`),
+  geschrieben von `treiber_messung.py`:
+  - Gespeichert werden abgeschlossene Monatsrenditen (Log, dividendenbereinigt) je Notierung, höchstens 72.
+  - Renditen statt Kursen, weil sich bereinigte Kurse bei jeder Dividende rückwirkend verschieben. Die Rendite eines
+    abgeschlossenen Monats bleibt dagegen gleich.
+  - Neue Werte gewinnen immer. Ältere Monate aus dem Archiv kommen nur dazu, wenn diese drei Bedingungen erfüllt sind:
+    - Notierung und Währung sind gleich;
+    - mindestens 12 gemeinsame Monate liegen vor;
+    - alle gemeinsamen Monate weichen höchstens 0,001 ab.
+    Sonst beginnt das Archiv des Titels neu (Status `widerspruch`, `identitaet_neu`, `ueberlappung_zu_kurz`); es wird
+    nichts angepasst.
+  - Ein ungültiges Archiv wird beim Lesen verworfen.
+  - Titel ohne neuen Abruf behalten ihr Archiv, werden aber ohne gültige aktuelle Reihe nicht gemessen.
+  - Die Messung zeigt `archiv_monate`, also wie viele Monate aus dem Archiv stammen.
+- **Wirkung:** Das Fenster wächst jeden Monat um einen Wert, von 46 + 12 bis 60 + 12, also nach etwa 14 Monaten
+  (Februar 2028). Der Markt als Kontrolle nutzt dieselben Renditen; Monate mit weniger als 100 Titeln zählen nicht.
+- **Verzerrung:**
+  - Firmen, deren Archiv wegen Widerspruch oder neuer Notierung neu beginnt, bleiben länger beim kürzeren Fenster.
+  - Börsengänge erreichen 44 + 12 frühestens nach 57 Monaten und bleiben bis dahin offen; die Richtung kommt dann aus
+    der Branche.
+- **Tests:**
+  - `test_treiber_messung.py`, 7 neue Prüfungen: Fortschreiben, höchstens 72 Monate, Widerspruch, andere Währung oder
+    Notierung, zu kurze Überlappung, ungültiges Archiv, Messung mit Archivmonaten.
+  - `test-monatskurse.ts`: Abruf wieder mit 5 Jahren.
 
 ## Messung je Firma und Richtungssignal (Stufe 1, 17.12.2026)
 
@@ -269,10 +279,11 @@ Skript `wirtschaft/treiber_messung.py`, Datei `daten/cf_wirtschaft_treiber.json`
   - die 1–3 Treiber der Branche;
   - den Dollar als Kontrolle.
   Das sind höchstens 5 Reihen.
-- **Fenster: 46 + 12 Monate, später 6 Jahre.** 5 Jahre Kurse ergeben höchstens 59 Monatsschlüsse und 58 Renditen.
+- **Fenster: 46 + 12 Monate, später länger** (seit 18.12. über das Renditen-Archiv, siehe oben). 5 Jahre Kurse
+  ergeben höchstens 59 Monatsschlüsse und 58 Renditen.
   Die zuvor festgelegte Regel „48 + 12“ war damit nicht erreichbar; das war ein Fehler im eigenen Konzept.
   - Geschätzt wird mit allen Monaten vor den 12 Testmonaten, mindestens 44 und höchstens 60.
-  - Sobald die Kurshistorie 6 Jahre umfasst (eigene PR), gilt automatisch 60 + 12.
+  - Mit dem Renditen-Archiv wächst das Fenster bis 60 + 12 (Abruf mit 7 Jahren lehnte ROIC ab, siehe oben).
   - Statistisch ändern 46 statt 48 Monate wenig: Der Standardfehler steigt um etwa 2 %, der kritische t-Wert bleibt
     bei etwa 2,02. Die eigentliche Grenze ist das kurze Fenster selbst; es enthält meist nur einen Zinszyklus.
 
@@ -338,6 +349,7 @@ Skript `wirtschaft/treiber_messung.py`, Datei `daten/cf_wirtschaft_treiber.json`
 
 ## Offene Punkte
 
-- FRED: Ergebnis des ersten Abrufs aus GitHub Actions prüfen; danach US-Reihen den Treibern zuordnen.
+- FRED: Auch aus GitHub Actions nicht erreichbar (18.12.: TimeoutError bei `ip_us` und `zins_10j_us`). Die US-Reihen
+  bleiben offen; eine andere amtliche Quelle für US-Konjunktur ist noch zu prüfen.
 - Erste echte Messung nach dem nächsten Tageslauf gegen diesen Probelauf prüfen.
 - Anzeige in der App mit erneuter Prüfung unter „Berechnung und Datenqualität“ (eigene PR im Repo `valueapp-cf`).

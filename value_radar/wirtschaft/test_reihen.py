@@ -61,6 +61,76 @@ def sec_datei(jahre=range(2019, 2026), isin_abw=None, abruf='2026-12-11T18:59:12
     return {'method': 'sec-cashflow-history-v1', 'stocks': stocks}
 
 
+def fed_txt(codes=None, bis_jahr=2026, monate_letztes=10):
+    """G.17-Datei wie ip_sa.txt: Kennzeile und Jahreszeilen je Code."""
+    codes = codes or {r['fed_code']: r['fed_label'] for r in R.REIHEN if r['quelle'] == 'fed'}
+    z = []
+    for code, label in codes.items():
+        z.append(f'"{code}: {label}  NAICS=x"')
+        for j in range(2014, bis_jahr + 1):
+            n = monate_letztes if j == bis_jahr else 12
+            z.append(f'"{code}"        {j}' + ''.join(f'   {100 + i:.4f}' for i in range(n)))
+    return ('\n'.join(z) + '\n').encode()
+
+
+def treasury_csv(tage):
+    z = ['Date,"1 Mo","2 Yr","10 Yr"'] + [f'{t[5:7]}/{t[8:10]}/{t[:4]},4.1,{zwei},{zehn}' for t, zwei, zehn in tage]
+    return ('\n'.join(z) + '\n').encode()
+
+
+class Fed(unittest.TestCase):
+    def r(self, code='B50001'):
+        return next(x for x in R.REIHEN if x.get('fed_code') == code)
+
+    def test_liest_reihe_mit_bezeichnung(self):
+        p = R.fed_lesen(fed_txt(), self.r())
+        self.assertEqual(p[0], ['2015-01', 100.0])
+        self.assertEqual(p[-1], ['2026-10', 109.0])
+        self.assertEqual(len(p), 11 * 12 + 10)
+
+    def test_falsche_bezeichnung_bleibt_offen(self):
+        with self.assertRaisesRegex(R.Offen, 'Bezeichnung'):
+            R.fed_lesen(fed_txt({'B50001': 'Consumer goods'}), self.r())
+
+    def test_fehlende_oder_doppelte_kennzeile(self):
+        with self.assertRaisesRegex(R.Offen, 'nicht eindeutig'):
+            R.fed_lesen(fed_txt({'G325': 'Chemical'}), self.r())
+        doppelt = fed_txt({'B50001': 'Total index'}) + b'"B50001: Total index"\n'
+        with self.assertRaisesRegex(R.Offen, 'nicht eindeutig'):
+            R.fed_lesen(doppelt, self.r())
+
+    def test_wert_keine_zahl(self):
+        roh = fed_txt({'B50001': 'Total index'}).replace(b'105.0000', b'NA', 1)
+        with self.assertRaisesRegex(R.Offen, 'keine Zahl'):
+            R.fed_lesen(roh, self.r())
+
+    def test_doppeltes_jahr(self):
+        roh = fed_txt({'B50001': 'Total index'}) + b'"B50001"        2020   1.0\n'
+        with self.assertRaisesRegex(R.Offen, 'doppelter'):
+            R.fed_lesen(roh, self.r())
+
+
+class Treasury(unittest.TestCase):
+    r10 = next(x for x in R.REIHEN if x['id'] == 'zins_10j_us')
+
+    def test_monatsletzter_wert_ohne_laufenden_monat(self):
+        roh = treasury_csv([('2026-12-16', 4.7, 4.9), ('2026-11-28', 4.5, 4.6), ('2026-11-03', 4.4, 4.5),
+                            ('2026-10-31', 4.2, 4.3)])
+        self.assertEqual(R.treasury_lesen(roh, self.r10, JETZT.date()), [['2026-10', 4.3], ['2026-11', 4.6]])
+
+    def test_spalte_fehlt(self):
+        with self.assertRaisesRegex(R.Offen, 'Spalte'):
+            R.treasury_lesen(b'Date,"1 Mo"\n11/28/2026,4.1\n', self.r10, JETZT.date())
+
+    def test_datum_unerwartet(self):
+        with self.assertRaisesRegex(R.Offen, 'Datum'):
+            R.treasury_lesen(b'Date,"10 Yr"\n2026-11-28,4.1\n', self.r10, JETZT.date())
+
+    def test_leerer_wert_zaehlt_nicht(self):
+        roh = b'Date,"10 Yr"\n11/28/2026,\n11/27/2026,4.6\n'
+        self.assertEqual(R.treasury_lesen(roh, self.r10, JETZT.date()), [['2026-11', 4.6]])
+
+
 class Eurostat(unittest.TestCase):
     def test_liest_eindeutige_reihe(self):
         p = monate()
@@ -227,7 +297,7 @@ class Bauen(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def holer(self, aufrufe, fred_fehler=True):
+    def holer(self, aufrufe, fed_fehler=True):
         def holen(url):
             aufrufe.append(url)
             if 'eurostat' in url:
@@ -241,8 +311,12 @@ class Bauen(unittest.TestCase):
                     return ezb_csv(s, r['ezb_einheit'], [(p + '-28', 3.0 if 'SR_10Y' in s else 2.5)
                                                          for p in monate('2026-11')])
                 return ezb_csv(s, r['ezb_einheit'], [(p, 1.1) for p in monate()])
-            if 'fred' in url and fred_fehler:
-                raise urllib.error.URLError('stream reset')
+            if 'federalreserve' in url:
+                if fed_fehler:
+                    raise urllib.error.URLError('stream reset')
+                return fed_txt()
+            if 'treasury' in url:
+                return treasury_csv([(p + '-28', 4.0, 4.5) for p in monate('2026-11')])
             if 'worldbank' in url:
                 raise urllib.error.HTTPError(url, 403, 'Forbidden', {}, None)
             raise AssertionError(url)
@@ -261,10 +335,23 @@ class Bauen(unittest.TestCase):
         self.assertEqual(reihen['oel']['grund'], 'Abruf abgelehnt: HTTP 403')
         self.assertEqual(reihen['zellstoff']['status'], 'offen')
         # Ein abgelehnter Host wird im selben Lauf nicht erneut angefragt.
-        self.assertEqual(sum('fred' in u for u in aufrufe), 1)
+        self.assertEqual(sum('federalreserve' in u for u in aufrufe), 1)
         self.assertEqual(sum('worldbank' in u for u in aufrufe), 1)
-        self.assertEqual(reihen['zins_10j_us']['grund'], 'Abruf fehlgeschlagen: URLError')
+        self.assertEqual(reihen['ip_us_kfz']['grund'], 'Abruf fehlgeschlagen: URLError')
+        self.assertEqual(reihen['ip_us_kfz']['us_zwilling_fuer'], 'ip_eu_kfz')
+        self.assertEqual(reihen['zinskurve_us']['status'], 'ok')
+        self.assertAlmostEqual(reihen['zinskurve_us']['punkte'][-1][1], 0.5)
+        self.assertEqual(reihen['zinskurve_us']['us_zwilling_fuer'], 'zinskurve')
+        self.assertEqual(sum('treasury' in u for u in aufrufe), 1, 'eine Datei für beide Laufzeiten')
         self.assertEqual(erg['anzahl']['ok'] + erg['anzahl']['offen'], len(R.REIHEN))
+
+    def test_us_reihen_aus_der_fed(self):
+        erg = R.bauen(self.daten, holer=self.holer([], fed_fehler=False), now=JETZT)['reihen']
+        for rid in ('ip_us', 'ip_us_elektronik', 'ip_us_kfz', 'ip_us_chemie', 'ip_us_maschinen', 'ip_us_luftfahrt'):
+            self.assertEqual(erg[rid]['status'], 'ok', rid)
+            self.assertEqual(erg[rid]['quelle'], 'fed')
+        self.assertEqual(erg['ip_us']['quelle_code'], 'B50001')
+        self.assertEqual(erg['ip_us']['letzte_periode'], '2026-10')
 
     def test_alter_stand_bleibt_datiert_und_zaehlt_nur_frisch(self):
         frisch = {'takt': 'monatlich', 'bereich': [0.01, 1e6], 'sha256': 'b' * 64,
@@ -282,7 +369,7 @@ class Bauen(unittest.TestCase):
             if 'SR_2Y' in url:
                 raise urllib.error.HTTPError(url, 500, 'x', {}, None)
             return self.holer([])(url)
-        erg = R.bauen(self.daten, holer=holen, now=JETZT, ohne={'fred'})['reihen']
+        erg = R.bauen(self.daten, holer=holen, now=JETZT, ohne={'fed'})['reihen']
         self.assertEqual(erg['zinskurve']['status'], 'offen')
         self.assertIn('zins_2j', erg['zinskurve']['grund'])
 

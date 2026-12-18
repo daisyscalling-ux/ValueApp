@@ -169,6 +169,8 @@ class Bauen(unittest.TestCase):
             branchen = abw['branchen'](branchen)
         if 'titel' in abw:
             titel = abw['titel'](titel)
+        if 'reihen' in abw:
+            reihen = abw['reihen'](reihen)
         erzeugt = abw.get('erzeugt', '2026-12-18T07:40:00+00:00')
         with tempfile.TemporaryDirectory() as tmp:
             d, w = schreiben(tmp, titel, kurse, reihen, branchen, erzeugt)
@@ -193,12 +195,55 @@ class Bauen(unittest.TestCase):
         self.assertEqual(t_oel['messung']['status'], 'nicht_belastbar')
         self.assertEqual(t_oel['richtung_quelle'], 'branche')
 
-    def test_eu_treiber_nicht_fuer_us_titel(self):
+    def test_us_titel_ohne_us_reihe_bleibt_offen(self):
         us = self.lauf()['titel']['USOEL']
         ip = next(x for x in us['treiber'] if x['treiber'] == 'ip_eu')
-        self.assertIn('außerhalb Europas', ip['messung']['grund'])
+        self.assertEqual(ip['reihe'], 'ip_us')
+        self.assertIn('US-Reihe offen', ip['messung']['grund'])
         self.assertIsNone(ip['richtungssignal'])
         self.assertEqual(next(x for x in us['treiber'] if x['treiber'] == 'oel')['messung']['status'], 'belastbar')
+
+    def test_us_zwilling_wird_gemessen_und_gekennzeichnet(self):
+        def mit_us(reihen):
+            ip = reihen['ip_eu']
+            reihen['ip_us'] = dict(ip, id='ip_us', treiber=None, us_zwilling_fuer='ip_eu',
+                                   punkte=[[m, v * 1.01 + (j % 5)] for j, (m, v) in enumerate(ip['punkte'])])
+            return reihen
+        erg = self.lauf(reihen=mit_us)
+        us = erg['titel']['USOEL']
+        ip = next(x for x in us['treiber'] if x['treiber'] == 'ip_eu')
+        self.assertEqual((ip['reihe'], ip['reihe_region']), ('ip_us', 'us'))
+        self.assertIn(ip['messung']['status'], ('belastbar', 'nicht_belastbar'))
+        self.assertEqual(ip['dynamik']['status'], 'ok')
+        self.assertIsNotNone(ip['richtungssignal'])
+        self.assertIn('ip_us', erg['treiber_dynamik'])
+        # Europäischer Titel nutzt weiter die EU-Reihe, ohne Kennzeichnung.
+        eu = next(x for x in erg['titel']['OEL']['treiber'] if x['treiber'] == 'ip_eu')
+        self.assertEqual(eu['reihe'], 'ip_eu')
+        self.assertNotIn('reihe_region', eu)
+
+    def test_japan_bekommt_keinen_us_zwilling(self):
+        def japan(titel):
+            for t in titel:
+                if t['ticker'] == 'USOEL':
+                    t['country'] = 'JP'
+            return titel
+        def mit_us(reihen):
+            reihen['ip_us'] = dict(reihen['ip_eu'], id='ip_us', treiber=None)
+            return reihen
+        us = self.lauf(titel=japan, reihen=mit_us)['titel']['USOEL']
+        ip = next(x for x in us['treiber'] if x['treiber'] == 'ip_eu')
+        self.assertIsNone(ip['reihe'])
+        self.assertIn('außerhalb Europas', ip['messung']['grund'])
+        self.assertIsNone(ip['richtungssignal'])
+
+    def test_reihe_fuer(self):
+        self.assertEqual(T.reihe_fuer('ip_eu_kfz', 'ausserhalb', 'US'), 'ip_us_kfz')
+        self.assertEqual(T.reihe_fuer('zinskurve', 'ausserhalb', 'US'), 'zinskurve_us')
+        self.assertIsNone(T.reihe_fuer('vertrauen_eu', 'ausserhalb', 'US'), 'kein amtlicher Zwilling festgelegt')
+        self.assertIsNone(T.reihe_fuer('ip_eu', 'ausserhalb', 'United States'), 'nur ISO-Code US')
+        self.assertEqual(T.reihe_fuer('ip_eu', 'europa', 'DE'), 'ip_eu')
+        self.assertEqual(T.reihe_fuer('oel', 'ausserhalb', 'JP'), 'oel')
 
     def test_kurze_historie_offen(self):
         kurz = self.lauf()['titel']['KURZ']

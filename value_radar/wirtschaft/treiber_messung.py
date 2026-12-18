@@ -48,11 +48,18 @@ BRANCHEN_METHODE = 'branchen_treiber_v1'
 
 # Reihen, deren Änderung als Differenz gemessen wird (Zinsen, Salden, Raten). Alle anderen als Log-Änderung.
 DIFFERENZ = {'zins_10j', 'zins_2j', 'zinskurve', 'vertrauen_eu', 'inflation_eu', 'kredit_unternehmen',
-             'zins_10j_us'}
+             'zins_10j_us', 'zins_2j_us', 'zinskurve_us'}
 # Reihen, die nur die europäische Wirtschaft beschreiben. Sie gelten nur für Titel aus Europa (Grundsatz: kein Ersatz).
 REGIONAL_EU = {'ip_eu', 'ip_eu_elektronik', 'ip_eu_kfz', 'ip_eu_chemie', 'ip_eu_maschinen', 'ip_eu_luftfahrt',
                'bau_eu', 'einzelhandel_eu', 'vertrauen_eu', 'inflation_eu', 'zins_10j', 'zinskurve',
                'kredit_unternehmen', 'erdgas_eu'}
+# US-Zwilling je europäischer Reihe (seit 18.12.2026, Entscheidung des Nutzers): Für Titel mit Land US gilt die amtliche
+# US-Entsprechung (Federal Reserve G.17, US-Finanzministerium). Gekennzeichnet über „reihe“ und „reihe_region“ je Treiber.
+# Übrige europäische Reihen (Verbraucher, Bau, Inflation, Kredit, Einzelhandel, Erdgas) bleiben für US-Titel offen.
+US_ZWILLING = {'ip_eu': 'ip_us', 'ip_eu_elektronik': 'ip_us_elektronik', 'ip_eu_kfz': 'ip_us_kfz',
+               'ip_eu_chemie': 'ip_us_chemie', 'ip_eu_maschinen': 'ip_us_maschinen',
+               'ip_eu_luftfahrt': 'ip_us_luftfahrt', 'zins_10j': 'zins_10j_us', 'zinskurve': 'zinskurve_us'}
+US_LAENDER = {'US'}
 DOLLAR = 'usd_eur'
 # Länder als ISO-3166-Code wie in cf_universum.json: EU27 plus Vereinigtes Königreich, Schweiz, Norwegen, Island,
 # Liechtenstein. Diese Volkswirtschaften sind eng mit dem EU-Binnenmarkt verflochten.
@@ -60,6 +67,15 @@ EUROPA = {
     'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT',
     'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'GB', 'CH', 'NO', 'IS', 'LI',
 }
+
+
+def reihe_fuer(tid: str, region: str, land: str | None) -> str | None:
+    """Welche Reihe für einen Treiber gilt: die eigene, der US-Zwilling oder keine (None, bleibt offen)."""
+    if tid not in REGIONAL_EU or region == 'europa':
+        return tid
+    if land in US_LAENDER and tid in US_ZWILLING:
+        return US_ZWILLING[tid]
+    return None
 
 
 def notierung(t: dict) -> str:
@@ -356,7 +372,8 @@ def bauen(daten: Path, wirtschaft: Path, now: dt.datetime | None = None, archiv:
         global_grund = global_grund or 'Monatskurse mit unbekannter Methode'
     reihen = {k: v for k, v in (reihen_datei.get('reihen') or {}).items() if v.get('status') == 'ok'}
 
-    dyn = {k: dynamik(v) for k, v in reihen.items() if v.get('treiber')}
+    zwillinge = set(US_ZWILLING.values())
+    dyn = {k: dynamik(v) for k, v in reihen.items() if v.get('treiber') or k in zwillinge}
     aend = {k: aenderungen(v) for k, v in reihen.items() if v['takt'] == 'monatlich'}
 
     # Renditen aller geprüften Titel; Grundlage für Markt und Messung
@@ -417,17 +434,19 @@ def bauen(daten: Path, wirtschaft: Path, now: dt.datetime | None = None, archiv:
         zaehl['mit_treiber'] += 1
 
         nutzbar, offen = {}, {}
+        reihe_von = {z['treiber']: reihe_fuer(z['treiber'], region, t.get('country')) for z in zuordnung['treiber']}
         for z in zuordnung['treiber']:
             tid = z['treiber']
-            if tid in REGIONAL_EU and region != 'europa':
+            rid = reihe_von[tid]
+            if rid is None:
                 offen[tid] = 'Treiber beschreibt Europa, Titel außerhalb Europas; keine Ersatzreihe'
-            elif tid not in reihen:
-                offen[tid] = 'Treiberreihe offen: ' + str(((reihen_datei.get('reihen') or {}).get(tid) or {})
-                                                         .get('grund') or 'fehlt')
-            elif reihen[tid]['takt'] != 'monatlich':
+            elif rid not in reihen:
+                offen[tid] = (('US-Reihe offen: ' if rid != tid else 'Treiberreihe offen: ')
+                              + str(((reihen_datei.get('reihen') or {}).get(rid) or {}).get('grund') or 'fehlt'))
+            elif reihen[rid]['takt'] != 'monatlich':
                 offen[tid] = 'Jahresreihe, in der Monatsmessung nicht nutzbar'
             else:
-                nutzbar[tid] = aend[tid]
+                nutzbar[rid] = aend[rid]
         kontrolle = {}
         if DOLLAR in aend and DOLLAR not in nutzbar:
             kontrolle[DOLLAR] = aend[DOLLAR]
@@ -455,11 +474,12 @@ def bauen(daten: Path, wirtschaft: Path, now: dt.datetime | None = None, archiv:
 
         for z in zuordnung['treiber']:
             tid = z['treiber']
-            m = (messung.get('treiber') or {}).get(tid) if messung.get('status') == 'ok' else None
+            rid = reihe_von[tid]
+            m = (messung.get('treiber') or {}).get(rid) if messung.get('status') == 'ok' and rid else None
             gemessen = (m or {}).get('richtung_gemessen')
             richtung = gemessen or z.get('richtung')
-            d = dyn.get(tid) or {'status': 'offen', 'grund': offen.get(tid) or 'Treiberreihe offen'}
-            if tid in offen and tid in REGIONAL_EU and region != 'europa':
+            d = (dyn.get(rid) if rid else None) or {'status': 'offen', 'grund': offen.get(tid) or 'Treiberreihe offen'}
+            if rid is None:
                 d = {'status': 'offen', 'grund': offen[tid]}
             sig = signal(d, richtung)
             if m and m['status'] == 'belastbar':
@@ -467,7 +487,8 @@ def bauen(daten: Path, wirtschaft: Path, now: dt.datetime | None = None, archiv:
             if sig:
                 zaehl['signale'] += 1
             eintrag['treiber'].append({
-                'treiber': tid, 'richtung_branche': z.get('richtung'),
+                'treiber': tid, 'reihe': rid, **({'reihe_region': 'us'} if rid and rid != tid else {}),
+                'richtung_branche': z.get('richtung'),
                 'messung': m or {'status': 'offen', 'grund': offen.get(tid) or messung.get('grund')},
                 'widerspruch_zur_branche': bool(gemessen and gemessen != z.get('richtung')),
                 'richtung_quelle': 'messung' if gemessen else 'branche',

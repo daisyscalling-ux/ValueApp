@@ -180,11 +180,9 @@ Datei: `wirtschaft/branchen_treiber.json` (`branchen_treiber_v1`). Vom Nutzer ge
   Rechenzentrumsbau).
 - Der Dollar ist keinem Branchenwert zugeordnet. Die Währungsabhängigkeit hängt am Absatzmarkt der einzelnen Firma und
   wird deshalb nur je Firma gemessen (1a).
-- **Grenze:** Alle Konjunkturreihen sind europäisch. Für 528 US-Titel fehlen US-Reihen (Industrieproduktion, Bau,
-  Einzelhandel), bis FRED aus GitHub Actions geprüft ist. Für 225 japanische Titel ist noch keine Quelle geprüft
-  (e-Stat/METI). Bis dahin bekommen US-Titel nur Treiber, die nicht
-  regional sind: Cloud-Investitionen und Rohstoffpreise. Europäische Reihen werden nicht als Ersatz für US- oder
-  japanische Firmen genutzt.
+- **Grenze:** Die Konjunkturreihen der Zuordnung sind europäisch. Seit 18.12.2026 gilt für US-Titel bei acht davon
+  der amtliche US-Zwilling (Abschnitt „US-Reihen als Zwilling“). Für 225 japanische Titel ist noch keine Quelle
+  geprüft (e-Stat/METI). Europäische Reihen werden nicht als Ersatz für US- oder japanische Firmen genutzt.
 - Die Richtung „+/−“ ist eine Erwartung. Ist die Messung je Firma belastbar, gilt sie vor der Branche.
 
 ## Wirtschaftsreihen (Stufe 1, Datengrundlage, 17.12.2026)
@@ -216,8 +214,8 @@ Risikolauf nicht an.
 - **Agrar und Dünger:** Weltbank-Indizes „Grains“ und „Fertilizers“ (2010=100).
 - **Zellstoff bleibt offen:** Das Pink Sheet hat keinen Zellstoffpreis. Der Holzindex (Stämme, Schnittholz) ist kein
   gleichwertiger Ersatz.
-- **FRED-Test:** `ip_us` (INDPRO) und `zins_10j_us` (DGS10), noch keinem Treiber zugeordnet. Ein Abruf je Lauf aus
-  GitHub Actions; scheitert er, bleiben beide offen mit Grund. Von hier aus wird FRED nicht angefragt.
+- **FRED-Test (bis 18.12.2026):** aus GitHub Actions nicht erreichbar (TimeoutError). Ersetzt durch die amtlichen
+  Primärquellen, siehe Abschnitt „US-Reihen als Zwilling“.
 - **Grenzen:** Eurostat-Kennzeichen wie „vorläufig“ werden nicht übernommen. AMZN meldet seine Investitionen unter
   einem breiteren Posten (`PaymentsToAcquireProductiveAssets`) als die anderen vier. Die Lizenz des Pink Sheet ist
   nicht einzeln bestätigt; die Weltbank-Seite verweist auf ihre Nutzungsbedingungen und auf CC BY.
@@ -387,9 +385,72 @@ GBP“). Pence sind eine Einheit des Pfunds, keine andere Notierung; das Projekt
 - Britische Treffer: Versorger NG, SVT und UU negativ zur Rendite, plausibel; Goldminen EDV und HOC positiv zu Gold.
 - Archiv: 1.214 fortgeschrieben, 112 neu, 4 neu begonnen wegen zu kurzer Überlappung.
 
+## US-Reihen als Zwilling europäischer Treiber (18.12.2026)
+
+**Entscheidung des Nutzers:** „US-Zwilling je Treiber“. Für Titel mit Land `US` gilt statt einer europäischen Reihe
+die amtliche US-Entsprechung. Die Alternativen „nur Gesamtgrößen“ und „nur als Kontext laden“ wurden nicht gewählt.
+
+**Quellen** (je Lauf ein Abruf je Datei, Werke der US-Bundesregierung):
+
+| Quelle | Datei | Reihen |
+|---|---|---|
+| Federal Reserve, G.17 | `releases/g17/Current/ipdisk/ip_sa.txt` | Industrieproduktion, saisonbereinigt, 2017=100 |
+| US-Finanzministerium | Daily Treasury Par Yield Curve, CSV aller Jahre | Rendite 2 und 10 Jahre |
+
+**Zuordnung** (`US_ZWILLING` in `treiber_messung.py`, gleich `WT_US_ZWILLING` in der App):
+
+| Europäischer Treiber | US-Reihe | Code |
+|---|---|---|
+| `ip_eu` | `ip_us` Industrieproduktion gesamt | G.17 B50001 |
+| `ip_eu_elektronik` | `ip_us_elektronik` Computer und Elektronik | G.17 G334 |
+| `ip_eu_kfz` | `ip_us_kfz` Kraftfahrzeuge und Teile | G.17 G3361T3 |
+| `ip_eu_chemie` | `ip_us_chemie` Chemie | G.17 G325 |
+| `ip_eu_maschinen` | `ip_us_maschinen` Maschinenbau | G.17 G333 |
+| `ip_eu_luftfahrt` | `ip_us_luftfahrt` Luft- und Raumfahrt, übrige Fahrzeuge | G.17 G3364T9 |
+| `zins_10j` | `zins_10j_us` | Treasury „10 Yr“, Monatsletzter |
+| `zinskurve` | `zinskurve_us` = 10 J − 2 J | Treasury „10 Yr“ − „2 Yr“ |
+
+**Regeln**
+- Identität der Quelle: G.17-Reihe nur mit genau einer Kennzeile und passender Bezeichnung; Treasury-Spalte über den
+  Namen. Sonst bleibt die Reihe offen. Frische, Wertebereich und Mindestlänge wie die übrigen Monatsreihen (75 Tage).
+- Jeder Treiber trägt `reihe` (die tatsächlich genutzte Reihe). Ein US-Zwilling trägt zusätzlich `reihe_region: "us"`;
+  die App zeigt „(USA: …)“ und einen Satz unter „Berechnung und Datenqualität“.
+- Kein Zwilling für Verbrauchervertrauen, Bau, Inflation, Einzelhandel, Unternehmenskredite und Erdgas Europa; diese
+  bleiben für US-Titel offen. Japan (225 Titel) bekommt keine US-Reihe; die Quelle dort ist noch offen.
+- Nur der ISO-Code `US` zählt. 2 Titel tragen „United States“ im Universum und bleiben ohne Zwilling (Identität vor
+  Inhalt); das Landfeld ist ein eigener Befund.
+- Die App prüft die Zuordnung nach (`wtReiheFuer`): falscher Zwilling, EU-Reihe für einen US-Titel, Zwilling für
+  Japan oder fehlende Kennzeichnung halten den Treiber offen.
+
+**Probelauf** (Kopie von main, Reihen vom 18.12., US-Dateien von hier einmal abgerufen, gleiche Kurse und Archiv):
+
+| | main | mit US-Zwilling |
+|---|---|---|
+| Titel gemessen | 658 | 918 |
+| belastbare Abhängigkeiten | 65 | 101 |
+| Richtungssignale | 1.150 | 1.513 |
+| US-Titel gemessen | 90 | 350 |
+| US-Titel ohne Signal | 376 | 130 |
+
+- Nicht-US-Titel: 0 von 814 geändert.
+- US-Treiber über Zwilling: 363. 36 belastbar, 310 nicht belastbar, 17 offen (Kurshistorie fehlt oder zu kurz).
+  Quote 10,4 % der Prüfungen gegen 3,3 % Fehlalarm in der Simulation.
+- Plausibel: gegen die 10-jährige Rendite belastbar negativ RKT (Hypotheken, t −5,5), FICO, REITs (AMT, O, SBAC, INVH,
+  VICI, CCI, MAA, CPT, PSA, UDR, EXR), Hausbauer (LEN, DHI, PHM, NVR), VZ, TMUS, Versorger (ATO, AWK, LNT).
+  Positiv zur Luftfahrtproduktion: HII.
+- Banken gegen die US-Zinskurve: kein Treffer (26 Prüfungen), wie in Europa.
+- **Auffällig:** 7 Titel hängen belastbar *negativ* an der Industrieproduktion (IR, PNR, GWW, FERG, BNY, OMC, FTV),
+  entgegen der Branchenrichtung „+“. Sie sind als Widerspruch gekennzeichnet; es gilt die gemessene Richtung. Eine
+  ökonomische Erklärung fehlt; Scheinzusammenhang ist möglich (Schätzfenster 2022–2025 mit Zinsschock). Beobachten.
+- Treiberrichtung November 2026: US-Rendite 10 J steigt (z 1,04) → für zinssensible Titel Gegenwind (108 Signale
+  „weniger“); Industrieproduktion in allen Teilreihen „gleich“.
+- **Verzerrung:** US-Titel bekommen jetzt mehr Signale als japanische. Das betrifft nur die Abdeckung, nicht die
+  Richtung; Kontext ohne Score-Beitrag.
+
 ## Offene Punkte
 
-- FRED: Auch aus GitHub Actions nicht erreichbar (18.12.: TimeoutError bei `ip_us` und `zins_10j_us`). Die US-Reihen
-  bleiben offen; eine andere amtliche Quelle für US-Konjunktur ist noch zu prüfen.
+- US-Reihen: ersetzt durch Federal Reserve G.17 und US-Finanzministerium (siehe oben). Erreichbarkeit aus GitHub
+  Actions im ersten Lauf prüfen. Weitere US-Zwillinge (Verbraucher, Bau, Einzelhandel, Inflation) noch offen.
+- Japan: Quelle für 225 Titel noch offen (e-Stat/METI).
 - Erste echte Messung nach dem nächsten Tageslauf gegen diesen Probelauf prüfen.
 - Anzeige in der App mit erneuter Prüfung unter „Berechnung und Datenqualität“ (eigene PR im Repo `valueapp-cf`).

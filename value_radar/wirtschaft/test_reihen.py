@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import reihen as R  # noqa: E402
 
 JETZT = dt.datetime(2026, 12, 17, 22, 0, tzinfo=dt.timezone.utc)
+HEUTE = JETZT.date()
 IP = next(r for r in R.REIHEN if r['id'] == 'ip_eu')
 ZINS = next(r for r in R.REIHEN if r['id'] == 'zins_10j')
 KREDIT = next(r for r in R.REIHEN if r['id'] == 'kredit_unternehmen')
@@ -145,11 +146,18 @@ def reihe(rid):
 
 
 class Bls(unittest.TestCase):
-    def test_urls_je_zehn_jahre(self):
-        urls = R.bls_urls(reihe('cpi_us'), dt.date(2026, 12, 18))
-        self.assertEqual(len(urls), 2)
-        self.assertIn('CUUR0000SA0?startyear=2014&endyear=2023', urls[0])
-        self.assertIn('startyear=2024&endyear=2026', urls[1])
+    def test_zeitraeume_je_zehn_jahre_per_post(self):
+        z = R.bls_zeitraeume(reihe('cpi_us'), dt.date(2026, 12, 18))
+        self.assertEqual(z, [(2014, 2023), (2024, 2026)])
+        self.assertEqual(json.loads(R.bls_koerper(reihe('cpi_us'), 2014, 2023)),
+                         {'seriesid': ['CUUR0000SA0'], 'startyear': '2014', 'endyear': '2023'})
+
+    def test_zeitraum_nicht_beachtet(self):
+        # Eigener Fehler bis 18.12.2026: Per GET übergeht die API den Zeitraum und liefert die letzten 3 Jahre.
+        r = reihe('cpi_us')
+        letzte = bls_json(r['bls_reihe'], [(m, 300.0) for m in monate('2026-11', 35)])
+        with self.assertRaisesRegex(R.Offen, 'außerhalb des angefragten Zeitraums 2014–2023'):
+            R.bls_lesen([letzte, letzte], r, [(2014, 2023), (2024, 2026)])
 
     def test_zwei_antworten_werden_zusammengefuehrt(self):
         r = reihe('cpi_us')
@@ -181,20 +189,25 @@ class Umich(unittest.TestCase):
     R_ = reihe('vertrauen_us')
 
     def test_liest_monate(self):
-        p = R.umich_lesen(umich_csv([('2014-12', 90.0), ('2015-01', 98.1), ('2026-11', 51.5)]), self.R_)
+        p = R.umich_lesen(umich_csv([('2014-12', 90.0), ('2015-01', 98.1), ('2026-11', 51.5)]), self.R_, HEUTE)
         self.assertEqual(p, [['2015-01', 98.1], ['2026-11', 51.5]])
+
+    def test_laufender_monat_faellt_weg(self):
+        # Eigener Fehler bis 18.12.2026: der vorläufige Dezemberwert machte die ganze Reihe offen.
+        p = R.umich_lesen(umich_csv([('2026-11', 51.5), ('2026-12', 53.3)]), self.R_, HEUTE)
+        self.assertEqual(p, [['2026-11', 51.5]])
 
     def test_falscher_kopf(self):
         with self.assertRaisesRegex(R.Offen, 'Kopf'):
-            R.umich_lesen(umich_csv([('2015-01', 98.1)], kopf='Month,YYYY,ICC'), self.R_)
+            R.umich_lesen(umich_csv([('2015-01', 98.1)], kopf='Month,YYYY,ICC'), self.R_, HEUTE)
 
     def test_unbekannter_monat(self):
         with self.assertRaisesRegex(R.Offen, 'Zeile'):
-            R.umich_lesen(b'Month,YYYY,ICS_ALL\nJanuar,2015,98\n', self.R_)
+            R.umich_lesen(b'Month,YYYY,ICS_ALL\nJanuar,2015,98\n', self.R_, HEUTE)
 
     def test_doppelt(self):
         with self.assertRaisesRegex(R.Offen, 'doppelter'):
-            R.umich_lesen(umich_csv([('2015-01', 98.1), ('2015-01', 97.0)]), self.R_)
+            R.umich_lesen(umich_csv([('2015-01', 98.1), ('2015-01', 97.0)]), self.R_, HEUTE)
 
 
 class CensusMrts(unittest.TestCase):
@@ -504,7 +517,7 @@ class Bauen(unittest.TestCase):
         self.tmp.cleanup()
 
     def holer(self, aufrufe, fed_fehler=True, bls_status='REQUEST_SUCCEEDED'):
-        def holen(url):
+        def holen(url, daten=None):
             aufrufe.append(url)
             if 'eurostat' in url:
                 r = next(x for x in R.REIHEN if x['quelle'] == 'eurostat' and R.eurostat_url(x) == url)
@@ -528,13 +541,14 @@ class Bauen(unittest.TestCase):
             if 'worldbank' in url:
                 raise urllib.error.HTTPError(url, 403, 'Forbidden', {}, None)
             if 'api.bls.gov' in url:
-                sid = url.split('/data/')[1].split('?')[0]
-                von, bis = int(url.split('startyear=')[1][:4]), int(url.split('endyear=')[1][:4])
+                self.assertIsNotNone(daten, 'BLS nur per POST')
+                k = json.loads(daten)
+                sid, von, bis = k['seriesid'][0], int(k['startyear']), int(k['endyear'])
                 alle = monate('2026-11', 156)
                 return bls_json(sid, [(m, 250.0 + alle.index(m) * 0.5) for m in alle if von <= int(m[:4]) <= bis],
                                 status=bls_status)
             if 'umich' in url:
-                return umich_csv([(m, 70.0) for m in monate('2026-11', 150)])
+                return umich_csv([(m, 70.0) for m in monate('2026-12', 150)])
             if 'census' in url:
                 return mrts_xlsx()
             raise AssertionError(url)
@@ -583,6 +597,7 @@ class Bauen(unittest.TestCase):
             self.assertNotIn('us_zwilling_fuer', erg[rid], 'noch kein Zwilling')
             self.assertEqual(erg[rid]['zwilling_spaeter_fuer'], eu)
         self.assertIn('Baumaterial statt Bauleistung', erg['bau_us']['hinweis'])
+        self.assertEqual(erg['vertrauen_us']['letzte_periode'], '2026-11', 'laufender Monat (vorläufig) fällt weg')
         self.assertEqual(erg['einzelhandel_us']['abgeleitet_aus'], ['einzelhandel_us_nominal', 'cpi_us_sa'])
         self.assertEqual(erg['inflation_us']['abgeleitet_aus'], ['cpi_us'])
         self.assertEqual(erg['inflation_us']['erste_periode'], '2015-01', 'Vorjahr aus dem Baustein ab 2014')
@@ -613,10 +628,10 @@ class Bauen(unittest.TestCase):
         self.assertIn('Tage alt', erg['gold']['grund'])
 
     def test_baustein_offen_haelt_ableitung_offen(self):
-        def holen(url):
+        def holen(url, daten=None):
             if 'SR_2Y' in url:
                 raise urllib.error.HTTPError(url, 500, 'x', {}, None)
-            return self.holer([])(url)
+            return self.holer([])(url, daten)
         erg = R.bauen(self.daten, holer=holen, now=JETZT, ohne={'fed'})['reihen']
         self.assertEqual(erg['zinskurve']['status'], 'offen')
         self.assertIn('zins_2j', erg['zinskurve']['grund'])

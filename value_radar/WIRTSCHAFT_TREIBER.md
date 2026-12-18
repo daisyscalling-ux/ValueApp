@@ -550,11 +550,37 @@ die amtliche US-Entsprechung. Die Alternativen „nur Gesamtgrößen“ und „n
 - Die App muss zuerst deployt werden: Die alte App verwirft 174 Treiber der neuen Datei („Zugeordnete Reihe weicht ab“).
   Die neue App nimmt eine Datei ohne den neuen Zwilling nur als offenen Treiber an.
 
+**Prüfung nach dem Tageslauf** (daily-risk 18.12.2026, 16:30 UTC). Zwei eigene Fehler:
+
+1. **BLS per GET:** Der Zeitraum wurde als GET-Parameter übergeben. Die API übergeht ihn dort und liefert die letzten
+   3 Jahre. Beide Abfragen je Reihe waren gleich, deshalb „doppelte Periode“; CPI, Inflation und realer Einzelhandel
+   blieben offen. Vorab getestet hatte ich POST, gebaut dann GET; der Probelauf stellte die Antworten nach und sah den
+   Fehler deshalb nicht.
+   - Behoben: POST mit JSON-Körper.
+   - Neue Prüfung: Jedes Jahr muss im angefragten Zeitraum liegen.
+   - Live-Abruf von hier: `cpi_us` und `cpi_us_sa` 2014-01 bis 2026-11, je 154 Werte (Oktober 2025 fehlt).
+2. **UMich, laufender Monat:** Die Datei enthielt am Lauftag schon den vorläufigen Dezemberwert. Die Reihe wurde als
+   „Letzte Periode liegt in der Zukunft“ verworfen.
+   - Behoben: Der laufende Monat fällt weg, wie bei den Tagesreihen.
+
+Die übrigen Quellen waren aus GitHub Actions erreichbar: Census, Fed H.8, G.17 Baumaterial und Weltbank Henry Hub.
+
+| | Probelauf | Lauf 18.12. | Probelauf mit Korrektur |
+|---|---|---|---|
+| gemessen | 978 | 933 | 978 |
+| belastbar | 109 | 103 | 109 |
+| Signale | 1.687 | 1.616 | 1.687 |
+| US-Titel ohne Signal | 86 | 119 | 86 |
+
+- Die Lücke im Lauf erklärt sich vollständig durch die offene Verbraucherstimmung: 71 Treiber und 71 Signale; 6
+  belastbare Abhängigkeiten.
+- Die App liest die Lauf-Datei mit 0 Abweichungen (1.342 Titel, 1.616 Signale nachgerechnet gleich).
+
 ## Offene Punkte
 
 - US-Zwillinge für Inflation und Einzelhandel: Reihen werden gespeichert. Zuordnung wieder prüfen, wenn das Archiv
   länger ist (etwa Februar 2027). Erreichbarkeit von BLS, UMich, Census und H.8 aus GitHub Actions im ersten Lauf
   prüfen.
 - Japan: Quelle für 225 Titel noch offen (e-Stat/METI).
-- Zweite Stufe nach dem nächsten Tageslauf gegen den Probelauf prüfen (978 / 109 / 1.687).
+- Nach dem nächsten Tageslauf mit der Korrektur gegen den Probelauf prüfen (978 / 109 / 1.687).
 - Anzeige in der App mit erneuter Prüfung unter „Berechnung und Datenqualität“ (eigene PR im Repo `valueapp-cf`).

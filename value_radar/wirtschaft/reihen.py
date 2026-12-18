@@ -219,8 +219,10 @@ def periodenende(periode: str, takt: str) -> dt.date:
     return dt.date(j, m, calendar.monthrange(j, m)[1])
 
 
-def holen(url: str) -> bytes:
-    req = urllib.request.Request(url, headers={'User-Agent': USER_AGENT})
+def holen(url: str, daten: bytes | None = None) -> bytes:
+    """GET, oder POST mit JSON-Körper, wenn daten gesetzt ist (BLS-API: Zeitraum nur per POST)."""
+    kopf = {'User-Agent': USER_AGENT, **({'Content-Type': 'application/json'} if daten is not None else {})}
+    req = urllib.request.Request(url, data=daten, headers=kopf)
     with urllib.request.urlopen(req, timeout=TIMEOUT_S) as resp:
         return resp.read()
 
@@ -366,21 +368,28 @@ def treasury_lesen(roh: bytes, r: dict, heute: dt.date) -> list[list]:
     return _monatsletzte(werte, heute)
 
 
-def bls_urls(r: dict, heute: dt.date) -> list[str]:
+def bls_zeitraeume(r: dict, heute: dt.date) -> list[tuple[int, int]]:
     """Eine Abfrage je 10 Jahre (Grenze der BLS-API v1 ohne Schlüssel), ab dem Startjahr des Bausteins."""
     von = int(r.get('ab', AB_MONAT)[:4])
-    urls = []
+    aus = []
     while von <= heute.year:
         bis = min(von + BLS_JAHRE_JE_ABFRAGE - 1, heute.year)
-        urls.append(BLS + r['bls_reihe'] + '?' + urllib.parse.urlencode({'startyear': von, 'endyear': bis}))
+        aus.append((von, bis))
         von = bis + 1
-    return urls
+    return aus
 
 
-def bls_lesen(antworten: list[bytes], r: dict) -> list[list]:
-    """BLS-API v1: je Antwort genau die erwartete Reihe; nur Monate M01 bis M12 (M13 ist der Jahresdurchschnitt)."""
+def bls_koerper(r: dict, von: int, bis: int) -> bytes:
+    """JSON-Körper für POST. Eigener Fehler bis 18.12.2026: Zeitraum als GET-Parameter übergeben; die API übergeht
+    ihn dort und liefert die letzten 3 Jahre, beide Abfragen waren gleich („doppelte Periode“)."""
+    return json.dumps({'seriesid': [r['bls_reihe']], 'startyear': str(von), 'endyear': str(bis)}).encode()
+
+
+def bls_lesen(antworten: list[bytes], r: dict, zeitraeume: list[tuple[int, int]] | None = None) -> list[list]:
+    """BLS-API v1: je Antwort genau die erwartete Reihe; nur Monate M01 bis M12 (M13 ist der Jahresdurchschnitt).
+    Jedes Jahr muss im angefragten Zeitraum liegen, sonst wurde der Zeitraum nicht beachtet."""
     werte: dict[str, float] = {}
-    for roh in antworten:
+    for i, roh in enumerate(antworten):
         try:
             d = json.loads(roh)
         except ValueError as e:
@@ -394,6 +403,8 @@ def bls_lesen(antworten: list[bytes], r: dict) -> list[list]:
             m = re.fullmatch(r'M(\d{2})', str(x.get('period') or ''))
             if not m or m[1] == '13' or not re.fullmatch(r'\d{4}', str(x.get('year') or '')):
                 continue
+            if zeitraeume and not zeitraeume[i][0] <= int(x['year']) <= zeitraeume[i][1]:
+                raise Offen(f'BLS-Antwort außerhalb des angefragten Zeitraums {zeitraeume[i][0]}–{zeitraeume[i][1]}')
             f = _zahl(x.get('value'))
             if f is None:
                 continue  # z. B. „-“ für einen nicht erhobenen Monat; die Lücke bleibt sichtbar
@@ -406,8 +417,10 @@ def bls_lesen(antworten: list[bytes], r: dict) -> list[list]:
     return [[m, werte[m]] for m in sorted(werte)]
 
 
-def umich_lesen(roh: bytes, r: dict) -> list[list]:
-    """University of Michigan, Datei tbmics.csv: Spalten Month (englischer Name), YYYY und die Indexspalte."""
+def umich_lesen(roh: bytes, r: dict, heute: dt.date) -> list[list]:
+    """University of Michigan, Datei tbmics.csv: Spalten Month (englischer Name), YYYY und die Indexspalte.
+    Der laufende Monat ist ein vorläufiger Wert (Mitte des Monats) und fällt weg. Eigener Fehler bis 18.12.2026: Er
+    wurde übernommen, die Prüfung verwarf die ganze Reihe („Letzte Periode liegt in der Zukunft“)."""
     try:
         zeilen = list(csv.reader(io.StringIO(roh.decode('utf-8-sig'))))
     except (UnicodeDecodeError, csv.Error) as e:
@@ -424,7 +437,7 @@ def umich_lesen(roh: bytes, r: dict) -> list[list]:
         monat = f'{z[1].strip()}-{MONATE_EN[z[0].strip()]:02d}'
         if monat in werte:
             raise Offen('UMich-Reihe mit doppelter Periode')
-        if f is not None and monat >= r.get('ab', AB_MONAT):
+        if f is not None and r.get('ab', AB_MONAT) <= monat < heute.strftime('%Y-%m'):
             werte[monat] = f
     if not werte:
         raise Offen('UMich-Reihe ohne Werte')
@@ -730,22 +743,23 @@ def bauen(daten: Path, holer=holen, now: dt.datetime | None = None, ohne: set[st
     gesperrt: dict[str, str] = {}  # Host → Grund; ein abgelehnter Host wird im Lauf nicht erneut angefragt.
     roh_cache: dict[str, tuple[bytes, str]] = {}
 
-    def abrufen(url: str) -> tuple[bytes, str]:
-        if url in roh_cache:
-            return roh_cache[url]
+    def abrufen(url: str, daten: bytes | None = None) -> tuple[bytes, str]:
+        schluessel = url if daten is None else url + '\n' + daten.decode()
+        if schluessel in roh_cache:
+            return roh_cache[schluessel]
         host = urllib.parse.urlsplit(url).hostname or ''
         if host in gesperrt:
             raise Offen(gesperrt[host])
         try:
-            roh = holer(url)
+            roh = holer(url) if daten is None else holer(url, daten)
         except urllib.error.HTTPError as e:
             gesperrt[host] = f'Abruf abgelehnt: HTTP {e.code}'
             raise Offen(gesperrt[host]) from e
         except Exception as e:  # noqa: BLE001 - Netzfehler halten die Reihe offen
             gesperrt[host] = f'Abruf fehlgeschlagen: {type(e).__name__}'
             raise Offen(gesperrt[host]) from e
-        roh_cache[url] = (roh, hashlib.sha256(roh).hexdigest())
-        return roh_cache[url]
+        roh_cache[schluessel] = (roh, hashlib.sha256(roh).hexdigest())
+        return roh_cache[schluessel]
 
     erg: dict[str, dict] = {}
     wb_reihen = [r for r in REIHEN if r['quelle'] == 'weltbank']
@@ -798,22 +812,22 @@ def bauen(daten: Path, holer=holen, now: dt.datetime | None = None, ohne: set[st
                 sha = hashlib.sha256(''.join(erg[x]['sha256'] for x in teile).encode()).hexdigest()
                 e = _eintrag(r, punkte, None, sha, jetzt, abgeleitet_aus=teile, ableitung=text)
             elif r['quelle'] == 'bls':
-                urls = bls_urls(r, now.date())
-                url = urls[0]
-                antworten = [abrufen(u) for u in urls]
+                url = BLS
+                zeitraeume = bls_zeitraeume(r, now.date())
+                antworten = [abrufen(BLS, bls_koerper(r, von, bis)) for von, bis in zeitraeume]
                 sha = hashlib.sha256(''.join(x[1] for x in antworten).encode()).hexdigest()
                 try:
-                    punkte = bls_lesen([x[0] for x in antworten], r)
+                    punkte = bls_lesen([x[0] for x in antworten], r, zeitraeume)
                 except Offen as ex:
                     if 'nicht ausgeführt' in str(ex):  # Tagesgrenze o. ä.: Host im Lauf nicht erneut anfragen
                         gesperrt[urllib.parse.urlsplit(BLS).hostname or ''] = str(ex)
                     raise
                 e = _eintrag(r, punkte, BLS + r['bls_reihe'], sha, jetzt,
-                             quelle_code=r['bls_reihe'], abfragen=len(urls))
+                             quelle_code=r['bls_reihe'], abfragen=len(zeitraeume))
             elif r['quelle'] == 'umich':
                 url = UMICH
                 roh, sha = abrufen(url)
-                e = _eintrag(r, umich_lesen(roh, r), url, sha, jetzt, quelle_spalte=r['spalte'],
+                e = _eintrag(r, umich_lesen(roh, r, now.date()), url, sha, jetzt, quelle_spalte=r['spalte'],
                              lizenz='Surveys of Consumers, University of Michigan; frei abrufbar, Quellenangabe nötig, '
                              'Bedingungen nicht einzeln bestätigt')
             elif r['quelle'] == 'census':

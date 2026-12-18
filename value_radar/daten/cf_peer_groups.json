@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "method": "issuer-business-groups-v1",
-  "generatedAt": "2026-12-18T03:00:07.746435+00:00",
+  "generatedAt": "2026-12-18T08:38:47.365437+00:00",
   "inputSha256": "118ed6e7ce355651289f00d63fcee6ec55127f4fa5a96b43ca80090619927d79",
   "summary": {
     "inputListings": 1342,
@@ -83765,7 +83765,7 @@
         "label": "Asset Management",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/ROSE.L/profile/",
-        "observedAt": "2026-12-17T04:38:26.573128+00:00",
+        "observedAt": "2026-12-18T08:38:45.855752+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [

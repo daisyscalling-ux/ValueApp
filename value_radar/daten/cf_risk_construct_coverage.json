@@ -2,7 +2,7 @@
  "schema": 1,
  "method": "offline-input-availability-v2",
  "constructVersion": "0.16",
- "generatedAt": "2026-12-18T03:16:47.379530+00:00",
+ "generatedAt": "2026-12-18T08:49:17.624220+00:00",
  "listings": 1342,
  "overallAverageWeight": {
   "filled": 81.5,
@@ -81,11 +81,11 @@
     },
     "Finanzielle Verwundbarkeit": {
      "weight": 25,
-     "filled": 24.8,
-     "missing": 0.2,
+     "filled": 24.81,
+     "missing": 0.19,
      "app_only": 0.0,
      "by_design": 0.0,
-     "filledShareOfMeasurable": 0.992
+     "filledShareOfMeasurable": 0.993
     },
     "Umfeldstress": {
      "weight": 15,
@@ -246,19 +246,6 @@
   },
   {
    "profile": "corporate",
-   "block": "Finanzielle Verwundbarkeit",
-   "metric": "FCFF-Marge",
-   "weight": 10,
-   "missingListings": 19,
-   "filledListings": 1108,
-   "weightedGap": 190,
-   "reasons": {
-    "ROIC liefert keinen FCFF oder Umsatz (TTM)": 18,
-    "Cashflow, Investitionen oder Umsatz fehlen (Näherung über den Ersatzabschluss)": 1
-   }
-  },
-  {
-   "profile": "corporate",
    "block": "Kursrisiko",
    "metric": "Expected Shortfall",
    "weight": 15,
@@ -268,6 +255,19 @@
    "reasons": {
     "Keine Kurshistorie": 11,
     "Weniger als ein Handelsjahr (Neuemission)": 1
+   }
+  },
+  {
+   "profile": "corporate",
+   "block": "Finanzielle Verwundbarkeit",
+   "metric": "FCFF-Marge",
+   "weight": 10,
+   "missingListings": 18,
+   "filledListings": 1109,
+   "weightedGap": 180,
+   "reasons": {
+    "ROIC liefert keinen FCFF oder Umsatz (TTM)": 17,
+    "Cashflow, Investitionen oder Umsatz fehlen (Näherung über den Ersatzabschluss)": 1
    }
   },
   {

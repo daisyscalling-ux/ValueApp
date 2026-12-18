@@ -36,7 +36,12 @@ EUROSTAT = 'https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/
 EZB = 'https://data-api.ecb.europa.eu/service/data/'
 WELTBANK = ('https://thedocs.worldbank.org/en/doc/74e8be41ceb20fa0da750cda2f6b9e4e-0050012026/'
             'related/CMO-Historical-Data-Monthly.xlsx')
-FRED = 'https://fred.stlouisfed.org/graph/fredgraph.csv?id='
+# US-Reihen (seit 18.12.2026, Entscheidung des Nutzers „US-Zwilling je Treiber“): FRED war aus GitHub Actions nicht
+# erreichbar. Stattdessen die amtlichen Primärquellen: Federal Reserve G.17 (Industrieproduktion) und US-Finanzministerium
+# (Renditekurve). Beide sind Werke der US-Bundesregierung.
+FED_G17 = 'https://www.federalreserve.gov/releases/g17/Current/ipdisk/ip_sa.txt'
+TREASURY = ('https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/'
+            'all/all?type=daily_treasury_yield_curve&field_tdr_date_value=all&page&_format=csv')
 
 _IP = {'indic_bt': 'PRD', 's_adj': 'SCA', 'unit': 'I21', 'geo': 'EU27_2020'}
 INDEX = (10.0, 400.0)
@@ -108,12 +113,30 @@ REIHEN: list[dict] = [
               'gleichwertiger Ersatz'},
     {'id': 'ki_capex', 'treiber': 'ki_capex', 'quelle': 'sec', 'name': 'Investitionen der Cloud-Anbieter',
      'takt': 'jaehrlich', 'einheit': 'Mrd. USD je Kalenderjahr des Geschäftsjahresendes', 'bereich': (10.0, 5000.0)},
-    # US-Reihen: einmaliger Test, ob FRED aus GitHub Actions erreichbar ist. Noch keinem Treiber zugeordnet.
-    {'id': 'ip_us', 'treiber': None, 'quelle': 'fred', 'name': 'Industrieproduktion USA (INDPRO)',
-     'takt': 'monatlich', 'einheit': 'Index 2017=100, saisonbereinigt', 'bereich': INDEX, 'fred_id': 'INDPRO'},
-    {'id': 'zins_10j_us', 'treiber': None, 'quelle': 'fred', 'name': 'Rendite 10 Jahre US-Staatsanleihen (DGS10)',
-     'takt': 'monatlich', 'einheit': 'Prozent p. a., Wert am letzten Handelstag des Monats', 'bereich': (-3.0, 20.0),
-     'fred_id': 'DGS10', 'aggregation': 'monatsletzter_wert'},
+    # US-Zwillinge europäischer Treiber; gelten nur für Titel mit Land US (treiber_messung.US_ZWILLING).
+    *[{'id': rid, 'treiber': None, 'us_zwilling_fuer': eu, 'quelle': 'fed', 'name': name, 'takt': 'monatlich',
+       'einheit': 'Index 2017=100, saisonbereinigt', 'bereich': INDEX, 'fed_code': code, 'fed_label': label}
+      for rid, eu, name, code, label in [
+          ('ip_us', 'ip_eu', 'Industrieproduktion USA (B50001)', 'B50001', 'Total index'),
+          ('ip_us_elektronik', 'ip_eu_elektronik', 'Produktion Computer und Elektronik USA (G334)', 'G334',
+           'Computer and electronic product'),
+          ('ip_us_kfz', 'ip_eu_kfz', 'Produktion Kraftfahrzeuge und Teile USA (G3361T3)', 'G3361T3',
+           'Motor vehicles and parts'),
+          ('ip_us_chemie', 'ip_eu_chemie', 'Produktion Chemie USA (G325)', 'G325', 'Chemical'),
+          ('ip_us_maschinen', 'ip_eu_maschinen', 'Produktion Maschinenbau USA (G333)', 'G333', 'Machinery'),
+          ('ip_us_luftfahrt', 'ip_eu_luftfahrt', 'Produktion Luft- und Raumfahrt und übrige Fahrzeuge USA (G3364T9)',
+           'G3364T9', 'Aerospace and miscellaneous transportation eq.')]],
+    {'id': 'zins_10j_us', 'treiber': None, 'us_zwilling_fuer': 'zins_10j', 'quelle': 'treasury',
+     'name': 'Rendite 10 Jahre US-Staatsanleihen (Treasury Par Yield)', 'takt': 'monatlich',
+     'einheit': 'Prozent p. a., Wert am letzten Handelstag des Monats', 'bereich': (-3.0, 20.0),
+     'spalte': '10 Yr', 'aggregation': 'monatsletzter_wert'},
+    {'id': 'zins_2j_us', 'treiber': None, 'quelle': 'treasury',
+     'name': 'Rendite 2 Jahre US-Staatsanleihen (Treasury Par Yield), Baustein der Zinskurve', 'takt': 'monatlich',
+     'einheit': 'Prozent p. a., Wert am letzten Handelstag des Monats', 'bereich': (-3.0, 20.0),
+     'spalte': '2 Yr', 'aggregation': 'monatsletzter_wert'},
+    {'id': 'zinskurve_us', 'treiber': None, 'us_zwilling_fuer': 'zinskurve', 'quelle': 'abgeleitet',
+     'name': 'Zinskurve USA 10 J minus 2 J', 'takt': 'monatlich', 'einheit': 'Prozentpunkte',
+     'bereich': (-10.0, 10.0), 'differenz': ('zins_10j_us', 'zins_2j_us')},
 ]
 
 # Cloud-Anbieter für ki_capex, gebunden an Notierung und ISIN (Grundsatz 3).
@@ -232,23 +255,60 @@ def ezb_lesen(roh: bytes, r: dict, heute: dt.date) -> list[list]:
     return [[t, v] for t, v in sorted(werte)]
 
 
-def fred_lesen(roh: bytes, r: dict, heute: dt.date) -> list[list]:
+def fed_lesen(roh: bytes, r: dict) -> list[list]:
+    """Federal Reserve G.17, Datei ip_sa.txt: Kennzeile „"CODE: Bezeichnung"“, dann Zeilen „"CODE" JAHR 12 Werte“."""
     try:
-        zeilen = list(csv.reader(io.StringIO(roh.decode('utf-8'))))
+        text = roh.decode('utf-8')
+    except UnicodeDecodeError as e:
+        raise Offen('G.17-Datei ist kein lesbarer Text') from e
+    code = r['fed_code']
+    kopf = [z for z in text.splitlines() if z.startswith(f'"{code}:')]
+    if len(kopf) != 1:
+        raise Offen(f'G.17-Reihe {code} nicht eindeutig ({len(kopf)} Kennzeilen)')
+    if not kopf[0][len(code) + 3:].strip().strip('"').startswith(r['fed_label']):
+        raise Offen(f'G.17-Bezeichnung für {code} weicht ab')
+    werte: dict[str, float] = {}
+    for z in text.splitlines():
+        if not z.startswith(f'"{code}" '):
+            continue
+        teile = z.split()
+        if len(teile) < 3 or not re.fullmatch(r'\d{4}', teile[1]) or len(teile) > 14:
+            raise Offen(f'G.17-Zeile für {code} unerwartet')
+        for i, v in enumerate(teile[2:], start=1):
+            f = _zahl(v)
+            if f is None:
+                raise Offen(f'G.17-Wert für {code} keine Zahl')
+            monat = f'{teile[1]}-{i:02d}'
+            if monat in werte:
+                raise Offen(f'G.17-Reihe {code} mit doppelter Periode')
+            if monat >= AB_MONAT:
+                werte[monat] = f
+    if not werte:
+        raise Offen(f'G.17-Reihe {code} ohne Werte')
+    return [[m, werte[m]] for m in sorted(werte)]
+
+
+def treasury_lesen(roh: bytes, r: dict, heute: dt.date) -> list[list]:
+    """US-Finanzministerium, tägliche Par-Yield-Kurve: Spalte nach Name, Datum MM/DD/YYYY; letzter Wert je Monat."""
+    try:
+        zeilen = list(csv.reader(io.StringIO(roh.decode('utf-8-sig'))))
     except (UnicodeDecodeError, csv.Error) as e:
-        raise Offen('FRED-Antwort ist kein lesbares CSV') from e
-    if not zeilen or len(zeilen[0]) != 2 or zeilen[0][1] != r['fred_id']:
-        raise Offen('FRED-Antwort mit unerwartetem Kopf')
+        raise Offen('Treasury-Antwort ist kein lesbares CSV') from e
+    if not zeilen or zeilen[0][:1] != ['Date'] or zeilen[0].count(r['spalte']) != 1:
+        raise Offen(f'Treasury-Kopf ohne eindeutige Spalte {r["spalte"]}')
+    i = zeilen[0].index(r['spalte'])
     werte = []
-    for tag, v in zeilen[1:]:
-        if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', tag):
-            raise Offen('FRED-Datum unerwartet')
-        f = _zahl(v)
+    for z in zeilen[1:]:
+        m = re.fullmatch(r'(\d{2})/(\d{2})/(\d{4})', z[0] if z else '')
+        if not m:
+            raise Offen('Treasury-Datum unerwartet')
+        f = _zahl(z[i]) if i < len(z) and z[i] != '' else None
+        tag = f'{m[3]}-{m[1]}-{m[2]}'
         if f is not None and tag[:7] >= AB_MONAT:
             werte.append((tag, f))
-    if r.get('aggregation') == 'monatsletzter_wert':
-        return _monatsletzte(werte, heute)
-    return [[t[:7], v] for t, v in sorted(werte)]
+    if len({t for t, _ in werte}) != len(werte):
+        raise Offen('Treasury-Reihe mit doppeltem Datum')
+    return _monatsletzte(werte, heute)
 
 
 def weltbank_lesen(roh: bytes, reihen: list[dict]) -> tuple[dict, str]:
@@ -377,6 +437,7 @@ def reihe_pruefen(e: dict, now: dt.datetime) -> str | None:
 def _eintrag(r: dict, punkte: list[list], url: str, sha: str, abgerufen: str, **mehr) -> dict:
     e = {
         'id': r['id'], 'treiber': r['treiber'], 'name': r['name'], 'quelle': r['quelle'], 'quelle_url': url,
+        **({'us_zwilling_fuer': r['us_zwilling_fuer']} if r.get('us_zwilling_fuer') else {}),
         'sha256': sha, 'abgerufen': abgerufen, 'takt': r['takt'], 'einheit': r['einheit'],
         'aggregation': r.get('aggregation', 'wie_quelle'), 'bereich': list(r['bereich']),
         'max_alter_tage': r.get('max_alter_tage', MAX_ALTER_TAGE[r['takt']]), 'punkte': punkte,
@@ -389,6 +450,7 @@ def _eintrag(r: dict, punkte: list[list], url: str, sha: str, abgerufen: str, **
 
 def _offen(r: dict, grund: str, url: str | None = None) -> dict:
     return {'id': r['id'], 'treiber': r['treiber'], 'name': r['name'], 'quelle': r['quelle'],
+            **({'us_zwilling_fuer': r['us_zwilling_fuer']} if r.get('us_zwilling_fuer') else {}),
             'quelle_url': url, 'takt': r['takt'], 'einheit': r.get('einheit'), 'punkte': [],
             'status': 'offen', 'grund': grund}
 
@@ -445,10 +507,14 @@ def bauen(daten: Path, holer=holen, now: dt.datetime | None = None, ohne: set[st
                 url = ezb_url(r)
                 roh, sha = abrufen(url)
                 e = _eintrag(r, ezb_lesen(roh, r, now.date()), url, sha, jetzt)
-            elif r['quelle'] == 'fred':
-                url = FRED + r['fred_id']
+            elif r['quelle'] == 'fed':
+                url = FED_G17
                 roh, sha = abrufen(url)
-                e = _eintrag(r, fred_lesen(roh, r, now.date()), url, sha, jetzt)
+                e = _eintrag(r, fed_lesen(roh, r), url, sha, jetzt, quelle_code=r['fed_code'])
+            elif r['quelle'] == 'treasury':
+                url = TREASURY
+                roh, sha = abrufen(url)
+                e = _eintrag(r, treasury_lesen(roh, r, now.date()), url, sha, jetzt, quelle_spalte=r['spalte'])
             elif r['quelle'] == 'weltbank':
                 url = WELTBANK
                 if isinstance(wb_daten, Offen):

@@ -2,7 +2,7 @@
  "schema": 1,
  "method": "offline-input-availability-v2",
  "constructVersion": "0.16",
- "generatedAt": "2026-12-19T00:58:33.733173+00:00",
+ "generatedAt": "2026-12-19T03:43:15.011900+00:00",
  "listings": 1342,
  "overallAverageWeight": {
   "filled": 81.4,
@@ -109,7 +109,7 @@
      "missing": 0.07,
      "app_only": 10.0,
      "by_design": 0.0,
-     "filledShareOfMeasurable": 0.986
+     "filledShareOfMeasurable": 0.987
     }
    }
   },
@@ -326,18 +326,6 @@
    }
   },
   {
-   "profile": "corporate",
-   "block": "Wettbewerbsanfälligkeit",
-   "metric": "EBITDA-Marge gegenüber Peers",
-   "weight": 5,
-   "missingListings": 16,
-   "filledListings": 1111,
-   "weightedGap": 80,
-   "reasons": {
-    "Eigene EBITDA-Marge oder mindestens drei Peers mit Marge fehlen": 16
-   }
-  },
-  {
    "profile": "bank",
    "block": "Finanzielle Verwundbarkeit",
    "metric": "Kreditqualität",
@@ -347,6 +335,18 @@
    "weightedGap": 75.0,
    "reasons": {
     "Geprüfte Kreditqualität fehlt": 10
+   }
+  },
+  {
+   "profile": "corporate",
+   "block": "Wettbewerbsanfälligkeit",
+   "metric": "EBITDA-Marge gegenüber Peers",
+   "weight": 5,
+   "missingListings": 15,
+   "filledListings": 1112,
+   "weightedGap": 75,
+   "reasons": {
+    "Eigene EBITDA-Marge oder mindestens drei Peers mit Marge fehlen": 15
    }
   },
   {
@@ -411,18 +411,6 @@
    }
   },
   {
-   "profile": "corporate",
-   "block": "Umfeldstress",
-   "metric": "Peer-Stress",
-   "weight": 5,
-   "missingListings": 3,
-   "filledListings": 1124,
-   "weightedGap": 15,
-   "reasons": {
-    "Keine Peers ausgewählt (keine Geschäftsfamilie oder Unterbranche)": 3
-   }
-  },
-  {
    "profile": "specialist_financial",
    "block": "Umfeldstress",
    "metric": "Peer-Stress",
@@ -468,6 +456,18 @@
    "weightedGap": 10,
    "reasons": {
     "Weniger als drei Peers ausgewählt": 2
+   }
+  },
+  {
+   "profile": "corporate",
+   "block": "Umfeldstress",
+   "metric": "Peer-Stress",
+   "weight": 5,
+   "missingListings": 2,
+   "filledListings": 1125,
+   "weightedGap": 10,
+   "reasons": {
+    "Keine Peers ausgewählt (keine Geschäftsfamilie oder Unterbranche)": 2
    }
   },
   {

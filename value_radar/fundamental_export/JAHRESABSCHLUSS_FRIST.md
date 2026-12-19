@@ -128,6 +128,15 @@ Sonst ändert sich kein Titel.
 - Bei IGG ist die Umstellung schwächer belegt: Der Konsens nennt Dezember, und für das laufende Jahr gibt es keinen Vorjahres-EPS. Quartalsdaten fehlen.
 - Extern geprüft ist keiner der beiden Fälle (keine Anfragen an sec.gov aus dem Container).
 
+## Befunde zu den verbleibenden Überfälligen (19.12.2026)
+
+Gemeldet sind nach v3 noch 2 Titel. Beide bleiben ohne Codeänderung; das ist die Entscheidung des Nutzers für SKYD.
+
+| Titel | Befund | Bewertung | Nachprüfen |
+|---|---|---|---|
+| NYSE:SKYD (Skydance, ISIN US69932A2042, CIK 2041610) | Der 10-K für 2025 ging am 25.02.2026 ein (Accession 0002041610-26-000011). Volle Jahre enthält er laut unserer SEC-Reihe (`daten/sec_jahre`) nur für 2023 und 2024. 2025 ist nach der Fusion im August 2025 vermutlich in einen Vorgänger- und einen Nachfolgerzeitraum geteilt; die Regel für ein volles Jahr (330 bis 400 Tage) greift deshalb nicht. Extern nicht geprüft, keine Anfragen an sec.gov aus dem Container. | Kein Verzug der Firma, aber auch kein volles Jahr 2025 in unseren Quellen. Die Meldung „überfällig“ bleibt, bis der 10-K für 2026 kommt (etwa Februar 2027). | März 2027 |
+| OCTV-SDB.ST (Octave Intelligence plc, SEK-Notierung, Berichte in USD) | Quartale bis 30.09.2026 liegen vor, der Jahresabschluss 2025 fehlt bei Yahoo. Keine weitere Notierung im Universum, keine ROIC- oder SEC-Daten. | Echte Lücke in unserer Quelle. „Überfällig“ ist richtig. | mit jedem Lauf |
+
 ## Tests
 - `test_abschluss_frist.py`: 11 Tests (v2 5, v3 4) in `fundamentals-daily`.
 - `tests/abschluss-frist.test.mjs`: 7 Tests (v2 3, v3 2) in `npm test`.

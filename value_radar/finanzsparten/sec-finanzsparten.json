@@ -1,0 +1,41 @@
+{
+ "note": "P17 (19.12.2026): Jahresberichte von Konzernen mit Finanzsparte, deren Investor-Relations-Seiten automatisierte Abrufe ablehnen (GM, Caterpillar, PACCAR, Honda: 403) oder deren Werte nachzuweisen sind (Stellantis). GM Financial: eigener 10-K für das Eigenkapital der Finanzsparte, das der GM-10-K nicht nennt. Quelle für die kuratierten Segmentwerte in src/lib/finanzsparte.ts (captive_finance_segment_v1). Zugangsnummer über data.sec.gov/submissions aus Formular und Berichtsstichtag, eindeutig oder Abbruch.",
+ "filings": [
+  {
+   "label": "gm_10k_2025",
+   "cik": "0001467858",
+   "form": "10-K",
+   "reportDate": "2025-12-31"
+  },
+  {
+   "label": "cat_10k_2025",
+   "cik": "0000018230",
+   "form": "10-K",
+   "reportDate": "2025-12-31"
+  },
+  {
+   "label": "pcar_10k_2025",
+   "cik": "0000075362",
+   "form": "10-K",
+   "reportDate": "2025-12-31"
+  },
+  {
+   "label": "honda_20f_2026",
+   "cik": "0000715153",
+   "form": "20-F",
+   "reportDate": "2026-03-31"
+  },
+  {
+   "label": "stla_20f_2025",
+   "cik": "0001605484",
+   "form": "20-F",
+   "reportDate": "2025-12-31"
+  },
+  {
+   "label": "gmf_10k_2025",
+   "cik": "0000804269",
+   "form": "10-K",
+   "reportDate": "2025-12-31"
+  }
+ ]
+}

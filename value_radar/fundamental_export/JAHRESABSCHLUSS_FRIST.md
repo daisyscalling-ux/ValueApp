@@ -1,4 +1,4 @@
-# Überfällige Jahresabschlüsse (`annual_overdue_120d_v1`)
+# Überfällige Jahresabschlüsse (`annual_overdue_120d_v2`)
 
 Stand: 30.11.2026, Wunsch des Nutzers. Reine Prüfung und Hinweis, `scoreContribution: 0`.
 
@@ -46,5 +46,51 @@ Stand: 30.11.2026, Wunsch des Nutzers. Reine Prüfung und Hinweis, `scoreContrib
 | offen: Geschäftsjahresende unbekannt | 4 |
 | keine Datei | 1 |
 
+## v2: verworfener Jahresblock (19.12.2026, OPL P14, Entscheidung des Nutzers)
+
+**Fehler in v1:**
+- Yahoo-Blöcke werden verworfen, wenn die jüngste Tabelle älter als 460 Tage ist oder der Umsatz fehlt (`annual_diagnostics`).
+- Fehlte dann auch ein gehaltener Block, meldete v1 nur „Jahresabschluss fehlt“.
+- Ein überfälliger Abschluss liegt aber mindestens 365 + 120 = 485 Tage hinter dem alten Stichtag. v1 konnte ihn in diesen Fällen also nie erkennen.
+- Die Meldung „0 überfällig“ (OPL P14, 15.12.) war darum unvollständig.
+
+**Regel v2:**
+
+| Fall | Stichtag | Kennzeichnung | Status |
+|---|---|---|---|
+| gültiger Jahresblock | `annual.end` | `abschluss_quelle: block` (App `abschlussQuelle`) | wie v1 |
+| kein Block, Diagnose `statement_outdated_or_incomplete` ohne gewählten Block, Stichtag gültig und nicht in der Zukunft | `annual_diagnostics.latest_income_table_end` | `abschluss_quelle: diagnose` | `frist_laeuft` oder `ueberfaellig` wie v1 |
+| derselbe Fall, Stichtag passt zum letzten Geschäftsjahr | dieser Stichtag | `diagnose` | `offen`: „Jahresabschluss der Quelle unvollständig“, **nicht** `aktuell` |
+| jede andere Diagnose (`provider_table_empty`, `partial`, fehlend, widersprüchlich) | – | – | `offen`: „Jahresabschluss fehlt“ |
+
+**Verzerrung:**
+- Der Stichtag der Diagnose wird nur genutzt, um Verzug zu erkennen, nie, um einen Titel als aktuell auszuweisen.
+- Ein verworfener Block mit passendem Jahr hieße sonst „aktuell“, obwohl die Bewertung ohne Jahresabschluss rechnet.
+
+**App:**
+- `roic.ts` reicht `annual_diagnostics` in `_je_aktie_quelle` durch (Kopie in der Pipeline identisch).
+- Die Einzelanalyse nennt bei `diagnose` den verworfenen Block und dass die Bewertung ohne Jahresabschluss rechnet. Den Fall „Quelle unvollständig“ zeigt sie gelb.
+
+**Grenze:**
+- Bei einer Umstellung des Geschäftsjahres steht im Konsens schon das neue Ende. Vermutlich ist das bei FERG (Quelle zuletzt Juli) und LSE:IGG (Quelle zuletzt Mai) so; der Konsens nennt jeweils Dezember. Extern geprüft ist das nicht.
+- Diese Titel erscheinen als überfällig, solange die Quelle den Übergangsabschluss nicht liefert.
+- Das ist ein echter Datenrückstand in unserer Quelle, aber nicht unbedingt ein Versäumnis der Firma.
+
+**Messung 19.12.2026** (1.753 Dateien auf main, v1 gegen v2):
+
+| Status | v1 | v2 |
+|---|---|---|
+| aktuell | 1.613 | 1.613 |
+| Frist läuft | 22 | 25 (+ Fast Retailing TSE:9983, OTC:FRCOF, OTC:FRCOY; der Yuho liegt laut EDINET seit 27.11. vor) |
+| überfällig | 0 | 4 (NYSE:FERG, NYSE:SKYD, LSE:IGG, OCTV-SDB.ST) |
+| offen | 118 | 111 |
+
+- Unter den offenen Fällen in v2 sind 5 mit „Quelle unvollständig“: EURONEXT:EXO, MIL:TRN, NYSE:RKT, OSL:SB1NO, STO:TREL_B. In v1 hießen sie „Jahresabschluss fehlt“.
+- Die übrigen offenen Fälle:
+  - 91 ohne Konsens, davon 3 mit dem Stichtag aus der Diagnose (ASX:MBK, COLO-B.CO, TREL-B.ST);
+  - 12 ohne Abschluss;
+  - 3 mit unbekanntem Geschäftsjahresende.
+
 ## Tests
-`test_abschluss_frist.py` (2) in `fundamentals-daily`, `tests/abschluss-frist.test.mjs` (2) in `npm test`.
+- `test_abschluss_frist.py` (7, davon 5 für v2) in `fundamentals-daily`.
+- `tests/abschluss-frist.test.mjs` (5, davon 3 für v2) in `npm test`.

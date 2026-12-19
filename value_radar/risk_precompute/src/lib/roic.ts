@@ -450,6 +450,8 @@ export function bundleLight(raw: RoicRaw): Fund & Record<string, unknown> {
     if (sup && sup.schema === 1 && sup.symbol === raw.resolved_symbol) out._je_aktie_quelle = { per_share: sup.per_share ?? null, estimates: sup.estimates ?? null, share_basis: sup.share_basis ?? null,
       // Eigene Schätzung (seit 28.11.2026): Jahresabschluss und Umsatzkonsens derselben Notierung, geprüft in eigene-schaetzung.ts.
       annual: sup.annual ?? null, revenue_estimates: sup.revenue_estimates ?? null,
+      // Stichtag eines verworfenen Jahresblocks (seit 19.12.2026, annual_overdue_120d_v2), geprüft in abschluss-frist.ts.
+      annual_diagnostics: sup.annual_diagnostics ?? null,
       // Marktreaktion auf Zahlen (seit 29.11.2026), geprüft in marktreaktion.ts.
       marktreaktion: sup.marktreaktion ?? null,
       // Eigene Schätzung je Quartal (seit 30.11.2026), geprüft in quartal-schaetzung.ts.

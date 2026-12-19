@@ -1,4 +1,4 @@
-# Überfällige Jahresabschlüsse (`annual_overdue_120d_v2`)
+# Überfällige Jahresabschlüsse (`annual_overdue_120d_v3`)
 
 Stand: 30.11.2026, Wunsch des Nutzers. Reine Prüfung und Hinweis, `scoreContribution: 0`.
 
@@ -91,6 +91,43 @@ Stand: 30.11.2026, Wunsch des Nutzers. Reine Prüfung und Hinweis, `scoreContrib
   - 12 ohne Abschluss;
   - 3 mit unbekanntem Geschäftsjahresende.
 
+**Prüfung nach dem Lauf** (`fundamentals-daily`, `coverage.json` vom 19.12.2026, 13:32 UTC):
+- Überfällig: 4, wie im Probelauf.
+- Frist läuft: 26 statt 25. Der Unterschied ist NYSE:CCL: Der Konsens sprang am 19.12. um 12:43 UTC auf das Geschäftsjahr 2027 um, das Geschäftsjahr 2026 endete am 30.11. Das ist ein normaler Jahreswechsel und keine Wirkung von v2.
+
+## v3: umgestelltes Geschäftsjahr (19.12.2026, OPL P14, Entscheidung des Nutzers)
+
+**Anlass: FERG.**
+- Ferguson hat das Geschäftsjahr von Juli auf Dezember umgestellt. Die Quartale in den Daten wechseln nach dem 31.10.2025 auf Kalenderquartale (31.03., 30.06.).
+- Yahoo, ROIC und die SEC-Regel (volles Jahr von 330 bis 400 Tagen) kennen als letztes volles Jahr den 31.07.2025.
+- Ein volles Jahr zum 31.12.2025 gibt es nicht, nur einen Übergang von 5 Monaten. Der erste volle Abschluss ist der zum 31.12.2026; der 10-K kommt etwa im Februar oder März 2027.
+- v2 meldete „überfällig“. Das war irreführend; ein Fehler im eigenen Code lag nicht vor.
+
+**Regel v3:** Weicht der Stichtag des letzten Abschlusses um mehr als 20 Tage (`ABSCHLUSS_GJ_TOLERANZ_TAGE`, unabhängig vom Jahr, `tagesabstand_im_jahr`) vom Geschäftsjahresende des Konsenses ab, gilt:
+- Status `offen` mit dem Grund „Geschäftsjahr vermutlich umgestellt (bisher TT.MM., Konsens TT.MM.)“.
+- Der Fall gilt nie als aktuell und nie als überfällig.
+- Das gilt für gültige Blöcke und für den Stichtag aus der Diagnose.
+
+**Verzerrung:**
+- Eine Firma, die umstellt und zugleich wirklich in Verzug ist, erscheint als offen statt als überfällig.
+- Sie bleibt aber sichtbar und wird nie geschönt. Im Text steht, dass sich ein Verzug nicht beurteilen lässt.
+- Ein späteres Ende mit falscher Monatsangabe im Konsens würde ebenso offen. Das ist gewollt: Ein widersprüchlicher Stichtag ist kein Beleg für Verzug.
+
+**Messung 19.12.2026** (1.753 Dateien, v2 gegen v3, gleiche Daten):
+
+| Status | v2 | v3 |
+|---|---|---|
+| aktuell | 1.611 | 1.611 |
+| Frist läuft | 26 | 26 |
+| überfällig | 4 | 2 (NYSE:SKYD, OCTV-SDB.ST) |
+| offen | 112 | 114 (+ FERG 31.07. → 31.12., LSE:IGG 31.05. → 31.12.) |
+
+Sonst ändert sich kein Titel.
+
+**Grenzen:**
+- Bei IGG ist die Umstellung schwächer belegt: Der Konsens nennt Dezember, und für das laufende Jahr gibt es keinen Vorjahres-EPS. Quartalsdaten fehlen.
+- Extern geprüft ist keiner der beiden Fälle (keine Anfragen an sec.gov aus dem Container).
+
 ## Tests
-- `test_abschluss_frist.py` (7, davon 5 für v2) in `fundamentals-daily`.
-- `tests/abschluss-frist.test.mjs` (5, davon 3 für v2) in `npm test`.
+- `test_abschluss_frist.py`: 11 Tests (v2 5, v3 4) in `fundamentals-daily`.
+- `tests/abschluss-frist.test.mjs`: 7 Tests (v2 3, v3 2) in `npm test`.

@@ -798,7 +798,8 @@ def quartal_tabelle(t):
   return {} if frame is None or getattr(frame,'empty',False) else json.loads(frame.to_json(date_format='iso'))
  except Exception:return {}
 
-ABSCHLUSS_FRIST_METHOD='annual_overdue_120d_v2'   # v2 seit 19.12.2026: ohne gueltigen Block zaehlt der Stichtag der Quelle (Diagnose)
+ABSCHLUSS_FRIST_METHOD='annual_overdue_120d_v3'   # v2 seit 19.12.2026: ohne gueltigen Block zaehlt der Stichtag der Quelle (Diagnose);
+                                                   # v3 seit 19.12.2026: abweichender Stichtag-Monat = vermutlich GJ umgestellt, offen
 ABSCHLUSS_FRIST_TAGE=120            # uebliche Frist bis zum Jahresabschluss (SEC 60-90 Tage, EU und Japan meist 90-120)
 ABSCHLUSS_GJ_TOLERANZ_TAGE=20       # 52/53-Wochen-Jahre
 ABSCHLUSS_KONSENS_MAX_ALTER_TAGE=30 # sonst ist das Geschaeftsjahresende unsicher
@@ -816,6 +817,13 @@ def abschluss_stichtag(data,heute):
  try:t=dt.date.fromisoformat(str(d.get('latest_income_table_end') or '')[:10])
  except ValueError:return None,None
  return (t,'diagnose') if t<=heute else (None,None)
+
+def tagesabstand_im_jahr(a,b):
+ """Abstand der Stichtage a und b in Tagen, unabhaengig vom Jahr (31.07. zu 31.12. = 153, 30.12. zu 02.01. = 3)."""
+ def im_jahr(d,y):
+  try:return d.replace(year=y)
+  except ValueError:return d.replace(year=y,day=28)
+ return min(abs((b-im_jahr(a,y)).days) for y in (b.year-1,b.year,b.year+1))
 
 def abschluss_frist(data,heute=None):
  """Ueberfaellige Jahresabschluesse (seit 30.11.2026, Wunsch des Nutzers; gleiche Regeln wie die App,
@@ -839,6 +847,11 @@ def abschluss_frist(data,heute=None):
   # Die Quelle hat das Jahr, der Block wurde aber verworfen: nicht 'aktuell' (die Bewertung hat keinen Abschluss).
   return {**out,'grund':'Jahresabschluss der Quelle unvollstaendig'} if quelle=='diagnose' else {**out,'status':'aktuell'}
  if tage<0:return {**out,'status':'offen','grund':'Geschaeftsjahresende widerspruechlich'}
+ # v3: Liegt der Stichtag des letzten Abschlusses zu einem anderen Zeitpunkt im Jahr als das Geschaeftsjahresende des Konsenses,
+ # wurde das Geschaeftsjahr vermutlich umgestellt (FERG 31.07. -> 31.12.). Ein volles Jahr zum neuen Stichtag gibt es dann oft
+ # noch nicht, nur einen Uebergangszeitraum; 'ueberfaellig' waere irrefuehrend. Offen mit Grund, nie aktuell.
+ if tagesabstand_im_jahr(a,letztes)>ABSCHLUSS_GJ_TOLERANZ_TAGE:
+  return {**out,'grund':f'Geschaeftsjahr vermutlich umgestellt (bisher {a.strftime("%d.%m.")}, Konsens {letztes.strftime("%d.%m.")})'}
  return {**out,'status':'frist_laeuft' if tage<=ABSCHLUSS_FRIST_TAGE else 'ueberfaellig'}
 
 def periodic_table(t,attr):

@@ -2931,3 +2931,34 @@ Konstanten: `KBV_AUSFALL_RAMPE = [0.4, 0.6]`, `KBV_AUSFALL_MIN_TRAGEND = 2`, Fun
 **Verzerrung:** Unter 0,5 hebt v2 gegenüber v1, zwischen 0,5 und 0,6 senkt v2. Die Regel wirkt nur nach oben gegenüber dem Vergleichswert und nur, wenn Ertragswert und EV/EBITDA (beide zur Zyklusmitte) tragen, nie über das Analystenziel. Die Rampe nimmt einen Sprung heraus, sie ist nicht kalibriert.
 
 **Grenze:** Die Herkunftszerlegung (`nach_herkunft`) bezieht sich auf den gewichteten Wert, nicht auf den gemischten; das gilt wie bisher auch bei voller Schutzregel.
+
+## 19.12.2026 · Finanzsparte: Segmentwerte GM, Caterpillar, PACCAR aus SEC-Jahresberichten (P17, ohne Methodenänderung)
+
+**Quelle:** Workflow `sec-finanzsparten` (ValueApp#473) lädt die Jahresberichte mit `SEC_USER_AGENT` aus dem SEC-Archiv. Zwei Läufe ergaben dieselben Prüfsummen (45 Dokumente). Die Werte stehen in `src/lib/finanzsparte.ts`, Kopie aus valueapp-cf.
+
+**Erfasst:** Stichtag 31.12.2025, Prüfung bis 19.12.2027.
+
+| Konzern | Anteil Industriegeschäft am EBITDA / EBIT | Nettoschulden Industrie | Eigenkapital Finanzsparte |
+|---|---|---|---|
+| GM | 69,7 % / 79,6 % | −5,45 Mrd $ | 13,81 Mrd $ |
+| Caterpillar | 92,3 % / 97,6 % | 1,66 Mrd $ | 4,84 Mrd $ |
+| PACCAR | 76,1 % / 83,6 % | −9,25 Mrd $ | 5,62 Mrd $ |
+
+- Die Nettoschulden sind aus den Segmentbilanzen abgeleitet; die Herleitung steht in `nettoschulden_abgeleitet`.
+- GM: Das Eigenkapital von GM Financial (15,81 Mrd $) stammt aus dessen eigenem 10-K; davon sind 2,0 Mrd $ Vorzugsaktien Dritter abgezogen.
+
+**Nicht erfasst, Grund jetzt in der App** (`segment_offen`): Honda, Stellantis, Porsche, Renault, Iveco, Yamaha, Volvo.
+- Honda: Das Industrie-EBITDA im Geschäftsjahr bis 3/2026 beträgt 0,1 % des Konzerns.
+- Stellantis: Das Kennzahlen-EBITDA ist negativ.
+
+**Probelauf** (1.342 Titel, Eingaben 18.12., alter gegen neuen Build):
+- Fair Value unverändert. Es gibt nur das bekannte Rauschen von ≤ 0,04 bei 7 Yen-Titeln, das auch zwischen zwei Läufen des alten Builds auftritt.
+- Gültige Industrie-Bewertung (Kontext, `scoreContribution 0`): 5 → 7 Konzerne, neu sind CAT und PCAR.
+- Bei allen 18 Konzernen ändert sich nur der Text von `fv_industrie`.
+
+**Offen** (4 der 11 Konzerne mit Segmentwerten):
+- GM und Deere: Der SEC-Abschluss (companyfacts) liefert kein EBITDA, `applySupplement` entfernt das Anbieter-EBITDA. Damit fehlt der Abgleich 0,5–2,0.
+- Ford: Abgleich 5,54 × (bestand schon vorher).
+- Nissan: Industrieanteil 1 %.
+
+**Verzerrung:** Keine Wirkung auf Score oder Fair Value. Die Auswahl hängt davon ab, welcher Bericht abrufbar ist; das sind vor allem US-Firmen. Darum zeigt die App bei den übrigen Konzernen den Grund, nicht eine Schätzung.

@@ -869,7 +869,7 @@ export function industrieWerte(fund: Fund): IndustrieWerte | null {
   const sg = fs.segment;
   if (!sg) return { ok: false, grund: `${fs.segment_grund ?? "Segmentwerte der Finanzsparte fehlen"}; Nettoschulden enthalten das Finanzierungsgeschäft (${fs.sparte})` };
   const eb = fund.ebitda;
-  if (!eb || eb <= 0) return { ok: false, grund: "EBITDA fehlt oder ≤ 0" };
+  if (!eb || eb <= 0) return { ok: false, grund: "Kennzahlen-EBITDA fehlt oder ≤ 0: Segmentwerte nicht mit den Kennzahlen abgleichbar" };
   const q = sg.ebitda_konzern * (12 / (sg.monate ?? 12)) / eb;
   if (q < SEGMENT_EBITDA_ABGLEICH_MIN || q > SEGMENT_EBITDA_ABGLEICH_MAX)
     return { ok: false, grund: `Segmentwerte passen nicht zu den Kennzahlen: Konzern-EBITDA im Bericht (auf 12 Monate) ${q.toFixed(2)} × Kennzahlen-EBITDA (erlaubt ${SEGMENT_EBITDA_ABGLEICH_MIN}–${SEGMENT_EBITDA_ABGLEICH_MAX})` };

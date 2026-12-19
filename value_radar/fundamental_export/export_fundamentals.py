@@ -798,20 +798,35 @@ def quartal_tabelle(t):
   return {} if frame is None or getattr(frame,'empty',False) else json.loads(frame.to_json(date_format='iso'))
  except Exception:return {}
 
-ABSCHLUSS_FRIST_METHOD='annual_overdue_120d_v1'
+ABSCHLUSS_FRIST_METHOD='annual_overdue_120d_v2'   # v2 seit 19.12.2026: ohne gueltigen Block zaehlt der Stichtag der Quelle (Diagnose)
 ABSCHLUSS_FRIST_TAGE=120            # uebliche Frist bis zum Jahresabschluss (SEC 60-90 Tage, EU und Japan meist 90-120)
 ABSCHLUSS_GJ_TOLERANZ_TAGE=20       # 52/53-Wochen-Jahre
 ABSCHLUSS_KONSENS_MAX_ALTER_TAGE=30 # sonst ist das Geschaeftsjahresende unsicher
+ABSCHLUSS_DIAGNOSE_STATE='statement_outdated_or_incomplete'
+
+def abschluss_stichtag(data,heute):
+ """Stichtag des letzten Jahresabschlusses -> (datum, quelle). Quelle 'block' = gueltiger Jahresblock. Fehlt er, weil der
+ Block verworfen wurde (zu alt oder unvollstaendig), zaehlt der Stichtag der juengsten Tabelle der Quelle aus der Diagnose,
+ gekennzeichnet als 'diagnose' (seit 19.12.2026, v2). Vorher meldete die Pruefung dann nur 'Jahresabschluss fehlt' und konnte
+ einen ueberfaelligen Abschluss nie erkennen."""
+ try:return dt.date.fromisoformat(str((data.get('annual') or {}).get('end') or '')[:10]),'block'
+ except ValueError:pass
+ d=data.get('annual_diagnostics') or {}
+ if d.get('state')!=ABSCHLUSS_DIAGNOSE_STATE or d.get('selected_annual_end'):return None,None
+ try:t=dt.date.fromisoformat(str(d.get('latest_income_table_end') or '')[:10])
+ except ValueError:return None,None
+ return (t,'diagnose') if t<=heute else (None,None)
 
 def abschluss_frist(data,heute=None):
  """Ueberfaellige Jahresabschluesse (seit 30.11.2026, Wunsch des Nutzers; gleiche Regeln wie die App,
  src/lib/abschluss-frist.ts). Zuletzt beendetes Geschaeftsjahr = Ende des laufenden (Konsens 0y) minus ein Jahr. Liegt kein
- Abschluss dafuer vor und ist es laenger als 120 Tage beendet: ueberfaellig. -> {status, letztes_gj_ende, abschluss_ende, tage, grund}"""
+ Abschluss dafuer vor und ist es laenger als 120 Tage beendet: ueberfaellig.
+ -> {status, letztes_gj_ende, abschluss_ende, abschluss_quelle, tage, grund}"""
  heute=heute or dt.datetime.now(UTC).date()
- a=str((data.get('annual') or {}).get('end') or '')[:10];e=data.get('estimates') or {}
- out={'method':ABSCHLUSS_FRIST_METHOD,'status':'offen','letztes_gj_ende':None,'abschluss_ende':a or None,'tage':None,'grund':None}
- try:a=dt.date.fromisoformat(a)
- except ValueError:return {**out,'grund':'Jahresabschluss fehlt'}
+ a,quelle=abschluss_stichtag(data,heute);e=data.get('estimates') or {}
+ out={'method':ABSCHLUSS_FRIST_METHOD,'status':'offen','letztes_gj_ende':None,'abschluss_ende':a.isoformat() if a else None,
+  'abschluss_quelle':quelle,'tage':None,'grund':None}
+ if a is None:return {**out,'grund':'Jahresabschluss fehlt'}
  if e.get('method')!=ESTIMATE_METHOD:return {**out,'grund':'Geschaeftsjahresende unbekannt (Konsens fehlt)'}
  try:
   asof=dt.date.fromisoformat(str(e.get('as_of'))[:10]);fe=dt.date.fromisoformat(str(((e.get('periods') or {}).get('0y') or {}).get('fiscal_end'))[:10])
@@ -820,7 +835,9 @@ def abschluss_frist(data,heute=None):
  try:letztes=fe.replace(year=fe.year-1)
  except ValueError:letztes=fe.replace(year=fe.year-1,day=28)
  tage=(heute-letztes).days;out.update(letztes_gj_ende=letztes.isoformat(),tage=tage)
- if (letztes-a).days<=ABSCHLUSS_GJ_TOLERANZ_TAGE:return {**out,'status':'aktuell'}
+ if (letztes-a).days<=ABSCHLUSS_GJ_TOLERANZ_TAGE:
+  # Die Quelle hat das Jahr, der Block wurde aber verworfen: nicht 'aktuell' (die Bewertung hat keinen Abschluss).
+  return {**out,'grund':'Jahresabschluss der Quelle unvollstaendig'} if quelle=='diagnose' else {**out,'status':'aktuell'}
  if tage<0:return {**out,'status':'offen','grund':'Geschaeftsjahresende widerspruechlich'}
  return {**out,'status':'frist_laeuft' if tage<=ABSCHLUSS_FRIST_TAGE else 'ueberfaellig'}
 
@@ -1261,7 +1278,7 @@ def main():
   if annual and annual.get('fields',{}).get('total_debt') is None: report['missing_debt'].append(symbol)
   # Ueberfaellige Jahresabschluesse (seit 30.11.2026): gezaehlt und mit Stichtagen gelistet.
   af=abschluss_frist(data)
-  if af['status']=='ueberfaellig':report['annual_overdue'].append({'symbol':symbol,'letztes_gj_ende':af['letztes_gj_ende'],'abschluss_ende':af['abschluss_ende'],'tage':af['tage']})
+  if af['status']=='ueberfaellig':report['annual_overdue'].append({'symbol':symbol,'letztes_gj_ende':af['letztes_gj_ende'],'abschluss_ende':af['abschluss_ende'],'abschluss_quelle':af['abschluss_quelle'],'tage':af['tage']})
   elif af['status']=='frist_laeuft':report['annual_due']+=1
  # Yahoo-Jahresabschluss (yahoo_abschluss_diagnose_v1, seit 17.12.2026): gehaltene Blöcke zählen oben als abgedeckt; hier
  # Gründe je Lauf und Anteil der abgelaufenen gehaltenen Blöcke. Vorher blieb der Ausfall ab 07.12.2026 so unbemerkt.

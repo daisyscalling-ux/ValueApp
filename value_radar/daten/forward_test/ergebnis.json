@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "fv_vs_target_forward_v2",
- "ausgewertet": "2026-12-19T03:17:32+00:00",
+ "ausgewertet": "2026-12-19T11:12:18+00:00",
  "regeln": {
   "min_abstand": 0.05,
   "unentschieden": 0.02,
@@ -87,25 +87,25 @@
    "zeitraum": "1M",
    "n": 2729,
    "titel": 838,
-   "fair_value_recht": 933,
-   "ziel_12m_recht": 1134,
+   "fair_value_recht": 935,
+   "ziel_12m_recht": 1132,
    "unentschieden": 662,
-   "anteil_fair_value": 0.451,
-   "median_marktbereinigt_pct": 0.69,
+   "anteil_fair_value": 0.452,
+   "median_marktbereinigt_pct": 0.68,
    "nach_oben_zeigte": {
     "fair_value": {
-     "stieg": 84,
-     "fiel": 84
+     "stieg": 85,
+     "fiel": 83
     },
     "ziel_12m": {
-     "stieg": 1050,
-     "fiel": 849
+     "stieg": 1049,
+     "fiel": 850
     }
    },
    "nach_methode": {
     "469a605c6977": {
-     "fair_value": 762,
-     "ziel_12m": 837,
+     "fair_value": 764,
+     "ziel_12m": 835,
      "unentschieden": 547
     },
     "59ea5d119509": {

@@ -1,0 +1,202 @@
+{
+ "schema": 1,
+ "method": "kursband_treffer_v1",
+ "band_methode": "kursband_unsicherheit_v1",
+ "scoreContribution": 0,
+ "ausgewertet": "2026-12-19T11:12:21+00:00",
+ "hinweis": "Kontext (P39): Wie oft lag der Kurs im Kursband der App? Kein Kauf- oder Verkaufssignal, kein Score-Beitrag.",
+ "regeln": {
+  "z68": 1.0,
+  "z90": 1.645,
+  "erwartet": {
+   "68": 0.683,
+   "90": 0.9
+  },
+  "horizonte_tage": {
+   "1M": 30,
+   "3M": 91,
+   "6M": 182
+  },
+  "toleranz_tage": 10,
+  "vola_bereich": [
+   0.05,
+   2.5
+  ],
+  "vola_max_alter_tage": 7,
+  "start_laufend": "2026-12-19",
+  "zeit": "tatsächlicher Abstand der Schlusskurstage in Jahren (Tage / 365,25)",
+  "kurs": "geprüfter Schlusskurs, split-bereinigt, ohne Dividenden"
+ },
+ "staende": 28,
+ "quellen": [
+  {
+   "stand": "2026-11-21 00:25 UTC",
+   "stand_sha256": "30d84a9a4ad00cce1538d51ede1cb357eed12095c746c8fcca4d05c2f78f6739",
+   "merkmale": "2026-11-20.json.gz",
+   "merkmale_sha256": "a09c72d32f5fcd30e48081c264d875d716de6f075cc0d56254f7f14b54be164d"
+  },
+  {
+   "stand": "2026-11-22 03:38 UTC",
+   "stand_sha256": "ed91055d3b5ba35d7511c69bb7cdb3c626208c1d0d7aebff0f3162b86f95815b",
+   "merkmale": "2026-11-21.json.gz",
+   "merkmale_sha256": "6fc5c68d8392b85775df4f4a8a63b7e74c9ccff239e8807822db0e7063e6a8bf"
+  },
+  {
+   "stand": "2026-11-23 03:48 UTC",
+   "stand_sha256": "1595babcf17ef6d2247e6d8ee089b72942fdf8331dc0ea1ae29a8b3432c9af68",
+   "merkmale": "2026-11-22.json.gz",
+   "merkmale_sha256": "f2e1d90e83da6ec89ff4b24aa01648c4b6cf9c976b2f730733d65d4b936a0e3e"
+  },
+  {
+   "stand": "2026-11-24 07:17 UTC",
+   "stand_sha256": "2b4cbdac0760f537d7a634b507784a65ca90ac02c4a384743bfaf4764339985d",
+   "merkmale": "2026-11-23.json.gz",
+   "merkmale_sha256": "2ef930b85a0ded2258dbdf212c6d9ddfb8a28edb6a9d48bfd2b801d1ea20d49a"
+  },
+  {
+   "stand": "2026-11-25 06:54 UTC",
+   "stand_sha256": "acd44b947c5dee926ec5e23f65cf5e170eacb4bcd5307cfbe80c5dbe3b5ec9d8",
+   "merkmale": "2026-11-24.json.gz",
+   "merkmale_sha256": "080193ea16267fe90e6d53772be14ac6ac643386bcf55bf2d1e872cef62ac8d6"
+  },
+  {
+   "stand": "2026-11-26 06:09 UTC",
+   "stand_sha256": "d2eec79e971e99f14c17127bc1681a006763de53e8f09e6852d3bf57b14d2e27",
+   "merkmale": "2026-11-25.json.gz",
+   "merkmale_sha256": "fb824b0ade66b7626c647eaee8603210afdd3850f8dd7a1bdaa8f6df48148ce7"
+  },
+  {
+   "stand": "2026-11-27 05:56 UTC",
+   "stand_sha256": "686cbd8e3912dc289bdf5776dc6a7de8860dc6875d7f0e5ccfb6b7f4f3eef8cf",
+   "merkmale": "2026-11-26.json.gz",
+   "merkmale_sha256": "85ee85c1e7d5eb800421b9a58a07a181e168a0c84cc9b728f0c7a77a8b0b3f64"
+  },
+  {
+   "stand": "2026-11-28 05:16 UTC",
+   "stand_sha256": "35a9cea766ff74f32271ba01fc409e5a59f9abbbc3dae091a8297a7adb90bc7b",
+   "merkmale": "2026-11-27.json.gz",
+   "merkmale_sha256": "08a8a602532225b5fa5ed56279685d451bfd7749a15d60276f7d1774dece802b"
+  },
+  {
+   "stand": "2026-11-29 04:16 UTC",
+   "stand_sha256": "fc16933189004a8586f3396ca0aae69939a0f90d794d0d83593374ef84676f01",
+   "merkmale": "2026-11-28.json.gz",
+   "merkmale_sha256": "eed9654b2ab65d09b8051cb463ad2320d5bb99617b9d1c8c3c9fe08a4ce3ac8c"
+  },
+  {
+   "stand": "2026-11-30 05:01 UTC",
+   "stand_sha256": "1b3a2514ec08264bca63bce4864ae2a97c60216b451983715a76cd5c1564acfe",
+   "merkmale": "2026-11-29.json.gz",
+   "merkmale_sha256": "9b148bc8e2ac0aa1adeda6b7da5485f29d599e95f8ca6c6ff67dd5a032328e75"
+  },
+  {
+   "stand": "2026-12-01 11:56 UTC",
+   "stand_sha256": "7b3b5da0f99a7606cb75e1f12e9429997b52fc01d1b1889cf986bc66f9729e22",
+   "merkmale": "2026-11-30.json.gz",
+   "merkmale_sha256": "9b16aaf41237fbba5bcbd5551e43b5d0ae77d70b846566a8c57cdb3e929b2e3e"
+  },
+  {
+   "stand": "2026-12-02 20:10 UTC",
+   "stand_sha256": "1076612b0b95990ab8ab79e3fbdc0729750eaf6a2940c9598e3ef23b3dcb8bed",
+   "merkmale": "2026-12-02.json.gz",
+   "merkmale_sha256": "059df4432c8822b43ab21c2cec916b397bd9f0f8aaaa56107e43b4077d526992"
+  },
+  {
+   "stand": "2026-12-04 00:07 UTC",
+   "stand_sha256": "83483c7e4bce5f8e3c662ca46025194644454d8b5c962ac806a6b8525d0cead8",
+   "merkmale": "2026-12-03.json.gz",
+   "merkmale_sha256": "ff7d4cbde21149086e5b4b1a79cdce3706043c11e8f096ab81772de219530fdd"
+  },
+  {
+   "stand": "2026-12-05 05:12 UTC",
+   "stand_sha256": "dcf82cdc662e766da1b470d351a1c6433a1dabcb96e8a61e382e472b161c8807",
+   "merkmale": "2026-12-05.json.gz",
+   "merkmale_sha256": "a65e717c9be16f8becd2fcfad3f78bd30732d80ab30e7934a9c7db7e5883993f"
+  },
+  {
+   "stand": "2026-12-06 00:03 UTC",
+   "stand_sha256": "6fcfc684c3384ea600a1cb39189d9fdd58cde30625c3d5fec749c1937c33b750",
+   "merkmale": "2026-12-05.json.gz",
+   "merkmale_sha256": "a65e717c9be16f8becd2fcfad3f78bd30732d80ab30e7934a9c7db7e5883993f"
+  },
+  {
+   "stand": "2026-12-07 05:15 UTC",
+   "stand_sha256": "49c1ef856315f457c038a7cc52db1e357f5dcd1d4778abc062a73c040f47fcdf",
+   "merkmale": "2026-12-07.json.gz",
+   "merkmale_sha256": "bd3ac70edced2c52c774bf5c98efa7f22d06dc7b0dc52b64493a457f5e5dac57"
+  },
+  {
+   "stand": "2026-12-08 09:43 UTC",
+   "stand_sha256": "27f2e3828698e27ed222828464fb20504f3e9c3885a7582ec046fc92e04fcf7b",
+   "merkmale": "2026-12-07.json.gz",
+   "merkmale_sha256": "bd3ac70edced2c52c774bf5c98efa7f22d06dc7b0dc52b64493a457f5e5dac57"
+  },
+  {
+   "stand": "2026-12-09 00:32 UTC",
+   "stand_sha256": "97f1f184b055619e8914e6f7b079f2edd4e909a6c1cb017815f044fb05c22c60",
+   "merkmale": "2026-12-08.json.gz",
+   "merkmale_sha256": "29ad4f07df8e46af33ee73ac4581148b88e5bcd61464f02fce22022be35e0388"
+  },
+  {
+   "stand": "2026-12-10 00:07 UTC",
+   "stand_sha256": "4bbe02d4887945f498c3a18f4dce1f1384bbe5496f7f6e4cd55e68200cebc9dd",
+   "merkmale": "2026-12-09.json.gz",
+   "merkmale_sha256": "044e3d4c4d104bdd3991c0b8a1b1df1a2b783d0ac8dc6ee79be5e0b75b1107cd"
+  },
+  {
+   "stand": "2026-12-11 00:10 UTC",
+   "stand_sha256": "f36ab77ef2c0754a076235064149beef049716a76ab7f15d2678cfde55665aaa",
+   "merkmale": "2026-12-10.json.gz",
+   "merkmale_sha256": "644e39b222f78ef2fc5fef582c3d465312315e23e6fa42c81de57a61a7cda9c0"
+  },
+  {
+   "stand": "2026-12-12 02:39 UTC",
+   "stand_sha256": "a4093dc897ee529e1f284c190edde31f699114c371216a560fdd3f15de9c8055",
+   "merkmale": "2026-12-11.json.gz",
+   "merkmale_sha256": "00a2fffee6e1e843babbdcad6e735225a656c4193e482ec2213081aa5bfeaacf"
+  },
+  {
+   "stand": "2026-12-13 00:05 UTC",
+   "stand_sha256": "fe29aa8694878d4311d0337d195802214381291b08cd6da8305b7d557bd738de",
+   "merkmale": "2026-12-12.json.gz",
+   "merkmale_sha256": "001cdc2c5db046f2ba30d0a42f52c05138244196df24960895df5eae9433df8e"
+  },
+  {
+   "stand": "2026-12-14 00:04 UTC",
+   "stand_sha256": "12cbb594d78aa492ea17a99adc54fea30d6ec66fc19b97da9d21ecc545b27db8",
+   "merkmale": "2026-12-13.json.gz",
+   "merkmale_sha256": "0219cdf0470f156b04e7ea895103d700776355130e63143872a37cd5a5a78496"
+  },
+  {
+   "stand": "2026-12-15 00:00 UTC",
+   "stand_sha256": "53e4c473b3d6d51bf298497042f1c4d0f9baee24375ea4868c56050fe6417c91",
+   "merkmale": "2026-12-14.json.gz",
+   "merkmale_sha256": "f70a00ba1c90ff8cb4d9a1dc38eb014644a52040db9e89c0618d655b027f9f60"
+  },
+  {
+   "stand": "2026-12-16 12:07 UTC",
+   "stand_sha256": "cc8813b5a37c0f19c6695880a0b3f465632f492e437d523f773daac694f494f5",
+   "merkmale": "2026-12-16.json.gz",
+   "merkmale_sha256": "4e48b1f219fb5507fb939505e8ec439777457e8ef75909f516f5c4697892e8d9"
+  },
+  {
+   "stand": "2026-12-17 04:26 UTC",
+   "stand_sha256": "507a0703571797de7ea945d0845ef7986bf87628edba569717a88c905f44bd5d",
+   "merkmale": "2026-12-17.json.gz",
+   "merkmale_sha256": "b378e8981b2ece8728cda913f3077a80e2ef064a623517857a4a9442fcecef4c"
+  },
+  {
+   "stand": "2026-12-18 02:47 UTC",
+   "stand_sha256": "b962f8ac958a47e926ddce1b18c744cdd82a8ae9be255fb3ffcd61338fd15d2d",
+   "merkmale": "2026-12-17.json.gz",
+   "merkmale_sha256": "b378e8981b2ece8728cda913f3077a80e2ef064a623517857a4a9442fcecef4c"
+  },
+  {
+   "stand": "2026-12-19 00:13 UTC",
+   "stand_sha256": "d1996b0882c1f70ef2c1ce92f841dc722d4145cf0b2802ac055059f7056e6f04",
+   "merkmale": "2026-12-18.json.gz",
+   "merkmale_sha256": "7bdd36bb91911d38af41ad00205c77d391098e56716a1a4d62b7f3625344fbf9"
+  }
+ ],
+ "ergebnisse": []
+}

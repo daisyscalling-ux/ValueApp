@@ -1,0 +1,28 @@
+name: sec-finanzsparten
+# P17 (seit 19.12.2026): Lädt die in value_radar/finanzsparten/sec-finanzsparten.json gelisteten SEC-Jahresberichte
+# mit dem hinterlegten SEC_USER_AGENT und legt sie mit SHA-256 als Artefakt ab (Grundlage der Segmentwerte in
+# valueapp-cf src/lib/finanzsparte.ts). Gleiches Ladeskript wie sec-bank-filings.
+on:
+  workflow_dispatch: {}
+  pull_request:
+    paths: ['value_radar/finanzsparten/sec-finanzsparten.json', '.github/workflows/sec-finanzsparten.yml']
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: SEC-Dokumente laden
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python value_radar/regulatory_export/fetch_sec_filings.py value_radar/finanzsparten/sec-finanzsparten.json sec-finanzsparten
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sec-finanzsparten-${{ github.run_id }}
+          path: sec-finanzsparten/
+          retention-days: 30

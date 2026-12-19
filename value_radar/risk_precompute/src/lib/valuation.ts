@@ -1181,12 +1181,23 @@ export const KORREKTUR_SCHUTZ_METHOD = "zyklus_korrektur_schutz_v1", KORREKTUR_S
  *  Schutz bei Zyklikern, wenn (1) nur der Buchwert gesenkt wurde, (2) er im Kern fehlt und (3) mindestens
  *  KBV_AUSFALL_MIN_TRAGEND eigene Methoden (ohne Analystenziel) mit mindestens halbem Gewicht tragen. Bedingung 3 hält den
  *  Bandeffekt vom 13.12. fern: Bleibt fast nur das Analystenziel, gilt der Schutz weiter (Probelauf 14.12.: LITE +167 %,
- *  ECHO +49 % ohne sie). Wurde auch EV/EBITDA (Abschreibungsfaktor) gesenkt, gilt der Schutz unverändert. */
-export const KBV_AUSFALL_METHOD = "korrektur_schutz_kbv_ausfall_v1", KBV_AUSFALL_MIN_TRAGEND = 2;
+ *  ECHO +49 % ohne sie). Wurde auch EV/EBITDA (Abschreibungsfaktor) gesenkt, gilt der Schutz unverändert.
+ *  v2 (seit 19.12.2026, Entscheidung des Nutzers): Bedingung 3 schaltet nicht mehr hart bei Faktor 0,5. Maßgeblich ist der
+ *  Faktor der zweitstärksten eigenen Kernmethode f2; der Anteil der Ausnahme steigt linear von 0 bei KBV_AUSFALL_RAMPE[0] auf 1
+ *  bei KBV_AUSFALL_RAMPE[1], der Fair Value ist fv_ohne + Anteil × (fv − fv_ohne). Befund 19.12.: Micron 658,81 → 503,99 $
+ *  (−23,5 %), weil der Faktor des Ertragswerts ohne neue Daten von 0,500 auf 0,479 sank. */
+export const KBV_AUSFALL_METHOD = "korrektur_schutz_kbv_ausfall_v2", KBV_AUSFALL_MIN_TRAGEND = 2;
+export const KBV_AUSFALL_RAMPE: readonly [number, number] = [0.4, 0.6];
+/** Anteil der Ausnahme aus dem Faktor der zweitstärksten eigenen Kernmethode (0 bis 1, linear). */
+export function kbvAusfallAnteil(f2: number): number {
+  const [a, b] = KBV_AUSFALL_RAMPE;
+  return !(f2 > a) ? 0 : f2 >= b ? 1 : Math.round(((f2 - a) / (b - a)) * 1000) / 1000;
+}
 export type KorrekturSchutz = { methode: typeof KORREKTUR_SCHUTZ_METHOD | typeof KORREKTUR_SCHUTZ_FINANZ_METHOD; richtung: "senkt" | "hebt" | "gemischt" | "keine";
   fv_ohne: number | null; geschuetzt: boolean; gesenkt: string[]; angehoben: string[];
-  /** Ausnahme KBV_AUSFALL_METHOD: Schutz entfiel; tragend = eigene Methoden mit mindestens halbem Gewicht. */
-  kbv_ausfall?: { methode: typeof KBV_AUSFALL_METHOD; tragend: string[] } | null };
+  /** Ausnahme KBV_AUSFALL_METHOD: Schutz ganz (anteil 1) oder anteilig ausgesetzt; tragend = die zwei stärksten eigenen
+   *  Kernmethoden, faktor = Faktor der zweitstärksten. */
+  kbv_ausfall?: { methode: typeof KBV_AUSFALL_METHOD; tragend: string[]; faktor: number; anteil: number } | null };
 
 export function multiplePb(fund: Fund, preset: Playbook = "quality"): number | null {
   let bvps = fund.book_value_ps;
@@ -1654,12 +1665,16 @@ export function fairValue(
     const ohne = roh.fair_value;
     let geschuetzt = false;
     const verletzt = fv !== null && ohne !== null && ((richtung === "senkt" && fv > ohne) || (richtung === "hebt" && fv < ohne));
-    // Ausnahme korrektur_schutz_kbv_ausfall_v1: nur der Buchwert gesenkt, aus dem Kern gefallen, eigene Methoden tragen.
-    const tragendEigen = Object.keys(core).filter((k) => k !== "analyst" && k !== "fallback" && faktoren[k] >= 0.5);
-    const kbvAusfall = verletzt && preset === "cyclical" && richtung === "senkt" && gesenkt.length === 1 && gesenkt[0] === "pb"
-      && !("pb" in core) && tragendEigen.length >= KBV_AUSFALL_MIN_TRAGEND
-      ? { methode: KBV_AUSFALL_METHOD as typeof KBV_AUSFALL_METHOD, tragend: tragendEigen } : null;
+    // Ausnahme korrektur_schutz_kbv_ausfall_v2: nur der Buchwert gesenkt, aus dem Kern gefallen, eigene Methoden tragen;
+    // Anteil gleitend nach dem Faktor der zweitstärksten eigenen Kernmethode.
+    const eigen = Object.keys(core).filter((k) => k !== "analyst" && k !== "fallback").sort((x, y) => faktoren[y] - faktoren[x]);
+    const f2 = eigen.length >= KBV_AUSFALL_MIN_TRAGEND ? faktoren[eigen[KBV_AUSFALL_MIN_TRAGEND - 1]] : 0;
+    const anteilAusfall = verletzt && preset === "cyclical" && richtung === "senkt" && gesenkt.length === 1 && gesenkt[0] === "pb"
+      && !("pb" in core) ? kbvAusfallAnteil(f2) : 0;
+    const kbvAusfall = anteilAusfall > 0
+      ? { methode: KBV_AUSFALL_METHOD as typeof KBV_AUSFALL_METHOD, tragend: eigen.slice(0, KBV_AUSFALL_MIN_TRAGEND), faktor: f2, anteil: anteilAusfall } : null;
     if (verletzt && !kbvAusfall) { fv = ohne; geschuetzt = true; }
+    else if (verletzt && kbvAusfall && anteilAusfall < 1 && fv !== null && ohne !== null) fv = ohne + anteilAusfall * (fv - ohne);
     korrekturSchutz = { methode: preset === "financial" ? KORREKTUR_SCHUTZ_FINANZ_METHOD : KORREKTUR_SCHUTZ_METHOD, richtung, fv_ohne: ohne, geschuetzt, gesenkt, angehoben, kbv_ausfall: kbvAusfall };
   }
   const ohneAnalyst = Object.entries(raw).filter(([k]) => k !== "analyst").map(([, v]) => v);

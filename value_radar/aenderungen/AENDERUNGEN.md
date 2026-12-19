@@ -32,6 +32,7 @@ Eine Kursbewegung allein löst keinen Eintrag aus.
 | ziel_teil | Teil des 12M-Ziels ±10 % (fundamental, Analysten, Momentum) | – |
 | kategorie | Teilscores ±10 Punkte (bei Composite/Quantum) | – |
 | kurs | Kurs ±10 % | – |
+| schutzregel (seit 19.12.2026) | Schutzregel der Korrekturen (Zykliker, Finanzwerte) oder Zyklusmitte-Schutz greift neu oder entfällt; Anteil der Ausnahme bei ausgefallenem Buchwert ±10 Pp. | – |
 | unbekannt | keine Regel passt: „Grund nicht erkannt“ | – |
 
 **Probelauf:** Stände von main nacheinander verglichen, 23. → 24. → 25.11.2026.
@@ -55,3 +56,18 @@ Eine Kursbewegung allein löst keinen Eintrag aus.
 - Datenkorrektur;
 - Quelle nur bei passendem Stichtag und https;
 - fehlendes Universum.
+
+## 19.12.2026 · Grund „Schutzregel“
+
+**Anlass:** Micron stand am 19.12. mit „Grund nicht erkannt“ in der Liste (Fair Value 658,81 → 503,99). Ursache war die Schutzregel der Zykliker-Korrekturen, die wieder griff; solche Wechsel verglich die Liste nicht.
+
+**Regel:** Der Stand speichert je Titel `schutz` aus `fv_korrektur_schutz` (geschützt, Anteil und Faktor der Ausnahme, Vergleichswert, Finanzwert ja/nein) und `fv_zyklus_mitte` (geschützt, Vergleichswert). Grund `schutzregel`, wenn
+- die Schutzregel neu greift (mit Hinweis, falls vorher die Ausnahme bei ausgefallenem Buchwert galt) oder entfällt;
+- der Anteil der Ausnahme sich um mindestens `SCHUTZ_ANTEIL_DIFF = 0,10` ändert;
+- der Zyklusmitte-Schutz neu greift oder entfällt.
+
+Ein Stand ohne diese Felder (vor dem 19.12.) ergibt keinen solchen Grund; der erste Lauf danach meldet ihn also noch nicht. Die App (`src/lib/aenderungen.ts`) nimmt die Art `schutzregel` an und nennt sie „Schutzregel“.
+
+**Probelauf** (Universum 18.12. 02:50 → 19.12. 00:15, 158 Einträge): „Grund nicht erkannt“ 4 → 2 (MU und AAL jetzt erklärt; AMD und CRWV bleiben offen). 24 Einträge tragen den neuen Grund, 22 davon zusätzlich zu einem anderen.
+
+**Tests:** `test_schutzregel_als_grund` (Micron-Fall, Wegfall mit Teilanteil, Anteil unter und über der Schwelle, Finanzwert, Zyklusmitte in beide Richtungen, alter Stand ohne Felder, ungültige Felder).

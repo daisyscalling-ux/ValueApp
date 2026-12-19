@@ -124,6 +124,45 @@ class Lauf(unittest.TestCase):
         g = A.gruende('NASDAQ:ADI', zeile(), zeile(supplement_annual_end='2026-10-31'), None, None, None, None, {'annual': {'end': '2026-10-31', 'source_url': 'http://unsicher'}})
         self.assertIsNone(g[0]['quelle'], 'nur https')
 
+    def test_schutzregel_als_grund(self):
+        # seit 19.12.2026 (Micron 18./19.12.: Schutzregel griff wieder, Liste zeigte „Grund nicht erkannt“)
+        t = dt.datetime(2026, 12, 19, tzinfo=UTC)
+        ks = lambda g, ka=None, fv_ohne=503.99, m='zyklus_korrektur_schutz_v1': {'methode': m, 'richtung': 'senkt', 'fv_ohne': fv_ohne, 'geschuetzt': g,
+                                                                              'gesenkt': ['pb'], 'angehoben': [], 'kbv_ausfall': ka}
+        v1 = {'methode': 'korrektur_schutz_kbv_ausfall_v1', 'tragend': ['ev_ebitda', 'epv']}
+        v2 = lambda a, f: {'methode': 'korrektur_schutz_kbv_ausfall_v2', 'tragend': ['ev_ebitda', 'epv'], 'faktor': f, 'anteil': a}
+        snap = lambda fv, **o: A.schnappschuss({'stand': 's', 'kandidaten': [zeile(fair_value=fv, playbook='cyclical', **o)]}, 'm', 'c', t)
+        texte = lambda a, b: [g['text'] for e in A.vergleichen(a, b, lambda s: None, '2026-12-19') for g in e['gruende'] if g['art'] == 'schutzregel']
+        arten = lambda a, b: [g['art'] for e in A.vergleichen(a, b, lambda s: None, '2026-12-19') for g in e['gruende']]
+        # Micron: Ausnahme (v1, ohne Anteil) entfällt, Schutz greift → genau ein Grund, nicht mehr „unbekannt“
+        a, b = snap(658.81, fv_korrektur_schutz=ks(False, v1)), snap(503.99, fv_korrektur_schutz=ks(True))
+        self.assertEqual(texte(a, b), ['Schutzregel Zykliker-Korrekturen greift: Ausnahme bei ausgefallenem Buchwert entfallen, die zweitstärkste eigene Methode '
+                                       'trägt zu wenig; Fair Value auf den Vergleichswert ohne Korrekturen begrenzt (es gilt 503.99)'])
+        self.assertEqual(arten(a, b), ['schutzregel'])
+        # umgekehrt, mit Teilanteil (v2)
+        self.assertEqual(texte(b, snap(562.5, fv_korrektur_schutz=ks(False, v2(0.395, 0.479)))),
+                         ['Schutzregel Zykliker-Korrekturen greift nicht mehr (Ausnahme bei ausgefallenem Buchwert zu 40 %)'])
+        # Anteil ändert sich um ≥ 10 Pp.; unter 10 Pp. kein Grund
+        c = snap(600, fv_korrektur_schutz=ks(False, v2(0.5, 0.5)))
+        self.assertEqual(texte(c, snap(520, fv_korrektur_schutz=ks(False, v2(0.42, 0.484)))), [])
+        self.assertEqual(texte(c, snap(520, fv_korrektur_schutz=ks(False, v2(0.3, 0.46)))),
+                         ['Ausnahme bei ausgefallenem Buchwert 50 % → 30 %; zweitstärkste eigene Methode Faktor 0.5 → 0.46'])
+        # Schutz ohne vorherige Ausnahme; Finanzwert-Methode benennt Finanzwerte
+        self.assertEqual(texte(snap(600, fv_korrektur_schutz=ks(False, m='finanz_korrektur_schutz_v1')), snap(500, fv_korrektur_schutz=ks(True, m='finanz_korrektur_schutz_v1'))),
+                         ['Schutzregel Finanzwert-Korrekturen greift; Fair Value auf den Vergleichswert ohne Korrekturen begrenzt (es gilt 503.99)'])
+        # Zyklusmitte-Schutz
+        zm = lambda g: {'methode': 'zyklus_mitte_v1', 'angewandt': True, 'richtung': 'abwaerts', 'fv_ohne': 400.0, 'geschuetzt': g}
+        self.assertEqual(texte(snap(600, fv_zyklus_mitte=zm(False)), snap(400, fv_zyklus_mitte=zm(True))), ['Zyklusmitte-Schutz greift (es gilt 400.0)'])
+        self.assertEqual(texte(snap(400, fv_zyklus_mitte=zm(True)), snap(600, fv_zyklus_mitte=zm(False))), ['Zyklusmitte-Schutz greift nicht mehr'])
+        # alter Stand ohne Schutzfelder (vor 19.12.2026) oder fehlende Felder: kein Grund, nichts geraten
+        alt_ohne = snap(658.81); del alt_ohne['zeilen']['NASDAQ:ADI']['schutz']
+        self.assertEqual(texte(alt_ohne, b), [])
+        self.assertEqual(texte(snap(658.81), b), [])
+        self.assertEqual(texte(snap(658.81, fv_korrektur_schutz='kaputt'), b), [])
+        # Schnappschuss: Felder geprüft
+        s = A._schutz({'fv_korrektur_schutz': ks(False, v2('x', None)), 'fv_zyklus_mitte': {'angewandt': False, 'geschuetzt': True}})
+        self.assertEqual(s, {'korrektur': {'geschuetzt': False, 'anteil': None, 'faktor': None, 'fv_ohne': 503.99, 'finanz': False}, 'zyklus': None})
+
     def test_ohne_universum(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(A.lauf(Path(tmp)), 1)

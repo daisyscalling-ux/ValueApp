@@ -61,7 +61,7 @@
   {
    "app": "src/lib/finanzsparte.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/finanzsparte.ts",
-   "sha256": "90179a2a9d726fae24927cebc4856c30cea3271294a6f8435e42605c2a2f6182"
+   "sha256": "1ce8efd8ccfbfa874ab90fff5bcb4ab924d1150f6b558f635cc3ae935fb57716"
   },
   {
    "app": "src/lib/fuehrung-recht.ts",
@@ -196,7 +196,7 @@
   {
    "app": "src/lib/valuation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/valuation.ts",
-   "sha256": "a134847f963a0b1ee3fa8b99f46aec11ede108635ae2267a8abafe208677b0e5"
+   "sha256": "f59ebab863b4bcbd454e196660c0ea68e468b29523d3c58c8d21b2c7f0f4ad05"
   },
   {
    "app": "src/lib/value-inputs.ts",

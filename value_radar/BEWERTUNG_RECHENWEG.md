@@ -2905,3 +2905,29 @@ Entscheidung des Nutzers (OPL P19, Option „Nur Momentum“). Kopien von `evalu
   - Der Signalvergleich (`signalvergleich.py`, Signal „quantum“) und der Vorwärtstest mischen ab dem 17.12. beide
     Methoden. Der Methodenname steht im App-Ergebnis (`q.methode`), nicht in `cf_universum`.
   - Die Änderungsübersicht der App (Schwelle ±10 Punkte) schlägt durch diese Umstellung nicht an.
+
+## Schutzregel: gleitende Ausnahme bei ausgefallenem Buchwert (korrektur_schutz_kbv_ausfall_v2, 19.12.2026)
+
+Entscheidung des Nutzers („Gleitender Übergang“) nach dem Sprung bei Micron.
+
+**Befund:** Der Fair Value von Micron fiel am 19.12. von 658,81 $ auf 503,99 $, obwohl sich die Eingaben kaum bewegten (EV/EBITDA 496,07, Ertragswert 231,6 → 230,5, Analystenziel 1.395 → 1.353). Der Faktor des Ertragswerts sank von 0,500 auf 0,479. Damit trugen nur noch eine statt zwei eigene Methoden mit mindestens halbem Gewicht; die Ausnahme v1 entfiel, und die Schutzregel setzte den Wert ganz auf den Vergleichswert 503,99. Seit Einführung am 14.12. kippte nur Micron. Kein Rechenfehler, aber eine harte Schwelle mit 24 % Wirkung bei 0,02 Faktorpunkten.
+
+**Regel:** Bedingungen 1 und 2 wie v1 (nur der Buchwert gesenkt, Buchwert nicht im Kern). Statt der harten Schwelle gilt ein Anteil nach dem Faktor `f₂` der zweitstärksten eigenen Kernmethode (ohne Analystenziel und Ersatzwert):
+
+| `f₂` | Anteil der Ausnahme | Fair Value |
+|---|---|---|
+| ≤ 0,4 | 0 | Vergleichswert (Schutz voll) |
+| 0,4 – 0,6 | (f₂ − 0,4) ÷ 0,2, auf 3 Stellen | Vergleichswert + Anteil × (gewichteter Wert − Vergleichswert) |
+| ≥ 0,6 | 1 | gewichteter Wert (Ausnahme voll) |
+
+Konstanten: `KBV_AUSFALL_RAMPE = [0.4, 0.6]`, `KBV_AUSFALL_MIN_TRAGEND = 2`, Funktion `kbvAusfallAnteil`. Die Mitte der Rampe liegt auf der alten Schwelle 0,5. Kennzeichnung: `fv_korrektur_schutz.kbv_ausfall` mit `faktor` und `anteil`; die Einzelanalyse nennt „zu X % ausgesetzt“ und den Faktor. `geschuetzt` ist nur bei Anteil 0 wahr.
+
+**Probelauf** (Bewertungseingaben aus Lauf 50419754592, 1.342 Titel, alter gegen neuer Scanner-Build, gleiche Eingaben):
+- 1 Titel ändert sich: MU 503,99 → 562,50 $ (+11,6 %, Anteil 0,395 bei Faktor 0,479). Abstand zum Kurs −41,4 → −34,6 %, Quantum 52,3 → 55,6, Einstieg 362,87 → 405,00, 12M-Ziel 989,15 → 998,44. Urteil unverändert.
+- Ausnahme: 8 → 9 Titel, davon 1 mit Teilanteil. Geschützt: 68 → 67.
+- Zwischen 0,5 und 0,6, wo v2 weniger hebt als v1, liegt derzeit kein Titel.
+- 9983.T zeigt 0,01 Abweichung; dieselbe tritt zwischen zwei Läufen des alten Builds auf (Rauschen, nicht diese Regel).
+
+**Verzerrung:** Unter 0,5 hebt v2 gegenüber v1, zwischen 0,5 und 0,6 senkt v2. Die Regel wirkt nur nach oben gegenüber dem Vergleichswert und nur, wenn Ertragswert und EV/EBITDA (beide zur Zyklusmitte) tragen, nie über das Analystenziel. Die Rampe nimmt einen Sprung heraus, sie ist nicht kalibriert.
+
+**Grenze:** Die Herkunftszerlegung (`nach_herkunft`) bezieht sich auf den gewichteten Wert, nicht auf den gemischten; das gilt wie bisher auch bei voller Schutzregel.

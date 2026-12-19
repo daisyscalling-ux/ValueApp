@@ -16,6 +16,8 @@ Grund (automatisch, Entscheidung des Nutzers; mehrere möglich, nie geraten):
 - kernmethoden: andere Methoden im Kern des Fair Value (Plausibilitäts- und Median-Filter); sonst methodenwert: eine Methode ±10 %.
 - ziel_teil: welcher Teil des 12M-Ziels sich um ±10 % bewegt hat; kategorie: Teilscores mit ±10 Punkten (Composite/Quantum).
 - kurs: Kurs ±10 % (wirkt auf 12M-Ziel, Analysten-Anker und Deckel).
+- schutzregel (seit 19.12.2026): Schutzregel der Korrekturen (fv_korrektur_schutz) oder Zyklusmitte-Schutz (fv_zyklus_mitte)
+  greift neu oder entfällt, oder der Anteil der Ausnahme bei ausgefallenem Buchwert ändert sich um ≥ SCHUTZ_ANTEIL_DIFF.
 - Sonst „unbekannt“: Grund nicht erkannt.
 Nur Kontext: scoreContribution 0, kein Kauf- oder Verkaufssignal.
 """
@@ -50,6 +52,7 @@ DATEN_REL = 0.05              # Gewinn je Aktie, Buchwert je Aktie, Aktienzahl
 NAMEN = {'dcf': 'DCF', 'justified_pe': 'begründetes KGV', 'ev_ebitda': 'EV/EBITDA', 'analyst': 'Analystenziel', 'pb': 'Kurs/Buchwert',
          'epv': 'Ertragskraft', 'fwd_pe': 'Forward-KGV', 'fwd_composite': 'Forward-Mix', 'hist_pe': 'historisches KGV', 'fallback': 'Ersatzwert'}
 UTC = dt.timezone.utc
+SCHUTZ_ANTEIL_DIFF = 0.10     # Anteil der Ausnahme korrektur_schutz_kbv_ausfall (0–1)
 
 
 def _zahl(v):
@@ -82,9 +85,54 @@ def schnappschuss(universum, fingerabdruck, commit, jetzt):
         if isinstance(s, str) and s:
             fm = ((r.get('score_diagnostics') or {}).get('fv_methods') or {})
             zeilen[s] = {**{k: r.get(k) for k in FELDER}, 'kern': sorted((fm.get('core') or {}).keys()), 'methoden': fm.get('values') or {}, 'gewichte': fm.get('weights') or {},
-                         'ziel': (r.get('score_diagnostics') or {}).get('target') or {}, 'kategorien': {k: r.get(k) for k in KATEGORIEN}}
+                         'ziel': (r.get('score_diagnostics') or {}).get('target') or {}, 'kategorien': {k: r.get(k) for k in KATEGORIEN},
+                         'schutz': _schutz(r)}
     return {'schema': 1, 'method': METHOD, 'erstellt': jetzt.isoformat(), 'universumStand': (universum or {}).get('stand'),
             'methode': fingerabdruck, 'commit': commit, 'zeilen': zeilen}
+
+
+def _schutz(r):
+    """Zustand der Schutzregeln (seit 19.12.2026): {korrektur: {geschuetzt, anteil, faktor, fv_ohne, finanz}|None, zyklus: {geschuetzt, fv_ohne}|None}."""
+    ks, zm = r.get('fv_korrektur_schutz'), r.get('fv_zyklus_mitte')
+    korrektur = zyklus = None
+    if isinstance(ks, dict):
+        ka = ks.get('kbv_ausfall') if isinstance(ks.get('kbv_ausfall'), dict) else None
+        anteil = ka.get('anteil', 1) if ka else None      # v1 kannte keinen Anteil: Ausnahme galt voll
+        korrektur = {'geschuetzt': ks.get('geschuetzt') is True, 'anteil': anteil if _zahl(anteil) else None,
+                     'faktor': ka.get('faktor') if ka and _zahl(ka.get('faktor')) else None,
+                     'fv_ohne': ks.get('fv_ohne') if _zahl(ks.get('fv_ohne')) else None, 'finanz': 'finanz' in str(ks.get('methode') or '')}
+    if isinstance(zm, dict) and zm.get('angewandt'):
+        zyklus = {'geschuetzt': zm.get('geschuetzt') is True, 'fv_ohne': zm.get('fv_ohne') if _zahl(zm.get('fv_ohne')) else None}
+    return {'korrektur': korrektur, 'zyklus': zyklus}
+
+
+def _prozent(x):
+    return f"{round(x * 100)} %"
+
+
+def _schutz_gruende(alt, neu):
+    """Texte zu Wechseln der Schutzregeln; leer, wenn ein Stand die Felder noch nicht kennt (vor 19.12.2026)."""
+    if 'schutz' not in alt or 'schutz' not in neu:
+        return []
+    out = []
+    ka, kn = (alt['schutz'] or {}).get('korrektur'), (neu['schutz'] or {}).get('korrektur')
+    if ka and kn:
+        wer = 'Finanzwert' if kn['finanz'] else 'Zykliker'
+        wert = f" (es gilt {kn['fv_ohne']})" if kn['fv_ohne'] is not None else ''
+        if kn['geschuetzt'] and not ka['geschuetzt']:
+            zusatz = ': Ausnahme bei ausgefallenem Buchwert entfallen, die zweitstärkste eigene Methode trägt zu wenig' if ka['anteil'] is not None else ''
+            out.append(f"Schutzregel {wer}-Korrekturen greift{zusatz}; Fair Value auf den Vergleichswert ohne Korrekturen begrenzt{wert}")
+        elif ka['geschuetzt'] and not kn['geschuetzt']:
+            zusatz = f" (Ausnahme bei ausgefallenem Buchwert zu {_prozent(kn['anteil'])})" if kn['anteil'] is not None else ''
+            out.append(f"Schutzregel {wer}-Korrekturen greift nicht mehr{zusatz}")
+        elif kn['anteil'] is not None and ka['anteil'] is not None and abs(kn['anteil'] - ka['anteil']) >= SCHUTZ_ANTEIL_DIFF - 1e-9:
+            f = f"; zweitstärkste eigene Methode Faktor {ka['faktor']} → {kn['faktor']}" if ka['faktor'] is not None and kn['faktor'] is not None else ''
+            out.append(f"Ausnahme bei ausgefallenem Buchwert {_prozent(ka['anteil'])} → {_prozent(kn['anteil'])}{f}")
+    za, zn = (alt['schutz'] or {}).get('zyklus'), (neu['schutz'] or {}).get('zyklus')
+    if za and zn and za['geschuetzt'] != zn['geschuetzt']:
+        wert = f" (es gilt {zn['fv_ohne']})" if zn['geschuetzt'] and zn['fv_ohne'] is not None else ''
+        out.append(f"Zyklusmitte-Schutz {'greift' if zn['geschuetzt'] else 'greift nicht mehr'}{wert}")
+    return out
 
 
 def _rel(a, b):
@@ -180,6 +228,8 @@ def gruende(sym, alt, neu, methode_alt, methode_neu, commit_alt, commit_neu, fun
     kt = sorted(((k, ca[k], cn[k]) for k in KATEGORIEN if _zahl(ca.get(k)) and _zahl(cn.get(k)) and abs(cn[k] - ca[k]) >= SCHWELLE_PUNKTE), key=lambda x: -abs(x[2] - x[1]))
     if kt and any(w['kennzahl'] in ('composite', 'quantum') for w in aenderungen_messen(alt, neu)):
         g.append({'art': 'kategorie', 'text': 'Teilscores: ' + '; '.join(f"{KATEGORIEN[k]} {round(a)} → {round(b)}" for k, a, b in kt[:3]), 'quelle': None})
+    for t in _schutz_gruende(alt, neu):
+        g.append({'art': 'schutzregel', 'text': t, 'quelle': None})
     rk = _rel(alt.get('price'), neu.get('price'))
     if rk is not None and abs(rk) >= KURS_REL:
         g.append({'art': 'kurs', 'text': f"Kurs {round(rk * 100, 1):+} % ({alt['price']} → {neu['price']})", 'quelle': None})

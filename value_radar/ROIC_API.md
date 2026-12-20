@@ -18,6 +18,8 @@ Quellen:
 
 ## Korrektur 11.12.2026: HTTP 402 lag an den eigenen Parametern (eigener Fehler)
 
+**Nachtrag 20.12.2026: für die Quartale widerlegt.** Die Probe (Lauf 50640121245) zeigt: `limit` 24 liefert HTTP 200 und wird still auf 20 Quartale gekürzt. Die 402 vom 11.12. kam also nicht von `limit` 24, die Ursache bleibt offen. Möglich sind der Tarif zu dem Zeitpunkt, die Anmeldung (damals Schlüssel in der URL, in der Probe im Header) oder der erste Titel. Für die Kurse (6 statt 5 Jahre) ist die Vermutung weiter ungeprüft; der Rückfall 7 → 5 → 2 Jahre in `worker/risk-data.ts` spricht dafür. Der folgende Text ist der Stand vor der Probe.
+
 Am 11.12. stand in `WENDE_RADAR.md`, Quartale und Kurse seien „nicht im Tarif“. Wahrscheinlich war die Anfrage selbst zu groß:
 
 | Abruf | angefragt | Tarif Individual |
@@ -77,3 +79,34 @@ Die Quartale prüft `roic_quartal_probe.py` (siehe unten). Bis dahin ist die Urs
   - Schlüssel nur im Header, Pause 0,3 s, Abbruch bei 401 und 429.
   - Keine Wirkung auf Bewertung oder Score.
   - Eine Übernahme in die Quartalsbasis wäre eine eigene Methodenentscheidung, mit Identitätsprüfung und Abgleich gegen Yahoo, wo vorhanden.
+
+### Ergebnis der Probe (20.12.2026, Lauf 50640121245)
+
+- **Kontrolle:** AAPL liefert mit `limit` 20 und mit `limit` 24 jeweils HTTP 200 und 20 Quartale (2021-12-31 bis 2026-09-30). Die vermutete Ursache der 402 ist damit widerlegt (siehe Nachtrag oben).
+- **71 Titel, alle HTTP 200:**
+
+| Befund | Titel |
+|---|---|
+| ≥ 4 Quartalszeilen | 69 |
+| davon mit EPS oder Gewinn je Quartal | 32 |
+| Halbjahresberichter (LSE, Euronext, SIX u. a.) ohne Quartals-EPS | 39 |
+| 0 Quartale (NASDAQ:GM, NYSE:VYLR) | 2 |
+
+- **Nutzen für die Konsensbasis:** Bei 15 Titeln fehlt genau ein berichtetes Quartal, das bereinigte EPS ist vollständig. Bei 13 davon hat ROIC das Quartal. Bei JBL und LEN fehlt auch bei ROIC das Quartal zum 2026-11-30.
+- **Kein Nutzen bei Halbjahresberichtern:** ROIC hat für sie nur Halbjahreszeilen ohne EPS.
+- **Auffällig:** Das Universum führt General Motors als `NASDAQ:GM`, gehandelt wird GM an der NYSE. ROIC liefert unter diesem Symbol 0 Quartale. Das ist eine Frage der Notierungsdaten; hier wird nichts korrigiert.
+
+### Nutzung seit 20.12.2026: Lückenfüller `roic_quartal_v1` (P41, Entscheidung des Nutzers „Nur Lücke füllen“)
+
+Im Tageslauf (`fundamental_export/roic_quartale.py`, aufgerufen in `export_fundamentals.py`):
+
+| Schritt | Regel |
+|---|---|
+| Wann wird abgerufen? | Im Vier-Quartals-Fenster fehlt genau ein berichtetes Quartal (Yahoo liefert weder EPS noch Gewinn), und alle vier Quartale haben ein bereinigtes EPS. Messung 20.12.: 130 von 1.756 Dateien. |
+| Identität | `roic.aufloesen` mit strikter Notierungsprüfung. Die ISIN der ROIC-Notierung muss gleich der ISIN im Universum sein. Fehlt die ISIN im Universum, wird nicht abgerufen (20.12.: 11 Titel, u. a. kanadische Banken an der NYSE und `OTC:IFNNY`). |
+| Abruf | `fundamental/income-statement?period_type=quarterly&order=desc&limit=8`. Je Titel 2 Abrufe (Suche, Quartale). Höchstens einmal in 7 Tagen, solange die Lücke dieselbe ist. |
+| Zeilen | Nur Zeilen mit `period_type` quarterly, demselben Symbol und derselben Währung wie die Yahoo-Quartale. Verworfene Zeilen werden mit Grund gezählt. |
+| Herkunft | Quell-URL, sha256 (kanonisches JSON der Antwortzeilen), `as_of`, `inputIdentity`. |
+| Ablage | Eigener Block `quartal_roic`. Der Yahoo-Block `quartal_ist` bleibt unverändert. |
+
+Ob ein Quartal ersetzt wird, entscheidet die App beim Lesen (`roic_quartal_eps_v1`, siehe `BEWERTUNG_RECHENWEG.md`). Probelauf 20.12.: 115 Blöcke für 130 Lücken, 72 Quartale eingesetzt, 43 mit Grund abgelehnt.

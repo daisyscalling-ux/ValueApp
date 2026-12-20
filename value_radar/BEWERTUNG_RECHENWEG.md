@@ -2993,3 +2993,62 @@ Konstanten: `KBV_AUSFALL_RAMPE = [0.4, 0.6]`, `KBV_AUSFALL_MIN_TRAGEND = 2`, Fun
 - Für Absolutwerte deshalb mit der Exportzeit rechnen (`Date` auf den Exportzeitpunkt setzen). Der Vergleich alt gegen neu bleibt auch ohne das gültig.
 
 **Folgethema:** GM bleibt offen, weil sein SEC-Abschluss ohne EBITDA keine ROIC-Zeile desselben Jahres hat, die das ausgleicht.
+
+## ROIC-Quartals-EPS als Lückenfüller der Konsensbasis (roic_quartal_eps_v1, 20.12.2026, P41, Entscheidung des Nutzers „Nur Lücke füllen“)
+
+**Anlass.** Die Gewinnbasis des Konsens wird an den letzten vier Quartalen geprüft (`konsens_quartalsbasis_v1`). Jedes Quartal braucht dafür ein bereinigtes EPS (Yahoo-Gewinnüberraschungen) und ein berichtetes EPS oder einen Quartalsgewinn (Yahoo-Quartals-GuV). Am 20.12. fehlte bei 130 von 1.756 Dateien genau ein berichtetes Quartal, meist das jüngste, weil die Yahoo-Quartals-GuV nachhinkt. Laut Probe vom 20.12. liefert ROIC im Tarif Individual Quartals-GuVs.
+
+**Regel.**
+
+| Schritt | Regel | Konstante |
+|---|---|---|
+| Wann | Im Fenster fehlen bei genau einem Quartal sowohl das Yahoo-EPS als auch der Yahoo-Gewinn. Bei zwei oder mehr Lücken bleibt die Kennzahl offen. | – |
+| Pipeline | Block `quartal_roic` (`roic_quartal_v1`). Die ISIN der ROIC-Notierung muss gleich der des Universums sein. Nur Quartalszeilen in derselben Währung. Mit Quell-URL, sha256 und `inputIdentity`. | `LIMIT` 8, Abruf höchstens alle 7 Tage |
+| Identität (App) | Notierung gleich; ISIN gültig und gleich der ISIN der ROIC-Notierung. | – |
+| Herkunft, Frische | Quell-URL der ROIC-GuV und sha256 vorhanden, Block höchstens 45 Tage alt, nicht in der Zukunft. | `QUARTAL_MAX_AGE_DAYS` 45 |
+| Währung | Block und Zeilen in der Währung der Yahoo-Quartale. | – |
+| Stichtag | Genau eine ROIC-Zeile mit Stichtag ±7 Tage zum fehlenden Quartal. | `ROIC_QUARTAL_TAGE` 7 |
+| Split | Kein Split seit Beginn des ältesten Quartals, kein offener Befund der Split-Prüfung. | – |
+| Gegenprobe | Mindestens 2 übrige Quartale mit geliefertem Yahoo-EPS, ROIC trifft jedes davon auf ±5 %. Bezug ist der größere Wert aus \|EPS\| und \|Jahres-EPS\| ÷ 4. | `ROIC_QUARTAL_MIN_PROBEN` 2, `ROIC_QUARTAL_GEGENPROBE` 0,05 |
+| Verwendung | Nur für die Prüfung der Gewinnbasis, nie für KGV oder Fair Value. Ein Yahoo-Wert wird nie ersetzt. | – |
+| Kennzeichnung | `eps_forward_basis.eps_roic` mit Methode, Quartal, ROIC-Stichtag, Zahl der Gegenproben, `as_of`, Quell-URL und sha256; dazu ein Hinweistext unter „Berechnung und Datenqualität“. Offene Fälle nennen den Grund („ROIC-Ersatz für … nicht möglich: …“). | `scoreContribution: 0` |
+
+**Begründung der Schwellen.** 5 % liegt über der Rundung von Quartals-EPS. Es ist enger als die 10 % der Ableitung aus dem Gewinn, weil hier ein fremder Wert eingesetzt wird und keine eigene Rechnung. Zwei Gegenproben verhindern, dass ein einzelner zufälliger Treffer reicht. Mit zwei Lücken blieben nur zwei Vergleiche bei halbem Fenster, deshalb bleibt die Kennzahl dann offen.
+
+**Verzerrung.** ROIC liefert nur das berichtete EPS, das bereinigte bleibt bei Yahoo. Rechnet ROIC das EPS anders, etwa ohne Abzug von Hybridkupons, sähe die Basis gleicher aus, und mehr Prognosen würden gültig. Dagegen steht die Gegenprobe an den übrigen Quartalen desselben Titels. Im Probelauf deckt der Ersatz öfter eine dauerhaft bereinigte Gewinnbasis auf, als er eine Prognose freigibt (siehe unten). Firmen werden also eher strenger als günstiger gelesen.
+
+**Probelauf 20.12.2026** (Eingaben aus precompute-3tage Lauf 50621426085, ROIC-Blöcke aus roic-quartal-probe Lauf 50648287971; App-Stand von main und des Branches zur selben Uhrzeit):
+
+| Befund | Titel |
+|---|---|
+| Dateien mit genau einer Lücke | 130 |
+| ROIC-Block erzeugt | 115 |
+| kein Block: ISIN fehlt im Universum | 11 |
+| kein Block: ISIN der ROIC-Notierung abweichend (u. a. HSBC-ADR, Brown-Forman B, Rockwool B) | 3 |
+| kein Block: keine Quartalszeilen | 1 |
+| ROIC-Quartal eingesetzt (alle 115 im Scanner) | 72 |
+| ROIC-Ersatz abgelehnt: ROIC ohne EPS für das Quartal | 28 |
+| ROIC-Ersatz abgelehnt: weniger als 2 Gegenproben | 8 |
+| ROIC-Ersatz abgelehnt: Split im Zeitraum | 4 |
+| ROIC-Ersatz abgelehnt: Gegenprobe über 5 % | 3 |
+
+Von den 72 eingesetzten Quartalen ergeben 69 eine prüfbare Basis. Bei 3 bleibt sie aus anderen Gründen offen: die Ableitung eines weiteren Quartals scheitert (2), oder der Gewinn der vier Quartale ist ≤ 0 (1).
+
+Wirkung auf Prognose und Bewertung (1.342 Scanner-Titel):
+
+| Wirkung | Titel |
+|---|---|
+| Prognose neu gültig (`quartale_gleiche_basis`) | 1 (Kroger: Basis ×1,04, Forward-KGV 12,6, Value-Score 33,6 → 46,7, Gesamt 30 → 33) |
+| weiter offen, Grund jetzt genauer: dauerhaft bereinigte Basis | 6 (ADSK ×1,40, CRM ×1,58, FLEX ×1,44, OKTA ×1,87, P ×3,18, WDAY ×2,16) |
+| weiter offen, ROIC-Ersatz mit Grund abgelehnt | 8 (AKE, IFX, JBL, LEN ohne ROIC-EPS; 8630.T, NDA ohne 2 Gegenproben; BDX Split; J Gegenprobe) |
+| gültige Prognose, neuer Hinweis „Bereinigte Gewinnbasis“ (nur Anzeige) | 8 (ABT ×2,01, COO, HRL, KEYS, MRVL, ORCL, TUI, VEEV) |
+| Fair Value geändert | 0 |
+
+Trotzdem gilt die neue Kennung `bewertung_21_12_2026`. Der Fair Value liest die Prognose (`eps_forward`), daher kann der Ersatz ihn grundsätzlich ändern. Im Probelauf geschah das nicht.
+
+**Grenzen.**
+- Bei Halbjahresberichtern hilft ROIC nicht, weil es keine Quartals-EPS hat.
+- Titel ohne ISIN im Universum bleiben offen.
+- Das jüngste Quartal fehlt oft auch bei ROIC: 28 Fälle, davon 9 mit Stichtag 2026-11-30.
+- Die Pipeline ruft nur ab, wenn eine Datei im Tageslauf bearbeitet wird. Bis alle 130 Dateien einen Block haben, können einige Tage vergehen.
+- Die Ursache der ROIC-402 vom 11.12. ist ungeklärt (siehe `ROIC_API.md`).

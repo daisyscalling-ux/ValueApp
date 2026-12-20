@@ -420,7 +420,44 @@ export const QUARTAL_BASIS_METHOD='konsens_quartalsbasis_v1', QUARTAL_BASIS_MAX=
  * Die abgeleiteten Quartale werden im Ergebnis genannt und in der Einzelanalyse gekennzeichnet.
  */
 export const QUARTAL_EPS_METHOD='quartal_eps_aus_gewinn_v1', QUARTAL_EPS_TOLERANZ=0.02, QUARTAL_EPS_ABSCHLUSS_MAX_TAGE=456, QUARTAL_EPS_GEGENPROBE=0.1;
-type QuartalsBasis={verhaeltnis:number,bereinigt:number,berichtet:number,quartale:string[],abgeleitet:string[]};
+/**
+ * ROIC-Quartals-EPS als Lückenfüller (roic_quartal_eps_v1, seit 20.12.2026, P41, Entscheidung des Nutzers „Nur Lücke füllen“).
+ * Fehlt im Vier-Quartals-Fenster bei genau einem Quartal sowohl das berichtete EPS als auch der Quartalsgewinn von Yahoo,
+ * gilt das verwässerte Quartals-EPS aus dem Pipeline-Block quartal_roic (roic_quartal_v1), nur für die Prüfung der
+ * Gewinnbasis (nie für KGV oder Fair Value) und nur wenn:
+ * – Notierung gleich, ISIN der Notierung gleich der ISIN der ROIC-Notierung, Quell-URL und sha256 vorhanden;
+ * – Block höchstens QUARTAL_MAX_AGE_DAYS alt, Währung von Block und Zeilen gleich der Yahoo-Quartale;
+ * – genau eine ROIC-Zeile mit Stichtag ±ROIC_QUARTAL_TAGE zum fehlenden Quartal;
+ * – kein Split seit Beginn des ältesten Quartals, kein offener Befund der Split-Prüfung;
+ * – Gegenprobe: mindestens ROIC_QUARTAL_MIN_PROBEN übrige Quartale des Fensters mit geliefertem Yahoo-EPS, und ROIC trifft
+ *   jedes davon auf ±ROIC_QUARTAL_GEGENPROBE (Bezug wie bei quartal_eps_aus_gewinn_v1: größerer Wert aus |EPS| und
+ *   |Jahres-EPS| ÷ 4).
+ * Mehr als eine Lücke bleibt offen: Dann fehlt die Gegenprobe an genügend Quartalen. Ein Yahoo-Wert wird nie ersetzt.
+ * Messung 20.12.2026: 130 von 1.756 Dateien haben genau eine Lücke, meist das jüngste Quartal.
+ */
+export const ROIC_QUARTAL_METHOD='roic_quartal_eps_v1', ROIC_QUARTAL_BLOCK_METHOD='roic_quartal_v1', ROIC_QUARTAL_TAGE=7, ROIC_QUARTAL_GEGENPROBE=0.05, ROIC_QUARTAL_MIN_PROBEN=2;
+const ROIC_QUARTAL_URL='https://api.roic.ai/v3.0.0/fundamental/income-statement/';
+type QuartalsBasis={verhaeltnis:number,bereinigt:number,berichtet:number,quartale:string[],abgeleitet:string[],roic:string[],roicQuelle?:Row};
+export function roicQuartal(s:Row,qi:Row,quartale:string[],luecke:string,geliefert:Map<string,number>,now:number):{eps:number,proben:number,quelle:Row}|{grund:string}{
+ const b=s?.quartal_roic,id=b?.inputIdentity;
+ if(!b||b.method!==ROIC_QUARTAL_BLOCK_METHOD)return {grund:'kein geprüfter ROIC-Quartalsblock'};
+ if(!id||id.listing_symbol!==s.symbol||typeof id.isin!=='string'||!/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(id.isin)||id.isin!==id.roic_isin)return {grund:'Identität der ROIC-Notierung nicht belegt'};
+ if(typeof b.source_url!=='string'||!b.source_url.startsWith(ROIC_QUARTAL_URL)||typeof b.sha256!=='string'||!/^[0-9a-f]{64}$/.test(b.sha256))return {grund:'Herkunft des ROIC-Blocks fehlt'};
+ if(!age(b.as_of,now,QUARTAL_MAX_AGE_DAYS*DAY))return {grund:'ROIC-Quartale veraltet'};
+ if(b.currency!==qi.currency||id.currency!==qi.currency)return {grund:'Währung von ROIC und Yahoo-Quartalen verschieden'};
+ const zeilen=(Array.isArray(b.quartale)?b.quartale:[]).filter((z:Row)=>z?.currency===qi.currency&&finite(z?.eps_diluted)&&Number.isFinite(Date.parse(String(z?.quarter_end))));
+ const zu=(q:string)=>zeilen.filter((z:Row)=>Math.abs(Date.parse(z.quarter_end)-Date.parse(q))<=ROIC_QUARTAL_TAGE*DAY);
+ const t=zu(luecke);
+ if(t.length!==1)return {grund:t.length?'ROIC-Quartal mehrdeutig':`ROIC liefert kein EPS für ${luecke}`};
+ if(splitEpsOffen(s))return {grund:'Split-Prüfung offen'};
+ const ab=Math.min(...quartale.map(q=>Date.parse(q)))-92*DAY;
+ if((Array.isArray(s.splits)?s.splits:[]).some((x:Row)=>{const d=Date.parse(String(x?.date??''));return !Number.isFinite(d)||(d>ab&&d<=now);}))return {grund:'Split im Zeitraum'};
+ const je=s?.annual?.fields?.eps_trailing,bezug=finite(je)?Math.abs(je)/4:0;
+ const proben=quartale.filter(q=>q!==luecke&&geliefert.has(q)).map(q=>({y:geliefert.get(q) as number,r:zu(q)})).filter(p=>p.r.length===1).map(p=>({y:p.y,r:p.r[0].eps_diluted as number}));
+ if(proben.length<ROIC_QUARTAL_MIN_PROBEN)return {grund:`Gegenprobe an weniger als ${ROIC_QUARTAL_MIN_PROBEN} Quartalen möglich`};
+ if(proben.some(p=>Math.abs(p.r-p.y)>ROIC_QUARTAL_GEGENPROBE*Math.max(Math.abs(p.y),bezug)))return {grund:`Gegenprobe verfehlt: ROIC weicht in einem übrigen Quartal mehr als ${Math.round(ROIC_QUARTAL_GEGENPROBE*100)} % vom Yahoo-EPS ab`};
+ return {eps:t[0].eps_diluted,proben:proben.length,quelle:{method:ROIC_QUARTAL_METHOD,quartale:[luecke],roic_stichtag:t[0].quarter_end,gegenprobe:proben.length,as_of:b.as_of,source_url:b.source_url,sha256:b.sha256}};
+}
 function aktienzahlFuerQuartale(s:Row,qi:Row,quartale:string[],now:number,proben:{eps:number,gewinn:number}[]):{aktien:number}|{grund:string}{
  const a=s?.annual,f=a?.fields??{},sh=f.weighted_shares,ni=f.net_income,eps=f.eps_trailing,ende=Date.parse(String(a?.end??''));
  if(!finite(sh)||sh<=0||!finite(ni)||!finite(eps)||eps===0||!Number.isFinite(ende))return {grund:'Jahresabschluss ohne Gewinn, EPS oder Aktienzahl'};
@@ -446,7 +483,17 @@ export function quartalsBasis(s:Row|null|undefined,now=Date.now()):QuartalsBasis
   if(finite(q.net_income_common))gewinn.set(q.quarter_end,q.net_income_common);
  }
  const qs=(Array.isArray(su.quarters)?su.quarters:[]).filter((q:Row)=>typeof q?.quarter_end==='string'&&Number.isFinite(Date.parse(q.quarter_end))).sort((a:Row,b:Row)=>Date.parse(b.quarter_end)-Date.parse(a.quarter_end)).slice(0,4);
- if(qs.length<4||qs.some((q:Row)=>!finite(q.eps_actual)||!(ist.has(q.quarter_end)||gewinn.has(q.quarter_end))))return {grund:'keine vier Quartale mit bereinigtem und berichtetem EPS'};
+ const KEINE='keine vier Quartale mit bereinigtem und berichtetem EPS';
+ if(qs.length<4||qs.some((q:Row)=>!finite(q.eps_actual)))return {grund:KEINE};
+ const fehlend=qs.filter((q:Row)=>!(ist.has(q.quarter_end)||gewinn.has(q.quarter_end))).map((q:Row)=>q.quarter_end as string);
+ // roic_quartal_eps_v1: genau eine Lücke darf ROIC füllen (Gegenprobe nur am gelieferten Yahoo-EPS).
+ let roicQuelle:Row|undefined;
+ if(fehlend.length>1)return {grund:KEINE};
+ if(fehlend.length===1){
+  const r=roicQuartal(s as Row,qi,qs.map((q:Row)=>q.quarter_end),fehlend[0],new Map(ist),now);
+  if('grund' in r)return {grund:`${KEINE}; ROIC-Ersatz für ${fehlend[0]} nicht möglich: ${r.grund}`};
+  ist.set(fehlend[0],r.eps);roicQuelle=r.quelle;
+ }
  const abgeleitet=qs.filter((q:Row)=>!ist.has(q.quarter_end)).map((q:Row)=>q.quarter_end as string);
  if(abgeleitet.length){
   const proben=qs.filter((q:Row)=>ist.has(q.quarter_end)&&gewinn.has(q.quarter_end)).map((q:Row)=>({eps:ist.get(q.quarter_end) as number,gewinn:gewinn.get(q.quarter_end) as number}));
@@ -457,12 +504,14 @@ export function quartalsBasis(s:Row|null|undefined,now=Date.now()):QuartalsBasis
  if(!age(qs[0].quarter_end,now,QUARTAL_MAX_END_DAYS*DAY))return {grund:'jüngstes Quartal zu alt'};
  const bereinigt=qs.reduce((x:number,q:Row)=>x+q.eps_actual,0),berichtet=qs.reduce((x:number,q:Row)=>x+(ist.get(q.quarter_end) as number),0);
  if(!(bereinigt>0)||!(berichtet>0))return {grund:'Gewinn der letzten vier Quartale ≤ 0'};
- return {verhaeltnis:bereinigt/berichtet,bereinigt,berichtet,quartale:qs.map((q:Row)=>q.quarter_end),abgeleitet};
+ return {verhaeltnis:bereinigt/berichtet,bereinigt,berichtet,quartale:qs.map((q:Row)=>q.quarter_end),abgeleitet,roic:roicQuelle?roicQuelle.quartale:[],...(roicQuelle?{roicQuelle}:{})};
 }
 const zahl=(x:number,d=2)=>x.toLocaleString('de-DE',{maximumFractionDigits:d,minimumFractionDigits:d});
 // quartal_eps_aus_gewinn_v1: Kennzeichnung abgeleiteter Quartale (maschinenlesbar und als Text).
-const ableitung=(qb:QuartalsBasis)=>qb.abgeleitet.length?{eps_abgeleitet:{method:QUARTAL_EPS_METHOD,quartale:qb.abgeleitet}}:{};
-const ableitungText=(qb:QuartalsBasis)=>qb.abgeleitet.length?`. Berichtetes EPS für ${qb.abgeleitet.join(', ')} abgeleitet (Quartalsgewinn ÷ verwässerte Aktienzahl des letzten Jahresabschlusses, ${QUARTAL_EPS_METHOD}), weil die Quelle es nicht liefert`:'';
+// roic_quartal_eps_v1: Kennzeichnung des ROIC-Quartals (maschinenlesbar mit Herkunft und als Text).
+const ableitung=(qb:QuartalsBasis)=>({...(qb.abgeleitet.length?{eps_abgeleitet:{method:QUARTAL_EPS_METHOD,quartale:qb.abgeleitet}}:{}),...(qb.roicQuelle?{eps_roic:qb.roicQuelle}:{})});
+const ableitungText=(qb:QuartalsBasis)=>(qb.abgeleitet.length?`. Berichtetes EPS für ${qb.abgeleitet.join(', ')} abgeleitet (Quartalsgewinn ÷ verwässerte Aktienzahl des letzten Jahresabschlusses, ${QUARTAL_EPS_METHOD}), weil die Quelle es nicht liefert`:'')
+ +(qb.roicQuelle?`. Berichtetes EPS für ${qb.roic.join(', ')} von ROIC (${ROIC_QUARTAL_METHOD}, Stand ${String(qb.roicQuelle.as_of).slice(0,10)}), weil Yahoo es nicht liefert; Gegenprobe an ${qb.roicQuelle.gegenprobe} übrigen Quartalen höchstens ${Math.round(ROIC_QUARTAL_GEGENPROBE*100)} % Abweichung`:'');
 export function applyForwardEstimate(f:Row,s:Row|null|undefined,now=Date.now(),symbol?:string|null):void{
  delete f.eps_forward_no_profit;delete f.eps_forward_basis;
  const open=(reason:string)=>{delete f.eps_forward;delete f.eps_forward_estimate;delete f.eps_forward_check;f.eps_forward_source=null;f.eps_forward_method=null;f.eps_forward_status=reason;};

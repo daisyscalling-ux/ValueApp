@@ -64,7 +64,10 @@ FV_REGELN = [('2026-11-29T14:46:00+00:00', 'stetig_ausreisser_v1'),
              # Seit 20.12.2026: nachgeholter Schnitt (eigenes Versaeumnis). Seit dem 15.12. waren stichtag_5253_v1 (16.12.),
              # yahoo_abschluss_bestaetigt_v1 (17.12.) und korrektur_schutz_kbv_ausfall_v2 (19.12.) ohne neue Kennung gemergt.
              # Seitdem erzwingt die App (tests/fv-regeln-pruefsumme.test.mjs) bei jeder Aenderung eine Entscheidung.
-             ('2026-12-20T12:00:00+00:00', 'bewertung_20_12_2026')]
+             ('2026-12-20T12:00:00+00:00', 'bewertung_20_12_2026'),
+             # Seit 21.12.2026: roic_quartal_eps_v1 (P41, ROIC fuellt genau ein fehlendes Quartal der Konsensbasis). Massgeblich
+             # ist die Kennung in den Zeilen; die Zeit gilt nur fuer Staende ohne Kennung.
+             ('2026-12-21T00:00:00+00:00', 'bewertung_21_12_2026')]
 FV_REGELN_VORHER = 'vor_29_11_2026'
 
 # Reihen, in denen nachweislich mehrere Fair-Value-Regelstaende unter einer Kennung liegen (gemischt_kohorten_v1, seit

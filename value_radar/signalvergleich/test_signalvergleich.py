@@ -272,3 +272,10 @@ class AnalystRelativ(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Mischstand20_12(unittest.TestCase):
+    """Seit 20.12.2026: der Regelstand 15.12.–20.12. ist als Mischstand gekennzeichnet."""
+    def test_mischstand_bekannt(self):
+        self.assertIn('stichtag_5253_v1', sv.MISCHSTAENDE['bewertung_15_12_2026'])
+        self.assertNotIn(sv.FV_REGELN[-1][1], sv.MISCHSTAENDE, 'der neueste Regelstand ist nie gemischt')

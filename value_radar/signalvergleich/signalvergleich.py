@@ -49,7 +49,9 @@ MIN_ZEITRAEUME = 4          # darunter gilt ein Ergebnis als vorläufig (ein ein
 FV_SIGNAL_METHODE = 'fv_regelstand_getrennt_v1'
 # Regelstände ohne einheitliche Regel. stetig_ausreisser_v1: 32 Fair-Value-Änderungen ohne neue Kennung (fv_regeln_kennung_v1);
 # an einzelnen Tagen sprangen 26–36 % der Titel um mehr als 10 Prozentpunkte (02.12., 04.12., 14.12.; sonst 1–2 %).
-MISCHSTAENDE = {'stetig_ausreisser_v1': 'Mischstand 30.11.–14.12.2026: 32 Fair-Value-Änderungen ohne neue Kennung'}
+# bewertung_15_12_2026 (seit 20.12.2026 bekannt): drei Fair-Value-Änderungen vom 16. bis 19.12. ohne neue Kennung.
+MISCHSTAENDE = {'stetig_ausreisser_v1': 'Mischstand 30.11.–14.12.2026: 32 Fair-Value-Änderungen ohne neue Kennung',
+                'bewertung_15_12_2026': 'Mischstand 15.12.–20.12.2026: 3 Fair-Value-Änderungen ohne neue Kennung (stichtag_5253_v1, yahoo_abschluss_bestaetigt_v1, korrektur_schutz_kbv_ausfall_v2)'}
 UNBEKANNT = 'unbekannte_regeln'
 # analyst_abstand (seit 13.12.2026, Entscheidung des Nutzers „erst messen“ statt höherer Gewichtung bei unsicherem Fair Value):
 # Analystenziel ÷ Kurs − 1, nur im Band ANALYST_BAND (wie kursziel12m in valuation.ts: 0,3- bis 3,5-facher Kurs; außerhalb

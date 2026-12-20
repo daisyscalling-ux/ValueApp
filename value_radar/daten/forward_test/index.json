@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "fv_vs_target_forward_v2",
- "erstellt": "2026-12-20T10:12:01+00:00",
+ "erstellt": "2026-12-20T14:38:04+00:00",
  "regeln": {
   "min_abstand": 0.05,
   "unentschieden": 0.02,
@@ -300,7 +300,7 @@
   {
    "datei": "2026-12-16T1207.json",
    "stand": "2026-12-16 12:07 UTC",
-   "kohorte": "aktuell",
+   "kohorte": "aktuell_vor_20_12_2026",
    "method": "fv_vs_target_forward_v2",
    "eintraege": 163,
    "gleichlaeufig": 272,
@@ -309,7 +309,7 @@
   {
    "datei": "2026-12-17T0426.json",
    "stand": "2026-12-17 04:26 UTC",
-   "kohorte": "aktuell",
+   "kohorte": "aktuell_vor_20_12_2026",
    "method": "fv_vs_target_forward_v2",
    "eintraege": 181,
    "gleichlaeufig": 448,
@@ -318,7 +318,7 @@
   {
    "datei": "2026-12-18T0247.json",
    "stand": "2026-12-18 02:47 UTC",
-   "kohorte": "aktuell",
+   "kohorte": "aktuell_vor_20_12_2026",
    "method": "fv_vs_target_forward_v2",
    "eintraege": 165,
    "gleichlaeufig": 426,
@@ -327,7 +327,7 @@
   {
    "datei": "2026-12-19T0013.json",
    "stand": "2026-12-19 00:13 UTC",
-   "kohorte": "aktuell",
+   "kohorte": "aktuell_vor_20_12_2026",
    "method": "fv_vs_target_forward_v2",
    "eintraege": 194,
    "gleichlaeufig": 530,
@@ -336,7 +336,7 @@
   {
    "datei": "2026-12-20T0100.json",
    "stand": "2026-12-20 01:00 UTC",
-   "kohorte": "aktuell",
+   "kohorte": "aktuell_vor_20_12_2026",
    "method": "fv_vs_target_forward_v2",
    "eintraege": 203,
    "gleichlaeufig": 513,
@@ -363,5 +363,9 @@
     "ratio": 5.0
    }
   ]
+ },
+ "gemischte_kohorten": {
+  "aktuell_vor_14_12_2026": "32 Commits an den Bewertungsdateien vom 29.11. bis 14.12. ohne neue Kennung (u. a. Zyklusmitte, Korrektur-Schutz, KBV-Ausfall, offenes Split-EPS)",
+  "aktuell_vor_20_12_2026": "Drei Fair-Value-Änderungen vom 16. bis 19.12. ohne neue Kennung: stichtag_5253_v1, yahoo_abschluss_bestaetigt_v1, korrektur_schutz_kbv_ausfall_v2"
  }
 }

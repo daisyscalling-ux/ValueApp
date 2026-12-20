@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "fv_vs_target_forward_v2",
- "ausgewertet": "2026-12-19T22:28:22+00:00",
+ "ausgewertet": "2026-12-20T01:06:24+00:00",
  "regeln": {
   "min_abstand": 0.05,
   "unentschieden": 0.02,
@@ -18,7 +18,7 @@
    1.0
   ]
  },
- "staende": 35,
+ "staende": 36,
  "methoden": {
   "469a605c6977": {
    "scanner_method": "ts-evaluate-v1",
@@ -85,21 +85,21 @@
   {
    "kohorte": "vorversion",
    "zeitraum": "1M",
-   "n": 2729,
-   "titel": 838,
-   "fair_value_recht": 935,
-   "ziel_12m_recht": 1132,
-   "unentschieden": 662,
-   "anteil_fair_value": 0.452,
-   "median_marktbereinigt_pct": 0.68,
+   "n": 3044,
+   "titel": 844,
+   "fair_value_recht": 1032,
+   "ziel_12m_recht": 1272,
+   "unentschieden": 740,
+   "anteil_fair_value": 0.448,
+   "median_marktbereinigt_pct": 0.7,
    "nach_oben_zeigte": {
     "fair_value": {
-     "stieg": 85,
-     "fiel": 83
+     "stieg": 91,
+     "fiel": 93
     },
     "ziel_12m": {
-     "stieg": 1049,
-     "fiel": 850
+     "stieg": 1179,
+     "fiel": 941
     }
    },
    "nach_methode": {
@@ -109,20 +109,18 @@
      "unentschieden": 547
     },
     "59ea5d119509": {
-     "fair_value": 171,
-     "ziel_12m": 297,
-     "unentschieden": 115
+     "fair_value": 268,
+     "ziel_12m": 437,
+     "unentschieden": 193
     }
    },
    "offen": {
     "Kein Schlusskurs": 357,
-    "kein spaeterer Kurs": 10,
+    "kein spaeterer Kurs": 11,
     "ISIN verschieden": 2
    }
   }
  ],
- "ohne_passenden_spaeteren_stand": {
-  "vorversion 1M": 316
- },
+ "ohne_passenden_spaeteren_stand": {},
  "gleichlaeufig_ergebnisse": []
 }

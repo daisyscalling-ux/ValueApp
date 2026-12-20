@@ -276,3 +276,7 @@ Die Ableitung des Quartals-EPS (`quartal_eps_aus_gewinn_v1`) ändert Prognosen u
 - Vorwärtstest 33, davon 1 neu und 3 angepasst.
 - Signalvergleich 25, davon 1 neu.
 - App: 7 im Schutztest und 1 im Vorwärtstest neu.
+
+## Neue Kennung bewertung_21_12_2026 (20.12.2026, P41)
+
+`roic_quartal_eps_v1` (ROIC füllt genau ein fehlendes Quartal der Konsensbasis) ändert Prognosen. Im Probelauf änderte sich kein Fair Value. Weil der Fair Value die Prognose liest, gilt trotzdem eine neue Kennung, ausgelöst durch die Prüfsummen-Sperre `fv_regeln_pruefsumme_v1`. Der Eintrag in `FV_REGELN` hat die Zeit 21.12. 00:00 UTC; sie gilt nur für Stände ohne Kennung. Die Reihe der Kennung `bewertung_20_12_2026` heißt damit `aktuell_vor_21_12_2026`. Tests: 33 grün (3 angepasst, 1 Fall ergänzt).

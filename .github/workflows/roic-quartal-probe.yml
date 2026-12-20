@@ -2,8 +2,17 @@ name: roic-quartal-probe
 # ROIC-Quartalsprobe (roic_quartal_probe_v1, value_radar/risk_precompute/roic_quartal_probe.py, seit 20.12.2026):
 # prüft, ob der Tarif Individual Quartals-GuVs liefert (limit 20 gegen 24) und wie viele Titel ohne Quartalsbasis ROIC-Quartale
 # hätten. Rund 75 Abrufe. Nur manuell; Ergebnis nur als Artefakt, kein Commit, keine Wirkung auf Bewertung oder Score.
+# Seit 20.12.2026 (P41) zweite Art „luecken“: Rohblöcke roic_quartal_v1 für alle Dateien mit genau einer Quartalslücke
+# (fundamental_export/roic_quartale.py probelauf, je Titel Notierungssuche + Quartalsabruf, rund 260 Abrufe), für den Probelauf.
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      art:
+        description: 'probe (Tarifprobe) oder luecken (Rohblöcke für den Probelauf P41)'
+        required: true
+        default: probe
+        type: choice
+        options: [probe, luecken]
 permissions:
   contents: read
 jobs:
@@ -18,13 +27,26 @@ jobs:
       - name: Regeln testen (ohne Netz)
         run: python -m unittest discover -s value_radar/risk_precompute -p 'test_roic_quartal_probe.py' -v
       - name: Probe
+        if: inputs.art == 'probe'
         env:
           ROIC_API_KEY: ${{ secrets.ROIC_API_KEY }}
         run: python value_radar/risk_precompute/roic_quartal_probe.py value_radar/daten/cf_universum.json roic_quartal_probe.json
+      - name: Regeln Lückenfüller testen (ohne Netz)
+        if: inputs.art == 'luecken'
+        working-directory: value_radar/fundamental_export
+        run: python -m unittest -v test_roic_quartale.py
+      - name: Rohblöcke für Quartalslücken
+        if: inputs.art == 'luecken'
+        working-directory: value_radar/fundamental_export
+        env:
+          ROIC_API_KEY: ${{ secrets.ROIC_API_KEY }}
+        run: python roic_quartale.py probelauf ../daten/fundamentals ../daten/cf_universum.json ../../roic_quartal_luecken.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: roic-quartal-probe-${{ github.run_id }}
-          path: roic_quartal_probe.json
+          path: |
+            roic_quartal_probe.json
+            roic_quartal_luecken.json
           if-no-files-found: ignore
           retention-days: 14

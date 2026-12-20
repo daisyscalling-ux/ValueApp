@@ -12,6 +12,7 @@ import split_basis as SPLIT_BASIS
 import eps_zweitquelle as EPS_ZWEIT
 import yahoo_diagnose as YAHOO_DIAGNOSE
 import yahoo_bestaetigung as YAHOO_BESTAETIGUNG
+import roic_quartale as ROIC_QUARTALE
 UTC=dt.timezone.utc
 def stamp(): return dt.datetime.now(UTC).isoformat()
 def number(x):
@@ -1261,6 +1262,8 @@ def main():
    data=per_share_archivieren(data,old)
    # Gehaltenen Yahoo-Block bestätigen, wenn nur die Umsatzzeile fehlt (yahoo_abschluss_bestaetigt_v1, seit 17.12.2026, P36).
    data=YAHOO_BESTAETIGUNG.bestaetigen(data)
+   # ROIC-Quartals-EPS als Rohblock für genau eine Quartalslücke (roic_quartal_v1, seit 20.12.2026, P41); die App entscheidet.
+   data=ROIC_QUARTALE.einsetzen({**data,'quartal_roic':(old or {}).get('quartal_roic')},row.get('isin'),ROIC_QUARTALE.roic_aufloesen,ROIC_QUARTALE.roic_abrufen)
    index['annualSupply'][symbol]={**annual_supply_status(data,time.time()),'checkedAt':stamp()}
    save(dest,data);index['listings'][symbol]=filename;index['failures'].pop(symbol,None);success+=1
   except Exception as exc:

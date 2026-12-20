@@ -8,7 +8,7 @@ Micron stieg Anfang 2026 stark. Unser Werkzeug konnte das nicht erkennen. Bei Zy
 
 ## Schritt 1: Daten (`wende_daten_v3`, seit 12.12.2026)
 
-**v1 (11.12.2026) gescheitert.** ROIC lehnte den Quartals-Endpunkt beim ersten Titel mit HTTP 402 ab; Quartale sind nicht im Tarif. *(Korrektur 20.12.2026: vermutlich eigener Fehler. Angefragt waren 24 Quartale und 6 Jahre Kurse, der Tarif Individual erlaubt 20 Quartale und 5 Jahre; siehe `ROIC_API.md`.)* Der Lauf brach wie vorgesehen nach einem Versuch ab. Der Endpunkt wird nicht erneut angefragt.
+**v1 (11.12.2026) gescheitert.** ROIC lehnte den Quartals-Endpunkt beim ersten Titel mit HTTP 402 ab; Quartale sind nicht im Tarif. *(Korrektur 20.12.2026: Quartale sind im Tarif. Die Probe vom 20.12. liefert für 71 von 71 Titeln HTTP 200. Meine Vermutung, `limit` 24 statt 20 habe die 402 ausgelöst, ist widerlegt, denn auch `limit` 24 liefert 200. Die Ursache vom 11.12. bleibt offen; siehe `ROIC_API.md`.)* Der Lauf brach wie vorgesehen nach einem Versuch ab. Der Endpunkt wird nicht erneut angefragt.
 
 **v2 (Entscheidung des Nutzers): SEC für US-Titel.** `risk_precompute/wende_daten.py`, Workflow `wende-daten.yml` (nur manuell, `SEC_USER_AGENT`).
 

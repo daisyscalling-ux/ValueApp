@@ -429,8 +429,9 @@ def multiples(t: str):
 
 
 def income_quarterly(t: str, limit: int = 20):
+    # Seit 20.12.2026 (roic_quartal_v1): neueste zuerst; Tarif Individual erlaubt höchstens 20 Quartale.
     d = _get(f"fundamental/income-statement/{_sym(t)}",
-             {"period_type": "quarterly", "limit": limit})
+             {"period_type": "quarterly", "order": "desc", "limit": min(limit, 20)})
     return d if isinstance(d, list) else (d or {}).get("data")
 
 

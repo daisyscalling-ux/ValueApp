@@ -2962,3 +2962,34 @@ Konstanten: `KBV_AUSFALL_RAMPE = [0.4, 0.6]`, `KBV_AUSFALL_MIN_TRAGEND = 2`, Fun
 - Nissan: Industrieanteil 1 %.
 
 **Verzerrung:** Keine Wirkung auf Score oder Fair Value. Die Auswahl hängt davon ab, welcher Bericht abrufbar ist; das sind vor allem US-Firmen. Darum zeigt die App bei den übrigen Konzernen den Grund, nicht eine Schätzung.
+
+### Nachprüfung 20.12.2026 (Lauf 03:43 UTC, precompute-3tage 50556330975)
+
+**Industrie-Bewertung** (Kontext, `scoreContribution 0`):
+
+| Konzern | Lauf | Probelauf 19.12. |
+|---|---|---|
+| CAT: EV/EBITDA Industrie | 241,08 $ | 241,08 $ |
+| CAT: Ertragswert Industrie | 133,35 $ | 133,26 $ |
+| PCAR: EV/EBITDA Industrie | 74,81 $ | 74,81 $ |
+| PCAR: Ertragswert Industrie | 64,64 $ | 64,61 $ |
+
+- Die Ertragswerte weichen um bis zu 0,09 $ ab; Ursache sind neue Eingaben.
+- GM, Ford und Nissan sind offen, mit denselben Gründen wie im Probelauf.
+- Die 7 Konzerne ohne Segmentwerte zeigen ihren `segment_offen`-Grund.
+
+**Abweichung Deere:** Die Industrie-Bewertung ist gültig (EV/EBITDA 266,68 $, Ertragswert 217,87 $). Im Probelauf war sie offen. Gültig sind damit 8 statt 7 Konzerne.
+
+- **Ursache sind neue Eingaben, nicht P17:**
+  - Die ROIC-Zeile für das Geschäftsjahr bis 11/2026 passt jetzt zum SEC-Abschluss.
+  - Nach der bestehenden Regel (`fundamental-supplement.ts`, gleiches Geschäftsjahr) bleiben deshalb Nettoschulden und EBITDA erhalten (`supplement_retained_fields`).
+- **Belege:**
+  - Alter und neuer Build rechnen auf den Eingaben dieses Laufs gleich: kein Fair Value weicht ab, auch bei Deere ist die Bewertung in beiden gültig.
+  - Der Fair Value von Deere fiel schon im Lauf vom 19.12., 21:00 UTC, von 516,91 auf 332,21 $ (vor dem Merge von P17). Grund laut Änderungsliste: EV/EBITDA kommt neu in den Fair Value.
+
+**Lehre für Probeläufe:** Der Scanner rechnet mit der Uhrzeit des Aufrufs. Ein Probelauf viele Stunden nach dem Export der Eingaben kann Frischegrenzen reißen.
+
+- Beispiel: Mit den Eingaben vom 19.12., 03:12 UTC, gerechnet um 22:00 statt um 03:10, ergibt sich derselbe Unterschied zwischen altem und neuem Build. Die Absolutwerte weichen aber bei vielen Titeln ab.
+- Für Absolutwerte deshalb mit der Exportzeit rechnen (`Date` auf den Exportzeitpunkt setzen). Der Vergleich alt gegen neu bleibt auch ohne das gültig.
+
+**Folgethema:** GM bleibt offen, weil sein SEC-Abschluss ohne EBITDA keine ROIC-Zeile desselben Jahres hat, die das ausgleicht.

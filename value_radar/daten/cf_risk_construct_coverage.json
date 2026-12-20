@@ -2,7 +2,7 @@
  "schema": 1,
  "method": "offline-input-availability-v2",
  "constructVersion": "0.16",
- "generatedAt": "2026-12-20T15:10:20.311985+00:00",
+ "generatedAt": "2026-12-20T22:57:08.514463+00:00",
  "listings": 1342,
  "overallAverageWeight": {
   "filled": 81.4,
@@ -73,19 +73,19 @@
    "blocks": {
     "Kursrisiko": {
      "weight": 30,
-     "filled": 29.61,
-     "missing": 0.39,
+     "filled": 29.64,
+     "missing": 0.36,
      "app_only": 0.0,
      "by_design": 0.0,
-     "filledShareOfMeasurable": 0.987
+     "filledShareOfMeasurable": 0.988
     },
     "Finanzielle Verwundbarkeit": {
      "weight": 25,
-     "filled": 24.8,
-     "missing": 0.2,
+     "filled": 24.82,
+     "missing": 0.18,
      "app_only": 0.0,
      "by_design": 0.0,
-     "filledShareOfMeasurable": 0.992
+     "filledShareOfMeasurable": 0.993
     },
     "Umfeldstress": {
      "weight": 15,
@@ -222,12 +222,12 @@
    "block": "Bewertungsrisiko",
    "metric": "Erwartungslücke Reverse DCF",
    "weight": 10,
-   "missingListings": 76,
-   "filledListings": 1051,
-   "weightedGap": 760,
+   "missingListings": 75,
+   "filledListings": 1052,
+   "weightedGap": 750,
    "reasons": {
     "Währungskonflikt: Stammaktie, Aktienbasis noch nicht in der Abschlussdatei": 59,
-    "Kein positiver Cashflow und kein positives EV/EBITDA": 12,
+    "Kein positiver Cashflow und kein positives EV/EBITDA": 11,
     "Währungskonflikt: ADR oder unklare Aktienbasis": 4,
     "Kein positiver Cashflow und weniger als drei Peers mit EV/EBITDA": 1
    }
@@ -249,11 +249,11 @@
    "block": "Kursrisiko",
    "metric": "Expected Shortfall",
    "weight": 15,
-   "missingListings": 13,
-   "filledListings": 1114,
-   "weightedGap": 195,
+   "missingListings": 12,
+   "filledListings": 1115,
+   "weightedGap": 180,
    "reasons": {
-    "Keine Kurshistorie": 12,
+    "Keine Kurshistorie": 11,
     "Weniger als ein Handelsjahr (Neuemission)": 1
    }
   },
@@ -262,12 +262,12 @@
    "block": "Finanzielle Verwundbarkeit",
    "metric": "FCFF-Marge",
    "weight": 10,
-   "missingListings": 18,
-   "filledListings": 1109,
-   "weightedGap": 180,
+   "missingListings": 17,
+   "filledListings": 1110,
+   "weightedGap": 170,
    "reasons": {
     "ROIC liefert keinen FCFF oder Umsatz (TTM)": 16,
-    "Cashflow, Investitionen oder Umsatz fehlen (Näherung über den Ersatzabschluss)": 2
+    "Cashflow, Investitionen oder Umsatz fehlen (Näherung über den Ersatzabschluss)": 1
    }
   },
   {
@@ -290,11 +290,11 @@
    "block": "Kursrisiko",
    "metric": "Volatilität",
    "weight": 10,
-   "missingListings": 13,
-   "filledListings": 1114,
-   "weightedGap": 130,
+   "missingListings": 12,
+   "filledListings": 1115,
+   "weightedGap": 120,
    "reasons": {
-    "Keine Kurshistorie": 12,
+    "Keine Kurshistorie": 11,
     "Weniger als ein Handelsjahr (Neuemission)": 1
    }
   },
@@ -303,11 +303,11 @@
    "block": "Kursrisiko",
    "metric": "Größter Rückgang",
    "weight": 5,
-   "missingListings": 22,
-   "filledListings": 1105,
-   "weightedGap": 110,
+   "missingListings": 21,
+   "filledListings": 1106,
+   "weightedGap": 105,
    "reasons": {
-    "Keine Kurshistorie": 12,
+    "Keine Kurshistorie": 11,
     "Verkürzte Historie: größter Rückgang erst ab zwei Handelsjahren": 8,
     "Weniger als ein Handelsjahr (Neuemission)": 1,
     "Kennzahl in der Vorberechnung noch nicht vorhanden": 1
@@ -354,11 +354,11 @@
    "block": "Wettbewerbsanfälligkeit",
    "metric": "EBITDA-Marge gegenüber Peers",
    "weight": 5,
-   "missingListings": 14,
-   "filledListings": 1113,
-   "weightedGap": 70,
+   "missingListings": 13,
+   "filledListings": 1114,
+   "weightedGap": 65,
    "reasons": {
-    "Eigene EBITDA-Marge oder mindestens drei Peers mit Marge fehlen": 14
+    "Eigene EBITDA-Marge oder mindestens drei Peers mit Marge fehlen": 13
    }
   },
   {
@@ -387,18 +387,6 @@
    }
   },
   {
-   "profile": "corporate",
-   "block": "Finanzielle Verwundbarkeit",
-   "metric": "Nettoschulden / EBITDA",
-   "weight": 15,
-   "missingListings": 3,
-   "filledListings": 1124,
-   "weightedGap": 45,
-   "reasons": {
-    "EBITDA, Schulden oder Kasse fehlen": 3
-   }
-  },
-  {
    "profile": "bank",
    "block": "Bewertungsrisiko",
    "metric": "Erwartungslücke Eigenkapitalrendite",
@@ -412,14 +400,14 @@
   },
   {
    "profile": "corporate",
-   "block": "Umfeldstress",
-   "metric": "Peer-Stress",
-   "weight": 5,
-   "missingListings": 3,
-   "filledListings": 1124,
-   "weightedGap": 15,
+   "block": "Finanzielle Verwundbarkeit",
+   "metric": "Nettoschulden / EBITDA",
+   "weight": 15,
+   "missingListings": 2,
+   "filledListings": 1125,
+   "weightedGap": 30,
    "reasons": {
-    "Keine Peers ausgewählt (keine Geschäftsfamilie oder Unterbranche)": 3
+    "EBITDA, Schulden oder Kasse fehlen": 2
    }
   },
   {
@@ -468,6 +456,18 @@
    "weightedGap": 10,
    "reasons": {
     "Weniger als drei Peers ausgewählt": 2
+   }
+  },
+  {
+   "profile": "corporate",
+   "block": "Umfeldstress",
+   "metric": "Peer-Stress",
+   "weight": 5,
+   "missingListings": 2,
+   "filledListings": 1125,
+   "weightedGap": 10,
+   "reasons": {
+    "Keine Peers ausgewählt (keine Geschäftsfamilie oder Unterbranche)": 2
    }
   },
   {

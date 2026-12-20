@@ -1,0 +1,30 @@
+name: roic-quartal-probe
+# ROIC-Quartalsprobe (roic_quartal_probe_v1, value_radar/risk_precompute/roic_quartal_probe.py, seit 20.12.2026):
+# prüft, ob der Tarif Individual Quartals-GuVs liefert (limit 20 gegen 24) und wie viele Titel ohne Quartalsbasis ROIC-Quartale
+# hätten. Rund 75 Abrufe. Nur manuell; Ergebnis nur als Artefakt, kein Commit, keine Wirkung auf Bewertung oder Score.
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Regeln testen (ohne Netz)
+        run: python -m unittest discover -s value_radar/risk_precompute -p 'test_roic_quartal_probe.py' -v
+      - name: Probe
+        env:
+          ROIC_API_KEY: ${{ secrets.ROIC_API_KEY }}
+        run: python value_radar/risk_precompute/roic_quartal_probe.py value_radar/daten/cf_universum.json roic_quartal_probe.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: roic-quartal-probe-${{ github.run_id }}
+          path: roic_quartal_probe.json
+          if-no-files-found: ignore
+          retention-days: 14

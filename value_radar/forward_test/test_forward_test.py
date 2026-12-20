@@ -159,7 +159,7 @@ class Schlusskurs(unittest.TestCase):
 
     def test_schema_1_ist_immer_vorversion(self):
         self.assertEqual(ft.kohorte_von({'schema': 1, 'kohorte': 'aktuell'}), 'vorversion')
-        self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'aktuell', 'stand': '2026-12-16 05:00 UTC'}), 'aktuell')
+        self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'aktuell', 'stand': '2026-12-21 05:00 UTC'}), 'aktuell')
         alt = ft.schnappschuss(universum('2026-11-19 13:04 UTC', {}, [zeile('NYSE:A', 100, 80, 120)]), 'x', 'aktuell')
         alt['schema'] = 1
         for k, v in alt['kurse'].items():
@@ -203,7 +203,8 @@ class RegelKennung(unittest.TestCase):
         self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'aktuell', 'stand': '2026-12-14 00:04 UTC'}), 'aktuell_vor_14_12_2026')
         self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'aktuell', 'stand': '2026-11-28 05:16 UTC'}), 'aktuell_vor_29_11_2026')
         self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'aktuell', 'stand': '2026-12-15 00:30 UTC'}), 'aktuell_vor_15_12_2026')
-        self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'aktuell', 'stand': '2026-12-16 00:30 UTC'}), 'aktuell')
+        self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'aktuell', 'stand': '2026-12-16 00:30 UTC'}), 'aktuell_vor_20_12_2026')
+        self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'aktuell', 'stand': '2026-12-20 12:00 UTC'}), 'aktuell')
 
     def test_kennung_der_zeilen(self):
         z = lambda **k: dict(zeile('NYSE:A', 100, 80, 120), **k)
@@ -221,7 +222,9 @@ class RegelKennung(unittest.TestCase):
         self.assertEqual((s['fv_regeln'], s['fv_regeln_quelle']), ('stetig_ausreisser_v1', 'zeile'))
         self.assertEqual(ft.kohorte_von(s), 'aktuell_vor_14_12_2026', 'Lauf mit altem Code nach dem Schnitt bleibt in der alten Reihe')
         s2 = ft.schnappschuss(universum('2026-12-16 00:30 UTC', {}, [dict(zeile('NYSE:A', 100, 80, 120), fv_regeln='bewertung_15_12_2026')]), 'x', 'aktuell')
-        self.assertEqual(ft.kohorte_von(s2), 'aktuell')
+        self.assertEqual(ft.kohorte_von(s2), 'aktuell_vor_20_12_2026')
+        s4 = ft.schnappschuss(universum('2026-12-20 01:00 UTC', {}, [dict(zeile('NYSE:A', 100, 80, 120), fv_regeln='bewertung_20_12_2026')]), 'x', 'aktuell')
+        self.assertEqual(ft.kohorte_von(s4), 'aktuell', 'Zeilenkennung geht vor der Zeit des Schnitts')
         s3 = ft.schnappschuss(universum('2026-12-16 00:30 UTC', {}, [dict(zeile('NYSE:A', 100, 80, 120), fv_regeln='bewertung_14_12_2026')]), 'x', 'aktuell')
         self.assertEqual(ft.kohorte_von(s3), 'aktuell_vor_15_12_2026', 'Lauf vor dem Merge bleibt trotz spaeterer Zeit in seiner Reihe')
         r = zeile('NYSE:A', 100, 80, 120)
@@ -239,7 +242,24 @@ class RegelKennung(unittest.TestCase):
               for t in ('2026-12-29 05:00 UTC', '2027-01-02 05:00 UTC', '2027-01-17 05:00 UTC')]
         erg = ft.auswerten(st + en, jetzt=dt.datetime(2027, 2, 1, tzinfo=dt.timezone.utc), splits_von=lambda s: [])
         k = sorted((z['kohorte'], z['zeitraum'], z['n']) for z in erg['ergebnisse'])
-        self.assertEqual(k, [('aktuell', '1M', 1), ('aktuell_vor_14_12_2026', '1M', 1), ('aktuell_vor_29_11_2026', '1M', 1)])
+        self.assertEqual(k, [('aktuell_vor_14_12_2026', '1M', 1), ('aktuell_vor_20_12_2026', '1M', 1), ('aktuell_vor_29_11_2026', '1M', 1)])
+        g = {z['kohorte']: z['gemischt'] for z in erg['ergebnisse']}
+        self.assertIsNone(g['aktuell_vor_29_11_2026'])
+        self.assertIn('stichtag_5253_v1', g['aktuell_vor_20_12_2026'])
+        self.assertIn('32 Commits', g['aktuell_vor_14_12_2026'])
+
+    def test_gemischte_kohorten_im_index_nur_wenn_vorhanden(self):
+        with tempfile.TemporaryDirectory() as d:
+            ordner = Path(d)
+            for t, k in (('2026-12-18 02:47 UTC', 'bewertung_15_12_2026'), ('2026-12-21 02:47 UTC', 'bewertung_20_12_2026')):
+                ft.speichern(ft.schnappschuss(universum(t, {}, [dict(zeile('NYSE:A', 100, 80, 120), fv_regeln=k)]), 'x', 'aktuell'), ordner / 'staende')
+            doc = ft.index_schreiben(ordner, splits_von=lambda s: [])
+            self.assertEqual([x['kohorte'] for x in doc['staende']], ['aktuell_vor_20_12_2026', 'aktuell'])
+            self.assertEqual(list(doc['gemischte_kohorten']), ['aktuell_vor_20_12_2026'], 'nur Reihen mit Staenden')
+        for k, v in ft.GEMISCHTE_KOHORTEN.items():
+            self.assertRegex(k, r'^aktuell_vor_\d{2}_\d{2}_\d{4}$')
+            self.assertTrue(10 <= len(v) <= 400, 'App liest Gruende von 10 bis 400 Zeichen')
+        self.assertNotIn('aktuell', ft.GEMISCHTE_KOHORTEN)
 
     def test_kennung_gleich_app(self):
         ts = (Path(__file__).resolve().parents[1] / 'risk_precompute/src/lib/valuation.ts').read_text()

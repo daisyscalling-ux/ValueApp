@@ -60,8 +60,21 @@ FV_REGELN = [('2026-11-29T14:46:00+00:00', 'stetig_ausreisser_v1'),
              ('2026-12-14T20:24:00+00:00', 'bewertung_14_12_2026'),
              # Seit 15.12.2026: quartal_eps_aus_gewinn_v1 (abgeleitetes Quartals-EPS in der Konsensbasis). Massgeblich ist die
              # Kennung in den Zeilen; die Zeit gilt nur fuer Staende ohne Kennung (bis 15.12. 00:00).
-             ('2026-12-15T10:00:00+00:00', 'bewertung_15_12_2026')]
+             ('2026-12-15T10:00:00+00:00', 'bewertung_15_12_2026'),
+             # Seit 20.12.2026: nachgeholter Schnitt (eigenes Versaeumnis). Seit dem 15.12. waren stichtag_5253_v1 (16.12.),
+             # yahoo_abschluss_bestaetigt_v1 (17.12.) und korrektur_schutz_kbv_ausfall_v2 (19.12.) ohne neue Kennung gemergt.
+             # Seitdem erzwingt die App (tests/fv-regeln-pruefsumme.test.mjs) bei jeder Aenderung eine Entscheidung.
+             ('2026-12-20T12:00:00+00:00', 'bewertung_20_12_2026')]
 FV_REGELN_VORHER = 'vor_29_11_2026'
+
+# Reihen, in denen nachweislich mehrere Fair-Value-Regelstaende unter einer Kennung liegen (gemischt_kohorten_v1, seit
+# 20.12.2026, Entscheidung des Nutzers). Nichts wird verworfen; Index und Ergebnis tragen den Grund, die App zeigt ihn.
+GEMISCHTE_KOHORTEN = {
+    'aktuell_vor_14_12_2026': '32 Commits an den Bewertungsdateien vom 29.11. bis 14.12. ohne neue Kennung '
+                              '(u. a. Zyklusmitte, Korrektur-Schutz, KBV-Ausfall, offenes Split-EPS)',
+    'aktuell_vor_20_12_2026': 'Drei Fair-Value-Änderungen vom 16. bis 19.12. ohne neue Kennung: stichtag_5253_v1, '
+                              'yahoo_abschluss_bestaetigt_v1, korrektur_schutz_kbv_ausfall_v2',
+}
 
 
 def fv_regeln(stand):
@@ -314,7 +327,7 @@ def gleich_ausgeben(erg):
     for (koh, h), z in sorted(erg.items(), key=lambda x: (x[0][0] or '', HORIZONTE[x[0][1]])):
         med = {k: round(statistics.median(v) * 100, 2) if v else None for k, v in z['rel'].items()}
         entschieden = z['recht'] + z['falsch']
-        out.append({'kohorte': koh, 'zeitraum': h, 'n': z['n'], 'titel': len(z['titel']), 'recht': z['recht'], 'falsch': z['falsch'],
+        out.append({'kohorte': koh, 'gemischt': GEMISCHTE_KOHORTEN.get(koh), 'zeitraum': h, 'n': z['n'], 'titel': len(z['titel']), 'recht': z['recht'], 'falsch': z['falsch'],
                     'unentschieden': z['unentschieden'], 'anteil_recht': round(z['recht'] / entschieden, 3) if entschieden else None,
                     'median_marktbereinigt_pct': med,
                     # Abstand beider Gruppen: positiv heisst, „beide oben“ lief marktbereinigt besser als „beide unten“.
@@ -387,7 +400,7 @@ def auswerten(staende, jetzt=None, splits_von=splits_laden):
     out = []
     for (koh, h), z in sorted(ergebnis.items(), key=lambda x: (x[0][0] or '', HORIZONTE[x[0][1]])):
         entschieden = z['fair_value'] + z['ziel_12m']
-        out.append({'kohorte': koh, 'zeitraum': h, 'n': z['n'], 'titel': len(z['titel']), 'fair_value_recht': z['fair_value'], 'ziel_12m_recht': z['ziel_12m'],
+        out.append({'kohorte': koh, 'gemischt': GEMISCHTE_KOHORTEN.get(koh), 'zeitraum': h, 'n': z['n'], 'titel': len(z['titel']), 'fair_value_recht': z['fair_value'], 'ziel_12m_recht': z['ziel_12m'],
                     'unentschieden': z['unentschieden'],
                     'anteil_fair_value': round(z['fair_value'] / entschieden, 3) if entschieden else None,
                     'median_marktbereinigt_pct': round(statistics.median(z['rel']) * 100, 2) if z['rel'] else None,
@@ -420,7 +433,8 @@ def index_schreiben(ordner=ORDNER, splits_von=splits_laden):
     doc = {'schema': 1, 'method': METHODE, 'erstellt': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
            'regeln': {'min_abstand': MIN_ABSTAND, 'unentschieden': UNENTSCHIEDEN, 'min_region': MIN_REGION,
                       'kurssprung_ohne_split': SPRUNG, 'horizonte_tage': HORIZONTE},
-           'staende': staende, 'splits_ab': ab.isoformat() if ab else None, 'splits': splits}
+           'staende': staende, 'splits_ab': ab.isoformat() if ab else None, 'splits': splits,
+           'gemischte_kohorten': {k: v for k, v in GEMISCHTE_KOHORTEN.items() if any(x['kohorte'] == k for x in staende)}}
     (ordner / 'index.json').write_text(json.dumps(doc, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     return doc
 

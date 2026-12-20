@@ -213,3 +213,66 @@ Schnitt heute plus Kennung in der Zeile (`fv_regeln_kennung_v1`), kein Neustart,
 
 ## 15.12.2026 · Regelkennung bewertung_15_12_2026
 Die Ableitung des Quartals-EPS (`quartal_eps_aus_gewinn_v1`) ändert Prognosen und einen Fair Value (Vonovia). Deshalb neue Kennung `bewertung_15_12_2026` und neuer Eintrag in `FV_REGELN`. Die Zeit (15.12. 10:00 UTC) gilt nur für Stände ohne Kennung. Danach entscheidet die Kennung in den Zeilen. Der Stand vom 15.12. 00:00 heißt damit `aktuell_vor_15_12_2026`, eine Reihe mit 1 bis 2 Ständen. Ein Lauf mit dem alten Code nach der Zeit bleibt über seine Zeilenkennung in seiner Reihe. Tests: 32 grün (3 angepasst).
+
+## 20.12.2026 · Erste Auswertung (P18) und nachgeholter Schnitt (bewertung_20_12_2026, gemischt_kohorten_v1, Entscheidung des Nutzers)
+
+**Erste feste Wertung:**
+- Fällig ist bisher nur die Vorversion, Zeitraum 1 Monat.
+- Basis sind die Stände vom 13. bis 19.11. Sie haben die Regeln vor dem 29.11. und keine geprüften Schlusskurse.
+
+| | Wertungen | Titel | Fair Value recht | Ziel recht | unentschieden | offen |
+|---|---:|---:|---:|---:|---:|---:|
+| Vorversion 1M | 3.044 | 844 | 1.032 | 1.272 | 740 | 370 (357 ohne Schlusskurs) |
+
+**Jeder Titel nur einmal** (sein erster Stand, 844 Titel), marktbereinigt gegen den Median der Region:
+
+| Richtung | Titel | Median | Anteil gestiegen (entschieden) |
+|---|---:|---:|---:|
+| Ziel oben, Fair Value unten | 733 | +0,36 % | 52,6 % |
+| Fair Value oben, Ziel unten | 111 | −0,48 % | 50,0 % |
+
+**Je Startstand:**
+- Ziel oben: Median zwischen +0,13 % und +2,43 %.
+- Fair Value oben (14 bis 65 Titel je Stand): Median zwischen −2,79 % und +1,36 %.
+
+**Einordnung:**
+- Ein Monat und ein Marktumfeld (Mitte November bis Mitte Dezember) reichen nicht.
+- Die Werte liegen nahe an 50 %. Ein Vorteil eines der Modelle ist nicht belegt.
+- Die Auswahl ist einseitig: 87 % der Titel haben das Ziel oben.
+- Das Ziel enthält Momentum.
+- Die Vorversion rechnet mit alten Regeln. Für die heutige Methode sagt das Ergebnis nichts.
+
+**Nächste Wertungen:**
+- `aktuell_vor_29_11_2026` (geprüfte Schlusskurse, erster Stand 21.11.): 1 Monat fällig vom 21.12. bis 29.12., gleichläufig ebenso.
+- `aktuell_vor_14_12_2026` (gemischt): ab 30.12.
+- Ein Ergebnis der heutigen Regeln gibt es frühestens um den 20.01.2027.
+
+**Eigenes Versäumnis:**
+- Seit dem 15.12. wurden drei Änderungen am Fair Value ohne neue Kennung gemergt:
+  - `stichtag_5253_v1` (16.12., 96 Fair Values im Probelauf);
+  - `yahoo_abschluss_bestaetigt_v1` (17.12.);
+  - `korrektur_schutz_kbv_ausfall_v2` (19.12., MU).
+- Die Reihe „aktuell“ (5 Stände, 16. bis 20.12.) mischte deshalb Regelstände.
+- Dasselbe war schon bis zum 14.12. passiert.
+
+**Korrektur:**
+- **Schnitt:** Neue Kennung `bewertung_20_12_2026`, in der App `FV_REGELN_VERSION` und hier in `FV_REGELN`. Die 5 Stände heißen jetzt `aktuell_vor_20_12_2026`. Nichts wird verworfen.
+- **Kennzeichnung:** `GEMISCHTE_KOHORTEN` nennt beide gemischten Reihen mit Grund. Der Index trägt sie als `gemischte_kohorten` (nur Reihen mit Ständen), das Ergebnis je Zeile als `gemischt`. Die App prüft den Grund beim Lesen (10 bis 400 Zeichen, nur abgelöste Reihen) und zeigt „gemischte Fair-Value-Regeln“ samt Grund. Im Signalvergleich ist `bewertung_15_12_2026` als Mischstand gekennzeichnet.
+- **Schutztest (App, `fv_regeln_pruefsumme_v1`):**
+  - `tests/fv-regeln-pruefsumme.json` hält die Prüfsumme der 39 Dateien, die der Scanner bündelt, zusammen mit der Kennung.
+  - Ändert sich eine Datei, schlägt `npm test` fehl, bis jemand entscheidet: `npm run fv-pruefsumme -- --neue-version bewertung_TT_MM_JJJJ "Grund"` oder `-- --ohne-wirkung "Grund"`.
+
+**Probelauf** (Kopie von main, 36 Stände):
+- Im Index wechseln genau die 5 Stände vom 16. bis 20.12. von `aktuell` zu `aktuell_vor_20_12_2026`.
+- Die feste Wertung ist unverändert (Vorversion 1M, 3.044).
+- Ab dem nächsten Lauf tragen die Zeilen `bewertung_20_12_2026` und bilden die Reihe `aktuell`.
+
+**Grenzen:**
+- Die Prüfsumme erkennt Code-Änderungen, nicht ihre Wirkung. Ob eine Änderung den Fair Value bewegt, bleibt eine Entscheidung mit Probelauf.
+- Dateien der Pipeline außerhalb der Kopien (z. B. `ts_bewertung.py`, Datenexporte) deckt sie nicht ab.
+- Datenänderungen (neue Eingaben) sind gewollt und trennen keine Reihe.
+
+**Tests:**
+- Vorwärtstest 33, davon 1 neu und 3 angepasst.
+- Signalvergleich 25, davon 1 neu.
+- App: 7 im Schutztest und 1 im Vorwärtstest neu.

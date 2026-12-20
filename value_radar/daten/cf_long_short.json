@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "long_short_ep_sector_v1",
- "erstellt": "2026-12-19T22:19:21+00:00",
+ "erstellt": "2026-12-20T01:04:03+00:00",
  "scoreContribution": 0,
  "regeln": {
   "termin_tage": 14,
@@ -29,7 +29,7 @@
  },
  "grundlage": "Rückblick 2008–2025: Gewinnrendite bestes Fünftel +9,9 % gegen schlechtestes +3,8 % Überrendite im Jahr; Momentum und Qualität ohne Vorteil.",
  "heute": {
-  "stand": "2026-12-19 20:58 UTC",
+  "stand": "2026-12-20 01:00 UTC",
   "fv_regeln": "bewertung_15_12_2026",
   "fv_regeln_quelle": "zeile",
   "long": [
@@ -81,8 +81,8 @@
     "isin": "US0200021014",
     "currency": "USD",
     "country": "US",
-    "fair_value": 448,
-    "target_12m": 294.65,
+    "fair_value": 447.99,
+    "target_12m": 294.64,
     "kauf_urteil": "kauf",
     "fv_confidence": "mittel",
     "value_trap": false,
@@ -440,7 +440,7 @@
     "isin": "US5500211090",
     "currency": "USD",
     "country": "US",
-    "fair_value": 150.59,
+    "fair_value": 150.57,
     "target_12m": 107.57,
     "kauf_urteil": "beobachten",
     "fv_confidence": "mittel",
@@ -477,7 +477,7 @@
     "isin": "NL0015073TS8",
     "currency": "EUR",
     "country": "NL",
-    "fair_value": 20.02,
+    "fair_value": 20,
     "target_12m": 12.44,
     "kauf_urteil": "kauf",
     "fv_confidence": "mittel",
@@ -585,7 +585,7 @@
     "isin": "US7223041028",
     "currency": "USD",
     "country": "US",
-    "fair_value": 200.58,
+    "fair_value": 200.59,
     "target_12m": 116.56,
     "kauf_urteil": "kauf",
     "fv_confidence": "mittel",
@@ -1684,7 +1684,7 @@
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
-    "health": 52.8,
+    "health": 52.9,
     "lifecycle_phase": "startup",
     "price_day": "2026-12-18",
     "pe": null,
@@ -1752,64 +1752,64 @@
   }
  },
  "messung": {
-  "staende": 64,
+  "staende": 65,
   "erster_stand": "2026-10-13",
   "horizonte": {
    "1M": {
-    "starttage": 9,
+    "starttage": 10,
     "unabhaengige_zeitraeume": 1,
     "vorlaeufig": true,
     "liste": {
-     "n_long": 159,
-     "n_short": 159,
-     "ohne_rendite": 42,
-     "long_pct": 2.57,
-     "short_pct": 9.12,
-     "abstand_pp": -6.55
+     "n_long": 177,
+     "n_short": 177,
+     "ohne_rendite": 46,
+     "long_pct": 2.58,
+     "short_pct": 9.01,
+     "abstand_pp": -6.43
     },
     "fuenftel": {
-     "n_long": 1877,
-     "n_short": 1891,
-     "ohne_rendite": 672,
-     "long_pct": -0.59,
-     "short_pct": 3.79,
-     "abstand_pp": -4.39
+     "n_long": 2083,
+     "n_short": 2097,
+     "ohne_rendite": 756,
+     "long_pct": -0.64,
+     "short_pct": 3.78,
+     "abstand_pp": -4.43
     },
     "nach_ampel": {
      "long": {
       "gruen": {
-       "n": 0,
-       "pct": null
+       "n": 171,
+       "pct": -2.03
       },
       "gelb": {
-       "n": 0,
-       "pct": null
+       "n": 27,
+       "pct": 3.0
       },
       "rot": {
-       "n": 0,
-       "pct": null
+       "n": 7,
+       "pct": 8.29
       },
       "offen": {
-       "n": 0,
-       "pct": null
+       "n": 1,
+       "pct": -16.13
       }
      },
      "short": {
       "gruen": {
-       "n": 0,
-       "pct": null
+       "n": 121,
+       "pct": -0.15
       },
       "gelb": {
-       "n": 0,
-       "pct": null
+       "n": 60,
+       "pct": 7.55
       },
       "rot": {
-       "n": 0,
-       "pct": null
+       "n": 21,
+       "pct": 11.95
       },
       "offen": {
-       "n": 0,
-       "pct": null
+       "n": 4,
+       "pct": 17.82
       }
      }
     }
@@ -2033,7 +2033,7 @@
     "4W": 28
    }
   },
-  "stand": "2026-12-19 20:58 UTC",
+  "stand": "2026-12-20 01:00 UTC",
   "long": [
    {
     "s": "NASDAQ:NTAP",
@@ -2093,66 +2093,6 @@
      "fv_confidence": "mittel",
      "value_trap": false,
      "pe": 31.2
-    }
-   },
-   {
-    "s": "OSL:SUBC",
-    "name": "Subsea 7 S.A.",
-    "sektor": "Industrial services",
-    "region": "Europa ohne GB",
-    "currency": "NOK",
-    "yahoo": "SUBC.OL",
-    "price": 384.4,
-    "score": 100,
-    "eingaben": {
-     "abruf": "2026-12-19T03:27:49.231Z",
-     "rsi14": 65.4,
-     "sma200": 0.19661149146880708,
-     "vol": 0.3468329134483276,
-     "sma50": 0.1318,
-     "r12_1": 0.6967,
-     "r1m": 0.2165,
-     "r5": 0.0295,
-     "vol20": 0.3204,
-     "hoch52": -0.0093,
-     "meldung": {
-      "datum": "2026-11-19",
-      "ueberraschung_pct": 6.97,
-      "gegen_markt": 0.073716
-     },
-     "termin": "2027-02-25"
-    },
-    "bewertung": {
-     "score": 100,
-     "teile": {
-      "drift": 30,
-      "momentum": 20.0,
-      "trend": 20.0,
-      "staerke": 15.0,
-      "lage": 15
-     },
-     "status": "setup",
-     "gruende": [
-      "Zahlen am 2026-11-19: Überraschung +7.0 %, Reaktion gegen Markt +7.4 %",
-      "Momentum 12-1 +70 %",
-      "2/2 Trendschnitte in Richtung (50 Tage +13 %, 200 Tage +20 %)",
-      "1 Monat +21.6 %, RSI 65"
-     ],
-     "warnungen": [],
-     "plan": {
-      "stopp_pct": 0.0977,
-      "ziel_pct": 0.1954,
-      "crv": 2.0,
-      "groesse": 1.02
-     }
-    },
-    "kontext": {
-     "fair_value": 177.46,
-     "target_12m": 407.04,
-     "kauf_urteil": "meiden",
-     "fv_confidence": "niedrig",
-     "value_trap": false,
-     "pe": 27.8
     }
    },
    {
@@ -2333,66 +2273,6 @@
      "fv_confidence": "hoch",
      "value_trap": false,
      "pe": 11.4
-    }
-   },
-   {
-    "s": "GPW:BFT",
-    "name": "Benefit Systems S.A.",
-    "sektor": "Consumer services",
-    "region": "Europa ohne GB",
-    "currency": "PLN",
-    "yahoo": "BFT.WA",
-    "price": 6945.0,
-    "score": 85,
-    "eingaben": {
-     "abruf": "2026-12-19T03:27:17.199Z",
-     "rsi14": 62.8,
-     "sma200": 0.3898850174184485,
-     "vol": 0.295265295265806,
-     "sma50": 0.1151,
-     "r12_1": 0.8021,
-     "r1m": 0.1761,
-     "r5": 0.0685,
-     "vol20": 0.3668,
-     "hoch52": -0.0163,
-     "meldung": {
-      "datum": "2026-11-19",
-      "ueberraschung_pct": 17.69,
-      "gegen_markt": null
-     },
-     "termin": "2027-03-19"
-    },
-    "bewertung": {
-     "score": 85,
-     "teile": {
-      "drift": 15.0,
-      "momentum": 20.0,
-      "trend": 20.0,
-      "staerke": 15.0,
-      "lage": 15
-     },
-     "status": "setup",
-     "gruende": [
-      "Zahlen am 2026-11-19: Überraschung +17.7 %",
-      "Momentum 12-1 +80 %",
-      "2/2 Trendschnitte in Richtung (50 Tage +12 %, 200 Tage +39 %)",
-      "1 Monat +17.6 %, RSI 63"
-     ],
-     "warnungen": [],
-     "plan": {
-      "stopp_pct": 0.0832,
-      "ziel_pct": 0.1664,
-      "crv": 2.0,
-      "groesse": 1.2
-     }
-    },
-    "kontext": {
-     "fair_value": 6864.54,
-     "target_12m": 6806.09,
-     "kauf_urteil": "meiden",
-     "fv_confidence": "mittel",
-     "value_trap": false,
-     "pe": 38.9
     }
    },
    {
@@ -3029,6 +2909,116 @@
     }
    },
    {
+    "s": "GPW:BFT",
+    "name": "Benefit Systems S.A.",
+    "sektor": "Consumer services",
+    "region": "Europa ohne GB",
+    "currency": "PLN",
+    "yahoo": "BFT.WA",
+    "price": 6945.0,
+    "score": 70,
+    "eingaben": {
+     "abruf": "2026-12-19T03:27:17.199Z",
+     "rsi14": 62.8,
+     "sma200": 0.3898850174184485,
+     "vol": 0.295265295265806,
+     "sma50": 0.1151,
+     "r12_1": 0.8021,
+     "r1m": 0.1761,
+     "r5": 0.0685,
+     "vol20": 0.3668,
+     "hoch52": -0.0163,
+     "meldung": null,
+     "termin": "2027-03-19"
+    },
+    "bewertung": {
+     "score": 70,
+     "teile": {
+      "drift": 0,
+      "momentum": 20.0,
+      "trend": 20.0,
+      "staerke": 15.0,
+      "lage": 15
+     },
+     "status": "setup",
+     "gruende": [
+      "Momentum 12-1 +80 %",
+      "2/2 Trendschnitte in Richtung (50 Tage +12 %, 200 Tage +39 %)",
+      "1 Monat +17.6 %, RSI 63"
+     ],
+     "warnungen": [],
+     "plan": {
+      "stopp_pct": 0.0832,
+      "ziel_pct": 0.1664,
+      "crv": 2.0,
+      "groesse": 1.2
+     }
+    },
+    "kontext": {
+     "fair_value": 6864.76,
+     "target_12m": 6806.13,
+     "kauf_urteil": "meiden",
+     "fv_confidence": "mittel",
+     "value_trap": false,
+     "pe": 38.9
+    }
+   },
+   {
+    "s": "MIL:SPM",
+    "name": "Saipem S.p.A.",
+    "sektor": "Industrial services",
+    "region": "Europa ohne GB",
+    "currency": "EUR",
+    "yahoo": "SPM.MI",
+    "price": 5.17,
+    "score": 70,
+    "eingaben": {
+     "abruf": "2026-12-19T03:27:46.226Z",
+     "rsi14": 65.5,
+     "sma200": 0.19734561249190263,
+     "vol": 0.36850947484867447,
+     "sma50": 0.1295,
+     "r12_1": 0.8426,
+     "r1m": 0.2251,
+     "r5": 0.035,
+     "vol20": 0.4079,
+     "hoch52": -0.0164,
+     "meldung": null,
+     "termin": "2027-03-09"
+    },
+    "bewertung": {
+     "score": 70,
+     "teile": {
+      "drift": 0,
+      "momentum": 20.0,
+      "trend": 20.0,
+      "staerke": 15.0,
+      "lage": 15
+     },
+     "status": "setup",
+     "gruende": [
+      "Momentum 12-1 +84 %",
+      "2/2 Trendschnitte in Richtung (50 Tage +13 %, 200 Tage +20 %)",
+      "1 Monat +22.5 %, RSI 66"
+     ],
+     "warnungen": [],
+     "plan": {
+      "stopp_pct": 0.1038,
+      "ziel_pct": 0.2076,
+      "crv": 2.0,
+      "groesse": 0.96
+     }
+    },
+    "kontext": {
+     "fair_value": 4.32,
+     "target_12m": 5.03,
+     "kauf_urteil": "meiden",
+     "fv_confidence": "hoch",
+     "value_trap": false,
+     "pe": 32.4
+    }
+   },
+   {
     "s": "MIL:UNI",
     "name": "UNIPOL ASSICURAZIONI SPA",
     "sektor": "Finance",
@@ -3535,7 +3525,7 @@
      }
     },
     "kontext": {
-     "fair_value": 57.11,
+     "fair_value": 57.09,
      "target_12m": 126.41,
      "kauf_urteil": "meiden",
      "fv_confidence": "hoch",
@@ -3563,11 +3553,7 @@
      "r5": 0.001,
      "vol20": 0.5449,
      "hoch52": -0.5837,
-     "meldung": {
-      "datum": "2026-11-19",
-      "ueberraschung_pct": 18.17,
-      "gegen_markt": -0.08021
-     },
+     "meldung": null,
      "termin": "2027-02-25"
     },
     "bewertung": {
@@ -3653,7 +3639,7 @@
      }
     },
     "kontext": {
-     "fair_value": 150.59,
+     "fair_value": 150.57,
      "target_12m": 107.57,
      "kauf_urteil": "beobachten",
      "fv_confidence": "mittel",
@@ -3865,7 +3851,7 @@
       "1 Monat -11.2 %, RSI 38"
      ],
      "warnungen": [
-      "Zahlen in 19 Tagen (innerhalb von 4 Wochen)"
+      "Zahlen in 18 Tagen (innerhalb von 4 Wochen)"
      ],
      "plan": {
       "stopp_pct": 0.1101,
@@ -4052,7 +4038,7 @@
      "kauf_urteil": "meiden",
      "fv_confidence": "hoch",
      "value_trap": false,
-     "pe": 189.7
+     "pe": 188.3
     }
    },
    {
@@ -4102,8 +4088,8 @@
      }
     },
     "kontext": {
-     "fair_value": 801.39,
-     "target_12m": 683.52,
+     "fair_value": 801.4,
+     "target_12m": 683.53,
      "kauf_urteil": "beobachten",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -4216,8 +4202,8 @@
      }
     },
     "kontext": {
-     "fair_value": 1023.57,
-     "target_12m": 815.19,
+     "fair_value": 1023.61,
+     "target_12m": 815.2,
      "kauf_urteil": "kauf",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -4287,27 +4273,27 @@
    "bewertet": 1328
   },
   "messung": {
-   "setup_staende": 19,
+   "setup_staende": 20,
    "horizonte": {
     "2W": {
      "long": {
-      "n": 127,
-      "treffer": 0.535,
-      "mittel_pct": 0.08,
+      "n": 147,
+      "treffer": 0.558,
+      "mittel_pct": 0.24,
       "ausgang": {
        "ziel": 0,
-       "stopp": 22,
-       "keins": 105
+       "stopp": 23,
+       "keins": 124
       }
      },
      "short": {
-      "n": 128,
-      "treffer": 0.453,
-      "mittel_pct": -2.12,
+      "n": 148,
+      "treffer": 0.459,
+      "mittel_pct": -1.89,
       "ausgang": {
        "ziel": 0,
-       "stopp": 9,
-       "keins": 119
+       "stopp": 10,
+       "keins": 138
       }
      }
     },

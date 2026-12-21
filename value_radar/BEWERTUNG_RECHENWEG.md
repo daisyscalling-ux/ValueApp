@@ -2989,6 +2989,8 @@ Konstanten: `KBV_AUSFALL_RAMPE = [0.4, 0.6]`, `KBV_AUSFALL_MIN_TRAGEND = 2`, Fun
 
 **Lehre für Probeläufe:** Der Scanner rechnet mit der Uhrzeit des Aufrufs. Ein Probelauf viele Stunden nach dem Export der Eingaben kann Frischegrenzen reißen.
 
+*Nachtrag 21.12.2026 (P42): Die Uhrzeit war nicht die ganze Ursache. Die Nachrechnung dieses Abschnitts rief den Scanner direkt auf, ohne die Zinsdatei einzusetzen und mit nur einem Durchgang. Richtig ist `ts_bewertung.py probelauf` mit `--jetzt`; siehe den Abschnitt zu P42. Die Spalte „Lauf“ der Tabelle oben ist davon nicht berührt. Die Spalte „Probelauf 19.12.“ kann leicht verzerrt sein; der Vergleich alter gegen neuer Build bleibt gültig.*
+
 - Beispiel: Mit den Eingaben vom 19.12., 03:12 UTC, gerechnet um 22:00 statt um 03:10, ergibt sich derselbe Unterschied zwischen altem und neuem Build. Die Absolutwerte weichen aber bei vielen Titeln ab.
 - Für Absolutwerte deshalb mit der Exportzeit rechnen (`Date` auf den Exportzeitpunkt setzen). Der Vergleich alt gegen neu bleibt auch ohne das gültig.
 
@@ -3038,11 +3040,14 @@ Wirkung auf Prognose und Bewertung (1.342 Scanner-Titel):
 
 | Wirkung | Titel |
 |---|---|
-| Prognose neu gültig (`quartale_gleiche_basis`) | 1 (Kroger: Basis ×1,04, Forward-KGV 12,6, Value-Score 33,6 → 46,7, Gesamt 30 → 33) |
+| Prognose neu gültig (`quartale_gleiche_basis`) | 1 (Kroger: Basis ×1,04, Forward-KGV 12,6, Value-Score 29,2 → 40,6, Gesamt 29 → 32; *korrigiert 21.12.2026, P42: zuerst stand hier 33,6 → 46,7 und 30 → 33 aus einer fehlerhaften Nachrechnung*) |
+| Value-Score der Peers von Kroger (Forward-KGV im Peer-Vergleich) | 8 leicht verändert, höchstens 1,8 Punkte (u. a. Seven & i −1,0, Tesco −1,4, Jerónimo Martins −1,8), Gesamt bei 2 um −1; *im ersten Bericht übersehen* |
 | weiter offen, Grund jetzt genauer: dauerhaft bereinigte Basis | 6 (ADSK ×1,40, CRM ×1,58, FLEX ×1,44, OKTA ×1,87, P ×3,18, WDAY ×2,16) |
 | weiter offen, ROIC-Ersatz mit Grund abgelehnt | 8 (AKE, IFX, JBL, LEN ohne ROIC-EPS; 8630.T, NDA ohne 2 Gegenproben; BDX Split; J Gegenprobe) |
 | gültige Prognose, neuer Hinweis „Bereinigte Gewinnbasis“ (nur Anzeige) | 8 (ABT ×2,01, COO, HRL, KEYS, MRVL, ORCL, TUI, VEEV) |
 | Fair Value geändert | 0 |
+
+Nachlauf 21.12.2026 (Universum 20.12. 22:28 und 21.12. 04:05): 115 Blöcke, dieselben 15 Ablehnungen, dieselben 9 gekennzeichneten Titel, Kroger wie im korrigierten Probelauf. Die Peers ändern sich bei 7 von 8 wie berechnet; bei ZAB.WA änderten neue Eingaben den Wert zusätzlich.
 
 Trotzdem gilt die neue Kennung `bewertung_21_12_2026`. Der Fair Value liest die Prognose (`eps_forward`), daher kann der Ersatz ihn grundsätzlich ändern. Im Probelauf geschah das nicht.
 
@@ -3052,3 +3057,30 @@ Trotzdem gilt die neue Kennung `bewertung_21_12_2026`. Der Fair Value liest die 
 - Das jüngste Quartal fehlt oft auch bei ROIC: 28 Fälle, davon 9 mit Stichtag 2026-11-30.
 - Die Pipeline ruft nur ab, wenn eine Datei im Tageslauf bearbeitet wird. Bis alle 130 Dateien einen Block haben, können einige Tage vergehen.
 - Die Ursache der ROIC-402 vom 11.12. ist ungeklärt (siehe `ROIC_API.md`).
+
+## Nachrechnung für Probeläufe: nur über `ts_bewertung.py probelauf` (P42, 21.12.2026, eigener Fehler)
+
+**Befund.** Am 20.12. habe ich für P41 den Scanner direkt mit den gespeicherten Eingaben (`bewertung_eingaben_v1`) aufgerufen. Das Ergebnis traf das veröffentlichte Universum vom selben Zeitpunkt nicht, auch mit dem unveränderten Code von main:
+
+| Feld | Titel abweichend (von 1.342) | Median | P90 |
+|---|---|---|---|
+| Value-Score | 1.062 | 6,1 Punkte | 20,9 Punkte |
+| Fair Value | 1.117 | 3,1 % | 11,0 % |
+
+**Ursache (eigener Fehler, nicht die Pipeline).** Der direkte Aufruf ließ zwei Schritte des Laufs aus:
+1. Die Eingabendatei speichert die Zinsdatei einmal und je Titel nur den Verweis `_rates: "zinsen"`. `eingaben_laden` setzt die Zinsen wieder ein. Ohne diesen Schritt fiel der risikofreie Zins still auf die US-Konstante zurück.
+2. Der Lauf rechnet zweimal (`zwei_durchgaenge`), damit die Peers schon bewertet sind. Der direkte Aufruf rechnete einmal.
+
+**Beleg.** Über `eingaben_laden` und `zwei_durchgaenge`, mit der Exportzeit, ergibt main bei 1.342 von 1.342 Titeln denselben Value-Score und Fair Value wie das Universum. Ausnahme sind 2 Titel mit 0,01 ¥ Rundung.
+
+**Folgen für frühere Berichte:**
+- **P41:** Der Probelauf nannte für Kroger Value 33,6 → 46,7 und Gesamt 30 → 33. Richtig ist 29,2 → 40,6 und 29 → 32, was dem Tageslauf genau entspricht. Übersehen war die Wirkung auf 8 Peers von Kroger (höchstens 1,8 Punkte Value). Der Abschnitt oben ist korrigiert.
+- **P17:** Die Nachlaufprüfung vom 20.12. nutzte denselben direkten Aufruf. Die dort genannte „Lehre“ (nur die Uhrzeit) war unvollständig; Nachtrag im Abschnitt.
+- **Frühere Probeläufe** (u. a. P40) liefen über `ts_bewertung.py probelauf` und sind nicht betroffen.
+
+**Behoben:**
+- `scanner-evaluate.ts` lehnt einen unaufgelösten Zinsverweis je Titel mit Grund ab („Zinsverweis nicht aufgelöst …“). Vorher rechnete er still mit der US-Konstante weiter.
+- `ts_bewertung.py probelauf … --jetzt <ISO-Zeit>` rechnet mit einer festen Uhrzeit (`probe_zeit.mjs`, `probe_zeit_v1`). Für Absolutwerte gilt die Exportzeit (`generatedAt`); für alt gegen neu reicht eine gemeinsame Zeit. Ohne `--jetzt` rechnet der Scanner mit der echten Uhrzeit, eine leere oder ungültige Zeit bricht ab.
+- Tests in `tests/test_ts_bewertung.py`: Zinsverweis wird abgelehnt, Uhrzeit wird gesetzt, ungültige Zeit bricht ab (30 Tests, im Workflow precompute-3tage).
+
+**Regel für Probeläufe ab jetzt:** Nur `ts_bewertung.py probelauf` oder dessen Funktionen (`eingaben_laden`, `zwei_durchgaenge`). Ergänzte Daten wie die ROIC-Blöcke von P41 werden nach `eingaben_laden` in die Eingaben gesetzt, nie in die Rohdatei.

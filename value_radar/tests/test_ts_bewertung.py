@@ -1,5 +1,5 @@
 """App-Rechenweg im Scanner (ts_bewertung.py). Integrationstest nur mit gebautem scanner-evaluate.mjs (SCANNER_EVAL_JS)."""
-import math,os,sys,tempfile,unittest
+import math,os,subprocess,sys,tempfile,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import ts_bewertung as T
@@ -208,6 +208,11 @@ for(const [t,f] of Object.entries(d.funds))o[t]={scanner_method:'ts-evaluate-v1'
 fs.writeFileSync(process.argv[3],JSON.stringify(o));"""
 
 
+def Date_ms(s):
+    import datetime as dt
+    return int(dt.datetime.fromisoformat(s).timestamp()*1000)
+
+
 class ProbelaufEingaben(unittest.TestCase):
     """bewertung_eingaben_v1 (12.12.2026): Eingaben sichern, pruefen und mit zwei Builds nachrechnen."""
     ZINS={'schema':1,'method':'gov_10y_v1','rates':{'EUR':{'value':0.027,'as_of':'2026-12-11'}}}
@@ -279,6 +284,23 @@ class ProbelaufEingaben(unittest.TestCase):
             self.assertEqual(gleich['abweichend'],0)
             with self.assertRaises(RuntimeError):T.probelauf(pfad,self._js(d,1.0,'c.mjs'),'/nicht/da.mjs')
 
+    def test_probelauf_mit_uhrzeit(self):
+        """probe_zeit_v1 (21.12.2026, P42): --jetzt setzt die Uhrzeit des Scanners; ungültige Zeit bricht ab."""
+        import shutil
+        if not shutil.which('node'):self.skipTest('node fehlt')
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            js=os.path.join(d,'zeit.mjs')
+            open(js,'w').write("import fs from 'fs';const d=JSON.parse(fs.readFileSync(process.argv[2]));const o={};"
+                               "for(const t of Object.keys(d.funds))o[t]={scanner_method:'ts-evaluate-v1',jetzt:new Date().toISOString(),now:Date.now()};"
+                               "fs.writeFileSync(process.argv[3],JSON.stringify(o));")
+            with mock.patch.dict(os.environ,{}):
+                erg=T.rechnen({'A':{'price':1}},js,T.probe_node('2026-12-20T14:33:08+00:00'))
+            self.assertEqual(erg['A']['jetzt'],'2026-12-20T14:33:08.000Z');self.assertEqual(erg['A']['now'],Date_ms('2026-12-20T14:33:08+00:00'))
+            self.assertEqual(T.probe_node(None),'node','ohne --jetzt die echte Uhrzeit')
+            for falsch in ('','gestern'):
+                with self.assertRaises(ValueError):T.probe_node(falsch)
+
 
 @unittest.skipUnless(os.environ.get('SCANNER_EVAL_JS'),'scanner-evaluate.mjs nicht gebaut')
 class AppRechenweg(unittest.TestCase):
@@ -302,6 +324,15 @@ class AppRechenweg(unittest.TestCase):
         self.assertIn('Investitionsnachweis',a['expectation_gap']['status'])
         self.assertEqual(b['expectation_gap']['status'],'Bewertungsdaten gesperrt')
 
+
+    def test_unaufgeloester_zinsverweis_wird_abgelehnt(self):
+        """P42 (21.12.2026): Rohdaten aus bewertung_eingaben ohne eingaben_laden dürfen nicht still mit der US-Konstante rechnen."""
+        import json
+        with tempfile.TemporaryDirectory() as d:
+            ein,aus=os.path.join(d,'e.json'),os.path.join(d,'a.json')
+            json.dump({'universe':[],'funds':{'A':{**JUMBO,'_rates':'zinsen'}}},open(ein,'w'))
+            subprocess.run(['node',os.environ['SCANNER_EVAL_JS'],ein,aus],check=True)
+            self.assertIn('Zinsverweis nicht aufgelöst',json.load(open(aus))['A']['error'])
 
     def test_market_cap_price_times_shares_with_annual_check(self):
         import json

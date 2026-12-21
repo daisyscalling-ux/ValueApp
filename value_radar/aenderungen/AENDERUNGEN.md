@@ -71,3 +71,5 @@ Ein Stand ohne diese Felder (vor dem 19.12.) ergibt keinen solchen Grund; der er
 **Probelauf** (Universum 18.12. 02:50 → 19.12. 00:15, 158 Einträge): „Grund nicht erkannt“ 4 → 2 (MU und AAL jetzt erklärt; AMD und CRWV bleiben offen). 24 Einträge tragen den neuen Grund, 22 davon zusätzlich zu einem anderen.
 
 **Tests:** `test_schutzregel_als_grund` (Micron-Fall, Wegfall mit Teilanteil, Anteil unter und über der Schwelle, Finanzwert, Zyklusmitte in beide Richtungen, alter Stand ohne Felder, ungültige Felder).
+
+**Nachprüfung 21.12.2026:** 7 Stände (19.12. 21:01 bis 21.12. 04:08 UTC), 2 echte Wechsel: VMRK (Finanzwert-Korrekturschutz entfällt, Fair Value 40,75 → 40,77) und CRWD (Zyklusmitte-Schutz entfällt, 256,42 → 256,73). Beide liegen unter der Schwelle von 10 % und erscheinen daher nicht in der Liste, richtig so. Die Grundtexte aus den echten Ständen stimmen. Details in `BEWERTUNG_RECHENWEG.md`, Abschnitt Schutzregel v2.

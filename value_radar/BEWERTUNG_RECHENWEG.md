@@ -2932,6 +2932,23 @@ Konstanten: `KBV_AUSFALL_RAMPE = [0.4, 0.6]`, `KBV_AUSFALL_MIN_TRAGEND = 2`, Fun
 
 **Grenze:** Die Herkunftszerlegung (`nach_herkunft`) bezieht sich auf den gewichteten Wert, nicht auf den gemischten; das gilt wie bisher auch bei voller Schutzregel.
 
+### Nachprüfung 21.12.2026 (P40, 7 Stände 19.12. 21:01 bis 21.12. 04:08 UTC)
+
+**Zustand im letzten Stand** (1.340 Titel): Korrektur-Schutz bei 600 Titeln ausgewertet, 64 davon geschützt; Ausnahme bei ausgefallenem Buchwert bei 9 Titeln, 8 mit Anteil 100 %, Micron mit 58 % (Faktor 0,516). Zyklusmitte-Schutz bei 315 Titeln ausgewertet, 47 geschützt.
+
+**Wechsel zwischen den Ständen:** 2 echte Wechsel. Kein Anteil änderte sich um 10 Pp. oder mehr.
+
+| Titel | Lauf | Wechsel | Fair Value | Grundtext aus `_schutz_gruende` |
+|---|---|---|---|---|
+| NYSE:VMRK | 20.12. 03:46 → 14:35 | Finanzwert-Korrekturschutz entfällt | 40,75 → 40,77 | „Schutzregel Finanzwert-Korrekturen greift nicht mehr“ |
+| NASDAQ:CRWD | 20.12. 14:35 → 22:31 | Zyklusmitte-Schutz entfällt | 256,42 → 256,73 | „Zyklusmitte-Schutz greift nicht mehr“ |
+
+Micron blieb in allen 7 Ständen bei 58 %. Der Fair Value ging von 579,34 auf 576,42 zurück (−0,5 %).
+
+**Ergebnis:** Keine der 7 Änderungslisten seit dem 19.12. trägt den Grund `schutzregel`. Das ist richtig: Beide Wechsel bewegen den Fair Value um weniger als 0,1 %, und die Liste nimmt einen Titel erst ab 10 % auf (`SCHWELLE_REL`). Der Grund wird nur für aufgenommene Einträge gesucht. An der Grenze liegt der geschützte Wert nahe am Vergleichswert, daher entsteht kein Sprung. Das ist das gewünschte Verhalten seit v2. Auf den echten Ständen erzeugt der Code die richtigen Texte. Fällt ein Wechsel mit einer großen Änderung aus anderem Grund zusammen, erscheint er als zusätzlicher Grund; das prüft `test_schutzregel_als_grund`.
+
+**Grenze:** Ein Wechsel ohne große Änderung bleibt in der Liste unsichtbar. Er steht nur im Stand (`daten/aenderungen/stand.json`, Feld `schutz`). Keine Methodenänderung.
+
 ## 19.12.2026 · Finanzsparte: Segmentwerte GM, Caterpillar, PACCAR aus SEC-Jahresberichten (P17, ohne Methodenänderung)
 
 **Quelle:** Workflow `sec-finanzsparten` (ValueApp#473) lädt die Jahresberichte mit `SEC_USER_AGENT` aus dem SEC-Archiv. Zwei Läufe ergaben dieselben Prüfsummen (45 Dokumente). Die Werte stehen in `src/lib/finanzsparte.ts`, Kopie aus valueapp-cf.

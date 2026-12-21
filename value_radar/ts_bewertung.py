@@ -13,6 +13,7 @@ import math
 import os
 import re
 import subprocess
+import sys
 import tempfile
 
 METHODE = "ts-evaluate-v1"
@@ -111,9 +112,10 @@ def eingabe(f, analyst=None):
     return d
 
 
-def rechnen(eingaben, js, node="node", timeout=900, universum=None):
+def rechnen(eingaben, js, node="node", timeout=900, universum=None, umgebung=None):
     """Ruft das gebaute scanner-evaluate.mjs auf. Rueckgabe {ticker: Felder|{error}} oder None bei Ausfall.
-    universum: alle Exportzeilen; daraus waehlt der App-Code die Peers (selectPeers)."""
+    universum: alle Exportzeilen; daraus waehlt der App-Code die Peers (selectPeers).
+    umgebung: zusaetzliche Umgebungsvariablen (seit 21.12.2026: RISK_FORWARD_DATA fuer den Vorwaertstest des Risikoscores)."""
     if not eingaben:
         return {}
     if not js or not os.path.isfile(js):
@@ -125,7 +127,8 @@ def rechnen(eingaben, js, node="node", timeout=900, universum=None):
                        "funds": eingaben}, fh, ensure_ascii=False, allow_nan=False)
         try:
             # node: Programm oder Liste (Probelauf mit Uhrzeit: ["node", "--import", probe_zeit.mjs], seit 21.12.2026)
-            subprocess.run(([node] if isinstance(node, str) else list(node)) + [js, ein, aus], check=True, timeout=timeout, capture_output=True)
+            subprocess.run(([node] if isinstance(node, str) else list(node)) + [js, ein, aus], check=True, timeout=timeout, capture_output=True,
+                           env={**os.environ, **umgebung} if umgebung else None)
             with open(aus, encoding="utf-8") as fh:
                 return json.load(fh)
         except (OSError, subprocess.SubprocessError, ValueError):
@@ -303,8 +306,9 @@ def _uebernehmen(r, neu):
         r[k] = v
 
 
-def zwei_durchgaenge(offen, rows, js, node="node"):
-    """Beide Bewertungsdurchgaenge wie im Lauf. Rueckgabe (Ergebnis oder None, Zahl der Durchgaenge)."""
+def zwei_durchgaenge(offen, rows, js, node="node", umgebung_zweit=None):
+    """Beide Bewertungsdurchgaenge wie im Lauf. Rueckgabe (Ergebnis oder None, Zahl der Durchgaenge).
+    umgebung_zweit: nur fuer den zweiten Durchgang (Vorwaertstest des Risikoscores rechnet mit den fertigen Peer-Zeilen)."""
     if not offen:
         return {}, 0
     ergebnis = rechnen(offen, js, node, universum=rows)
@@ -317,7 +321,7 @@ def zwei_durchgaenge(offen, rows, js, node="node"):
         if _gueltig(neu):
             _uebernehmen(k, neu)
         vorlaeufig.append(k)
-    zweit = rechnen(offen, js, node, universum=vorlaeufig)
+    zweit = rechnen(offen, js, node, universum=vorlaeufig, umgebung=umgebung_zweit)
     return (zweit, 2) if zweit is not None else (ergebnis, 1)
 
 
@@ -430,10 +434,16 @@ def anwenden(rows, js=None, node="node", risiko=None, ordner=None, zins=None):
     # Bewertung; im ersten Durchgang fehlen sie allen Peers (Lauf 17.11.: 1.341 von 1.341 frisch), Forward-KGV, PEG und
     # FCF-Rendite liefen deshalb nur auf der festen Skala, waehrend die App gegen Peers des fertigen Universums rechnet.
     # Der zweite Durchgang rechnet mit Peer-Zeilen in dem Stand, den die App spaeter liest.
-    ergebnis, durchgaenge = zwei_durchgaenge(offen, rows, js, node)
+    # Vorwaertstest des Risikoscores (risiko_vorwaerts_v1, seit 21.12.2026, P22): nur mit RISIKO_VORWAERTS=1 (Workflow
+    # precompute-3tage). Der zweite Durchgang rechnet zusaetzlich riskConstruct; die Bewertungsfelder bleiben unberuehrt.
+    daten = os.path.join(os.path.dirname(os.path.abspath(__file__)), "daten")
+    vorwaerts = os.environ.get("RISIKO_VORWAERTS") == "1"
+    ergebnis, durchgaenge = zwei_durchgaenge(offen, rows, js, node, {"RISK_FORWARD_DATA": daten} if vorwaerts else None)
     stat = {"ts": 0, "python_v1": 0, "fehler": 0, "ausfall": ergebnis is None, "durchgaenge": durchgaenge}
     if stat_sich is not None:
         stat["eingaben_gesichert"] = stat_sich
+    if vorwaerts:
+        stat["risiko_vorwaerts"] = _vorwaerts_schreiben(rows, ergebnis if durchgaenge == 2 else None, daten)
     for r in rows:
         if r["ticker"] not in offen:
             continue
@@ -453,6 +463,20 @@ def anwenden(rows, js=None, node="node", risiko=None, ordner=None, zins=None):
 
 
 PROBE_ZEIT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "risk_precompute", "probe_zeit.mjs")
+
+
+def _vorwaerts_schreiben(rows, ergebnis, daten, jetzt=None):
+    """Tagesstand des Vorwaertstests; ein Fehler darf den Bewertungslauf nie stoeren."""
+    if not ergebnis:
+        return {"zustand": "kein_zweiter_durchgang"}
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "risk_precompute"))
+        import risiko_vorwaerts
+        stand = risiko_vorwaerts.stand_bauen(rows, ergebnis, jetzt or dt.datetime.now(dt.timezone.utc), os.environ.get("GITHUB_SHA"))
+        ordner = os.environ.get("RISIKO_VORWAERTS_ORDNER") or os.path.join(daten, "risiko_vorwaerts")
+        return {**risiko_vorwaerts.schreiben(ordner, stand), "abgelehnt": stand["zusammenfassung"]["abgelehnt"]}
+    except Exception as e:  # noqa: BLE001
+        return {"zustand": "fehler", "fehler": type(e).__name__}
 
 
 def probe_node(jetzt=None, node="node"):

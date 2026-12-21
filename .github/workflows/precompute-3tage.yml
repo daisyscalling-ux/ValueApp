@@ -47,6 +47,12 @@ on:
       - 'value_radar/tests/test_kurszeit.py'
       - 'value_radar/risk_precompute/scanner-evaluate.ts'
       - 'value_radar/risk_precompute/src/lib/**'
+      - 'value_radar/risk_precompute/risk-forward.ts'
+      - 'value_radar/risk_precompute/test-risk-forward.ts'
+      - 'value_radar/risk_precompute/risiko_vorwaerts.py'
+      - 'value_radar/risk_precompute/test_risiko_vorwaerts.py'
+      - 'value_radar/risk_precompute/worker/**'
+      - 'value_radar/risk_precompute/fixtures/risiko-vorwaerts.json'
   schedule:
     # 21:23 UTC, nach US-Schluss (Winter 21:00 UTC, Sommer 20:00 UTC; Europa und Tokio sind dann ebenfalls zu). Seit
     # 19.11.2026 (vorher 01:17 UTC, da lief Tokio bereits): Grundlage fuer Schlusskurse im Vorwaertstest (kurszeit.py).
@@ -79,6 +85,11 @@ jobs:
         env:
           SCANNER_EVAL_JS: ${{ github.workspace }}/value_radar/risk_precompute/.build/scanner-evaluate.mjs
         run: python -m unittest discover -s tests -p test_ts_bewertung.py -v
+      - name: Vorwaertstest des Risikoscores (risiko_vorwaerts_v1, seit 21.12.2026)
+        run: |
+          python -m unittest discover -s value_radar/risk_precompute -p 'test_risiko_vorwaerts.py' -v
+          npx --yes esbuild@0.24.2 value_radar/risk_precompute/test-risk-forward.ts --bundle --platform=node --format=esm --outfile=/tmp/test-risk-forward.mjs
+          node /tmp/test-risk-forward.mjs
       - working-directory: value_radar
         run: python -m unittest discover -s tests -p test_roic_52w.py -v
       - name: ROIC-EPS verwässert zuerst (seit 03.12.2026)
@@ -147,6 +158,8 @@ jobs:
           SCANNER_EVAL_JS: ${{ github.workspace }}/value_radar/risk_precompute/.build/scanner-evaluate.mjs
           # Probelauf-Eingaben (bewertung_eingaben_v1, seit 12.12.2026): nur Artefakt, nicht im Repo (.build ist ignoriert)
           BEWERTUNG_EINGABEN: ${{ github.workspace }}/value_radar/risk_precompute/.build/bewertung_eingaben.json.gz
+          # Vorwaertstest des Risikoscores (risiko_vorwaerts_v1, seit 21.12.2026, P22): voller Score je Titel als Tagesstand
+          RISIKO_VORWAERTS: "1"
           # 200 min seit 17.11.2026: Mit den ROIC-Rohbloecken (bis 3 Abrufe mehr je Titel) und schwankender Last brauchte
           # der Lauf 7,7 bis 12,5 min je 100 Titel; bei 160 min blieben am 17.11. 156 von 1.341 Titeln aus dem Vorlauf
           # stehen. 1.344 x 12,5 / 100 = 168 min; 200 min laesst rund 20 % Puffer und bleibt unter timeout-minutes 260.

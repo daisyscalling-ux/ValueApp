@@ -27,6 +27,19 @@
    "added_on": "2026-11-19",
    "reviewed_on": "2026-11-19",
    "review_expires": "2027-11-19"
+  },
+  {
+   "ticker": "OHB.DE",
+   "listing_symbol": "XETR:OHB",
+   "isin": "DE0005936124",
+   "currency": "EUR",
+   "security_type": "stock",
+   "name": "OHB SE",
+   "reason": "Auf Wunsch des Nutzers (21.12.2026): Raumfahrt- und Satellitenhersteller aus Bremen, im SDAX, in keinem Index des Universums. Stammaktie an Xetra in EUR, Bericht in EUR. Ohne Aufnahme fehlten vorbereitete Kurshistorie, Peers und Scanner-Zeile.",
+   "source_url": "https://live.deutsche-boerse.com/aktie/ohb-se?mic=XETR",
+   "added_on": "2026-12-21",
+   "reviewed_on": "2026-12-21",
+   "review_expires": "2027-12-21"
   }
  ]
 }

@@ -102,6 +102,15 @@ Banken und Versicherer brauchen für das Finanzprofil zusätzlich ihre Aufsichts
   - Kurshistorie ab 19.11.2026: Für die 52-Wochen-Spanne, die Volatilität, Beta und den größten Rückgang fehlt die Historie. Der größte Rückgang bleibt bei verkürzter Historie bewusst offen (`shortHistory`).
   - Analystenvotum und Konsensschätzungen beginnen erst nach der Ruhefrist der Konsortialbanken (in der Regel 25 Tage).
 
+**Dritter Titel (21.12.2026):** OHB SE (XETR:OHB, ISIN DE0005936124, Stammaktie, EUR; im SDAX, in keinem Index des Universums).
+- **Identität:** ISIN mit gültiger Prüfziffer, Notierung und Gattung laut Deutsche Börse (Xetra, MIC XETR) und Eurex-Instrumentenliste (Aktie, EUR). Den Abgleich mit ROIC macht der erste Exportlauf.
+- **Anlass:** Für OHB gab es nur eine Ergänzungsdatei auf Anfrage. Ohne Zeile im Universum fehlten die vorbereitete Kurshistorie (Kursrisiko 0 von 30 % befüllt), die Peers und der Rang.
+- **Bekannte Lücken** (offen mit Grund):
+  - Yahoo liefert kein verwässertes EPS und keine Aktienzahl, und seit Anfang Dezember fehlt die Umsatzzeile; der Abschluss 2025 ist gehalten und bestätigt.
+  - Für ROIC gibt es keine EPS-Freigabe, weil OHB nicht in der Messung vom 03.12. war. Das EPS kommt in einem eigenen PR aus den Geschäftsberichten (Entscheidung des Nutzers).
+  - Yahoo liefert für OHB kein Hoch und Tief der Kursziele.
+- **Verzerrung:** Der Streubesitz ist sehr klein, deshalb schwankt der Kurs stark (52 Wochen: 108 bis 685 EUR). Als Peer kann OHB Raumfahrt- und Rüstungstitel bei Kursrisiko und Bewertung verschieben; das zeigt sich erst nach dem Lauf.
+
 ## Gattungs-ISIN VW Vz und Volvo B; Korrekturen ohne Archivbruch (28.11.2026)
 
 ROIC liefert bei zwei Notierungen die ISIN einer anderen Aktiengattung. Geprüft gegen das ESMA-Register FIRDS (amtlich, mit CFI-Code der Gattung); Abfrage-URL und SHA-256 der Antwort stehen in `reviewed_listing_reference.json` (`evidence`):

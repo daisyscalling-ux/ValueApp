@@ -3117,3 +3117,30 @@ Trotzdem gilt die neue Kennung `bewertung_21_12_2026`. Der Fair Value liest die 
 **Entscheidung:** Nicht verwendet. Eine Wiederaufnahme kommt nur in Frage, wenn eine lizenzierte Quelle mit Recht zum Abruf in der Pipeline und zur Anzeige in der App vorliegt. Auch dann nur als Kontext (`scoreContribution: 0`) mit Identitätsbindung (`inputIdentity`), Herkunft und Vorwärtstest, nie im Fair Value.
 
 **Verzerrung:** Ratings, die auf Analystenurteilen beruhen, würden Titel mit vielen Analysten (große US-Werte) systematisch stärker gewichten. Kleinere europäische und japanische Werte hätten öfter kein Rating.
+
+## Quartals-GuV: EBIT und verwässerte Aktienzahl je Quartal (P28, 21.12.2026, Entscheidung des Nutzers „Ist fest, Rest schätzen“)
+
+Die eigene Jahresschätzung der App soll die schon berichteten Quartale des laufenden Geschäftsjahres als festes Ist nehmen. Geschätzt werden nur die restlichen Quartale. Dafür braucht sie je Quartal neben Umsatz und Gewinn auch EBIT und die Aktienzahl.
+
+| Feld in `quartal_ist` | Yahoo-Zeile (Quartals-GuV) | Regel |
+|---|---|---|
+| `ebit` | Operating Income | Verlust bleibt; NaN wird zu offen |
+| `weighted_shares` | Diluted Average Shares | ≤ 0 oder NaN wird zu offen |
+
+- Die Methode bleibt `yahoo_quarterly_actuals_v1`. Die Felder kommen aus derselben Tabelle wie Umsatz und EPS, also ohne zusätzliche Anfrage. Ein leerer Wert wird wie bisher aus dem Vorstand desselben Quartals ergänzt und gekennzeichnet (`ergaenzt_aus_vorstand`).
+- Stände ohne das Feld `ebit` fragt die Pipeline einmalig neu ab, wie am 15.12. beim Gewinn.
+- Wirkung auf Fair Value, Scores und Risikoscore: keine. Die Felder liest bisher nur die eigene Schätzung (App, Folge-PR).
+
+Bestand vor der Änderung (Ergänzungsdateien 21.12., 1.339 Universumstitel):
+
+| Lage | Titel |
+|---|---|
+| 3 Quartale nach dem letzten Jahresabschluss, Umsatz und Gewinn vollständig | 642 |
+| 2 Quartale, vollständig | 256 |
+| 1 Quartal, vollständig | 58 |
+| mit Lücke in einem dieser Quartale | 40 |
+| kein Quartal nach dem Jahresabschluss | 82 |
+| `quartal_ist` nicht nutzbar | 258 |
+| ohne Jahresende | 3 |
+
+Grenze: Wie viele Titel EBIT und Aktienzahl tatsächlich bekommen, messe ich nach dem ersten `fundamentals-daily`-Lauf. Lokal frage ich Yahoo nicht ab. Banken liefern oft kein Operating Income; sie bleiben in der eigenen Schätzung ohnehin offen.

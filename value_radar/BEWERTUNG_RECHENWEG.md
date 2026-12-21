@@ -3101,3 +3101,19 @@ Trotzdem gilt die neue Kennung `bewertung_21_12_2026`. Der Fair Value liest die 
 - Tests in `tests/test_ts_bewertung.py`: Zinsverweis wird abgelehnt, Uhrzeit wird gesetzt, ungültige Zeit bricht ab (30 Tests, im Workflow precompute-3tage).
 
 **Regel für Probeläufe ab jetzt:** Nur `ts_bewertung.py probelauf` oder dessen Funktionen (`eingaben_laden`, `zwei_durchgaenge`). Ergänzte Daten wie die ROIC-Blöcke von P41 werden nach `eingaben_laden` in die Eingaben gesetzt, nie in die Rohdatei.
+
+## Externe Sterne-Ratings: nicht verwendet (P25, 21.12.2026, Entscheidung des Nutzers „Nicht verfolgen“)
+
+**Frage:** Sollen Ratings externer Anbieter in Fair Value, 12M-Ziel oder Score einfließen? Geprüft wurden Morningstar (Sterne), Zacks Rank, CFRA STARS, TipRanks Smart Score und theScreener.
+
+**Befund** (14.12., am 21.12. erneut geprüft):
+- **Keine Quelle mit Abrufrecht für die Pipeline.** Morningstar, Zacks, CFRA und theScreener gibt es nur per Unternehmensvertrag mit Preis auf Anfrage. TipRanks hat eine API mit offenem Preis und offenen Bedingungen.
+- **Morningstar-Connector für Claude:** Es gibt ihn, aber nur interaktiv mit eigenem Konto, nicht in GitHub-Läufen. Speichern und Anzeigen in der App ist damit nicht abgedeckt.
+- **Scraper** (z. B. Apify) verstoßen gegen Grundsatz 9.
+- **Inhaltlich:**
+  - Sterne sind kein Wert in Währung und können deshalb keinen Fair Value bilden.
+  - Zacks, CFRA, TipRanks und theScreener beruhen überwiegend auf Analystenurteilen, Schätzungsrevisionen und Kurstrend. Diese fließen schon als Analystenziel, Votum, Kurszieltrend und Momentum ein; ein zusätzliches Rating würde sie doppelt zählen.
+
+**Entscheidung:** Nicht verwendet. Eine Wiederaufnahme kommt nur in Frage, wenn eine lizenzierte Quelle mit Recht zum Abruf in der Pipeline und zur Anzeige in der App vorliegt. Auch dann nur als Kontext (`scoreContribution: 0`) mit Identitätsbindung (`inputIdentity`), Herkunft und Vorwärtstest, nie im Fair Value.
+
+**Verzerrung:** Ratings, die auf Analystenurteilen beruhen, würden Titel mit vielen Analysten (große US-Werte) systematisch stärker gewichten. Kleinere europäische und japanische Werte hätten öfter kein Rating.

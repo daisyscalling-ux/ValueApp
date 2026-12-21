@@ -34,3 +34,7 @@ Nach Änderungen an dieser Methode oder den Score-Schwellen muss VALIDATION_VERS
 ## Version 2 (9. November 2026): Kursblock nach historischer Studie
 
 Der Kursblock rechnet jetzt Expected Shortfall 15, Jahresvolatilität 10 (Skala 15–60 %) und größten Rückgang 5. Die schlechteste 20-Tage-Phase fällt aus dem Score. Auswahl und Bestätigung: `value_radar/sec_pilot/PRICE-BLOCK-STUDY.md`. `historyStatistics` liefert zusätzlich `vol`; ältere Zusammenfassungen ohne `vol` bleiben gültig, die Volatilität ist dort offen. `VALIDATION_VERSION` 2 und Cache-Schlüssel `risk-validation-v2` trennen die Ergebnisse von Version 1. Der erste Lauf lädt deshalb die Historien für die historische Prüfung einmalig neu. `src/lib/risk-statistics.ts`, `risk-score.ts` und `risk-validation.ts` sind identisch mit dem App-Repository valueapp-cf.
+
+## Vorwärtstest des Gesamtmodells (21.12.2026)
+
+Diese Prüfung misst weiter nur den Kursblock. Der volle Score mit allen fünf Blöcken wird seit dem 21.12.2026 täglich als Stand abgelegt (`risiko_vorwaerts_v1`) und später gegen den Kursverlauf ausgewertet. Methode, Probelauf und Grenzen: `RISIKO_VORWAERTS.md`.

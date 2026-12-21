@@ -9,6 +9,7 @@ from export_continuity import guard
 TARGET = 'value_radar/daten/cf_universum.json'
 ARCHIV = 'value_radar/daten/roic_archiv'
 BASISRATEN = 'value_radar/daten/cf_basisraten.json'
+VORWAERTS = 'value_radar/daten/risiko_vorwaerts'
 
 
 def git(repo, *args, check=True):
@@ -55,6 +56,17 @@ def publish(repo, source, now=None):
         for f in archiv.glob('*.json'):
             (ziel / f.name).write_bytes(f.read_bytes())
         git(repo, 'add', '--', ARCHIV)
+    # Vorwaertstest des Risikoscores (risiko_vorwaerts_v1, seit 21.12.2026): Tagesstaende neben dem Export; nur hinzufuegen,
+    # nie ersetzen oder loeschen (der erste Stand eines Tages bleibt).
+    vorwaerts = source.parent / 'risiko_vorwaerts'
+    if vorwaerts.is_dir() and any(vorwaerts.glob('*.json.gz')):
+        ziel = repo / VORWAERTS
+        ziel.mkdir(parents=True, exist_ok=True)
+        for f in vorwaerts.glob('*.json.gz'):
+            if not (ziel / f.name).exists():
+                (ziel / f.name).write_bytes(f.read_bytes())
+        if any(ziel.glob('*.json.gz')):
+            git(repo, 'add', '--', VORWAERTS)
     # Basisraten des Umsatzwachstums je Sektor aus dem veröffentlichten Archiv (seit 29.11.2026, basisraten.py). Ein Fehler hier
     # verhindert die Veröffentlichung des Exports nicht; die App zeigt dann den letzten Stand mit Datum oder „offen“.
     try:

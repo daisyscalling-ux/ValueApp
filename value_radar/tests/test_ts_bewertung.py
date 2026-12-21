@@ -1,5 +1,5 @@
 """App-Rechenweg im Scanner (ts_bewertung.py). Integrationstest nur mit gebautem scanner-evaluate.mjs (SCANNER_EVAL_JS)."""
-import math,os,subprocess,sys,tempfile,unittest
+import math,os,shutil,subprocess,sys,tempfile,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import ts_bewertung as T
@@ -300,6 +300,55 @@ class ProbelaufEingaben(unittest.TestCase):
             self.assertEqual(T.probe_node(None),'node','ohne --jetzt die echte Uhrzeit')
             for falsch in ('','gestern'):
                 with self.assertRaises(ValueError):T.probe_node(falsch)
+
+
+class RisikoVorwaerts(unittest.TestCase):
+    """risiko_vorwaerts_v1 (21.12.2026, P22): voller Risikoscore nur im zweiten Durchgang, Tagesstand neben dem Export."""
+    def _rows(self):
+        r=zeile('A',JUMBO);r.update(listing_symbol='ATHEX:BELA',isin='GRS282183003',currency='EUR',price=27.6);return [r]
+
+    def _rv(self):
+        b={k:{'score':10,'filled':5} for k in ('Kursrisiko','Finanzielle Verwundbarkeit','Umfeldstress','Bewertungsrisiko','Wettbewerbsanfälligkeit')}
+        return {'method':'risiko_vorwaerts_v1','listing':'ATHEX:BELA','version':'0.16','score':30,'coverage':85,'blocks':b,'offen':[]}
+
+    def test_nur_zweiter_durchgang_und_stand(self):
+        from unittest import mock
+        aufrufe=[]
+        def fake(offen,js,node,universum=None,umgebung=None,**kw):
+            aufrufe.append(umgebung)
+            return {t:{'scanner_method':T.METHODE,**({'risiko_vorwaerts':self._rv()} if umgebung else {})} for t in offen}
+        with tempfile.TemporaryDirectory() as d,mock.patch.object(T,'rechnen',fake):
+            with mock.patch.dict(os.environ,{'RISIKO_VORWAERTS':'1','RISIKO_VORWAERTS_ORDNER':d}):
+                st=T.anwenden(self._rows(),js='x',risiko={},ordner=d+'/leer',zins=None)
+            self.assertEqual(aufrufe[0],None,'erster Durchgang ohne Risikoscore')
+            self.assertTrue(aufrufe[1]['RISK_FORWARD_DATA'].endswith(os.path.join('value_radar','daten')))
+            self.assertEqual(st['risiko_vorwaerts']['zustand'],'geschrieben');self.assertEqual(st['risiko_vorwaerts']['mit_score'],1)
+            self.assertEqual([f for f in os.listdir(d) if f.endswith('.json.gz')],[st['risiko_vorwaerts']['datei']])
+            rows=self._rows();aufrufe.clear()
+            with mock.patch.dict(os.environ,{'RISIKO_VORWAERTS':'0'}):
+                st=T.anwenden(rows,js='x',risiko={},ordner=d+'/leer',zins=None)
+            self.assertNotIn('risiko_vorwaerts',st);self.assertEqual(aufrufe,[None,None])
+            self.assertNotIn('risiko_vorwaerts',rows[0],'die Universumszeile bekommt kein Risikofeld')
+
+    def test_ohne_zweiten_durchgang_kein_stand(self):
+        self.assertEqual(T._vorwaerts_schreiben(self._rows(),None,'/nicht/da'),{'zustand':'kein_zweiter_durchgang'})
+
+    def test_fehler_stoert_den_lauf_nicht(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            datei=os.path.join(d,'datei');open(datei,'w').write('x')
+            with mock.patch.dict(os.environ,{'RISIKO_VORWAERTS_ORDNER':os.path.join(datei,'unter')}):
+                r=T._vorwaerts_schreiben(self._rows(),{'A':{'risiko_vorwaerts':self._rv()}},d)
+            self.assertEqual(r['zustand'],'fehler')
+
+    def test_rechnen_gibt_umgebung_weiter(self):
+        if not shutil.which('node'):self.skipTest('node fehlt')
+        with tempfile.TemporaryDirectory() as d:
+            js=os.path.join(d,'umg.mjs')
+            open(js,'w').write("import fs from 'fs';const d=JSON.parse(fs.readFileSync(process.argv[2]));const o={};"
+                               "for(const t of Object.keys(d.funds))o[t]={rf:process.env.RISK_FORWARD_DATA??null};fs.writeFileSync(process.argv[3],JSON.stringify(o));")
+            self.assertEqual(T.rechnen({'A':{}},js,umgebung={'RISK_FORWARD_DATA':'/x'})['A']['rf'],'/x')
+            self.assertIsNone(T.rechnen({'A':{}},js)['A']['rf'])
 
 
 @unittest.skipUnless(os.environ.get('SCANNER_EVAL_JS'),'scanner-evaluate.mjs nicht gebaut')

@@ -136,6 +136,33 @@ class PublishTests(unittest.TestCase):
         self.assertEqual((self.repo/p.ARCHIV/'NYSE_MSFT.json').read_text(), '{"neu":1}')
         self.assertTrue(alt.exists())
 
+    def test_risiko_vorwaerts_nur_hinzufuegen(self):
+        # Seit 21.12.2026 (P22): Tagesstaende des Vorwaertstests; vorhandene Tage werden nie ersetzt oder geloescht.
+        alt = self.repo/p.VORWAERTS/'2026-12-20.json.gz'
+        alt.parent.mkdir(parents=True, exist_ok=True)
+        alt.write_bytes(b'alt')
+        p.git(self.repo, 'add', '.')
+        p.git(self.repo, 'commit', '-m', 'alt')
+        p.git(self.repo, 'push', 'origin', 'main')
+        quelle = self.root/'export'/'risiko_vorwaerts'
+        quelle.mkdir(parents=True)
+        (quelle/'2026-12-20.json.gz').write_bytes(b'neu')
+        (quelle/'2026-12-21.json.gz').write_bytes(b'heute')
+        (quelle/'notiz.txt').write_text('nicht veroeffentlichen')
+        src = self.root/'export'/'cf_universum.json'
+        src.write_text(self.source.read_text())
+        self.assertEqual(p.publish(self.repo, src, self.now), 'published')
+        self.assertEqual(alt.read_bytes(), b'alt')
+        self.assertEqual((self.repo/p.VORWAERTS/'2026-12-21.json.gz').read_bytes(), b'heute')
+        self.assertFalse((self.repo/p.VORWAERTS/'notiz.txt').exists())
+
+    def test_leerer_vorwaerts_ordner_stoert_nicht(self):
+        (self.root/'export'/'risiko_vorwaerts').mkdir(parents=True)
+        src = self.root/'export'/'cf_universum.json'
+        src.write_text(self.source.read_text())
+        self.assertEqual(p.publish(self.repo, src, self.now), 'published')
+        self.assertFalse((self.repo/p.VORWAERTS).exists())
+
 if __name__=='__main__': unittest.main()
 
 

@@ -253,6 +253,16 @@
    "app": "worker/risk-listing.ts",
    "pipeline": "value_radar/risk_precompute/worker/risk-listing.ts",
    "sha256": "b7f925fff627056c5b9d3b8ef9a8bf2f446e25132a11413e853f58c469cceeef"
+  },
+  {
+   "app": "worker/risk-coverage.ts",
+   "pipeline": "value_radar/risk_precompute/worker/risk-coverage.ts",
+   "sha256": "efaa03b5da97e68283a16cc28c1d3a84300cd0e82d9441bab29d0e19a10e0630"
+  },
+  {
+   "app": "worker/risk-precompute.ts",
+   "pipeline": "value_radar/risk_precompute/worker/risk-precompute.ts",
+   "sha256": "88766fa38d4bdc0483d3541565ae51d8f7bffbb01e791f59739044866707906b"
   }
  ]
 }

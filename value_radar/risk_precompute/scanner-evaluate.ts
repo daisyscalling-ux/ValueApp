@@ -21,7 +21,11 @@ for(const [ticker,fund] of Object.entries(data.funds??{})){
 const dist:HealthDistribution={};
 for(const v of raw.values())(dist[v.profile]??=[]).push(v.raw);
 const out:Record<string,unknown>={};
+// Seit 21.12.2026 (P42): Ein unaufgelöster Zinsverweis (bewertung_eingaben_v1 speichert die Zinsdatei einmal und je Titel
+// nur "zinsen") darf nicht still zur US-Konstante führen. Eingaben nur über ts_bewertung.eingaben_laden.
+const ZINS_VERWEIS='Zinsverweis nicht aufgelöst (_rates = "zinsen"): Eingaben über ts_bewertung.eingaben_laden laden';
 for(const [ticker,fund] of Object.entries(data.funds??{})){
+ if(typeof fund?._rates==='string'){out[ticker]={error:ZINS_VERWEIS};continue;}
  try{
   const row=byTicker.get(ticker);
   const peers=row?selectPeers({...row,...Object.fromEntries(['sector','industry','currency','isin','sub_industry'].filter(k=>fund[k]).map(k=>[k,fund[k]]))},universe):null;

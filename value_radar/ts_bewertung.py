@@ -124,7 +124,8 @@ def rechnen(eingaben, js, node="node", timeout=900, universum=None):
             json.dump({"universe": [_sauber({k: v for k, v in r.items() if k != "_ts_input"}) for r in (universum or [])],
                        "funds": eingaben}, fh, ensure_ascii=False, allow_nan=False)
         try:
-            subprocess.run([node, js, ein, aus], check=True, timeout=timeout, capture_output=True)
+            # node: Programm oder Liste (Probelauf mit Uhrzeit: ["node", "--import", probe_zeit.mjs], seit 21.12.2026)
+            subprocess.run(([node] if isinstance(node, str) else list(node)) + [js, ein, aus], check=True, timeout=timeout, capture_output=True)
             with open(aus, encoding="utf-8") as fh:
                 return json.load(fh)
         except (OSError, subprocess.SubprocessError, ValueError):
@@ -451,14 +452,36 @@ def anwenden(rows, js=None, node="node", risiko=None, ordner=None, zins=None):
     return stat
 
 
+PROBE_ZEIT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "risk_precompute", "probe_zeit.mjs")
+
+
+def probe_node(jetzt=None, node="node"):
+    """Node-Aufruf für Probeläufe. Mit jetzt (ISO-Zeit) rechnet der Scanner mit dieser Uhrzeit (probe_zeit_v1, seit 21.12.2026,
+    P42). Für Absolutwerte die Exportzeit der Eingaben (generatedAt) nehmen; für alt gegen neu genügt eine gemeinsame Zeit."""
+    if jetzt is None:
+        return node
+    if not jetzt:
+        raise ValueError("--jetzt ohne Zeit")
+    dt.datetime.fromisoformat(str(jetzt).replace("Z", "+00:00"))   # ValueError bei ungültiger Zeit
+    os.environ["PROBE_JETZT"] = str(jetzt)
+    return [node, "--import", PROBE_ZEIT]
+
+
 if __name__ == "__main__":
     import sys
-    if len(sys.argv) == 6 and sys.argv[1] == "probelauf":
-        # python ts_bewertung.py probelauf <eingaben.json.gz> <scanner_alt.mjs> <scanner_neu.mjs> <ergebnis.json>
-        erg = probelauf(sys.argv[2], sys.argv[3], sys.argv[4])
-        with open(sys.argv[5], "w", encoding="utf-8") as fh:
+    argv = list(sys.argv)
+    jetzt = None
+    if "--jetzt" in argv:
+        i = argv.index("--jetzt")
+        jetzt = argv[i + 1] if i + 1 < len(argv) else ""
+        del argv[i:i + 2]
+    if len(argv) == 6 and argv[1] == "probelauf":
+        # python ts_bewertung.py probelauf <eingaben.json.gz> <scanner_alt.mjs> <scanner_neu.mjs> <ergebnis.json> [--jetzt ISO-Zeit]
+        erg = probelauf(argv[2], argv[3], argv[4], node=probe_node(jetzt))
+        erg["eingaben"]["jetzt"] = jetzt
+        with open(argv[5], "w", encoding="utf-8") as fh:
             json.dump(erg, fh, ensure_ascii=False, indent=1)
         print(json.dumps({k: erg[k] for k in ("eingaben", "abweichend")}, ensure_ascii=False))
     else:
-        print("Aufruf: python ts_bewertung.py probelauf <eingaben.json.gz> <scanner_alt.mjs> <scanner_neu.mjs> <ergebnis.json>")
+        print("Aufruf: python ts_bewertung.py probelauf <eingaben.json.gz> <scanner_alt.mjs> <scanner_neu.mjs> <ergebnis.json> [--jetzt ISO-Zeit]")
         sys.exit(2)

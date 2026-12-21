@@ -195,6 +195,17 @@ export function pruefeGewinnErsatz(a:Row):{verworfen:boolean;hinweis:string|null
  * Notierung ein offener Befund (split_basis_v1 oder split_basis_klein_v1, Grund und Stichtag vorhanden) und kennt die Datei
  * keinen neueren Abschluss, wird auch das EPS aus anderen Quellen entfernt, mit Grund. Ein neuerer Abschluss hebt das auf.
  */
+/** EPS aus dem Geschäftsbericht (seit 21.12.2026, Pipeline eps_geschaeftsbericht_v1, zuerst OHB): Beim Lesen erneut geprüft:
+ *  Methode, https-Quelle, SHA-256 (64 Hex), Fundstelle, Geschäftsjahr gleich dem Abschluss und Prüfung nicht abgelaufen.
+ *  Ungültig → EPS offen mit Grund, nicht angepasst. */
+export const EPS_BERICHT_METHODE='eps_geschaeftsbericht_v1';
+export function epsBerichtGueltig(q:Row|null|undefined,ende:string|null|undefined,now=Date.now()):boolean{
+ if(!q||q.derivation!==EPS_BERICHT_METHODE)return false;
+ const rv=Date.parse(String(q.reviewed_on??'')),ab=Date.parse(String(q.review_expires??''));
+ return String(q.source_url??'').startsWith('https://')&&typeof q.sha256==='string'&&/^[0-9a-f]{64}$/.test(q.sha256)
+  &&typeof q.seite==='string'&&q.seite.trim()!==''&&Number.isFinite(rv)&&Number.isFinite(ab)&&rv<=now&&now<ab+DAY
+  &&typeof ende==='string'&&String(q.geschaeftsjahr_ende??'').slice(0,10)===ende.slice(0,10);
+}
 export const SPLIT_EPS_OFFEN_METHODE='split_eps_offen_v1',SPLIT_BASIS_METHODEN=['split_basis_v1','split_basis_klein_v1'];
 export function splitEpsOffen(s:Row|null|undefined):string|null{
  const b=s?.annual?.split_basis;
@@ -265,6 +276,13 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  // EPS-Prüfung auf dem geprüften Gewinn: ein verworfener EDINET-Gewinn darf das EPS nicht zusätzlich sperren (seit 08.12.2026).
  const epsPruefung=pruefeEps(gewinn.verworfen?{...a,fields:{...a.fields,net_income:undefined}}:a);
  if(epsPruefung.verworfen)delete fields.eps_trailing;
+ // EPS aus dem Geschäftsbericht: Kennzeichnung prüfen (seit 21.12.2026); ungültig → EPS und Aktienzahl derselben Quelle offen.
+ const qBericht=a.field_sources?.eps_trailing;let epsBericht:string|null=null;
+ if(qBericht?.derivation===EPS_BERICHT_METHODE&&finite(fields.eps_trailing)){
+  if(epsBerichtGueltig(qBericht,a.end,now))epsBericht=`Geschäftsbericht ${a.end} · verwässert, Aktionärsanteil · ${qBericht.seite}`;
+  else{delete fields.eps_trailing;if(a.field_sources?.weighted_shares?.derivation===EPS_BERICHT_METHODE)delete fields.weighted_shares;
+   f.supplement_status+=' · EPS aus dem Geschäftsbericht verworfen: Kennzeichnung ungültig oder Prüfung abgelaufen';}
+ }
  if(ersatz.zuruecksetzen){fields.revenue=ersatz.zuruecksetzen;delete fields.revenue_growth;}
  if(!finite(fields.revenue)||fields.revenue<=0)return;
  if(ersatz.hinweis)f.umsatz_ersatz=ersatz.hinweis;
@@ -327,7 +345,7 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  if(finite(f.price)&&f.price>0){if(finite(f.eps_trailing)&&f.eps_trailing>0)f.pe_trailing=f.price/f.eps_trailing;if(finite(f.book_value_ps)&&f.book_value_ps>0)f.pb=f.price/f.book_value_ps;}
  // CFO-capex is not unlevered FCFF. Never insert it in the existing EV-DCF.
  if(ersatz.hinweis)f.supplement_status+=' · '+ersatz.hinweis;
- f.eps_trailing_basis=finite(fields.eps_trailing)?`Jahresabschluss ${a.end} · verwässert · ${a.source}`:epsPruefung.verworfen?`Jahresabschluss ${a.end} · EPS offen (Plausibilitätsprüfung)`:`Jahresabschluss ${a.end} · verwässertes EPS nicht gemeldet`;
+ f.eps_trailing_basis=finite(fields.eps_trailing)?(epsBericht??`Jahresabschluss ${a.end} · verwässert · ${a.source}`):epsPruefung.verworfen?`Jahresabschluss ${a.end} · EPS offen (Plausibilitätsprüfung)`:`Jahresabschluss ${a.end} · verwässertes EPS nicht gemeldet`;
  f.eps_trailing_comparable=finite(fields.eps_trailing);
  if(!finite(fields.eps_trailing))f.supplement_status+=' · Jahreszahlen übernommen; EPS fehlt, KGV-Modell nicht verfügbar';
  if(unitScale===null){
@@ -361,11 +379,13 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  // interest_expense nicht mit um, gemischte Faktoren würden die Verhältnisse verfälschen.
  { const af:Row={...a.fields};if(ersatz.zuruecksetzen)af.revenue=ersatz.zuruecksetzen;if(schulden.verworfen)delete af.total_debt;if(gewinn.verworfen)delete af.net_income;f._finanzlage=finanzlageAusAbschluss(af);}
  f.data_sources.push({source:a.source,url:a.source_url,period_end:a.end,published_at:a.published_at,retrieved_at:s.annual_retrieved_at??s.retrieved_at,...(bestaetigt?{confirmed_at:s.annual_bestaetigung.bestaetigt_am}:{}),basis:'Jahresabschluss; CFO − Capex separat, kein bestätigter FCFF'+(bestaetigt?` · am ${String(s.annual_bestaetigung.bestaetigt_am).slice(0,10)} bestätigt (yahoo_abschluss_bestaetigt_v1)`:'')});
- const labels:Record<string,string>={revenue:'Umsatz (Gesamtumsatz)',total_debt:'Finanzschulden',cash:'Liquide Mittel',capex:'Investitionsausgaben',operating_cashflow:'Operativer Cashflow',ebit:'EBIT',ebitda:'EBITDA',gross_profit:'Bruttogewinn',net_income:'Jahresüberschuss',total_assets:'Bilanzsumme',equity:'Eigenkapital',revenue_growth:'Umsatzwachstum',weighted_shares:'Verwässerte Aktienzahl'};
+ const labels:Record<string,string>={revenue:'Umsatz (Gesamtumsatz)',total_debt:'Finanzschulden',cash:'Liquide Mittel',capex:'Investitionsausgaben',operating_cashflow:'Operativer Cashflow',ebit:'EBIT',ebitda:'EBITDA',gross_profit:'Bruttogewinn',net_income:'Jahresüberschuss',total_assets:'Bilanzsumme',equity:'Eigenkapital',revenue_growth:'Umsatzwachstum',weighted_shares:'Verwässerte Aktienzahl',eps_trailing:'Gewinn je Aktie (verwässert)'};
  const additions=new Map<string,{source:Row,fields:string[]}>();
  for(const [key,src] of Object.entries(a.field_sources??{}) as [string,Row][]){
   if(key==='total_debt'&&schulden.verworfen)continue;
   if(key==='net_income'&&gewinn.verworfen)continue;
+  // Gewinn je Aktie nur aus dem geprüften Geschäftsbericht als eigene Quelle zeigen (andere EPS-Quellen tragen keine URL).
+  if((key==='eps_trailing'||(key==='weighted_shares'&&src?.derivation===EPS_BERICHT_METHODE))&&(src?.derivation!==EPS_BERICHT_METHODE||!epsBericht))continue;
   if(key==='total_debt'&&src?.derivation===SCHULDEN_FREI_METHODE&&!schulden.verworfen){f.data_sources.push({source:'Geschäftsbericht · geprüfte Schuldenfreiheit',url:src.source_url,period_end:src.geschaeftsjahr_ende,observed_at:src.reviewed_on,retrieved_at:src.reviewed_on,basis:`Gesamtschulden 0 (Kredite, Anleihen) · Seite ${src.seite??'–'} · Prüfung gültig bis ${src.review_expires}`});continue;}
   if(!src||src.end!==a.end||!finite(a.fields?.[key])||!labels[key]||!String(src.source_url??'').startsWith('https://'))continue;
   const id=JSON.stringify([src.source,src.source_url,src.end]);

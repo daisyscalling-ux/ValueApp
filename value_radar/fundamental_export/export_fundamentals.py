@@ -13,6 +13,7 @@ import eps_zweitquelle as EPS_ZWEIT
 import yahoo_diagnose as YAHOO_DIAGNOSE
 import yahoo_bestaetigung as YAHOO_BESTAETIGUNG
 import roic_quartale as ROIC_QUARTALE
+import eps_bericht as EPS_BERICHT
 UTC=dt.timezone.utc
 def stamp(): return dt.datetime.now(UTC).isoformat()
 def number(x):
@@ -1199,9 +1200,9 @@ def schulden_nachtragen(rows,out,index):
   try:data=json.loads((out/fn).read_text(encoding='utf-8'))
   except ValueError:continue
   vorher=json.dumps(data,sort_keys=True)
-  data=SPLIT_BASIS.reihe(ps_eps_nachtragen(eps_pruefen(SPLIT_BASIS.jahresabschluss(schulden_einsetzen(gewinn_edinet_einsetzen(data,_edinet_doc(),row.get('isin')),row)))))
+  data=EPS_BERICHT.einsetzen(SPLIT_BASIS.reihe(ps_eps_nachtragen(eps_pruefen(SPLIT_BASIS.jahresabschluss(schulden_einsetzen(gewinn_edinet_einsetzen(data,_edinet_doc(),row.get('isin')),row))))),row.get('isin'))
   if json.dumps(data,sort_keys=True)!=vorher:save(out/fn,data);n+=1
- print(f'Gesamtschulden, EDINET-Gewinn, Split-Basis, EPS-Prüfung und EPS je Aktie nachgetragen: {n}')
+ print(f'Gesamtschulden, EDINET-Gewinn, Split-Basis, EPS-Prüfung, EPS je Aktie und EPS aus Geschäftsberichten nachgetragen: {n}')
  return n
 def main():
  ap=argparse.ArgumentParser(); ap.add_argument('--universe',default='daten/cf_universum.json');ap.add_argument('--out',default='daten/fundamentals');ap.add_argument('--symbols',default='');ap.add_argument('--budget-min',type=float,default=120);ap.add_argument('--child');ap.add_argument('--result');args=ap.parse_args()
@@ -1269,6 +1270,9 @@ def main():
    data=per_share_archivieren(data,old)
    # Gehaltenen Yahoo-Block bestätigen, wenn nur die Umsatzzeile fehlt (yahoo_abschluss_bestaetigt_v1, seit 17.12.2026, P36).
    data=YAHOO_BESTAETIGUNG.bestaetigen(data)
+   # EPS aus dem Geschäftsbericht (eps_geschaeftsbericht_v1, seit 21.12.2026): nur ohne Anbieter-EPS, gleiche ISIN und Währung,
+   # Jahresgewinn auf 2 % gleich; auch die Jahre je Aktie. Nach Split-Basis und Archiv, damit nichts den Wert überschreibt.
+   data=EPS_BERICHT.einsetzen(data,row.get('isin'))
    # ROIC-Quartals-EPS als Rohblock für genau eine Quartalslücke (roic_quartal_v1, seit 20.12.2026, P41); die App entscheidet.
    data=ROIC_QUARTALE.einsetzen({**data,'quartal_roic':(old or {}).get('quartal_roic')},row.get('isin'),ROIC_QUARTALE.roic_aufloesen,ROIC_QUARTALE.roic_abrufen)
    index['annualSupply'][symbol]={**annual_supply_status(data,time.time()),'checkedAt':stamp()}

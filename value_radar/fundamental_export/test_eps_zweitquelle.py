@@ -122,6 +122,12 @@ class Freigabe(unittest.TestCase):
         abgelaufen = {**FG, 'review_expires': '2026-01-01'}
         self.assertTrue(any('abgelaufen' in i for i in roic_einsetzen(self.daten(), self.Z, abgelaufen)['issues']))
         self.assertFalse(freigegeben('XETR:HEN3', {})[0], 'ohne Datei keine Freigabe')
+        # Grund genau (seit 21.12.2026): nicht gemessen vs. gemessen und abweichend; ohne lesbare Messdatei der bisherige Text.
+        echt = {**FG, 'messung': 'eps_zweitquelle_messung_2026-12-03.json'}
+        self.assertIn('nicht gemessen', freigegeben('XETR:OHB', echt, '2026-12-21')[1])
+        self.assertIn('Abweichung zum berichteten EPS', freigegeben('1COV.DE', echt, '2026-12-21')[1])
+        for datei in (None, 'fehlt.json', '../roic_eps_freigabe.json'):
+            self.assertIn('nicht belegt', freigegeben('XETR:OHB', {**FG, 'messung': datei}, '2026-12-21')[1], datei)
 
     def test_bauen_aus_messung(self):
         m = {'gemessen': '2026-12-03T15:40:00+00:00', 'titel': {'roic': {'XETR:HEN3': {'referenz': 4.92, 'zweitquelle': 4.95, 'end': '2025-12-31'},

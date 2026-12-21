@@ -3,7 +3,7 @@
  "method": "kursband_treffer_v1",
  "band_methode": "kursband_unsicherheit_v1",
  "scoreContribution": 0,
- "ausgewertet": "2026-12-20T22:34:08+00:00",
+ "ausgewertet": "2026-12-21T00:57:37+00:00",
  "hinweis": "Kontext (P39): Wie oft lag der Kurs im Kursband der App? Kein Kauf- oder Verkaufssignal, kein Score-Beitrag.",
  "regeln": {
   "z68": 1.0,
@@ -27,7 +27,7 @@
   "zeit": "tatsächlicher Abstand der Schlusskurstage in Jahren (Tage / 365,25)",
   "kurs": "geprüfter Schlusskurs, split-bereinigt, ohne Dividenden"
  },
- "staende": 29,
+ "staende": 30,
  "quellen": [
   {
    "stand": "2026-11-21 00:25 UTC",
@@ -202,7 +202,62 @@
    "stand_sha256": "325d230fb0400b042658dc30d7cd95679790f5264687ecc4ecf774c0b9865f3a",
    "merkmale": "2026-12-19.json.gz",
    "merkmale_sha256": "95bb06904cbc191dcc83c8a821f0aeea463a1598a3137fd206f984b398454982"
+  },
+  {
+   "stand": "2026-12-21 00:52 UTC",
+   "stand_sha256": "f579fae7cd8ce80421167604971cf9690bce68ad2adc04491b727828dc472c74",
+   "merkmale": "2026-12-20.json.gz",
+   "merkmale_sha256": "9e1038ee21becb195377b80616c0e30a2fac688b91607830fcf8ccdf455b9271"
   }
  ],
- "ergebnisse": []
+ "ergebnisse": [
+  {
+   "kohorte": "archiv",
+   "zeitraum": "1M",
+   "n": 1316,
+   "titel": 1316,
+   "starttage": 1,
+   "anteil_68": 0.758,
+   "anteil_90": 0.957,
+   "ueber_90": 44,
+   "unter_90": 13,
+   "verkuerzte_historie": 9,
+   "anteil_90_je_starttag": {
+    "min": 0.957,
+    "median": 0.957,
+    "max": 0.957
+   },
+   "je_region": {
+    "Europa ohne GB": {
+     "n": 463,
+     "anteil_68": 0.747,
+     "anteil_90": 0.955
+    },
+    "Grossbritannien": {
+     "n": 113,
+     "anteil_68": 0.726,
+     "anteil_90": 0.938
+    },
+    "Japan": {
+     "n": 224,
+     "anteil_68": 0.812,
+     "anteil_90": 0.991
+    },
+    "USA": {
+     "n": 516,
+     "anteil_68": 0.75,
+     "anteil_90": 0.948
+    }
+   },
+   "offen": {
+    "Titel fehlt im Merkmalsarchiv": 9,
+    "Kein späterer Kurs": 3,
+    "Gemessene Schwankung fehlt": 6,
+    "Kurshistorie älter als 7 Tage": 1,
+    "Schwankung außerhalb des gültigen Bereichs": 1,
+    "Kein Schlusskurs": 1,
+    "ISIN verschieden": 3
+   }
+  }
+ ]
 }

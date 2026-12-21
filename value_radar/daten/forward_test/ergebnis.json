@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "fv_vs_target_forward_v2",
- "ausgewertet": "2026-12-20T22:34:03+00:00",
+ "ausgewertet": "2026-12-21T00:57:34+00:00",
  "regeln": {
   "min_abstand": 0.05,
   "unentschieden": 0.02,
@@ -18,7 +18,7 @@
    1.0
   ]
  },
- "staende": 36,
+ "staende": 37,
  "methoden": {
   "469a605c6977": {
    "scanner_method": "ts-evaluate-v1",
@@ -79,9 +79,51 @@
    "terminal_growth": "ja",
    "risk_free": "ja",
    "roic_history": "ja"
+  },
+  "df194f8c36f5": {
+   "fv_regeln": "bewertung_21_12_2026",
+   "scanner_method": "ts-evaluate-v1",
+   "value_inputs": "value_inputs_v1",
+   "eps_basis": "ja",
+   "terminal_growth": "ja",
+   "risk_free": "ja",
+   "roic_history": "ja"
   }
  },
  "ergebnisse": [
+  {
+   "kohorte": "aktuell_vor_29_11_2026",
+   "gemischt": null,
+   "zeitraum": "1M",
+   "n": 311,
+   "titel": 311,
+   "fair_value_recht": 92,
+   "ziel_12m_recht": 154,
+   "unentschieden": 65,
+   "anteil_fair_value": 0.374,
+   "median_marktbereinigt_pct": 1.83,
+   "nach_oben_zeigte": {
+    "fair_value": {
+     "stieg": 3,
+     "fiel": 8
+    },
+    "ziel_12m": {
+     "stieg": 146,
+     "fiel": 89
+    }
+   },
+   "nach_methode": {
+    "3dfe30828883": {
+     "fair_value": 92,
+     "ziel_12m": 154,
+     "unentschieden": 65
+    }
+   },
+   "offen": {
+    "ISIN verschieden": 1,
+    "kein spaeterer Kurs": 1
+   }
+  },
   {
    "kohorte": "vorversion",
    "gemischt": null,
@@ -123,5 +165,45 @@
   }
  ],
  "ohne_passenden_spaeteren_stand": {},
- "gleichlaeufig_ergebnisse": []
+ "gleichlaeufig_ergebnisse": [
+  {
+   "kohorte": "aktuell_vor_29_11_2026",
+   "gemischt": null,
+   "zeitraum": "1M",
+   "n": 546,
+   "titel": 546,
+   "recht": 250,
+   "falsch": 167,
+   "unentschieden": 129,
+   "anteil_recht": 0.6,
+   "median_marktbereinigt_pct": {
+    "beide_oben": 1.04,
+    "beide_unten": -1.6
+   },
+   "abstand_oben_unten_pp": 2.64,
+   "nach_richtung": {
+    "beide_oben": {
+     "recht": 218,
+     "falsch": 151,
+     "unentschieden": 106
+    },
+    "beide_unten": {
+     "recht": 32,
+     "falsch": 16,
+     "unentschieden": 23
+    }
+   },
+   "nach_methode": {
+    "7bffdf72338e": {
+     "recht": 250,
+     "falsch": 167,
+     "unentschieden": 129
+    }
+   },
+   "offen": {
+    "kein spaeterer Kurs": 1,
+    "ISIN verschieden": 2
+   }
+  }
+ ]
 }

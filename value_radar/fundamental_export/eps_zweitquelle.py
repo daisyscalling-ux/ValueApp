@@ -149,8 +149,28 @@ def freigegeben(symbol, freigabe, heute=None):
         return False, 'ROIC-Freigabe fehlt oder ist abgelaufen'
     e = (freigabe.get('titel') or {}).get(symbol)
     if not isinstance(e, dict):
+        # Grund genau benennen (seit 21.12.2026, Fall OHB): nicht gemessen ist etwas anderes als gemessen und abweichend.
+        gemessen = _gemessene_titel(freigabe.get('messung'))
+        if gemessen is not None and symbol not in gemessen:
+            return False, 'ROIC für diesen Titel nicht gemessen (kein berichtetes EPS zum Vergleich im Messlauf)'
         return False, 'ROIC für diesen Titel nicht belegt (Abweichung zum berichteten EPS im Messjahr)'
     return True, e
+
+
+_GEMESSEN = {}
+
+
+def _gemessene_titel(datei):
+    """Symbole des Messlaufs (titel.roic) oder None, wenn die Messdatei fehlt; dann bleibt der bisherige Text."""
+    if not isinstance(datei, str) or '/' in datei or not datei.endswith('.json'):
+        return None
+    if datei not in _GEMESSEN:
+        try:
+            m = json.loads((pathlib.Path(__file__).parent / datei).read_text(encoding='utf-8'))
+            _GEMESSEN[datei] = set(((m.get('titel') or {}).get('roic') or {}).keys())
+        except (OSError, ValueError, AttributeError):
+            _GEMESSEN[datei] = None
+    return _GEMESSEN[datei]
 
 
 def freigabe_bauen(messung, heute=None):

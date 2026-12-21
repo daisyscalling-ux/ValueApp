@@ -3144,3 +3144,44 @@ Bestand vor der Änderung (Ergänzungsdateien 21.12., 1.339 Universumstitel):
 | ohne Jahresende | 3 |
 
 Grenze: Wie viele Titel EBIT und Aktienzahl tatsächlich bekommen, messe ich nach dem ersten `fundamentals-daily`-Lauf. Lokal frage ich Yahoo nicht ab. Banken liefern oft kein Operating Income; sie bleiben in der eigenen Schätzung ohnehin offen.
+
+## EPS aus dem Geschäftsbericht (eps_geschaeftsbericht_v1, 21.12.2026, Fall OHB, Entscheidung des Nutzers „Aus dem Geschäftsbericht“)
+
+Anlass: Für OHB (XETR:OHB, DE0005936124) liefert Yahoo weder ein verwässertes EPS noch eine Aktienzahl. ROIC ist nicht freigegeben. Ohne EPS fehlten KGV, KGV-Historie und die EPS-Zeile je Geschäftsjahr.
+
+Ursachen, getrennt:
+
+| Ursache | Art | Behandlung |
+|---|---|---|
+| Yahoo ohne `Diluted EPS` und `Diluted Average Shares` | Quelle | kuratierter Eintrag aus dem Geschäftsbericht (diese Regel) |
+| ROIC ohne Freigabe | Quelle | bleibt so. OHB fehlte im Messlauf vom 03.12.2026, weil es kein berichtetes EPS als Vergleich gab. |
+| Grundtext „Abweichung zum berichteten EPS im Messjahr“ für OHB | **eigener Fehler** (ungenauer Text) | behoben: Ist der Titel nicht in der Messdatei, lautet der Text jetzt „nicht gemessen“. 23 Dateien trugen den Text: 22 sind richtig eingeordnet (gemessen, abweichend), 1 war falsch eingeordnet (OHB). |
+
+Regel (`fundamental_export/eps_bericht.py`, Liste `eps_bericht.json`, je Geschäftsjahr ein Eintrag):
+
+| Prüfung | Wirkung bei Verstoß |
+|---|---|
+| Eintrag hat Notierung, ISIN, Währung, Stichtag, https-Quelle, SHA-256 der PDF (64 Zeichen), PDF-Seite, Beleg und eine nicht abgelaufene Prüfung (`reviewed_on` ≤ heute ≤ `review_expires`) | Eintrag gilt nicht; Hinweis in `issues` |
+| Der Anbieter hat kein EPS für dieses Jahr | Anbieterwert bleibt (Vorrang) |
+| Gleiche Notierung und ISIN wie die Universumszeile | verworfen, „ISIN abweichend oder unbekannt“ |
+| Gleiche Abschlusswährung, Stichtag ±15 Tage | verworfen mit Grund, bzw. still bei anderem Jahr |
+| Aktionärsanteil am Jahresergebnis laut Bericht ≤ 2 % vom Jahresgewinn der Datei | verworfen, „Jahresgewinn abweichend“ |
+| Kein Aktiensplit nach dem Stichtag | nicht eingesetzt, Hinweis |
+| Aktienzahl nur, wenn verwässertes = unverwässertes EPS und die Datei keine eigene hat | Aktienzahl bleibt offen |
+
+Gefüllt werden `annual.fields.eps_trailing` (mit `field_sources.eps_trailing`) und `per_share.jahre[].fields.eps_diluted` (mit `feld_quellen.eps_diluted`), beide mit Quelle, Prüfsumme, Fundstelle und Prüfdatum. Die Regel läuft im Abruf nach Split-Basis und Archiv sowie in `schulden_nachtragen` auch ohne neuen Abruf.
+
+Die App prüft beim Lesen erneut (`epsBerichtGueltig` in `fundamental-supplement.ts`): Methode, https, SHA-256, Fundstelle, Stichtag gleich dem Abschluss, Prüfung gültig. Ist eine Prüfung ungültig, bleiben das EPS und die Aktienzahl derselben Quelle offen, mit Grund im Status. Die Quelle erscheint unter „Berechnung und Datenqualität“, die Jahreswerte in der Tabelle je Aktie kursiv mit Fundstelle.
+
+OHB-Einträge (verwässert, den Aktionären der OHB SE zuzurechnen; Aktionärsanteil gleich `net_income` laut Yahoo in allen vier Jahren):
+
+| GJ | EPS € | Aktionärsanteil T€ | Ø Aktien | PDF-Seite |
+|---|---|---|---|---|
+| 2022 | 1,86 (fortgeführt 1,97) | 32.242 | 17.360.907 | 44 |
+| 2023 | 4,10 | 71.287 | 17.401.465 | 44 |
+| 2024 | −0,01 | −196 | 19.152.480 | 40 |
+| 2025 | 2,61 | 49.950 | 19.152.920 | 42 |
+
+Probelauf auf der OHB-Datei: EPS 2,61 €, Aktienzahl 19.152.920. Die EPS-Zeile je Jahr ist 2022–2025 gefüllt. KGV 2022 17,3, 2023 10,3, 2024 offen (Verlust), 2025 44,6 jeweils zum Jahresschlusskurs.
+
+Verzerrung: Die Regel füllt nur Lücken und schreibt die Zahl des Unternehmens selbst ab; sie bevorzugt keine Firma durch eine Schätzung. 2022 steht das Gesamt-EPS mit dem nicht fortgeführten Bereich (1,86), nicht das höhere fortgeführte (1,97), wie bei Yahoo üblich. Grenze: Die Liste wird von Hand gepflegt. Für das Geschäftsjahr 2026 braucht OHB einen neuen Eintrag. Bis dahin bleibt das EPS nach dem nächsten Jahresabschluss offen, weil der Stichtag nicht passt.

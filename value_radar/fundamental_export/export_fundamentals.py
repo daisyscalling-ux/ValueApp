@@ -685,6 +685,9 @@ def revenue_estimates(revenue,trend,info,ys,now=None):
 
 QUARTAL_KONSENS_METHOD='consensus_quarter_0q_1q_v1'
 QUARTAL_IST_METHOD='yahoo_quarterly_actuals_v1'
+# Felder je Quartal. Seit 21.12.2026 (P28, Entscheidung „Ist fest, Rest schaetzen“) auch EBIT und verwaesserte
+# Aktienzahl aus derselben Quartals-GuV, ohne zusaetzliche Anfrage; die eigene Schaetzung braucht sie fuer die Restquartale.
+QUARTAL_IST_FELDER=('revenue','eps_diluted','net_income_common','ebit','weighted_shares')
 QUARTAL_TAGE=91            # nominelle Quartalslaenge fuer das abgeleitete Quartalsende
 QUARTAL_IST_MAX=12         # so viele Ist-Quartale bleiben gespeichert (fuer die Nachpruefung, auch wenn Yahoo sie nicht mehr liefert)
 
@@ -734,11 +737,13 @@ def quartal_ist(frame,info,ys,now=None):
   # Seit 15.12.2026 (quartal_eps_aus_gewinn_v1): auch der Gewinn der Stammaktionaere. Yahoo laesst das verwaesserte
   # Quartals-EPS bei 33 Titeln leer (v. a. JP, US, DE) und liefert nur den Gewinn; die App leitet das EPS daraus ab.
   ni=number(c.get('Net Income Common Stockholders'))
+  ebit=number(c.get('Operating Income'));sh=number(c.get('Diluted Average Shares'))
+  if sh is not None and sh<=0:sh=None
   # Yahoo laesst einzelne Werte leer (Amazon Q2 2026 ohne Umsatz). Das Quartal bleibt, der fehlende Wert ist None
   # (seit 30.11.2026; vorher fiel das Quartal weg und erzeugte eine scheinbare Halbjahresluecke bei 41 US-Titeln).
   if rev is not None and rev<=0:rev=None
   if rev is None and eps is None and ni is None:continue
-  out['quartale'].append({'quarter_end':end.isoformat(),'revenue':rev,'eps_diluted':eps,'net_income_common':ni})
+  out['quartale'].append({'quarter_end':end.isoformat(),'revenue':rev,'eps_diluted':eps,'net_income_common':ni,'ebit':ebit,'weighted_shares':sh})
  out['quartale'].sort(key=lambda q:q['quarter_end'],reverse=True)
  if not out['currency']:out['reason']='Waehrung fehlt'
  elif not out['quartale']:out['reason']='Keine Quartalszahlen'
@@ -756,7 +761,7 @@ def quartale_zusammenfuehren(neu,alt):
  for q in neu.get('quartale') or []:
   a=je.get(q['quarter_end']) or {}
   # Leerer Wert im neuen Abruf, Wert im alten Stand desselben Quartals: uebernehmen und kennzeichnen.
-  felder=[k for k in ('revenue','eps_diluted','net_income_common') if q.get(k) is None and a.get(k) is not None]
+  felder=[k for k in QUARTAL_IST_FELDER if q.get(k) is None and a.get(k) is not None]
   neue.append({**q,**{k:a[k] for k in felder},'ergaenzt_aus_vorstand':felder} if felder else q)
  alte=[{**q,'aus_vorstand':True} for q in alt.get('quartale') or [] if q.get('quarter_end') not in da]
  m={**neu,'quartale':sorted(neue+alte,key=lambda q:q['quarter_end'],reverse=True)[:QUARTAL_IST_MAX]}
@@ -789,6 +794,8 @@ def quartale_abrufen(alt,termine,heute=None):
  # Seit 15.12.2026: Stand vor quartal_eps_aus_gewinn_v1 (kein Quartal traegt das Feld net_income_common) einmalig neu
  # abfragen. Sonst kaemen die Quartalsgewinne erst nach bis zu 30 Tagen (nach dem ersten Lauf: 147 von 1.319 Dateien).
  if not any('net_income_common' in q for q in alt.get('quartale') or []):return True
+ # Seit 21.12.2026 (P28): Stand ohne EBIT-Feld einmalig neu abfragen, sonst fehlen EBIT und Aktienzahl bis zu 30 Tage.
+ if not any('ebit' in q for q in alt.get('quartale') or []):return True
  try:return (heute-dt.date.fromisoformat(str(alt.get('as_of'))[:10])).days>TERMINE_NEU_TAGE
  except ValueError:return True
 

@@ -70,6 +70,18 @@ class Ist(unittest.TestCase):
         m = quartale_zusammenfuehren(neu, alt)
         self.assertEqual((m['quartale'][0]['net_income_common'], m['quartale'][0]['ergaenzt_aus_vorstand']), (7e9, ['net_income_common']))
 
+    def test_ebit_und_aktien_je_quartal(self):
+        """Seit 21.12.2026 (P28): EBIT und verwaesserte Aktienzahl aus derselben Quartals-GuV; ungueltige Aktienzahl bleibt offen."""
+        q = quartal_ist({'2026-09-30T00:00:00.000Z': {'Total Revenue': 5e9, 'Diluted EPS': 1.0, 'Operating Income': -2e8, 'Diluted Average Shares': 4.3e9},
+                         '2026-06-30T00:00:00.000Z': {'Total Revenue': 4e9, 'Diluted Average Shares': 0},
+                         '2026-03-31T00:00:00.000Z': {'Total Revenue': 4e9, 'Operating Income': 'NaN', 'Diluted Average Shares': -5}}, INFO, 'X', JETZT)
+        self.assertEqual([(x['ebit'], x['weighted_shares']) for x in q['quartale']], [(-2e8, 4.3e9), (None, None), (None, None)],
+                         'Verlust-EBIT bleibt, Aktienzahl <= 0 und NaN offen')
+        alt = quartal_ist({'2026-09-30T00:00:00.000Z': {'Total Revenue': 5e9, 'Operating Income': 7e8, 'Diluted Average Shares': 4.3e9}}, INFO, 'X', JETZT)
+        neu = quartal_ist({'2026-09-30T00:00:00.000Z': {'Total Revenue': 5e9}}, INFO, 'X', JETZT)
+        m = quartale_zusammenfuehren(neu, alt)['quartale'][0]
+        self.assertEqual((m['ebit'], m['weighted_shares'], m['ergaenzt_aus_vorstand']), (7e8, 4.3e9, ['ebit', 'weighted_shares']))
+
     def test_halbjahresberichter_offen(self):
         k = quartal_konsens(EPS, UMS, INFO, 'X', JETZT)
         halb = quartal_ist({'2026-06-30T00:00:00.000Z': {'Total Revenue': 5e9}, '2025-12-31T00:00:00.000Z': {'Total Revenue': 5e9}}, INFO, 'X', JETZT)
@@ -92,12 +104,14 @@ class Ist(unittest.TestCase):
     def test_neuabruf(self):
         h = JETZT.date()
         alt = {'method': QUARTAL_IST_METHOD, 'usable': True, 'as_of': '2026-11-20T00:00:00+00:00',
-               'quartale': [{'quarter_end': '2026-09-30', 'eps_diluted': 1.0, 'net_income_common': None}]}
+               'quartale': [{'quarter_end': '2026-09-30', 'eps_diluted': 1.0, 'net_income_common': None, 'ebit': None}]}
         self.assertFalse(quartale_abrufen(alt, False, h)); self.assertTrue(quartale_abrufen(alt, True, h), 'Termin vorbei')
         # Seit 15.12.2026: Stand ohne das Feld net_income_common (vor quartal_eps_aus_gewinn_v1) einmalig neu abfragen;
         # ein Feld mit Wert None zaehlt als neuer Stand (Yahoo liefert den Gewinn nicht), sonst wuerde taeglich neu gefragt.
         self.assertTrue(quartale_abrufen({**alt, 'quartale': [{'quarter_end': '2026-09-30', 'eps_diluted': 1.0}]}, False, h))
         self.assertTrue(quartale_abrufen({**alt, 'quartale': []}, False, h))
+        # Seit 21.12.2026 (P28): Stand ohne EBIT-Feld einmalig neu abfragen; ebit=None zaehlt als neuer Stand.
+        self.assertTrue(quartale_abrufen({**alt, 'quartale': [{'quarter_end': '2026-09-30', 'eps_diluted': 1.0, 'net_income_common': None}]}, False, h))
         self.assertTrue(quartale_abrufen(None, False, h)); self.assertTrue(quartale_abrufen({**alt, 'as_of': '2026-10-01'}, False, h))
         self.assertTrue(quartale_abrufen({**alt, 'usable': False}, False, h))
 

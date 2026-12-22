@@ -195,7 +195,7 @@ Mit 1.9.0 würde ein solcher lückenhafter Abschluss den vollständigen alten ve
 - Der Buchwert je Aktie fehlt bei 12 von 12 (sonst 2 %).
 - Die eigene Schätzung rechnet noch mit dem Vorjahr und fällt weg, sobald der alte Abschluss älter als 15 Monate ist.
 
-**Ausblick:** 897 der 1.342 Titel beziehen den Abschluss von Yahoo, davon 224 aus Japan; 618 haben ein Geschäftsjahr bis Dezember. Ohne neue Quelle verlieren sie mit dem Abschluss 2026 Buchwert und Aktualität der eigenen Schätzung, ab dem 06.04.2027 die Schätzung ganz (Abschluss 2025 dann über 460 Tage alt).
+**Ausblick:** 897 der 1.342 Titel beziehen den Abschluss von Yahoo, davon 224 aus Japan; 618 haben ein Geschäftsjahr bis Dezember. Ohne neue Quelle verlieren sie mit dem Abschluss 2026 Buchwert und Aktualität der eigenen Schätzung, ab dem 02.04.2027 die Schätzung ganz (Abschluss 2025 dann über 456 Tage alt).
 
 **Verzerrung:** Ein lückenhafter Abschluss ließe Schulden und Buchwert offen und bevorzugte damit verschuldete Firmen. Auch das spricht gegen den Wechsel.
 

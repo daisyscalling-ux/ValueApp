@@ -42,6 +42,10 @@ jobs:
     timeout-minutes: 140
     steps:
       - uses: actions/checkout@v6
+        with:
+          # Aktueller Stand statt Startcommit (seit 22.12.2026, P45): Ein wartender Lauf holte sonst den Stand vor dem Vorlauf
+          # und scheiterte nach dem Abruf an Merge-Konflikten in daten/fundamentals (19.12. und 22.12.2026).
+          ref: main
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'

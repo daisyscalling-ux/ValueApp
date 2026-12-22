@@ -26,4 +26,13 @@ class QueueTests(unittest.TestCase):
         self.assertFalse(due(second,107201))
         self.assertTrue(due({'next_attempt_at':'2099-01-01'},100000))
 
+class WorkflowTests(unittest.TestCase):
+    def test_wartender_lauf_holt_aktuellen_stand(self):
+        """Seit 22.12.2026 (P45): Der Job collect lädt main, nicht den Startcommit; sonst Merge-Konflikte nach dem Vorlauf."""
+        w=(Path(__file__).resolve().parents[2]/'.github/workflows/fundamentals-daily.yml').read_text(encoding='utf-8')
+        test,collect=w.split('\n  collect:\n')
+        schritt=collect.split('- uses: actions/checkout@')[1].split('\n      - ')[0]
+        self.assertRegex(schritt,r'(?m)^ +ref: main$')
+        self.assertNotRegex(test,r'(?m)^ +ref: main$','Der Test-Job prüft weiter den Stand des PR')
+
 if __name__=='__main__':unittest.main()

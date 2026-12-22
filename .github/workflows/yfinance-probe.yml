@@ -1,0 +1,81 @@
+name: yfinance-probe
+# Probe einer neuen yfinance-Version (yfinance_probe_v1, value_radar/fundamental_export/yfinance_probe.py, seit 22.12.2026, P36):
+# Export je Titel mit alter und neuer Version, verglichen mit den gespeicherten Dateien. Nur manuell; Ergebnis nur als Artefakt,
+# kein Commit, keine Schlüssel. Nicht gleichzeitig mit fundamentals-daily starten (gleicher Anbieter).
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/yfinance-probe.yml'
+      - 'value_radar/fundamental_export/yfinance_probe.py'
+      - 'value_radar/fundamental_export/test_yfinance_probe.py'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Neue yfinance-Version'
+        required: true
+        default: '1.9.0'
+      anzahl:
+        description: 'Anzahl Titel je Version'
+        required: true
+        default: '300'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - working-directory: value_radar/fundamental_export
+        run: python -m unittest -v test_yfinance_probe.py
+  lauf:
+    if: github.event_name == 'workflow_dispatch'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['0.2.66', "${{ inputs.version }}"]
+    env:
+      VERSION: ${{ matrix.version }}
+      ANZAHL: ${{ inputs.anzahl }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install "yfinance==$VERSION" pandas==2.3.3 lxml==6.0.2
+      - name: Tests des Exports mit dieser Version
+        working-directory: value_radar/fundamental_export
+        run: python -m unittest discover -p 'test_*.py'
+      - name: Abruf
+        working-directory: value_radar
+        run: python fundamental_export/yfinance_probe.py lauf daten/cf_universum.json daten/fundamentals "../lauf-$VERSION.json" "$ANZAHL"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yfinance-lauf-${{ matrix.version }}
+          path: lauf-*.json
+          retention-days: 14
+  vergleich:
+    if: github.event_name == 'workflow_dispatch'
+    needs: lauf
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: yfinance-lauf-*
+          merge-multiple: true
+          path: laeufe
+      - run: python value_radar/fundamental_export/yfinance_probe.py vergleich value_radar/daten/fundamentals yfinance_probe.json laeufe/*.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yfinance-probe-${{ github.run_id }}
+          path: yfinance_probe.json
+          retention-days: 30

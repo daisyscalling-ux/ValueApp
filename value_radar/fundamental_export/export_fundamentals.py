@@ -13,6 +13,7 @@ import eps_zweitquelle as EPS_ZWEIT
 import yahoo_diagnose as YAHOO_DIAGNOSE
 import yahoo_bestaetigung as YAHOO_BESTAETIGUNG
 import roic_quartale as ROIC_QUARTALE
+import roic_quartal_guv as ROIC_QUARTAL_GUV
 import eps_bericht as EPS_BERICHT
 UTC=dt.timezone.utc
 def stamp(): return dt.datetime.now(UTC).isoformat()
@@ -1275,6 +1276,8 @@ def main():
    data=EPS_BERICHT.einsetzen(data,row.get('isin'))
    # ROIC-Quartals-EPS als Rohblock für genau eine Quartalslücke (roic_quartal_v1, seit 20.12.2026, P41); die App entscheidet.
    data=ROIC_QUARTALE.einsetzen({**data,'quartal_roic':(old or {}).get('quartal_roic')},row.get('isin'),ROIC_QUARTALE.roic_aufloesen,ROIC_QUARTALE.roic_abrufen)
+   # ROIC-Quartals-GuV (Umsatz, EBIT, Gewinn, Aktienzahl) für die eigene Schätzung (roic_quartal_guv_v1, seit 22.12.2026, P28).
+   data=ROIC_QUARTAL_GUV.einsetzen(data,(old or {}).get('quartal_guv'),row.get('isin'),ROIC_QUARTALE.roic_aufloesen,ROIC_QUARTALE.roic_abrufen)
    index['annualSupply'][symbol]={**annual_supply_status(data,time.time()),'checkedAt':stamp()}
    save(dest,data);index['listings'][symbol]=filename;index['failures'].pop(symbol,None);success+=1
   except Exception as exc:

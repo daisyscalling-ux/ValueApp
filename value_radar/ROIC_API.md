@@ -124,3 +124,47 @@ Ob ein Quartal ersetzt wird, entscheidet die App beim Lesen (`roic_quartal_eps_v
 | Vergleich | Quartale mit Stichtag ±7 Tage; Aktienzahl gegen Gewinn ÷ EPS bei \|EPS\| ≥ 0,20 |
 | Abbruch | nach 25 Titeln hintereinander ohne Antwort |
 | Ergebnis | nur als Artefakt, 14 Tage; kein Commit, keine Wirkung auf Bewertung oder Score |
+
+**Ergebnis (Lauf 51059666336, 22.12.2026, 14 Minuten, kein Abbruch):** 1.069 von 1.102 Titeln mit Quartalszeilen. Ohne: 26 mit anderer ISIN (meist B-Aktien und ADRs), 5 ohne Zeilen, 1 ohne ISIN im Universum, 1 ohne verwendbare Zeile.
+
+| Feld | im jüngsten Quartal | verglichene Quartale | bis 1 % gleich | bis 5 % gleich |
+|---|---|---|---|---|
+| Umsatz | 817 Titel | 4.174 | 4.137 | 4.145 |
+| EBIT | 812 | 4.130 | 4.051 | 4.077 |
+| Gewinn | 815 | 4.172 | 3.942 | 4.053 |
+| verwässerte Aktien (gegen Gewinn ÷ EPS) | 1.067 | 2.763 | 2.490 | 2.703 |
+
+- **Lücke:** 224 Titel haben in keinem Quartal einen Umsatz, vor allem Halbjahresberichter (LSE 91 von 94, Euronext 77 von 108, SIX 38 von 48). Bei 28 weiteren fehlt er nur im jüngsten Quartal.
+- **Neuer als Yahoo:** Bei 89 Titeln hat ROIC ein Quartal, das in der Yahoo-Quartals-GuV fehlt (z. B. Micron zum 30.11.2026).
+- **Ausreißer beim EBIT** liegen meist in einem einzelnen Quartal (ACN, HON, CMI): Sonderposten sind anders zugeordnet.
+
+### Nutzung seit 22.12.2026: Quartals-GuV `roic_quartal_guv_v1` (P28, Entscheidung des Nutzers „ROIC ergänzt Yahoo“)
+
+`fundamental_export/roic_quartal_guv.py`, aufgerufen in `export_fundamentals.py`. Eigener Block `quartal_guv`; `quartal_ist` bleibt unverändert.
+
+| Schritt | Regel | Begründung |
+|---|---|---|
+| Titel | Umsatz, EBIT und Gewinn im Jahresabschluss | ohne sie gibt es keine eigene Schätzung (Banken, Versicherer) |
+| Abruf | erster Abruf; danach nur, wenn anderswo ein neueres Quartal gemeldet ist oder das jüngste älter als 120 Tage ist; höchstens ein Versuch je 7 Tage | 2 Abrufe je Titel; erster Lauf rund 2.200 Abrufe, etwa 13 Minuten zusätzlich |
+| Identität | wie `roic_quartal_v1`: gleiche ISIN, nur Quartalszeilen, Währung des Jahresabschlusses, doppelter Stichtag verworfen | |
+| Werte | Umsatz > 0, Aktienzahl > 0, sonst leer | |
+| Gegenprobe je Feld | mindestens 2 überlappende Yahoo-Quartale, höchstens 1 weicht mehr als 2 % ab | ein einzelner Ausreißer ist meist ein Sonderposten |
+| Fehler | der letzte gute Stand bleibt datiert stehen, `letzter_grund` nennt den Fehler | |
+
+Ob ein Wert eingesetzt wird, entscheidet die App beim Lesen nach eigener Prüfung. Bis dahin hat der Block keine Wirkung (`scoreContribution` 0).
+
+**Probelauf** (Antwortzeilen der Messung, Dateien von main, 1.080 Titel mit möglicher Jahresschätzung): 837 nutzbare Blöcke. Gegenprobe bestanden: Umsatz 828, EBIT 815, Gewinn 790, Aktienzahl 573.
+
+| „Ist + Rest“ | ohne ROIC | mit ROIC |
+|---|---|---|
+| nutzbar | 743 | 749 |
+| ohne Yahoo-Quartale | 214 | 214 |
+| neues Quartal ohne Umsatz, EBIT oder Gewinn | 25 | 13 |
+| Lücke oder mehr als 3 Quartale | 26 | 18 |
+| kein neues Quartal | 59 | 54 |
+| Vorjahresquartal fehlt | 12 | 8 |
+| Quartalssumme des Vorjahres weicht mehr als 3 % vom Jahresumsatz ab | 1 | 24 |
+
+34 Titel kommen hinzu, 28 fallen weg. Bei 23 davon war die Quartalssumme vorher nicht prüfbar und passt nicht zum Jahresumsatz (z. B. HON, CON, IFF): Die Schätzung hätte dort auf falscher Grundlage gerechnet. Bei 5 (z. B. AVGO) sind schon vier Quartale berichtet, der Jahresabschluss fehlt noch. Der Hauptnutzen kommt mit den nächsten Quartalen, für die Yahoo keinen Umsatz mehr liefert.
+
+**Grenzen:** Die Gegenprobe beim Umsatz braucht den alten Yahoo-Bestand. Kommt dort nichts nach, fehlt sie ab etwa Ende 2027; dann bleibt die Quartalssumme gegen den Jahresumsatz. Halbjahresberichter bleiben offen.

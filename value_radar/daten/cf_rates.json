@@ -1,56 +1,56 @@
 {
  "schema": 1,
  "method": "gov_10y_v1",
- "generated_at": "2026-12-21T13:20:03.653913+00:00",
+ "generated_at": "2026-12-22T12:51:46.912620+00:00",
  "max_age_days": 7,
  "rates": {
   "USD": {
-   "value": 0.0498,
-   "as_of": "2026-12-18",
+   "value": 0.0502,
+   "as_of": "2026-12-21",
    "source": "U.S. Treasury, Daily Treasury Par Yield Curve, 10 Yr",
    "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026",
-   "sha256": "1de732657c48120e54627120736766f852f1ac9ad010a2832dbf082efe4c5121",
-   "retrieved_at": "2026-12-21T13:20:03.653913+00:00"
+   "sha256": "3198424e6900cdd95a1568604bfcf77bd4dad528b5477d1653eccf38255763d8",
+   "retrieved_at": "2026-12-22T12:51:46.912620+00:00"
   },
   "EUR": {
-   "value": 0.032354,
-   "as_of": "2026-12-18",
+   "value": 0.032558,
+   "as_of": "2026-12-21",
    "source": "EZB, Zinsstrukturkurve Euroraum AAA, 10 Jahre (YC)",
    "source_url": "https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y?lastNObservations=3&format=csvdata",
-   "sha256": "6944e4ae2b25b1850db111cabce674e79d99c0f8f4969832b6a9058ffc81e1a1",
-   "retrieved_at": "2026-12-21T13:20:03.653913+00:00"
+   "sha256": "7a10eef4db9ed32d2992172846f64d330b2bd9206d20b5d6958097c703f4b0f0",
+   "retrieved_at": "2026-12-22T12:51:46.912620+00:00"
   },
   "JPY": {
-   "value": 0.02733,
-   "as_of": "2026-12-18",
+   "value": 0.02744,
+   "as_of": "2026-12-21",
    "source": "Japanisches Finanzministerium, JGB Interest Rate, 10Y",
    "source_url": "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme.csv",
-   "sha256": "27a6c4604ecb1d1acbf539c55ab011c6f0d3e8b3baad4183e4d6187a037511de",
-   "retrieved_at": "2026-12-21T13:20:03.653913+00:00"
+   "sha256": "68a7c2bebd03c351d5edee2120feef5662776945b28af64fe27d9da946b85e1d",
+   "retrieved_at": "2026-12-22T12:51:46.912620+00:00"
   },
   "GBP": {
    "value": 0.050402,
    "as_of": "2026-12-17",
    "source": "Bank of England, IUDMNZC (10 Jahre nominal, Nullkupon)",
-   "source_url": "https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=01/Dec/2026&Dateto=now&SeriesCodes=IUDMNZC&CSVF=TN&UsingCodes=Y",
-   "sha256": "5d99dbf0b9b5be5d7f910647cb03c7e2b3ea715efe7adde7904f4d3a29574166",
-   "retrieved_at": "2026-12-21T13:20:03.653913+00:00"
+   "source_url": "https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=02/Dec/2026&Dateto=now&SeriesCodes=IUDMNZC&CSVF=TN&UsingCodes=Y",
+   "sha256": "2655ea359542590b5d00ec097a173e31866e081806dba50b72accc4e1ae15b9b",
+   "retrieved_at": "2026-12-22T12:51:46.912620+00:00"
   },
   "SEK": {
-   "value": 0.02943,
-   "as_of": "2026-12-18",
+   "value": 0.02965,
+   "as_of": "2026-12-21",
    "source": "Sveriges Riksbank, SEGVB10YC (Staatsanleihe 10 Jahre)",
    "source_url": "https://api.riksbank.se/swea/v1/Observations/Latest/SEGVB10YC",
-   "sha256": "f8b42e52c402ddc2a0892f91dd64464e19f14b9df3c5674cd008fc8f299d479d",
-   "retrieved_at": "2026-12-21T13:20:03.653913+00:00"
+   "sha256": "4ecadf28dc319b751aa71e89dfe353a80b67a0bf83c00e5871177f3fe6854604",
+   "retrieved_at": "2026-12-22T12:51:46.912620+00:00"
   },
   "NOK": {
-   "value": 0.04229,
-   "as_of": "2026-12-18",
+   "value": 0.04256,
+   "as_of": "2026-12-21",
    "source": "Norges Bank, GOVT_GENERIC_RATES 10Y (Staatsanleihe)",
    "source_url": "https://data.norges-bank.no/api/data/GOVT_GENERIC_RATES/B.10Y.GBON?format=csv&lastNObservations=3&locale=en",
-   "sha256": "f0bfff84e37df8217804f38904879130a61ea16ff9a1448e799dd303b7a97071",
-   "retrieved_at": "2026-12-21T13:20:03.653913+00:00"
+   "sha256": "cb44593867c8e24bf5c283e0000960819173ee4892cedfb22f4459245804b1c8",
+   "retrieved_at": "2026-12-22T12:51:46.912620+00:00"
   }
  },
  "issues": {

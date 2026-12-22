@@ -3231,3 +3231,39 @@ Das Verhältnis 318 zu 643 Mio. Aktien war am 15.11.2026 ohne Erklärung. Ursach
 - Die Aktienzahl im Abschluss 2025 ist also richtig, beschreibt aber die Firma vor der Abspaltung. EPS und Fair Value bleiben richtig offen, bis der Abschluss 2026 vorliegt.
 - Eine Umrechnung mit 2:1 wäre falsch: Umsatz und Gewinn 2025 enthalten die Luftfahrt noch.
 - Die eigene Schätzung der App rechnete dort noch mit dem alten Abschluss. Sie bleibt jetzt ebenfalls offen (Repo `valueapp-cf`, `EIGENE-SCHAETZUNG.md`).
+
+## Vertauschte Geschäftsjahre in Japan (jahrestausch_edinet_v1, P47, 22.12.2026)
+
+**Befund:** Bei Mitsubishi Heavy (7011), JPX (8697) und Sompo (8630) führen Yahoo und ROIC die Erfolgsrechnung bis März 2026 unter März 2025 und umgekehrt. Geprüft wurden 416 Jahrespaare japanischer Titel gegen EDINET, dazu Sompo einzeln (Wechsel des Rechnungslegungsstandards). Bilanz und Cashflow stehen im richtigen Jahr.
+
+**Eigener Fehler:** Der richtige Gewinn und das richtige EPS lagen seit 06.12. vor, der Abschluss wurde aber seit dem Yahoo-Ausfall nicht mehr angewandt. Die Bestätigung (`yahoo_abschluss_bestaetigt_v1`) lehnte jeden Abschluss mit EDINET-Gewinn ab. Das Universum rechnete deshalb mit dem vertauschten ROIC-Jahr. Umsatz und EBIT des Abschlusses waren schon vorher die des falschen Jahres.
+
+**Beleg** (`fundamental_export/jahrestausch.py`), alle Bedingungen nötig:
+
+| Prüfung | Grenze |
+|---|---|
+| TSE, JPY, gleiche ISIN, EDINET-Bericht zum Stichtag | exakt |
+| Gewinn der ROIC-Zeile des Vorjahres = EDINET-Gewinn des Abschlussjahres | 0,1 % |
+| EPS derselben Zeile = EDINET-EPS | 2 % (ROIC rechnet mit eigener Aktienzahl, JPX 1,0 %) |
+| Gewinn der ROIC-Zeile des Abschlussjahres weicht vom EDINET-Gewinn ab | mehr als 2 % |
+| Vorjahresgewinn laut EDINET = ROIC-Zeile des Abschlussjahres, falls derselbe Standard | 0,1 % |
+| Umsatz des Abschlusses stammt aus einer der beiden Zeilen | 0,5 % |
+
+**Folge:**
+- Umsatz, Rohertrag, EBIT und Zinsaufwand kommen aus der belegten Zeile. EBITDA bleibt offen, weil es Werte beider Jahre mischt.
+- Die Reihe je Aktie ist für beide Jahre berichtigt.
+- Das Schlussquartal beider Jahre bleibt offen. Der Anbieter leitet es offenbar aus dem falschen Jahr ab (Sompo: −275 Mrd. ¥ Gewinn bis März 2026).
+- Die App rechnet den Beleg beim Lesen neu und tauscht die ROIC-Jahreszeilen (`src/lib/jahrestausch.ts`). Gilt der Abschluss nicht, bleiben EPS und KGV offen statt falsch.
+- Die Bestätigung vergleicht bei EDINET-Gewinn den ersetzten Anbieterwert mit dem heutigen.
+- Hat ROIC die Jahre berichtigt, greift die Regel nicht mehr.
+
+**Wirkung (Probelauf 22.12.2026, ganzes Universum):** 3 Dateien, 3 Fair Values, kein anderer Titel.
+
+| Titel | EPS vorher | EPS | Umsatzwachstum vorher | Umsatzwachstum | Fair Value vorher | Fair Value |
+|---|---:|---:|---:|---:|---:|---:|
+| 7011 | 73,04 | 98,84 | −12,3 % | +14,1 % | 2.935,64 | 3.203,17 |
+| 8697 | 5,54 | 76,81 | −17,5 % | +21,2 % | 1.702,95 | 1.537,89 |
+| 8630 | 250,90 | 701,03 | −10,5 % | +11,7 % | 4.589,54 | 8.660,26 |
+
+**Grenzen:** Der Umsatz ist nicht selbst aus EDINET belegt, nur über Gewinn und EPS derselben Zeile. Titel ohne EDINET-Bericht und andere Länder sind nicht geprüft. Die eigene Schätzung rechnet bei den drei Titeln ohne das offene Quartal mit dem ganzen Jahr.
+**Verzerrung:** Die Regel wirkt in beide Richtungen. Hier steigt der Gewinn bei allen drei Titeln, im umgekehrten Fall fiele er.

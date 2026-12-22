@@ -144,3 +144,24 @@ Tests: `test_yahoo_bestaetigung.py` mit 9 Tests, darunter alle Negativfälle, Ma
 | Urteil geändert | – | 24 (12 meiden → beobachten, 10 beobachten → meiden, 1 beobachten → kauf, 1 → Daten prüfen) |
 
 **Vorkehrung.** Vor jeder App-PR mit einer Datei aus `app-copies.json` gleiche ich die Kopien mit `app_copies.py abgleichen` gegen den App-Branch ab, nicht nur gegen die Liste.
+
+## Nachmessung 22.12.2026 und Probe von yfinance 1.9.0 (yfinance_probe_v1)
+
+**Wirkung der Bestätigung** (Lauf 51100480701, Universum vom 22.12. 06:38):
+
+| | 17.12. | 22.12. |
+|---|---:|---:|
+| Jahresabschluss angewandt | 656 (Probelauf) | 1.194 von 1.342 |
+| Abschluss höchstens 7 Tage alt (abgerufen oder bestätigt) | – | 1.271 von 1.341 mit Datei |
+
+Nicht nutzbar sind 60 Abschlüsse: 46 `umsatz_fehlt`, 13 `neueres_gj_fehlt`, 1 `kein_jahr_im_fenster`. Bei 10 Titeln fehlt der Abschluss ganz. Vor dem Ausfall waren 1.234 angewandt.
+
+**Warum das nicht reicht:** Die Bestätigung hält nur den alten Abschluss. Neue Geschäftsjahre bleiben ohne Umsatz offen. Ab Februar 2027 betrifft das alle Titel, deren Abschluss 2026 nur über Yahoo kommt.
+
+**yfinance 1.9.0** (17.12.2026) enthält die Korrektur: „Total Revenue“, „Diluted EPS“, „Basic EPS“ und beide Aktienzahlen kommen über die neuen Yahoo-Codes, wenn die alte Zeile leer ist (Quelltext geprüft). Alle von uns genutzten Schnittstellen gibt es noch, die 271 Tests des Exports laufen damit durch. Zwei Punkte sind offen und werden gemessen:
+- Die neuen Codes liefern den nachträglich angepassten Wert (`restatedValue`) statt des berichteten. Beide können abweichen.
+- Zwischen 0.2.66 und 1.9.0 liegen viele Änderungen; andere Blöcke könnten ausfallen.
+
+**Probe** (`yfinance-probe.yml`, manuell): 300 Titel, je Version ein Lauf mit derselben Auswahl. Alle offenen Titel sind dabei. Verglichen wird mit den gespeicherten Dateien (±0,5 %). Bei US-Titeln stammen sie von der SEC und sind damit ein unabhängiger Beleg. Kein Commit, keine Schlüssel, `scoreContribution: 0`. Nach 15 Fehlern in Folge bricht der Lauf ab.
+
+Der Wechsel folgt als eigener PR, wenn die Werte passen und kein Block ausfällt.

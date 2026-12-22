@@ -200,3 +200,41 @@ Mit 1.9.0 würde ein solcher lückenhafter Abschluss den vollständigen alten ve
 **Verzerrung:** Ein lückenhafter Abschluss ließe Schulden und Buchwert offen und bevorzugte damit verschuldete Firmen. Auch das spricht gegen den Wechsel.
 
 Die Probe zählt lückenhafte Abschlüsse jetzt als eigene Messgröße und lässt sich mit jeder neuen yfinance-Version wiederholen.
+
+## Messung vom 22.12.2026: ROIC als Quelle für den Jahresabschluss
+
+**Frage:** Kann ROIC den Abschluss liefern, wenn Yahoo das neue Geschäftsjahr nicht mehr füllt? Verglichen wurden die ROIC-Jahreszeilen, die `precompute` ohnehin je Titel holt (Lauf vom 22.12., 1.342 Titel), mit dem gespeicherten Abschluss desselben Stichtags in derselben Währung. Kein neuer Abruf, nichts eingebaut.
+
+**Übereinstimmung auf 0,5 %** (Zahl der Titel, bei denen beide Werte vorliegen)
+
+| Feld | ROIC-Feld | Yahoo ohne Japan | Japan | SEC |
+|---|---|---:|---:|---:|
+| Umsatz | `is_sales_revenue_turnover` | 661 von 668 | 224 von 224 | 349 von 378 |
+| Gewinn | `is_net_income` | 665 von 666 | 221 von 224 | 376 von 378 |
+| EBIT | `is_oper_income` | 550 von 554 | 205 von 205 | 125 von 287 |
+| Operativer Cashflow | `cf_cash_from_oper` | 659 von 660 | 201 von 201 | 368 von 368 |
+| Schulden | `short_and_long_term_debt` | 657 von 658 | 212 von 212 | 70 von 303 |
+| Kasse | `bs_cash_near_cash_item` | 665 von 666 | 224 von 224 | 313 von 319 |
+| Eigenkapital | abgeleitet: `bs_tot_cap` − Schulden − Minderheiten | 657 von 658 | 212 von 212 | 353 von 355 |
+| EPS verwässert | `diluted_eps` | 488 von 639 | 197 von 223 | 325 von 372 |
+
+- Yahoo und ROIC haben vermutlich dieselbe Vorquelle. Ihre Übereinstimmung zeigt gleiche Abgrenzung, ist aber kein unabhängiger Nachweis. Unabhängig ist der Vergleich mit der SEC; Schulden und EBIT sind dort anders abgegrenzt.
+- Beim Gewinn passt `is_net_income` (886 von 890 auf 1 %) besser als `is_earn_for_common` (853).
+- Investitionen fehlen bei ROIC in diesen Zeilen bei 102 Titeln, der Zinsaufwand bei 89. Die Bilanzsumme steht nicht darin; der Block `cf_roic_risk_annual.json` hat sie und stimmt bei 737 von 738 vergleichbaren Titeln.
+
+**Vorjahresprobe** (Umsatz, Gewinn, Eigenkapital, Schulden, Kasse und operativer Cashflow des gespeicherten Yahoo-Abschlusses auf 1 % gleich):
+
+| Ergebnis | Titel von 897 |
+|---|---:|
+| besteht | 829 |
+| mindestens ein Feld nicht vergleichbar (meist operativer Cashflow, Eigenkapital oder Schulden) | 54 |
+| Wert weicht ab (ICG, 3i, Investor, Porsche SE, Sofina, Vallourec, 3 aus Japan) | 9 |
+| Stichtag oder Währung passt nicht | 5 |
+
+Sagt das Vorjahr etwas über das Folgejahr? War der Gewinn im Vorjahr gleich, war er es im Folgejahr bei 879 von 882 Titeln, das Eigenkapital bei 862 von 862. Das EPS ist weniger verlässlich.
+
+**Die drei Ausnahmen sind vertauschte Geschäftsjahre.** Bei TSE:7011, TSE:8697 und TSE:8630 steht der Gewinn für März 2026 laut EDINET bei ROIC und Yahoo unter März 2025 und umgekehrt (Mitsubishi Heavy: EDINET 332,1 Mrd. ¥, ROIC 245,4 Mrd. ¥). Die Vorjahresprobe erkennt das nicht, EDINET schon. Bei Sompo (8630) war die frühere Erklärung „andere Abgrenzung“ damit falsch.
+
+**Neue Geschäftsjahre:** Von den 12 Titeln ohne angewandten Abschluss sind 10 bei ROIC vollständig. AVGO fehlt der operative Cashflow, IFX ist noch leer. Eine Vorjahresprobe bestehen 9 der 10 (TUI1, SGE, EZJ, TKA, DPLM, NDA, 4751, CPG, IMB); TSE:9983 hat keinen gespeicherten Vorjahresabschluss.
+
+**Folge für einen Einbau (noch nicht entschieden):** nur als Lückenfüller, gekennzeichnet, mit bestandener Vorjahresprobe, vollständigen Kernfeldern und in Japan mit EDINET als Gegenprobe. Verzerrung: Banken und Beteiligungsgesellschaften fallen öfter heraus, bleiben dann aber offen und werden nicht geschönt.

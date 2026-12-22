@@ -1,3 +1,4 @@
+import { mitRoicAbschluss } from './roic-abschluss';
 import {classifyPlaybook,fairValue,kursziel12m,analystTarget,METHODEN_HERKUNFT,type Fund} from './valuation';
 import {pruefeScannerStand,fvAusScannerStand,zielAusScannerStand,type StandHerkunft} from './scanner-stand';
 import {scoreStock,quantumScore} from './scoring';
@@ -41,6 +42,7 @@ export function aktuelleMultiples(f:Record<string,any>):void{
 }
 export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=null,peerRows:Record<string,unknown>[]|null=null,riskCoverage:Record<string,any>|null=null,healthDistribution:HealthDistribution|null=null,scannerZeile:Record<string,any>|null=null){
  const fund={...input};
+ if(fund._fundamental_supplement)fund._fundamental_supplement=mitRoicAbschluss(fund._fundamental_supplement);
  // Ein Stand für alle (seit 28.11.2026): Nur App-Aufrufe übergeben die Scannerzeile; der Scanner selbst rechnet ohne.
  const scanner=scannerZeile?pruefeScannerStand(scannerZeile,{ticker:input._listing_symbol??input.ticker,isin:input.isin,currency:input.currency}):null;
  // Scanner (seit 17.11.2026): Historienfelder aus denselben ROIC-Rohblöcken wie bundleLight (historyFromRoicRaw), vor dem

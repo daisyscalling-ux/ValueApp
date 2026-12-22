@@ -296,6 +296,7 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  if(!finite(fields.revenue)||fields.revenue<=0)return;
  if(ersatz.hinweis)f.umsatz_ersatz=ersatz.hinweis;
  if(bestaetigt){f.abschluss_bestaetigt=bestaetigt;f.supplement_status+=' · '+bestaetigt;}
+ if(s.roic_abschluss){f.roic_abschluss=s.roic_abschluss.hinweis;f.supplement_status+=' · '+f.roic_abschluss;}
  if(schulden.hinweis){f.schulden_ersatz=schulden.hinweis;f.supplement_status+=' · '+schulden.hinweis;}
  if(gewinn.hinweis){f.gewinn_ersatz=gewinn.hinweis;f.supplement_status+=' · '+gewinn.hinweis;}
  if(epsPruefung.hinweis){f.eps_pruefung=epsPruefung.hinweis;f.supplement_status+=' · '+epsPruefung.hinweis;}
@@ -365,7 +366,9 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  f.annual_supplement_applied=true;
  f.supplement_annual_end=a.end;
  // Old phase and forensic inputs cannot explain the newly selected period.
- delete f.phase_history;delete f.capital_return_period;delete f._forensik_akt;delete f._forensik_vorjahr;
+ // ROIC-Abschluss desselben Jahres (roic_abschluss_v1): Phase und Forensik stammen aus denselben Zeilen und bleiben.
+ const roicGleich=!!s.roic_abschluss&&sameYear;
+ if(!roicGleich){delete f.phase_history;delete f.capital_return_period;delete f._forensik_akt;delete f._forensik_vorjahr;}
  // Mehrjahresreihen (seit 20.11.2026): nur löschen, wenn ihr letzter Stichtag nicht dieselbe Periode ist wie der übernommene
  // Abschluss (≤ SAME_PERIOD_DAYS). Vorher wurden sie immer gelöscht, auch bei gleichem Geschäftsjahr (49 von 49 im
  // Bundle-Compare 20.11.); dadurch fehlten Endwachstum und Dreijahreswachstum bei 1.330 von 1.341 Titeln.
@@ -386,7 +389,7 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  // Formeln wie roic.ts; was der Abschluss nicht liefert (kurzfristige Verbindlichkeiten, langfristige Schulden, Forderungen),
  // bleibt offen. Aus den unumgerechneten Abschlusswerten (a.fields, eine Währung): `fields` rechnet total_liabilities und
  // interest_expense nicht mit um, gemischte Faktoren würden die Verhältnisse verfälschen.
- { const af:Row={...a.fields};if(ersatz.zuruecksetzen)af.revenue=ersatz.zuruecksetzen;if(schulden.verworfen)delete af.total_debt;if(gewinn.verworfen)delete af.net_income;f._finanzlage=finanzlageAusAbschluss(af);}
+ { const af:Row={...a.fields};if(ersatz.zuruecksetzen)af.revenue=ersatz.zuruecksetzen;if(schulden.verworfen)delete af.total_debt;if(gewinn.verworfen)delete af.net_income;if(!roicGleich||!f._finanzlage)f._finanzlage=finanzlageAusAbschluss(af);}
  f.data_sources.push({source:a.source,url:a.source_url,period_end:a.end,published_at:a.published_at,retrieved_at:s.annual_retrieved_at??s.retrieved_at,...(bestaetigt?{confirmed_at:s.annual_bestaetigung.bestaetigt_am}:{}),basis:'Jahresabschluss; CFO − Capex separat, kein bestätigter FCFF'+(bestaetigt?` · am ${String(s.annual_bestaetigung.bestaetigt_am).slice(0,10)} bestätigt (yahoo_abschluss_bestaetigt_v1)`:'')});
  const labels:Record<string,string>={revenue:'Umsatz (Gesamtumsatz)',total_debt:'Finanzschulden',cash:'Liquide Mittel',capex:'Investitionsausgaben',operating_cashflow:'Operativer Cashflow',ebit:'EBIT',ebitda:'EBITDA',gross_profit:'Bruttogewinn',net_income:'Jahresüberschuss',total_assets:'Bilanzsumme',equity:'Eigenkapital',revenue_growth:'Umsatzwachstum',weighted_shares:'Verwässerte Aktienzahl',eps_trailing:'Gewinn je Aktie (verwässert)'};
  const additions=new Map<string,{source:Row,fields:string[]}>();

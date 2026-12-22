@@ -14,6 +14,7 @@ import yahoo_diagnose as YAHOO_DIAGNOSE
 import yahoo_bestaetigung as YAHOO_BESTAETIGUNG
 import roic_quartale as ROIC_QUARTALE
 import aktien_einheit as AKTIEN_EINHEIT
+import roic_abschluss as ROIC_ABSCHLUSS
 import roic_quartal_guv as ROIC_QUARTAL_GUV
 import eps_bericht as EPS_BERICHT
 import jahrestausch as JAHRESTAUSCH
@@ -1284,7 +1285,10 @@ def main():
    # ROIC-Quartals-GuV (Umsatz, EBIT, Gewinn, Aktienzahl) für die eigene Schätzung (roic_quartal_guv_v1, seit 22.12.2026, P28).
    data=ROIC_QUARTAL_GUV.einsetzen(data,(old or {}).get('quartal_guv'),row.get('isin'),ROIC_QUARTALE.roic_aufloesen,ROIC_QUARTALE.roic_abrufen)
    data=JAHRESTAUSCH.reihen(data)
-   index['annualSupply'][symbol]={**annual_supply_status(data,time.time()),'checkedAt':stamp()}
+   # ROIC-Abschluss für ein Geschäftsjahr, das Yahoo nennt, aber nicht liefert (roic_abschluss_v1, seit 22.12.2026, P36). Eigener
+   # Block neben dem gespeicherten Abschluss; die App prüft ihn beim Lesen neu.
+   data=ROIC_ABSCHLUSS.einsetzen(data,(old or {}).get('annual_roic'),row.get('isin'),ROIC_QUARTALE.roic_aufloesen,ROIC_ABSCHLUSS.roic_abrufen,_edinet_doc())
+   index['annualSupply'][symbol]={**annual_supply_status(ROIC_ABSCHLUSS.wirksam(data),time.time()),'checkedAt':stamp()}
    save(dest,data);index['listings'][symbol]=filename;index['failures'].pop(symbol,None);success+=1
   except Exception as exc:
    failed+=1
@@ -1301,6 +1305,10 @@ def main():
   symbol=row.get('listing_symbol') or row['ticker']; filename=index['listings'].get(symbol)
   if not filename or not (out/filename).exists(): report['missing'].append(symbol);continue
   data=json.loads((out/filename).read_text(encoding='utf-8')); report['covered']+=1
+  # ROIC-Abschluss (roic_abschluss_v1): Titel mit Lücke, übernommen oder mit Grund offen; Fristen gelten für den wirksamen Abschluss.
+  rb=data.get('annual_roic')
+  if rb:report.setdefault('roic_abschluss',{})[symbol]={'usable':rb.get('usable'),'end':rb.get('end'),'grund':rb.get('grund'),'eps_beleg':(rb.get('eps_beleg') or {}).get('art')}
+  data=ROIC_ABSCHLUSS.wirksam(data)
   diagnosen.append({'yahoo_abschluss':data.get('yahoo_abschluss')})
   annual=data.get('annual'); market=data.get('market',{})
   if not annual:

@@ -4,6 +4,7 @@
  * cf_universum.json auf; vorher rechnete sie mit einer eigenen Python-Fassung (Abweichungen siehe
  * BEWERTUNG_RISIKODATEN.md). Identische Kopie unter ValueApp/value_radar/risk_precompute/src/lib.
  */
+import { mitRoicAbschluss } from './roic-abschluss';
 import {valueTrapPruefung} from './value-trap';
 import {istFinanzwert} from './scores';
 import {evaluateStock} from './evaluation';
@@ -146,7 +147,7 @@ export function scannerFields(input:Fund&Row,peerRows:Row[]|null=null,riskCovera
   momentum:r1(cats.momentum),quality:r1(cats.quality),value:r1(cats.valuation),growth:r1(cats.growth),catalyst:r1(cats.catalyst),health:r1(cats.health),
   cat_neutral:(e.scores as Row).cat_neutral??{},value_trap:!!e.scores.value_trap,vt_warnung:e.q.value_trap_warnung??[],
   // Value-Trap-Prüfung (value_trap_signale_v1, seit 03.12.2026): nur Anzeige und Messung, ändert das Urteil nicht.
-  value_trap_pruefung:(()=>{const v=valueTrapPruefung({upside:blocked?null:upside,momentum:cats.momentum??null,profil:(e.scores as Row)._health_profile??null,finanzwert:istFinanzwert(norm.sector as string|undefined,norm as Row),quelle:input._fundamental_supplement??null});
+  value_trap_pruefung:(()=>{const v=valueTrapPruefung({upside:blocked?null:upside,momentum:cats.momentum??null,profil:(e.scores as Row)._health_profile??null,finanzwert:istFinanzwert(norm.sector as string|undefined,norm as Row),quelle:mitRoicAbschluss(input._fundamental_supplement??null)});
    return {method:v.method,scoreContribution:0,anzahl:v.anzahl,offen:v.offen,billig:v.billig,verdacht:v.verdacht,warnungen:v.signale.filter(x=>x.status==='warnung').map(x=>x.id),text:v.text}})(),
   kauf_urteil:kaufUrteil({blocked,fvOffen:!!(fv.offen_grund||fv.kern_ausfall?.offen),fallback:fv.used_fallback,upside,quality:cats.quality??null,composite,valueTrap:!!e.scores.value_trap,streuungWarnung:fv.streuung_warnung===true,kurs:blocked?null:(norm.price??null),einstieg:blocked?null:(fv.entry_price??null),einstiegOhneAnker:blocked?null:einstiegOhneAnker(fv.ohne_kursanker,fv.margin_of_safety),bewertungOffen:typeof cats.valuation!=='number'}),
   // Seit 29.11.2026: Streuung der Methoden (höchster ÷ niedrigster Wert ohne Analystenziel), ab 4 Hinweis und kein „kauf“.

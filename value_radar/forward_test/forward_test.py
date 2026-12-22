@@ -68,7 +68,8 @@ FV_REGELN = [('2026-11-29T14:46:00+00:00', 'stetig_ausreisser_v1'),
              # Seit 21.12.2026: roic_quartal_eps_v1 (P41, ROIC fuellt genau ein fehlendes Quartal der Konsensbasis). Massgeblich
              # ist die Kennung in den Zeilen; die Zeit gilt nur fuer Staende ohne Kennung.
              ('2026-12-21T00:00:00+00:00', 'bewertung_21_12_2026'),
-             ('2026-12-22T19:00:00+00:00', 'bewertung_22_12_2026')]
+             ('2026-12-22T19:00:00+00:00', 'bewertung_22_12_2026'),
+             ('2026-12-23T00:00:00+00:00', 'bewertung_23_12_2026')]
 FV_REGELN_VORHER = 'vor_29_11_2026'
 
 # Reihen, in denen nachweislich mehrere Fair-Value-Regelstaende unter einer Kennung liegen (gemischt_kohorten_v1, seit

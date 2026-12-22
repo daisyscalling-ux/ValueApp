@@ -206,7 +206,8 @@ class RegelKennung(unittest.TestCase):
         self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'aktuell', 'stand': '2026-12-16 00:30 UTC'}), 'aktuell_vor_20_12_2026')
         self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'aktuell', 'stand': '2026-12-20 12:00 UTC'}), 'aktuell_vor_21_12_2026')
         self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'aktuell', 'stand': '2026-12-21 00:00 UTC'}), 'aktuell_vor_22_12_2026')
-        self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'aktuell', 'stand': '2026-12-22 19:00 UTC'}), 'aktuell')
+        self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'aktuell', 'stand': '2026-12-22 19:00 UTC'}), 'aktuell_vor_23_12_2026')
+        self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'aktuell', 'stand': '2026-12-23 00:00 UTC'}), 'aktuell')
 
     def test_kennung_der_zeilen(self):
         z = lambda **k: dict(zeile('NYSE:A', 100, 80, 120), **k)
@@ -230,7 +231,9 @@ class RegelKennung(unittest.TestCase):
         s5 = ft.schnappschuss(universum('2026-12-20 23:00 UTC', {}, [dict(zeile('NYSE:A', 100, 80, 120), fv_regeln='bewertung_21_12_2026')]), 'x', 'aktuell')
         self.assertEqual(ft.kohorte_von(s5), 'aktuell_vor_22_12_2026', 'P41: neue Kennung zählt auch vor dem Zeitpunkt des Schnitts als neue Reihe')
         s6 = ft.schnappschuss(universum('2026-12-22 18:00 UTC', {}, [dict(zeile('NYSE:A', 100, 80, 120), fv_regeln='bewertung_22_12_2026')]), 'x', 'aktuell')
-        self.assertEqual(ft.kohorte_von(s6), 'aktuell', 'P47')
+        self.assertEqual(ft.kohorte_von(s6), 'aktuell_vor_23_12_2026', 'P47')
+        s7 = ft.schnappschuss(universum('2026-12-22 23:00 UTC', {}, [dict(zeile('NYSE:A', 100, 80, 120), fv_regeln='bewertung_23_12_2026')]), 'x', 'aktuell')
+        self.assertEqual(ft.kohorte_von(s7), 'aktuell', 'P36')
         s3 = ft.schnappschuss(universum('2026-12-16 00:30 UTC', {}, [dict(zeile('NYSE:A', 100, 80, 120), fv_regeln='bewertung_14_12_2026')]), 'x', 'aktuell')
         self.assertEqual(ft.kohorte_von(s3), 'aktuell_vor_15_12_2026', 'Lauf vor dem Merge bleibt trotz spaeterer Zeit in seiner Reihe')
         r = zeile('NYSE:A', 100, 80, 120)
@@ -257,7 +260,7 @@ class RegelKennung(unittest.TestCase):
     def test_gemischte_kohorten_im_index_nur_wenn_vorhanden(self):
         with tempfile.TemporaryDirectory() as d:
             ordner = Path(d)
-            for t, k in (('2026-12-18 02:47 UTC', 'bewertung_15_12_2026'), ('2026-12-22 21:47 UTC', 'bewertung_22_12_2026')):
+            for t, k in (('2026-12-18 02:47 UTC', 'bewertung_15_12_2026'), ('2026-12-23 02:47 UTC', 'bewertung_23_12_2026')):
                 ft.speichern(ft.schnappschuss(universum(t, {}, [dict(zeile('NYSE:A', 100, 80, 120), fv_regeln=k)]), 'x', 'aktuell'), ordner / 'staende')
             doc = ft.index_schreiben(ordner, splits_von=lambda s: [])
             self.assertEqual([x['kohorte'] for x in doc['staende']], ['aktuell_vor_20_12_2026', 'aktuell'])

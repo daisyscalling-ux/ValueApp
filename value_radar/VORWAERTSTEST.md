@@ -284,3 +284,7 @@ Die Ableitung des Quartals-EPS (`quartal_eps_aus_gewinn_v1`) ändert Prognosen u
 ## Neue Kennung bewertung_22_12_2026 (22.12.2026, P47)
 
 Vertauschte Geschäftsjahre in Japan (`jahrestausch_edinet_v1`). Der Fair Value ändert sich bei 3 Titeln (7011, 8697, 8630), sonst bei keinem.
+
+## Neue Kennung bewertung_23_12_2026 (22.12.2026, P36)
+
+ROIC-Abschluss für Geschäftsjahre, die Yahoo nicht liefert (`roic_abschluss_v1`). Im Probelauf ändert sich der Fair Value bei 8 der 9 übernommenen Titel, größte Änderung easyJet −15 %.

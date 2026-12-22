@@ -1,3 +1,4 @@
+import { mitRoicAbschluss } from './roic-abschluss';
 import { applySupplement, applyForwardEstimate, applyAnalystRatings, applyEarningsSurprises } from './fundamental-supplement';
 import { normalizeFinancialRows, normalizeMarketCap, valuationDataCheck, convertReportCurrency } from './valuation-data';
 import { jahrestauschBeleg, jahrestauschRoic } from './jahrestausch';
@@ -202,6 +203,8 @@ export function historyFromRoicRaw(raw: Pick<RoicRaw, 'enterprise_value'|'multip
 
 export function bundleLight(raw: RoicRaw): Fund & Record<string, unknown> {
   raw = normalizeFinancialRows(raw) as RoicRaw;
+  // ROIC-Abschluss für ein Geschäftsjahr, das Yahoo nicht liefert (roic_abschluss_v1, P36): geprüft an die Stelle des Vorjahres.
+  raw = { ...raw, fundamental_supplement: mitRoicAbschluss(raw.fundamental_supplement) };
   raw = jahrestauschRoic(raw, jahrestauschBeleg((raw as Row).fundamental_supplement as Row | null));
   const prof = first(raw.profile);
   const quote = first(raw.quote);

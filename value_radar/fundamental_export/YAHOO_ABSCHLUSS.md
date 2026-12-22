@@ -237,4 +237,58 @@ Sagt das Vorjahr etwas über das Folgejahr? War der Gewinn im Vorjahr gleich, wa
 
 **Neue Geschäftsjahre:** Von den 12 Titeln ohne angewandten Abschluss sind 10 bei ROIC vollständig. AVGO fehlt der operative Cashflow, IFX ist noch leer. Eine Vorjahresprobe bestehen 9 der 10 (TUI1, SGE, EZJ, TKA, DPLM, NDA, 4751, CPG, IMB); TSE:9983 hat keinen gespeicherten Vorjahresabschluss.
 
-**Folge für einen Einbau (noch nicht entschieden):** nur als Lückenfüller, gekennzeichnet, mit bestandener Vorjahresprobe, vollständigen Kernfeldern und in Japan mit EDINET als Gegenprobe. Verzerrung: Banken und Beteiligungsgesellschaften fallen öfter heraus, bleiben dann aber offen und werden nicht geschönt.
+**Folge für einen Einbau (am 22.12. entschieden, siehe nächster Abschnitt):** nur als Lückenfüller, gekennzeichnet, mit bestandener Vorjahresprobe, vollständigen Kernfeldern und in Japan mit EDINET als Gegenprobe. Verzerrung: Banken und Beteiligungsgesellschaften fallen öfter heraus, bleiben dann aber offen und werden nicht geschönt.
+
+## ROIC als Lückenfüller (roic_abschluss_v1, P36, 22.12.2026)
+
+Entscheidungen des Nutzers: ROIC einbauen, EPS nur belegt.
+
+Der Block `annual_roic` steht neben dem gespeicherten Yahoo-Abschluss. Dieser bleibt unverändert und dient als Beleg. Die App rechnet alle Prüfungen neu (`src/lib/roic-abschluss.ts`) und setzt den Block erst dann an die Stelle des Vorjahres. Liefert Yahoo das Jahr doch noch, entfällt der Block.
+
+| Prüfung | Grenze |
+|---|---|
+| Yahoo nennt ein neueres Geschäftsjahr als der gespeicherte Yahoo-Abschluss | mehr als 35 Tage |
+| ISIN, Notierung, Berichtswährung, Stichtag in allen Tabellen | exakt, Stichtag zu Yahoo ± 7 Tage |
+| Vorjahresprobe: Umsatz, Gewinn, Eigenkapital, Schulden, Kasse, operativer Cashflow | 1 % |
+| Dieselben sechs Felder im neuen Jahr | vorhanden, Umsatz und Schulden über 0 (ROIC schreibt fehlende Schulden als 0) |
+| Japan: Gewinn gegen EDINET | 2 %, ohne Bericht offen (schützt vor vertauschten Jahren wie in P47) |
+| EPS | Japan EDINET; sonst ROIC-EPS im Vorjahr auf 1 % gleich, ohne unabhängiges Vorjahres-EPS die Freigabeliste |
+| Alter des Abrufs | höchstens 7 Tage, neuer Abruf nach 4 Tagen, bei Lücken nach 2 |
+
+**Probelauf 22.12.2026** (gespeicherte ROIC-Zeilen des Laufs vom 22.12., 1.342 Titel; der Abruf selbst ist erst im nächsten `fundamentals-daily` geprüft):
+
+| Ergebnis | Titel |
+|---|---|
+| übernommen (9) | TSE:4751, CPG, DPLM, EZJ, IMB, NDA, SGE, TKA, TUI1 (EPS offen) |
+| ROIC noch leer oder unvollständig (3) | TSE:3697, IFX, AVGO (operativer Cashflow fehlt) |
+| Geschäftsjahr noch nicht bei ROIC (2) | ADBE, LEN |
+
+Fair Value vorher und nachher (Berichts- oder Handelswährung wie im Universum):
+
+| Titel | vorher | nachher | Hauptgrund |
+|---|---:|---:|---|
+| EZJ | 6,27 | 5,31 | Nettoschulden −0,20 → 0,67 Mrd. £, KBV kommt hinzu |
+| TKA | 13,67 | 12,79 | Nettokasse 4,66 → 3,99 Mrd. € |
+| TUI1 | 14,21 | 14,50 | Nettoschulden −0,07 → 2,08 Mrd. €; KGV-Methode entfällt |
+| NDA | 155,25 | 154,29 | |
+| IMB | 31,04 | 30,82 | |
+| CPG | 32,54 | 32,45 | |
+| DPLM | 64,02 | 63,93 | |
+| SGE | 13,52 | 13,50 | |
+
+TSE:4751 behält den Fair Value; Qualität 33,7 → 30,6, das Urteil wechselt von „beobachten“ auf „meiden“. Bei DPZ, DRI und GWW verschiebt sich nur der Value-Score um höchstens 3,6 Punkte, weil die Vergleichsgruppe andere EV/EBITDA-Werte hat. TSE:6857 weicht um 0,01 ¥ ab.
+
+**Befund nebenbei:** Ohne Abschluss rechnet die App mit den ROIC-Nettoschulden der Bilanz. Diese lassen offenbar Leasing weg. Die Schulden im Abschluss enthalten es, wie bei allen anderen Yahoo-Titeln. Titel ohne neuen Abschluss sahen dadurch zu günstig aus.
+
+**Verzerrung:**
+- Offenes EPS kann den Fair Value heben, wenn die KGV-Methode die niedrigste war (TUI1 +2 %). Bei TUI1 entfällt dadurch auch die Gewinnprognose. Die Verlässlichkeit sinkt sichtbar von „hoch“ auf „mittel“.
+- Banken und Beteiligungsgesellschaften bestehen die Probe seltener. Sie bleiben beim bisherigen Weg mit der ROIC-Zeile.
+- Schuldenfreie Firmen bleiben offen, weil ROIC 0 und „fehlt“ nicht unterscheidet (3 von 897).
+
+**Grenzen:**
+- Yahoo und ROIC haben vermutlich dieselbe Vorquelle. Die Probe zeigt gleiche Abgrenzung, keinen unabhängigen Nachweis.
+- Der Beleg reicht ein Jahr zurück. Liefert Yahoo auch 2027 keine vollständigen Abschlüsse, braucht das Geschäftsjahr danach eine neue Regel (ab Herbst 2027).
+- Die Reihe „Bewertung je Aktie“ bekommt das neue Jahr nicht.
+- Mit den Abschlüssen Dezember 2026 kommen bis zu 618 Titel dazu, höchstens etwa 620 ROIC-Abrufe je Tag (4 je Titel, alle 4 Tage).
+
+`coverage.json` führt unter `roic_abschluss` jeden Kandidaten mit Ergebnis und Grund.

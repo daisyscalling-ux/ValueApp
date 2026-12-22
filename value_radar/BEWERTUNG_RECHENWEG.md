@@ -3145,6 +3145,22 @@ Bestand vor der Änderung (Ergänzungsdateien 21.12., 1.339 Universumstitel):
 
 Grenze: Wie viele Titel EBIT und Aktienzahl tatsächlich bekommen, messe ich nach dem ersten `fundamentals-daily`-Lauf. Lokal frage ich Yahoo nicht ab. Banken liefern oft kein Operating Income; sie bleiben in der eigenen Schätzung ohnehin offen.
 
+**Nachmessung 22.12.2026** (Lauf `fundamentals-daily` 50992423937, jüngstes Quartal je Titel, 1.082 Titel mit Quartalen):
+
+| Feld | vorhanden | davon frisch von Yahoo |
+|---|---|---|
+| Gewinn der Stammaktionäre | 1.065 (von 1.066 neu abgefragten) | nicht getrennt gemessen |
+| EBIT | 929 (von 1.066); 131 der 137 Lücken sind Finanztitel | alle, das Feld ist neu |
+| Umsatz | 1.061 | **0**, alles aus dem Bestand (`ergaenzt_aus_vorstand`) |
+| verwässertes EPS | 817 | **0**, alles aus dem Bestand |
+| verwässerte Aktienzahl | **0** | 0 |
+
+Folgen: `weighted_shares` je Quartal bringt nichts. Neue Quartale kämen ohne Umsatz an. Bei 120 Titeln melden die Gewinnüberraschungen schon ein neueres Quartal als die Quartals-GuV (z. B. Micron zum 30.11.2026). Entscheidungen des Nutzers vom 22.12.2026:
+
+- **Quelle:** ROIC ergänzt fehlende Werte, gekennzeichnet und an überlappenden Yahoo-Quartalen geprüft. Vorher misst `roic-quartal-probe` (Art `felder`), was ROIC liefert, siehe `ROIC_API.md`.
+- **Nächstes Geschäftsjahr:** eigener Wachstumsregler, Startwert aus dem Umsatzkonsens.
+- **Startmarge der Restquartale:** letzte vier Quartale; fehlt eines, gekennzeichnet die Marge des letzten Jahresabschlusses.
+
 ## EPS aus dem Geschäftsbericht (eps_geschaeftsbericht_v1, 21.12.2026, Fall OHB, Entscheidung des Nutzers „Aus dem Geschäftsbericht“)
 
 Anlass: Für OHB (XETR:OHB, DE0005936124) liefert Yahoo weder ein verwässertes EPS noch eine Aktienzahl. ROIC ist nicht freigegeben. Ohne EPS fehlten KGV, KGV-Historie und die EPS-Zeile je Geschäftsjahr.

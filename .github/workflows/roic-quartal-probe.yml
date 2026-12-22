@@ -4,21 +4,23 @@ name: roic-quartal-probe
 # hätten. Rund 75 Abrufe. Nur manuell; Ergebnis nur als Artefakt, kein Commit, keine Wirkung auf Bewertung oder Score.
 # Seit 20.12.2026 (P41) zweite Art „luecken“: Rohblöcke roic_quartal_v1 für alle Dateien mit genau einer Quartalslücke
 # (fundamental_export/roic_quartale.py probelauf, je Titel Notierungssuche + Quartalsabruf, rund 260 Abrufe), für den Probelauf.
+# Seit 22.12.2026 (P28) dritte Art „felder“: Umsatz, EBIT und Aktienzahl je Quartal für alle Titel mit Jahresschätzung, gegen
+# Yahoo geprüft (fundamental_export/roic_quartalsfelder.py, rund 2.200 Abrufe, unter 240 je Minute).
 on:
   workflow_dispatch:
     inputs:
       art:
-        description: 'probe (Tarifprobe) oder luecken (Rohblöcke für den Probelauf P41)'
+        description: 'probe (Tarifprobe), luecken (Rohblöcke P41) oder felder (Umsatz, EBIT, Aktienzahl je Quartal, P28)'
         required: true
         default: probe
         type: choice
-        options: [probe, luecken]
+        options: [probe, luecken, felder]
 permissions:
   contents: read
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -41,6 +43,16 @@ jobs:
         env:
           ROIC_API_KEY: ${{ secrets.ROIC_API_KEY }}
         run: python roic_quartale.py probelauf ../daten/fundamentals ../daten/cf_universum.json ../../roic_quartal_luecken.json
+      - name: Regeln Quartalsfelder testen (ohne Netz)
+        if: inputs.art == 'felder'
+        working-directory: value_radar/fundamental_export
+        run: python -m unittest -v test_roic_quartalsfelder.py test_roic_quartale.py
+      - name: Quartalsfelder messen
+        if: inputs.art == 'felder'
+        working-directory: value_radar/fundamental_export
+        env:
+          ROIC_API_KEY: ${{ secrets.ROIC_API_KEY }}
+        run: python roic_quartalsfelder.py ../daten/fundamentals ../daten/cf_universum.json ../../roic_quartalsfelder.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -48,5 +60,6 @@ jobs:
           path: |
             roic_quartal_probe.json
             roic_quartal_luecken.json
+            roic_quartalsfelder.json
           if-no-files-found: ignore
           retention-days: 14

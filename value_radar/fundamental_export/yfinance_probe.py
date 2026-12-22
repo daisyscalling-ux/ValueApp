@@ -65,6 +65,8 @@ def auswerten(ergebnis, dateien):
         bloecke['per_share_eps_jahre'] += sum(1 for j in (d.get('per_share') or {}).get('jahre') or [] if j['fields'].get('eps_diluted') is not None)
         alt = dateien.get(s) or {}
         a, ref = d.get('risk_annual'), alt.get('annual')
+        if a:   # Befund der ersten Probe: neue Geschäftsjahre kommen mit Umsatz und EPS, aber ohne Gewinn, Cashflow und Bilanz
+            jahr['Abschluss lückenhaft' if all(a['fields'].get(k) is None for k in ('net_income', 'equity', 'operating_cashflow')) else 'Abschluss mit Gewinn, Cashflow oder Bilanz'] += 1
         if a and ref and a.get('end') == ref.get('end') and a.get('currency') == ref.get('currency'):
             quelle = 'SEC' if 'SEC' in str(ref.get('source')) else 'Yahoo'
             jahr[f'{quelle} vergleichbar'] += 1

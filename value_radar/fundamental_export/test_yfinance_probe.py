@@ -39,7 +39,11 @@ class Probe(unittest.TestCase):
 
     def test_anderer_stichtag_oder_waehrung_ist_kein_vergleich(self):
         e = Y.auswerten({'A': neu(end='2026-03-31', revenue=1.0), 'B': neu(waehrung='USD', revenue=1.0, umsatz_q=1.0)}, {'A': datei(), 'B': datei()})
-        self.assertEqual((e['jahr'], e['abweichend']), ({'anderer Stichtag oder Währung': 2}, []))
+        self.assertEqual((e['jahr'], e['abweichend']), ({'anderer Stichtag oder Währung': 2, 'Abschluss mit Gewinn, Cashflow oder Bilanz': 2}, []))
+
+    def test_lueckenhafter_abschluss_wird_gezaehlt(self):
+        e = Y.auswerten({'A': neu(net_income=None), 'B': neu(net_income=None, equity=5.0), 'C': neu()}, {})
+        self.assertEqual((e['jahr']['Abschluss lückenhaft'], e['jahr']['Abschluss mit Gewinn, Cashflow oder Bilanz']), (1, 2))
 
     def test_neuer_wert_ist_keine_abweichung(self):
         e = Y.auswerten({'A': neu()}, {'A': datei(eps_trailing=None)})

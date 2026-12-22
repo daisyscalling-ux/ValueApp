@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "long_short_ep_sector_v1",
- "erstellt": "2026-12-22T03:56:42+00:00",
+ "erstellt": "2026-12-22T06:41:46+00:00",
  "scoreContribution": 0,
  "regeln": {
   "termin_tage": 14,
@@ -29,7 +29,7 @@
  },
  "grundlage": "Rückblick 2008–2025: Gewinnrendite bestes Fünftel +9,9 % gegen schlechtestes +3,8 % Überrendite im Jahr; Momentum und Qualität ohne Vorteil.",
  "heute": {
-  "stand": "2026-12-22 03:53 UTC",
+  "stand": "2026-12-22 06:38 UTC",
   "fv_regeln": "bewertung_21_12_2026",
   "fv_regeln_quelle": "zeile",
   "long": [
@@ -251,10 +251,10 @@
    {
     "s": "TSE:4902",
     "sektor": "Producer manufacturing",
-    "ep": 0.10402,
+    "ep": 0.105203,
     "rang": 1.0,
     "sektor_n": 34,
-    "price": 587.0,
+    "price": 580.4,
     "kind": "handel",
     "region": "Japan",
     "name": "Konica Minolta, Inc.",
@@ -440,7 +440,7 @@
     "isin": "US5500211090",
     "currency": "USD",
     "country": "US",
-    "fair_value": 150.32,
+    "fair_value": 150.3,
     "target_12m": 107.31,
     "kauf_urteil": "beobachten",
     "fv_confidence": "mittel",
@@ -494,7 +494,7 @@
      "eingaben": {
       "vol": null,
       "sma200_abstand": -0.5028,
-      "risiko_abruf": "2026-12-22T00:17:06.011Z",
+      "risiko_abruf": "2026-12-22T03:57:57.916Z",
       "termin": null,
       "boersenwert_eur": 8000000000
      }
@@ -585,7 +585,7 @@
     "isin": "US7223041028",
     "currency": "USD",
     "country": "US",
-    "fair_value": 200.51,
+    "fair_value": 200.52,
     "target_12m": 116.51,
     "kauf_urteil": "kauf",
     "fv_confidence": "mittel",
@@ -680,10 +680,10 @@
    {
     "s": "TSE:5214",
     "sektor": "Electronic technology",
-    "ep": 0.07504,
+    "ep": 0.074908,
     "rang": 1.0,
     "sektor_n": 21,
-    "price": 5095.0,
+    "price": 5104.0,
     "kind": "handel",
     "region": "Japan",
     "name": "Nippon Electric Glass Co., Ltd.",
@@ -715,10 +715,10 @@
    {
     "s": "TSE:6753",
     "sektor": "Consumer durables",
-    "ep": 0.157775,
+    "ep": 0.155426,
     "rang": 1.0,
     "sektor_n": 21,
-    "price": 463.0,
+    "price": 470.0,
     "kind": "handel",
     "region": "Japan",
     "name": "Sharp Corporation",
@@ -972,10 +972,10 @@
    {
     "s": "TSE:3436",
     "sektor": "Producer manufacturing",
-    "ep": -0.014586,
+    "ep": -0.014498,
     "rang": 0.0,
     "sektor_n": 34,
-    "price": 2303.5,
+    "price": 2317.5,
     "kind": "handel",
     "region": "Japan",
     "name": "SUMCO Corporation",
@@ -1406,10 +1406,10 @@
    {
     "s": "TSE:6963",
     "sektor": "Electronic technology",
-    "ep": -0.131012,
+    "ep": -0.130761,
     "rang": 0.0,
     "sektor_n": 21,
-    "price": 3133.0,
+    "price": 3139.0,
     "kind": "handel",
     "region": "Japan",
     "name": "ROHM Company Limited",
@@ -1443,10 +1443,10 @@
    {
     "s": "TSE:7731",
     "sektor": "Consumer durables",
-    "ep": -0.162868,
+    "ep": -0.163071,
     "rang": 0.0,
     "sektor_n": 21,
-    "price": 1606.0,
+    "price": 1604.0,
     "kind": "handel",
     "region": "Japan",
     "name": "Nikon Corp.",
@@ -1631,10 +1631,10 @@
    {
     "s": "TSE:6473",
     "sektor": "Producer manufacturing",
-    "ep": 0.01673,
+    "ep": 0.016767,
     "rang": 0.0303,
     "sektor_n": 34,
-    "price": 2247.5,
+    "price": 2242.5,
     "kind": "handel",
     "region": "Japan",
     "name": "JTEKT Corporation",
@@ -2032,7 +2032,7 @@
     "4W": 28
    }
   },
-  "stand": "2026-12-22 03:53 UTC",
+  "stand": "2026-12-22 06:38 UTC",
   "long": [
    {
     "s": "NASDAQ:NTAP",
@@ -3014,8 +3014,8 @@
      }
     },
     "kontext": {
-     "fair_value": 7564,
-     "target_12m": 6926.27,
+     "fair_value": 7564.15,
+     "target_12m": 6926.3,
      "kauf_urteil": "beobachten",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -3529,7 +3529,7 @@
      }
     },
     "kontext": {
-     "fair_value": 60.32,
+     "fair_value": 60.29,
      "target_12m": 127.73,
      "kauf_urteil": "meiden",
      "fv_confidence": "hoch",
@@ -3643,7 +3643,7 @@
      }
     },
     "kontext": {
-     "fair_value": 150.32,
+     "fair_value": 150.3,
      "target_12m": 107.31,
      "kauf_urteil": "beobachten",
      "fv_confidence": "mittel",
@@ -3823,7 +3823,7 @@
     "region": "Japan",
     "currency": "JPY",
     "yahoo": "8267.T",
-    "price": 1130.0,
+    "price": 1135.5,
     "score": 70,
     "eingaben": {
      "abruf": "2026-12-21T17:03:10.324Z",
@@ -3935,7 +3935,7 @@
     "region": "Japan",
     "currency": "JPY",
     "yahoo": "7201.T",
-    "price": 249.9,
+    "price": 249.8,
     "score": 69,
     "eingaben": {
      "abruf": "2026-12-21T17:00:55.049Z",
@@ -4206,7 +4206,7 @@
      }
     },
     "kontext": {
-     "fair_value": 1024.07,
+     "fair_value": 1024.09,
      "target_12m": 810.55,
      "kauf_urteil": "kauf",
      "fv_confidence": "mittel",
@@ -4273,8 +4273,8 @@
   "zaehlung": {
    "setup_long": 66,
    "setup_short": 21,
-   "ohne_statistik": 13,
-   "bewertet": 1327
+   "ohne_statistik": 12,
+   "bewertet": 1328
   },
   "messung": {
    "setup_staende": 22,

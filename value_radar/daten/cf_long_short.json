@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "long_short_ep_sector_v1",
- "erstellt": "2026-12-22T06:41:46+00:00",
+ "erstellt": "2026-12-22T13:06:15+00:00",
  "scoreContribution": 0,
  "regeln": {
   "termin_tage": 14,
@@ -494,7 +494,7 @@
      "eingaben": {
       "vol": null,
       "sma200_abstand": -0.5028,
-      "risiko_abruf": "2026-12-22T03:57:57.916Z",
+      "risiko_abruf": "2026-12-22T06:42:58.277Z",
       "termin": null,
       "boersenwert_eur": 8000000000
      }
@@ -2538,7 +2538,7 @@
      "meldung": {
       "datum": "2026-12-18",
       "ueberraschung_pct": 8.21,
-      "gegen_markt": 0.054734
+      "gegen_markt": 0.055659
      },
      "termin": "2027-03-29"
     },
@@ -2553,7 +2553,7 @@
      },
      "status": "setup",
      "gruende": [
-      "Zahlen am 2026-12-18: Überraschung +8.2 %, Reaktion gegen Markt +5.5 %",
+      "Zahlen am 2026-12-18: Überraschung +8.2 %, Reaktion gegen Markt +5.6 %",
       "Momentum 12-1 +6 %",
       "2/2 Trendschnitte in Richtung (50 Tage +10 %, 200 Tage +18 %)",
       "1 Monat +7.9 %, RSI 63"

@@ -3201,3 +3201,33 @@ OHB-Einträge (verwässert, den Aktionären der OHB SE zuzurechnen; Aktionärsan
 Probelauf auf der OHB-Datei: EPS 2,61 €, Aktienzahl 19.152.920. Die EPS-Zeile je Jahr ist 2022–2025 gefüllt. KGV 2022 17,3, 2023 10,3, 2024 offen (Verlust), 2025 44,6 jeweils zum Jahresschlusskurs.
 
 Verzerrung: Die Regel füllt nur Lücken und schreibt die Zahl des Unternehmens selbst ab; sie bevorzugt keine Firma durch eine Schätzung. 2022 steht das Gesamt-EPS mit dem nicht fortgeführten Bereich (1,86), nicht das höhere fortgeführte (1,97), wie bei Yahoo üblich. Grenze: Die Liste wird von Hand gepflegt. Für das Geschäftsjahr 2026 braucht OHB einen neuen Eintrag. Bis dahin bleibt das EPS nach dem nächsten Jahresabschluss offen, weil der Stichtag nicht passt.
+
+## Einheitenfehler der Jahres-Aktienzahl (aktien_einheit_v1, P46, 22.12.2026)
+
+**Befund:** Bei 2 von 1.662 Abschlüssen liegt die verwässerte Aktienzahl um eine Zehnerpotenz daneben.
+
+| Titel | geliefert | gilt | heute | Gewinn ÷ EPS |
+|---|---|---|---|---|
+| NYSE:MCD | 716,4 (SEC, Millionen statt Stück) | 716.400.000 | 705.784.744 | 716.569.038 |
+| EURONEXT:SYENS | 1.028.643.990 (Yahoo, ×10) | 102.864.399 | 101.966.526 | 103.333.333 |
+
+Bei Syensqo war das ein **eigener Fehler**: `eps_plausibel_v1` hat das richtige EPS von −0,60 € verworfen, weil der Maßstab (Gewinn ÷ Aktienzahl) falsch war.
+
+**Regel** (`fundamental_export/aktien_einheit.py`, läuft vor der EPS-Prüfung): Berichtigt wird nur, wenn zwei Belege dieselbe Zehnerpotenz (10^±1 bis 10^±6) nennen.
+1. Heutige Aktienzahl, ±15 % (wie `DECADE_TOLERANCE` beim Börsenwert).
+2. Jahresgewinn ÷ EPS desselben Abschlusses, ±5 %. Ein EPS, das `eps_plausibel_v1` für denselben Abschluss verworfen hat, zählt als Beleg und wird danach neu geprüft.
+
+Der gelieferte Wert, die Zehnerpotenz und beide Belege stehen in `annual.aktien_einheit`, der Hinweis in `issues`.
+
+**Warum zwei Belege:** Bei ADRs mit Verhältnis 1:10 oder 1:100 weicht die heutige Zahl ebenfalls um eine Zehnerpotenz ab, ohne Fehler (OTC:PCCYF). Dort passt das EPS zur gemeldeten Zahl, deshalb bleibt sie. Mehrere Aktiengattungen lösen die Regel nicht aus.
+
+**Wirkung (Probelauf 22.12.2026):** 1.727 Dateien, geändert nur diese 2. Fair Value unverändert (MCD 218,87, SYENS 56,93). Bei SYENS ist das EPS mit −0,60 € wieder sichtbar; ein KGV gibt es wegen des Verlusts nicht. Bei MCD wechselt die EPS-Prüfung von „bestätigt durch SEC“ auf „plausibel“.
+
+**Verzerrung und Grenzen:** Die Regel ändert nur die Einheit, nicht den Gewinn. Fehlt das EPS oder die heutige Aktienzahl, bleibt der gelieferte Wert stehen.
+
+### Honeywell geklärt
+
+Das Verhältnis 318 zu 643 Mio. Aktien war am 15.11.2026 ohne Erklärung. Ursache: Am 29.06.2026 hat Honeywell die Luftfahrtsparte (HONA) abgespalten und zugleich 2:1 zusammengelegt, rund 634 → 317 Mio. Aktien ([Honeywell](https://honeywell.gcs-web.com/reverse-stock-split)). Yahoo führt beides als einen Faktor 0,9535.
+- Die Aktienzahl im Abschluss 2025 ist also richtig, beschreibt aber die Firma vor der Abspaltung. EPS und Fair Value bleiben richtig offen, bis der Abschluss 2026 vorliegt.
+- Eine Umrechnung mit 2:1 wäre falsch: Umsatz und Gewinn 2025 enthalten die Luftfahrt noch.
+- Die eigene Schätzung der App rechnete dort noch mit dem alten Abschluss. Sie bleibt jetzt ebenfalls offen (Repo `valueapp-cf`, `EIGENE-SCHAETZUNG.md`).

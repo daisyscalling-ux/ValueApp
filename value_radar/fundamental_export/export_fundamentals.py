@@ -13,6 +13,7 @@ import eps_zweitquelle as EPS_ZWEIT
 import yahoo_diagnose as YAHOO_DIAGNOSE
 import yahoo_bestaetigung as YAHOO_BESTAETIGUNG
 import roic_quartale as ROIC_QUARTALE
+import aktien_einheit as AKTIEN_EINHEIT
 import roic_quartal_guv as ROIC_QUARTAL_GUV
 import eps_bericht as EPS_BERICHT
 UTC=dt.timezone.utc
@@ -1191,7 +1192,8 @@ def schulden_einsetzen(data,row):
  return SCHULDEN.frei_einsetzen(SCHULDEN.sec_einsetzen(data),row)
 def eps_pruefen(data):
  """EPS-Plausibilität (seit 06.12.2026, eps_pruefung.py): Ausreißer gegen Gewinn ÷ Aktien nur mit Zweitquelle."""
- return EPS_PRUEFUNG.pruefen(data,_edinet_doc(),EPS_ZWEIT.freigabe_laden())
+ # Seit 22.12.2026 (P46): vorher belegte Einheitenfehler der Aktienzahl berichtigen (aktien_einheit_v1), sonst ist der Maßstab falsch.
+ return EPS_PRUEFUNG.pruefen(AKTIEN_EINHEIT.berichtigen(data),_edinet_doc(),EPS_ZWEIT.freigabe_laden())
 def schulden_nachtragen(rows,out,index):
  """Ohne Abruf auf alle gespeicherten Dateien anwenden, damit die Regel nicht erst beim nächsten Abruf des Titels greift."""
  n=0

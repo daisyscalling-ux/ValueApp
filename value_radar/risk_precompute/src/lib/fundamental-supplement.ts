@@ -1,4 +1,5 @@
 import {latestRows,period,annualUnitsPerListingUnit} from './valuation-data';
+import {jahrestauschBeleg,TAUSCH_FELDER} from './jahrestausch';
 type Row=Record<string,any>;
 const DAY=86400000;
 /** Gleiche Periode: Stichtage höchstens so viele Tage auseinander (Jahresblock, Reihen). */
@@ -60,9 +61,13 @@ export function pruefeBestaetigung(s:Row,a:Row,now:number):string|null{
  if(a?.source!=='Yahoo annual statements'||a.period_type!=='annual'||b.stichtag!==a.end)return null;
  if(typeof s.annual_retrieved_at!=='string'||b.abgerufen_am!==s.annual_retrieved_at)return null;
  if(!age(b.bestaetigt_am,now,BESTAETIGT_TAGE*DAY)||!(Date.parse(b.bestaetigt_am)>Date.parse(s.annual_retrieved_at)))return null;
+ // Seit 22.12.2026 (P47): Hat EDINET den Gewinn ersetzt, gilt der Vergleich dem ersetzten Anbieterwert. Fehlt dann der Cashflow
+ // im Block und heute, genügt der Gewinn: Stichtag und Gewinn sind durch EDINET belegt.
+ const eq=a.field_sources?.net_income,edinet=eq?.derivation===GEWINN_EDINET_METHODE&&finite(eq.ersetzter_wert)&&!pruefeGewinnErsatz(a).verworfen;
  for(const k of ['net_income','operating_cashflow']){
-  const g=a.fields?.[k],v=b.verglichen?.[k],h=v?.heute;
-  if(a.field_sources?.[k]||!finite(g)||!finite(h)||v.gehalten!==g||g===0||h===0||(g>0)!==(h>0))return null;
+  const ersetzt=edinet&&k==='net_income',g=ersetzt?eq.ersetzter_wert:a.fields?.[k],v=b.verglichen?.[k],h=v?.heute;
+  if(edinet&&k==='operating_cashflow'&&!finite(g)&&!v)continue;
+  if((a.field_sources?.[k]&&!ersetzt)||!finite(g)||!finite(h)||v.gehalten!==g||g===0||h===0||(g>0)!==(h>0))return null;
   if(Math.abs(g-h)>BESTAETIGT_TOLERANZ*Math.max(Math.abs(g),Math.abs(h)))return null;
  }
  return `Jahresabschluss ${a.end} aus dem Abruf vom ${s.annual_retrieved_at.slice(0,10)}, am ${String(b.bestaetigt_am).slice(0,10)} bestätigt (yahoo_abschluss_bestaetigt_v1): gleicher Stichtag, Jahresüberschuss und operativer Cashflow unverändert. Der Anbieter liefert die Umsatzzeile seit Anfang Dezember 2026 nicht mehr.`;
@@ -252,6 +257,10 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
   }
  }
  const a=s.annual;
+ // Vertauschte Geschäftsjahre (jahrestausch_edinet_v1, P47): Anbieterwerte des falschen Jahres entfernen, auch wenn der Abschluss
+ // unten nicht übernommen wird. Dann bleiben sie offen statt falsch.
+ const tausch=jahrestauschBeleg(s,now);
+ if(tausch){for(const k of TAUSCH_FELDER)delete f[k];f.jahrestausch=String(tausch.hinweis??'');f.supplement_status+=' · '+f.jahrestausch;}
  if(s.latest_fiscal_end) f.provider_latest_fiscal_end=s.latest_fiscal_end;
  if(!a){f.supplement_status+=' · Kein aktueller datierter Jahresabschluss verfügbar';return;}
  const unitScale=unitRate(a.currency,f.currency);

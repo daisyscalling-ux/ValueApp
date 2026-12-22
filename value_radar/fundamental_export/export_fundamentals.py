@@ -16,6 +16,7 @@ import roic_quartale as ROIC_QUARTALE
 import aktien_einheit as AKTIEN_EINHEIT
 import roic_quartal_guv as ROIC_QUARTAL_GUV
 import eps_bericht as EPS_BERICHT
+import jahrestausch as JAHRESTAUSCH
 UTC=dt.timezone.utc
 def stamp(): return dt.datetime.now(UTC).isoformat()
 def number(x):
@@ -1265,6 +1266,8 @@ def main():
    data=edinet_einsetzen(data,_edinet_doc())
    data=gewinn_edinet_einsetzen(data,_edinet_doc(),row.get('isin'))
    data=roic_einsetzen(data,roic_zeilen)
+   # Vertauschte Geschäftsjahre in Japan (jahrestausch_edinet_v1, seit 22.12.2026, P47): Umsatz und EBIT des belegten Jahres.
+   data=JAHRESTAUSCH.abschluss(data,old,_edinet_doc(),roic_zeilen,row.get('isin'),data.get('retrieved_at'))
    data=schulden_einsetzen(data,row)
    data=SPLIT_BASIS.jahresabschluss(data)   # split_basis_v1 (13.12.2026): Aktienbasis des Kurses, nur mit Beleg
    data=eps_pruefen(data)
@@ -1280,6 +1283,7 @@ def main():
    data=ROIC_QUARTALE.einsetzen({**data,'quartal_roic':(old or {}).get('quartal_roic')},row.get('isin'),ROIC_QUARTALE.roic_aufloesen,ROIC_QUARTALE.roic_abrufen)
    # ROIC-Quartals-GuV (Umsatz, EBIT, Gewinn, Aktienzahl) für die eigene Schätzung (roic_quartal_guv_v1, seit 22.12.2026, P28).
    data=ROIC_QUARTAL_GUV.einsetzen(data,(old or {}).get('quartal_guv'),row.get('isin'),ROIC_QUARTALE.roic_aufloesen,ROIC_QUARTALE.roic_abrufen)
+   data=JAHRESTAUSCH.reihen(data)
    index['annualSupply'][symbol]={**annual_supply_status(data,time.time()),'checkedAt':stamp()}
    save(dest,data);index['listings'][symbol]=filename;index['failures'].pop(symbol,None);success+=1
   except Exception as exc:

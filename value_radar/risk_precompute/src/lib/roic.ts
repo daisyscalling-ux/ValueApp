@@ -1,5 +1,6 @@
 import { applySupplement, applyForwardEstimate, applyAnalystRatings, applyEarningsSurprises } from './fundamental-supplement';
 import { normalizeFinancialRows, normalizeMarketCap, valuationDataCheck, convertReportCurrency } from './valuation-data';
+import { jahrestauschBeleg, jahrestauschRoic } from './jahrestausch';
 import {financialRiskInput} from './risk-score';
 /**
  * roic.ts - Datenanbindung: rohe roic-API-Antworten -> Fund-Objekt.
@@ -201,6 +202,7 @@ export function historyFromRoicRaw(raw: Pick<RoicRaw, 'enterprise_value'|'multip
 
 export function bundleLight(raw: RoicRaw): Fund & Record<string, unknown> {
   raw = normalizeFinancialRows(raw) as RoicRaw;
+  raw = jahrestauschRoic(raw, jahrestauschBeleg((raw as Row).fundamental_supplement as Row | null));
   const prof = first(raw.profile);
   const quote = first(raw.quote);
   const ev = first(raw.enterprise_value);

@@ -282,7 +282,7 @@ SEC gilt als Bestätigung, wenn der Abschluss selbst aus SEC companyfacts stammt
 |---|---|---|---|
 | Mitsubishi Heavy (7011) | 245,4 Mrd. ¥ | 332,1 Mrd. ¥ | Yahoo-Wert ist der Vorjahresgewinn |
 | JPX (8697) | 61,1 Mrd. ¥ | 79,1 Mrd. ¥ | Yahoo-Wert ist der Vorjahresgewinn |
-| Sompo (8630) | 243,1 Mrd. ¥ | 640,1 Mrd. ¥ | andere Abgrenzung |
+| Sompo (8630) | 243,1 Mrd. ¥ | 640,1 Mrd. ¥ | Vorjahresgewinn (berichtigt 22.12.2026, vorher „andere Abgrenzung“; siehe `BEWERTUNG_RECHENWEG.md`, P47) |
 | Chugai (4519) | fehlt | 434,0 Mrd. ¥ | kein Yahoo-Wert |
 | Daiichi Sankyo (4568) | 259,9 Mrd. ¥ | 279,7 Mrd. ¥ | auch EPS abweichend, bleibt unverändert |
 | Hoya (7741) | 253,1 Mrd. ¥ | fehlt | bleibt unverändert |

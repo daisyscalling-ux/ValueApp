@@ -51,7 +51,7 @@
   {
    "app": "src/lib/evaluation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/evaluation.ts",
-   "sha256": "6fc1798068fd88ff716dcb55d14aca2be21b23afcd9f4d144bc7164efdaddb25"
+   "sha256": "19f540209623b9d00d635bae955a078160af60d5929eb262ef19c29e01694a60"
   },
   {
    "app": "src/lib/financial-health.ts",
@@ -71,7 +71,7 @@
   {
    "app": "src/lib/fundamental-supplement.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/fundamental-supplement.ts",
-   "sha256": "a9313090dfb0b2482750704c50f69ae97d7282b3e5b8bbc40426475e009de114"
+   "sha256": "ced3fbc7afa3fc4345fcfd3a4377d9f221fc2b75ab0ea18394a69c54e75359bb"
   },
   {
    "app": "src/lib/intl-bank.ts",
@@ -82,6 +82,11 @@
    "app": "src/lib/isin-korrektur.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/isin-korrektur.ts",
    "sha256": "d5e25a977d7e53ceafc38f1abe2805c3dd178ff1f99cc782434a4af776d84cd6"
+  },
+  {
+   "app": "src/lib/jahrestausch.ts",
+   "pipeline": "value_radar/risk_precompute/src/lib/jahrestausch.ts",
+   "sha256": "e74b6e4c1f00d6c7cb30a7e84cea97b29d2a2e5db83de60b8f164c1061554fce"
   },
   {
    "app": "src/lib/lifecycle.ts",
@@ -146,7 +151,7 @@
   {
    "app": "src/lib/roic.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/roic.ts",
-   "sha256": "4f3127964b426bba921c78d563749575aa353248ca297854e53a66823d033979"
+   "sha256": "8a0046ee584bc7f603f27a9e66305c6909f60003178bfb744351d37aaed7cf07"
   },
   {
    "app": "src/lib/scanner-evaluation.ts",
@@ -196,7 +201,7 @@
   {
    "app": "src/lib/valuation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/valuation.ts",
-   "sha256": "ec833669d56a6ac93c2a65f3abdff9b510be4fc20f03d6307543f81746acbb9f"
+   "sha256": "e887c5a88f99e2fc1e2aafb42286944e4a1293b0512ebe1bef8733597fedf2ed"
   },
   {
    "app": "src/lib/value-inputs.ts",

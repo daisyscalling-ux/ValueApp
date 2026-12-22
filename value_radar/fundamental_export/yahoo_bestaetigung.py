@@ -17,6 +17,11 @@ nur, wenn alles zutrifft:
   TOLERANZ überein. Beide Werte müssen vorhanden und eigene Yahoo-Werte des Blocks sein (kein Eintrag in field_sources,
   also kein EDINET-Gewinn und kein Ersatzname).
 
+Ergänzung 22.12.2026 (P47): Hat EDINET den Jahresgewinn ersetzt (gewinn_edinet_v1), wird der ersetzte Anbieterwert mit dem
+heutigen verglichen. Vorher blieb der Block unbestätigt, und die App rechnete mit dem falschen Anbieterwert weiter (Mitsubishi
+Heavy, JPX, Sompo). Fehlt der operative Cashflow im Block und im heutigen Abruf, zählt hier allein der Gewinn: Stichtag und
+Gewinn sind durch EDINET belegt.
+
 Grenzen: Eine Korrektur des Umsatzes oder des EPS bei unverändertem Gewinn und Cashflow wird nicht erkannt. Die Bestätigung
 gilt wie ein Abruf 7 Tage (queue_policy.annual_supply_status, App fundamental-supplement.ts).
 Verzerrung: Begünstigt werden nur Titel, deren gehaltener Block schon aus einem vollständigen Abruf stammt. Ein Titel, dessen
@@ -70,6 +75,14 @@ def gleich(a, b, toleranz=TOLERANZ):
     return abs(a - b) <= toleranz * max(abs(a), abs(b))
 
 
+def _edinet_vorwert(annual):
+    """Vom EDINET-Gewinn ersetzter Anbieterwert (gewinn_edinet_v1), sonst None."""
+    q = (annual.get('field_sources') or {}).get('net_income') or {}
+    if q.get('derivation') != 'gewinn_edinet_v1' or q.get('end') != annual.get('end') or not q.get('docID'):
+        return None
+    return _zahl(q.get('ersetzter_wert'))
+
+
 def pruefen(data):
     """(Bestätigungseintrag oder None, Grund). Prüft nur, ändert nichts."""
     diag = data.get('yahoo_abschluss') or {}
@@ -92,10 +105,14 @@ def pruefen(data):
         return None, 'waehrung_abweichend'
     quellen = a.get('field_sources') or {}
     verglichen = {}
+    vorwert = _edinet_vorwert(a)
     for feld, _, _ in VERGLEICH:
-        if feld in quellen:
+        ersetzt = feld == 'net_income' and vorwert is not None
+        if feld in quellen and not ersetzt:
             return None, 'abgeleiteter_wert'
-        gehalten, neu = _zahl((a.get('fields') or {}).get(feld)), _zahl((v.get('werte') or {}).get(feld))
+        gehalten, neu = vorwert if ersetzt else _zahl((a.get('fields') or {}).get(feld)), _zahl((v.get('werte') or {}).get(feld))
+        if feld == 'operating_cashflow' and vorwert is not None and gehalten is None and neu is None:
+            continue
         if gehalten is None or neu is None:
             return None, 'wert_fehlt'
         if not gleich(gehalten, neu):
@@ -125,9 +142,13 @@ def gueltig(data, now=None):
         return None
     if b.get('abgerufen_am') != data.get('annual_retrieved_at'):
         return None
+    vorwert = _edinet_vorwert(a)
     for feld, _, _ in VERGLEICH:
         w = (b.get('verglichen') or {}).get(feld) or {}
-        if _zahl((a.get('fields') or {}).get(feld)) != _zahl(w.get('gehalten')) or not gleich(_zahl(w.get('gehalten')), _zahl(w.get('heute'))):
+        gehalten = vorwert if feld == 'net_income' and vorwert is not None else _zahl((a.get('fields') or {}).get(feld))
+        if feld == 'operating_cashflow' and vorwert is not None and gehalten is None and not w:
+            continue
+        if gehalten != _zahl(w.get('gehalten')) or not gleich(_zahl(w.get('gehalten')), _zahl(w.get('heute'))):
             return None
     try:
         t = dt.datetime.fromisoformat(str(b.get('bestaetigt_am')).replace('Z', '+00:00'))

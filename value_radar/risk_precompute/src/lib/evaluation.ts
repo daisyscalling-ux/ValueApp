@@ -11,6 +11,7 @@ import {normalizeMarketCap,convertReportCurrency} from './valuation-data';
 import {applyForwardEstimate,applySupplement,applyAnalystRatings,applyEarningsSurprises,nettoschuldenZeilePruefen} from './fundamental-supplement';
 import {applyValueInputs} from './value-inputs';
 import {historyFromRoicRaw,HISTORY_FIELDS,ROIC_RAW_METHOD} from './roic';
+import {jahrestauschBeleg,jahrestauschRoic} from './jahrestausch';
 import {financialHealth,healthProfile,healthRank,type HealthDistribution} from './financial-health';
 export const FINANZWERT_BILANZ_METHOD='finanzwert_bilanz_offen_v1';
 export const FINANZWERT_BILANZ_GRUND='Bilanz offen: keine passende Bilanzkennzahl für Banken, Versicherer und REITs (Einlagen und Rückstellungen sind keine Schulden im üblichen Sinn)';
@@ -48,7 +49,7 @@ export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=n
  if('_fundamental_supplement' in fund){
   for(const k of HISTORY_FIELDS)delete fund[k];
   const rr=fund._roic_raw;delete fund._roic_raw;
-  if(rr&&typeof rr==='object'&&rr.method===ROIC_RAW_METHOD&&typeof rr.symbol==='string'&&rr.symbol===fund._supplement_symbol){Object.assign(fund,historyFromRoicRaw(rr));fund.roic_history_status=null;}
+  if(rr&&typeof rr==='object'&&rr.method===ROIC_RAW_METHOD&&typeof rr.symbol==='string'&&rr.symbol===fund._supplement_symbol){Object.assign(fund,historyFromRoicRaw(jahrestauschRoic(rr,jahrestauschBeleg(fund._fundamental_supplement))));fund.roic_history_status=null;}
   else fund.roic_history_status=!rr?'ROIC-Mehrjahresblöcke fehlen':rr.method!==ROIC_RAW_METHOD?'ROIC-Mehrjahresblöcke in unbekanntem Format':'ROIC-Mehrjahresblöcke gehören zu einer anderen Notierung';
  }
  // Scanner: derselbe Jahresblock-Schritt wie die Einzelanalyse (bundleLight → applySupplement; Entscheidung des Nutzers

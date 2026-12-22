@@ -110,3 +110,17 @@ Im Tageslauf (`fundamental_export/roic_quartale.py`, aufgerufen in `export_funda
 | Ablage | Eigener Block `quartal_roic`. Der Yahoo-Block `quartal_ist` bleibt unverändert. |
 
 Ob ein Quartal ersetzt wird, entscheidet die App beim Lesen (`roic_quartal_eps_v1`, siehe `BEWERTUNG_RECHENWEG.md`). Probelauf 20.12.: 115 Blöcke für 130 Lücken, 72 Quartale eingesetzt, 43 mit Grund abgelehnt.
+
+### Messung der Quartalsfelder (`roic_quartalsfelder_probe_v1`, P28, seit 22.12.2026)
+
+**Frage:** Liefert ROIC je Quartal Umsatz, EBIT und verwässerte Aktienzahl, und stimmen die Werte mit Yahoo überein? Die Jahreszeilen haben die Felder; für Quartale ist das nicht gemessen.
+
+| Punkt | Festlegung |
+|---|---|
+| Start | Workflow `roic-quartal-probe`, Art `felder`, nur manuell |
+| Umfang | Titel des Universums mit Umsatz, EBIT und Gewinn im Jahresabschluss: 1.102 (22.12.2026), davon 1 ohne ISIN (kein Abruf) |
+| Abrufe | je Titel Notierungssuche und Quartals-GuV (`limit` 8), rund 2.200, begrenzt auf 240 je Minute |
+| Identität | wie `roic_quartal_v1`: gleiche ISIN, nur Quartalszeilen, Berichtswährung; doppelter Stichtag wird verworfen |
+| Vergleich | Quartale mit Stichtag ±7 Tage; Aktienzahl gegen Gewinn ÷ EPS bei \|EPS\| ≥ 0,20 |
+| Abbruch | nach 25 Titeln hintereinander ohne Antwort |
+| Ergebnis | nur als Artefakt, 14 Tage; kein Commit, keine Wirkung auf Bewertung oder Score |

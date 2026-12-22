@@ -165,3 +165,38 @@ Nicht nutzbar sind 60 Abschlüsse: 46 `umsatz_fehlt`, 13 `neueres_gj_fehlt`, 1 `
 **Probe** (`yfinance-probe.yml`, manuell): 300 Titel, je Version ein Lauf mit derselben Auswahl. Alle offenen Titel sind dabei. Verglichen wird mit den gespeicherten Dateien (±0,5 %). Bei US-Titeln stammen sie von der SEC und sind damit ein unabhängiger Beleg. Kein Commit, keine Schlüssel, `scoreContribution: 0`. Nach 15 Fehlern in Folge bricht der Lauf ab.
 
 Der Wechsel folgt als eigener PR, wenn die Werte passen und kein Block ausfällt.
+
+## Ergebnis der Probe vom 22.12.2026: kein Wechsel auf yfinance 1.9.0
+
+Lauf 51133720301, je Version 300 Titel, 0 Abrufe gescheitert. Einen Abschluss liefert 0.2.66 bei 0 Titeln, 1.9.0 bei 252. Alle übrigen Blöcke (Schätzungen, Überraschungen, Bekanntgabetage) sind bei beiden Versionen gleich oft nutzbar.
+
+**Geschäftsjahre, die wir schon kennen: Werte überwiegend richtig**
+
+| Vergleich | gleich (±0,5 %) | abweichend |
+|---|---:|---:|
+| Umsatz gegen SEC | 77 | 1 (RJF, brutto statt netto) |
+| EPS gegen SEC | 76 | 0 |
+| Umsatz gegen gespeicherten Yahoo-Wert | 145 | 6 (AXA −14 %, Deutsche Börse −11 %) |
+| EPS gegen gespeicherten Wert | 127 | 18 |
+| Quartalsumsatz gegen gespeicherten Wert | 951 | 54 |
+
+Einzelne Werte sind klar falsch:
+- **Kumuliert statt Quartal:** XETR:DB1 meldet für Q4 2025 den Jahresumsatz (6.543 statt 1.936 Mio. €), EURONEXT:WDP für Q3 2026 vermutlich neun Monate (364 statt 131 Mio. €). ROIC bestätigt die gespeicherten Werte.
+- **Japan:** Bei TSE:7011 und TSE:8697 steht der Vorjahresgewinn. Das EPS ist daraus abgeleitet (73,02 statt 98,84 und 5,54 statt 76,81 JPY). Unsere Regel gibt dem Anbieterwert Vorrang; EDINET würde verdrängt.
+
+**Neue Geschäftsjahre: der eigentliche Grund gegen den Wechsel**
+
+Bei 28 von 34 Titeln mit Geschäftsjahresende ab 31.08.2026 kommen nur Umsatz, EPS und Aktienzahl. Gewinn, EBIT, Cashflow, Schulden, Kasse und Eigenkapital fehlen. Dasselbe gilt für Quartale: Bei 16 von 18 Titeln mit Quartalsende Oktober 2026 fehlt der Gewinn. Yahoo füllt die alten Zeilen für neue Perioden offenbar kaum noch, und yfinance kennt bisher nur für sechs Zeilen neue Codes (auch im Entwicklungsstand vom 17.12.).
+
+Mit 1.9.0 würde ein solcher lückenhafter Abschluss den vollständigen alten verdrängen. Mit 0.2.66 bleibt er draußen (`neueres_gj_fehlt`), und die App rechnet mit der ROIC-Zeile. **Deshalb bleibt 0.2.66.**
+
+**Was ohne Yahoo-Abschluss passiert.** 12 Titel haben schon ein neueres Geschäftsjahr und keinen angewandten Abschluss (z. B. IFX, TUI1, AVGO, NDA, CPG):
+- EPS und Fair Value sind bei allen 12 vorhanden, das EPS kommt aus der ROIC-Zeile und gleicht dem neuen Yahoo-Wert bei 11 auf 1 % (TUI1 0,98 gegen 1,02 €).
+- Der Buchwert je Aktie fehlt bei 12 von 12 (sonst 2 %).
+- Die eigene Schätzung rechnet noch mit dem Vorjahr und fällt weg, sobald der alte Abschluss älter als 15 Monate ist.
+
+**Ausblick:** 897 der 1.342 Titel beziehen den Abschluss von Yahoo, davon 224 aus Japan; 618 haben ein Geschäftsjahr bis Dezember. Ohne neue Quelle verlieren sie mit dem Abschluss 2026 Buchwert und Aktualität der eigenen Schätzung, ab dem 06.04.2027 die Schätzung ganz (Abschluss 2025 dann über 460 Tage alt).
+
+**Verzerrung:** Ein lückenhafter Abschluss ließe Schulden und Buchwert offen und bevorzugte damit verschuldete Firmen. Auch das spricht gegen den Wechsel.
+
+Die Probe zählt lückenhafte Abschlüsse jetzt als eigene Messgröße und lässt sich mit jeder neuen yfinance-Version wiederholen.

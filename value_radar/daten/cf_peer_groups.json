@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "method": "issuer-business-groups-v1",
-  "generatedAt": "2026-12-22T06:48:37.776687+00:00",
+  "generatedAt": "2026-12-22T15:34:46.993466+00:00",
   "inputSha256": "a90a9c20309d096a54efd510f9d3d3e701afa9c48c8ceeb1daa12540a53b3672",
   "summary": {
     "inputListings": 1342,
@@ -63476,7 +63476,7 @@
         "label": "REIT - Residential",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/VMRK/profile/",
-        "observedAt": "2026-12-20T22:52:22.863968+00:00",
+        "observedAt": "2026-12-22T15:34:45.394392+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [

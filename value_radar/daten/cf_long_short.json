@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "long_short_ep_sector_v1",
- "erstellt": "2026-12-23T16:03:22+00:00",
+ "erstellt": "2026-12-23T17:04:36+00:00",
  "scoreContribution": 0,
  "regeln": {
   "termin_tage": 14,
@@ -420,7 +420,7 @@
      "eingaben": {
       "vol": null,
       "sma200_abstand": -0.4953,
-      "risiko_abruf": "2026-12-23T15:01:03.331Z",
+      "risiko_abruf": "2026-12-23T16:48:40.478Z",
       "termin": null,
       "boersenwert_eur": 8069000000
      }
@@ -1836,16 +1836,16 @@
      "n_short": 171,
      "ohne_rendite": 129,
      "long_pct": 2.87,
-     "short_pct": 6.8,
+     "short_pct": 6.79,
      "abstand_pp": -3.92
     },
     "fuenftel": {
-     "n_long": 2067,
+     "n_long": 2076,
      "n_short": 2063,
-     "ohne_rendite": 1514,
+     "ohne_rendite": 1505,
      "long_pct": -0.44,
-     "short_pct": 3.33,
-     "abstand_pp": -3.77
+     "short_pct": 3.32,
+     "abstand_pp": -3.76
     },
     "nach_ampel": {
      "long": {

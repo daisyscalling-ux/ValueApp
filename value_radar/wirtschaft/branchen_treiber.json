@@ -3,7 +3,7 @@
  "method": "branchen_treiber_v1",
  "status": "geprueft",
  "scoreContribution": 0,
- "hinweis": "Vom Nutzer geprüft am 17.12.2026 (ValueApp#455), gilt bis 17.12.2027. Die Messung je Firma (Stufe 1a) hat Vorrang vor der Branche; die Richtung hier ist nur die erwartete Richtung.",
+ "hinweis": "Vom Nutzer geprüft am 17.12.2026 (ValueApp#455), gilt bis 17.12.2027. Die Messung je Firma (Stufe 1a) hat Vorrang vor der Branche; die Richtung hier ist nur die erwartete Richtung. Ergänzt am 23.12.2026 (P55, Entscheidung des Nutzers): 13 Branchen, siehe „ergaenzt“. Die übrigen Zuordnungen wurden dabei nicht neu geprüft, deshalb bleibt das Ablaufdatum.",
  "erstellt": "2026-12-17",
  "reviewed_on": "2026-12-17",
  "review_expires": "2027-12-17",
@@ -282,6 +282,11 @@
      "treiber": "zinskurve",
      "richtung": "+",
      "begruendung": ""
+    },
+    {
+     "treiber": "zins_10j",
+     "richtung": "+",
+     "begruendung": "Zinsniveau hebt die Zinsmarge; wie Regional banks"
     }
    ]
   },
@@ -307,6 +312,11 @@
      "treiber": "inflation_eu",
      "richtung": "+",
      "begruendung": "defensiv"
+    },
+    {
+     "treiber": "zins_10j",
+     "richtung": "−",
+     "begruendung": "Defensive Dividendenwerte stehen im Wettbewerb zu Anleihen"
     }
    ]
   },
@@ -512,6 +522,11 @@
      "treiber": "einzelhandel_eu",
      "richtung": "+",
      "begruendung": "Zahlungsvolumen"
+    },
+    {
+     "treiber": "zins_10j",
+     "richtung": "−",
+     "begruendung": "Bewertung hängt an weit entfernten Gewinnen; Annahme, im Gruppentest schwach"
     }
    ]
   },
@@ -767,6 +782,11 @@
      "treiber": "agrar",
      "richtung": "−",
      "begruendung": "Rohstoffkosten (Kakao, Zucker; Reihe prüfen)"
+    },
+    {
+     "treiber": "zins_10j",
+     "richtung": "−",
+     "begruendung": "Defensive Dividendenwerte stehen im Wettbewerb zu Anleihen"
     }
    ]
   },
@@ -822,6 +842,11 @@
      "treiber": "bau_eu",
      "richtung": "+",
      "begruendung": "Bautätigkeit"
+    },
+    {
+     "treiber": "vertrauen_eu",
+     "richtung": "+",
+     "begruendung": "Kaufbereitschaft für Wohneigentum"
     }
    ]
   },
@@ -857,6 +882,16 @@
      "treiber": "inflation_eu",
      "richtung": "+",
      "begruendung": "Preisdurchsetzung; defensiv, schwache Abhängigkeit"
+    },
+    {
+     "treiber": "zins_10j",
+     "richtung": "−",
+     "begruendung": "Defensive Dividendenwerte stehen im Wettbewerb zu Anleihen"
+    },
+    {
+     "treiber": "oel",
+     "richtung": "−",
+     "begruendung": "Rohstoff-, Verpackungs- und Frachtkosten"
     }
    ]
   },
@@ -957,6 +992,11 @@
      "treiber": "ki_capex",
      "richtung": "+",
      "begruendung": "eigene Cloud-Sparte; Messung je Firma entscheidet"
+    },
+    {
+     "treiber": "zins_10j",
+     "richtung": "−",
+     "begruendung": "Bewertung hängt an weit entfernten Gewinnen; Annahme, im Gruppentest schwach"
     }
    ]
   },
@@ -1012,6 +1052,11 @@
      "treiber": "kredit_unternehmen",
      "richtung": "+",
      "begruendung": "Kreditvolumen"
+    },
+    {
+     "treiber": "zins_10j",
+     "richtung": "+",
+     "begruendung": "Zinsniveau hebt die Zinsmarge; USA im Gruppentest ohne Beleg"
     }
    ]
   },
@@ -1062,8 +1107,13 @@
   },
   "Medical specialties": {
    "titel": 43,
-   "treiber": [],
-   "offen": "Kein belastbarer Wirtschaftstreiber; Nachfrage folgt Gesundheitsausgaben und Zulassungen"
+   "treiber": [
+    {
+     "treiber": "zins_10j",
+     "richtung": "−",
+     "begruendung": "Bewertung hängt an weit entfernten Gewinnen"
+    }
+   ]
   },
   "Medical/Nursing services": {
    "titel": 5,
@@ -1185,8 +1235,8 @@
    "treiber": [
     {
      "treiber": "oel",
-     "richtung": "−",
-     "begruendung": "Rohstoffkosten; Marge hängt am Abstand Produkt zu Rohöl (keine Reihe)"
+     "richtung": "+",
+     "begruendung": "Raffineriemarge und Lagerwerte steigen meist mit dem Ölpreis; bis 23.12.2026 fälschlich „−“"
     }
    ]
   },
@@ -1252,6 +1302,11 @@
      "treiber": "ip_eu",
      "richtung": "+",
      "begruendung": "IT-Budgets; schwache Abhängigkeit"
+    },
+    {
+     "treiber": "zins_10j",
+     "richtung": "−",
+     "begruendung": "Bewertung hängt an weit entfernten Gewinnen; Annahme, im Gruppentest schwach"
     }
    ]
   },
@@ -1277,8 +1332,13 @@
   },
   "Pharmaceuticals: major": {
    "titel": 42,
-   "treiber": [],
-   "offen": "Kein belastbarer Wirtschaftstreiber; Umsatz folgt Patenten und Zulassungen"
+   "treiber": [
+    {
+     "treiber": "zins_10j",
+     "richtung": "−",
+     "begruendung": "Defensive Dividendenwerte stehen im Wettbewerb zu Anleihen"
+    }
+   ]
   },
   "Pharmaceuticals: other": {
    "titel": 1,
@@ -1407,6 +1467,11 @@
      "treiber": "kredit_unternehmen",
      "richtung": "+",
      "begruendung": ""
+    },
+    {
+     "treiber": "zins_10j",
+     "richtung": "+",
+     "begruendung": "Zinsniveau hebt die Zinsmarge; USA im Gruppentest ohne Beleg"
     }
    ]
   },
@@ -1620,5 +1685,23 @@
     }
    ]
   }
+ },
+ "ergaenzt": {
+  "am": "2026-12-23",
+  "branchen": [
+   "Banks - Regional",
+   "Beverages: non-alcoholic",
+   "Data processing services",
+   "Food: specialty/candy",
+   "Homebuilding",
+   "Household/Personal care",
+   "Internet software/Services",
+   "Major banks",
+   "Medical specialties",
+   "Oil refining/Marketing",
+   "Packaged software",
+   "Pharmaceuticals: major",
+   "Regional banks"
+  ]
  }
 }

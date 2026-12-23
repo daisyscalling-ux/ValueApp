@@ -301,6 +301,45 @@ class Bauen(unittest.TestCase):
         self.assertEqual(t['messung']['grund'], 'Kein Treiber mit Monatsreihe für diesen Titel')
         self.assertEqual(k['richtungssignal'], 'mehr')
 
+    def test_cloud_anbieter_ohne_richtung(self):
+        self.assertTrue(T.eigene_investition('ki_capex', 'NASDAQ:META', None))
+        self.assertTrue(T.eigene_investition('ki_capex', 'XETR:FB2A', 'US30303M1027'), 'gleiche ISIN genügt')
+        self.assertTrue(T.eigene_investition('ki_capex', 'NASDAQ:GOOG', 'US02079K1079'))
+        self.assertFalse(T.eigene_investition('ki_capex', 'NASDAQ:NVDA', 'US67066G1040'))
+        self.assertFalse(T.eigene_investition('zins_10j', 'NASDAQ:META', 'US30303M1027'))
+        with tempfile.TemporaryDirectory() as tmp:
+            titel, kurse, reihen, branchen = welt()
+            x = next(t for t in titel if t['industry'] == 'Andere')
+            x['isin'] = 'US30303M1027'
+            y = next(t for t in titel if t['industry'] == 'Andere' and t is not x)
+            erg = T.bauen(*schreiben(tmp, titel, kurse, reihen, branchen), now=JETZT)['titel']
+            e, n = erg[x['ticker']]['treiber'][0], erg[y['ticker']]['treiber'][0]
+            self.assertIs(e['eigene_investition'], True)
+            self.assertIsNone(e['richtung_branche'])
+            self.assertIsNone(e['richtungssignal'])
+            self.assertNotIn('eigene_investition', n)
+            self.assertEqual(n['richtung_branche'], '+')
+
+    def test_dollar_als_eigene_zeile(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            erg = T.bauen(*schreiben(tmp, *welt()), now=JETZT)['titel']
+            z = erg['OEL']['dollar']
+            self.assertEqual(z['messung'], erg['OEL']['messung']['dollar'])
+            self.assertIsNone(z['richtung_branche'])
+            if z['messung']['status'] != 'belastbar':
+                self.assertIsNone(z['richtungssignal'], 'ohne belastbare Messung kein Signal')
+            self.assertNotIn('dollar', erg['KURZ'], 'nicht gemessen, keine Zeile')
+
+    def test_zuordnung_im_repo(self):
+        b = json.loads((Path(T.__file__).parent / 'branchen_treiber.json').read_text(encoding='utf-8'))
+        for name, v in b['branchen'].items():
+            ids = [x['treiber'] for x in v['treiber']]
+            self.assertLessEqual(len(ids), T.MAX_REGRESSOREN - 2, name)
+            self.assertEqual(len(ids), len(set(ids)), name)
+            self.assertTrue(all(i in b['treiber'] and x['richtung'] in '+−' for i, x in zip(ids, v['treiber'])), name)
+            self.assertNotEqual(bool(ids), bool(v.get('offen')), name)
+        self.assertEqual(b['branchen']['Oil refining/Marketing']['treiber'][0]['richtung'], '+')
+
     def test_falsche_waehrung_offen(self):
         def tausch(titel):
             for t in titel:

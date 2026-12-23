@@ -126,7 +126,7 @@
   {
    "app": "src/lib/risk-construct.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/risk-construct.ts",
-   "sha256": "9bc74ea66d88875571cbc3f5fc116f513b9f6b3af810d781b8f5586645f9cb36"
+   "sha256": "f79879aaba8fcce27dfa9a0d4df4cef929a942e36df5db2e33a0a59d38e68053"
   },
   {
    "app": "src/lib/risk-context.ts",

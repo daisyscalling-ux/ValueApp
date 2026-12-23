@@ -223,3 +223,5 @@ Die Blockgewichte (30/25/15/15/15) und die Gewichte je Kennzahl stimmen mit der 
 **Nachtrag 23.12.2026, Konstrukt 0.17 (P53):** `CONSTRUCT_VERSION` steht auf 0.17. Trägt eine Universumszeile `ebitda_offen` (`ebitda_sparte_v1`), zählt die Messung Nettoschulden / EBITDA, EBITDA-Marge und EV/EBITDA dort als fehlend und nimmt den Titel nicht als Peer dafür. Betroffen ist 1 Titel (DSFIR.AS), sobald der erste Lauf mit P50 das Feld ins Universum schreibt.
 
 **Nachtrag 23.12.2026, Konstrukt 0.18 (P54):** `CONSTRUCT_VERSION` steht auf 0.18. Die Szenarien der Zykliker sind wieder geordnet; „Abstand des Kurses über dem Bear-Szenario“ wird in der App bei 143 weiteren Titeln berechnet. Diese Messung zählt nur vorliegende Eingaben (`app_only` bei Szenarien) und ändert sich nicht.
+
+**Nachtrag 23.12.2026, Konstrukt 0.19 (P54):** `CONSTRUCT_VERSION` steht auf 0.19. Der Bruttomargen-Trend bleibt offen, wenn der Bruttogewinn in einem der drei Jahre über dem Umsatz liegt (4 Titel: EVO.ST, G24.DE, RED.MC, SRG.MI). Diese Messung zählt die Kennzahl als `app_only` und ändert sich nicht.

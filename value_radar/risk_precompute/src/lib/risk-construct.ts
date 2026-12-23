@@ -12,13 +12,14 @@ import {reviewedPresentation} from '../risk_review_view';
 import {euBankCapital,derivationText} from './eu-bank';
 import {intlBankCapital,missingRequirementReason,CREDIT_METHODS} from './intl-bank';
 import {depositaryOrigin} from './depositary';
+import {BRUTTOMARGE_MAX} from './valuation-data';
 import {domesticStandard,DOMESTIC_CAPITAL_REASON,DOMESTIC_LCR_REASON} from './domestic-standard';
 
 type Row=Record<string,any>;
 /** Risikoscore rechnet mit Leasing (seit 23.11.2026): die Bewertung nimmt es bei US-GAAP heraus (fundamental-supplement.ts). */
 const nettoschuldenRisiko=(f:Fund&Row):number|null=>finite((f as Row).net_debt_mit_leasing)?(f as Row).net_debt_mit_leasing as number:finite(f.net_debt)?f.net_debt as number:null;
 /** 0.13 seit 13.12.2026: Erwartungslücke mit dem Reverse DCF auf Eigenkapitalebene (reverse_dcf_fcfe_v1), siehe RISIKOSCORE.md. */
-export const CONSTRUCT_VERSION='0.18';
+export const CONSTRUCT_VERSION='0.19';
 export type Block='Kursrisiko'|'Finanzielle Verwundbarkeit'|'Umfeldstress'|'Bewertungsrisiko'|'Wettbewerbsanfälligkeit';
 export type ConstructMetric=RiskMetric&{block:Block};
 export const BLOCK_WEIGHTS:Record<Block,number>={'Kursrisiko':30,'Finanzielle Verwundbarkeit':25,'Umfeldstress':15,'Bewertungsrisiko':15,'Wettbewerbsanfälligkeit':15};
@@ -136,6 +137,8 @@ export function competitionMetrics(fund:Row,reference:Row|null,peerRows:Row[],pr
  const out:ConstructMetric[]=[],financial=!!profile&&FINANCIAL_PROFILES.includes(profile);
  const gm=annualSeries(fund.gross_margin_history);
  if(financial)out.push(open(B,gmName,5,'Bruttomarge ist für Finanzunternehmen nicht definiert.'));
+ // Bruttogewinn über dem Umsatz ist unmöglich (bruttomarge_pruefung_v1); ein Trend daraus sagt nichts und stand meist auf 0 Punkten (seit 0.19).
+ else if(gm&&gm.some(x=>x.value>BRUTTOMARGE_MAX)){const x=gm.find(y=>y.value>BRUTTOMARGE_MAX)!;out.push(open(B,gmName,5,'Bruttogewinn über dem Umsatz ('+x.period.slice(0,4)+': '+pct(x.value)+'), rechnerisch unmöglich; der Trend ist nicht aussagekräftig.'))}
  else if(!gm)out.push(open(B,gmName,5,'Drei aufeinanderfolgende Geschäftsjahre mit Bruttogewinn und Umsatz in einer Währung benötigt.'));
  else{const change=gm[0].value-gm[2].value;out.push(metric(B,gmName,5,lin(change,0,-.05),pp(change*100)+' ('+gm[2].period.slice(0,4)+'–'+gm[0].period.slice(0,4)+')','Veränderung der Bruttomarge über drei Geschäftsjahre. 0 Punkte ohne Rückgang, 100 Punkte ab 5 Prozentpunkten Rückgang. Kann auch Produktmix oder Einmaleffekte zeigen.'))}
  const sparte=ebitdaOffen(fund)??ebitdaOffen(reference),own=sparte?null:margin(reference),symbol=String(reference?.listing_symbol||reference?.ticker||'');

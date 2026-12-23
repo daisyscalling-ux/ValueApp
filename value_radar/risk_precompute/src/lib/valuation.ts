@@ -253,7 +253,7 @@ export function dataCyclical(fund: Fund): boolean {
 // 21.12.2026: bewertung_21_12_2026 (roic_quartal_eps_v1: ROIC füllt genau ein fehlendes Quartal in der Prüfung der Konsensbasis, P41).
 // 22.12.2026: bewertung_22_12_2026 (jahrestausch_edinet_v1: vertauschte Geschäftsjahre bei 7011, 8697 und 8630, P47).
 // 23.12.2026: bewertung_23_12_2026 (roic_abschluss_v1: ROIC-Abschluss für Geschäftsjahre, die Yahoo nicht liefert, P36).
-export const FV_REGELN_VERSION = "bewertung_23_12_2026";
+export const FV_REGELN_VERSION = "bewertung_24_12_2026";
 export const ZYKLUS_MITTE_METHODE = "zyklus_mitte_v1", ZYKLUS_REIHE_METHODE = "zyklus_jahresreihe_v1";
 /** Höchstens so viele Jahre im Schnitt, mindestens ZM_MIN_JAHRE; jüngstes Jahr höchstens ZM_MAX_ALTER Jahre alt. */
 export const ZM_JAHRE = 5, ZM_MIN_JAHRE = 4, ZM_MAX_ALTER = 2;
@@ -1450,7 +1450,7 @@ export function methodenFamilien(keys: string[]): string[] {
 }
 export type VerlaesslichkeitGrund = {
   methode: typeof FV_GRUND_METHOD;
-  ursache: "gesperrt" | "rueckfall" | "zu_wenige" | "familien" | "spanne" | "begrenzt" | "einig";
+  ursache: "gesperrt" | "rueckfall" | "eigene_methoden" | "zu_wenige" | "familien" | "spanne" | "begrenzt" | "einig";
   text: string; n_methoden: number; n_familien: number; spanne_pct: number | null;
   treiber: string | null; treiber_seite: "tief" | "hoch" | null; spanne_ohne_treiber: number | null; fehlend: string[];
 };
@@ -1458,7 +1458,7 @@ function spannePct(w: number[]): number | null {
   const m = w.length >= 2 ? median(w) : null;
   return m ? ((Math.max(...w) - Math.min(...w)) / m) * 100 : null;
 }
-export function verlaesslichkeitGrund(x: { eigene: Record<string, number>; hasAnchor: boolean; usedFallback: boolean; capped: boolean;
+export function verlaesslichkeitGrund(x: { kern?: string[]; eigene: Record<string, number>; hasAnchor: boolean; usedFallback: boolean; capped: boolean;
   gesperrt: string | null; phaseBegrenzt: string | null; fehlend: string[]; confidence: "hoch" | "mittel" | "niedrig" }): VerlaesslichkeitGrund {
   const keys = Object.keys(x.eigene), werte = keys.map((k) => x.eigene[k]), n = keys.length + (x.hasAnchor ? 1 : 0);
   const sp = spannePct(werte), r1 = (v: number | null) => v === null ? null : Math.round(v * 10) / 10;
@@ -1467,6 +1467,8 @@ export function verlaesslichkeitGrund(x: { eigene: Record<string, number>; hasAn
   const basis = { methode: FV_GRUND_METHOD, n_methoden: n, n_familien: nFam, spanne_pct: r1(sp), treiber: null, treiber_seite: null, spanne_ohne_treiber: null, fehlend: x.fehlend } as const;
   if (x.gesperrt) return { ...basis, ursache: "gesperrt", text: `Fair Value gesperrt: ${x.gesperrt}.` };
   if (x.usedFallback) return { ...basis, ursache: "rueckfall", text: `Keine Methode trägt, Rückfall auf Analystenziel oder Median${fehltText}.` };
+  if (x.kern && x.kern.length < FV_EIGENE_METHODEN_MIN) return { ...basis, ursache: "eigene_methoden",
+    text: `${x.kern.length ? `Nur eine eigene Methode zählt (${name(x.kern[0])})` : "Keine eigene Methode zählt, nur das Analystenziel"}; für „mittel“ sind mindestens ${FV_EIGENE_METHODEN_MIN} nötig${fehltText}.` };
   let treiber: string | null = null, ohne: number | null = null, seite: "tief" | "hoch" | null = null;
   if (sp !== null && sp > 35 && keys.length >= 2) {
     const med = median(werte)!;
@@ -1490,6 +1492,14 @@ export function verlaesslichkeitGrund(x: { eigene: Record<string, number>; hasAn
     text: `Methoden einig${sp !== null ? ` (Spanne ${Math.round(sp)} %)` : ""}, begrenzt durch ${x.capped ? "den Deckel des Fair Value (Abstand zum Kurs)" : x.phaseBegrenzt ? `die Unternehmensphase „${x.phaseBegrenzt}“` : "die Regeln der Stufe"}.` };
   return { ...basis, ursache: "einig", text: `${n} tragende Methoden, Spanne ${sp !== null ? Math.round(sp) : 0} %.` };
 }
+
+/** Mindestens zwei eigene Methoden mit Gewicht (fv_eigene_methoden_v1, seit 23.12.2026, Entscheidung des Nutzers, P49): Zählt im
+ *  Fair Value höchstens eine eigene Methode (ohne Analystenziel), ist die Stufe „niedrig“. Vorher galt eine Methode mit Anker als
+ *  „mittel“, weil eine einzelne Methode keine Spanne hat (OHB: Fair Value 224,97 mit, 94,64 ohne Kursgrenze). Anteilig gewichtete
+ *  Methoden zählen mit. Fair Value, Urteil und 12M-Ziel ändern sich nicht. Die Schwelle ist gesetzt, nicht kalibriert. */
+export const FV_EIGENE_METHODEN_METHOD = "fv_eigene_methoden_v1";
+export const FV_EIGENE_METHODEN_MIN = 2;
+export const eigeneKernmethoden = (core: Record<string, number>): string[] => Object.keys(core).filter((k) => k !== "analyst" && k !== "fallback" && core[k] > 0);
 
 export function fvVerlaesslichkeit(eigeneWerte: number[], hasAnchor: boolean, usedFallback: boolean, capped: boolean, familien?: number): { confidence: "hoch" | "mittel" | "niedrig"; reliable: boolean } {
   const nCore = eigeneWerte.length + (hasAnchor ? 1 : 0);
@@ -1740,6 +1750,10 @@ export function fairValue(
   const eigenMed = eigeneWerte.length ? median(eigeneWerte) : null;
   const analystAbstand = hasAnchor && eigenMed && core.analyst ? Math.round((core.analyst / eigenMed) * 100) / 100 : null;
   let { confidence, reliable } = fvVerlaesslichkeit(eigeneWerte, hasAnchor, usedFallback, capped, methodenFamilien(eigene).length);
+  // fv_eigene_methoden_v1: zu wenige eigene Methoden. Nur dieser Grund lässt das Gewicht im 12M-Ziel unverändert (unten).
+  const eigeneKern = eigeneKernmethoden(core), zuWenigEigene = !usedFallback && eigeneKern.length < FV_EIGENE_METHODEN_MIN;
+  const ohneEigeneRegel = reliable;
+  if (zuWenigEigene) { confidence = "niedrig"; reliable = false; }
   if (dataCheck.blocked) { confidence = "niedrig"; reliable = false; }
   if (ausfall?.offen) { confidence = "niedrig"; reliable = false; }
   if (tiefGrund) { confidence = "niedrig"; reliable = false; }
@@ -1748,8 +1762,8 @@ export function fairValue(
   // verlässlich, stetig abnehmend bis 0 bei KZ_FV_SPANNE_NULL; sonst 0. Vorher sprang der Teil bei 90 % Spanne zwischen
   // „Drittel-Weg zum Fair Value“ und Gewinn × KGV (67 Titel mit 81–99 % Spanne, Sprung im Median 24,5 % vom Kurs).
   const eigeneSpanne = eigeneWerte.length >= 2 && eigenMed ? ((Math.max(...eigeneWerte) - Math.min(...eigeneWerte)) / eigenMed) * 100 : null;
-  let zielFvGewicht = reliable ? 1 : 0;
-  if (!reliable && !usedFallback && !dataCheck.blocked && !ausfall?.offen && !tiefGrund && eigeneSpanne !== null && eigeneSpanne > KZ_FV_SPANNE_VOLL)
+  let zielFvGewicht = reliable || (zuWenigEigene && ohneEigeneRegel && !dataCheck.blocked && !ausfall?.offen && !tiefGrund) ? 1 : 0;
+  if (!reliable && !zuWenigEigene && !usedFallback && !dataCheck.blocked && !ausfall?.offen && !tiefGrund && eigeneSpanne !== null && eigeneSpanne > KZ_FV_SPANNE_VOLL)
     zielFvGewicht = Math.round(fvRampe(eigeneSpanne, KZ_FV_SPANNE_VOLL, KZ_FV_SPANNE_NULL) * 1000) / 1000;
 
   // Phasenregel nicht im Finanzmodell (seit 17.11.2026, Entscheidung des Nutzers): Bei Banken und Versicherern spiegelt
@@ -1759,7 +1773,7 @@ export function fairValue(
   // Titel nur wegen der Phase „niedrig“; bei 100 davon stimmen die eigenen Methoden überein.
   const phaseBegrenzt = preset !== 'financial' && PHASE_HOECHSTENS_MITTEL.includes(phase.id) && confidence === 'hoch' ? phase.label : null;
   if (phaseBegrenzt) confidence = 'mittel';
-  const verlaesslichkeitGrundWert = verlaesslichkeitGrund({ eigene: Object.fromEntries(eigene.map((k) => [k, core[k]])), hasAnchor, usedFallback, capped,
+  const verlaesslichkeitGrundWert = verlaesslichkeitGrund({ kern: eigeneKern, eigene: Object.fromEntries(eigene.map((k) => [k, core[k]])), hasAnchor, usedFallback, capped,
     gesperrt: dataCheck.blocked ? (dataCheck.issues ?? []).join("; ") || "Datenprüfung" : ausfall?.offen ? ausfall.grund : tiefGrund, phaseBegrenzt,
     fehlend: Object.keys(weights).filter((k) => k !== "analyst" && !eigene.includes(k)), confidence });
   return {
@@ -2085,6 +2099,7 @@ export function kursziel12m(fund: Fund, _preset: Playbook = "quality"): Kursziel
       konfidenzGruende.push(`Analystenziel ${pz(target)} zum Kurs, der Kurs liegt ${Math.round((1 - kurs / hi) * 100)} % unter dem 52-Wochen-Hoch: Das Ziel ist vermutlich noch nicht an den Kursrückgang angepasst (die Quelle nennt kein Datum).`);
     if (ankerG <= 0 && zielFund !== null) konfidenzGruende.push("Fair Value nicht verlässlich: Die fundamentale Schätzung rechnet über Gewinn × KGV statt über den Fair Value.");
     else if (ankerG < 1 && zielFund !== null) konfidenzGruende.push(`Fair Value eingeschränkt verlässlich (Methoden uneinig): Die fundamentale Schätzung stützt sich zu ${Math.round(ankerG * 100)} % auf den Weg zum Fair Value.`);
+    else if (anker?.reliable === false && zielFund !== null) konfidenzGruende.push("Der Fair Value hat höchstens eine eigene Methode und ist wenig verlässlich; die fundamentale Schätzung stützt sich trotzdem darauf.");
   }
   const upside = (ziel / kurs - 1) * 100;
   const vsAnalyst = target && target > 0 ? (ziel / target - 1) * 100 : null;

@@ -5,7 +5,7 @@
 // 1.463 JPY, Einzelanalyse rund 1.130 JPY). Live bleiben Kurs, Abstand zum Kurs, Scores und die übrigen Diagnosen.
 // Die Scannerzeile wird beim Lesen erneut geprüft: Methode, Notierung, ISIN, Währung, Alter, Wertebereiche und Nachrechnung
 // des Fair Value aus den Kernmethoden. Scheitert eine Prüfung, rechnet die App live und nennt den Grund.
-import {FV_STREUUNG_WARNUNG, type FairValueResult, type Kursziel12m} from './valuation';
+import {FV_EIGENE_METHODEN_MIN, FV_REGELN_VERSION, FV_STREUUNG_WARNUNG, eigeneKernmethoden, type FairValueResult, type Kursziel12m} from './valuation';
 
 function analystAbstandAus(core: Record<string, number>): number | null {
   const e = Object.entries(core).filter(([k]) => k !== 'analyst' && k !== 'fallback').map(([, v]) => v).sort((a, b) => a - b);
@@ -111,7 +111,11 @@ export function pruefeScannerStand(row: Row | null | undefined, fund: {ticker?: 
   if (zg !== undefined && zg !== null && !(typeof zg === 'number' && Number.isFinite(zg) && zg >= 0 && zg <= 1))
     return nein('Gewicht des Fair Value im 12M-Ziel außerhalb 0–1');
   if (typeof zg === 'number' && check.reliable && zg !== 1) return nein('Gewicht im 12M-Ziel widerspricht der Verlässlichkeit');
-  if (typeof zg === 'number' && !check.reliable && zg > 0 && !(typeof sp === 'number' && sp > 90))
+  // fv_eigene_methoden_v1 (seit 23.12.2026): Zählt höchstens eine eigene Methode, ist der Fair Value „niedrig“, sein Gewicht im
+  // 12M-Ziel bleibt aber 1. Ab dieser Regelversion ist „verlässlich“ mit so wenigen Methoden ein Widerspruch.
+  const wenigEigene = !check.fallback && eigeneKernmethoden(core).length < FV_EIGENE_METHODEN_MIN;
+  if (wenigEigene && check.reliable && row.fv_regeln === FV_REGELN_VERSION) return nein('Verlässlichkeit mit höchstens einer eigenen Methode');
+  if (typeof zg === 'number' && !check.reliable && zg > 0 && !(wenigEigene && zg === 1) && !(typeof sp === 'number' && sp > 90))
     return nein('Gewicht im 12M-Ziel ohne Spanne über 90 %');
   // Doppelte Prüfung: Fair Value aus Kernmethoden und Gewichten nachrechnen (gleicher Schnitt und Deckel wie fairValue).
   const ks = Object.keys(core), wsum = ks.reduce((s, k) => s + (weights[k] ?? STANDARD_GEWICHT), 0);

@@ -26,10 +26,12 @@ export function phaseInputs(raw:RoicRaw):Pick<Fund,'phase_history'|'capital_retu
  // Never combine a trend across explicitly different reporting currencies.
  const latestCurrency=inc.length?currency(inc[0]):null;
  for(const r of inc){if(seen.has(year(r)!))continue;seen.add(year(r)!);
-  const rev=num(r,'is_sales_revenue_turnover','is_sales_and_services_revenues'),op=num(r,'is_oper_income');
+  const rev=num(r,'is_sales_revenue_turnover','is_sales_and_services_revenues'),op=num(r,'is_oper_income'),ebitda=num(r,'ebitda');
   const compatible=currency(r)===latestCurrency;
   history.push({year:year(r)!,revenue:compatible?rev:null,netIncome:compatible?num(r,'is_net_income','net_income'):null,
-   operatingMargin:compatible&&rev!==null&&rev>0&&op!==null?op/rev:null});
+   operatingMargin:compatible&&rev!==null&&rev>0&&op!==null?op/rev:null,
+   discontinued:compatible?num(r,'is_discontinued_operations'):null,
+   daShare:compatible&&rev!==null&&rev>0&&op!==null&&ebitda!==null?(ebitda-op)/rev:null});
  }
  const out:Pick<Fund,'phase_history'|'capital_return_period'>={phase_history:history.reverse()};
  // Coverage needs explicit, matching date + currency; no positional joins.

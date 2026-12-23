@@ -1381,5 +1381,44 @@
     "sha256": "98c1a12151a7cf5c247f0f5c1af7f81a27399ca895b4e3ab9102f3dbc057eab9"
    }
   }
+ },
+ {
+  "listing_symbol": "SIX:ROP",
+  "ticker": "ROP.SW",
+  "currency": "CHF",
+  "isin": "CH1499059983",
+  "issuer_name": "Roche Holding Ltd",
+  "share_class": "Partizipationsschein",
+  "accepted_input_isins": [
+   "CH0012032113",
+   "CH1499059983"
+  ],
+  "accepted_input_names": [
+   "Roche Holding Ltd",
+   "Roche Holding AG"
+  ],
+  "reviewed_at": "2026-12-23",
+  "review_until": "2027-06-23",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:CH1499059983&wt=json&rows=100",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:CH0012032113&wt=json&rows=100",
+   "https://www.roche.com/investors/updates/inv-update-2026-03-16"
+  ],
+  "evidence": {
+   "CH1499059983": {
+    "cfi": "ESNUFB",
+    "name": "Roche Holding AG Partizipationsscheine  SF-,001",
+    "short_name": "ROCHE HLDG/BRPS NVTG CHF0.001",
+    "lei": "549300U41AUUVOAAOB37",
+    "sha256": "eb87ecca88e2f55b8d8f50780997b2e646ba77b8d588fa157a6c38e7e1013d3d"
+   },
+   "CH0012032113": {
+    "cfi": "ESVUFB",
+    "name": "Roche Holding AG Inhaber-Aktien SF 1",
+    "short_name": "ROCHE HLDG/BRSH CHF0.001",
+    "lei": "549300U41AUUVOAAOB37",
+    "sha256": "e331afed111247fc2d1e90227800e7c7d0ee1c5f4bc361cf2c913a2b38268f3d"
+   }
+  }
  }
 ]

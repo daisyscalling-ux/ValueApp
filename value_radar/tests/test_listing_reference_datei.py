@@ -3,7 +3,7 @@ import datetime as dt, json, os, sys, unittest
 from pathlib import Path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'risk_precompute'))
-from listing_reference import apply_reference, gleiche_notierung, korrigierte_isin
+from listing_reference import apply_reference, gleiche_notierung, hinterlegungsschein, korrigierte_isin
 from news_identity import valid_isin
 
 DATEI = Path(__file__).resolve().parents[1] / 'reviewed_listing_reference.json'
@@ -41,7 +41,7 @@ class Datei(unittest.TestCase):
         """P56 (23.12.2026): 22 Notierungen trugen die ISIN der anderen Aktienklasse."""
         heute = dt.date(2026, 12, 23)
         neu = [e for e in json.loads(DATEI.read_text(encoding='utf-8')) if e['reviewed_at'] == '2026-12-23']
-        self.assertEqual(len(neu), 22)
+        self.assertEqual(len(neu), 23)  # 22 Aktienklassen und der Partizipationsschein von Roche
         for e in neu:
             with self.subTest(e['listing_symbol']):
                 alt = next(i for i in e['accepted_input_isins'] if i != e['isin'])
@@ -63,6 +63,23 @@ class Datei(unittest.TestCase):
         self.assertFalse(gleiche_notierung('NASDAQ:GOOGL', 'US02079K3059', 'US02079K1079', h), 'andere Notierung')
         self.assertFalse(gleiche_notierung('NASDAQ:GOOG', 'US02079K3059', 'US0231351067', h), 'fremde ISIN')
         self.assertFalse(gleiche_notierung('NASDAQ:GOOG', 'US02079K3059', 'US02079K1079', dt.date(2027, 6, 24)), 'Prüfung abgelaufen')
+
+
+    def test_hinterlegungsscheine(self):
+        h = dt.date(2026, 12, 23)
+        liste = json.loads(DATEI.with_name('reviewed_depositary_isin.json').read_text(encoding='utf-8'))
+        self.assertEqual(len({e['listing_symbol'] for e in liste}), 8)
+        for e in liste:
+            with self.subTest(e['listing_symbol']):
+                z = {'listing_symbol': e['listing_symbol'], 'isin': e['home_isin'], 'currency': e['currency'], 'security_type': 'dr'}
+                self.assertEqual(hinterlegungsschein(z, e['listing_isin'], h)['isin'], e['listing_isin'])
+                self.assertTrue(all(q.startswith('https://') for q in e['sources']))
+                self.assertTrue(0 < (dt.date.fromisoformat(e['review_expires']) - dt.date.fromisoformat(e['reviewed_on'])).days <= 183)
+                self.assertTrue(all(len(b['sha256']) == 64 for b in e['evidence'].values()))
+                self.assertIsNone(hinterlegungsschein(z, e['listing_isin'], dt.date(2027, 6, 24)))
+        andere = {**liste[0], 'evidence': {k: {**b, 'lei': n} for n, (k, b) in enumerate(liste[0]['evidence'].items(), 1)}}
+        z = {'listing_symbol': 'NYSE:BP', 'isin': 'GB0007980591', 'currency': 'USD', 'security_type': 'dr'}
+        self.assertIsNone(hinterlegungsschein(z, 'US0556221044', h, [andere]), 'andere LEI')
 
 
 if __name__ == '__main__':

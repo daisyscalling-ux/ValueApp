@@ -14,6 +14,17 @@ METHOD = 'rule_ordinary_share_isin_v1'
 ISIN = re.compile(r'[A-Z]{2}[A-Z0-9]{9}[0-9]')
 
 
+KLASSEN = {'A', 'B', 'C', 'R'}   # stimmberechtigte Stammaktienklassen; Vorzug und Partizipationsschein bleiben offen
+
+
+def klasse_ok(row):
+    """Keine Sonderklasse, oder eine Stammaktienklasse aus einer geprueften ISIN-Korrektur mit Quelle (seit 23.12.2026, P56)."""
+    if row.get('share_class') in (None, '', 'common', 'ordinary'):
+        return True
+    return row.get('listing_reference_status') == 'applied' and row.get('share_class') in KLASSEN and \
+        any(str(q).startswith('https://') for q in row.get('listing_reference_sources') or [])
+
+
 def ordinary_basis(row, annual, quote_currency, quote_source_url, today=None):
     today = today or dt.datetime.now(dt.timezone.utc).date()
     symbol = row.get('listing_symbol') or row.get('ticker')
@@ -21,7 +32,7 @@ def ordinary_basis(row, annual, quote_currency, quote_source_url, today=None):
     report = (annual or {}).get('currency')
     if not symbol or row.get('security_type') not in ('stock', 'common_stock', 'common', 'equity'):
         return None
-    if row.get('share_class') not in (None, '', 'common', 'ordinary') or not ISIN.fullmatch(isin) or isin.startswith('US'):
+    if not klasse_ok(row) or not ISIN.fullmatch(isin) or isin.startswith('US'):
         return None
     if not report or not quote_currency or report == quote_currency or {report, quote_currency} == {'GBP', 'GBp'}:
         return None

@@ -1,0 +1,242 @@
+[
+ {
+  "listing_symbol": "NYSE:BP",
+  "ticker": "BP",
+  "currency": "USD",
+  "home_isin": "GB0007980591",
+  "listing_isin": "US0556221044",
+  "art": "ADR",
+  "reviewed_on": "2026-12-23",
+  "review_expires": "2027-06-23",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:US0556221044&wt=json&rows=100",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:GB0007980591&wt=json&rows=100"
+  ],
+  "evidence": {
+   "US0556221044": {
+    "cfi": "EDSXFR",
+    "name": "BP PLC (ADRs)",
+    "short_name": "BP P L C/S ADR",
+    "lei": "213800LH1BZH3DI6G760",
+    "sha256": "91d84ce1e307d6da57d35b1026b9a7ccf95f5531d3e43957c888201363731402"
+   },
+   "GB0007980591": {
+    "cfi": "ESVUFR",
+    "name": "BP PLC Registered Shares DL -,25",
+    "short_name": "BP/PAR VTG FPD 0.25",
+    "lei": "213800LH1BZH3DI6G760",
+    "sha256": "08677691b46ab1ea8134f20ecd140f7d5b920f12c8dd1247fd0f856a4d7dac24"
+   }
+  }
+ },
+ {
+  "listing_symbol": "NYSE:GSK",
+  "ticker": "GSK",
+  "currency": "USD",
+  "home_isin": "GB00BN7SWP63",
+  "listing_isin": "US37733W2044",
+  "art": "ADR",
+  "reviewed_on": "2026-12-23",
+  "review_expires": "2027-06-23",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:US37733W2044&wt=json&rows=100",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:GB00BN7SWP63&wt=json&rows=100"
+  ],
+  "evidence": {
+   "US37733W2044": {
+    "cfi": "EDSRDR",
+    "name": "GSK PLC (Spons. ADRs)",
+    "short_name": "GSK PLC/S ADR",
+    "lei": "5493000HZTVUYLO1D793",
+    "sha256": "be69e4ff92716489c4cd552a27ab4211b9400705dcde4b2f9ecbe292b9f123d0"
+   },
+   "GB00BN7SWP63": {
+    "cfi": "ESVUFR",
+    "name": "GSK PLC",
+    "short_name": "GSK/PAR VTG FPD 0.3125",
+    "lei": "5493000HZTVUYLO1D793",
+    "sha256": "0a8b63de5739930ce4b16ecea165fc2ac8f36182b1d322b6073f875d543a26f0"
+   }
+  }
+ },
+ {
+  "listing_symbol": "NYSE:HSBC",
+  "ticker": "HSBC",
+  "currency": "USD",
+  "home_isin": "GB0005405286",
+  "listing_isin": "US4042804066",
+  "art": "ADR",
+  "reviewed_on": "2026-12-23",
+  "review_expires": "2027-06-23",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:US4042804066&wt=json&rows=100",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:GB0005405286&wt=json&rows=100"
+  ],
+  "evidence": {
+   "US4042804066": {
+    "cfi": "EDSXFR",
+    "name": "HSBC Holdings PLC (ADR)",
+    "short_name": "HSBC HOLDINGS P/S ADR",
+    "lei": "MLU0ZO3ML4LN2LL2TL39",
+    "sha256": "2cb91a7a0044e43fd212b0722e82d3422fd4faa3d8040e56dc0eee7df69df723"
+   },
+   "GB0005405286": {
+    "cfi": "ESVUFR",
+    "name": "HSBC Holdings PLC Registered Shares DL -,50",
+    "short_name": "HSBC HLDG/PAR VTG FPD 0.5",
+    "lei": "MLU0ZO3ML4LN2LL2TL39",
+    "sha256": "1ef3d90ee8621e6c5eef5ed8eaa13d4b564a8839d520f57432267380e491fc2f"
+   }
+  }
+ },
+ {
+  "listing_symbol": "NYSE:RIO",
+  "ticker": "RIO",
+  "currency": "USD",
+  "home_isin": "GB0007188757",
+  "listing_isin": "US7672041008",
+  "art": "ADR",
+  "reviewed_on": "2026-12-23",
+  "review_expires": "2027-06-23",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:US7672041008&wt=json&rows=100",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:GB0007188757&wt=json&rows=100"
+  ],
+  "evidence": {
+   "US7672041008": {
+    "cfi": "EDSXFR",
+    "name": "RIO TINTO PLC Reg.Shares(Spons.ADRs)1/LS-,10",
+    "short_name": "RIO TINTO PLC/S ADR",
+    "lei": "213800YOEO5OQ72G2R82",
+    "sha256": "18cdb6f8521c7712e5394bd234baa17e8a7e23bfec02d41ceedf5115003d8b62"
+   },
+   "GB0007188757": {
+    "cfi": "ESVUFR",
+    "name": "Rio Tinto PLC",
+    "short_name": "RIO TINT/PAR VTG FPD 0.1",
+    "lei": "213800YOEO5OQ72G2R82",
+    "sha256": "6ac0b06f388d1fcb775e6c8ede37e989a845c16e7ad7308d32a125aae8da12ba"
+   }
+  }
+ },
+ {
+  "listing_symbol": "NYSE:UL",
+  "ticker": "UL",
+  "currency": "USD",
+  "home_isin": "GB00BVZK7T90",
+  "listing_isin": "US9047678035",
+  "art": "ADR",
+  "reviewed_on": "2026-12-23",
+  "review_expires": "2027-06-23",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:US9047678035&wt=json&rows=100",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:GB00BVZK7T90&wt=json&rows=100"
+  ],
+  "evidence": {
+   "US9047678035": {
+    "cfi": "EDSNFR",
+    "name": "Unilever PLC (ADR)",
+    "short_name": "UNILEVER PLC/S ADR",
+    "lei": "549300MKFYEKVRWML317",
+    "sha256": "3696c948166253e780b745db50b6e67c8a0d6859460931f29bec83958065296f"
+   },
+   "GB00BVZK7T90": {
+    "cfi": "ESVUFR",
+    "name": "Unilever PLC",
+    "short_name": "UNILEVER/PAR VTG FPD 0.035",
+    "lei": "549300MKFYEKVRWML317",
+    "sha256": "6544e32ede7c78b2b0af4851e58880771644ca5e5c17a9d875d6ae1af5f61ad0"
+   }
+  }
+ },
+ {
+  "listing_symbol": "NASDAQ:VOD",
+  "ticker": "VOD",
+  "currency": "USD",
+  "home_isin": "GB00BH4HKS39",
+  "listing_isin": "US92857W3088",
+  "art": "ADR",
+  "reviewed_on": "2026-12-23",
+  "review_expires": "2027-06-23",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:US92857W3088&wt=json&rows=100",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:GB00BH4HKS39&wt=json&rows=100"
+  ],
+  "evidence": {
+   "US92857W3088": {
+    "cfi": "EDSXFR",
+    "name": "Vodafone Group PLC R.Shs(Sp.ADRsN.)/10DL-,2095238",
+    "short_name": "VODAFONE GRP PL/S ADR",
+    "lei": "213800TB53ELEUKM7Q61",
+    "sha256": "cf86757acaf245162d45c971a5cbaabf553d22c1c77b5cb122bb82f76a690596"
+   },
+   "GB00BH4HKS39": {
+    "cfi": "ESVUFR",
+    "name": "Vodafone Group PLC",
+    "short_name": "VODE GROU/PAR VTG FPD 0.2095238",
+    "lei": "213800TB53ELEUKM7Q61",
+    "sha256": "1c0f85bb3301f1c5733203d88469e7961337d79de890c178d161f2c7cc2f4b1c"
+   }
+  }
+ },
+ {
+  "listing_symbol": "NYSE:WPP",
+  "ticker": "WPP",
+  "currency": "USD",
+  "home_isin": "JE00B8KF9B49",
+  "listing_isin": "US92937A1025",
+  "art": "ADR",
+  "reviewed_on": "2026-12-23",
+  "review_expires": "2027-06-23",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:US92937A1025&wt=json&rows=100",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:JE00B8KF9B49&wt=json&rows=100"
+  ],
+  "evidence": {
+   "US92937A1025": {
+    "cfi": "EDSXFR",
+    "name": "WPP PLC Reg. Shares (ADRs) 5/ LS -,10",
+    "short_name": "WPP PLC NEW/ADR",
+    "lei": "549300LSGBXPYHXGDT93",
+    "sha256": "8e5ff737deeb8144cc52bcc8b740ac8e8eae2acf28231ef6dbc44ea2ff3e0950"
+   },
+   "JE00B8KF9B49": {
+    "cfi": "ESVUFR",
+    "name": "WPP PLC",
+    "short_name": "WPP/PAR VTG FPD 0.1",
+    "lei": "549300LSGBXPYHXGDT93",
+    "sha256": "a2afe1dc24080b8ecfb605b62da923f60f3d31f19793943b616a7ab82a6ff7f6"
+   }
+  }
+ },
+ {
+  "listing_symbol": "NASDAQ:ASML",
+  "ticker": "ASML",
+  "currency": "USD",
+  "home_isin": "NL0010273215",
+  "listing_isin": "USN070592100",
+  "art": "New York Registry Share",
+  "reviewed_on": "2026-12-23",
+  "review_expires": "2027-06-23",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:USN070592100&wt=json&rows=100",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:NL0010273215&wt=json&rows=100"
+  ],
+  "evidence": {
+   "USN070592100": {
+    "cfi": "EDSXFR",
+    "name": "ASML Holding N.V. Aand.aan toon.(N.Y.Reg.)EO-,09",
+    "short_name": "ASML HLDG N V/ADR",
+    "lei": "724500Y6DUVHQD6OXN27",
+    "sha256": "0186e2f244d88e85799f71b4f04c7c20a775573010e842724a4d68d8c3d785df"
+   },
+   "NL0010273215": {
+    "cfi": "ESVUFN",
+    "name": "ASML Holding N.V.",
+    "short_name": "ASML HOLDING N./SH VTG FPD",
+    "lei": "724500Y6DUVHQD6OXN27",
+    "sha256": "eb1521fc3e6f0853b953141851207ee09a1377d83acd25b1498faebf915342e4"
+   }
+  }
+ }
+]

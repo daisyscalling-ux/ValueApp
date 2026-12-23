@@ -300,3 +300,7 @@ Die Unternehmensphase hängt nicht mehr von der Datenquelle ab (`phase_reihe_v1`
 ## Neue Kennung bewertung_26_12_2026 (23.12.2026, P50)
 
 Verkaufte Sparten: „Rückgang“ nur noch, wenn auch der fortgeführte Gewinn fällt (`rueckgang_fortgefuehrt_v1`), und EBITDA offen bei nachgewiesener Abschreibung auf eine aufgegebene Sparte (`ebitda_sparte_v1`). Im Probelauf ändern sich 3 Fair Values und 1 Urteil (DSFIR.AS → „Daten prüfen“).
+
+## Neue Kennung bewertung_27_12_2026 (23.12.2026, P51)
+
+Einmalgewinne werden auch am bereinigten Ist desselben Geschäftsjahres erkannt (`sondereffekt_vorjahr_v1`). Im Probelauf ändern sich 8 Fair Values und 3 Urteile.

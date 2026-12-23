@@ -276,6 +276,11 @@ export function bundleLight(raw: RoicRaw): Fund & Record<string, unknown> {
   const bilanzNeu = bilanz.filter((z) => endeVon(z)).sort((a, b) => String(endeVon(b)).localeCompare(String(endeVon(a))))[0] ?? null;
   out._roic_bilanz_net_debt = bilanzNeu ? num(gval(bilanzNeu, "net_debt")) : null;
 
+  // Buchwert je Aktie (seit 23.12.2026, P54): Eigenkapital ÷ Aktienzahl derselben Jahresbilanz, wie die Pipeline (roic.py). Vorher
+  // fehlte er in der App, wenn keine Ergänzungsdatei griff (208 Titel am 20.12.), und die Live-Rechnung wich vom Scanner ab.
+  const ek = bilanzNeu ? num(gval(bilanzNeu, "bs_total_equity")) : null, bilanzAktien = bilanzNeu ? num(gval(bilanzNeu, "bs_sh_out")) : null;
+  if (ek && bilanzAktien && bilanzAktien > 0) out.book_value_ps = ek / bilanzAktien;
+
   // shares_out: bevorzugt die echte Aktienzahl aus den multiples (bs_sh_out),
   // sonst aus market_cap/price ableiten. bs_sh_out ist genauer als der
   // Quotient (der die diluted shares verfehlt).

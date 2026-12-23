@@ -3,6 +3,7 @@
 // Änderung an Werten. Der Runner (Phase 2) ruft qaChecks je Titel auf und fasst über das Universum zusammen.
 import {szenarioMatrix,FAIR_VALUE_MAX_MULT,FAIR_VALUE_MIN_MULT,fairesKgvTeile,investitionsanteil,epsBasis,type Fund,type FairValueResult,wirksamesGewicht} from './valuation';
 import {BLOCK_WEIGHTS} from './risk-construct';
+import {schutzAnwenden} from './fv-schutz';
 export const QA_METHOD='qa_einzelanalyse_v1';
 export type QaStatus='ok'|'offen'|'auffaellig'|'fehler';
 export type QaBefund={id:string;status:QaStatus;titel:string;detail:string;wert?:number|string|null;erwartet?:number|string|null};
@@ -88,7 +89,9 @@ export function qaChecks(input:QaInput):QaBefund[]{
   if(fv.fair_value===null)add('F5','offen','Kein Fair Value');else if(!keys.length)add('F5','fehler','Fair Value ohne Kernmethode');
   else{const ws=keys.reduce((s,k)=>s+(w[k]??0.15),0);let e=keys.reduce((s,k)=>s+core[k]*(w[k]??0.15),0)/ws;
    if(fin(price)){if(e>price*FAIR_VALUE_MAX_MULT)e=price*FAIR_VALUE_MAX_MULT;else if(e<price*FAIR_VALUE_MIN_MULT)e=price*FAIR_VALUE_MIN_MULT}
-   add('F5',Math.abs(fv.fair_value-e)>Math.max(0.011,fv.fair_value*L.formelToleranz)?'fehler':'ok','',fv.fair_value,r2(e))}}
+   // Seit 23.12.2026: Schutzregeln wie beim Scannerstand nachrechnen (fv-schutz.ts), der Befund nennt die Regel.
+   const s=schutzAnwenden(e,fin(price)?price:null,fv.zyklus_mitte,fv.korrektur_schutz,fv.playbook,keys);if(s.wert!==null)e=s.wert;
+   add('F5',s.grund||Math.abs(fv.fair_value-e)>Math.max(0.011,fv.fair_value*L.formelToleranz)?'fehler':'ok',s.grund??(s.regeln.length?`Schutzregel: ${s.regeln.join(', ')}`:''),fv.fair_value,r2(e))}}
  // F6 DCF-Annahmen
  {const tg=fv.terminal_growth as Rec|undefined,rf=fv.risk_free as Rec|undefined;const prob:string[]=[];
   if(tg&&!(tg.value>=0&&tg.value<=0.025))prob.push(`Endwachstum ${tg.value}`);if(rf&&!(rf.value>=-0.01&&rf.value<=0.15))prob.push(`Zins ${rf.value}`);

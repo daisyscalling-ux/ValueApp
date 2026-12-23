@@ -6,6 +6,7 @@
 // Die Scannerzeile wird beim Lesen erneut geprüft: Methode, Notierung, ISIN, Währung, Alter, Wertebereiche und Nachrechnung
 // des Fair Value aus den Kernmethoden. Scheitert eine Prüfung, rechnet die App live und nennt den Grund.
 import {FV_EIGENE_METHODEN_MIN, FV_REGELN_VERSION, FV_STREUUNG_WARNUNG, eigeneKernmethoden, type FairValueResult, type Kursziel12m} from './valuation';
+import {schutzAnwenden} from './fv-schutz';
 
 function analystAbstandAus(core: Record<string, number>): number | null {
   const e = Object.entries(core).filter(([k]) => k !== 'analyst' && k !== 'fallback').map(([, v]) => v).sort((a, b) => a - b);
@@ -48,6 +49,8 @@ export interface ScannerStand {
   kauf_urteil: string; zeit: string;
   /** Faktor Scanner-Einheit → Einheit der Einzelanalyse (1, oder 100 bei Pfund → Pence). */
   einheit: number;
+  /** Schutzregeln des Scannerlaufs (Beträge in Scanner-Einheit); fehlendes Feld: ältere Zeile, dann gilt die Live-Anzeige. */
+  schutz: {fv_zyklus_mitte?: Row | null; fv_korrektur_schutz?: Row | null; fv_rueckgang_schutz?: Row | null};
 }
 export type StandHerkunft = {quelle: 'scanner'; zeit: string} | {quelle: 'live'; grund: string};
 
@@ -122,6 +125,10 @@ export function pruefeScannerStand(row: Row | null | undefined, fund: {ticker?: 
   if (!(wsum > 0)) return nein('Gewichte der Scannerzeile ergeben null');
   let nach = ks.reduce((s, k) => s + core[k] * (weights[k] ?? STANDARD_GEWICHT), 0) / wsum;
   nach = Math.min(Math.max(nach, DECKEL_MIN * price), DECKEL_MAX * price);
+  // Seit 23.12.2026 (fv_schutz_nachrechnung_v1): Greift eine Schutzregel, gilt der geprüfte Vergleichswert statt des Schnitts.
+  const schutz = schutzAnwenden(nach, price, row.fv_zyklus_mitte, row.fv_korrektur_schutz, row.playbook, ks);
+  if (schutz.wert === null) return nein(`Schutzregel der Scannerzeile ungültig: ${schutz.grund}`);
+  nach = schutz.wert;
   if (Math.abs(nach / fv - 1) > SCANNER_FV_TOLERANZ && Math.abs(nach - fv) > 0.01)
     return nein(`Fair Value der Scannerzeile lässt sich nicht nachrechnen (${r2(fv)} gegen ${r2(nach)})`);
   const tg = diag.target, opt = (v: unknown) => (positiv(v) ? v : null);
@@ -131,6 +138,7 @@ export function pruefeScannerStand(row: Row | null | undefined, fund: {ticker?: 
     ziel_fv_gewicht: typeof zg === 'number' ? zg : null, eigene_spanne: typeof sp === 'number' && Number.isFinite(sp) ? sp : null,
     ziel_teile: tg && typeof tg === 'object' ? {fundamental: opt(tg.fundamental), analyst: opt(tg.analyst), momentum: opt(tg.momentum), eps: opt(tg.eps), kgv: opt(tg.kgv)} : null,
     kauf_urteil: row.kauf_urteil, zeit: String(row.export_observed_at), einheit,
+    schutz: Object.fromEntries(['fv_zyklus_mitte', 'fv_korrektur_schutz', 'fv_rueckgang_schutz'].filter((k) => k in row).map((k) => [k, row[k] ?? null])),
   }};
 }
 
@@ -150,15 +158,23 @@ export function fvAusScannerStand(live: FairValueResult, s: ScannerStand, faktor
     grund: 'nicht im Kern des Scannerlaufs (außerhalb des Kursbands oder mehr als Faktor 2 vom Median)',
   };
   const wsum = Object.keys(s.core).reduce((x, k) => x + (s.weights[k] ?? STANDARD_GEWICHT), 0);
+  // Anteile am gewichteten Schnitt (Summe 1), auch wenn Deckel oder Schutzregel einen anderen Fair Value ergeben.
+  const schnitt = Object.entries(core).reduce((x, [k, v]) => x + v * (s.weights[k] ?? STANDARD_GEWICHT), 0) / wsum;
   const nachHerkunft: Record<string, number> = {};
   for (const [k, v] of Object.entries(core)) {
     const h = herkunft[k] ?? 'unbekannt';
-    nachHerkunft[h] = (nachHerkunft[h] ?? 0) + v * (s.weights[k] ?? STANDARD_GEWICHT) / wsum / fv;
+    nachHerkunft[h] = (nachHerkunft[h] ?? 0) + v * (s.weights[k] ?? STANDARD_GEWICHT) / wsum / schnitt;
   }
   const naechste = Object.entries(core).sort((a, b) => Math.abs(a[1] - fv) - Math.abs(b[1] - fv)).slice(0, 3);
   const capped = Math.abs(s.fair_value / (DECKEL_MIN * s.price) - 1) < 0.005 || Math.abs(s.fair_value / (DECKEL_MAX * s.price) - 1) < 0.005;
+  // Schutzregeln aus demselben Lauf wie der Fair Value; Beträge in der Anzeigewährung.
+  const betraege = (o: Row | null | undefined, felder: string[]) => o ? {...o, ...Object.fromEntries(felder.filter((k) => zahl(o[k])).map((k) => [k, sk(o[k])]))} : null;
+  const schutz: Partial<FairValueResult> = {};
+  if ('fv_zyklus_mitte' in s.schutz) schutz.zyklus_mitte = betraege(s.schutz.fv_zyklus_mitte, ['fv_ohne', 'ebitda_gemeldet', 'ebitda_mitte']) as FairValueResult['zyklus_mitte'];
+  if ('fv_korrektur_schutz' in s.schutz) schutz.korrektur_schutz = betraege(s.schutz.fv_korrektur_schutz, ['fv_ohne']) as FairValueResult['korrektur_schutz'];
+  if ('fv_rueckgang_schutz' in s.schutz) schutz.rueckgang_schutz = betraege(s.schutz.fv_rueckgang_schutz, ['fv_rueckgang', 'fv_ohne']) as FairValueResult['rueckgang_schutz'];
   return {
-    ...live,
+    ...live, ...schutz,
     // Seit 29.11.2026 speichert der Scanner die wirksamen Gewichte (fv_stetig_v1); ältere Zeilen die geplanten (gleiche Rechnung).
     method_weights: live.method_weights, wirksame_gewichte: {...s.weights}, core_methods: core, used_fallback: s.fallback,
     methoden_streuung: streuungAus(s.values), streuung_warnung: (streuungAus(s.values) ?? 0) >= FV_STREUUNG_WARNUNG,

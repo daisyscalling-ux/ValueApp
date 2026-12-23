@@ -87,6 +87,8 @@ Die Zahlen enthalten auch die Szenariokorrektur aus Konstrukt 0.18 (`RISIKOSCORE
 
 Die Messreihe beginnt mit dem ersten Stand, dessen Zeilen alle Konstrukt 0.18 oder neuer tragen (`AB_KONSTRUKT`, `auswertbar`). Die Stände vom 21. bis 23.12.2026 bleiben unverändert gespeichert, zählen aber nicht. Die Fenster verschieben sich dadurch um wenige Handelstage. Die Tabellen im Abschnitt „Probelauf (21.12.2026)“ zeigen den alten Stand.
 
+Konstrukt 0.19 (23.12.2026) ändert den Score bei 3 Titeln um höchstens 4 Punkte (Bruttomargen-Trend offen bei Marge über 100 %). Die Messreihe läuft weiter.
+
 ## Auswertung (folgt, eigener PR)
 
 Sobald Fenster reif sind (21 Handelstage etwa ab Ende Januar 2027, 63 Handelstage etwa ab Ende März 2027):

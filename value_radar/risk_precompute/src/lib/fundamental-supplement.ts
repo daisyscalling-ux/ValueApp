@@ -426,6 +426,7 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  */
 export const FORWARD_METHOD='consensus_ntm_blend_v1';
 export const ESTIMATE_SOURCE_METHOD='consensus_0y_1y_v1';
+export const VORJAHR_TAGE_MIN=330, VORJAHR_TAGE_MAX=400;
 export const FORWARD_MIN_ANALYSTS=3, FORWARD_MAX_FACTOR=2, ESTIMATE_MAX_AGE_DAYS=7, FORWARD_BASIS_TOLERANCE=0.25, FORWARD_MAX_GROWTH=3;
 /**
  * Gewinnbasis der letzten vier Quartale (konsens_quartalsbasis_v1, seit 14.12.2026, Entscheidung des Nutzers).
@@ -615,7 +616,11 @@ export function applyForwardEstimate(f:Row,s:Row|null|undefined,now=Date.now(),s
    hinweis:`Bereinigte Gewinnbasis: In den letzten vier Quartalen (bis ${qb.quartale[0]}) liegt das Analysten-Ist beim ${zahl(qb.verhaeltnis)}-Fachen des berichteten Gewinns. Forward-KGV und PEG wirken dadurch günstiger als der berichtete Gewinn; zählt nicht in die Bewertung`+ableitungText(qb)};
  }
  f.eps_forward=value;f.eps_forward_method=FORWARD_METHOD;f.eps_forward_status=null;f.eps_forward_check=check;
- f.eps_forward_estimate={check,year_ago_eps:ya,weight_0y:Math.round(w0*1000)/1000,avg_0y:p0.avg,avg_1y:p1.avg,analysts_0y:p0.analysts,analysts_1y:p1.analysts,currency:e.currency,as_of:e.as_of,fiscal_end_0y:p0.fiscal_end,source_url:e.source_url};
+ // Bereinigtes Ist ÷ berichtetes EPS (sondereffekt_vorjahr_v1, P51): einheitenfrei, nur wenn das Vorjahr der Schätzung nachweislich der
+ // übernommene Jahresabschluss ist (laufendes Jahr endet VORJAHR_TAGE_MIN bis _MAX Tage später). Genutzt in valuation.ts epsBasis.
+ const vorjahrTage=(Date.parse(p0.fiscal_end)-Date.parse(f.supplement_annual_end))/86400000;
+ const istVerhaeltnis=ya!==null&&f.annual_supplement_applied===true&&vorjahrTage>=VORJAHR_TAGE_MIN&&vorjahrTage<=VORJAHR_TAGE_MAX?ya/t:null;
+ f.eps_forward_estimate={check,year_ago_eps:ya,ist_verhaeltnis:istVerhaeltnis,ist_periode:istVerhaeltnis===null?null:f.supplement_annual_end,weight_0y:Math.round(w0*1000)/1000,avg_0y:p0.avg,avg_1y:p1.avg,analysts_0y:p0.analysts,analysts_1y:p1.analysts,currency:e.currency,as_of:e.as_of,fiscal_end_0y:p0.fiscal_end,source_url:e.source_url};
  f.eps_forward_source=`Analystenkonsens 12 Monate (${e.source}; ${Math.round(w0*100)} % laufendes, ${100-Math.round(w0*100)} % nächstes Geschäftsjahr; ${p0.analysts}/${p1.analysts} Analysten; Stand ${String(e.as_of).slice(0,10)}`+(check==='faktor_2'?')':check==='quartale_gleiche_basis'?`; über Faktor 2 zum Jahres-EPS, letzte vier Quartale gleiche Gewinnbasis, höchstens ×${FORWARD_MAX_GROWTH} des Quartals-Ist)`:`; über Faktor 2 zum berichteten EPS, gleiche Gewinnbasis wie das Vorjahres-Ist, höchstens ×${FORWARD_MAX_GROWTH})`);
 }
 

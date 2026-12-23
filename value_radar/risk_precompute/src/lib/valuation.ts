@@ -255,7 +255,7 @@ export function dataCyclical(fund: Fund): boolean {
 // 21.12.2026: bewertung_21_12_2026 (roic_quartal_eps_v1: ROIC füllt genau ein fehlendes Quartal in der Prüfung der Konsensbasis, P41).
 // 22.12.2026: bewertung_22_12_2026 (jahrestausch_edinet_v1: vertauschte Geschäftsjahre bei 7011, 8697 und 8630, P47).
 // 23.12.2026: bewertung_23_12_2026 (roic_abschluss_v1: ROIC-Abschluss für Geschäftsjahre, die Yahoo nicht liefert, P36).
-export const FV_REGELN_VERSION = "bewertung_26_12_2026";
+export const FV_REGELN_VERSION = "bewertung_27_12_2026";
 export const ZYKLUS_MITTE_METHODE = "zyklus_mitte_v1", ZYKLUS_REIHE_METHODE = "zyklus_jahresreihe_v1";
 /** Höchstens so viele Jahre im Schnitt, mindestens ZM_MIN_JAHRE; jüngstes Jahr höchstens ZM_MAX_ALTER Jahre alt. */
 export const ZM_JAHRE = 5, ZM_MIN_JAHRE = 4, ZM_MAX_ALTER = 2;
@@ -443,7 +443,7 @@ export function fcfBasis(fund: Fund, conversion?: number | null): FcfBasis {
   // (epsBasis), wird auch der Jahresüberschuss der normalisierten Basis im selben Verhältnis gekürzt (Konsens ÷ berichtet).
   // Vorher enthielt der DCF den Sondereffekt weiter (Comcast: Fair Value 3x Kurs, "kauf").
   const eb = epsBasis(fund);
-  const faktor = eb.source === "consensus" && fund.eps_trailing && fund.eps_trailing > 0 && eb.eps && eb.eps > 0 ? eb.eps / fund.eps_trailing : null;
+  const faktor = eb.source !== "reported" && fund.eps_trailing && fund.eps_trailing > 0 && eb.eps && eb.eps > 0 ? eb.eps / fund.eps_trailing : null;
   const ni = fund.net_income != null && faktor !== null ? fund.net_income * faktor : fund.net_income ?? null;
   // Gepruefte mehrjaehrige Conversion <= 0: freier Cashflow ueber 3-5 Jahre in Summe nicht positiv -> DCF offen,
   // kein Rueckfall auf einen einzelnen besseren Jahreswert (cash-conversion.ts, seit 13.11.2026).
@@ -727,11 +727,21 @@ function sectorAnchor(fund: Fund, table: Record<string, number>): number {
  *  3,52 Konsens; Fair Value 2,4x Kurs) und die Methoden rechnen mit dem kleineren Konsens-EPS. Ohne geprüften Konsens bleibt
  *  das berichtete EPS. Gekennzeichnet über epsBasis().source. */
 export const ONE_OFF_EPS_FACTOR = 1.4;
-export function epsBasis(fund: Fund): { eps: number | null; source: "reported" | "consensus"; note: string | null } {
+/** Zweiter Nachweis (sondereffekt_vorjahr_v1, seit 23.12.2026, P51, Entscheidung des Nutzers): Das berichtete EPS liegt mehr als
+ *  ONE_OFF_EPS_FACTOR über dem bereinigten Ist der Analysten für dasselbe Geschäftsjahr (Solventum 8,88 gegen 6,11: Gewinn aus
+ *  Spartenverkauf). Der Vergleich mit dem Konsens allein übersah das, weil dieser schon das Wachstum enthält. Der Konsens muss ebenfalls
+ *  unter dem berichteten EPS liegen, sonst ist eher das Vorjahr der Quelle falsch (Ciena). Es gilt der kleinere Wert. */
+export const SONDEREFFEKT_VORJAHR_METHOD = "sondereffekt_vorjahr_v1";
+export function epsBasis(fund: Fund): { eps: number | null; source: "reported" | "consensus" | "adjusted"; note: string | null } {
   const t = fund.eps_trailing ?? null, f = fund.eps_forward ?? null;
   const verified = (fund as Record<string, unknown>).eps_forward_method === FORWARD_METHOD;
   if (t !== null && t > 0 && verified && f !== null && f > 0 && t > ONE_OFF_EPS_FACTOR * f) {
     return { eps: f, source: "consensus", note: `Sondereffekt vermutet: berichtetes EPS ${t.toFixed(2)} liegt mehr als ${ONE_OFF_EPS_FACTOR.toLocaleString("de-DE")}-fach über dem geprüften Konsens ${f.toFixed(2)}; Kurs-Gewinn-Methoden und die Gewinnbasis des DCF rechnen mit dem Konsens.` };
+  }
+  const est = (fund as Record<string, any>).eps_forward_estimate, q = est?.ist_verhaeltnis;
+  if (t !== null && t > 0 && verified && f !== null && f > 0 && f < t && typeof q === "number" && Number.isFinite(q) && q > 0 && q * ONE_OFF_EPS_FACTOR < 1) {
+    const ist = t * q, eps = Math.min(ist, f), z = (x: number) => x.toFixed(2).replace(".", ",");
+    return { eps, source: "adjusted", note: `Sondereffekt vermutet: berichtetes EPS ${z(t)} liegt mehr als ${ONE_OFF_EPS_FACTOR.toLocaleString("de-DE")}-fach über dem bereinigten Ist der Analysten ${z(ist)} für dasselbe Geschäftsjahr (bis ${est.ist_periode}); Kurs-Gewinn-Methoden und die Gewinnbasis des DCF rechnen mit ${eps < ist ? `dem kleineren Konsens ${z(eps)}` : "dem bereinigten Ist"}.` };
   }
   return { eps: t, source: "reported", note: null };
 }
@@ -1357,7 +1367,7 @@ export interface FairValueResult {
   /** Risikoloser Zins der Kapitalkosten (riskFree). */
   risk_free: RiskFree;
   /** Gewinnbasis der Kurs-Gewinn-Methoden (epsBasis). */
-  eps_basis: { source: "reported" | "consensus"; note: string | null };
+  eps_basis: { source: "reported" | "consensus" | "adjusted"; note: string | null };
   /** Investitionsanteil der bereinigten EKR (investitionsanteil, seit 22.11.2026). */
   capex_share: Investitionsanteil;
   verworfen: Record<string, { wert: number; vs_kurs: number | null; grund: string }>;

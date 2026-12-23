@@ -3325,3 +3325,46 @@ Der zweite Beleg ist nötig, weil bei Up-C-Firmen (TKO, Carvana) das ausgewiesen
 - Die Aktienbasis wirkt erst nach dem nächsten Abruf je Titel in `fundamentals-daily`.
 
 **Verzerrung:** Der alte Buchwert ließ Firmen mit mehreren Gattungen zu billig aussehen (KBV zu niedrig). Die Korrektur senkt ihn bei allen 67 Titeln. Ohne ROIC-Beleg bleibt der alte Wert stehen; solche Titel können weiter zu günstig wirken.
+
+## EBITDA einheitlich von ROIC (ebitda_roic_v1, P58, 23.12.2026, Entscheidung des Nutzers „ROIC für alle“)
+
+**Befund:** Zwei Definitionen von EBITDA waren gemischt.
+
+| Quelle | Rechnung | Nachgerechnet | Titel bisher |
+|---|---|---:|---:|
+| Yahoo-Abschluss | Vorsteuergewinn + Zinsaufwand + Abschreibungen, also mit Beteiligungs- und Einmalerträgen | 680 von 714 | 723 |
+| ROIC | operatives Ergebnis + Abschreibungen, teils weitere Posten | 662 von 1.129 | 498 |
+
+Vergleichsfirmen mischten dadurch beide Definitionen. Bei zyklischen Firmen stand die Yahoo-Marge von heute gegen eine Margenreihe von ROIC. Prosus hatte 12,9 Mrd. USD EBITDA bei Yahoo und 0,35 Mrd. USD bei ROIC.
+
+**Regel** (`ebitdaAusRoic` in `fundamental-supplement.ts`): Das EBITDA des Abschlusses wird durch das der ROIC-Zeile ersetzt, wenn alles zutrifft:
+- gleiches Geschäftsjahr (Stichtage höchstens 35 Tage auseinander),
+- bekannte Währung, dieselbe Umrechnung wie beim Abschluss,
+- ROIC-EBITDA nicht kleiner als das operative Ergebnis des Abschlusses (Toleranz 0,1 %). Sonst ist der Wert nicht plausibel, zum Beispiel Moncler mit 338 bei 913 Mio. EUR EBIT.
+
+Sonst bleibt der Wert des Abschlusses. EBITDA-Marge, Schuldenquote und EV/EBITDA folgen dem neuen Wert; das operative Ergebnis bleibt unverändert. Kennzeichnung: `ebitda_basis` in der Scannerzeile, ab 20 % Abstand ein Satz in der App.
+
+**Gemessene Varianten (Probelauf 23.12.2026, 1.342 Titel, Stand nach P57):**
+
+| Variante | Fair Values | über 10 % | Urteile |
+|---|---:|---:|---:|
+| **A: ROIC für alle (gewählt)** | 641 | 36 | 18 |
+| B: ROIC nur ab 20 % Abstand | 156 | 18 | 9 |
+| C: operatives Ergebnis + Abschreibungen selbst gerechnet | 875 | 78 | 23 |
+
+B lässt die Mischung bestehen. C passt nicht zur Margenreihe von ROIC. Bei A greift die Regel bei 684 Titeln, davon 91 mit mindestens 20 % Abstand. 253 Fair Values sinken, 387 steigen, einer wird offen; die mittlere Änderung (Median) beträgt 0,07 %.
+
+| Urteil | Titel |
+|---|---|
+| → kauf | 7269.T, EDV.L |
+| kauf → beobachten | GSK |
+| meiden → beobachten | 1963.T, 6762.T, 7741.T, BP, CAST.ST, SBMO.AS, SHELL.AS |
+| beobachten → meiden | 5233.T, 9984.T, ENI.MI, FR.PA, OMV.VI, TEG.DE, VNA.DE |
+| meiden → Daten prüfen | PRX.AS (nur noch DCF und Analystenziel, Fair Value offen) |
+
+**Grenzen:**
+- Bei 41 % der Titel lässt sich die ROIC-Rechnung nicht auf 2 % nachbilden. ROIC zieht dort weitere Posten ein, zum Beispiel Wertminderungen.
+- Titel mit unplausiblem oder fehlendem ROIC-Wert behalten das Yahoo-EBITDA.
+- Fällt EV/EBITDA weg, weil das operative EBITDA negativ oder sehr klein ist, bleibt mitunter nur das Analystenziel: Nebius 47,31 → 218,27, SoftBank 4.598 → 6.691. Beide stehen auf „meiden“. Das betrifft schon vorher 41 Titel und wird als P59 behandelt.
+
+**Verzerrung:** Yahoo ließ Firmen mit hohen Beteiligungserträgen zu günstig aussehen. Mit ROIC ist es umgekehrt: Der Unternehmenswert enthält die Beteiligungen, das EBITDA nicht mehr. Holdings wie Prosus oder Mitsubishi wirken bei EV/EBITDA deshalb eher zu teuer.

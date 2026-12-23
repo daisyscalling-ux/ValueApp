@@ -661,6 +661,54 @@ Für Japan offen bleiben: `bau_eu`, alle Branchen-Produktionen (`ip_eu_kfz`, `_e
 - Japanische Titel bekommen jetzt fast dieselbe Abdeckung wie US-Titel. Die restliche Lücke betrifft Branchen mit
   Kfz-, Elektronik- und Maschinenreihen. Kontext ohne Score-Beitrag.
 
+## Mehr Treiber je Firma (P55, 23.12.2026)
+
+**Anlass:** Wunsch des Nutzers, bei Meta standen nur zwei Punkte. Bestand: 91 Titel ohne Treiber, 546 mit einem, 581 mit
+zwei, 124 mit drei.
+
+**Entscheidung des Nutzers (23.12.2026): „Vorschlag umsetzen“.** Weiter höchstens drei Treiber je Branche (Grenze der
+Regression: Markt, Dollar und drei Treiber).
+
+| Änderung | Branchen | Gruppentest (t in erwarteter Richtung) |
+|---|---|---|
+| Rendite 10 Jahre, + | Major banks, Regional banks, Banks - Regional | große Banken EU 4,2, JP 5,7, US 0,5; regionale EU 2,4, JP 5,0, US −0,1 |
+| Rendite 10 Jahre, − | Medical specialties | EU 1,9, US 3,3, JP 1,9 |
+| Rendite 10 Jahre, − | Pharmaceuticals: major | EU 0,8, US 2,2, JP 3,6 |
+| Rendite 10 Jahre, − | Household/Personal care | EU 2,6, US 1,9 |
+| Rendite 10 Jahre, − | Beverages: non-alcoholic | US 3,6 |
+| Rendite 10 Jahre, − | Food: specialty/candy | EU 1,3, US 2,5, JP 1,4 |
+| Rendite 10 Jahre, − (Annahme, schwach) | Internet software/Services | EU 1,7, US 0,2, JP 1,4 |
+| Rendite 10 Jahre, − (Annahme, schwach) | Packaged software | EU 1,1, US 0,5, JP 2,5 |
+| Rendite 10 Jahre, − (Annahme, schwach) | Data processing services | US 2,0 |
+| Öl, − | Household/Personal care | EU 2,7, US 2,6 |
+| Verbrauchervertrauen, + | Homebuilding | EU 1,4, US 0,7, JP 2,9 |
+| Öl von − auf **+** | Oil refining/Marketing | EU 4,6, US 3,9 |
+
+Gruppentest: mittlere Monatsrendite der Titel einer Branche und Region gegen Markt, Dollar und den Kandidaten, ab 3 Titeln.
+
+- **Eigener Fehler, behoben:** Bei Raffinerien stand Öl als Belastung. Die Kurse zeigen in beiden Regionen das Gegenteil.
+- **Eigene Investitionen:** Für MSFT, GOOGL, GOOG, AMZN, META und ORCL sind die Cloud-Investitionen zuerst Kosten.
+  Der Treiber bleibt sichtbar, trägt aber keine Richtung und kein Signal (`eigene_investition`). Betroffen sind heute
+  META, GOOGL, GOOG und AMZN; MSFT und ORCL haben den Treiber nicht. Notierung oder ISIN genügt für die Zuordnung.
+- **Dollar als eigene Zeile** (Feld `dollar` je Titel): war schon Teil jeder Messung. Eine Richtung gibt es nur bei
+  belastbarer Messung, eine Branchenannahme nie.
+- **Verworfen:** Einzelhandel für Internetfirmen (US −0,7, JP −1,1); Gold für Bergbau, weil es im Probelauf alle drei
+  Kupfer-Treffer verdrängt.
+
+**Probelauf** (Daten von main, 23.12.2026; alle Zahlen gegen denselben Stand ohne Änderung):
+- 293 Titel mit geänderter Zuordnung; ohne Treiber 91 → 5; mit drei Treibern 124 → 250.
+- Gemessen 1.114 → 1.214 Titel, belastbar 126 → 167 (51 neu, 10 entfallen), Signale 1.871 → 2.166.
+- Bei 7 japanischen Banken ersetzt der Zins die Zinskurve, weil beide Reihen eng zusammenhängen.
+- Dollarzeile bei 1.214 Titeln, 60 davon belastbar.
+
+**Grenzen und Verzerrung (Grundsatz 8):**
+- Rund 64 belastbare Treffer wären laut Simulation (3,3 %) auch durch Zufall zu erwarten.
+- Die Kandidaten waren vorab wirtschaftlich begründet, die Auswahl daraus stützt sich aber auf dieselben Kurse. Der
+  Beleg wirkt dadurch besser, als er ist. Erst neue Monate zeigen, ob er hält.
+- Die Zinsannahme gilt für alle Titel einer Branche gleich. US-Banken bekommen sie, obwohl der Gruppentest dort nichts zeigt.
+- Die übrigen Zuordnungen wurden nicht neu geprüft; das Ablaufdatum 17.12.2027 bleibt.
+- Weiter reiner Kontext: `scoreContribution: 0`.
+
 ## Offene Punkte
 
 - US-Zwillinge für Inflation und Einzelhandel: Reihen werden gespeichert. Zuordnung wieder prüfen, wenn das Archiv

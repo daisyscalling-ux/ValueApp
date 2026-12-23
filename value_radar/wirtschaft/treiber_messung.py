@@ -77,6 +77,13 @@ ZWILLING = {'US': US_ZWILLING, 'JP': JP_ZWILLING}
 ZWILLING_REGION = {'US': 'us', 'JP': 'jp'}
 ZWILLING_TEXT = {'US': 'US-Reihe offen: ', 'JP': 'Japan-Reihe offen: '}
 DOLLAR = 'usd_eur'
+# Firmen, deren eigene Ausgaben die Reihe ki_capex bilden (P55, Entscheidung des Nutzers 23.12.2026): Für sie sind die
+# Investitionen zuerst Kosten, deshalb keine Richtung und kein Signal. Die fünf Firmen aus reihen.KI_CAPEX_FIRMEN und die
+# zweite Aktienklasse von Alphabet. Notierung oder ISIN genügt: Im Zweifel fehlt die Richtung, statt falsch zu stehen.
+KI_CAPEX_ZAHLER = {
+    'NASDAQ:MSFT': 'US5949181045', 'NASDAQ:GOOGL': 'US02079K3059', 'NASDAQ:GOOG': 'US02079K1079',
+    'NASDAQ:AMZN': 'US0231351067', 'NASDAQ:META': 'US30303M1027', 'NYSE:ORCL': 'US68389X1054',
+}
 # Länder als ISO-3166-Code wie in cf_universum.json: EU27 plus Vereinigtes Königreich, Schweiz, Norwegen, Island,
 # Liechtenstein. Diese Volkswirtschaften sind eng mit dem EU-Binnenmarkt verflochten.
 EUROPA = {
@@ -90,6 +97,11 @@ def reihe_fuer(tid: str, region: str, land: str | None) -> str | None:
     if tid not in REGIONAL_EU or region == 'europa':
         return tid
     return (ZWILLING.get(land or '') or {}).get(tid)
+
+
+def eigene_investition(tid: str, listing: str, isin: str | None) -> bool:
+    """Zahlt die Firma die Investitionen der Reihe ki_capex selbst?"""
+    return tid == 'ki_capex' and (listing in KI_CAPEX_ZAHLER or isin in KI_CAPEX_ZAHLER.values())
 
 
 def notierung(t: dict) -> str:
@@ -491,7 +503,8 @@ def bauen(daten: Path, wirtschaft: Path, now: dt.datetime | None = None, archiv:
             rid = reihe_von[tid]
             m = (messung.get('treiber') or {}).get(rid) if messung.get('status') == 'ok' and rid else None
             gemessen = (m or {}).get('richtung_gemessen')
-            richtung = gemessen or z.get('richtung')
+            eigen = eigene_investition(tid, tk, t.get('isin'))
+            richtung = None if eigen else gemessen or z.get('richtung')
             d = (dyn.get(rid) if rid else None) or {'status': 'offen', 'grund': offen.get(tid) or 'Treiberreihe offen'}
             if rid is None:
                 d = {'status': 'offen', 'grund': offen[tid]}
@@ -503,13 +516,24 @@ def bauen(daten: Path, wirtschaft: Path, now: dt.datetime | None = None, archiv:
             eintrag['treiber'].append({
                 'treiber': tid, 'reihe': rid,
                 **({'reihe_region': ZWILLING_REGION[t.get('country')]} if rid and rid != tid else {}),
-                'richtung_branche': z.get('richtung'),
+                'richtung_branche': None if eigen else z.get('richtung'),
+                **({'eigene_investition': True} if eigen else {}),
                 'messung': m or {'status': 'offen', 'grund': offen.get(tid) or messung.get('grund')},
                 'widerspruch_zur_branche': bool(gemessen and gemessen != z.get('richtung')),
                 'richtung_quelle': 'messung' if gemessen else 'branche',
                 'dynamik': {k: d.get(k) for k in ('status', 'richtung', 'z', 'periode', 'grund') if d.get(k) is not None},
                 'richtungssignal': sig,
             })
+        # Dollar als eigene Zeile (P55): je Firma gemessen, ohne Branchenannahme. Richtung nur bei belastbarer Messung.
+        dm = eintrag['messung'].get('dollar')
+        if dm:
+            d = dyn.get(DOLLAR) or {'status': 'offen', 'grund': 'Dollarreihe ohne Treiberrichtung'}
+            eintrag['dollar'] = {
+                'treiber': DOLLAR, 'reihe': DOLLAR, 'richtung_branche': None, 'messung': dm,
+                'widerspruch_zur_branche': False,
+                'richtung_quelle': 'messung' if dm['richtung_gemessen'] else 'branche',
+                'dynamik': {k: d.get(k) for k in ('status', 'richtung', 'z', 'periode', 'grund') if d.get(k) is not None},
+                'richtungssignal': signal(d, dm['richtung_gemessen'])}
         eintrag['status'] = 'ok' if any(x['richtungssignal'] for x in eintrag['treiber']) else 'offen'
         if eintrag['status'] == 'offen':
             eintrag['grund'] = 'Kein Treiber mit nutzbarer Richtung'

@@ -4,7 +4,7 @@ Stand 21.12.2026, P22. Keine Änderung am Score, an Gewichten oder Schwellen.
 
 ## Anlass und Entscheidung
 
-Alle Schwellen und Gewichte des Risikoscores (Konstrukt 0.16, fünf Blöcke) sind vorläufig. Historisch geprüft ist bisher nur der Kursblock (30 %), siehe `VALIDATION.md` und `sec_pilot/PRICE-BLOCK-STUDY.md`. In der späteren Periode der täglichen Prüfung (`cf_risk_validation.json`, 1.258 Firmen) ist er kaum besser als die einfache Jahresvolatilität:
+Alle Schwellen und Gewichte des Risikoscores (Konstrukt 0.16, seit 23.12.2026 0.17, fünf Blöcke) sind vorläufig. Historisch geprüft ist bisher nur der Kursblock (30 %), siehe `VALIDATION.md` und `sec_pilot/PRICE-BLOCK-STUDY.md`. In der späteren Periode der täglichen Prüfung (`cf_risk_validation.json`, 1.258 Firmen) ist er kaum besser als die einfache Jahresvolatilität:
 
 | Horizont | Rangkorrelation Kursscore | Rangkorrelation Volatilität |
 |---|---:|---:|

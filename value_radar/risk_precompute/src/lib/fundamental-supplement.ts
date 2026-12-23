@@ -752,4 +752,6 @@ export function ebitdaSpartePruefen(f:Row):void{
  f.ebitda_offen={methode:EBITDA_SPARTE_METHOD,jahr:n.year,ebitda_quelle:f.ebitda,verlust_anteil:verlust,da_anteil:n.daShare,da_anteil_vorjahr:v.daShare,
   grund:`EBITDA ${n.year} enthält vermutlich eine Abschreibung auf eine aufgegebene Sparte (Abschreibungen ${pct(v.daShare)} → ${pct(n.daShare)} vom Umsatz, Verlust der Sparte ${pct(verlust)})`};
  for(const k of ['ebitda','ev_ebitda','net_debt_ebitda','ebitda_margin'])f[k]=null;
+ // Seit 23.12.2026 (P53) auch die Anbieterzeile des Risikoscores und des Belastungstests.
+ if(f.risk_financial&&finite(f.risk_financial.ebitda))f.risk_financial={...f.risk_financial,ebitda:null};
 }

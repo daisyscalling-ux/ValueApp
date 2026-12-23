@@ -124,6 +124,11 @@ class Lauf(unittest.TestCase):
         g = A.gruende('NASDAQ:ADI', zeile(), zeile(supplement_annual_end='2026-10-31'), None, None, None, None, {'annual': {'end': '2026-10-31', 'source_url': 'http://unsicher'}})
         self.assertIsNone(g[0]['quelle'], 'nur https')
 
+    def test_phasen_mit_gleichen_gewichten_sind_kein_grund(self):
+        art = lambda neu: [x['art'] for x in A.gruende('NASDAQ:ADI', zeile(), zeile(lifecycle_phase=neu), None, None, None, None, None)]
+        self.assertNotIn('phase', art('capital_return'))
+        self.assertIn('phase', art('decline'))
+
     def test_schutzregel_als_grund(self):
         # seit 19.12.2026 (Micron 18./19.12.: Schutzregel griff wieder, Liste zeigte „Grund nicht erkannt“)
         t = dt.datetime(2026, 12, 19, tzinfo=UTC)

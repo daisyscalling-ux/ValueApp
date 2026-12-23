@@ -37,7 +37,9 @@ export function phaseInputs(raw:RoicRaw):Pick<Fund,'phase_history'|'capital_retu
  const income=inc.find(i=>date(i)===date(c)&&currency(i)===currency(c));
  const prior=income?inc.find(i=>currency(i)===currency(c)&&date(i)&&Date.parse(date(c)!)-Date.parse(date(i)!)>=330*86400000&&Date.parse(date(c)!)-Date.parse(date(i)!)<=400*86400000):null;
  const dividends=num(c,'cf_dvd_paid','cf_cash_dividends_paid');
- const buybacks=num(c,'cf_cash_for_repurch_com_stock','cf_repurchase_of_capital_stock');
+ // ROIC v3 meldet Rückkäufe brutto als cf_decr_cap_stock (Abfluss negativ). Bis 23.12.2026 standen hier zwei Feldnamen, die ROIC
+ // nicht liefert; Rückkäufe fehlten deshalb bei allen Titeln. Zufluss (> 0) ist kein Rückkauf und bleibt offen, leer ist nicht null.
+ const rueckkauf=num(c,'cf_decr_cap_stock'),buybacks=rueckkauf!==null&&rueckkauf<=0?rueckkauf:null;
  // Explicit equity cashflow only; enterprise-value FCFF must not fund shareholder distributions.
  let fcf=num(c,'cf_free_cash_flow');
  const ocf=num(c,'cf_cash_from_oper'),capex=num(c,'cf_cap_expenditures','cf_capital_expenditures');

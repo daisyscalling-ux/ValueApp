@@ -29,7 +29,7 @@ export function capitalReturn(f:Fund){
  const change=shares!==null&&shares>0&&prior!==null&&prior>0?shares/prior-1:null;
  const returning=(div!==null&&div>0)||(buy!==null&&buy>0)||(finite(f.dividend_yield)??0)>0;
  const notes:string[]=[];
- if(covered===null)notes.push('FCF-Deckung offen: periodengleiche Ausschüttungen oder Rückkäufe fehlen.');
+ if(covered===null)notes.push(valid&&div!==null&&fcf!==null&&buy===null?'FCF-Deckung offen: ROIC meldet für dieses Jahr keine Angabe zu Rückkäufen.':'FCF-Deckung offen: periodengleiche Ausschüttungen oder Rückkäufe fehlen.');
  if(covered===false)notes.push('Dividenden und Rückkäufe sind in diesem Jahr nicht durch den FCF gedeckt.');
  if(change===null)notes.push('Nettoeffekt der Rückkäufe offen: vergleichbare verwässerte Aktienzahlen fehlen.');
  if(change!==null&&change>=0&&buy!==null&&buy>0)notes.push('Trotz Rückkäufen sinkt die verwässerte Aktienanzahl nicht.');

@@ -71,7 +71,7 @@
   {
    "app": "src/lib/fundamental-supplement.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/fundamental-supplement.ts",
-   "sha256": "d358fdc2ee32f16d62f661025ac17ab90da7450e4b18817a5beb1a1e71345674"
+   "sha256": "f24d78f75aaed57ab15d607d6072349a8f16046ede7ccd25bb65c3df4e912bed"
   },
   {
    "app": "src/lib/intl-bank.ts",
@@ -91,7 +91,7 @@
   {
    "app": "src/lib/lifecycle.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/lifecycle.ts",
-   "sha256": "56ee30b92bd020d10b5c46df33c9a131acafbae11acebf894af3ea1f924644eb"
+   "sha256": "5043f61e8811883fc851d6b5e6a40f8b64c7e5975817dc910346a77a2181205e"
   },
   {
    "app": "src/lib/listing-identity.ts",
@@ -116,7 +116,7 @@
   {
    "app": "src/lib/phase-data.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/phase-data.ts",
-   "sha256": "43116cd93f4b95623e822cad97000001ba6d8ef3b2be9bc5227b0a5f339ac20a"
+   "sha256": "dc456c82691752157d97852fb3b4654f70f4e5f6f6d10f269172c9bbc368e070"
   },
   {
    "app": "src/lib/qa-checks.ts",

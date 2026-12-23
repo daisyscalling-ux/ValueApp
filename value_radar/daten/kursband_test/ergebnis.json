@@ -3,7 +3,7 @@
  "method": "kursband_treffer_v1",
  "band_methode": "kursband_unsicherheit_v1",
  "scoreContribution": 0,
- "ausgewertet": "2026-12-23T10:17:06+00:00",
+ "ausgewertet": "2026-12-23T10:33:11+00:00",
  "hinweis": "Kontext (P39): Wie oft lag der Kurs im Kursband der App? Kein Kauf- oder Verkaufssignal, kein Score-Beitrag.",
  "regeln": {
   "z68": 1.0,

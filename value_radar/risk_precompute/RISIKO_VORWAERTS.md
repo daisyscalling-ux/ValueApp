@@ -4,7 +4,7 @@ Stand 21.12.2026, P22. Keine Änderung am Score, an Gewichten oder Schwellen.
 
 ## Anlass und Entscheidung
 
-Alle Schwellen und Gewichte des Risikoscores (Konstrukt 0.16, seit 23.12.2026 0.17, fünf Blöcke) sind vorläufig. Historisch geprüft ist bisher nur der Kursblock (30 %), siehe `VALIDATION.md` und `sec_pilot/PRICE-BLOCK-STUDY.md`. In der späteren Periode der täglichen Prüfung (`cf_risk_validation.json`, 1.258 Firmen) ist er kaum besser als die einfache Jahresvolatilität:
+Alle Schwellen und Gewichte des Risikoscores (Konstrukt 0.16, seit 23.12.2026 0.18, fünf Blöcke) sind vorläufig. Historisch geprüft ist bisher nur der Kursblock (30 %), siehe `VALIDATION.md` und `sec_pilot/PRICE-BLOCK-STUDY.md`. In der späteren Periode der täglichen Prüfung (`cf_risk_validation.json`, 1.258 Firmen) ist er kaum besser als die einfache Jahresvolatilität:
 
 | Horizont | Rangkorrelation Kursscore | Rangkorrelation Volatilität |
 |---|---:|---:|
@@ -70,6 +70,22 @@ Grundlage:
 - **Beispiel Micron:** Score 40, Befüllung 90 %. Kursrisiko 96, Finanzen 0, Umfeld 21, Bewertung 26, Wettbewerb 0.
 
 Laufzeit beider Durchgänge mit Risikoscore: 46 s für 1.342 Titel (lokal, nicht gegen main gemessen).
+
+## Neustart der Messreihe (23.12.2026, P54)
+
+**Eigener Fehler.** Im Scannerweg fehlten die Umsatz- und die Bruttomargenreihe, obwohl die ROIC-Blöcke vorliegen. Beide entstanden nur in `bundleLight`, das der Vorwärtstest nicht aufruft. Der Test verglich nur mit einem direkten Aufruf von `riskConstruct` auf demselben Fund und bemerkte das deshalb nicht. Seit Konstrukt 0.18 bildet `historyFromRoicRaw` beide Reihen für App und Scanner.
+
+| Probelauf (1.340 Titel mit Score, feste Uhrzeit) | vorher | nachher |
+|---|---:|---:|
+| Wettbewerbsblock voll gefüllt | 0 | 1.088 |
+| Wettbewerbsblock leer | 230 | 17 |
+| Befüllung, Median | 85 % | 100 % |
+| Risikoscore, Quartile | 26 / 34 / 42 | 25 / 32 / 40 |
+| Micron / JPMorgan / Allianz | 40 / 34 / 22 | 36 / 32 / 21 |
+
+Die Zahlen enthalten auch die Szenariokorrektur aus Konstrukt 0.18 (`RISIKOSCORE.md` der App).
+
+Die Messreihe beginnt mit dem ersten Stand, dessen Zeilen alle Konstrukt 0.18 oder neuer tragen (`AB_KONSTRUKT`, `auswertbar`). Die Stände vom 21. bis 23.12.2026 bleiben unverändert gespeichert, zählen aber nicht. Die Fenster verschieben sich dadurch um wenige Handelstage. Die Tabellen im Abschnitt „Probelauf (21.12.2026)“ zeigen den alten Stand.
 
 ## Auswertung (folgt, eigener PR)
 

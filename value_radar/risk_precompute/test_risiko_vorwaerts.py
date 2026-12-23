@@ -20,7 +20,7 @@ def row(**kw):
 
 def rv(**kw):
     b = {k: {'score': 20, 'filled': 15} for k in R.BLOECKE}
-    return {'method': R.METHOD, 'listing': 'NASDAQ:MU', 'version':'0.17', 'profile': 'corporate', 'score': 40, 'baseScore': 40,
+    return {'method': R.METHOD, 'listing': 'NASDAQ:MU', 'version':'0.18', 'profile': 'corporate', 'score': 40, 'baseScore': 40,
             'surcharge': 0, 'coverage': 90, 'blocks': b, 'eventPoints': 0, 'governancePoints': 0, 'vol': 89.5, 'observations': 1253,
             'historyRetrievedAt': '2026-12-20T22:39:14.910Z', 'marketProxy': 'SPY', 'peerHistories': 5, 'peerRows': 5,
             'coverageGeneratedAt': '2026-12-21T04:24:01.872Z', 'offen': [], **kw}
@@ -103,6 +103,38 @@ class Stand(unittest.TestCase):
             self.assertIsNone(R.lesen(falsch))
             (Path(d) / 'kaputt.json.gz').write_bytes(b'kein gzip')
             self.assertIsNone(R.lesen(Path(d) / 'kaputt.json.gz'))
+
+
+class Messreihe(unittest.TestCase):
+    """P54 (23.12.2026): Stände vor Konstrukt 0.18 zählen nicht, bleiben aber lesbar."""
+    def stand(self, *versionen):
+        return {'zeilen': {f'X:{i}': {'version': v} for i, v in enumerate(versionen)}}
+
+    def test_ab_0_18(self):
+        for v in ('0.18', '0.19', '0.100', '1.0'):
+            self.assertEqual(R.auswertbar(self.stand(v)), (True, None), v)
+
+    def test_alte_oder_gemischte_staende_zaehlen_nicht(self):
+        for v in (['0.16'], ['0.17'], ['0.9'], ['0.18', '0.17']):
+            ok, grund = R.auswertbar(self.stand(*v))
+            self.assertFalse(ok, v)
+            self.assertIn('Messreihe beginnt mit 0.18', grund)
+
+    def test_ohne_version_oder_zeilen(self):
+        for v in (None, '', 'x', 0.18, '0.18b'):
+            erwartet = v == 0.18
+            self.assertEqual(R.auswertbar(self.stand(v))[0], erwartet, v)
+        for s in (None, {}, {'zeilen': {}}, {'zeilen': None}):
+            self.assertFalse(R.auswertbar(s)[0])
+
+    def test_gespeicherte_staende(self):
+        ordner = Path(__file__).resolve().parents[1] / 'daten' / 'risiko_vorwaerts'
+        for tag in ('2026-12-21', '2026-12-22', '2026-12-23'):
+            f = ordner / (tag + '.json.gz')
+            if f.exists():
+                s = R.lesen(f)
+                self.assertIsNotNone(s, tag)
+                self.assertFalse(R.auswertbar(s)[0], tag)
 
 
 if __name__ == '__main__':

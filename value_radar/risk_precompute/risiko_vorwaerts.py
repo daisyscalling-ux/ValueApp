@@ -23,6 +23,9 @@ IDENT = ('listing_symbol', 'isin', 'currency', 'security_type', 'share_class')
 BLOECKE = ('Kursrisiko', 'Finanzielle Verwundbarkeit', 'Umfeldstress', 'Bewertungsrisiko', 'Wettbewerbsanfälligkeit')
 ZIEL = {'ereignis': 'rueckgang_ab_einstieg', 'schwelle': 0.20, 'horizont_handelstage': 63, 'mitgeschrieben': [21, 126],
         'einstieg': 'Schlusskurs der nächsten Sitzung nach dem Stand'}
+# Beginn der auswertbaren Messreihe (seit 23.12.2026, P54): Die Stände vom 21. bis 23.12.2026 (Konstrukt 0.16 und 0.17) rechneten
+# ohne Umsatz- und Bruttomargenreihe, der Wettbewerbsblock hatte höchstens 5 von 15 Punkten. Sie bleiben gespeichert, zählen aber nicht.
+AB_KONSTRUKT = (0, 18)
 _NOTIERUNG = re.compile(r'^[A-Z0-9_-]+:[A-Z0-9._-]+$')
 
 
@@ -100,6 +103,19 @@ def stand_bauen(rows, ergebnis, jetzt, commit=None):
                             'offen_gruende': dict(offen.most_common(10))},
         'zeilen': dict(sorted(zeilen.items())),
     }
+
+
+def auswertbar(stand):
+    """Gehört der Stand zur Messreihe? Rückgabe (True, None) oder (False, Grund). Jede Zeile braucht Konstrukt AB_KONSTRUKT oder neuer."""
+    if not isinstance(stand, dict) or not isinstance(stand.get('zeilen'), dict) or not stand['zeilen']:
+        return False, 'Stand ohne Zeilen'
+    for z in stand['zeilen'].values():
+        m = re.fullmatch(r'(\d+)\.(\d+)', str((z or {}).get('version') or ''))
+        if not m:
+            return False, 'Konstruktversion fehlt oder unbekannt'
+        if (int(m[1]), int(m[2])) < AB_KONSTRUKT:
+            return False, f'Konstrukt {m[0]}: Umsatz- und Bruttomargenreihe fehlten, Messreihe beginnt mit {AB_KONSTRUKT[0]}.{AB_KONSTRUKT[1]}'
+    return True, None
 
 
 def schreiben(ordner, stand):

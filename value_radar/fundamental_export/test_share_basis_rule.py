@@ -12,4 +12,12 @@ class ShareBasisRule(unittest.TestCase):
                     (self.row(),'USD','USD'),(self.row(),'GBP','GBp'),(self.row(),None,'USD'),(self.row(security_type=None),'JPY','USD')]:
    self.assertIsNone(ordinary_basis(row,{'currency':ann} if ann else None,q,Y,D),row)
   self.assertIsNone(ordinary_basis(self.row(),{'currency':'JPY'},'USD','http://x',D))
+class GepruefteKlasse(unittest.TestCase):
+ # P56 (23.12.2026): Die ISIN-Korrektur setzt share_class 'B'; Maersk B und Rockwool B bleiben trotzdem Stammaktien.
+ R={'listing_symbol':'CPH:MAERSK_B','ticker':'MAERSK-B.CO','isin':'DK0010244508','security_type':'stock','share_class':'B','listing_reference_status':'applied','listing_reference_sources':['https://x']}
+ def basis(self,**k):return ordinary_basis({**self.R,**k},{'currency':'USD'},'DKK',Y,D)
+ def test_gepruefte_stammaktienklasse(self):self.assertEqual(self.basis()['ordinary_shares_per_unit'],1)
+ def test_ungeprueft_oder_andere_art_offen(self):
+  for k in ({'listing_reference_status':None},{'listing_reference_status':'expired'},{'listing_reference_sources':[]},{'share_class':'Vorzug'},{'share_class':'Partizipationsschein'},{'security_type':'dr'}):
+   self.assertIsNone(self.basis(**k),k)
 if __name__=='__main__':unittest.main()

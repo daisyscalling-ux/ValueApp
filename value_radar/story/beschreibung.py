@@ -27,6 +27,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'ki'))
 import kosten as KO
+from listing_reference import hinterlegungsschein  # noqa: E402
 
 UTC = dt.timezone.utc
 METHOD = 'story_beschreibung_v1'
@@ -141,7 +142,11 @@ def quelle_holen(kandidat, aufloesen, profil, jetzt):
         return {'identity': ident, 'offen': 'ROIC kennt die Notierung nicht eindeutig'}
     if str(r['symbol']).upper() != str(ls).upper():
         return {'identity': ident, 'offen': f"Identität verworfen: ROIC-Notierung {r['symbol']} statt {ls}"}
+    schein = None
     if ident['isin'] and r.get('isin') and r['isin'] != ident['isin']:
+        # ADR mit geprüfter eigener ISIN (seit 23.12.2026, P56): dieselbe Firma, der Text gilt; der Vermerk steht am Eintrag.
+        schein = hinterlegungsschein(kandidat, str(r['isin']), jetzt.date())
+    if ident['isin'] and r.get('isin') and r['isin'] != ident['isin'] and not schein:
         # ROIC-ISIN mitführen (seit 10.12.2026), um zu klären, ob Universum oder ROIC die andere Gattung führt; nicht übernommen.
         return {'identity': ident, 'offen': 'Identität verworfen: ISIN weicht ab', 'roic_isin': str(r['isin'])[:12]}
     p = profil(ticker) or {}
@@ -150,7 +155,7 @@ def quelle_holen(kandidat, aufloesen, profil, jetzt):
         return {'identity': ident, 'offen': 'Keine Firmenbeschreibung im ROIC-Profil'}
     text = text[:ORIGINAL_MAX]
     web = str(p.get('website') or '')
-    return {'identity': ident,
+    return {'identity': ident, **({'hinterlegungsschein': schein} if schein else {}),
             'quelle': {'anbieter': 'ROIC.ai', 'endpunkt': f"company/profile/{r['symbol']}", 'abgerufen': jetzt.isoformat(timespec='seconds'),
                        'sha256': sha(text), 'zeichen': len(text)},
             'original': text,

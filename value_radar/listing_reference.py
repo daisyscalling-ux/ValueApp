@@ -49,3 +49,20 @@ def gleiche_notierung(listing, isin_a, isin_b, heute=None):
     records = json.loads(Path(__file__).with_name('reviewed_listing_reference.json').read_text(encoding='utf8'))
     return any(r['listing_symbol'] == listing and isin_a in r['accepted_input_isins'] and isin_b in r['accepted_input_isins']
                and dt.date.fromisoformat(r['reviewed_at']) <= heute <= dt.date.fromisoformat(r['review_until']) for r in records)
+
+
+def hinterlegungsschein(row, gelieferte_isin, heute=None, eintraege=None):
+    """Geprüfter Hinterlegungsschein (seit 23.12.2026, P56): Das Universum führt bei einigen US-Notierungen die ISIN der Heimataktie,
+    ROIC die des ADR. Rückgabe: Vermerk, wenn genau dieses Paar für diese Notierung geprüft und gültig ist, sonst None.
+    Belegt nur dieselbe Firma (gleiche LEI), nicht dieselbe Einheit: Werte je Aktie dürfen darüber nie übernommen werden.
+    """
+    heute = heute or dt.date.today()
+    if eintraege is None:
+        eintraege = json.loads(Path(__file__).with_name('reviewed_depositary_isin.json').read_text(encoding='utf8'))
+    for e in eintraege:
+        if (e['listing_symbol'] == row.get('listing_symbol') and e['currency'] == row.get('currency') and row.get('security_type') == 'dr'
+                and e['home_isin'] == row.get('isin') and e['listing_isin'] == gelieferte_isin
+                and dt.date.fromisoformat(e['reviewed_on']) <= heute <= dt.date.fromisoformat(e['review_expires'])
+                and all(b.get('lei') for b in e['evidence'].values()) and len({b['lei'] for b in e['evidence'].values()}) == 1 and set(e['evidence']) == {e['home_isin'], e['listing_isin']}):
+            return {'art': e['art'], 'isin': e['listing_isin'], 'heimat_isin': e['home_isin'], 'geprueft_am': e['reviewed_on'], 'quellen': e['sources']}
+    return None

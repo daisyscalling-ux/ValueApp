@@ -47,6 +47,17 @@ class Quelle(unittest.TestCase):
         self.assertNotIn('original', e)
         self.assertIn('nicht eindeutig', B.quelle_holen(KAND, lambda t: None, prof(), JETZT)['offen'])
 
+    def test_hinterlegungsschein(self):
+        bp = {'listing_symbol': 'NYSE:BP', 'ticker': 'BP', 'isin': 'GB0007980591', 'currency': 'USD', 'name': 'BP PLC', 'security_type': 'dr'}
+        tag = dt.datetime(2026, 12, 24, tzinfo=dt.timezone.utc)
+        gut = aufl('NYSE:BP', 'US0556221044')
+        e = B.quelle_holen(bp, gut, prof(), tag)
+        self.assertEqual((e['original'], e['identity']['isin'], e['hinterlegungsschein']['isin'], e['hinterlegungsschein']['art']), (TEXT, 'GB0007980591', 'US0556221044', 'ADR'))
+        self.assertNotIn('hinterlegungsschein', B.quelle_holen(KAND, aufl(), prof(), JETZT))
+        for k, a, t in [(bp, aufl('NYSE:BP', 'US37733W2044'), tag), ({**bp, 'security_type': 'stock'}, gut, tag), ({**bp, 'currency': 'EUR'}, gut, tag),
+                        ({**bp, 'isin': 'GB00BN7SWP63'}, gut, tag), (bp, gut, dt.datetime(2027, 6, 24, tzinfo=dt.timezone.utc))]:
+            self.assertIn('ISIN weicht ab', B.quelle_holen(k, a, prof(), t)['offen'])
+
     def test_kurz_oder_fehlend(self):
         self.assertIn('Keine Firmenbeschreibung', B.quelle_holen(KAND, aufl(), prof('Tapestry makes bags.'), JETZT)['offen'])
         self.assertEqual(len(B.quelle_holen(KAND, aufl(), prof(TEXT * 20), JETZT)['original']), B.ORIGINAL_MAX)

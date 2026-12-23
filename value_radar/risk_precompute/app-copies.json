@@ -51,7 +51,7 @@
   {
    "app": "src/lib/evaluation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/evaluation.ts",
-   "sha256": "af69b0f56d81a61ff0eb369839f8358070cbbe39ae89ef33465f8a71cfe388fb"
+   "sha256": "1f42fab1994737670fdc474d7d6a7cfb8399e0c6cd4b72bae99298e1456069d1"
   },
   {
    "app": "src/lib/financial-health.ts",
@@ -161,7 +161,7 @@
   {
    "app": "src/lib/scanner-evaluation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/scanner-evaluation.ts",
-   "sha256": "75ddf2def56f5730c9ef332eb31c4beefb64f9d3101584cfd77231b25ef4d1d8"
+   "sha256": "83b2752b5927b593aaabba59e079baac024031118cf24132720ec82ab7a9497c"
   },
   {
    "app": "src/lib/scanner-stand.ts",
@@ -206,7 +206,7 @@
   {
    "app": "src/lib/valuation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/valuation.ts",
-   "sha256": "943a8a9370d616a62b6d2276c9250af533d7d5bae418a5ceab5c37ffd8c25901"
+   "sha256": "f3ad009943b1c1ba685a30e8346fe8eb6da2017ea9a6f7362c128774e49ff320"
   },
   {
    "app": "src/lib/value-inputs.ts",
@@ -278,6 +278,16 @@
    "app": "src/lib/fv-schutz.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/fv-schutz.ts",
    "sha256": "32e6c58274cdc2ffd82ca4ff35ee69757add0255adf6fc11ac0453fd54b67070"
+  },
+  {
+   "app": "src/lib/laufendes-jahr.ts",
+   "pipeline": "value_radar/risk_precompute/src/lib/laufendes-jahr.ts",
+   "sha256": "60435c9ccc0f51965395c9fd625ca3fd5004433bd77ca0b892ca6186ebd39a99"
+  },
+  {
+   "app": "src/lib/vier-quartale.ts",
+   "pipeline": "value_radar/risk_precompute/src/lib/vier-quartale.ts",
+   "sha256": "e4b970ad484504e47c85cdd95d2ba4c848b902675447740f392872dfd8a7414a"
   }
  ]
 }

@@ -1,6 +1,7 @@
 import { mitRoicAbschluss } from './roic-abschluss';
-import {classifyPlaybook,fairValue,kursziel12m,analystTarget,METHODEN_HERKUNFT,type Fund} from './valuation';
+import {classifyPlaybook,fairValue,kursziel12m,analystTarget,epsBasis,METHODEN_HERKUNFT,type Fund,type FairValueResult} from './valuation';
 import {pruefeScannerStand,fvAusScannerStand,zielAusScannerStand,type StandHerkunft} from './scanner-stand';
+import {vierQuartale,gegenlauf,VIER_QUARTALE_METHODE} from './vier-quartale';
 import {scoreStock,quantumScore} from './scoring';
 import {altmanZ,istFinanzwert,type Row} from './scores';
 import {scoresPlus} from './scores_plus';
@@ -40,8 +41,28 @@ export function aktuelleMultiples(f:Record<string,any>):void{
  if(ok(mc)&&mc>0&&ok(nd)&&ok(eb)&&eb>0){const neu=(mc+nd)/eb;if(neu>0){if(ok(f.ev_ebitda)&&Math.abs(f.ev_ebitda/neu-1)>0.005&&f.ev_ebitda_year_end===undefined)f.ev_ebitda_year_end=f.ev_ebitda;f.ev_ebitda=neu;}}
  else if(ok(f.ev_ebitda))f.ev_ebitda_basis='Geschäftsjahresende (ROIC), aktueller Wert nicht berechenbar';
 }
+type Lauf={fund:Fund&Record<string,any>;playbook:ReturnType<typeof classifyPlaybook>;liveValue:FairValueResult};
+/** Bewertet mit dem Jahresabschluss und, wenn geprüft möglich, mit den letzten vier Quartalen (vier_quartale_v1, P60).
+ *  vorgabe: Wahl des Scannerstands (App); null im Scanner und bei Live-Rechnung, dann entscheidet der Gegenlauf-Schutz. */
+function vierQuartaleWaehlen(fund:Fund&Record<string,any>,rechne:(f:Fund&Record<string,any>)=>Lauf,vorgabe:boolean|null):Lauf{
+ if(fund.fv_basis?.methode===VIER_QUARTALE_METHODE&&fund.fv_basis.angewandt)return rechne({...fund});   // schon umgestellt
+ const s=fund._fundamental_supplement,quelle=s?{...s,aktien_aktuell:s.market?.fields?.shares_out}:fund._je_aktie_quelle;
+ const {basis,werte}=vierQuartale(fund,quelle,epsBasis(fund).source==='reported');
+ const jahr=rechne({...fund});
+ const beimJahr=(grund:string|null,q:Lauf|null=null)=>{jahr.fund.fv_basis={...basis,angewandt:false,grund,...(q?{fv_jahresabschluss:jahr.liveValue.fair_value,fv_vier_quartale:q.liveValue.fair_value}:{})};return jahr;};
+ if(!werte)return beimJahr(vorgabe?`${basis.grund}. Der gespeicherte Fair Value nutzt die vier Quartale, die Eingaben hier den Abschluss`:basis.grund);
+ if(jahr.playbook==='cyclical')return beimJahr('Zykliker, vier Quartale zeigen den Zyklus und nicht das Niveau');
+ if(vorgabe===false)return beimJahr('der Scannerstand rechnet mit dem Jahresabschluss');
+ const neu={...fund,...werte};
+ if(typeof neu.eps_trailing==='number'&&neu.eps_trailing<=0)delete neu.pe_trailing;
+ const quartale=rechne(neu);
+ if(quartale.playbook==='cyclical')return beimJahr('mit den vier Quartalen gälte das Zykliker-Modell',quartale);
+ if(vorgabe===null&&gegenlauf(jahr.liveValue,quartale.liveValue))return beimJahr('der Fair Value liefe gegen alle eigenen Methoden (Gewichtung von Ausreißern)',quartale);
+ quartale.fund.fv_basis={...basis,fv_jahresabschluss:jahr.liveValue.fair_value,fv_vier_quartale:quartale.liveValue.fair_value};
+ return quartale;
+}
 export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=null,peerRows:Record<string,unknown>[]|null=null,riskCoverage:Record<string,any>|null=null,healthDistribution:HealthDistribution|null=null,scannerZeile:Record<string,any>|null=null){
- const fund={...input};
+ let fund={...input};
  if(fund._fundamental_supplement)fund._fundamental_supplement=mitRoicAbschluss(fund._fundamental_supplement);
  // Ein Stand für alle (seit 28.11.2026): Nur App-Aufrufe übergeben die Scannerzeile; der Scanner selbst rechnet ohne.
  const scanner=scannerZeile?pruefeScannerStand(scannerZeile,{ticker:input._listing_symbol??input.ticker,isin:input.isin,currency:input.currency}):null;
@@ -72,6 +93,9 @@ export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=n
  // Scanner: Analystenempfehlungen aus derselben Ergänzungsdatei (Einzelanalyse: bereits in bundleLight).
  if('_fundamental_supplement' in fund)applyAnalystRatings(fund,fund._fundamental_supplement??null,Date.now(),fund._supplement_symbol??'');
  if('_fundamental_supplement' in fund)applyEarningsSurprises(fund,fund._fundamental_supplement??null,Date.now(),fund._supplement_symbol??'');
+ const peers=peerFundsFromRows(peerRows),peerArg=peers.length?peers:null;
+ // Kennzahlen aus Kurs und Abschluss bis zum Fair Value; f wird ergänzt.
+ const rechne=(fund:Fund&Record<string,any>)=>{
  aktuelleMultiples(fund);
  // Mehrjaehrige Cash-Conversion aus der geprueften Historie (Pipeline: balance.cashConversion), beim Lesen erneut geprueft.
  // Ersatz aus der Yahoo-Jahreshistorie derselben Ergänzungsdatei, nur wenn ROIC keine gültige Conversion liefert (gekennzeichnet).
@@ -90,8 +114,13 @@ export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=n
  const playbook=classifyPlaybook(fund);
  // Finanz- und Zykliker-Modell rechnen keinen DCF: fehlende Cash-Conversion ist dort kein Datenmangel (seit 16.11.2026).
  if(fund.cash_conversion==null&&(playbook==='financial'||playbook==='cyclical')){fund.cash_conversion_origin='not_required';fund.cash_conversion_source='nicht benötigt: '+(playbook==='financial'?'Finanzmodell':'Zykliker-Modell')+' ohne DCF';}
- const peers=peerFundsFromRows(peerRows),peerArg=peers.length?peers:null;
- const liveValue=fairValue(fund,peerArg,playbook);
+  return {fund,playbook,liveValue:fairValue(fund,peerArg,playbook)};
+ };
+ // Letzte vier Quartale statt Jahresabschluss (vier_quartale_v1, seit 24.12.2026, P60): beide Grundlagen rechnen, eine wählen.
+ // Mit gültigem Scannerstand gilt dessen Wahl, damit Eingaben, Szenarien und Fair Value zusammenpassen.
+ const lauf=vierQuartaleWaehlen(fund,rechne,scanner?.stand?scannerZeile?.fv_basis?.methode===VIER_QUARTALE_METHODE&&scannerZeile.fv_basis.angewandt===true:null);
+ fund=lauf.fund;
+ const {playbook,liveValue}=lauf;
  // Scannerstand nur, wenn auch die Live-Prüfung einen Fair Value zulässt (gesperrte Eingänge bleiben offen).
  const stand=scanner?.stand&&liveValue.fair_value!==null?scanner.stand:null;
  const standHerkunft:StandHerkunft|null=!scannerZeile?null:stand?{quelle:'scanner',zeit:stand.zeit}:{quelle:'live',grund:scanner?.grund??'Live-Prüfung sperrt den Fair Value'};

@@ -1481,7 +1481,7 @@ function spannePct(w: number[]): number | null {
   return m ? ((Math.max(...w) - Math.min(...w)) / m) * 100 : null;
 }
 export function verlaesslichkeitGrund(x: { kern?: string[]; eigene: Record<string, number>; hasAnchor: boolean; usedFallback: boolean; capped: boolean;
-  gesperrt: string | null; phaseBegrenzt: string | null; fehlend: string[]; confidence: "hoch" | "mittel" | "niedrig" }): VerlaesslichkeitGrund {
+  gesperrt: string | null; phaseBegrenzt: string | null; streuungBegrenzt?: number | null; fehlend: string[]; confidence: "hoch" | "mittel" | "niedrig" }): VerlaesslichkeitGrund {
   const keys = Object.keys(x.eigene), werte = keys.map((k) => x.eigene[k]), n = keys.length + (x.hasAnchor ? 1 : 0);
   const sp = spannePct(werte), r1 = (v: number | null) => v === null ? null : Math.round(v * 10) / 10;
   const name = (k: string) => METHODEN_NAMEN[k] ?? k, fehltText = x.fehlend.length ? `; offen oder gedämpft: ${x.fehlend.map(name).join(", ")}` : "";
@@ -1510,6 +1510,8 @@ export function verlaesslichkeitGrund(x: { kern?: string[]; eigene: Record<strin
   }
   if (sp !== null && sp > 35) return { ...basis, ursache: "spanne", treiber, treiber_seite: seite, spanne_ohne_treiber: r1(ohne),
     text: `Spanne der eigenen Methoden ${Math.round(sp)} % (für „hoch“ höchstens 35 %, für „mittel“ höchstens 90 %)${treiberText}.` };
+  if (x.confidence !== "hoch" && x.streuungBegrenzt) return { ...basis, ursache: "begrenzt",
+    text: `Tragende Methoden einig${sp !== null ? ` (Spanne ${Math.round(sp)} %)` : ""}, aber alle eigenen Methoden zusammen liegen um das ${x.streuungBegrenzt.toLocaleString("de-DE", { maximumFractionDigits: 1 })}-Fache auseinander (ab ${FV_STREUUNG_WARNUNG} höchstens „mittel“)${fehltText}.` };
   if (x.confidence !== "hoch") return { ...basis, ursache: "begrenzt",
     text: `Methoden einig${sp !== null ? ` (Spanne ${Math.round(sp)} %)` : ""}, begrenzt durch ${x.capped ? "den Deckel des Fair Value (Abstand zum Kurs)" : x.phaseBegrenzt ? `die Unternehmensphase „${x.phaseBegrenzt}“` : "die Regeln der Stufe"}.` };
   return { ...basis, ursache: "einig", text: `${n} tragende Methoden, Spanne ${sp !== null ? Math.round(sp) : 0} %.` };
@@ -1810,8 +1812,13 @@ export function fairValue(
   // Titel nur wegen der Phase „niedrig“; bei 100 davon stimmen die eigenen Methoden überein.
   const phaseBegrenzt = preset !== 'financial' && PHASE_HOECHSTENS_MITTEL.includes(phase.id) && confidence === 'hoch' ? phase.label : null;
   if (phaseBegrenzt) confidence = 'mittel';
+  // fv_widerspruch_v1 (seit 23.12.2026, Entscheidung des Nutzers, P54 Paket 5 C4): Widersprechen sich die eigenen Methoden (dieselbe Schwelle
+  // wie streuung_warnung), höchstens „mittel“. Die Spanne oben sieht nur tragende Methoden; bei 17 Titeln stand „hoch“ neben der Warnung.
+  // reliable, Fair Value, Einstieg, 12M-Ziel und Urteil bleiben unverändert.
+  const streuungBegrenzt = confidence === 'hoch' && streuung !== null && streuung >= FV_STREUUNG_WARNUNG ? streuung : null;
+  if (streuungBegrenzt !== null) confidence = 'mittel';
   const verlaesslichkeitGrundWert = verlaesslichkeitGrund({ kern: eigeneKern, eigene: Object.fromEntries(eigene.map((k) => [k, core[k]])), hasAnchor, usedFallback, capped,
-    gesperrt: dataCheck.blocked ? (dataCheck.issues ?? []).join("; ") || "Datenprüfung" : ausfall?.offen ? ausfall.grund : offenGrund, phaseBegrenzt,
+    gesperrt: dataCheck.blocked ? (dataCheck.issues ?? []).join("; ") || "Datenprüfung" : ausfall?.offen ? ausfall.grund : offenGrund, phaseBegrenzt, streuungBegrenzt,
     fehlend: Object.keys(weights).filter((k) => k !== "analyst" && !eigene.includes(k)), confidence });
   return {
     kern_ausfall: ausfall,

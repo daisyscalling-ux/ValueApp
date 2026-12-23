@@ -32,6 +32,7 @@ sys.path.insert(0, str(BASIS / 'forward_test'))
 sys.path.insert(0, str(BASIS / 'signalvergleich'))
 from forward_test import region, rendite, splits_laden  # noqa: E402
 from signalvergleich import STAENDE  # noqa: E402
+from listing_reference import gleiche_notierung  # noqa: E402
 
 METHOD = 'trade_setup_v1'
 PUNKTE = {'drift': 30, 'momentum': 20, 'trend': 20, 'staerke': 15, 'lage': 15}
@@ -269,7 +270,7 @@ def messen(setup_ordner=ZIEL, signal_ordner=STAENDE, splits_von=splits_laden):
                 b = z1.get(s)
                 if b:
                     sp = splits.setdefault(s, splits_von(s))
-                    r, _ = rendite(a, b, dt.datetime.combine(t0, dt.time(), dt.timezone.utc), dt.datetime.combine(t1, dt.time(), dt.timezone.utc), sp)
+                    r, _ = rendite(a, b, dt.datetime.combine(t0, dt.time(), dt.timezone.utc), dt.datetime.combine(t1, dt.time(), dt.timezone.utc), sp, s)
                     if r is not None:
                         roh[s] = (a.get('region'), r)
             reg = {}
@@ -287,7 +288,7 @@ def messen(setup_ordner=ZIEL, signal_ordner=STAENDE, splits_von=splits_laden):
                     p0, a0, ergebnis = x['price'], z0.get(x['s']), 'keins'
                     for t in zwischen:
                         b = tage[t].get(x['s'])
-                        if not b or not a0 or b.get('currency') != a0.get('currency') or (a0.get('isin') and b.get('isin') and a0['isin'] != b['isin']):
+                        if not b or not a0 or b.get('currency') != a0.get('currency') or not gleiche_notierung(x['s'], a0.get('isin'), b.get('isin')):
                             continue
                         bew = dd * (b['price'] / p0 - 1)
                         if bew >= x['ziel']:

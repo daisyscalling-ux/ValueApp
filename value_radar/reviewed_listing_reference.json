@@ -583,5 +583,803 @@
     "sha256": "ac08b7f37635e80ceebdce4adb57322d5885f462ea0750c420533a9a6718be10"
    }
   }
+ },
+ {
+  "listing_symbol": "CPH:CARL_B",
+  "ticker": "CARL-B.CO",
+  "currency": "DKK",
+  "isin": "DK0010181759",
+  "issuer_name": "Carlsberg AS",
+  "share_class": "B",
+  "accepted_input_isins": [
+   "DK0010181676",
+   "DK0010181759"
+  ],
+  "accepted_input_names": [
+   "Carlsberg AS Class A",
+   "Carlsberg AS",
+   "Carlsberg AS Class B"
+  ],
+  "reviewed_at": "2026-12-23",
+  "review_until": "2027-06-23",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:DK0010181759&wt=json&rows=3",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:DK0010181676&wt=json&rows=3"
+  ],
+  "evidence": {
+   "DK0010181759": {
+    "cfi": "ESEUFN",
+    "name": "Carlsberg B A/S",
+    "short_name": "Carlsberg AS/B Aktie",
+    "sha256": "750032e60768911f4e0d84ad345f15eeda40a198559fddd202706a27f1ab942c"
+   },
+   "DK0010181676": {
+    "cfi": "ESEUFN",
+    "name": "Carlsberg AS Navne-Aktier A DK 20",
+    "short_name": "Carlsberg AS/A Aktie",
+    "sha256": "4c617483b6519ee29e440201a31350504ca79de9f09c9e56db7c8c534bcabc53"
+   }
+  }
+ },
+ {
+  "listing_symbol": "CPH:MAERSK_B",
+  "ticker": "MAERSK-B.CO",
+  "currency": "DKK",
+  "isin": "DK0010244508",
+  "issuer_name": "A.P. Moller - Maersk A/S",
+  "share_class": "B",
+  "accepted_input_isins": [
+   "DK0010244425",
+   "DK0010244508"
+  ],
+  "accepted_input_names": [
+   "A.P. Moller - Maersk A/S Class A",
+   "A.P. Moller - Maersk A/S",
+   "A.P. Moller - Maersk A/S Class B"
+  ],
+  "reviewed_at": "2026-12-23",
+  "review_until": "2027-06-23",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:DK0010244508&wt=json&rows=3",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:DK0010244425&wt=json&rows=3"
+  ],
+  "evidence": {
+   "DK0010244508": {
+    "cfi": "ESNUFN",
+    "name": "A.P.Møller-Mærsk A/S Navne-Aktier B DK 1000",
+    "short_name": "APM - Maersk/B Aktie",
+    "sha256": "f3e366a28ffe5e8ecd7e2eb465703cbb6be27780034684fe37c2d1ee2bf26636"
+   },
+   "DK0010244425": {
+    "cfi": "ESEUFN",
+    "name": "A.P. M?ller - M?rsk A A/S",
+    "short_name": "APM - Maersk/A Aktie",
+    "sha256": "2bb5e65b5c7acae538a81764d083552f9604e73a96831357870e5ff824bc5615"
+   }
+  }
+ },
+ {
+  "listing_symbol": "CPH:ROCK_B",
+  "ticker": "ROCK-B.CO",
+  "currency": "DKK",
+  "isin": "DK0063855168",
+  "issuer_name": "ROCKWOOL A/S",
+  "share_class": "B",
+  "accepted_input_isins": [
+   "DK0063855085",
+   "DK0063855168"
+  ],
+  "accepted_input_names": [
+   "ROCKWOOL A/S Class A",
+   "ROCKWOOL A/S",
+   "ROCKWOOL A/S Class B"
+  ],
+  "reviewed_at": "2026-12-23",
+  "review_until": "2027-06-23",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:DK0063855168&wt=json&rows=3",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:DK0063855085&wt=json&rows=3"
+  ],
+  "evidence": {
+   "DK0063855168": {
+    "cfi": "ESVUFN",
+    "name": "Rockwool A/S ser. B",
+    "short_name": "Rockwool/SH B Par",
+    "sha256": "fd14883f68c4fd53d88b63967ed457758bb9a075c99624df5247bae8fcff711a"
+   },
+   "DK0063855085": {
+    "cfi": "ESEUFN",
+    "name": "Rockwool A/S ser. A",
+    "short_name": "Rockwool/SH A Par",
+    "sha256": "529d292db56e4d8ca57e4b4e483a798171d1155d53bf2e0e648da58bd8f7c7fe"
+   }
+  }
+ },
+ {
+  "listing_symbol": "NASDAQ:FOXA",
+  "ticker": "FOXA",
+  "currency": "USD",
+  "isin": "US35137L1052",
+  "issuer_name": "Fox Corporation",
+  "share_class": "A",
+  "accepted_input_isins": [
+   "US35137L2043",
+   "US35137L1052"
+  ],
+  "accepted_input_names": [
+   "Fox Corporation"
+  ],
+  "reviewed_at": "2026-12-23",
+  "review_until": "2027-06-23",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:US35137L1052&wt=json&rows=3",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:US35137L2043&wt=json&rows=3"
+  ],
+  "evidence": {
+   "US35137L1052": {
+    "cfi": "ESNUFR",
+    "name": "Fox Corp. Registered Shares A DL -,01",
+    "short_name": "FOX CORP/SH CL A NV",
+    "sha256": "53a17723e40913d879827d473f1ffbb56ee0985692c4ef0fb90a6cbe11d2f87a"
+   },
+   "US35137L2043": {
+    "cfi": "ESVUFR",
+    "name": "Fox Corp. Registered Shares B DL -,01",
+    "short_name": "FOX CORP/SH CL B",
+    "sha256": "678c68cb47b4299f0df0d6dc3092af4fe6fe56f4c06456806a109878dd03393c"
+   }
+  }
+ },
+ {
+  "listing_symbol": "NASDAQ:GOOG",
+  "ticker": "GOOG",
+  "currency": "USD",
+  "isin": "US02079K1079",
+  "issuer_name": "Alphabet Inc.",
+  "share_class": "C",
+  "accepted_input_isins": [
+   "US02079K3059",
+   "US02079K1079"
+  ],
+  "accepted_input_names": [
+   "Alphabet Inc."
+  ],
+  "reviewed_at": "2026-12-23",
+  "review_until": "2027-06-23",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:US02079K1079&wt=json&rows=3",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:US02079K3059&wt=json&rows=3"
+  ],
+  "evidence": {
+   "US02079K1079": {
+    "cfi": "ESNUFR",
+    "name": "ALPHABET INC.",
+    "short_name": "ALPHABET INC/SH NV",
+    "sha256": "8828fdc5ed6be4ff975a7807021a889c17def97c47430be96b7416712f603211"
+   },
+   "US02079K3059": {
+    "cfi": "ESVUFR",
+    "name": "ALPHABET INC.",
+    "short_name": "ALPHABET INC/SH CL A",
+    "sha256": "06dbd06b96c938f474fc6f9f5edb89336fefcbeac07d4b1c1bae8a1b220840e7"
+   }
+  }
+ },
+ {
+  "listing_symbol": "NASDAQ:NWSA",
+  "ticker": "NWSA",
+  "currency": "USD",
+  "isin": "US65249B1098",
+  "issuer_name": "News Corporation",
+  "share_class": "A",
+  "accepted_input_isins": [
+   "US65249B2088",
+   "US65249B1098"
+  ],
+  "accepted_input_names": [
+   "News Corporation"
+  ],
+  "reviewed_at": "2026-12-23",
+  "review_until": "2027-06-23",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:US65249B1098&wt=json&rows=100",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:US65249B2088&wt=json&rows=100"
+  ],
+  "evidence": {
+   "US65249B1098": {
+    "cfi": "ESRUFR",
+    "name": "News Corp. Class A",
+    "short_name": "NEWS CORP NEW/SH CL B",
+    "sha256": "9748b0d7d699b005bdbd0ff060757ff8b8eff61909d11ecf82a746601df6b6e3"
+   },
+   "US65249B2088": {
+    "cfi": "ESVUFR",
+    "name": "News Ord Shs Class B",
+    "short_name": "NEWS CORP NEW/SH CL B",
+    "sha256": "c133612af8535e250989e85fd516f5822ca3f00aaf16d88645c441ab530ffb31"
+   }
+  }
+ },
+ {
+  "listing_symbol": "NYSE:BF.B",
+  "ticker": "BF-B",
+  "currency": "USD",
+  "isin": "US1156372096",
+  "issuer_name": "Brown Forman Inc",
+  "share_class": "B",
+  "accepted_input_isins": [
+   "US1156371007",
+   "US1156372096"
+  ],
+  "accepted_input_names": [
+   "Brown Forman Inc"
+  ],
+  "reviewed_at": "2026-12-23",
+  "review_until": "2027-06-23",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:US1156372096&wt=json&rows=3",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:US1156371007&wt=json&rows=3"
+  ],
+  "evidence": {
+   "US1156372096": {
+    "cfi": "ESNUFR",
+    "name": "Brown-Forman Corp. Reg. Shares Class B DL -,15",
+    "short_name": "BROWN FORMAN CO/SH CL B NV",
+    "sha256": "6ae34ef86911484c403c2df164cb1c131173e7579e38957037cd9c74d098efa0"
+   },
+   "US1156371007": {
+    "cfi": "ESVUFR",
+    "name": "Brown-Forman Corp.",
+    "short_name": "BROWN FORMAN CO/SH",
+    "sha256": "e1d59f35b6041d9a58d8441ed21ecc56f25dae1ff7f960aa4c90795900ed8c63"
+   }
+  }
+ },
+ {
+  "listing_symbol": "NYSE:BRK.B",
+  "ticker": "BRK-B",
+  "currency": "USD",
+  "isin": "US0846707026",
+  "issuer_name": "Berkshire Hathaway Inc.",
+  "share_class": "B",
+  "accepted_input_isins": [
+   "US0846701086",
+   "US0846707026"
+  ],
+  "accepted_input_names": [
+   "Berkshire Hathaway Inc."
+  ],
+  "reviewed_at": "2026-12-23",
+  "review_until": "2027-06-23",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:US0846707026&wt=json&rows=3",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:US0846701086&wt=json&rows=3"
+  ],
+  "evidence": {
+   "US0846707026": {
+    "cfi": "ESVUFR",
+    "name": "Berkshire Hathaway Inc.",
+    "short_name": "BERKSHIRE HATHA/SH CL B",
+    "sha256": "1dfabe151f25bec4ecba173e1eec20f4d4dbfef00dc7c66d7f7744c09c762ad2"
+   },
+   "US0846701086": {
+    "cfi": "ESVUFR",
+    "name": "Berkshire Hathaway Inc. Registered Shares A DL 5",
+    "short_name": "BERKSHIRE HATHA/SH",
+    "sha256": "f40b5c55866d04bc49b9eb6b333caa2c56839cc9b8b756bcb206552a78cacb39"
+   }
+  }
+ },
+ {
+  "listing_symbol": "STO:ERIC_B",
+  "ticker": "ERIC-B.ST",
+  "currency": "SEK",
+  "isin": "SE0000108656",
+  "issuer_name": "Telefonaktiebolaget LM Ericsson",
+  "share_class": "B",
+  "accepted_input_isins": [
+   "SE0000108649",
+   "SE0000108656"
+  ],
+  "accepted_input_names": [
+   "Telefonaktiebolaget LM Ericsson Class A",
+   "Telefonaktiebolaget LM Ericsson",
+   "Telefonaktiebolaget LM Ericsson Class B"
+  ],
+  "reviewed_at": "2026-12-23",
+  "review_until": "2027-06-23",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:SE0000108656&wt=json&rows=3",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:SE0000108649&wt=json&rows=3"
+  ],
+  "evidence": {
+   "SE0000108656": {
+    "cfi": "ESRUFR",
+    "name": "Telefonaktiebolaget LM Ericsson",
+    "short_name": "ERICSSON/SH B",
+    "sha256": "9876ddd70c031cbb1c90462da77e8bf8d40c392eb682a4eb23db496d9e6a6074"
+   },
+   "SE0000108649": {
+    "cfi": "ESVUFR",
+    "name": "ERICSSON CL.A",
+    "short_name": "ERICSSON/SH A",
+    "sha256": "6133d2e3e288e7c55d9417e2d6a6bc066dd4c553827cfaea7f16629a3f03438d"
+   }
+  }
+ },
+ {
+  "listing_symbol": "STO:ESSITY_B",
+  "ticker": "ESSITY-B.ST",
+  "currency": "SEK",
+  "isin": "SE0009922164",
+  "issuer_name": "Essity AB",
+  "share_class": "B",
+  "accepted_input_isins": [
+   "SE0009922156",
+   "SE0009922164"
+  ],
+  "accepted_input_names": [
+   "Essity AB Class A",
+   "Essity AB",
+   "Essity AB Class B"
+  ],
+  "reviewed_at": "2026-12-23",
+  "review_until": "2027-06-23",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:SE0009922164&wt=json&rows=3",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:SE0009922156&wt=json&rows=3"
+  ],
+  "evidence": {
+   "SE0009922164": {
+    "cfi": "ESVUFR",
+    "name": "Essity AB",
+    "short_name": "ESSITY/SH B",
+    "sha256": "fd17a4cb0b9a625a7351de68da1db1eef241b8c1058608e605ff72504aa4cf2f"
+   },
+   "SE0009922156": {
+    "cfi": "ESEUFR",
+    "name": "Essity AB",
+    "short_name": "ESSITY/SH A",
+    "sha256": "80a2c2a344d76f2dea5f15b8df3e35a92f9a21a585856145dd0aa48709a54b1b"
+   }
+  }
+ },
+ {
+  "listing_symbol": "STO:HOLM_B",
+  "ticker": "HOLM-B.ST",
+  "currency": "SEK",
+  "isin": "SE0011090018",
+  "issuer_name": "Holmen AB",
+  "share_class": "B",
+  "accepted_input_isins": [
+   "SE0011090000",
+   "SE0011090018"
+  ],
+  "accepted_input_names": [
+   "Holmen AB Class A",
+   "Holmen AB",
+   "Holmen AB Class B"
+  ],
+  "reviewed_at": "2026-12-23",
+  "review_until": "2027-06-23",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:SE0011090018&wt=json&rows=3",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:SE0011090000&wt=json&rows=3"
+  ],
+  "evidence": {
+   "SE0011090018": {
+    "cfi": "ESVUFR",
+    "name": "HOLMEN B",
+    "short_name": "HOLMEN/SH B",
+    "sha256": "ea3885b7fb93ff31bca01561eecf2bc045348ec5511e7819d5853a5e77a1be4b"
+   },
+   "SE0011090000": {
+    "cfi": "ESEUFR",
+    "name": "Holmen AB",
+    "short_name": "HOLMEN/SH A",
+    "sha256": "4c5110da92562ce11526bbd5a351e1568f6b1047a43f14d5cc0cb77860b6289b"
+   }
+  }
+ },
+ {
+  "listing_symbol": "STO:INDU_C",
+  "ticker": "INDU-C.ST",
+  "currency": "SEK",
+  "isin": "SE0000107203",
+  "issuer_name": "Industrivarden AB",
+  "share_class": "C",
+  "accepted_input_isins": [
+   "SE0000190126",
+   "SE0000107203"
+  ],
+  "accepted_input_names": [
+   "Industrivarden AB Class A",
+   "Industrivarden AB",
+   "Industrivarden AB Class C"
+  ],
+  "reviewed_at": "2026-12-23",
+  "review_until": "2027-06-23",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:SE0000107203&wt=json&rows=3",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:SE0000190126&wt=json&rows=3"
+  ],
+  "evidence": {
+   "SE0000107203": {
+    "cfi": "ESRUFR",
+    "name": "NDUSTRIVAERDEN C",
+    "short_name": "INDUSTRIV/SH C",
+    "sha256": "ea76ab9bd9656b21b637390d5431836814e5bf92f22f7c9f468fce5c5f0101cb"
+   },
+   "SE0000190126": {
+    "cfi": "ESVUFR",
+    "name": "Industriv?rden, AB ser. A",
+    "short_name": "INDUSTRIV/SH A",
+    "sha256": "8f55ba42de6f42bdf7cb30e85433438cdcfe82ce98b005f8e26209e87b5ad73c"
+   }
+  }
+ },
+ {
+  "listing_symbol": "STO:INVE_B",
+  "ticker": "INVE-B.ST",
+  "currency": "SEK",
+  "isin": "SE0015811963",
+  "issuer_name": "Investor AB",
+  "share_class": "B",
+  "accepted_input_isins": [
+   "SE0015811955",
+   "SE0015811963"
+  ],
+  "accepted_input_names": [
+   "Investor AB Class A",
+   "Investor AB",
+   "Investor AB Class B"
+  ],
+  "reviewed_at": "2026-12-23",
+  "review_until": "2027-06-23",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:SE0015811963&wt=json&rows=3",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:SE0015811955&wt=json&rows=3"
+  ],
+  "evidence": {
+   "SE0015811963": {
+    "cfi": "ESRUFR",
+    "name": "INVESTOR ORD SHS CLASS B",
+    "short_name": "INVESTOR/SH B",
+    "sha256": "798f70a524d1b19a4cd1ceb0061c8212f2e0d4a6e67b81fc37fa7a38d50f83c7"
+   },
+   "SE0015811955": {
+    "cfi": "ESVUFR",
+    "name": "Investor AB (A)",
+    "short_name": "INVESTOR/SH A",
+    "sha256": "b95e73d93913fab6bac16f4face1576a0455836c7d91d6169fbd4f81196e3619"
+   }
+  }
+ },
+ {
+  "listing_symbol": "STO:SAGA_B",
+  "ticker": "SAGA-B.ST",
+  "currency": "SEK",
+  "isin": "SE0005127818",
+  "issuer_name": "AB Sagax",
+  "share_class": "B",
+  "accepted_input_isins": [
+   "SE0004635878",
+   "SE0005127818"
+  ],
+  "accepted_input_names": [
+   "AB Sagax Class A",
+   "AB Sagax",
+   "AB Sagax Class B"
+  ],
+  "reviewed_at": "2026-12-23",
+  "review_until": "2027-06-23",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:SE0005127818&wt=json&rows=3",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:SE0004635878&wt=json&rows=3"
+  ],
+  "evidence": {
+   "SE0005127818": {
+    "cfi": "ESRUFR",
+    "name": "Sagax AB",
+    "short_name": "SAGAX/SH B",
+    "sha256": "1460f59a2418f592b5eeb685c75159aa7a4f2a95eef05a20d76cbba300fa882b"
+   },
+   "SE0004635878": {
+    "cfi": "ESVUFR",
+    "name": "AB SAGAX",
+    "short_name": "SAGAX/SH A",
+    "sha256": "7985e06fb9dd51dab4620028c748a6e9c525c16f37ae68507272194cdf6ef53f"
+   }
+  }
+ },
+ {
+  "listing_symbol": "STO:SCA_B",
+  "ticker": "SCA-B.ST",
+  "currency": "SEK",
+  "isin": "SE0000112724",
+  "issuer_name": "Svenska Cellulosa AB SCA",
+  "share_class": "B",
+  "accepted_input_isins": [
+   "SE0000171886",
+   "SE0000112724"
+  ],
+  "accepted_input_names": [
+   "Svenska Cellulosa AB SCA Class A",
+   "Svenska Cellulosa AB SCA",
+   "Svenska Cellulosa AB SCA Class B"
+  ],
+  "reviewed_at": "2026-12-23",
+  "review_until": "2027-06-23",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:SE0000112724&wt=json&rows=3",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:SE0000171886&wt=json&rows=3"
+  ],
+  "evidence": {
+   "SE0000112724": {
+    "cfi": "ESVUFR",
+    "name": "Svenska Cellulosa AB",
+    "short_name": "SCA/SH B",
+    "sha256": "03aeeb2a21d277ab44b8bc93f062ca4af39446c1a0f340862364ad68574e72df"
+   },
+   "SE0000171886": {
+    "cfi": "ESEUFR",
+    "name": "Svenska Cellulosa AB SCA ser. A",
+    "short_name": "SCA/SH A",
+    "sha256": "00f4e29c5d5748d51129baffdb054509fa5cbade3401fdc653d99fef3f02f07e"
+   }
+  }
+ },
+ {
+  "listing_symbol": "STO:SKF_B",
+  "ticker": "SKF-B.ST",
+  "currency": "SEK",
+  "isin": "SE0000108227",
+  "issuer_name": "SKF AB",
+  "share_class": "B",
+  "accepted_input_isins": [
+   "SE0000108201",
+   "SE0000108227"
+  ],
+  "accepted_input_names": [
+   "SKF AB Class A",
+   "SKF AB",
+   "SKF AB Class B"
+  ],
+  "reviewed_at": "2026-12-23",
+  "review_until": "2027-06-23",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:SE0000108227&wt=json&rows=3",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:SE0000108201&wt=json&rows=3"
+  ],
+  "evidence": {
+   "SE0000108227": {
+    "cfi": "ESRUFR",
+    "name": "SKF, AB ser. B",
+    "short_name": "SKF/SH B",
+    "sha256": "4e0df23b3b291d636e2a960dc0abfe150e58845369a25d615c2622537eaec686"
+   },
+   "SE0000108201": {
+    "cfi": "ESVUFR",
+    "name": "SKF A",
+    "short_name": "SKF/SH A",
+    "sha256": "284b4134b087bb51c93528e976fe56aafb134c704e6791a87660341140f83e46"
+   }
+  }
+ },
+ {
+  "listing_symbol": "STO:SSAB_B",
+  "ticker": "SSAB-B.ST",
+  "currency": "SEK",
+  "isin": "SE0000120669",
+  "issuer_name": "SSAB AB",
+  "share_class": "B",
+  "accepted_input_isins": [
+   "SE0000171100",
+   "SE0000120669"
+  ],
+  "accepted_input_names": [
+   "SSAB AB Class A",
+   "SSAB AB",
+   "SSAB AB Class B"
+  ],
+  "reviewed_at": "2026-12-23",
+  "review_until": "2027-06-23",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:SE0000120669&wt=json&rows=3",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:SE0000171100&wt=json&rows=3"
+  ],
+  "evidence": {
+   "SE0000120669": {
+    "cfi": "ESRUFR",
+    "name": "SSAB AB",
+    "short_name": "SSAB/SH B",
+    "sha256": "c5839f824fa051875191401bf2602c15db11053c2644743b5c42ba31f8bfba8a"
+   },
+   "SE0000171100": {
+    "cfi": "ESVUFR",
+    "name": "SSAB AB",
+    "short_name": "SSAB/SH A",
+    "sha256": "c469e2ed712bf9910247f8669413a035eb7a7eb3375d4a537c0ad2efbe21ea5f"
+   }
+  }
+ },
+ {
+  "listing_symbol": "STO:SWEC_B",
+  "ticker": "SWEC-B.ST",
+  "currency": "SEK",
+  "isin": "SE0014960373",
+  "issuer_name": "Sweco AB",
+  "share_class": "B",
+  "accepted_input_isins": [
+   "SE0014960365",
+   "SE0014960373"
+  ],
+  "accepted_input_names": [
+   "Sweco AB Class A",
+   "Sweco AB",
+   "Sweco AB Class B"
+  ],
+  "reviewed_at": "2026-12-23",
+  "review_until": "2027-06-23",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:SE0014960373&wt=json&rows=3",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:SE0014960365&wt=json&rows=3"
+  ],
+  "evidence": {
+   "SE0014960373": {
+    "cfi": "ESRUFR",
+    "name": "Sweco AB",
+    "short_name": "SWECO/SH B",
+    "sha256": "e87235eed0abb6a6303783386101ab0ec3a638fa873fb666aca9436762800235"
+   },
+   "SE0014960365": {
+    "cfi": "ESVUFR",
+    "name": "SWECO AB ser. A",
+    "short_name": "SWECO/SH A",
+    "sha256": "8835d38e89a1fe22199ee86f7f4174e811aea6d9caa818fabfd4fb4ad0902f0f"
+   }
+  }
+ },
+ {
+  "listing_symbol": "STO:TEL2_B",
+  "ticker": "TEL2-B.ST",
+  "currency": "SEK",
+  "isin": "SE0005190238",
+  "issuer_name": "Tele2 AB",
+  "share_class": "B",
+  "accepted_input_isins": [
+   "SE0005190220",
+   "SE0005190238"
+  ],
+  "accepted_input_names": [
+   "Tele2 AB Class A",
+   "Tele2 AB",
+   "Tele2 AB Class B"
+  ],
+  "reviewed_at": "2026-12-23",
+  "review_until": "2027-06-23",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:SE0005190238&wt=json&rows=3",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:SE0005190220&wt=json&rows=3"
+  ],
+  "evidence": {
+   "SE0005190238": {
+    "cfi": "ESVUFR",
+    "name": "Tele2 AB ser. B",
+    "short_name": "TELE2/SH B",
+    "sha256": "b939d97415cd2b784c8047d4c96bed5703739ad147b94af6385303f5140329b3"
+   },
+   "SE0005190220": {
+    "cfi": "ESEUFR",
+    "name": "Tele2 AB ser. A",
+    "short_name": "TELE2/SH A",
+    "sha256": "0ad1847c7266d4575652f2c697e0365408c5a0d4f5ed59228ccf1ee80af51c6b"
+   }
+  }
+ },
+ {
+  "listing_symbol": "XETR:FPE3",
+  "ticker": "FPE3.DE",
+  "currency": "EUR",
+  "isin": "DE000A3E5D64",
+  "issuer_name": "FUCHS SE",
+  "share_class": "Vorzug",
+  "accepted_input_isins": [
+   "DE000A3E5D56",
+   "DE000A3E5D64"
+  ],
+  "accepted_input_names": [
+   "FUCHS SE"
+  ],
+  "reviewed_at": "2026-12-23",
+  "review_until": "2027-06-23",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:DE000A3E5D64&wt=json&rows=3",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:DE000A3E5D56&wt=json&rows=3"
+  ],
+  "evidence": {
+   "DE000A3E5D64": {
+    "cfi": "EPNXXR",
+    "name": "FUCHS SE Namens-Vorzugsakt. o.St.o.N.",
+    "short_name": "FUCHS SE/AKT OSTR O.N.",
+    "sha256": "5e0911fb17bb6d80b4daeca1451b743225b6f18aa3a3968bf3e25cc9f2b16d4d"
+   },
+   "DE000A3E5D56": {
+    "cfi": "ESVUFR",
+    "name": "FUCHS SE Namens-Stammaktien o.N.",
+    "short_name": "FUCHS SE/AKT O.N.",
+    "sha256": "f3eba69067e788c2199453e6eef5c82998bf0f262912ce7ac08383331c76fdc1"
+   }
+  }
+ },
+ {
+  "listing_symbol": "XETR:HEN3",
+  "ticker": "HEN3.DE",
+  "currency": "EUR",
+  "isin": "DE0006048432",
+  "issuer_name": "Henkel AG & Co. KGaA",
+  "share_class": "Vorzug",
+  "accepted_input_isins": [
+   "DE0006048408",
+   "DE0006048432"
+  ],
+  "accepted_input_names": [
+   "Henkel AG & Co. KGaA"
+  ],
+  "reviewed_at": "2026-12-23",
+  "review_until": "2027-06-23",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:DE0006048432&wt=json&rows=3",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:DE0006048408&wt=json&rows=3"
+  ],
+  "evidence": {
+   "DE0006048432": {
+    "cfi": "EPNXXB",
+    "name": "Henkel AG & Co. KGaA Vz",
+    "short_name": "HENKEL KGAA/AKT OSTR O.N.",
+    "sha256": "246d27c8b9e1a0a14d0af93723b9bfc87183c9a5662b9986b71f126fafed3f42"
+   },
+   "DE0006048408": {
+    "cfi": "ESVUFB",
+    "name": "Henkel AG & Co. KGaA",
+    "short_name": "HENKEL KGAA/AKT O.N.",
+    "sha256": "3104281956b17b6640cf3e5e0f53139882e22838e75b22bb08329920e7ff4f79"
+   }
+  }
+ },
+ {
+  "listing_symbol": "XETR:SRT3",
+  "ticker": "SRT3.DE",
+  "currency": "EUR",
+  "isin": "DE0007165631",
+  "issuer_name": "Sartorius AG",
+  "share_class": "Vorzug",
+  "accepted_input_isins": [
+   "DE0007165607",
+   "DE0007165631"
+  ],
+  "accepted_input_names": [
+   "Sartorius AG"
+  ],
+  "reviewed_at": "2026-12-23",
+  "review_until": "2027-06-23",
+  "sources": [
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:DE0007165631&wt=json&rows=3",
+   "https://registers.esma.europa.eu/solr/esma_registers_firds/select?q=isin:DE0007165607&wt=json&rows=3"
+  ],
+  "evidence": {
+   "DE0007165631": {
+    "cfi": "EPNXXB",
+    "name": "Sartorius AG",
+    "short_name": "SARTORIUS AG/AKT OSTR O.N.",
+    "sha256": "26b1644153cc47a518a800319cfa06da15ce56939cfea5bfee99fa383ba98fc9"
+   },
+   "DE0007165607": {
+    "cfi": "ESVUFB",
+    "name": "Sartorius AG",
+    "short_name": "SARTORIUS AG/AKT O.N.",
+    "sha256": "98c1a12151a7cf5c247f0f5c1af7f81a27399ca895b4e3ab9102f3dbc057eab9"
+   }
+  }
  }
 ]

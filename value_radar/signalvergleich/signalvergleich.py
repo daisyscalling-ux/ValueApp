@@ -246,7 +246,7 @@ def _horizonte(staende, splits_von, splits, kursart_pruefen=True):
                     splits[s] = splits_von(s)
                 if not kursart_pruefen:
                     a, b = {**a, 'kind': 'schluss'}, {**b, 'kind': 'schluss'}
-                r, _ = rendite(a, b, t0, t1, splits[s])
+                r, _ = rendite(a, b, t0, t1, splits[s], s)
                 if r is not None:
                     roh.append((a, r))
             regionen = {}

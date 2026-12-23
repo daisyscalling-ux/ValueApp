@@ -205,3 +205,15 @@ export function valuationDataCheck(f: Row, raw?: Row) {
   if(f.annual_supplement_applied)warnings.push('Datierter Jahresblock ersetzt ältere Kennzahlen. Nicht belegter FCFF und Prognose-EPS bleiben leer.');
   return {blocked:issues.length>0, issues, warnings, income_period:incomeDate === null?null:new Date(incomeDate).toISOString().slice(0,10), enterprise_period:evDate === null?null:new Date(evDate).toISOString().slice(0,10)};
 }
+
+/** Bruttomarge über 100 % (bruttomarge_pruefung_v1, seit 23.12.2026, P54 Paket 4): Bruttogewinn über dem Umsatz ist rechnerisch
+ *  unmöglich, meist weil Umsatz und Bruttogewinn verschieden abgegrenzt sind. Die Marge bleibt offen, kein Deckel bei 100 %.
+ *  Negative Margen sind möglich (Herstellungskosten über dem Umsatz) und bleiben. Spielraum 0,01 Punkte für Rundung. */
+export const BRUTTOMARGE_METHODE = 'bruttomarge_pruefung_v1', BRUTTOMARGE_MAX = 1.0001;
+export function bruttomargePruefen(f: Record<string, any>): void {
+  delete f.bruttomarge_offen;   // nur diese Prüfung setzt den Hinweis
+  const v = f.gross_margin;
+  if (typeof v !== 'number' || !Number.isFinite(v) || v <= BRUTTOMARGE_MAX) return;
+  f.gross_margin = null;
+  f.bruttomarge_offen = `Bruttomarge offen: Bruttogewinn über dem Umsatz (${(v * 100).toFixed(1).replace('.', ',')} %), rechnerisch unmöglich (${BRUTTOMARGE_METHODE})`;
+}

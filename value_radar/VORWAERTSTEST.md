@@ -304,3 +304,7 @@ Verkaufte Sparten: „Rückgang“ nur noch, wenn auch der fortgeführte Gewinn 
 ## Neue Kennung bewertung_27_12_2026 (23.12.2026, P51)
 
 Einmalgewinne werden auch am bereinigten Ist desselben Geschäftsjahres erkannt (`sondereffekt_vorjahr_v1`). Im Probelauf ändern sich 8 Fair Values und 3 Urteile.
+
+## Neue Kennung bewertung_28_12_2026 (23.12.2026, P54 Paket 4)
+
+Bruttomargen über 100 % bleiben offen (`bruttomarge_pruefung_v1`). Im Probelauf mit den Eingaben vom 23.12., 13:05 UTC, ändert sich 1 Fair Value (EVO.ST 1.520,93 → 1.327,68) und kein Urteil.

@@ -320,3 +320,7 @@ EBITDA einheitlich von ROIC (`ebitda_roic_v1`). Im Probelauf ändern sich 641 Fa
 ## Neue Kennung bewertung_31_12_2026 (23.12.2026, P59)
 
 Trägt keine eigene Methode, bleibt der Fair Value offen (`fv_nur_analyst_v1`). Im Probelauf verlieren 43 Titel ihren Fair Value und damit ihr Urteil, alle anderen bleiben unverändert. Wegen der anderen Zusammensetzung beginnt eine neue Reihe. Begründung: `BEWERTUNG_RECHENWEG.md`.
+
+## Neue Kennung bewertung_01_01_2027 (23.12.2026, P63)
+
+Ausreißer unter den Bewertungsmethoden behalten ihr Gewicht, ihr Wert wird begrenzt (`ausreisser_grenze_v1`). Im Probelauf fallen 403 von 1.282 Fair Values um mehr als 1 %, 219 um mehr als 10 %, keiner steigt. Deshalb beginnt eine neue Reihe. Begründung: `BEWERTUNG_RECHENWEG.md`.

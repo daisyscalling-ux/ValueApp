@@ -260,7 +260,8 @@ export function dataCyclical(fund: Fund): boolean {
 // 23.12.2026: bewertung_29_12_2026 (buchwert_gattungen_v1, ROIC-Beträge bei Währungsumrechnung und Aktienbasis nachgetragen, P57).
 // 23.12.2026: bewertung_30_12_2026 (ebitda_roic_v1: EBITDA einheitlich von ROIC, P58).
 // 23.12.2026: bewertung_31_12_2026 (fv_nur_analyst_v1: Fair Value offen, wenn nur das Analystenziel trägt, P59).
-export const FV_REGELN_VERSION = "bewertung_31_12_2026";
+// 23.12.2026: bewertung_01_01_2027 (ausreisser_grenze_v1: Ausreißer behalten ihr Gewicht, ihr Wert wird begrenzt, P63).
+export const FV_REGELN_VERSION = "bewertung_01_01_2027";
 export const ZYKLUS_MITTE_METHODE = "zyklus_mitte_v1", ZYKLUS_REIHE_METHODE = "zyklus_jahresreihe_v1";
 /** Höchstens so viele Jahre im Schnitt, mindestens ZM_MIN_JAHRE; jüngstes Jahr höchstens ZM_MAX_ALTER Jahre alt. */
 export const ZM_JAHRE = 5, ZM_MIN_JAHRE = 4, ZM_MAX_ALTER = 2;
@@ -1355,6 +1356,8 @@ export interface FairValueResult {
   kbv_finanz: KbvFinanz | null;
   /** Schutzregel der Zykliker-Korrekturen (zyklus_korrektur_schutz_v1), sonst null. */
   korrektur_schutz: KorrekturSchutz | null;
+  /** Ausreißer begrenzen statt ausblenden (ausreisser_grenze_v1, P63); null ohne Rechnung oder bei offenem Fair Value. */
+  ausreisser_grenze?: AusreisserGrenze | null;
   lifecycle: PhaseResult;
   method_weights: Record<string, number>;
   core_methods: Record<string, number>;
@@ -1622,6 +1625,53 @@ export function methodenFaktoren(raw: Record<string, number>, price: number | nu
   return { faktoren, verworfen, median: med0 };
 }
 
+/** Ausreißer begrenzen statt ausblenden (ausreisser_grenze_v1, seit 23.12.2026, Entscheidung des Nutzers, P63). Bis dahin verlor eine
+ *  Methode weit weg von Kurs oder Median ihr Gewicht, und es ging an die übrigen, vor allem ans Analystenziel. Stieg ihr Wert, zählte
+ *  sie wieder und zog den Fair Value nach unten: Bei 10 % mehr Gewinn fiel er bei 98 von 1.282 Titeln, ohne dass eine Methode fiel.
+ *  Jetzt: volles Grundgewicht, der Wert wird auf das Kursband (volle Zone, FV_BAND_VOLL; unten mit der Stärke des Kursankers, oben immer) und auf
+ *  höchstens Faktor FV_MEDIAN_VOLL vom Median der begrenzten Werte gesetzt (Analystenziel nur Kursband). Es gilt der kleinere Wert
+ *  aus dieser und der bisherigen Rechnung: Die Regel hebt nie an (Mercedes wäre sonst wegen des Buchwerts um 123 % gestiegen).
+ *  Das begründete KGV läuft weiter zwischen KGV 60 und 90 aus (methodenkanten_glatt_v1): Mischung aus der Rechnung mit und ohne. */
+/** Anteile je Herkunft aus begrenzten Werten und Gewichtsanteilen (Summe 1). */
+export function herkunftAusTeilen(teile: Record<string, { wert: number; gewicht: number }>, herkunft: Record<string, string>): Record<string, number> {
+  const summe = Object.values(teile).reduce((s, t) => s + t.wert * t.gewicht, 0), out: Record<string, number> = {};
+  if (summe > 0) for (const [k, t] of Object.entries(teile)) { const h = herkunft[k] ?? "unbekannt"; out[h] = (out[h] ?? 0) + t.wert * t.gewicht / summe; }
+  return out;
+}
+export const AUSREISSER_GRENZE_METHOD = "ausreisser_grenze_v1";
+export type AusreisserTeil = { wert: number; gewicht: number };
+export type AusreisserGrenze = { methode: typeof AUSREISSER_GRENZE_METHOD; angewandt: boolean; fv_ohne: number; fv_grenze: number;
+  /** Geplante Grundgewichte und Gewichtsfaktor des begründeten KGV: genügen mit den Methodenwerten zum Nachrechnen. */
+  plan: Record<string, number>; kgv_faktor: number;
+  /** Je Methode begrenzter Wert und Anteil am Gewicht (Summe 1). */
+  teile: Record<string, AusreisserTeil> };
+export function ausreisserGrenze(raw: Record<string, number>, plan: Record<string, number>, price: number | null, preset: Playbook, kgvAnteil = 1): { wert: number; teile: Record<string, AusreisserTeil> } | null {
+  if (!price || !(price > 0)) return null;
+  const untergrenze = preset === "cyclical" ? 0.12 : 0.25, obergrenze = preset === "cyclical" ? 5.0 : 4.0;
+  const lo = untergrenze * FV_BAND_VOLL * price, hi = obergrenze / FV_BAND_VOLL * price;
+  const rechne = (ks: string[]): Record<string, AusreisserTeil> | null => {
+    const summe = ks.reduce((s, k) => s + plan[k], 0);
+    if (!ks.length || !(summe > 0)) return null;
+    const sortiert = ks.map((k) => raw[k]).sort((a, b) => a - b), ober = sortiert[Math.floor(sortiert.length / 2)];
+    const anker = fvRampe(price / ober, 1 / KURSANKER_VOLL, 1 / KURSANKER_NULL);
+    const imBand = Object.fromEntries(ks.map((k) => [k, raw[k] < lo ? raw[k] + anker * (lo - raw[k]) : Math.min(hi, raw[k])]));
+    const mitte = median(Object.values(imBand)) as number;
+    return Object.fromEntries(ks.map((k) => [k, { gewicht: plan[k] / summe,
+      wert: k === "analyst" ? imBand[k] : Math.min(mitte * FV_MEDIAN_VOLL, Math.max(mitte / FV_MEDIAN_VOLL, imBand[k])) }]));
+  };
+  const alle = Object.keys(raw).filter((k) => Number.isFinite(raw[k]) && raw[k] > 0 && plan[k] > 0);
+  const z = alle.includes("justified_pe") ? Math.max(0, Math.min(1, kgvAnteil)) : 1;
+  const mit = rechne(alle), ohne = z < 1 ? rechne(alle.filter((k) => k !== "justified_pe")) : null;
+  if (!mit) return null;
+  const teile: Record<string, AusreisserTeil> = {};
+  for (const k of alle) {
+    if (!ohne) { teile[k] = mit[k]; continue; }
+    const g = z * mit[k].gewicht + (1 - z) * (ohne[k]?.gewicht ?? 0);
+    if (g > 0) teile[k] = { gewicht: g, wert: (z * mit[k].gewicht * mit[k].wert + (1 - z) * (ohne[k] ? ohne[k].gewicht * ohne[k].wert : 0)) / g };
+  }
+  return { wert: Object.values(teile).reduce((s, t) => s + t.gewicht * t.wert, 0), teile };
+}
+
 /**
  * fairValue - bestehender Modellmischer, erweitert um Unternehmensphasen.
  * Methodenauswahl -> Kursband und Abstand zum Median als stetige Faktoren (fv_stetig_v1) -> Analysten-Anker
@@ -1636,7 +1686,12 @@ export function fairValue(
   if (phase.id === "decline" && !phase.gewichtsphase && phase.ohneRueckgang && preset !== "financial" && preset !== "cyclical") {
     const eigen = fairValue(fund, peerFunds, preset, { ...phase, gewichtsphase: "decline" }, true);
     const ohne = fairValue(fund, peerFunds, preset, { ...phase, gewichtsphase: phase.ohneRueckgang }, true);
-    const angewandt = eigen.fair_value !== null && ohne.fair_value !== null && eigen.fair_value > ohne.fair_value;
+    // Seit 23.12.2026 (P63): Trägt nur ohne die Phase eine eigene Methode, gilt dieser Lauf auch dann, wenn die Ausreißergrenze den
+    // Wert mit Phase darunter drückt. Sonst bliebe der Fair Value offen, obwohl eine Methode trägt (Kering, Renesas, Swatch).
+    // Maßstab ist der Vergleich ohne die Grenze: So wird kein bisher offener Fair Value neu gefüllt (9501.T).
+    const ohneGrenze = (x: FairValueResult) => x.ausreisser_grenze?.fv_ohne ?? x.fair_value ?? 0;
+    const nurOhneTraegt = eigen.fair_value !== null && ohne.fair_value !== null && ohneGrenze(eigen) > ohneGrenze(ohne) && !eigeneKernmethoden(eigen.core_methods).length && eigeneKernmethoden(ohne.core_methods).length > 0;
+    const angewandt = nurOhneTraegt || eigen.fair_value !== null && ohne.fair_value !== null && eigen.fair_value > ohne.fair_value;
     // Die Regel fv_nur_analyst_v1 gilt erst für den gewählten Lauf, nicht für die beiden Vergleichsläufe.
     const wahl = vergleich ? (angewandt ? ohne : eigen) : fairValue(fund, peerFunds, preset, { ...phase, gewichtsphase: angewandt ? phase.ohneRueckgang : "decline" });
     return { ...wahl, rueckgang_schutz: { methode: RUECKGANG_SCHUTZ_METHOD, angewandt, fv_rueckgang: eigen.fair_value, fv_ohne: ohne.fair_value, phase_ohne: phase.ohneRueckgang } };
@@ -1682,7 +1737,7 @@ export function fairValue(
   }
 
   // gewichteter Schnitt + Deckel
-  let fv: number | null = null, capped = false, spread: number | null = null;
+  let fv: number | null = null, capped = false, spread: number | null = null, grenze: AusreisserGrenze | null = null;
   // Verlässlichkeit zählt nur Methoden mit mindestens halbem Gewicht (vergleichbar mit dem bisherigen Kern).
   const tragend = Object.keys(core).filter((k) => k === "fallback" || faktoren[k] >= 0.5);
   if (Object.keys(core).length) {
@@ -1692,6 +1747,15 @@ export function fairValue(
     spread = med ? Math.round(((hi - lo) / med) * 100) : null;
     const wsum = Object.keys(core).reduce((s, k) => s + gewicht[k], 0);
     fv = wsum ? Object.keys(core).reduce((s, k) => s + core[k] * gewicht[k], 0) / wsum : median(Object.values(core));
+    // Ausreißer begrenzen statt ausblenden (ausreisser_grenze_v1): der kleinere der beiden Werte gilt.
+    const plan = Object.fromEntries(Object.keys(raw).map((k) => [k, weights[k] ?? 0.15]));
+    const kf = kgvFaktor(fund), ag = fv && !usedFallback ? ausreisserGrenze(raw, plan, price, preset, kf) : null;
+    if (ag && fv) {
+      const r = (x: number, n: number) => Math.round(x * 10 ** n) / 10 ** n, angewandt = r(ag.wert, 2) < r(fv, 2);
+      grenze = { methode: AUSREISSER_GRENZE_METHOD, angewandt, fv_ohne: r(fv, 2), fv_grenze: r(ag.wert, 2), plan, kgv_faktor: r(kf, 4),
+        teile: Object.fromEntries(Object.entries(ag.teile).map(([k, t]) => [k, { wert: r(t.wert, 2), gewicht: r(t.gewicht, 4) }])) };
+      if (angewandt) fv = ag.wert;
+    }
     if (fv && price) {
       if (fv > price * FAIR_VALUE_MAX_MULT) { fv = price * FAIR_VALUE_MAX_MULT; capped = true; }
       else if (fv < price * FAIR_VALUE_MIN_MULT) { fv = price * FAIR_VALUE_MIN_MULT; capped = true; }
@@ -1748,7 +1812,8 @@ export function fairValue(
     const wsum = Object.keys(core).reduce((s, k) => s + gewicht[k], 0);
     // Anteile am gewichteten Schnitt (Summe 1, seit 23.12.2026), auch wenn Deckel oder Schutzregel einen anderen Fair Value ergeben.
     const schnitt = Object.keys(core).reduce((s, k) => s + core[k] * gewicht[k], 0) / wsum;
-    for (const k of Object.keys(core)) {
+    if (grenze?.angewandt) Object.assign(nachHerkunft, herkunftAusTeilen(grenze.teile, METHODEN_HERKUNFT));
+    else for (const k of Object.keys(core)) {
       const beitrag = core[k] * gewicht[k] / wsum;
       const h = METHODEN_HERKUNFT[k] ?? "unbekannt";
       nachHerkunft[h] = (nachHerkunft[h] ?? 0) + beitrag / schnitt;
@@ -1844,6 +1909,7 @@ export function fairValue(
     kbv_zyklus: preset === "cyclical" ? kbvZyklus(fund) : null,
     kbv_finanz: preset === "financial" ? kbvFinanz(fund) : null,
     korrektur_schutz: korrekturSchutz,
+    ausreisser_grenze: fv === null ? null : grenze,
     lifecycle: phase, method_weights: weights, core_methods: core, used_fallback: usedFallback,
     fair_value: fv ? Math.round(fv * 100) / 100 : null,
     upside_pct: upside !== null ? Math.round(upside * 10) / 10 : null,

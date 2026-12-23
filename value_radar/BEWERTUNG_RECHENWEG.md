@@ -3400,3 +3400,49 @@ Bei 31 der 43 Titel war der Fair Value genau das Analystenziel, zum Beispiel Neb
 - Der Übergang ist hart: Bekommt eine eigene Methode nur ein kleines Gewicht, erscheint der Fair Value wieder, obwohl das Analystenziel überwiegt (rund 12 Titel, Variante C).
 
 **Verzerrung:** Vorher sahen Firmen mit Verlusten und optimistischen Analysten zu gut aus. Jetzt fehlen gerade diese Firmen häufiger in Auswertungen, die einen Fair Value brauchen.
+
+## Ausreißer begrenzen statt ausblenden (ausreisser_grenze_v1, P63, 23.12.2026, Entscheidung des Nutzers)
+
+**Befund (1.282 Fair Values):** Liegt eine Methode weit weg vom Kurs oder vom Median, verlor sie ihr Gewicht. Das Gewicht ging an die übrigen Methoden, vor allem ans Analystenziel. Stieg der Wert dieser Methode, zählte sie wieder und zog den Fair Value nach unten. Test mit 10 % mehr Gewinn: Bei 98 Titeln fällt der Fair Value um mehr als 1 %, obwohl keine Methode fällt (54 um mehr als 5 %, 32 um mehr als 10 %).
+
+**Regel** (`ausreisserGrenze` in `valuation.ts`):
+
+| Schritt | Inhalt |
+|---|---|
+| Gewicht | Jede Methode behält ihr geplantes Grundgewicht. |
+| Kursband | Der Wert wird auf 0,35× bis 2,86× Kurs begrenzt (Zykliker 0,17× bis 3,57×). Das ist die Zone, in der bisher das volle Gewicht galt. Die Untergrenze wirkt mit der Stärke des Kursankers. |
+| Median | Eigene Methoden zählen höchstens mit dem 1,5-Fachen und mindestens mit dem 1/1,5-Fachen des Medians der begrenzten Werte. Für das Analystenziel gilt nur das Kursband. |
+| Ergebnis | Es gilt der kleinere Wert aus dieser und der bisherigen Rechnung. Die Regel hebt keinen Fair Value an. |
+
+Verlässlichkeit, Kernmethoden und „offen ohne eigene Methode“ (P59) beruhen weiter auf den bisherigen Gewichten.
+
+**Abweichung vom vorgelegten Entwurf:** Im Entwurf behielt auch das begründete KGV bis KGV 90 sein volles Gewicht. Über KGV 90 fällt die Methode ganz weg, dort wäre der Fair Value gesprungen. Deshalb läuft ihr Gewicht wie seit dem 08.12. zwischen KGV 60 und 90 aus. Preis dafür: Im Test mit 10 % mehr Gewinn bleiben 29 statt 14 Fälle (vorher 98). Arista bleibt dadurch bei 228,39 statt 156,29, OHB fällt auf 147,14 statt 120,84.
+
+**Rückgang-Schutz:** Trägt nur im Lauf ohne die Phase „Rückgang“ eine eigene Methode, gilt weiter dieser Lauf, wenn er schon bisher galt. Sonst wären Kering, Renesas und Swatch zu Unrecht offen.
+
+**Wirkung (Probelauf, Eingaben vom 23.12., gegen den Stand ohne die Änderung):**
+
+| Messgröße | Ergebnis |
+|---|---:|
+| Fair Value fällt um mehr als 1 % / 10 % / 25 % | 403 / 219 / 55 |
+| Fair Value steigt, neu gefüllt oder neu offen | 0 |
+| Urteil „beobachten“ → „meiden“ | 18 |
+| „kauf“ | 46 → 46 |
+| Verlässlichkeit „mittel“ → „niedrig“ | 2 |
+| Korrektur-Schutz greift | 58 → 26 |
+| Zyklusmitte-Schutz greift | 30 → 18 |
+| 10 % mehr Gewinn: Fair Value fällt ohne fallende Methode | 98 → 29 |
+
+Beispiele: Intel 43,96 → 17,77, CSX 38,02 → 22,54, Corning 91,81 → 63,10, Micron 604,27 → 490,59. Dell und Endeavour Mining bleiben gleich.
+
+**Nachrechnung in der App:** Der Scanner speichert geplante Gewichte, begrenzte Werte und beide Ergebnisse in `fv_ausreisser_grenze`. Die App rechnet die Grenze beim Lesen neu und verwirft abweichende Zeilen. Im Probelauf ließen sich 1.280 von 1.282 Zeilen nachrechnen. Bei CBOE und OCTV-SDB.ST fehlt in den Eingaben die Notierung, das liegt nicht an der Regel.
+
+**Verworfen:**
+- Begrenzung ohne „hebt nie an“: Mercedes stiege wegen des Buchwerts um 123 %.
+- Nur das Gewicht des Analystenziels deckeln: behebt nur einen Teil der Fälle.
+
+**Grenzen:**
+- 29 Titel fallen im Test noch. 16 davon liegen im Bereich KGV 60 bis 90. Bei anderen kommt eine Methode neu hinzu oder die bisherige Rechnung liefert den kleineren Wert.
+- Die Bandgrenzen und der Faktor 1,5 stammen aus den bisherigen Regeln, sie sind nicht an Kursergebnissen kalibriert. Ein Beleg für bessere Treffer fehlt; das zeigt erst der Vorwärtstest.
+
+**Verzerrung:** Vorher sahen Firmen zu gut aus, deren eigene Methoden weit unter dem Kurs lagen, weil dann die Analysten den Fair Value bestimmten. Jetzt ist die Regel bewusst einseitig: Sie senkt nur. Wachstumsfirmen mit niedrigem laufendem Gewinn trifft das stärker als reife Firmen.

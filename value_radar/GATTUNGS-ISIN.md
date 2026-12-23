@@ -44,8 +44,8 @@ CH1499059983). Das Universum führte die ISIN der Inhaberaktie CH0012032113. Bel
 - Verwendet wird das nur für die Firmenbeschreibung, mit Vermerk `hinterlegungsschein`. Gleiche Firma heißt nicht gleiche Einheit
   (1 ADR = 1 bis 10 Aktien), Werte je Aktie werden darüber nicht übernommen.
 - Wirkung: 9 Beschreibungen (8 ADRs, Roche) sind nicht mehr wegen der ISIN gesperrt, sichtbar nach dem nächsten Lauf von `story`.
-- Quartalszahlen: BP, GSK und ASML haben sie von Yahoo. RIO, UL, VOD und WPP haben keine. Bei HSBC fehlt ein Quartal; das
-  aus ROIC zu füllen, bräuchte eine App-Änderung und ist offen (1 Titel, Aufwand klein).
+- Quartalszahlen: BP, GSK und ASML haben sie von Yahoo. RIO, UL, VOD und WPP haben keine. Bei HSBC fehlt ein Quartal.
+  Korrektur 23.12.2026: Die frühere Angabe, es lasse sich aus ROIC füllen, war falsch; das Quartal bleibt offen (1 Titel).
 
 **Eigener Fehler aus der ersten Korrektur, behoben:** Die Korrektur setzt `share_class` auf „B“. Die Regel für die Aktienbasis ließ
 nur Titel ohne Klasse zu; Maersk B und Rockwool B hätten ihre Zuordnung verloren. Geprüfte Stammaktienklassen (A, B, C, R) gelten jetzt.

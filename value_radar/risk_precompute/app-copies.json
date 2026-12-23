@@ -121,7 +121,7 @@
   {
    "app": "src/lib/qa-checks.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/qa-checks.ts",
-   "sha256": "0aad07fb7f8b0548fce1a39b62a89c1fbce57e4a664030541091e3a3b6ae2920"
+   "sha256": "a81621476d2372de88fbd7b9e37092a84190ed086529fcb4cddcefd9ffe9f023"
   },
   {
    "app": "src/lib/risk-construct.ts",
@@ -161,12 +161,12 @@
   {
    "app": "src/lib/scanner-evaluation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/scanner-evaluation.ts",
-   "sha256": "75ddf2def56f5730c9ef332eb31c4beefb64f9d3101584cfd77231b25ef4d1d8"
+   "sha256": "efc3f45792f3be42434d3c5edbd93b57e4cf9b30e2e71f64a36c9998f3be5e99"
   },
   {
    "app": "src/lib/scanner-stand.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/scanner-stand.ts",
-   "sha256": "4aa0ee59deb845aabe5f8a39abcec6bd026afcf1f0821ab95c6804f012bb02f3"
+   "sha256": "5cb227d7b91a8f15134d5ee16ab8ea31e98480879b9a4dd624dffbf38eceaea6"
   },
   {
    "app": "src/lib/scores.ts",
@@ -206,7 +206,7 @@
   {
    "app": "src/lib/valuation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/valuation.ts",
-   "sha256": "943a8a9370d616a62b6d2276c9250af533d7d5bae418a5ceab5c37ffd8c25901"
+   "sha256": "161ea8beb88ec1869e8ae1751f32f87fb59cf16da1dc4802493956e9d3ce38a2"
   },
   {
    "app": "src/lib/value-inputs.ts",
@@ -277,7 +277,7 @@
   {
    "app": "src/lib/fv-schutz.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/fv-schutz.ts",
-   "sha256": "32e6c58274cdc2ffd82ca4ff35ee69757add0255adf6fc11ac0453fd54b67070"
+   "sha256": "68c55bc965807334f096397d207c6cafa27c030cbbbd92a5cda331134c6798e2"
   }
  ]
 }

@@ -5,8 +5,8 @@
 // 1.463 JPY, Einzelanalyse rund 1.130 JPY). Live bleiben Kurs, Abstand zum Kurs, Scores und die übrigen Diagnosen.
 // Die Scannerzeile wird beim Lesen erneut geprüft: Methode, Notierung, ISIN, Währung, Alter, Wertebereiche und Nachrechnung
 // des Fair Value aus den Kernmethoden. Scheitert eine Prüfung, rechnet die App live und nennt den Grund.
-import {FV_EIGENE_METHODEN_MIN, FV_REGELN_VERSION, FV_STREUUNG_WARNUNG, eigeneKernmethoden, type FairValueResult, type Kursziel12m} from './valuation';
-import {schutzAnwenden} from './fv-schutz';
+import {FV_EIGENE_METHODEN_MIN, FV_REGELN_VERSION, FV_STREUUNG_WARNUNG, eigeneKernmethoden, herkunftAusTeilen, type FairValueResult, type Kursziel12m} from './valuation';
+import {grenzeAnwenden, schutzAnwenden} from './fv-schutz';
 
 function analystAbstandAus(core: Record<string, number>): number | null {
   const e = Object.entries(core).filter(([k]) => k !== 'analyst' && k !== 'fallback').map(([, v]) => v).sort((a, b) => a - b);
@@ -50,7 +50,7 @@ export interface ScannerStand {
   /** Faktor Scanner-Einheit → Einheit der Einzelanalyse (1, oder 100 bei Pfund → Pence). */
   einheit: number;
   /** Schutzregeln des Scannerlaufs (Beträge in Scanner-Einheit); fehlendes Feld: ältere Zeile, dann gilt die Live-Anzeige. */
-  schutz: {fv_zyklus_mitte?: Row | null; fv_korrektur_schutz?: Row | null; fv_rueckgang_schutz?: Row | null};
+  schutz: {fv_zyklus_mitte?: Row | null; fv_korrektur_schutz?: Row | null; fv_rueckgang_schutz?: Row | null; fv_ausreisser_grenze?: Row | null};
 }
 export type StandHerkunft = {quelle: 'scanner'; zeit: string} | {quelle: 'live'; grund: string};
 
@@ -124,6 +124,11 @@ export function pruefeScannerStand(row: Row | null | undefined, fund: {ticker?: 
   const ks = Object.keys(core), wsum = ks.reduce((s, k) => s + (weights[k] ?? STANDARD_GEWICHT), 0);
   if (!(wsum > 0)) return nein('Gewichte der Scannerzeile ergeben null');
   let nach = ks.reduce((s, k) => s + core[k] * (weights[k] ?? STANDARD_GEWICHT), 0) / wsum;
+  // Ausreißer begrenzt statt ausgeblendet (ausreisser_grenze_v1, seit 23.12.2026, P63): neu gerechnet, nicht übernommen.
+  if (row.fv_regeln === FV_REGELN_VERSION && !check.fallback && !row.fv_ausreisser_grenze) return nein('Ausreißergrenze der Scannerzeile fehlt');
+  const grenze = grenzeAnwenden(nach, price, row.fv_ausreisser_grenze, values, row.playbook);
+  if (grenze.wert === null) return nein(`Scannerzeile ungültig: ${grenze.grund}`);
+  nach = grenze.wert;
   nach = Math.min(Math.max(nach, DECKEL_MIN * price), DECKEL_MAX * price);
   // Seit 23.12.2026 (fv_schutz_nachrechnung_v1): Greift eine Schutzregel, gilt der geprüfte Vergleichswert statt des Schnitts.
   const schutz = schutzAnwenden(nach, price, row.fv_zyklus_mitte, row.fv_korrektur_schutz, row.playbook, ks);
@@ -138,8 +143,13 @@ export function pruefeScannerStand(row: Row | null | undefined, fund: {ticker?: 
     ziel_fv_gewicht: typeof zg === 'number' ? zg : null, eigene_spanne: typeof sp === 'number' && Number.isFinite(sp) ? sp : null,
     ziel_teile: tg && typeof tg === 'object' ? {fundamental: opt(tg.fundamental), analyst: opt(tg.analyst), momentum: opt(tg.momentum), eps: opt(tg.eps), kgv: opt(tg.kgv)} : null,
     kauf_urteil: row.kauf_urteil, zeit: String(row.export_observed_at), einheit,
-    schutz: Object.fromEntries(['fv_zyklus_mitte', 'fv_korrektur_schutz', 'fv_rueckgang_schutz'].filter((k) => k in row).map((k) => [k, row[k] ?? null])),
+    schutz: Object.fromEntries(['fv_zyklus_mitte', 'fv_korrektur_schutz', 'fv_rueckgang_schutz', 'fv_ausreisser_grenze'].filter((k) => k in row).map((k) => [k, row[k] ?? null])),
   }};
+}
+
+/** Gespeicherte Anteile der Ausreißergrenze: nur gültige Paare aus Wert und Gewicht. */
+function objektTeile(v: unknown): Record<string, {wert: number; gewicht: number}> {
+  return v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v as Record<string, Row>).filter(([, t]) => positiv(t?.wert) && zahl(t?.gewicht) && t.gewicht >= 0 && t.gewicht <= 1).map(([k, t]) => [k, {wert: t.wert, gewicht: t.gewicht}])) : {};
 }
 
 /** Fair Value der Anzeige aus dem geprüften Scannerstand. faktor: Umrechnung Handelswährung → Anzeigewährung (1 ohne
@@ -173,6 +183,9 @@ export function fvAusScannerStand(live: FairValueResult, s: ScannerStand, faktor
   if ('fv_zyklus_mitte' in s.schutz) schutz.zyklus_mitte = betraege(s.schutz.fv_zyklus_mitte, ['fv_ohne', 'ebitda_gemeldet', 'ebitda_mitte']) as FairValueResult['zyklus_mitte'];
   if ('fv_korrektur_schutz' in s.schutz) schutz.korrektur_schutz = betraege(s.schutz.fv_korrektur_schutz, ['fv_ohne']) as FairValueResult['korrektur_schutz'];
   if ('fv_rueckgang_schutz' in s.schutz) schutz.rueckgang_schutz = betraege(s.schutz.fv_rueckgang_schutz, ['fv_rueckgang', 'fv_ohne']) as FairValueResult['rueckgang_schutz'];
+  // Zeilen vor P63 haben das Feld nicht: dann keine Grenze anzeigen, auch nicht die live gerechnete.
+  const g = betraege(s.schutz.fv_ausreisser_grenze, ['fv_ohne', 'fv_grenze']);
+  schutz.ausreisser_grenze = (g ? {...g, teile: Object.fromEntries(Object.entries(objektTeile(g.teile)).map(([k, t]) => [k, {...t, wert: sk(t.wert)}]))} : null) as FairValueResult['ausreisser_grenze'];
   return {
     ...live, ...schutz,
     // Seit 29.11.2026 speichert der Scanner die wirksamen Gewichte (fv_stetig_v1); ältere Zeilen die geplanten (gleiche Rechnung).
@@ -188,7 +201,7 @@ export function fvAusScannerStand(live: FairValueResult, s: ScannerStand, faktor
     // Ältere Zeilen ohne Gewicht: wie vor dem 08.12.2026 (1 bei verlässlich, sonst 0).
     ziel_fv_gewicht: s.ziel_fv_gewicht ?? (s.reliable ? 1 : 0), eigene_spanne: s.eigene_spanne,
     spread_pct: med ? Math.round((hi - lo) / med * 100) : null, n_methods: naechste.length,
-    capped, margin_of_safety: Math.round((1 - s.entry / s.fair_value) * 1000) / 1000, nach_herkunft: nachHerkunft,
+    capped, margin_of_safety: Math.round((1 - s.entry / s.fair_value) * 1000) / 1000, nach_herkunft: schutz.ausreisser_grenze?.angewandt ? herkunftAusTeilen(schutz.ausreisser_grenze.teile, herkunft) : nachHerkunft,
   };
 }
 

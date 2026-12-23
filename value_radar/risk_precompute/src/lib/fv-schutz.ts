@@ -3,7 +3,7 @@
 // eigentlichen Lauf. Vorher verwarf die Leseprüfung solche Scannerzeilen als „nicht nachrechenbar“ (81 Titel am 23.12.).
 // Der Vergleichswert wird nicht blind übernommen: Methode, Modell, Richtung, Wertebereich und Anteil müssen zur Regel passen.
 // Reihenfolge wie fairValue: erst Zyklusmitte, dann Korrekturen.
-import { FAIR_VALUE_MAX_MULT, FAIR_VALUE_MIN_MULT, KBV_AUSFALL_METHOD, KORREKTUR_SCHUTZ_FINANZ_METHOD, KORREKTUR_SCHUTZ_METHOD, ZYKLUS_MITTE_METHODE, kbvAusfallAnteil } from './valuation';
+import { AUSREISSER_GRENZE_METHOD, ausreisserGrenze, type Playbook, FAIR_VALUE_MAX_MULT, FAIR_VALUE_MIN_MULT, KBV_AUSFALL_METHOD, KORREKTUR_SCHUTZ_FINANZ_METHOD, KORREKTUR_SCHUTZ_METHOD, ZYKLUS_MITTE_METHODE, kbvAusfallAnteil } from './valuation';
 
 export const FV_SCHUTZ_NACHRECHNUNG = 'fv_schutz_nachrechnung_v1';
 /** Spielraum der Richtungsprüfung: Kernwerte sind auf Cent, Gewichte gerundet. */
@@ -14,6 +14,23 @@ export interface SchutzErgebnis { wert: number | null; regeln: SchutzRegel[]; gr
 type Row = Record<string, any>;
 const positiv = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0;
 const objekt = (v: unknown): Row | null => (v && typeof v === 'object' && !Array.isArray(v) ? v as Row : null);
+
+/** Ausreißer begrenzen (ausreisser_grenze_v1, seit 23.12.2026, P63) beim Lesen neu rechnen: aus Methodenwerten, geplanten Gewichten
+ *  und Kurs; gespeicherter Wert und Kennzeichen werden nur verglichen. schnitt: ungedeckelter Schnitt der Kernmethoden. */
+export const GRENZE_TOLERANZ = 0.02;
+export function grenzeAnwenden(schnitt: number, preis: number | null, grenze: unknown, werte: Record<string, number>, playbook: unknown): { wert: number | null; angewandt: boolean; grund: string | null } {
+  const nein = (grund: string) => ({ wert: null, angewandt: false, grund }), g = objekt(grenze);
+  if (!g) return { wert: schnitt, angewandt: false, grund: null };
+  const plan = objekt(g.plan), ks = Object.keys(werte);
+  if (g.methode !== AUSREISSER_GRENZE_METHOD) return nein('Ausreißergrenze mit unbekannter Methode');
+  if (!plan || !ks.length || Object.keys(plan).length !== ks.length || ks.some((k) => !positiv(plan[k]) || plan[k] > 1)) return nein('Ausreißergrenze: geplante Gewichte passen nicht zu den Methoden');
+  if (typeof g.kgv_faktor !== 'number' || !(g.kgv_faktor >= 0 && g.kgv_faktor <= 1)) return nein('Ausreißergrenze: Gewicht des begründeten KGV außerhalb 0–1');
+  const neu = ausreisserGrenze(werte, plan as Record<string, number>, preis, playbook as Playbook, g.kgv_faktor);
+  if (!neu || !positiv(g.fv_grenze) || Math.abs(neu.wert / g.fv_grenze - 1) > GRENZE_TOLERANZ && Math.abs(neu.wert - g.fv_grenze) > 0.01) return nein('Ausreißergrenze lässt sich nicht nachrechnen');
+  const deutlich = Math.abs(neu.wert / schnitt - 1) > GRENZE_TOLERANZ && Math.abs(neu.wert - schnitt) > 0.01;
+  if (deutlich && (g.angewandt === true) !== (neu.wert < schnitt)) return nein('Ausreißergrenze widerspricht ihrer Richtung');
+  return { wert: Math.min(schnitt, neu.wert), angewandt: g.angewandt === true, grund: null };
+}
 
 /** nach: gewichteter, gedeckelter Schnitt der Kernmethoden. Ergebnis: Fair Value nach den Schutzregeln oder ein konkreter Grund. */
 export function schutzAnwenden(nach: number, preis: number | null, zyklus: unknown, korrektur: unknown, playbook: unknown, kern: readonly string[]): SchutzErgebnis {

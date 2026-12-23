@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "long_short_ep_sector_v1",
- "erstellt": "2026-12-23T13:08:27+00:00",
+ "erstellt": "2026-12-23T16:03:22+00:00",
  "scoreContribution": 0,
  "regeln": {
   "termin_tage": 14,
@@ -60,8 +60,8 @@
      "gruende": [],
      "eingaben": {
       "vol": 0.2912,
-      "sma200_abstand": -0.1086,
-      "risiko_abruf": "2026-12-22T15:14:41.037Z",
+      "sma200_abstand": -0.1013,
+      "risiko_abruf": "2026-12-23T13:22:36.643Z",
       "termin": "2027-03-05",
       "boersenwert_eur": 14911664781
      },
@@ -94,9 +94,9 @@
      "ampel": "gruen",
      "gruende": [],
      "eingaben": {
-      "vol": 0.3108,
-      "sma200_abstand": -0.1325,
-      "risiko_abruf": "2026-12-22T15:07:25.947Z",
+      "vol": 0.3105,
+      "sma200_abstand": -0.132,
+      "risiko_abruf": "2026-12-23T13:15:09.890Z",
       "termin": "2027-01-26",
       "boersenwert_eur": 18261899249
      },
@@ -132,9 +132,9 @@
       "Schwankung über 80 % pro Jahr"
      ],
      "eingaben": {
-      "vol": 0.9668,
-      "sma200_abstand": -0.162,
-      "risiko_abruf": "2026-12-22T15:05:50.996Z",
+      "vol": 0.9652,
+      "sma200_abstand": -0.1761,
+      "risiko_abruf": "2026-12-23T13:13:37.121Z",
       "termin": "2027-02-02",
       "boersenwert_eur": 16021260051
      },
@@ -164,14 +164,12 @@
     "price_day": "2026-12-22",
     "pe": 12.3,
     "umsetzbarkeit": {
-     "ampel": "gelb",
-     "gruende": [
-      "fallendes Messer: mehr als 15 % unter dem 200-Tage-Schnitt"
-     ],
+     "ampel": "gruen",
+     "gruende": [],
      "eingaben": {
-      "vol": 0.4223,
-      "sma200_abstand": -0.161,
-      "risiko_abruf": "2026-12-22T15:10:58.204Z",
+      "vol": 0.4227,
+      "sma200_abstand": -0.1461,
+      "risiko_abruf": "2026-12-23T13:18:48.534Z",
       "termin": null,
       "boersenwert_eur": 74960138447
      },
@@ -205,8 +203,8 @@
      "gruende": [],
      "eingaben": {
       "vol": 0.2996,
-      "sma200_abstand": -0.0297,
-      "risiko_abruf": "2026-12-22T15:13:38.734Z",
+      "sma200_abstand": -0.0244,
+      "risiko_abruf": "2026-12-23T13:21:33.277Z",
       "termin": "2027-02-18",
       "boersenwert_eur": 35125575592
      },
@@ -239,9 +237,9 @@
      "ampel": "gruen",
      "gruende": [],
      "eingaben": {
-      "vol": 0.2647,
-      "sma200_abstand": -0.0564,
-      "risiko_abruf": "2026-12-22T15:07:23.879Z",
+      "vol": 0.2651,
+      "sma200_abstand": -0.0412,
+      "risiko_abruf": "2026-12-23T13:15:07.033Z",
       "termin": "2027-02-03",
       "boersenwert_eur": 91478872620
      },
@@ -276,9 +274,9 @@
       "Börsenwert unter 2 Mrd EUR"
      ],
      "eingaben": {
-      "vol": 0.4459,
-      "sma200_abstand": -0.0089,
-      "risiko_abruf": "2026-12-22T15:07:54.408Z",
+      "vol": 0.4458,
+      "sma200_abstand": -0.0088,
+      "risiko_abruf": "2026-12-23T13:15:39.925Z",
       "termin": "2027-02-04",
       "boersenwert_eur": 1668215040
      },
@@ -313,9 +311,9 @@
       "fallendes Messer: mehr als 15 % unter dem 200-Tage-Schnitt"
      ],
      "eingaben": {
-      "vol": 0.4182,
-      "sma200_abstand": -0.2056,
-      "risiko_abruf": "2026-12-22T15:06:46.063Z",
+      "vol": 0.4183,
+      "sma200_abstand": -0.197,
+      "risiko_abruf": "2026-12-23T13:14:30.564Z",
       "termin": "2027-02-03",
       "boersenwert_eur": 11236621573
      },
@@ -349,8 +347,8 @@
      "gruende": [],
      "eingaben": {
       "vol": 0.3641,
-      "sma200_abstand": -0.0309,
-      "risiko_abruf": "2026-12-22T15:06:17.476Z",
+      "sma200_abstand": -0.0244,
+      "risiko_abruf": "2026-12-23T13:14:01.561Z",
       "termin": "2027-02-17",
       "boersenwert_eur": 23058437210
      },
@@ -383,9 +381,9 @@
      "ampel": "gruen",
      "gruende": [],
      "eingaben": {
-      "vol": 0.4401,
-      "sma200_abstand": -0.0267,
-      "risiko_abruf": "2026-12-22T15:12:03.064Z",
+      "vol": 0.4404,
+      "sma200_abstand": -0.0134,
+      "risiko_abruf": "2026-12-23T13:19:55.008Z",
       "termin": "2027-02-03",
       "boersenwert_eur": 161053255391
      },
@@ -422,7 +420,7 @@
      "eingaben": {
       "vol": null,
       "sma200_abstand": -0.4953,
-      "risiko_abruf": "2026-12-23T04:15:30.971Z",
+      "risiko_abruf": "2026-12-23T15:01:03.331Z",
       "termin": null,
       "boersenwert_eur": 8069000000
      }
@@ -454,9 +452,9 @@
      "ampel": "gruen",
      "gruende": [],
      "eingaben": {
-      "vol": 0.2452,
-      "sma200_abstand": -0.0558,
-      "risiko_abruf": "2026-12-22T15:15:47.059Z",
+      "vol": 0.245,
+      "sma200_abstand": -0.0547,
+      "risiko_abruf": "2026-12-23T13:23:42.325Z",
       "termin": "2027-05-20",
       "boersenwert_eur": 4159508879
      },
@@ -491,9 +489,9 @@
       "fallendes Messer: mehr als 15 % unter dem 200-Tage-Schnitt"
      ],
      "eingaben": {
-      "vol": 0.4608,
-      "sma200_abstand": -0.2508,
-      "risiko_abruf": "2026-12-22T15:05:36.865Z",
+      "vol": 0.4607,
+      "sma200_abstand": -0.2336,
+      "risiko_abruf": "2026-12-23T13:13:21.883Z",
       "termin": "2027-03-16",
       "boersenwert_eur": 8819397672
      },
@@ -526,9 +524,9 @@
      "ampel": "gruen",
      "gruende": [],
      "eingaben": {
-      "vol": 0.2131,
-      "sma200_abstand": 0.0503,
-      "risiko_abruf": "2026-12-22T15:15:19.377Z",
+      "vol": 0.213,
+      "sma200_abstand": 0.0594,
+      "risiko_abruf": "2026-12-23T13:23:13.250Z",
       "termin": "2027-02-10",
       "boersenwert_eur": 9711863363
      },
@@ -564,8 +562,8 @@
      ],
      "eingaben": {
       "vol": 0.5814,
-      "sma200_abstand": 0.1469,
-      "risiko_abruf": "2026-12-22T15:05:06.305Z",
+      "sma200_abstand": 0.1538,
+      "risiko_abruf": "2026-12-23T13:12:52.354Z",
       "termin": "2027-01-29",
       "boersenwert_eur": 18810534997
      },
@@ -598,9 +596,9 @@
      "ampel": "gruen",
      "gruende": [],
      "eingaben": {
-      "vol": 0.357,
-      "sma200_abstand": 0.0008,
-      "risiko_abruf": "2026-12-22T15:07:34.859Z",
+      "vol": 0.3557,
+      "sma200_abstand": 0.0198,
+      "risiko_abruf": "2026-12-23T13:15:19.013Z",
       "termin": "2027-03-25",
       "boersenwert_eur": 118944813798
      },
@@ -633,9 +631,9 @@
      "ampel": "gruen",
      "gruende": [],
      "eingaben": {
-      "vol": 0.2138,
-      "sma200_abstand": -0.0579,
-      "risiko_abruf": "2026-12-22T15:14:32.457Z",
+      "vol": 0.2139,
+      "sma200_abstand": -0.052,
+      "risiko_abruf": "2026-12-23T13:22:26.125Z",
       "termin": "2027-02-17",
       "boersenwert_eur": 6788220798
      },
@@ -668,9 +666,9 @@
      "ampel": "gruen",
      "gruende": [],
      "eingaben": {
-      "vol": 0.3235,
-      "sma200_abstand": 0.1128,
-      "risiko_abruf": "2026-12-22T15:15:37.712Z",
+      "vol": 0.3237,
+      "sma200_abstand": 0.1264,
+      "risiko_abruf": "2026-12-23T13:23:32.053Z",
       "termin": "2027-02-18",
       "boersenwert_eur": 6293873626
      },
@@ -703,9 +701,9 @@
      "ampel": "gruen",
      "gruende": [],
      "eingaben": {
-      "vol": 0.3374,
-      "sma200_abstand": -0.1245,
-      "risiko_abruf": "2026-12-22T15:15:35.065Z",
+      "vol": 0.3379,
+      "sma200_abstand": -0.1069,
+      "risiko_abruf": "2026-12-23T13:23:29.825Z",
       "termin": "2027-02-12",
       "boersenwert_eur": 9688318403
      },
@@ -739,8 +737,8 @@
      "gruende": [],
      "eingaben": {
       "vol": 0.5,
-      "sma200_abstand": -0.1036,
-      "risiko_abruf": "2026-12-22T15:10:09.785Z",
+      "sma200_abstand": -0.1133,
+      "risiko_abruf": "2026-12-23T13:17:58.960Z",
       "termin": "2027-02-05",
       "boersenwert_eur": 2102839332
      },
@@ -775,13 +773,13 @@
      "ampel": "gruen",
      "gruende": [],
      "eingaben": {
-      "vol": 0.2246,
-      "sma200_abstand": 0.0622,
-      "risiko_abruf": "2026-12-22T15:14:27.284Z",
+      "vol": 0.2252,
+      "sma200_abstand": 0.0792,
+      "risiko_abruf": "2026-12-23T13:22:21.582Z",
       "termin": "2027-03-22",
       "boersenwert_eur": 14925921644
      },
-     "groesse": 1.34
+     "groesse": 1.33
     }
    },
    {
@@ -812,9 +810,9 @@
       "Schwankung über 80 % pro Jahr"
      ],
      "eingaben": {
-      "vol": 0.8601,
-      "sma200_abstand": -0.5378,
-      "risiko_abruf": "2026-12-22T15:11:58.316Z",
+      "vol": 0.8613,
+      "sma200_abstand": -0.5081,
+      "risiko_abruf": "2026-12-23T13:19:50.816Z",
       "termin": "2027-02-04",
       "boersenwert_eur": 23936105720
      },
@@ -849,9 +847,9 @@
       "Schwankung über 80 % pro Jahr"
      ],
      "eingaben": {
-      "vol": 0.9511,
-      "sma200_abstand": -0.1974,
-      "risiko_abruf": "2026-12-22T15:12:22.307Z",
+      "vol": 0.9382,
+      "sma200_abstand": -0.2608,
+      "risiko_abruf": "2026-12-23T13:20:15.767Z",
       "termin": "2027-02-25",
       "boersenwert_eur": 33250567128
      },
@@ -922,13 +920,13 @@
       "Schwankung über 50 % pro Jahr"
      ],
      "eingaben": {
-      "vol": 0.5934,
-      "sma200_abstand": -0.3183,
-      "risiko_abruf": "2026-12-22T15:12:46.042Z",
+      "vol": 0.5947,
+      "sma200_abstand": -0.3433,
+      "risiko_abruf": "2026-12-23T13:20:37.986Z",
       "termin": "2027-02-25",
       "boersenwert_eur": 10827609913
      },
-     "groesse": 0.51
+     "groesse": 0.5
     }
    },
    {
@@ -960,8 +958,8 @@
      ],
      "eingaben": {
       "vol": 0.3139,
-      "sma200_abstand": 0.1769,
-      "risiko_abruf": "2026-12-22T15:06:09.386Z",
+      "sma200_abstand": 0.1803,
+      "risiko_abruf": "2026-12-23T13:13:54.564Z",
       "termin": "2027-02-25",
       "boersenwert_eur": 21105920549
      },
@@ -996,9 +994,9 @@
       "Schwankung über 80 % pro Jahr"
      ],
      "eingaben": {
-      "vol": 0.9132,
-      "sma200_abstand": -0.189,
-      "risiko_abruf": "2026-12-22T15:09:40.113Z",
+      "vol": 0.9136,
+      "sma200_abstand": -0.2114,
+      "risiko_abruf": "2026-12-23T13:17:28.199Z",
       "termin": "2027-02-10",
       "boersenwert_eur": 4651901122
      },
@@ -1033,9 +1031,9 @@
       "Schwankung über 80 % pro Jahr"
      ],
      "eingaben": {
-      "vol": 1.0138,
-      "sma200_abstand": -0.1501,
-      "risiko_abruf": "2026-12-22T15:11:38.506Z",
+      "vol": 1.0128,
+      "sma200_abstand": -0.2191,
+      "risiko_abruf": "2026-12-23T13:19:30.311Z",
       "termin": "2027-02-02",
       "boersenwert_eur": 53687335382
      },
@@ -1070,9 +1068,9 @@
       "Schwankung über 50 % pro Jahr"
      ],
      "eingaben": {
-      "vol": 0.5371,
-      "sma200_abstand": 0.01,
-      "risiko_abruf": "2026-12-22T15:07:42.758Z",
+      "vol": 0.5368,
+      "sma200_abstand": 0.0059,
+      "risiko_abruf": "2026-12-23T13:15:28.355Z",
       "termin": "2027-02-25",
       "boersenwert_eur": 47058072885
      },
@@ -1108,8 +1106,8 @@
      ],
      "eingaben": {
       "vol": 0.8192,
-      "sma200_abstand": -0.2353,
-      "risiko_abruf": "2026-12-22T15:13:39.928Z",
+      "sma200_abstand": -0.233,
+      "risiko_abruf": "2026-12-23T13:21:33.770Z",
       "termin": "2027-03-22",
       "boersenwert_eur": 6312745133
      },
@@ -1144,9 +1142,9 @@
       "Schwankung über 80 % pro Jahr"
      ],
      "eingaben": {
-      "vol": 1.0595,
-      "sma200_abstand": -0.0094,
-      "risiko_abruf": "2026-12-22T15:16:03.590Z",
+      "vol": 1.0636,
+      "sma200_abstand": -0.0947,
+      "risiko_abruf": "2026-12-23T13:23:58.357Z",
       "termin": "2027-05-25",
       "boersenwert_eur": 3772466998
      },
@@ -1181,9 +1179,9 @@
       "starker Aufwärtstrend: mehr als 15 % über dem 200-Tage-Schnitt"
      ],
      "eingaben": {
-      "vol": 0.3575,
-      "sma200_abstand": 0.2072,
-      "risiko_abruf": "2026-12-22T15:05:31.356Z",
+      "vol": 0.3579,
+      "sma200_abstand": 0.2295,
+      "risiko_abruf": "2026-12-23T13:13:17.878Z",
       "termin": "2027-06-15",
       "boersenwert_eur": 5590919449
      },
@@ -1216,9 +1214,9 @@
      "ampel": "gruen",
      "gruende": [],
      "eingaben": {
-      "vol": 0.2935,
-      "sma200_abstand": 0.0099,
-      "risiko_abruf": "2026-12-22T15:06:42.062Z",
+      "vol": 0.2933,
+      "sma200_abstand": 0.0142,
+      "risiko_abruf": "2026-12-23T13:14:26.561Z",
       "termin": "2027-02-10",
       "boersenwert_eur": 26179341706
      },
@@ -1251,9 +1249,9 @@
      "ampel": "gruen",
      "gruende": [],
      "eingaben": {
-      "vol": 0.4846,
-      "sma200_abstand": -0.2696,
-      "risiko_abruf": "2026-12-22T15:16:08.345Z",
+      "vol": 0.4842,
+      "sma200_abstand": -0.2697,
+      "risiko_abruf": "2026-12-23T13:24:03.123Z",
       "termin": "2027-02-25",
       "boersenwert_eur": 2688770650
      },
@@ -1288,9 +1286,9 @@
       "Schwankung über 50 % pro Jahr"
      ],
      "eingaben": {
-      "vol": 0.5803,
-      "sma200_abstand": -0.0987,
-      "risiko_abruf": "2026-12-22T15:07:15.614Z",
+      "vol": 0.5808,
+      "sma200_abstand": -0.0761,
+      "risiko_abruf": "2026-12-23T13:14:59.180Z",
       "termin": "2027-02-24",
       "boersenwert_eur": 40514425171
      },
@@ -1324,8 +1322,8 @@
      "gruende": [],
      "eingaben": {
       "vol": 0.3469,
-      "sma200_abstand": -0.1095,
-      "risiko_abruf": "2026-12-22T15:11:12.016Z",
+      "sma200_abstand": -0.1089,
+      "risiko_abruf": "2026-12-23T13:19:03.198Z",
       "termin": "2027-02-09",
       "boersenwert_eur": 94757690799
      },
@@ -1358,9 +1356,9 @@
      "ampel": "gruen",
      "gruende": [],
      "eingaben": {
-      "vol": 0.3546,
-      "sma200_abstand": 0.0479,
-      "risiko_abruf": "2026-12-22T15:14:46.687Z",
+      "vol": 0.3547,
+      "sma200_abstand": 0.0566,
+      "risiko_abruf": "2026-12-23T13:22:42.387Z",
       "termin": "2027-02-04",
       "boersenwert_eur": 27417200971
      },
@@ -1393,13 +1391,13 @@
      "ampel": "gruen",
      "gruende": [],
      "eingaben": {
-      "vol": 0.2871,
-      "sma200_abstand": 0.0004,
-      "risiko_abruf": "2026-12-22T15:11:20.360Z",
+      "vol": 0.2865,
+      "sma200_abstand": -0.0026,
+      "risiko_abruf": "2026-12-23T13:19:10.821Z",
       "termin": "2027-02-25",
       "boersenwert_eur": 17318262444
      },
-     "groesse": 1.04
+     "groesse": 1.05
     }
    },
    {
@@ -1430,13 +1428,13 @@
       "starker Aufwärtstrend: mehr als 15 % über dem 200-Tage-Schnitt"
      ],
      "eingaben": {
-      "vol": 0.3811,
-      "sma200_abstand": 0.1529,
-      "risiko_abruf": "2026-12-22T15:16:03.092Z",
+      "vol": 0.3825,
+      "sma200_abstand": 0.1926,
+      "risiko_abruf": "2026-12-23T13:23:57.842Z",
       "termin": "2027-03-02",
       "boersenwert_eur": 6652713228
      },
-     "groesse": 0.79
+     "groesse": 0.78
     }
    },
    {
@@ -1467,9 +1465,9 @@
       "Schwankung über 50 % pro Jahr"
      ],
      "eingaben": {
-      "vol": 0.6667,
-      "sma200_abstand": -0.226,
-      "risiko_abruf": "2026-12-22T15:08:20.854Z",
+      "vol": 0.6674,
+      "sma200_abstand": -0.2478,
+      "risiko_abruf": "2026-12-23T13:16:06.781Z",
       "termin": "2027-02-09",
       "boersenwert_eur": 6973513192
      },
@@ -1622,9 +1620,9 @@
       "Schwankung über 50 % pro Jahr"
      ],
      "eingaben": {
-      "vol": 0.5853,
-      "sma200_abstand": 0.1354,
-      "risiko_abruf": "2026-12-22T15:05:20.892Z",
+      "vol": 0.5849,
+      "sma200_abstand": 0.1275,
+      "risiko_abruf": "2026-12-23T13:13:07.192Z",
       "termin": "2027-02-22",
       "boersenwert_eur": 28066419960
      },
@@ -1657,9 +1655,9 @@
      "ampel": "gruen",
      "gruende": [],
      "eingaben": {
-      "vol": 0.3888,
-      "sma200_abstand": -0.0472,
-      "risiko_abruf": "2026-12-22T15:12:55.122Z",
+      "vol": 0.3889,
+      "sma200_abstand": -0.037,
+      "risiko_abruf": "2026-12-23T13:20:49.200Z",
       "termin": "2027-02-09",
       "boersenwert_eur": 37160739026
      },
@@ -1692,9 +1690,9 @@
      "ampel": "gruen",
      "gruende": [],
      "eingaben": {
-      "vol": 0.3988,
-      "sma200_abstand": 0.1163,
-      "risiko_abruf": "2026-12-22T15:10:29.211Z",
+      "vol": 0.3987,
+      "sma200_abstand": 0.1321,
+      "risiko_abruf": "2026-12-23T13:18:18.637Z",
       "termin": "2027-02-02",
       "boersenwert_eur": 4179622385
      },
@@ -1729,9 +1727,9 @@
       "Schwankung über 50 % pro Jahr"
      ],
      "eingaben": {
-      "vol": 0.6087,
-      "sma200_abstand": 0.0386,
-      "risiko_abruf": "2026-12-22T15:06:29.115Z",
+      "vol": 0.6095,
+      "sma200_abstand": 0.0069,
+      "risiko_abruf": "2026-12-23T13:14:13.767Z",
       "termin": "2027-02-10",
       "boersenwert_eur": 12224349095
      },
@@ -1766,9 +1764,9 @@
       "starker Aufwärtstrend: mehr als 15 % über dem 200-Tage-Schnitt"
      ],
      "eingaben": {
-      "vol": 0.397,
-      "sma200_abstand": 0.1984,
-      "risiko_abruf": "2026-12-22T15:12:03.995Z",
+      "vol": 0.3971,
+      "sma200_abstand": 0.2147,
+      "risiko_abruf": "2026-12-23T13:19:54.512Z",
       "termin": "2027-02-24",
       "boersenwert_eur": 54465591106
      },
@@ -1803,9 +1801,9 @@
       "Schwankung über 50 % pro Jahr"
      ],
      "eingaben": {
-      "vol": 0.6027,
-      "sma200_abstand": -0.0564,
-      "risiko_abruf": "2026-12-22T15:07:57.537Z",
+      "vol": 0.6041,
+      "sma200_abstand": -0.0935,
+      "risiko_abruf": "2026-12-23T13:15:44.301Z",
       "termin": "2027-01-28",
       "boersenwert_eur": 37268542512
      },
@@ -2119,16 +2117,16 @@
     "price": 200.26,
     "score": 100,
     "eingaben": {
-     "abruf": "2026-12-22T15:05:39.854Z",
-     "rsi14": 61.6,
-     "sma200": 0.21855099837200176,
-     "vol": 0.5205029533139603,
-     "sma50": 0.0519,
-     "r12_1": 0.5638,
-     "r1m": 0.1658,
-     "r5": 0.2031,
-     "vol20": 0.6905,
-     "hoch52": -0.1705,
+     "abruf": "2026-12-23T13:13:24.884Z",
+     "rsi14": 62.5,
+     "sma200": 0.22618337472091166,
+     "vol": 0.5204513578772783,
+     "sma50": 0.0662,
+     "r12_1": 0.4305,
+     "r1m": 0.2703,
+     "r5": 0.1802,
+     "vol20": 0.6336,
+     "hoch52": -0.1627,
      "meldung": {
       "datum": "2026-11-30",
       "ueberraschung_pct": 8.87,
@@ -2148,14 +2146,14 @@
      "status": "setup",
      "gruende": [
       "Zahlen am 2026-11-30: Überraschung +8.9 %, Reaktion gegen Markt +2.6 %",
-      "Momentum 12-1 +56 %",
-      "2/2 Trendschnitte in Richtung (50 Tage +5 %, 200 Tage +22 %)",
-      "1 Monat +16.6 %, RSI 62"
+      "Momentum 12-1 +43 %",
+      "2/2 Trendschnitte in Richtung (50 Tage +7 %, 200 Tage +23 %)",
+      "1 Monat +27.0 %, RSI 62"
      ],
      "warnungen": [],
      "plan": {
       "stopp_pct": 0.1466,
-      "ziel_pct": 0.2933,
+      "ziel_pct": 0.2932,
       "crv": 2.0,
       "groesse": 0.68
      }
@@ -2177,18 +2175,18 @@
     "currency": "USD",
     "yahoo": "HPQ",
     "price": 31.78,
-    "score": 96,
+    "score": 97,
     "eingaben": {
-     "abruf": "2026-12-22T15:06:32.629Z",
-     "rsi14": 57.4,
-     "sma200": 0.20275877933477182,
-     "vol": 0.48807360682254447,
-     "sma50": 0.0426,
-     "r12_1": 0.2321,
-     "r1m": 0.1288,
-     "r5": 0.1297,
-     "vol20": 0.6124,
-     "hoch52": -0.1149,
+     "abruf": "2026-12-23T13:14:17.264Z",
+     "rsi14": 60.2,
+     "sma200": 0.2261947251988481,
+     "vol": 0.48839837018552973,
+     "sma50": 0.0641,
+     "r12_1": 0.2485,
+     "r1m": 0.148,
+     "r5": 0.1624,
+     "vol20": 0.6071,
+     "hoch52": -0.0953,
      "meldung": {
       "datum": "2026-11-24",
       "ueberraschung_pct": 12.04,
@@ -2197,10 +2195,10 @@
      "termin": "2027-02-23"
     },
     "bewertung": {
-     "score": 96,
+     "score": 97,
      "teile": {
       "drift": 30,
-      "momentum": 15.5,
+      "momentum": 16.6,
       "trend": 20.0,
       "staerke": 15.0,
       "lage": 15
@@ -2208,14 +2206,14 @@
      "status": "setup",
      "gruende": [
       "Zahlen am 2026-11-24: Überraschung +12.0 %, Reaktion gegen Markt +8.5 %",
-      "Momentum 12-1 +23 %",
-      "2/2 Trendschnitte in Richtung (50 Tage +4 %, 200 Tage +20 %)",
-      "1 Monat +12.9 %, RSI 57"
+      "Momentum 12-1 +25 %",
+      "2/2 Trendschnitte in Richtung (50 Tage +6 %, 200 Tage +23 %)",
+      "1 Monat +14.8 %, RSI 60"
      ],
      "warnungen": [],
      "plan": {
-      "stopp_pct": 0.1375,
-      "ziel_pct": 0.275,
+      "stopp_pct": 0.1376,
+      "ziel_pct": 0.2752,
       "crv": 2.0,
       "groesse": 0.73
      }
@@ -2239,16 +2237,16 @@
     "price": 184.28,
     "score": 94,
     "eingaben": {
-     "abruf": "2026-12-22T15:05:05.801Z",
-     "rsi14": 60.5,
-     "sma200": 0.2932657163958592,
-     "vol": 0.3343994461323622,
-     "sma50": 0.0534,
-     "r12_1": 0.2904,
-     "r1m": 0.0657,
-     "r5": 0.0696,
-     "vol20": 0.3198,
-     "hoch52": 0,
+     "abruf": "2026-12-23T13:12:50.080Z",
+     "rsi14": 56.2,
+     "sma200": 0.2724019813539966,
+     "vol": 0.3347470020240042,
+     "sma50": 0.0374,
+     "r12_1": 0.2508,
+     "r1m": 0.0816,
+     "r5": 0.0496,
+     "vol20": 0.3081,
+     "hoch52": -0.0138,
      "meldung": {
       "datum": "2026-11-23",
       "ueberraschung_pct": 7.71,
@@ -2260,22 +2258,22 @@
      "score": 94,
      "teile": {
       "drift": 30,
-      "momentum": 19.4,
+      "momentum": 16.7,
       "trend": 20.0,
-      "staerke": 9.9,
+      "staerke": 12.2,
       "lage": 15
      },
      "status": "setup",
      "gruende": [
       "Zahlen am 2026-11-23: Überraschung +7.7 %, Reaktion gegen Markt +3.5 %",
-      "Momentum 12-1 +29 %",
-      "2/2 Trendschnitte in Richtung (50 Tage +5 %, 200 Tage +29 %)",
-      "1 Monat +6.6 %, RSI 60"
+      "Momentum 12-1 +25 %",
+      "2/2 Trendschnitte in Richtung (50 Tage +4 %, 200 Tage +27 %)",
+      "1 Monat +8.2 %, RSI 56"
      ],
      "warnungen": [],
      "plan": {
-      "stopp_pct": 0.0942,
-      "ziel_pct": 0.1884,
+      "stopp_pct": 0.0943,
+      "ziel_pct": 0.1886,
       "crv": 2.0,
       "groesse": 1.06
      }
@@ -2299,15 +2297,15 @@
     "price": 421.4,
     "score": 90,
     "eingaben": {
-     "abruf": "2026-12-22T15:12:54.120Z",
-     "rsi14": 75.6,
-     "sma200": 0.4240569552922697,
-     "vol": 0.3563841757662388,
-     "sma50": 0.1658,
-     "r12_1": 0.3292,
-     "r1m": 0.2574,
-     "r5": 0.0162,
-     "vol20": 0.4137,
+     "abruf": "2026-12-23T13:20:47.199Z",
+     "rsi14": 77,
+     "sma200": 0.430899599024801,
+     "vol": 0.3563737429475189,
+     "sma50": 0.1682,
+     "r12_1": 0.3033,
+     "r1m": 0.2817,
+     "r5": 0.0245,
+     "vol20": 0.4139,
      "hoch52": 0,
      "meldung": {
       "datum": "2026-11-25",
@@ -2328,9 +2326,9 @@
      "status": "setup",
      "gruende": [
       "Zahlen am 2026-11-25: Überraschung +28.0 %, Reaktion gegen Markt +14.8 %",
-      "Momentum 12-1 +33 %",
-      "2/2 Trendschnitte in Richtung (50 Tage +17 %, 200 Tage +42 %)",
-      "1 Monat +25.7 %, RSI 76"
+      "Momentum 12-1 +30 %",
+      "2/2 Trendschnitte in Richtung (50 Tage +17 %, 200 Tage +43 %)",
+      "1 Monat +28.2 %, RSI 77"
      ],
      "warnungen": [],
      "plan": {
@@ -2359,16 +2357,16 @@
     "price": 32240.0,
     "score": 85,
     "eingaben": {
-     "abruf": "2026-12-22T15:14:34.952Z",
-     "rsi14": 59.2,
-     "sma200": 0.3854171734012519,
-     "vol": 0.37578801480847457,
-     "sma50": 0.1069,
-     "r12_1": 0.3671,
-     "r1m": 0.1416,
-     "r5": -0.0137,
-     "vol20": 0.6685,
-     "hoch52": -0.0662,
+     "abruf": "2026-12-23T13:22:29.370Z",
+     "rsi14": 61.1,
+     "sma200": 0.39815930562632174,
+     "vol": 0.37587221965798434,
+     "sma50": 0.1153,
+     "r12_1": 0.3914,
+     "r1m": 0.1261,
+     "r5": 0.0211,
+     "vol20": 0.6501,
+     "hoch52": -0.055,
      "meldung": {
       "datum": "2026-12-03",
       "ueberraschung_pct": 50.65,
@@ -2388,16 +2386,16 @@
      "status": "setup",
      "gruende": [
       "Zahlen am 2026-12-03: Überraschung +50.6 %",
-      "Momentum 12-1 +37 %",
-      "2/2 Trendschnitte in Richtung (50 Tage +11 %, 200 Tage +39 %)",
-      "1 Monat +14.2 %, RSI 59"
+      "Momentum 12-1 +39 %",
+      "2/2 Trendschnitte in Richtung (50 Tage +12 %, 200 Tage +40 %)",
+      "1 Monat +12.6 %, RSI 61"
      ],
      "warnungen": [
-      "Schwankung zuletzt erhöht: 20 Tage 67 % gegen 1 Jahr 38 %"
+      "Schwankung zuletzt erhöht: 20 Tage 65 % gegen 1 Jahr 38 %"
      ],
      "plan": {
       "stopp_pct": 0.1059,
-      "ziel_pct": 0.2117,
+      "ziel_pct": 0.2118,
       "crv": 2.0,
       "groesse": 0.94
      }
@@ -2419,18 +2417,18 @@
     "currency": "USD",
     "yahoo": "CASY",
     "price": 768.66,
-    "score": 82,
+    "score": 81,
     "eingaben": {
-     "abruf": "2026-12-22T15:05:04.101Z",
-     "rsi14": 61.5,
-     "sma200": 0.00838924536281449,
-     "vol": 0.37680931971168014,
-     "sma50": 0.0788,
-     "r12_1": 0.2561,
-     "r1m": 0.1057,
-     "r5": 0.0008,
-     "vol20": 0.2808,
-     "hoch52": -0.1714,
+     "abruf": "2026-12-23T13:12:50.569Z",
+     "rsi14": 64.2,
+     "sma200": 0.021892423881038958,
+     "vol": 0.3765660567614068,
+     "sma50": 0.0902,
+     "r12_1": 0.2417,
+     "r1m": 0.1122,
+     "r5": 0.0048,
+     "vol20": 0.2789,
+     "hoch52": -0.1597,
      "meldung": {
       "datum": "2026-12-08",
       "ueberraschung_pct": 3.79,
@@ -2439,10 +2437,10 @@
      "termin": "2027-03-08"
     },
     "bewertung": {
-     "score": 82,
+     "score": 81,
      "teile": {
       "drift": 15.0,
-      "momentum": 17.1,
+      "momentum": 16.1,
       "trend": 20.0,
       "staerke": 15.0,
       "lage": 15
@@ -2450,14 +2448,14 @@
      "status": "setup",
      "gruende": [
       "Zahlen am 2026-12-08: Überraschung +3.8 %, Reaktion gegen Markt +2.2 %",
-      "Momentum 12-1 +26 %",
-      "2/2 Trendschnitte in Richtung (50 Tage +8 %, 200 Tage +1 %)",
-      "1 Monat +10.6 %, RSI 62"
+      "Momentum 12-1 +24 %",
+      "2/2 Trendschnitte in Richtung (50 Tage +9 %, 200 Tage +2 %)",
+      "1 Monat +11.2 %, RSI 64"
      ],
      "warnungen": [],
      "plan": {
-      "stopp_pct": 0.1062,
-      "ziel_pct": 0.2123,
+      "stopp_pct": 0.1061,
+      "ziel_pct": 0.2122,
       "crv": 2.0,
       "groesse": 0.94
      }
@@ -2472,186 +2470,6 @@
     }
    },
    {
-    "s": "NASDAQ:SNPS",
-    "name": "Synopsys, Inc.",
-    "sektor": "Technology services",
-    "region": "USA",
-    "currency": "USD",
-    "yahoo": "SNPS",
-    "price": 422.1,
-    "score": 80,
-    "eingaben": {
-     "abruf": "2026-12-22T15:12:04.999Z",
-     "rsi14": 58.6,
-     "sma200": 0.07098575244698169,
-     "vol": 0.4761771899731668,
-     "sma50": 0.0536,
-     "r12_1": -0.0594,
-     "r1m": 0.0967,
-     "r5": 0.0419,
-     "vol20": 0.5921,
-     "hoch52": -0.116,
-     "meldung": {
-      "datum": "2026-12-08",
-      "ueberraschung_pct": 6.96,
-      "gegen_markt": 0.138692
-     },
-     "termin": "2027-02-24"
-    },
-    "bewertung": {
-     "score": 80,
-     "teile": {
-      "drift": 30,
-      "momentum": 0.0,
-      "trend": 20.0,
-      "staerke": 14.5,
-      "lage": 15
-     },
-     "status": "setup",
-     "gruende": [
-      "Zahlen am 2026-12-08: Überraschung +7.0 %, Reaktion gegen Markt +13.9 %",
-      "2/2 Trendschnitte in Richtung (50 Tage +5 %, 200 Tage +7 %)",
-      "1 Monat +9.7 %, RSI 59"
-     ],
-     "warnungen": [],
-     "plan": {
-      "stopp_pct": 0.1341,
-      "ziel_pct": 0.2683,
-      "crv": 2.0,
-      "groesse": 0.75
-     }
-    },
-    "kontext": {
-     "fair_value": 309.26,
-     "target_12m": 473.2,
-     "kauf_urteil": "meiden",
-     "fv_confidence": "mittel",
-     "value_trap": false,
-     "pe": 102.7
-    }
-   },
-   {
-    "s": "NYSE:CCL",
-    "name": "Carnival Corporation Ltd.",
-    "sektor": "Consumer services",
-    "region": "USA",
-    "currency": "USD",
-    "yahoo": "CCL",
-    "price": 30.54,
-    "score": 80,
-    "eingaben": {
-     "abruf": "2026-12-22T15:05:54.402Z",
-     "rsi14": 61.9,
-     "sma200": 0.1681317324503835,
-     "vol": 0.5000412716993132,
-     "sma50": 0.0905,
-     "r12_1": -0.0065,
-     "r1m": 0.1277,
-     "r5": 0.0939,
-     "vol20": 0.4115,
-     "hoch52": -0.0659,
-     "meldung": {
-      "datum": "2026-12-18",
-      "ueberraschung_pct": 8.21,
-      "gegen_markt": 0.055659
-     },
-     "termin": "2027-03-29"
-    },
-    "bewertung": {
-     "score": 80,
-     "teile": {
-      "drift": 30,
-      "momentum": 0.0,
-      "trend": 20.0,
-      "staerke": 15.0,
-      "lage": 15
-     },
-     "status": "setup",
-     "gruende": [
-      "Zahlen am 2026-12-18: Überraschung +8.2 %, Reaktion gegen Markt +5.6 %",
-      "2/2 Trendschnitte in Richtung (50 Tage +9 %, 200 Tage +17 %)",
-      "1 Monat +12.8 %, RSI 62"
-     ],
-     "warnungen": [],
-     "plan": {
-      "stopp_pct": 0.1409,
-      "ziel_pct": 0.2817,
-      "crv": 2.0,
-      "groesse": 0.71
-     }
-    },
-    "kontext": {
-     "fair_value": null,
-     "target_12m": null,
-     "kauf_urteil": "Daten prüfen",
-     "fv_confidence": "niedrig",
-     "value_trap": false,
-     "pe": 15.5
-    }
-   },
-   {
-    "s": "NYSE:JBL",
-    "name": "Jabil Inc.",
-    "sektor": "Producer manufacturing",
-    "region": "USA",
-    "currency": "USD",
-    "yahoo": "JBL",
-    "price": 298.54,
-    "score": 79,
-    "eingaben": {
-     "abruf": "2026-12-22T15:06:41.061Z",
-     "rsi14": 70.5,
-     "sma200": 0.012864049846464942,
-     "vol": 0.5467556944420067,
-     "sma50": 0.1885,
-     "r12_1": 0.1355,
-     "r1m": 0.2638,
-     "r5": 0.334,
-     "vol20": 0.8699,
-     "hoch52": -0.1923,
-     "meldung": {
-      "datum": "2026-12-16",
-      "ueberraschung_pct": 22.35,
-      "gegen_markt": 0.25254
-     },
-     "termin": "2027-03-17"
-    },
-    "bewertung": {
-     "score": 79,
-     "teile": {
-      "drift": 30,
-      "momentum": 9.0,
-      "trend": 20.0,
-      "staerke": 15.0,
-      "lage": 5.0
-     },
-     "status": "setup",
-     "gruende": [
-      "Zahlen am 2026-12-16: Überraschung +22.4 %, Reaktion gegen Markt +25.3 %",
-      "Momentum 12-1 +14 %",
-      "2/2 Trendschnitte in Richtung (50 Tage +19 %, 200 Tage +1 %)",
-      "1 Monat +26.4 %, RSI 70"
-     ],
-     "warnungen": [
-      "Schwankung zuletzt erhöht: 20 Tage 87 % gegen 1 Jahr 55 %"
-     ],
-     "plan": {
-      "stopp_pct": 0.154,
-      "ziel_pct": 0.3081,
-      "crv": 2.0,
-      "groesse": 0.65
-     }
-    },
-    "kontext": {
-     "fair_value": 228.03,
-     "target_12m": 318,
-     "kauf_urteil": "meiden",
-     "fv_confidence": "niedrig",
-     "value_trap": false,
-     "pe": 30.6
-    }
-   },
-   {
     "s": "NASDAQ:DLTR",
     "name": "Dollar Tree, Inc.",
     "sektor": "Retail trade",
@@ -2659,18 +2477,18 @@
     "currency": "USD",
     "yahoo": "DLTR",
     "price": 147.02,
-    "score": 78,
+    "score": 80,
     "eingaben": {
-     "abruf": "2026-12-22T15:05:09.444Z",
-     "rsi14": 51.3,
-     "sma200": 0.21306179924577617,
-     "vol": 0.44284594796079635,
-     "sma50": 0.0521,
-     "r12_1": 0.1051,
-     "r1m": 0.0375,
-     "r5": -0.0029,
-     "vol20": 0.5233,
-     "hoch52": -0.0592,
+     "abruf": "2026-12-23T13:12:55.352Z",
+     "rsi14": 53,
+     "sma200": 0.22414374155263217,
+     "vol": 0.4429010643179904,
+     "sma50": 0.0586,
+     "r12_1": 0.0792,
+     "r1m": 0.0657,
+     "r5": 0.0326,
+     "vol20": 0.5237,
+     "hoch52": -0.0493,
      "meldung": {
       "datum": "2026-11-24",
       "ueberraschung_pct": 25.43,
@@ -2679,20 +2497,20 @@
      "termin": "2027-03-15"
     },
     "bewertung": {
-     "score": 78,
+     "score": 80,
      "teile": {
       "drift": 30,
-      "momentum": 7.0,
+      "momentum": 5.3,
       "trend": 20.0,
-      "staerke": 5.6,
+      "staerke": 9.9,
       "lage": 15
      },
      "status": "setup",
      "gruende": [
       "Zahlen am 2026-11-24: Überraschung +25.4 %, Reaktion gegen Markt +10.2 %",
-      "Momentum 12-1 +11 %",
-      "2/2 Trendschnitte in Richtung (50 Tage +5 %, 200 Tage +21 %)",
-      "1 Monat +3.8 %, RSI 51"
+      "Momentum 12-1 +8 %",
+      "2/2 Trendschnitte in Richtung (50 Tage +6 %, 200 Tage +22 %)",
+      "1 Monat +6.6 %, RSI 53"
      ],
      "warnungen": [],
      "plan": {
@@ -2712,62 +2530,62 @@
     }
    },
    {
-    "s": "XETR:TUI1",
-    "name": "TUI AG",
+    "s": "NYSE:CCL",
+    "name": "Carnival Corporation Ltd.",
     "sektor": "Consumer services",
-    "region": "Europa ohne GB",
-    "currency": "EUR",
-    "yahoo": "TUI1.DE",
-    "price": 7.27,
-    "score": 71,
+    "region": "USA",
+    "currency": "USD",
+    "yahoo": "CCL",
+    "price": 30.54,
+    "score": 80,
     "eingaben": {
-     "abruf": "2026-12-22T15:16:19.904Z",
-     "rsi14": 51.3,
-     "sma200": 0.025088059808784147,
-     "vol": 0.3778583064353952,
-     "sma50": 0.0079,
-     "r12_1": -0.2637,
-     "r1m": 0.0388,
-     "r5": -0.0187,
-     "vol20": 0.4068,
-     "hoch52": -0.2312,
+     "abruf": "2026-12-23T13:13:39.128Z",
+     "rsi14": 58.2,
+     "sma200": 0.14648045353515537,
+     "vol": 0.49077385026338277,
+     "sma50": 0.068,
+     "r12_1": -0.1274,
+     "r1m": 0.1486,
+     "r5": 0.0788,
+     "vol20": 0.3915,
+     "hoch52": -0.0824,
      "meldung": {
-      "datum": "2026-12-09",
-      "ueberraschung_pct": 15.48,
-      "gegen_markt": 0.070312
+      "datum": "2026-12-18",
+      "ueberraschung_pct": 8.21,
+      "gegen_markt": 0.055659
      },
-     "termin": "2027-02-09"
+     "termin": "2027-03-29"
     },
     "bewertung": {
-     "score": 71,
+     "score": 80,
      "teile": {
       "drift": 30,
       "momentum": 0.0,
       "trend": 20.0,
-      "staerke": 5.8,
+      "staerke": 15.0,
       "lage": 15
      },
      "status": "setup",
      "gruende": [
-      "Zahlen am 2026-12-09: Überraschung +15.5 %, Reaktion gegen Markt +7.0 %",
-      "2/2 Trendschnitte in Richtung (50 Tage +1 %, 200 Tage +3 %)",
-      "1 Monat +3.9 %, RSI 51"
+      "Zahlen am 2026-12-18: Überraschung +8.2 %, Reaktion gegen Markt +5.6 %",
+      "2/2 Trendschnitte in Richtung (50 Tage +7 %, 200 Tage +15 %)",
+      "1 Monat +14.9 %, RSI 58"
      ],
      "warnungen": [],
      "plan": {
-      "stopp_pct": 0.1064,
-      "ziel_pct": 0.2129,
+      "stopp_pct": 0.1383,
+      "ziel_pct": 0.2765,
       "crv": 2.0,
-      "groesse": 0.94
+      "groesse": 0.72
      }
     },
     "kontext": {
-     "fair_value": 14.48,
-     "target_12m": 9.42,
-     "kauf_urteil": "meiden",
-     "fv_confidence": "mittel",
+     "fair_value": null,
+     "target_12m": null,
+     "kauf_urteil": "Daten prüfen",
+     "fv_confidence": "niedrig",
      "value_trap": false,
-     "pe": null
+     "pe": 15.5
     }
    },
    {
@@ -2780,16 +2598,16 @@
     "price": 50.5,
     "score": 70,
     "eingaben": {
-     "abruf": "2026-12-22T15:15:20.398Z",
-     "rsi14": 69.3,
-     "sma200": 0.2914015931740519,
-     "vol": 0.3797357912242772,
-     "sma50": 0.0865,
-     "r12_1": 0.3084,
-     "r1m": 0.1212,
-     "r5": 0.0185,
-     "vol20": 0.1738,
-     "hoch52": 0,
+     "abruf": "2026-12-23T13:23:14.251Z",
+     "rsi14": 68.7,
+     "sma200": 0.286480363054058,
+     "vol": 0.3794362561311253,
+     "sma50": 0.0813,
+     "r12_1": 0.2951,
+     "r1m": 0.1126,
+     "r5": 0.0163,
+     "vol20": 0.1746,
+     "hoch52": -0.001,
      "meldung": null,
      "termin": "2027-02-18"
     },
@@ -2797,23 +2615,23 @@
      "score": 70,
      "teile": {
       "drift": 0,
-      "momentum": 20.0,
+      "momentum": 19.7,
       "trend": 20.0,
       "staerke": 15.0,
       "lage": 15
      },
      "status": "setup",
      "gruende": [
-      "Momentum 12-1 +31 %",
-      "2/2 Trendschnitte in Richtung (50 Tage +9 %, 200 Tage +29 %)",
-      "1 Monat +12.1 %, RSI 69"
+      "Momentum 12-1 +30 %",
+      "2/2 Trendschnitte in Richtung (50 Tage +8 %, 200 Tage +29 %)",
+      "1 Monat +11.3 %, RSI 69"
      ],
      "warnungen": [],
      "plan": {
-      "stopp_pct": 0.107,
-      "ziel_pct": 0.214,
+      "stopp_pct": 0.1069,
+      "ziel_pct": 0.2138,
       "crv": 2.0,
-      "groesse": 0.93
+      "groesse": 0.94
      }
     },
     "kontext": {
@@ -2826,116 +2644,6 @@
     }
    },
    {
-    "s": "EURONEXT:BAMNB",
-    "name": "Koninklijke BAM Groep NV",
-    "sektor": "Industrial services",
-    "region": "Europa ohne GB",
-    "currency": "EUR",
-    "yahoo": "BAMNB.AS",
-    "price": 14.51,
-    "score": 70,
-    "eingaben": {
-     "abruf": "2026-12-22T15:14:54.683Z",
-     "rsi14": 63.2,
-     "sma200": 0.25582235927575026,
-     "vol": 0.38629295439791694,
-     "sma50": 0.0984,
-     "r12_1": 0.4082,
-     "r1m": 0.1272,
-     "r5": 0.0268,
-     "vol20": 0.2841,
-     "hoch52": 0,
-     "meldung": null,
-     "termin": "2027-02-18"
-    },
-    "bewertung": {
-     "score": 70,
-     "teile": {
-      "drift": 0,
-      "momentum": 20.0,
-      "trend": 20.0,
-      "staerke": 15.0,
-      "lage": 15
-     },
-     "status": "setup",
-     "gruende": [
-      "Momentum 12-1 +41 %",
-      "2/2 Trendschnitte in Richtung (50 Tage +10 %, 200 Tage +26 %)",
-      "1 Monat +12.7 %, RSI 63"
-     ],
-     "warnungen": [],
-     "plan": {
-      "stopp_pct": 0.1088,
-      "ziel_pct": 0.2177,
-      "crv": 2.0,
-      "groesse": 0.92
-     }
-    },
-    "kontext": {
-     "fair_value": 12.64,
-     "target_12m": 13.8,
-     "kauf_urteil": "meiden",
-     "fv_confidence": "hoch",
-     "value_trap": false,
-     "pe": 18
-    }
-   },
-   {
-    "s": "EURONEXT:DSFIR",
-    "name": "DSM-Firmenich AG",
-    "sektor": "Consumer non-durables",
-    "region": "Europa ohne GB",
-    "currency": "EUR",
-    "yahoo": "DSFIR.AS",
-    "price": 118.2,
-    "score": 70,
-    "eingaben": {
-     "abruf": "2026-12-22T15:12:52.210Z",
-     "rsi14": 68,
-     "sma200": 0.35578992975452217,
-     "vol": 0.3163735641836626,
-     "sma50": 0.0676,
-     "r12_1": 0.5748,
-     "r1m": 0.12,
-     "r5": -0.0081,
-     "vol20": 0.1381,
-     "hoch52": -0.0081,
-     "meldung": null,
-     "termin": "2027-02-18"
-    },
-    "bewertung": {
-     "score": 70,
-     "teile": {
-      "drift": 0,
-      "momentum": 20.0,
-      "trend": 20.0,
-      "staerke": 15.0,
-      "lage": 15
-     },
-     "status": "setup",
-     "gruende": [
-      "Momentum 12-1 +57 %",
-      "2/2 Trendschnitte in Richtung (50 Tage +7 %, 200 Tage +36 %)",
-      "1 Monat +12.0 %, RSI 68"
-     ],
-     "warnungen": [],
-     "plan": {
-      "stopp_pct": 0.0891,
-      "ziel_pct": 0.1783,
-      "crv": 2.0,
-      "groesse": 1.12
-     }
-    },
-    "kontext": {
-     "fair_value": null,
-     "target_12m": null,
-     "kauf_urteil": "Daten prüfen",
-     "fv_confidence": "niedrig",
-     "value_trap": false,
-     "pe": null
-    }
-   },
-   {
     "s": "EURONEXT:SBMO",
     "name": "SBM Offshore NV",
     "sektor": "Industrial services",
@@ -2945,15 +2653,15 @@
     "price": 38.58,
     "score": 70,
     "eingaben": {
-     "abruf": "2026-12-22T15:15:37.712Z",
-     "rsi14": 64.2,
-     "sma200": 0.11276541263114503,
-     "vol": 0.3235461098736692,
-     "sma50": 0.0899,
-     "r12_1": 0.3345,
-     "r1m": 0.1926,
-     "r5": 0.0798,
-     "vol20": 0.3171,
+     "abruf": "2026-12-23T13:23:32.053Z",
+     "rsi14": 66.3,
+     "sma200": 0.12635927008507863,
+     "vol": 0.3237162882856994,
+     "sma50": 0.1027,
+     "r12_1": 0.3661,
+     "r1m": 0.1823,
+     "r5": 0.099,
+     "vol20": 0.3111,
      "hoch52": 0,
      "meldung": null,
      "termin": "2027-02-18"
@@ -2969,14 +2677,14 @@
      },
      "status": "setup",
      "gruende": [
-      "Momentum 12-1 +33 %",
-      "2/2 Trendschnitte in Richtung (50 Tage +9 %, 200 Tage +11 %)",
-      "1 Monat +19.3 %, RSI 64"
+      "Momentum 12-1 +37 %",
+      "2/2 Trendschnitte in Richtung (50 Tage +10 %, 200 Tage +13 %)",
+      "1 Monat +18.2 %, RSI 66"
      ],
      "warnungen": [],
      "plan": {
-      "stopp_pct": 0.0911,
-      "ziel_pct": 0.1823,
+      "stopp_pct": 0.0912,
+      "ziel_pct": 0.1824,
       "crv": 2.0,
       "groesse": 1.1
      }
@@ -2991,27 +2699,27 @@
     }
    },
    {
-    "s": "GPW:BFT",
-    "name": "Benefit Systems S.A.",
-    "sektor": "Consumer services",
+    "s": "MIL:SPM",
+    "name": "Saipem S.p.A.",
+    "sektor": "Industrial services",
     "region": "Europa ohne GB",
-    "currency": "PLN",
-    "yahoo": "BFT.WA",
-    "price": 6905.0,
+    "currency": "EUR",
+    "yahoo": "SPM.MI",
+    "price": 5.4,
     "score": 70,
     "eingaben": {
-     "abruf": "2026-12-22T15:14:44.040Z",
-     "rsi14": 62.8,
-     "sma200": 0.38528965909597845,
-     "vol": 0.2951489908675919,
-     "sma50": 0.1093,
-     "r12_1": 0.8848,
-     "r1m": 0.1112,
-     "r5": 0.0784,
-     "vol20": 0.3494,
-     "hoch52": -0.0163,
+     "abruf": "2026-12-23T13:23:18.471Z",
+     "rsi14": 70,
+     "sma200": 0.2311367061388645,
+     "vol": 0.3662693068070956,
+     "sma50": 0.1602,
+     "r12_1": 0.8492,
+     "r1m": 0.2349,
+     "r5": 0.0818,
+     "vol20": 0.409,
+     "hoch52": 0,
      "meldung": null,
-     "termin": "2027-03-19"
+     "termin": "2027-03-09"
     },
     "bewertung": {
      "score": 70,
@@ -3024,135 +2732,25 @@
      },
      "status": "setup",
      "gruende": [
-      "Momentum 12-1 +88 %",
-      "2/2 Trendschnitte in Richtung (50 Tage +11 %, 200 Tage +39 %)",
-      "1 Monat +11.1 %, RSI 63"
+      "Momentum 12-1 +85 %",
+      "2/2 Trendschnitte in Richtung (50 Tage +16 %, 200 Tage +23 %)",
+      "1 Monat +23.5 %, RSI 70"
      ],
      "warnungen": [],
      "plan": {
-      "stopp_pct": 0.0831,
-      "ziel_pct": 0.1663,
+      "stopp_pct": 0.1032,
+      "ziel_pct": 0.2064,
       "crv": 2.0,
-      "groesse": 1.2
+      "groesse": 0.97
      }
     },
     "kontext": {
-     "fair_value": 7565.81,
-     "target_12m": 6906.69,
-     "kauf_urteil": "beobachten",
-     "fv_confidence": "mittel",
-     "value_trap": false,
-     "pe": 38.6
-    }
-   },
-   {
-    "s": "LSE:BGEO",
-    "name": "Lion Finance Group PLC",
-    "sektor": "Finance",
-    "region": "Grossbritannien",
-    "currency": "GBP",
-    "yahoo": "BGEO.L",
-    "price": 138.8,
-    "score": 70,
-    "eingaben": {
-     "abruf": "2026-12-22T15:13:49.921Z",
-     "rsi14": 66.9,
-     "sma200": 0.18028971934669635,
-     "vol": 0.3535308707232825,
-     "sma50": 0.108,
-     "r12_1": 0.3372,
-     "r1m": 0.1613,
-     "r5": 0.0914,
-     "vol20": 0.4672,
-     "hoch52": -0.0439,
-     "meldung": null,
-     "termin": "2027-02-16"
-    },
-    "bewertung": {
-     "score": 70,
-     "teile": {
-      "drift": 0,
-      "momentum": 20.0,
-      "trend": 20.0,
-      "staerke": 15.0,
-      "lage": 15
-     },
-     "status": "setup",
-     "gruende": [
-      "Momentum 12-1 +34 %",
-      "2/2 Trendschnitte in Richtung (50 Tage +11 %, 200 Tage +18 %)",
-      "1 Monat +16.1 %, RSI 67"
-     ],
-     "warnungen": [],
-     "plan": {
-      "stopp_pct": 0.0996,
-      "ziel_pct": 0.1992,
-      "crv": 2.0,
-      "groesse": 1.0
-     }
-    },
-    "kontext": {
-     "fair_value": null,
-     "target_12m": null,
-     "kauf_urteil": "Daten prüfen",
-     "fv_confidence": "niedrig",
-     "value_trap": false,
-     "pe": 2.8
-    }
-   },
-   {
-    "s": "LSE:CCC",
-    "name": "Computacenter Plc",
-    "sektor": "Technology services",
-    "region": "Grossbritannien",
-    "currency": "GBP",
-    "yahoo": "CCC.L",
-    "price": 51.1,
-    "score": 70,
-    "eingaben": {
-     "abruf": "2026-12-22T15:15:02.381Z",
-     "rsi14": 62.4,
-     "sma200": 0.13395196028223233,
-     "vol": 0.4222912883105681,
-     "sma50": 0.0521,
-     "r12_1": 0.5478,
-     "r1m": 0.1187,
-     "r5": 0.1257,
-     "vol20": 0.4825,
-     "hoch52": -0.1176,
-     "meldung": null,
-     "termin": "2027-03-11"
-    },
-    "bewertung": {
-     "score": 70,
-     "teile": {
-      "drift": 0,
-      "momentum": 20.0,
-      "trend": 20.0,
-      "staerke": 15.0,
-      "lage": 15
-     },
-     "status": "setup",
-     "gruende": [
-      "Momentum 12-1 +55 %",
-      "2/2 Trendschnitte in Richtung (50 Tage +5 %, 200 Tage +13 %)",
-      "1 Monat +11.9 %, RSI 62"
-     ],
-     "warnungen": [],
-     "plan": {
-      "stopp_pct": 0.119,
-      "ziel_pct": 0.2379,
-      "crv": 2.0,
-      "groesse": 0.84
-     }
-    },
-    "kontext": {
-     "fair_value": 50.13,
-     "target_12m": 53.88,
+     "fair_value": 4.35,
+     "target_12m": 5.11,
      "kauf_urteil": "meiden",
      "fv_confidence": "hoch",
      "value_trap": false,
-     "pe": 34.6
+     "pe": 33.4
     }
    },
    {
@@ -3165,15 +2763,15 @@
     "price": 28.76,
     "score": 70,
     "eingaben": {
-     "abruf": "2026-12-22T15:15:08.906Z",
-     "rsi14": 64.1,
-     "sma200": 0.14119966085182778,
-     "vol": 0.3115407367430531,
-     "sma50": 0.0821,
-     "r12_1": 0.591,
-     "r1m": 0.1376,
-     "r5": 0.0839,
-     "vol20": 0.334,
+     "abruf": "2026-12-23T13:23:05.182Z",
+     "rsi14": 66.2,
+     "sma200": 0.1546433293521281,
+     "vol": 0.31171877345698024,
+     "sma50": 0.0936,
+     "r12_1": 0.5859,
+     "r1m": 0.1534,
+     "r5": 0.0918,
+     "vol20": 0.3272,
      "hoch52": 0,
      "meldung": null,
      "termin": "2027-02-17"
@@ -3190,13 +2788,13 @@
      "status": "setup",
      "gruende": [
       "Momentum 12-1 +59 %",
-      "2/2 Trendschnitte in Richtung (50 Tage +8 %, 200 Tage +14 %)",
-      "1 Monat +13.8 %, RSI 64"
+      "2/2 Trendschnitte in Richtung (50 Tage +9 %, 200 Tage +15 %)",
+      "1 Monat +15.3 %, RSI 66"
      ],
      "warnungen": [],
      "plan": {
       "stopp_pct": 0.0878,
-      "ziel_pct": 0.1755,
+      "ziel_pct": 0.1756,
       "crv": 2.0,
       "groesse": 1.14
      }
@@ -3211,58 +2809,453 @@
     }
    },
    {
-    "s": "MIL:UNI",
-    "name": "UNIPOL ASSICURAZIONI SPA",
-    "sektor": "Finance",
-    "region": "Europa ohne GB",
-    "currency": "EUR",
-    "yahoo": "UNI.MI",
-    "price": 29.08,
+    "s": "NASDAQ:BIIB",
+    "name": "Biogen Inc.",
+    "sektor": "Health technology",
+    "region": "USA",
+    "currency": "USD",
+    "yahoo": "BIIB",
+    "price": 298.19,
     "score": 70,
     "eingaben": {
-     "abruf": "2026-12-22T15:14:39.057Z",
-     "rsi14": 68,
-     "sma200": 0.16578330790582796,
-     "vol": 0.28674513001521335,
-     "sma50": 0.0936,
-     "r12_1": 0.2936,
-     "r1m": 0.1447,
-     "r5": 0.0892,
-     "vol20": 0.3038,
-     "hoch52": -0.0121,
+     "abruf": "2026-12-23T13:12:49.614Z",
+     "rsi14": 63.3,
+     "sma200": 0.37507532444415537,
+     "vol": 0.38929104316985413,
+     "sma50": 0.1306,
+     "r12_1": 0.4279,
+     "r1m": 0.1947,
+     "r5": 0.0129,
+     "vol20": 0.6755,
+     "hoch52": -0.0326,
      "meldung": null,
-     "termin": "2027-03-26"
+     "termin": "2027-02-05"
     },
     "bewertung": {
      "score": 70,
      "teile": {
       "drift": 0,
-      "momentum": 19.6,
+      "momentum": 20.0,
       "trend": 20.0,
       "staerke": 15.0,
       "lage": 15
      },
      "status": "setup",
      "gruende": [
-      "Momentum 12-1 +29 %",
-      "2/2 Trendschnitte in Richtung (50 Tage +9 %, 200 Tage +17 %)",
-      "1 Monat +14.5 %, RSI 68"
+      "Momentum 12-1 +43 %",
+      "2/2 Trendschnitte in Richtung (50 Tage +13 %, 200 Tage +38 %)",
+      "1 Monat +19.5 %, RSI 63"
      ],
-     "warnungen": [],
+     "warnungen": [
+      "Schwankung zuletzt erhöht: 20 Tage 68 % gegen 1 Jahr 39 %"
+     ],
      "plan": {
-      "stopp_pct": 0.0808,
-      "ziel_pct": 0.1616,
+      "stopp_pct": 0.1097,
+      "ziel_pct": 0.2193,
       "crv": 2.0,
-      "groesse": 1.24
+      "groesse": 0.91
      }
     },
     "kontext": {
-     "fair_value": 27.85,
-     "target_12m": 29.03,
+     "fair_value": 191.25,
+     "target_12m": 278.54,
+     "kauf_urteil": "meiden",
+     "fv_confidence": "mittel",
+     "value_trap": false,
+     "pe": 33.9
+    }
+   },
+   {
+    "s": "NASDAQ:CRWD",
+    "name": "CrowdStrike Holdings, Inc.",
+    "sektor": "Technology services",
+    "region": "USA",
+    "currency": "USD",
+    "yahoo": "CRWD",
+    "price": 253.46,
+    "score": 70,
+    "eingaben": {
+     "abruf": "2026-12-23T13:16:59.469Z",
+     "rsi14": 56.2,
+     "sma200": 0.32893239608277924,
+     "vol": 0.6175867058111357,
+     "sma50": 0.0611,
+     "r12_1": 0.9069,
+     "r1m": 0.1047,
+     "r5": 0.0937,
+     "vol20": 0.7457,
+     "hoch52": -0.0911,
+     "meldung": {
+      "datum": "2026-11-23",
+      "ueberraschung_pct": 9.18,
+      "gegen_markt": -0.123047
+     },
+     "termin": "2027-03-02"
+    },
+    "bewertung": {
+     "score": 70,
+     "teile": {
+      "drift": 0,
+      "momentum": 20.0,
+      "trend": 20.0,
+      "staerke": 15.0,
+      "lage": 15
+     },
+     "status": "setup",
+     "gruende": [
+      "Momentum 12-1 +91 %",
+      "2/2 Trendschnitte in Richtung (50 Tage +6 %, 200 Tage +33 %)",
+      "1 Monat +10.5 %, RSI 56"
+     ],
+     "warnungen": [],
+     "plan": {
+      "stopp_pct": 0.174,
+      "ziel_pct": 0.348,
+      "crv": 2.0,
+      "groesse": 0.57
+     }
+    },
+    "kontext": {
+     "fair_value": 257.89,
+     "target_12m": 252.62,
+     "kauf_urteil": "beobachten",
+     "fv_confidence": "niedrig",
+     "value_trap": false,
+     "pe": null
+    }
+   },
+   {
+    "s": "NASDAQ:ILMN",
+    "name": "Illumina, Inc.",
+    "sektor": "Health technology",
+    "region": "USA",
+    "currency": "USD",
+    "yahoo": "ILMN",
+    "price": 232.47,
+    "score": 70,
+    "eingaben": {
+     "abruf": "2026-12-23T13:13:15.874Z",
+     "rsi14": 58,
+     "sma200": 0.21914605235452722,
+     "vol": 0.5048711442254948,
+     "sma50": 0.0138,
+     "r12_1": 0.4306,
+     "r1m": 0.2056,
+     "r5": 0.1034,
+     "vol20": 0.46,
+     "hoch52": -0.2085,
+     "meldung": null,
+     "termin": "2027-02-04"
+    },
+    "bewertung": {
+     "score": 70,
+     "teile": {
+      "drift": 0,
+      "momentum": 20.0,
+      "trend": 20.0,
+      "staerke": 15.0,
+      "lage": 15
+     },
+     "status": "setup",
+     "gruende": [
+      "Momentum 12-1 +43 %",
+      "2/2 Trendschnitte in Richtung (50 Tage +1 %, 200 Tage +22 %)",
+      "1 Monat +20.6 %, RSI 58"
+     ],
+     "warnungen": [],
+     "plan": {
+      "stopp_pct": 0.1422,
+      "ziel_pct": 0.2845,
+      "crv": 2.0,
+      "groesse": 0.7
+     }
+    },
+    "kontext": {
+     "fair_value": 166.03,
+     "target_12m": 227.16,
      "kauf_urteil": "meiden",
      "fv_confidence": "hoch",
      "value_trap": false,
-     "pe": 14.1
+     "pe": 42.7
+    }
+   },
+   {
+    "s": "NASDAQ:OKTA",
+    "name": "Okta, Inc.",
+    "sektor": "Technology services",
+    "region": "USA",
+    "currency": "USD",
+    "yahoo": "OKTA",
+    "price": 225.95,
+    "score": 70,
+    "eingaben": {
+     "abruf": "2026-12-23T13:13:28.583Z",
+     "rsi14": 59.1,
+     "sma200": 0.5523840293726576,
+     "vol": 0.7442173717718475,
+     "sma50": 0.1147,
+     "r12_1": 1.1224,
+     "r1m": 0.1801,
+     "r5": 0.094,
+     "vol20": 0.7599,
+     "hoch52": -0.0268,
+     "meldung": {
+      "datum": "2026-12-01",
+      "ueberraschung_pct": 11.26,
+      "gegen_markt": -0.016346
+     },
+     "termin": "2027-03-03"
+    },
+    "bewertung": {
+     "score": 70,
+     "teile": {
+      "drift": 0,
+      "momentum": 20.0,
+      "trend": 20.0,
+      "staerke": 15.0,
+      "lage": 15
+     },
+     "status": "setup",
+     "gruende": [
+      "Momentum 12-1 +112 %",
+      "2/2 Trendschnitte in Richtung (50 Tage +11 %, 200 Tage +55 %)",
+      "1 Monat +18.0 %, RSI 59"
+     ],
+     "warnungen": [],
+     "plan": {
+      "stopp_pct": 0.2097,
+      "ziel_pct": 0.4193,
+      "crv": 2.0,
+      "groesse": 0.48
+     }
+    },
+    "kontext": {
+     "fair_value": 158.68,
+     "target_12m": 212.32,
+     "kauf_urteil": "meiden",
+     "fv_confidence": "niedrig",
+     "value_trap": false,
+     "pe": 172.5
+    }
+   },
+   {
+    "s": "NASDAQ:TXN",
+    "name": "Texas Instruments Incorporated",
+    "sektor": "Electronic technology",
+    "region": "USA",
+    "currency": "USD",
+    "yahoo": "TXN",
+    "price": 291.86,
+    "score": 70,
+    "eingaben": {
+     "abruf": "2026-12-23T13:17:52.097Z",
+     "rsi14": 53.2,
+     "sma200": 0.07528808451656843,
+     "vol": 0.4957692646114972,
+     "sma50": 0.0152,
+     "r12_1": 0.5287,
+     "r1m": 0.1066,
+     "r5": 0.1267,
+     "vol20": 0.7266,
+     "hoch52": -0.1128,
+     "meldung": null,
+     "termin": "2027-01-26"
+    },
+    "bewertung": {
+     "score": 70,
+     "teile": {
+      "drift": 0,
+      "momentum": 20.0,
+      "trend": 20.0,
+      "staerke": 15.0,
+      "lage": 15
+     },
+     "status": "setup",
+     "gruende": [
+      "Momentum 12-1 +53 %",
+      "2/2 Trendschnitte in Richtung (50 Tage +2 %, 200 Tage +8 %)",
+      "1 Monat +10.7 %, RSI 53"
+     ],
+     "warnungen": [],
+     "plan": {
+      "stopp_pct": 0.1397,
+      "ziel_pct": 0.2793,
+      "crv": 2.0,
+      "groesse": 0.72
+     }
+    },
+    "kontext": {
+     "fair_value": 209.76,
+     "target_12m": 296.09,
+     "kauf_urteil": "meiden",
+     "fv_confidence": "mittel",
+     "value_trap": false,
+     "pe": 53.6
+    }
+   },
+   {
+    "s": "NYSE:CRL",
+    "name": "Charles River Laboratories International",
+    "sektor": "Commercial services",
+    "region": "USA",
+    "currency": "USD",
+    "yahoo": "CRL",
+    "price": 348.38,
+    "score": 70,
+    "eingaben": {
+     "abruf": "2026-12-23T13:13:49.828Z",
+     "rsi14": 55.6,
+     "sma200": 0.4009712054533243,
+     "vol": 0.4852960889893792,
+     "sma50": 0.032,
+     "r12_1": 0.595,
+     "r1m": 0.1084,
+     "r5": 0.0846,
+     "vol20": 0.4011,
+     "hoch52": -0.0737,
+     "meldung": null,
+     "termin": "2027-02-17"
+    },
+    "bewertung": {
+     "score": 70,
+     "teile": {
+      "drift": 0,
+      "momentum": 20.0,
+      "trend": 20.0,
+      "staerke": 15.0,
+      "lage": 15
+     },
+     "status": "setup",
+     "gruende": [
+      "Momentum 12-1 +60 %",
+      "2/2 Trendschnitte in Richtung (50 Tage +3 %, 200 Tage +40 %)",
+      "1 Monat +10.8 %, RSI 56"
+     ],
+     "warnungen": [],
+     "plan": {
+      "stopp_pct": 0.1367,
+      "ziel_pct": 0.2734,
+      "crv": 2.0,
+      "groesse": 0.73
+     }
+    },
+    "kontext": {
+     "fair_value": 238.44,
+     "target_12m": 330.46,
+     "kauf_urteil": "meiden",
+     "fv_confidence": "niedrig",
+     "value_trap": true,
+     "pe": null
+    }
+   },
+   {
+    "s": "NYSE:GNRC",
+    "name": "Generac Holdings Inc.",
+    "sektor": "Producer manufacturing",
+    "region": "USA",
+    "currency": "USD",
+    "yahoo": "GNRC",
+    "price": 221.53,
+    "score": 70,
+    "eingaben": {
+     "abruf": "2026-12-23T13:14:13.767Z",
+     "rsi14": 54.4,
+     "sma200": 0.006932804859895558,
+     "vol": 0.609508168155203,
+     "sma50": 0.0866,
+     "r12_1": 0.3907,
+     "r1m": 0.1465,
+     "r5": 0.0803,
+     "vol20": 0.6399,
+     "hoch52": -0.2504,
+     "meldung": null,
+     "termin": "2027-02-10"
+    },
+    "bewertung": {
+     "score": 70,
+     "teile": {
+      "drift": 0,
+      "momentum": 20.0,
+      "trend": 20.0,
+      "staerke": 15.0,
+      "lage": 15
+     },
+     "status": "setup",
+     "gruende": [
+      "Momentum 12-1 +39 %",
+      "2/2 Trendschnitte in Richtung (50 Tage +9 %, 200 Tage +1 %)",
+      "1 Monat +14.6 %, RSI 54"
+     ],
+     "warnungen": [],
+     "plan": {
+      "stopp_pct": 0.1717,
+      "ziel_pct": 0.3434,
+      "crv": 2.0,
+      "groesse": 0.58
+     }
+    },
+    "kontext": {
+     "fair_value": 216.57,
+     "target_12m": 247.02,
+     "kauf_urteil": "meiden",
+     "fv_confidence": "niedrig",
+     "value_trap": false,
+     "pe": 82.4
+    }
+   },
+   {
+    "s": "NYSE:NUE",
+    "name": "Nucor Corporation",
+    "sektor": "Non-energy minerals",
+    "region": "USA",
+    "currency": "USD",
+    "yahoo": "NUE",
+    "price": 269.43,
+    "score": 70,
+    "eingaben": {
+     "abruf": "2026-12-23T13:14:41.581Z",
+     "rsi14": 58.3,
+     "sma200": 0.13623652093643468,
+     "vol": 0.34194574016903656,
+     "sma50": 0.043,
+     "r12_1": 0.5235,
+     "r1m": 0.1242,
+     "r5": 0.1184,
+     "vol20": 0.4431,
+     "hoch52": -0.0296,
+     "meldung": null,
+     "termin": "2027-01-25"
+    },
+    "bewertung": {
+     "score": 70,
+     "teile": {
+      "drift": 0,
+      "momentum": 20.0,
+      "trend": 20.0,
+      "staerke": 15.0,
+      "lage": 15
+     },
+     "status": "setup",
+     "gruende": [
+      "Momentum 12-1 +52 %",
+      "2/2 Trendschnitte in Richtung (50 Tage +4 %, 200 Tage +14 %)",
+      "1 Monat +12.4 %, RSI 58"
+     ],
+     "warnungen": [],
+     "plan": {
+      "stopp_pct": 0.0963,
+      "ziel_pct": 0.1927,
+      "crv": 2.0,
+      "groesse": 1.04
+     }
+    },
+    "kontext": {
+     "fair_value": 170.35,
+     "target_12m": 265.05,
+     "kauf_urteil": "meiden",
+     "fv_confidence": "hoch",
+     "value_trap": false,
+     "pe": 35.8
     }
    }
   ],
@@ -3277,16 +3270,16 @@
     "price": 62.76,
     "score": 86,
     "eingaben": {
-     "abruf": "2026-12-22T15:06:44.564Z",
-     "rsi14": 23.4,
-     "sma200": -0.2574631591127692,
-     "vol": 0.4067206162540008,
-     "sma50": -0.2195,
-     "r12_1": -0.2456,
-     "r1m": -0.2133,
-     "r5": -0.1372,
-     "vol20": 0.4198,
-     "hoch52": -0.4787,
+     "abruf": "2026-12-23T13:14:29.063Z",
+     "rsi14": 23.3,
+     "sma200": -0.25732679980869877,
+     "vol": 0.4067182397534497,
+     "sma50": -0.2187,
+     "r12_1": -0.2356,
+     "r1m": -0.2227,
+     "r5": -0.1217,
+     "vol20": 0.411,
+     "hoch52": -0.4797,
      "meldung": {
       "datum": "2026-12-16",
       "ueberraschung_pct": -44.9,
@@ -3298,7 +3291,7 @@
      "score": 86,
      "teile": {
       "drift": 30,
-      "momentum": 16.4,
+      "momentum": 15.7,
       "trend": 20.0,
       "staerke": 15.0,
       "lage": 5.0
@@ -3306,9 +3299,9 @@
      "status": "setup",
      "gruende": [
       "Zahlen am 2026-12-16: Überraschung -44.9 %, Reaktion gegen Markt -11.9 %",
-      "Momentum 12-1 -25 %",
+      "Momentum 12-1 -24 %",
       "2/2 Trendschnitte in Richtung (50 Tage -22 %, 200 Tage -26 %)",
-      "1 Monat -21.3 %, RSI 23"
+      "1 Monat -22.3 %, RSI 23"
      ],
      "warnungen": [],
      "plan": {
@@ -3337,16 +3330,16 @@
     "price": 18.26,
     "score": 80,
     "eingaben": {
-     "abruf": "2026-12-22T15:06:33.117Z",
-     "rsi14": 31.8,
-     "sma200": -0.15620237592275688,
-     "vol": 0.3212894912971902,
-     "sma50": -0.1218,
-     "r12_1": 0.0141,
-     "r1m": -0.2016,
-     "r5": -0.0213,
-     "vol20": 0.4917,
-     "hoch52": -0.2864,
+     "abruf": "2026-12-23T13:14:17.773Z",
+     "rsi14": 30.8,
+     "sma200": -0.1621838125210847,
+     "vol": 0.3211086549886396,
+     "sma50": -0.1283,
+     "r12_1": 0.0496,
+     "r1m": -0.2243,
+     "r5": -0.0261,
+     "vol20": 0.4911,
+     "hoch52": -0.2922,
      "meldung": {
       "datum": "2026-12-03",
       "ueberraschung_pct": -8.7,
@@ -3366,17 +3359,17 @@
      "status": "setup",
      "gruende": [
       "Zahlen am 2026-12-03: Überraschung -8.7 %, Reaktion gegen Markt -7.1 %",
-      "2/2 Trendschnitte in Richtung (50 Tage -12 %, 200 Tage -16 %)",
-      "1 Monat -20.2 %, RSI 32"
+      "2/2 Trendschnitte in Richtung (50 Tage -13 %, 200 Tage -16 %)",
+      "1 Monat -22.4 %, RSI 31"
      ],
      "warnungen": [
       "Schwankung zuletzt erhöht: 20 Tage 49 % gegen 1 Jahr 32 %"
      ],
      "plan": {
       "stopp_pct": 0.0905,
-      "ziel_pct": 0.181,
+      "ziel_pct": 0.1809,
       "crv": 2.0,
-      "groesse": 1.1
+      "groesse": 1.11
      }
     },
     "kontext": {
@@ -3389,147 +3382,25 @@
     }
    },
    {
-    "s": "NYSE:NKE",
-    "name": "Nike, Inc.",
-    "sektor": "Consumer non-durables",
-    "region": "USA",
-    "currency": "USD",
-    "yahoo": "NKE",
-    "price": 32.62,
-    "score": 77,
-    "eingaben": {
-     "abruf": "2026-12-22T15:06:56.156Z",
-     "rsi14": 38.4,
-     "sma200": -0.20033471511864498,
-     "vol": 0.38200359715611165,
-     "sma50": -0.102,
-     "r12_1": -0.4631,
-     "r1m": -0.0457,
-     "r5": -0.0617,
-     "vol20": 0.453,
-     "hoch52": -0.4928,
-     "meldung": {
-      "datum": "2026-12-17",
-      "ueberraschung_pct": -0.85,
-      "gegen_markt": -0.101702
-     },
-     "termin": "2027-03-30"
-    },
-    "bewertung": {
-     "score": 77,
-     "teile": {
-      "drift": 15.0,
-      "momentum": 20.0,
-      "trend": 20.0,
-      "staerke": 6.9,
-      "lage": 15
-     },
-     "status": "setup",
-     "gruende": [
-      "Zahlen am 2026-12-17: Überraschung -0.8 %, Reaktion gegen Markt -10.2 %",
-      "Momentum 12-1 -46 %",
-      "2/2 Trendschnitte in Richtung (50 Tage -10 %, 200 Tage -20 %)",
-      "1 Monat -4.6 %, RSI 38"
-     ],
-     "warnungen": [],
-     "plan": {
-      "stopp_pct": 0.1076,
-      "ziel_pct": 0.2152,
-      "crv": 2.0,
-      "groesse": 0.93
-     }
-    },
-    "kontext": {
-     "fair_value": 27.34,
-     "target_12m": 34.45,
-     "kauf_urteil": "meiden",
-     "fv_confidence": "mittel",
-     "value_trap": false,
-     "pe": 15.5
-    }
-   },
-   {
-    "s": "CPH:ROCK_B",
-    "name": "ROCKWOOL A/S Class A",
-    "sektor": "Non-energy minerals",
+    "s": "EURONEXT:EL",
+    "name": "EssilorLuxottica SA",
+    "sektor": "Health technology",
     "region": "Europa ohne GB",
-    "currency": "DKK",
-    "yahoo": "ROCK-B.CO",
-    "price": 173.5,
-    "score": 71,
-    "eingaben": {
-     "abruf": "2026-12-22T15:08:21.863Z",
-     "rsi14": 38.2,
-     "sma200": -0.12165217931983363,
-     "vol": 0.394407371574202,
-     "sma50": -0.1049,
-     "r12_1": -0.0911,
-     "r1m": -0.1575,
-     "r5": -0.0377,
-     "vol20": 0.6437,
-     "hoch52": -0.2715,
-     "meldung": {
-      "datum": "2026-11-25",
-      "ueberraschung_pct": -9.8,
-      "gegen_markt": null
-     },
-     "termin": "2027-02-03"
-    },
-    "bewertung": {
-     "score": 71,
-     "teile": {
-      "drift": 15.0,
-      "momentum": 6.1,
-      "trend": 20.0,
-      "staerke": 15.0,
-      "lage": 15
-     },
-     "status": "setup",
-     "gruende": [
-      "Zahlen am 2026-11-25: Überraschung -9.8 %",
-      "Momentum 12-1 -9 %",
-      "2/2 Trendschnitte in Richtung (50 Tage -10 %, 200 Tage -12 %)",
-      "1 Monat -15.8 %, RSI 38"
-     ],
-     "warnungen": [
-      "Schwankung zuletzt erhöht: 20 Tage 64 % gegen 1 Jahr 39 %"
-     ],
-     "plan": {
-      "stopp_pct": 0.1111,
-      "ziel_pct": 0.2222,
-      "crv": 2.0,
-      "groesse": 0.9
-     }
-    },
-    "kontext": {
-     "fair_value": 254.36,
-     "target_12m": 191.96,
-     "kauf_urteil": "meiden",
-     "fv_confidence": "hoch",
-     "value_trap": false,
-     "pe": 189
-    }
-   },
-   {
-    "s": "NASDAQ:COIN",
-    "name": "Coinbase Global, Inc.",
-    "sektor": "Finance",
-    "region": "USA",
-    "currency": "USD",
-    "yahoo": "COIN",
-    "price": 97.08,
+    "currency": "EUR",
+    "yahoo": "EL.PA",
+    "price": 157.25,
     "score": 70,
     "eingaben": {
-     "abruf": "2026-12-22T15:05:07.444Z",
-     "rsi14": 41.4,
-     "sma200": -0.4134373311428857,
-     "vol": 0.745184023391328,
-     "sma50": -0.2487,
-     "r12_1": -0.5449,
-     "r1m": -0.1106,
-     "r5": 0.0226,
-     "vol20": 0.8702,
-     "hoch52": -0.6216,
+     "abruf": "2026-12-23T13:20:25.851Z",
+     "rsi14": 32.7,
+     "sma200": -0.07645619723447661,
+     "vol": 0.34229146864823157,
+     "sma50": -0.0879,
+     "r12_1": -0.3395,
+     "r1m": -0.0989,
+     "r5": -0.0474,
+     "vol20": 0.2309,
+     "hoch52": -0.4276,
      "meldung": null,
      "termin": "2027-02-11"
     },
@@ -3539,54 +3410,54 @@
       "drift": 0,
       "momentum": 20.0,
       "trend": 20.0,
-      "staerke": 15.0,
+      "staerke": 14.8,
       "lage": 15
      },
      "status": "setup",
      "gruende": [
-      "Momentum 12-1 -54 %",
-      "2/2 Trendschnitte in Richtung (50 Tage -25 %, 200 Tage -41 %)",
-      "1 Monat -11.1 %, RSI 41"
+      "Momentum 12-1 -34 %",
+      "2/2 Trendschnitte in Richtung (50 Tage -9 %, 200 Tage -8 %)",
+      "1 Monat -9.9 %, RSI 33"
      ],
      "warnungen": [],
      "plan": {
-      "stopp_pct": 0.2099,
-      "ziel_pct": 0.4199,
+      "stopp_pct": 0.0964,
+      "ziel_pct": 0.1929,
       "crv": 2.0,
-      "groesse": 0.48
+      "groesse": 1.04
      }
     },
     "kontext": {
-     "fair_value": 60.55,
-     "target_12m": 127.11,
+     "fair_value": 165.62,
+     "target_12m": 185.09,
      "kauf_urteil": "meiden",
-     "fv_confidence": "hoch",
+     "fv_confidence": "mittel",
      "value_trap": false,
-     "pe": 21.8
+     "pe": 31.7
     }
    },
    {
-    "s": "NASDAQ:INTU",
-    "name": "Intuit Inc.",
-    "sektor": "Technology services",
-    "region": "USA",
-    "currency": "USD",
-    "yahoo": "INTU",
-    "price": 278.02,
+    "s": "MIL:STLAM",
+    "name": "Stellantis N.V.",
+    "sektor": "Consumer durables",
+    "region": "Europa ohne GB",
+    "currency": "EUR",
+    "yahoo": "STLAM.MI",
+    "price": 2.95,
     "score": 70,
     "eingaben": {
-     "abruf": "2026-12-22T15:11:24.354Z",
-     "rsi14": 41.1,
-     "sma200": -0.16664997091125533,
-     "vol": 0.526581031595577,
-     "sma50": -0.1061,
-     "r12_1": -0.53,
-     "r1m": -0.1082,
-     "r5": 0.0015,
-     "vol20": 0.2398,
-     "hoch52": -0.5856,
+     "abruf": "2026-12-23T13:22:59.786Z",
+     "rsi14": 38.9,
+     "sma200": -0.4247441875509831,
+     "vol": 0.5311401003798583,
+     "sma50": -0.1818,
+     "r12_1": -0.6572,
+     "r1m": -0.1174,
+     "r5": 0.0028,
+     "vol20": 0.693,
+     "hoch52": -0.7071,
      "meldung": null,
-     "termin": "2027-02-25"
+     "termin": "2027-01-28"
     },
     "bewertung": {
      "score": 70,
@@ -3599,25 +3470,25 @@
      },
      "status": "setup",
      "gruende": [
-      "Momentum 12-1 -53 %",
-      "2/2 Trendschnitte in Richtung (50 Tage -11 %, 200 Tage -17 %)",
-      "1 Monat -10.8 %, RSI 41"
+      "Momentum 12-1 -66 %",
+      "2/2 Trendschnitte in Richtung (50 Tage -18 %, 200 Tage -42 %)",
+      "1 Monat -11.7 %, RSI 39"
      ],
      "warnungen": [],
      "plan": {
-      "stopp_pct": 0.1483,
-      "ziel_pct": 0.2967,
+      "stopp_pct": 0.1496,
+      "ziel_pct": 0.2993,
       "crv": 2.0,
       "groesse": 0.67
      }
     },
     "kontext": {
-     "fair_value": 499.99,
-     "target_12m": 360.5,
-     "kauf_urteil": "kauf",
-     "fv_confidence": "hoch",
+     "fair_value": 3.57,
+     "target_12m": 3.54,
+     "kauf_urteil": "meiden",
+     "fv_confidence": "niedrig",
      "value_trap": false,
-     "pe": 16.9
+     "pe": null
     }
    },
    {
@@ -3630,16 +3501,16 @@
     "price": 91.71,
     "score": 70,
     "eingaben": {
-     "abruf": "2026-12-22T15:05:36.865Z",
-     "rsi14": 35.3,
-     "sma200": -0.25083618726096646,
-     "vol": 0.46075809662972983,
-     "sma50": -0.1174,
-     "r12_1": -0.5094,
-     "r1m": -0.1477,
-     "r5": -0.0389,
-     "vol20": 0.4556,
-     "hoch52": -0.5834,
+     "abruf": "2026-12-23T13:13:21.883Z",
+     "rsi14": 39.1,
+     "sma200": -0.23360152962137182,
+     "vol": 0.4607195898017368,
+     "sma50": -0.0996,
+     "r12_1": -0.5101,
+     "r1m": -0.1063,
+     "r5": 0.0138,
+     "vol20": 0.4557,
+     "hoch52": -0.5752,
      "meldung": {
       "datum": "2026-12-08",
       "ueberraschung_pct": 66.43,
@@ -3659,8 +3530,8 @@
      "status": "setup",
      "gruende": [
       "Momentum 12-1 -51 %",
-      "2/2 Trendschnitte in Richtung (50 Tage -12 %, 200 Tage -25 %)",
-      "1 Monat -14.8 %, RSI 35"
+      "2/2 Trendschnitte in Richtung (50 Tage -10 %, 200 Tage -23 %)",
+      "1 Monat -10.6 %, RSI 39"
      ],
      "warnungen": [],
      "plan": {
@@ -3689,16 +3560,16 @@
     "price": 61.51,
     "score": 70,
     "eingaben": {
-     "abruf": "2026-12-22T15:11:58.316Z",
-     "rsi14": 30.6,
-     "sma200": -0.5377935301058998,
-     "vol": 0.8600513336523663,
-     "sma50": -0.448,
-     "r12_1": -0.4557,
-     "r1m": -0.3268,
-     "r5": -0.0181,
-     "vol20": 1.0794,
-     "hoch52": -0.7041,
+     "abruf": "2026-12-23T13:19:50.816Z",
+     "rsi14": 35.1,
+     "sma200": -0.5081347483688621,
+     "vol": 0.8612611052381817,
+     "sma50": -0.4041,
+     "r12_1": -0.528,
+     "r1m": -0.2094,
+     "r5": 0.0837,
+     "vol20": 1.0557,
+     "hoch52": -0.6861,
      "meldung": null,
      "termin": "2027-02-04"
     },
@@ -3713,14 +3584,14 @@
      },
      "status": "setup",
      "gruende": [
-      "Momentum 12-1 -46 %",
-      "2/2 Trendschnitte in Richtung (50 Tage -45 %, 200 Tage -54 %)",
-      "1 Monat -32.7 %, RSI 31"
+      "Momentum 12-1 -53 %",
+      "2/2 Trendschnitte in Richtung (50 Tage -40 %, 200 Tage -51 %)",
+      "1 Monat -20.9 %, RSI 35"
      ],
      "warnungen": [],
      "plan": {
-      "stopp_pct": 0.2423,
-      "ziel_pct": 0.4846,
+      "stopp_pct": 0.2426,
+      "ziel_pct": 0.4853,
       "crv": 2.0,
       "groesse": 0.41
      }
@@ -3735,173 +3606,6 @@
     }
    },
    {
-    "s": "NYSE:NOW",
-    "name": "ServiceNow, Inc.",
-    "sektor": "Technology services",
-    "region": "USA",
-    "currency": "USD",
-    "yahoo": "NOW",
-    "price": 78.9,
-    "score": 70,
-    "eingaben": {
-     "abruf": "2026-12-22T15:09:47.387Z",
-     "rsi14": 32.4,
-     "sma200": -0.2915138066461036,
-     "vol": 0.6466384230400111,
-     "sma50": -0.2637,
-     "r12_1": -0.4206,
-     "r1m": -0.1157,
-     "r5": 0.0077,
-     "vol20": 0.445,
-     "hoch52": -0.5056,
-     "meldung": null,
-     "termin": "2027-01-27"
-    },
-    "bewertung": {
-     "score": 70,
-     "teile": {
-      "drift": 0,
-      "momentum": 20.0,
-      "trend": 20.0,
-      "staerke": 15.0,
-      "lage": 15
-     },
-     "status": "setup",
-     "gruende": [
-      "Momentum 12-1 -42 %",
-      "2/2 Trendschnitte in Richtung (50 Tage -26 %, 200 Tage -29 %)",
-      "1 Monat -11.6 %, RSI 32"
-     ],
-     "warnungen": [],
-     "plan": {
-      "stopp_pct": 0.1822,
-      "ziel_pct": 0.3643,
-      "crv": 2.0,
-      "groesse": 0.55
-     }
-    },
-    "kontext": {
-     "fair_value": 33.33,
-     "target_12m": 101.21,
-     "kauf_urteil": "meiden",
-     "fv_confidence": "mittel",
-     "value_trap": false,
-     "pe": 47.2
-    }
-   },
-   {
-    "s": "TSE:8267",
-    "name": "AEON Co., Ltd.",
-    "sektor": "Retail trade",
-    "region": "Japan",
-    "currency": "JPY",
-    "yahoo": "8267.T",
-    "price": 1143.5,
-    "score": 70,
-    "eingaben": {
-     "abruf": "2026-12-22T15:10:41.907Z",
-     "rsi14": 42.9,
-     "sma200": -0.21456139507984973,
-     "vol": 0.3902998949209866,
-     "sma50": -0.0522,
-     "r12_1": -0.5007,
-     "r1m": -0.0969,
-     "r5": -0.0501,
-     "vol20": 0.341,
-     "hoch52": -0.5465,
-     "meldung": null,
-     "termin": "2027-01-07"
-    },
-    "bewertung": {
-     "score": 70,
-     "teile": {
-      "drift": 0,
-      "momentum": 20.0,
-      "trend": 20.0,
-      "staerke": 14.5,
-      "lage": 15
-     },
-     "status": "setup",
-     "gruende": [
-      "Momentum 12-1 -50 %",
-      "2/2 Trendschnitte in Richtung (50 Tage -5 %, 200 Tage -21 %)",
-      "1 Monat -9.7 %, RSI 43"
-     ],
-     "warnungen": [
-      "Zahlen in 15 Tagen (innerhalb von 4 Wochen)"
-     ],
-     "plan": {
-      "stopp_pct": 0.11,
-      "ziel_pct": 0.2199,
-      "crv": 2.0,
-      "groesse": 0.91
-     }
-    },
-    "kontext": {
-     "fair_value": 834.88,
-     "target_12m": 1153.97,
-     "kauf_urteil": "meiden",
-     "fv_confidence": "niedrig",
-     "value_trap": false,
-     "pe": 42.6
-    }
-   },
-   {
-    "s": "MIL:STLAM",
-    "name": "Stellantis N.V.",
-    "sektor": "Consumer durables",
-    "region": "Europa ohne GB",
-    "currency": "EUR",
-    "yahoo": "STLAM.MI",
-    "price": 2.95,
-    "score": 69,
-    "eingaben": {
-     "abruf": "2026-12-22T15:15:03.885Z",
-     "rsi14": 38.6,
-     "sma200": -0.42796828987507907,
-     "vol": 0.5310985525732815,
-     "sma50": -0.1889,
-     "r12_1": -0.6686,
-     "r1m": -0.0933,
-     "r5": -0.0282,
-     "vol20": 0.6986,
-     "hoch52": -0.7078,
-     "meldung": null,
-     "termin": "2027-01-28"
-    },
-    "bewertung": {
-     "score": 69,
-     "teile": {
-      "drift": 0,
-      "momentum": 20.0,
-      "trend": 20.0,
-      "staerke": 14.0,
-      "lage": 15
-     },
-     "status": "setup",
-     "gruende": [
-      "Momentum 12-1 -67 %",
-      "2/2 Trendschnitte in Richtung (50 Tage -19 %, 200 Tage -43 %)",
-      "1 Monat -9.3 %, RSI 39"
-     ],
-     "warnungen": [],
-     "plan": {
-      "stopp_pct": 0.1496,
-      "ziel_pct": 0.2992,
-      "crv": 2.0,
-      "groesse": 0.67
-     }
-    },
-    "kontext": {
-     "fair_value": 3.57,
-     "target_12m": 3.54,
-     "kauf_urteil": "meiden",
-     "fv_confidence": "niedrig",
-     "value_trap": false,
-     "pe": null
-    }
-   },
-   {
     "s": "NYSE:FICO",
     "name": "Fair Isaac Corporation",
     "sektor": "Commercial services",
@@ -3909,40 +3613,40 @@
     "currency": "USD",
     "yahoo": "FICO",
     "price": 626.79,
-    "score": 69,
+    "score": 70,
     "eingaben": {
-     "abruf": "2026-12-22T15:06:24.615Z",
-     "rsi14": 36.8,
-     "sma200": -0.38146177352872146,
-     "vol": 0.6378757431163385,
-     "sma50": -0.1245,
-     "r12_1": -0.6153,
-     "r1m": -0.0939,
-     "r5": -0.0149,
-     "vol20": 0.4335,
-     "hoch52": -0.6534,
+     "abruf": "2026-12-23T13:14:09.053Z",
+     "rsi14": 40.7,
+     "sma200": -0.3660178529307879,
+     "vol": 0.6383167088613556,
+     "sma50": -0.1035,
+     "r12_1": -0.6029,
+     "r1m": -0.0972,
+     "r5": 0.0276,
+     "vol20": 0.4094,
+     "hoch52": -0.6462,
      "meldung": null,
      "termin": "2027-01-27"
     },
     "bewertung": {
-     "score": 69,
+     "score": 70,
      "teile": {
       "drift": 0,
       "momentum": 20.0,
       "trend": 20.0,
-      "staerke": 14.1,
+      "staerke": 14.6,
       "lage": 15
      },
      "status": "setup",
      "gruende": [
-      "Momentum 12-1 -62 %",
-      "2/2 Trendschnitte in Richtung (50 Tage -12 %, 200 Tage -38 %)",
-      "1 Monat -9.4 %, RSI 37"
+      "Momentum 12-1 -60 %",
+      "2/2 Trendschnitte in Richtung (50 Tage -10 %, 200 Tage -37 %)",
+      "1 Monat -9.7 %, RSI 41"
      ],
      "warnungen": [],
      "plan": {
-      "stopp_pct": 0.1797,
-      "ziel_pct": 0.3594,
+      "stopp_pct": 0.1798,
+      "ziel_pct": 0.3597,
       "crv": 2.0,
       "groesse": 0.56
      }
@@ -3964,40 +3668,40 @@
     "currency": "USD",
     "yahoo": "LVS",
     "price": 34.99,
-    "score": 69,
+    "score": 70,
     "eingaben": {
-     "abruf": "2026-12-22T15:06:47.060Z",
-     "rsi14": 41.4,
-     "sma200": -0.21147270486477787,
-     "vol": 0.32675784409258435,
-     "sma50": -0.0598,
-     "r12_1": -0.3975,
-     "r1m": -0.0953,
-     "r5": -0.0525,
-     "vol20": 0.4444,
-     "hoch52": -0.4548,
+     "abruf": "2026-12-23T13:14:31.564Z",
+     "rsi14": 39,
+     "sma200": -0.22301270087777714,
+     "vol": 0.32706791169700855,
+     "sma50": -0.075,
+     "r12_1": -0.4047,
+     "r1m": -0.0994,
+     "r5": -0.0403,
+     "vol20": 0.4442,
+     "hoch52": -0.4635,
      "meldung": null,
      "termin": "2027-01-27"
     },
     "bewertung": {
-     "score": 69,
+     "score": 70,
      "teile": {
       "drift": 0,
       "momentum": 20.0,
       "trend": 20.0,
-      "staerke": 14.3,
+      "staerke": 14.9,
       "lage": 15
      },
      "status": "setup",
      "gruende": [
       "Momentum 12-1 -40 %",
-      "2/2 Trendschnitte in Richtung (50 Tage -6 %, 200 Tage -21 %)",
-      "1 Monat -9.5 %, RSI 41"
+      "2/2 Trendschnitte in Richtung (50 Tage -8 %, 200 Tage -22 %)",
+      "1 Monat -9.9 %, RSI 39"
      ],
      "warnungen": [],
      "plan": {
       "stopp_pct": 0.0921,
-      "ziel_pct": 0.1841,
+      "ziel_pct": 0.1843,
       "crv": 2.0,
       "groesse": 1.09
      }
@@ -4012,176 +3716,304 @@
     }
    },
    {
-    "s": "NASDAQ:ADBE",
-    "name": "Adobe Inc.",
-    "sektor": "Technology services",
+    "s": "NYSE:NKE",
+    "name": "Nike, Inc.",
+    "sektor": "Consumer non-durables",
     "region": "USA",
     "currency": "USD",
-    "yahoo": "ADBE",
-    "price": 205.89,
-    "score": 68,
+    "yahoo": "NKE",
+    "price": 32.62,
+    "score": 70,
     "eingaben": {
-     "abruf": "2026-12-22T15:10:58.204Z",
-     "rsi14": 36,
-     "sma200": -0.16101218097597958,
-     "vol": 0.42233931371445665,
-     "sma50": -0.1293,
-     "r12_1": -0.377,
-     "r1m": -0.086,
-     "r5": -0.0113,
-     "vol20": 0.382,
-     "hoch52": -0.4333,
-     "meldung": null,
-     "termin": null
+     "abruf": "2026-12-23T13:14:39.590Z",
+     "rsi14": 39.8,
+     "sma200": -0.1924438821391633,
+     "vol": 0.3678277935607591,
+     "sma50": -0.0945,
+     "r12_1": -0.4242,
+     "r1m": 0.0018,
+     "r5": -0.0349,
+     "vol20": 0.4443,
+     "hoch52": -0.4892,
+     "meldung": {
+      "datum": "2026-12-17",
+      "ueberraschung_pct": -0.85,
+      "gegen_markt": -0.101702
+     },
+     "termin": "2027-03-30"
     },
     "bewertung": {
-     "score": 68,
+     "score": 70,
      "teile": {
-      "drift": 0,
+      "drift": 15.0,
       "momentum": 20.0,
       "trend": 20.0,
-      "staerke": 12.9,
+      "staerke": 0.0,
       "lage": 15
      },
      "status": "setup",
      "gruende": [
-      "Momentum 12-1 -38 %",
-      "2/2 Trendschnitte in Richtung (50 Tage -13 %, 200 Tage -16 %)",
-      "1 Monat -8.6 %, RSI 36"
+      "Zahlen am 2026-12-17: Überraschung -0.8 %, Reaktion gegen Markt -10.2 %",
+      "Momentum 12-1 -42 %",
+      "2/2 Trendschnitte in Richtung (50 Tage -9 %, 200 Tage -19 %)",
+      "1 Monat +0.2 %, RSI 40"
      ],
      "warnungen": [],
      "plan": {
-      "stopp_pct": 0.119,
-      "ziel_pct": 0.238,
+      "stopp_pct": 0.1036,
+      "ziel_pct": 0.2072,
       "crv": 2.0,
-      "groesse": 0.84
+      "groesse": 0.97
      }
     },
     "kontext": {
-     "fair_value": null,
-     "target_12m": null,
-     "kauf_urteil": "Daten prüfen",
-     "fv_confidence": "hoch",
+     "fair_value": 27.34,
+     "target_12m": 34.45,
+     "kauf_urteil": "meiden",
+     "fv_confidence": "mittel",
      "value_trap": false,
-     "pe": 12.3
+     "pe": 15.5
     }
    },
    {
-    "s": "NASDAQ:TSCO",
-    "name": "Tractor Supply Company",
-    "sektor": "Retail trade",
+    "s": "NYSE:NOW",
+    "name": "ServiceNow, Inc.",
+    "sektor": "Technology services",
     "region": "USA",
     "currency": "USD",
-    "yahoo": "TSCO",
-    "price": 34.82,
-    "score": 66,
+    "yahoo": "NOW",
+    "price": 78.9,
+    "score": 70,
     "eingaben": {
-     "abruf": "2026-12-22T15:05:58.561Z",
-     "rsi14": 42.4,
-     "sma200": -0.005395597834642829,
-     "vol": 0.3600561534005035,
-     "sma50": -0.0266,
-     "r12_1": -0.2452,
-     "r1m": -0.0997,
-     "r5": -0.0165,
-     "vol20": 0.4088,
-     "hoch52": -0.3619,
+     "abruf": "2026-12-23T13:17:36.400Z",
+     "rsi14": 33.1,
+     "sma200": -0.2873369071866969,
+     "vol": 0.6465033420961221,
+     "sma50": -0.2521,
+     "r12_1": -0.4356,
+     "r1m": -0.0999,
+     "r5": 0.0211,
+     "vol20": 0.4049,
+     "hoch52": -0.5036,
      "meldung": null,
-     "termin": "2027-01-28"
+     "termin": "2027-01-27"
     },
     "bewertung": {
-     "score": 66,
+     "score": 70,
      "teile": {
       "drift": 0,
-      "momentum": 16.3,
+      "momentum": 20.0,
       "trend": 20.0,
       "staerke": 15.0,
       "lage": 15
      },
      "status": "setup",
      "gruende": [
-      "Momentum 12-1 -25 %",
-      "2/2 Trendschnitte in Richtung (50 Tage -3 %, 200 Tage -1 %)",
-      "1 Monat -10.0 %, RSI 42"
+      "Momentum 12-1 -44 %",
+      "2/2 Trendschnitte in Richtung (50 Tage -25 %, 200 Tage -29 %)",
+      "1 Monat -10.0 %, RSI 33"
      ],
      "warnungen": [],
      "plan": {
-      "stopp_pct": 0.1014,
-      "ziel_pct": 0.2029,
+      "stopp_pct": 0.1821,
+      "ziel_pct": 0.3643,
       "crv": 2.0,
-      "groesse": 0.99
+      "groesse": 0.55
      }
     },
     "kontext": {
-     "fair_value": 32.38,
-     "target_12m": 36.14,
+     "fair_value": 33.33,
+     "target_12m": 101.21,
      "kauf_urteil": "meiden",
-     "fv_confidence": "niedrig",
+     "fv_confidence": "mittel",
      "value_trap": false,
-     "pe": 16.9
+     "pe": 47.2
     }
    },
    {
-    "s": "TSE:7201",
-    "name": "Nissan Motor Co., Ltd.",
-    "sektor": "Consumer durables",
-    "region": "Japan",
-    "currency": "JPY",
-    "yahoo": "7201.T",
-    "price": 255.6,
+    "s": "CPH:ROCK_B",
+    "name": "ROCKWOOL A/S Class A",
+    "sektor": "Non-energy minerals",
+    "region": "Europa ohne GB",
+    "currency": "DKK",
+    "yahoo": "ROCK-B.CO",
+    "price": 173.5,
+    "score": 67,
+    "eingaben": {
+     "abruf": "2026-12-23T13:16:08.285Z",
+     "rsi14": 38,
+     "sma200": -0.12253422794389146,
+     "vol": 0.39368615519847816,
+     "sma50": -0.1045,
+     "r12_1": -0.0343,
+     "r1m": -0.188,
+     "r5": -0.0093,
+     "vol20": 0.643,
+     "hoch52": -0.2723,
+     "meldung": {
+      "datum": "2026-11-25",
+      "ueberraschung_pct": -9.8,
+      "gegen_markt": null
+     },
+     "termin": "2027-02-03"
+    },
+    "bewertung": {
+     "score": 67,
+     "teile": {
+      "drift": 15.0,
+      "momentum": 2.3,
+      "trend": 20.0,
+      "staerke": 15.0,
+      "lage": 15
+     },
+     "status": "setup",
+     "gruende": [
+      "Zahlen am 2026-11-25: Überraschung -9.8 %",
+      "Momentum 12-1 -3 %",
+      "2/2 Trendschnitte in Richtung (50 Tage -10 %, 200 Tage -12 %)",
+      "1 Monat -18.8 %, RSI 38"
+     ],
+     "warnungen": [
+      "Schwankung zuletzt erhöht: 20 Tage 64 % gegen 1 Jahr 39 %"
+     ],
+     "plan": {
+      "stopp_pct": 0.1109,
+      "ziel_pct": 0.2218,
+      "crv": 2.0,
+      "groesse": 0.9
+     }
+    },
+    "kontext": {
+     "fair_value": 254.36,
+     "target_12m": 191.96,
+     "kauf_urteil": "meiden",
+     "fv_confidence": "hoch",
+     "value_trap": false,
+     "pe": 189
+    }
+   },
+   {
+    "s": "NYSE:CIEN",
+    "name": "Ciena Corporation",
+    "sektor": "Electronic technology",
+    "region": "USA",
+    "currency": "USD",
+    "yahoo": "CIEN",
+    "price": 271.96,
     "score": 65,
     "eingaben": {
-     "abruf": "2026-12-22T15:08:24.375Z",
-     "rsi14": 46.1,
-     "sma200": -0.24002197226002175,
-     "vol": 0.4285582737984472,
-     "sma50": -0.072,
-     "r12_1": -0.2914,
-     "r1m": -0.0727,
-     "r5": -0.0146,
-     "vol20": 0.5645,
-     "hoch52": -0.475,
+     "abruf": "2026-12-23T13:13:42.824Z",
+     "rsi14": 48.7,
+     "sma200": -0.3223234567384412,
+     "vol": 0.8440240538055163,
+     "sma50": -0.0644,
+     "r12_1": 0.0175,
+     "r1m": 0.1604,
+     "r5": 0.1065,
+     "vol20": 0.9831,
+     "hoch52": -0.5663,
+     "meldung": {
+      "datum": "2026-12-10",
+      "ueberraschung_pct": -8.99,
+      "gegen_markt": -0.053938
+     },
+     "termin": "2027-03-11"
+    },
+    "bewertung": {
+     "score": 65,
+     "teile": {
+      "drift": 30,
+      "momentum": 0.0,
+      "trend": 20.0,
+      "staerke": 0.0,
+      "lage": 15
+     },
+     "status": "setup",
+     "gruende": [
+      "Zahlen am 2026-12-10: Überraschung -9.0 %, Reaktion gegen Markt -5.4 %",
+      "2/2 Trendschnitte in Richtung (50 Tage -6 %, 200 Tage -32 %)",
+      "1 Monat +16.0 %, RSI 49"
+     ],
+     "warnungen": [],
+     "plan": {
+      "stopp_pct": 0.2378,
+      "ziel_pct": 0.4756,
+      "crv": 2.0,
+      "groesse": 0.42
+     }
+    },
+    "kontext": {
+     "fair_value": 205.77,
+     "target_12m": 314.56,
+     "kauf_urteil": "meiden",
+     "fv_confidence": "mittel",
+     "value_trap": false,
+     "pe": 46.8
+    }
+   },
+   {
+    "s": "TSE:8267",
+    "name": "AEON Co., Ltd.",
+    "sektor": "Retail trade",
+    "region": "Japan",
+    "currency": "JPY",
+    "yahoo": "8267.T",
+    "price": 1143.5,
+    "score": 65,
+    "eingaben": {
+     "abruf": "2026-12-23T13:18:31.756Z",
+     "rsi14": 44.8,
+     "sma200": -0.20432916737733853,
+     "vol": 0.38486241780129044,
+     "sma50": -0.0423,
+     "r12_1": -0.4781,
+     "r1m": -0.0638,
+     "r5": -0.0286,
+     "vol20": 0.3383,
+     "hoch52": -0.5423,
      "meldung": null,
-     "termin": "2027-02-11"
+     "termin": "2027-01-07"
     },
     "bewertung": {
      "score": 65,
      "teile": {
       "drift": 0,
-      "momentum": 19.4,
+      "momentum": 20.0,
       "trend": 20.0,
-      "staerke": 10.9,
+      "staerke": 9.6,
       "lage": 15
      },
      "status": "setup",
      "gruende": [
-      "Momentum 12-1 -29 %",
-      "2/2 Trendschnitte in Richtung (50 Tage -7 %, 200 Tage -24 %)",
-      "1 Monat -7.3 %, RSI 46"
+      "Momentum 12-1 -48 %",
+      "2/2 Trendschnitte in Richtung (50 Tage -4 %, 200 Tage -20 %)",
+      "1 Monat -6.4 %, RSI 45"
      ],
-     "warnungen": [],
+     "warnungen": [
+      "Zahlen in 15 Tagen (innerhalb von 4 Wochen)"
+     ],
      "plan": {
-      "stopp_pct": 0.1207,
-      "ziel_pct": 0.2415,
+      "stopp_pct": 0.1084,
+      "ziel_pct": 0.2168,
       "crv": 2.0,
-      "groesse": 0.83
+      "groesse": 0.92
      }
     },
     "kontext": {
-     "fair_value": 329.88,
-     "target_12m": 304.51,
+     "fair_value": 834.88,
+     "target_12m": 1153.97,
      "kauf_urteil": "meiden",
      "fv_confidence": "niedrig",
-     "value_trap": true,
-     "pe": null
+     "value_trap": false,
+     "pe": 42.6
     }
    }
   ],
   "zaehlung": {
-   "setup_long": 69,
-   "setup_short": 17,
-   "ohne_statistik": 14,
-   "bewertet": 1326
+   "setup_long": 75,
+   "setup_short": 13,
+   "ohne_statistik": 12,
+   "bewertet": 1328
   },
   "messung": {
    "setup_staende": 23,

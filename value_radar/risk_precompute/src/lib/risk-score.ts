@@ -4,6 +4,8 @@ export type RiskMetric={name:string;weight:number;score:number|null;value:string
 const num=(v:unknown)=>v===null||v===undefined||v===''?null:typeof v==='number'&&Number.isFinite(v)?v:null;
 const scale=(v:number,low:number,high:number)=>Math.max(0,Math.min(100,100*(v-low)/(high-low)));
 const pct=(v:number)=>(v*100).toLocaleString('de-DE',{maximumFractionDigits:1})+' %';
+/** Grund, wenn das EBITDA wegen einer aufgegebenen Sparte offen ist (ebitda_sparte_v1, ebitdaSpartePruefen), sonst null. Gilt für Fund und Universumszeile. */
+export const ebitdaOffen=(r:Row|null|undefined):string|null=>r?.ebitda_offen?.methode==='ebitda_sparte_v1'?String(r.ebitda_offen.grund||'EBITDA enthält eine Abschreibung auf eine aufgegebene Sparte'):null;
 export function financialRiskInput(raw:Row){
  const list=(v:any):Row[]=>Array.isArray(v)?v:Array.isArray(v?.data)?v.data:[];
  const dated=list(raw.enterprise_value).filter(r=>/^\d{4}-\d{2}-\d{2}$/.test(String(r.period_end_date||r.date||''))).sort((a,b)=>String(b.period_end_date||b.date).localeCompare(String(a.period_end_date||a.date)));
@@ -32,8 +34,9 @@ export function riskScore(history:Row|null,fund:Row,now=Date.now(),extra:RiskMet
  const financial=/finance|financial|bank|insurance|versicher/i.test(String(fund.sector)+' '+String(fund.industry));
  const reason=financial?'Für Finanzunternehmen sind Kapital- und Kreditkennzahlen erforderlich.':!f?.currency?'Berichtswährung fehlt.':!Number.isFinite(asof)||age<0||age>550?'Finanzstichtag fehlt oder ist nicht aktuell.':'';
  const debt=num(f?.debt),cash=num(f?.cash),ebitda=num(f?.ebitda),fcff=num(f?.fcff),revenue=num(f?.revenue);
- const leverage=!reason&&debt!==null&&debt>=0&&cash!==null&&cash>=0&&ebitda!==null&&ebitda>0?(debt-cash)/ebitda:null;
- add('Nettoschulden / EBITDA',15,leverage===null?null:scale(leverage,1,6),leverage===null?'—':leverage.toFixed(1)+'×',reason||(leverage===null?'Gültige Schulden, Cash und positives EBITDA benötigt.':'Gemeinsame Berichtszeile, kein Währungsmix.'));
+ const sparte=ebitdaOffen(fund);
+ const leverage=!reason&&!sparte&&debt!==null&&debt>=0&&cash!==null&&cash>=0&&ebitda!==null&&ebitda>0?(debt-cash)/ebitda:null;
+ add('Nettoschulden / EBITDA',15,leverage===null?null:scale(leverage,1,6),leverage===null?'—':leverage.toFixed(1)+'×',reason||(sparte?sparte+'.':leverage===null?'Gültige Schulden, Cash und positives EBITDA benötigt.':'Gemeinsame Berichtszeile, kein Währungsmix.'));
  const margin=!reason&&fcff!==null&&revenue!==null&&revenue>0?fcff/revenue:null;
  add('Cashflow-Puffer · berichteter FCFF / Umsatz',10,margin===null?null:100-scale(margin,-.10,.15),margin===null?'—':pct(margin),reason||(margin===null?'Berichteter FCFF oder Umsatz fehlt.':'FCFF des Anbieters; nicht mit Eigenkapital-FCF gleichgesetzt.'));
  if(seg)notes.push('Kurshistorie ab '+seg.from+' (nach einer Handelspause von '+seg.pauseDays+' Tagen); größter Rückgang offen.');

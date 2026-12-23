@@ -309,7 +309,7 @@ class RisikoVorwaerts(unittest.TestCase):
 
     def _rv(self):
         b={k:{'score':10,'filled':5} for k in ('Kursrisiko','Finanzielle Verwundbarkeit','Umfeldstress','Bewertungsrisiko','Wettbewerbsanfälligkeit')}
-        return {'method':'risiko_vorwaerts_v1','listing':'ATHEX:BELA','version':'0.16','score':30,'coverage':85,'blocks':b,'offen':[]}
+        return {'method':'risiko_vorwaerts_v1','listing':'ATHEX:BELA','version':'0.17','score':30,'coverage':85,'blocks':b,'offen':[]}
 
     def test_nur_zweiter_durchgang_und_stand(self):
         from unittest import mock

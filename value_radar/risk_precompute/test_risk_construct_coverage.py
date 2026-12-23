@@ -19,6 +19,11 @@ class CoverageTests(unittest.TestCase):
  def test_weights_per_listing_add_up_to_100(self):
   r=self.run_build()
   for p in r['profiles'].values():self.assertAlmostEqual(sum(p['averageWeight'].values()),100,delta=.2)
+ def test_open_ebitda_after_division_sale_like_app(self):
+  o={'methode':'ebitda_sparte_v1','grund':'x'};t=cc.dt.date(2026,12,23)
+  self.assertIsNone(cc.ebitda_margin({'ebitda_margin':42.4,'ebitda_offen':o},t));self.assertEqual(cc.ebitda_margin({'ebitda_margin':42.4,'ebitda_offen':None},t),42.4)
+  self.assertEqual(cc.ebitda_margin({'ebitda_margin':42.4,'ebitda_offen':{'methode':'unbekannt'}},t),42.4)
+  self.assertFalse(cc.ebitda_offen(None));self.assertFalse(cc.ebitda_offen({'ebitda_offen':'ja'}))
  def test_ebitda_margin_substitute_and_portugal_etf_like_app(self):
   import datetime as dt
   t=dt.date(2026,11,12);src=lambda end,method=cc.EBITDA_MARGIN_FALLBACK:{'method':method,'end':end}

@@ -30,7 +30,7 @@ BLOCKS = {'Kursrisiko': 30, 'Finanzielle Verwundbarkeit': 25, 'Umfeldstress': 15
 # war. Gewichte und Bloecke sind seit 0.9 unveraendert; 0.10-0.12 sind Zuschlaege ausserhalb der 100 Gewichtspunkte,
 # 0.13-0.15 Rechendetails des Reverse DCF (siehe limitations). test_risk_construct_coverage prueft Version und Bloecke
 # gegen die Kopie (app_stand), damit die Angabe nicht wieder veraltet.
-CONSTRUCT_VERSION = '0.16'
+CONSTRUCT_VERSION = '0.17'
 METHOD = 'offline-input-availability-v2'
 MIN_OBSERVATIONS = 505
 SHORT_OBSERVATIONS = 253
@@ -76,10 +76,16 @@ SUBSTITUTE_MARKETS = {a.upper() for r in json.loads((Path(__file__).with_name('m
 EBITDA_MARGIN_FALLBACK = 'annual_statement_ebitda_over_revenue_v1'
 
 
+def ebitda_offen(r):
+    """Wie ebitdaOffen() in der App: EBITDA offen wegen einer aufgegebenen Sparte (ebitda_sparte_v1)."""
+    o = (r or {}).get('ebitda_offen')
+    return isinstance(o, dict) and o.get('methode') == 'ebitda_sparte_v1'
+
+
 def ebitda_margin(r, today):
     """Wie margin() in der App: ROIC-Marge oder gekennzeichneter Ersatz (Methode bekannt, Stichtag <= 460 Tage)."""
     v = (r or {}).get('ebitda_margin')
-    if not finite(v):
+    if not finite(v) or ebitda_offen(r):
         return None
     src = r.get('ebitda_margin_source')
     if src is None:
@@ -388,7 +394,7 @@ def metrics(x):
         out.append(m(F, 'Eigenkapitalrendite', 10, *yes(finite(f.get('net_income')) and finite(eq) and eq > 0, 'Jahresergebnis oder Eigenkapital fehlt')))
     else:
         ebitda = f.get('ebitda')
-        out += [m(F, 'Nettoschulden / EBITDA', 15, *yes((finite(ebitda) and ebitda > 0 and finite(f.get('total_debt')) and finite(f.get('cash'))) or finite(u.get('net_debt_ebitda')), 'EBITDA, Schulden oder Kasse fehlen')),
+        out += [m(F, 'Nettoschulden / EBITDA', 15, *yes(not ebitda_offen(u) and ((finite(ebitda) and ebitda > 0 and finite(f.get('total_debt')) and finite(f.get('cash'))) or finite(u.get('net_debt_ebitda'))), 'EBITDA, Schulden oder Kasse fehlen')),
                 # Die App nimmt FCFF und Umsatz aus der ROIC-Zeile; seit dem Universumsexport mit fcff_margin genau messbar, sonst Näherung über den Ersatzabschluss.
                 fcff_metric(f, u, b)]
     out += [(m(U, 'Markt-ETF', 10, 'filled', 'Ersatz: Eurozone-ETF (kein US-notierter Länder-ETF)') if available(x.domains.get('market')) and str(x.u.get('country') or '').upper() in SUBSTITUTE_MARKETS else m(U, 'Markt-ETF', 10, *yes(available(x.domains.get('market')), 'Kein Markt-ETF zugeordnet'))),
@@ -415,7 +421,7 @@ def metrics(x):
             fcf = ni * cc['value']
         if fcf is None or fcf <= 0:
             # Ersatz in der App (Version 0.9): EV/EBITDA gegenüber dem Median von mindestens drei Peers.
-            own = u.get('ev_ebitda')
+            own = None if ebitda_offen(u) else u.get('ev_ebitda')
             out.append(m(V, 'Erwartungslücke Reverse DCF', 10, *first((not (finite(own) and own > 0), 'Kein positiver Cashflow und kein positives EV/EBITDA'),
                                                                     (x.peer_ev_ebitda < 3, 'Kein positiver Cashflow und weniger als drei Peers mit EV/EBITDA'))))
         else:
@@ -458,7 +464,7 @@ def build(universe, shards, risk, annuals, now=None):
         target = by_symbol.get(symbol)
         chosen = select_peers(target, pool, families, groups=groups) if target is not None else []
         usable = sum(1 for r in chosen[:PEER_HISTORIES] if drawdown_ok(r))
-        ev_peers = sum(1 for r in chosen if finite(r.get('ev_ebitda')) and r['ev_ebitda'] > 0)
+        ev_peers = sum(1 for r in chosen if finite(r.get('ev_ebitda')) and r['ev_ebitda'] > 0 and not ebitda_offen(r))
         # Wie competitionMetrics der App: alle ausgewaehlten Peers (bis zu 8, inkl. Branchengruppe) mit EBITDA-Marge, ohne die eigene Notierung.
         margin_peers = sum(1 for r in chosen if ebitda_margin(r, now.date()) is not None and r.get('listing_symbol') != symbol)
         annual, currency, basis, fx, quote = (tuple(annuals.get(symbol) or ()) + (None, None, None, None, None))[:5]

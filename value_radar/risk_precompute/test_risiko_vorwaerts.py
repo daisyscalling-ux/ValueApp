@@ -20,7 +20,7 @@ def row(**kw):
 
 def rv(**kw):
     b = {k: {'score': 20, 'filled': 15} for k in R.BLOECKE}
-    return {'method': R.METHOD, 'listing': 'NASDAQ:MU', 'version': '0.16', 'profile': 'corporate', 'score': 40, 'baseScore': 40,
+    return {'method': R.METHOD, 'listing': 'NASDAQ:MU', 'version':'0.17', 'profile': 'corporate', 'score': 40, 'baseScore': 40,
             'surcharge': 0, 'coverage': 90, 'blocks': b, 'eventPoints': 0, 'governancePoints': 0, 'vol': 89.5, 'observations': 1253,
             'historyRetrievedAt': '2026-12-20T22:39:14.910Z', 'marketProxy': 'SPY', 'peerHistories': 5, 'peerRows': 5,
             'coverageGeneratedAt': '2026-12-21T04:24:01.872Z', 'offen': [], **kw}

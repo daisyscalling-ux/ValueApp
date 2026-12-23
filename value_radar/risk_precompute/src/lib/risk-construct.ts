@@ -1,6 +1,6 @@
 // Risiko-Konstrukt Version 0.4: vollständige Blockstruktur mit vorläufigen, nicht kalibrierten Schwellen.
 // riskScore (Version 0.3) bleibt unverändert und wird für Kurs-, Finanz- und Umfeldblock wiederverwendet.
-import {riskScore,type RiskMetric} from './risk-score';
+import {riskScore,type RiskMetric,ebitdaOffen} from './risk-score';
 import {contextMetrics} from './risk-context';
 import {FR_DECKEL,type FuehrungRecht} from './fuehrung-recht';
 import {fcfBasis,reverseDcfImpliedGrowth,reverseDcfInput,szenarioMatrix,type FairValueResult,type Fund} from './valuation';
@@ -18,7 +18,7 @@ type Row=Record<string,any>;
 /** Risikoscore rechnet mit Leasing (seit 23.11.2026): die Bewertung nimmt es bei US-GAAP heraus (fundamental-supplement.ts). */
 const nettoschuldenRisiko=(f:Fund&Row):number|null=>finite((f as Row).net_debt_mit_leasing)?(f as Row).net_debt_mit_leasing as number:finite(f.net_debt)?f.net_debt as number:null;
 /** 0.13 seit 13.12.2026: Erwartungslücke mit dem Reverse DCF auf Eigenkapitalebene (reverse_dcf_fcfe_v1), siehe RISIKOSCORE.md. */
-export const CONSTRUCT_VERSION='0.16';
+export const CONSTRUCT_VERSION='0.17';
 export type Block='Kursrisiko'|'Finanzielle Verwundbarkeit'|'Umfeldstress'|'Bewertungsrisiko'|'Wettbewerbsanfälligkeit';
 export type ConstructMetric=RiskMetric&{block:Block};
 export const BLOCK_WEIGHTS:Record<Block,number>={'Kursrisiko':30,'Finanzielle Verwundbarkeit':25,'Umfeldstress':15,'Bewertungsrisiko':15,'Wettbewerbsanfälligkeit':15};
@@ -93,10 +93,11 @@ export function specialistValuationMetrics(fund:Fund&Row,fv:FairValueResult|unde
 // Ersatz für die Erwartungslücke, wenn der Reverse DCF kein Wachstum liefert (freier Cashflow negativ oder fehlend):
 // EV/EBITDA gegenüber dem Median der Peers aus derselben Universumsquelle. 0 Punkte ohne Aufschlag, 100 Punkte ab +100 %.
 export const EV_EBITDA_FALLBACK='Bewertung gegenüber Peers · EV/EBITDA (Ersatz, wenn Reverse DCF nicht anwendbar)';
-export function evEbitdaFallback(reference:Row|null,peerRows:Row[],why:string):ConstructMetric{
+export function evEbitdaFallback(reference:Row|null,peerRows:Row[],why:string,fund:Row|null=null):ConstructMetric{
  const B:Block='Bewertungsrisiko',own=reference?.ev_ebitda,symbol=String(reference?.listing_symbol||reference?.ticker||'');
- const peers=peerRows.filter(p=>String(p.listing_symbol||p.ticker||'')!==symbol).map(p=>p.ev_ebitda).filter((x:unknown):x is number=>finite(x)&&x>0);
- const med=median(peers);
+ const peers=peerRows.filter(p=>String(p.listing_symbol||p.ticker||'')!==symbol&&!ebitdaOffen(p)).map(p=>p.ev_ebitda).filter((x:unknown):x is number=>finite(x)&&x>0);
+ const med=median(peers),sparte=ebitdaOffen(fund)??ebitdaOffen(reference);
+ if(sparte)return open(B,EV_EBITDA_FALLBACK,10,why+' Ersatz über EV/EBITDA nicht möglich: '+sparte+'.');
  if(!finite(own)||own<=0)return open(B,EV_EBITDA_FALLBACK,10,why+' Ersatz über EV/EBITDA nicht möglich: eigenes EV/EBITDA fehlt oder EBITDA negativ.');
  if(peers.length<3||med===null)return open(B,EV_EBITDA_FALLBACK,10,why+' Ersatz über EV/EBITDA braucht mindestens drei Peers mit positivem EV/EBITDA ('+peers.length+' verfügbar).');
  const premium=own/med-1;
@@ -110,10 +111,10 @@ export function valuationMetrics(fund:Fund&Row,fv:FairValueResult|undefined,prof
  // Seit 16.11.2026 dieselbe Cashflow-Basis wie der DCF (Gewinn × geprüfte Cash-Conversion, sonst berichteter FCFF).
  // Seit 14.12.2026 (Konstrukt 0.15, fcf_capex_nachweis_v1): Ein gemeldeter freier Cashflow ohne Investitionsnachweis zählt nicht; der Grund steht im Ersatz.
  const rdcf=reverseDcfInput(fund),noFcf=!rdcf,fcfGrund=noFcf?fcfBasis(fund).grund:null,fallbackWhy=fcfGrund?fcfGrund+'; Reverse DCF nicht anwendbar.':'Weder Gewinn × geprüfte Cash-Conversion noch berichteter freier Cashflow positiv, Reverse DCF nicht anwendbar.';
- if(!fv)return [noFcf?evEbitdaFallback(reference,peerRows,fallbackWhy):open(B,gapName,10,'Fair-Value-Berechnung fehlt.'),open(B,bearName,5,'Fair-Value-Berechnung fehlt.')];
+ if(!fv)return [noFcf?evEbitdaFallback(reference,peerRows,fallbackWhy,fund):open(B,gapName,10,'Fair-Value-Berechnung fehlt.'),open(B,bearName,5,'Fair-Value-Berechnung fehlt.')];
  const out:ConstructMetric[]=[];
  const implied=rdcf?reverseDcfImpliedGrowth(rdcf.fund,undefined,rdcf.ebene):null,growth=fund.revenue_growth;
- if(!finite(implied))out.push(noFcf?evEbitdaFallback(reference,peerRows,fallbackWhy):open(B,gapName,10,'Reverse DCF liefert kein eindeutiges vorausgesetztes Wachstum.'));
+ if(!finite(implied))out.push(noFcf?evEbitdaFallback(reference,peerRows,fallbackWhy,fund):open(B,gapName,10,'Reverse DCF liefert kein eindeutiges vorausgesetztes Wachstum.'));
  else if(!finite(growth)||growth<=-0.9||growth>=5)out.push(open(B,gapName,10,'Gültiges Umsatzwachstum des letzten Geschäftsjahres fehlt.'));
  else{const gap=implied-growth;out.push(metric(B,gapName,10,lin(gap,0,.15),pct(implied)+' vorausgesetzt · '+pct(growth)+' Umsatzwachstum','Reverse DCF auf Eigenkapitalebene (Cashflow-Wachstum'+(rdcf?.quelle==='normalisiert'?', Basis Gewinn × geprüfte Cash-Conversion wie im DCF':', Basis berichteter freier Cashflow')+', Ziel Börsenwert, abgezinst mit den Eigenkapitalkosten) gegen Umsatzwachstum des letzten Geschäftsjahres. 0 Punkte ohne Lücke, 100 Punkte ab 15 Prozentpunkten. Verschiedene Größen: Hinweis auf hohe Erwartungen, kein Beweis.'))}
  const r=valuationRisk(fund.price,fv,szenarioMatrix(fund,(fund as Row)._peer_funds??null,fv.playbook));
@@ -126,7 +127,7 @@ export function valuationMetrics(fund:Fund&Row,fv:FairValueResult|undefined,prof
 // Ein Ersatz zählt nur mit bekannter Methode und Stichtag <= 460 Tage; sonst gilt die Marge als fehlend.
 export const EBITDA_MARGIN_FALLBACK='annual_statement_ebitda_over_revenue_v1';
 export function margin(r:Row|null|undefined,now=Date.now()):number|null{
- const v=r?.ebitda_margin;if(!finite(v))return null;const src=r?.ebitda_margin_source;if(src==null)return v;
+ const v=r?.ebitda_margin;if(!finite(v)||ebitdaOffen(r))return null;const src=r?.ebitda_margin_source;if(src==null)return v;
  const age=(now-Date.parse(src?.end))/86400000;
  return src?.method===EBITDA_MARGIN_FALLBACK&&typeof src.end==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(src.end)&&age>=0&&age<=460&&Math.abs(v)<=100?v:null;
 }
@@ -137,13 +138,14 @@ export function competitionMetrics(fund:Row,reference:Row|null,peerRows:Row[],pr
  if(financial)out.push(open(B,gmName,5,'Bruttomarge ist für Finanzunternehmen nicht definiert.'));
  else if(!gm)out.push(open(B,gmName,5,'Drei aufeinanderfolgende Geschäftsjahre mit Bruttogewinn und Umsatz in einer Währung benötigt.'));
  else{const change=gm[0].value-gm[2].value;out.push(metric(B,gmName,5,lin(change,0,-.05),pp(change*100)+' ('+gm[2].period.slice(0,4)+'–'+gm[0].period.slice(0,4)+')','Veränderung der Bruttomarge über drei Geschäftsjahre. 0 Punkte ohne Rückgang, 100 Punkte ab 5 Prozentpunkten Rückgang. Kann auch Produktmix oder Einmaleffekte zeigen.'))}
- const own=margin(reference),symbol=String(reference?.listing_symbol||reference?.ticker||'');
+ const sparte=ebitdaOffen(fund)??ebitdaOffen(reference),own=sparte?null:margin(reference),symbol=String(reference?.listing_symbol||reference?.ticker||'');
  const peerList=peerRows.filter(p=>String(p.listing_symbol||p.ticker||'')!==symbol);
  const peers=peerList.map(p=>margin(p)).filter(finite);
  const substituted=[reference,...peerList].filter(r=>finite(margin(r))&&r?.ebitda_margin_source).length;
  const note=substituted?' Ersatz bei '+substituted+' Wert'+(substituted>1?'en':'')+': EBITDA / Umsatz aus dem Jahresabschluss, weil ROIC keine TTM-Marge liefert (Stichtag je Wert im Universum).':'';
  const med=median(peers);
  if(financial)out.push(open(B,peerName,5,'EBITDA-Marge ist für Finanzunternehmen nicht aussagekräftig.'));
+ else if(sparte)out.push(open(B,peerName,5,sparte+'.'));
  else if(!finite(own)||peers.length<3||med===null)out.push(open(B,peerName,5,'Eigene EBITDA-Marge und mindestens drei Peers aus dem Universum benötigt ('+peers.length+' verfügbar).'));
  else{const diff=med-own;out.push(metric(B,peerName,5,lin(diff,0,15),own.toLocaleString('de-DE',{maximumFractionDigits:1})+' % vs. Median '+med.toLocaleString('de-DE',{maximumFractionDigits:1})+' % ('+peers.length+' Peers)','Universumswerte für Unternehmen und Peers aus derselben Quelle. 0 Punkte ab Median, 100 Punkte bei 15 Prozentpunkten darunter. Peer-Auswahl ist keine bestätigte Wettbewerberliste.'+note))}
  const rev=annualSeries(fund.revenue_history);

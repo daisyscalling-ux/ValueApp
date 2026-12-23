@@ -235,6 +235,27 @@ export function buchwertJeAktie(equity:number,notiert:number,alle:unknown,roic:u
  const gesamt=equity/alle,ab=Math.abs(gesamt/roic-1);
  return ab<=BUCHWERT_TOLERANZ&&ab<Math.abs(eigen/roic-1)?{wert:gesamt,alle:true}:{wert:eigen,alle:false};
 }
+/**
+ * EBITDA einheitlich von ROIC (ebitda_roic_v1, seit 23.12.2026, P58, Entscheidung des Nutzers „ROIC für alle“).
+ * Yahoo rechnet Vorsteuergewinn + Zinsaufwand + Abschreibungen, also mit Beteiligungs- und Einmalerträgen (Prosus 12,9 statt
+ * 0,35 Mrd. USD). ROIC rechnet operativ; daher kommen auch SEC-Titel, Margenreihe (zyklus_mitte_v1) und Risikoscore. Nur bei gleichem
+ * Geschäftsjahr und bekannter Währung. Liegt das ROIC-EBITDA unter dem operativen Ergebnis des Abschlusses, ist es nicht plausibel
+ * (Moncler: 338 bei 913 Mio. EUR EBIT) und der Wert des Abschlusses bleibt. Fehlt das EBITDA im Abschluss, gilt die Regel für
+ * beibehaltene ROIC-Felder.
+ */
+export const EBITDA_ROIC_METHODE='ebitda_roic_v1',EBITDA_EBIT_TOLERANZ=0.001;
+export function ebitdaAusRoic(abschluss:unknown,ebit:unknown,roic:unknown):{wert:number|null,roic:boolean}{
+ if(!finite(abschluss))return {wert:null,roic:false};
+ if(!finite(roic)||(finite(ebit)&&roic<ebit-Math.abs(ebit)*EBITDA_EBIT_TOLERANZ))return {wert:abschluss,roic:false};
+ return {wert:roic,roic:true};
+}
+/** Satz für „Berechnung und Datenqualität“, wenn das EBITDA des Abschlusses mindestens 20 % vom verwendeten ROIC-Wert abweicht. */
+export function ebitdaRoicText(b:unknown):string|null{
+ const x=b as Row|null|undefined;
+ if(x?.method!==EBITDA_ROIC_METHODE||!finite(x.ebitda)||!finite(x.abschluss)||x.ebitda===0||Math.abs(x.abschluss/x.ebitda-1)<0.2)return null;
+ const q=x.abschluss/x.ebitda,wie=q>0?`das ${q.toLocaleString('de-DE',{maximumFractionDigits:q<10?2:0})}-Fache`:'einen Wert mit anderem Vorzeichen';
+ return `EBITDA von ROIC, operativ gerechnet. Der Jahresabschluss${typeof x.quelle==='string'&&x.quelle?` (${x.quelle})`:''} nennt ${wie}; dort zählen auch Beteiligungs- und Einmaleffekte.`;
+}
 export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  const s=raw.fundamental_supplement;
  f.data_sources=[];
@@ -322,6 +343,13 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  if(finite(fields.eps_trailing))fields.eps_trailing*=perUnit;
  // Replace a coherent annual block, not isolated numbers from different years.
  const before:Row={...f};
+ // ROIC-Zeile desselben Geschäftsjahres in der Berichtswährung des Abschlusses: Faktor in die Handelswährung, sonst null.
+ const sameYear=primaryDate!==null&&Math.abs(candidate-primaryDate)<=SAME_PERIOD_DAYS*DAY;
+ const roicWaehrung=before.report_fx?null:before.risk_financial?.currency??null;
+ const roicFx=roicWaehrung===null?null:unitRate(roicWaehrung,f.currency)??(unitRate(roicWaehrung,a.currency)===1?annualScale:null);
+ delete f.ebitda_basis;
+ const eb=ebitdaAusRoic(fields.ebitda,fields.ebit,sameYear&&roicFx!==null&&finite(before.risk_financial?.ebitda)?before.risk_financial.ebitda*roicFx:null); // nur die geprüfte ROIC-Zeile; f.ebitda kann im Screener von Yahoo stammen
+ if(eb.roic){f.ebitda_basis={method:EBITDA_ROIC_METHODE,ebitda:eb.wert,abschluss:fields.ebitda,quelle:a.source??null,periode:a.end};fields.ebitda=eb.wert;f.supplement_status+=' · EBITDA von ROIC (operatives Ergebnis vor Abschreibungen) statt aus dem Abschluss';}
  for(const k of FINANCIAL)delete f[k];
  delete f.reported_equity_fcf;
  delete f.investitionsanteil;
@@ -332,10 +360,6 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  if(finite(fields.ebit))f.operating_margin=fields.ebit/fields.revenue;
  if(finite(fields.net_income))f.profit_margin=fields.net_income/fields.revenue;
  if(finite(fields.equity)&&fields.equity>0&&finite(fields.net_income))f.roe=fields.net_income/fields.equity;
- // ROIC-Zeile desselben Geschäftsjahres in der Berichtswährung des Abschlusses: Faktor in die Handelswährung, sonst null.
- const sameYear=primaryDate!==null&&Math.abs(candidate-primaryDate)<=SAME_PERIOD_DAYS*DAY;
- const roicWaehrung=before.report_fx?null:before.risk_financial?.currency??null;
- const roicFx=roicWaehrung===null?null:unitRate(roicWaehrung,f.currency)??(unitRate(roicWaehrung,a.currency)===1?annualScale:null);
  delete f.buchwert_basis;
  if(finite(fields.equity)&&finite(f.shares_out)&&f.shares_out>0){
   const b=buchwertJeAktie(fields.equity,f.shares_out,m?.fields?.implied_shares_out,sameYear&&roicFx!==null&&finite(before.book_value_ps)?before.book_value_ps*roicFx:null);
@@ -420,7 +444,7 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  // Formeln wie roic.ts; was der Abschluss nicht liefert (kurzfristige Verbindlichkeiten, langfristige Schulden, Forderungen),
  // bleibt offen. Aus den unumgerechneten Abschlusswerten (a.fields, eine Währung): `fields` rechnet total_liabilities und
  // interest_expense nicht mit um, gemischte Faktoren würden die Verhältnisse verfälschen.
- { const af:Row={...a.fields};if(ersatz.zuruecksetzen)af.revenue=ersatz.zuruecksetzen;if(schulden.verworfen)delete af.total_debt;if(gewinn.verworfen)delete af.net_income;if(!roicGleich||!f._finanzlage)f._finanzlage=finanzlageAusAbschluss(af);}
+ { const af:Row={...a.fields};if(ersatz.zuruecksetzen)af.revenue=ersatz.zuruecksetzen;if(schulden.verworfen)delete af.total_debt;if(gewinn.verworfen)delete af.net_income;if(eb.roic)af.ebitda=(eb.wert as number)/annualScale;if(!roicGleich||!f._finanzlage)f._finanzlage=finanzlageAusAbschluss(af);}
  f.data_sources.push({source:a.source,url:a.source_url,period_end:a.end,published_at:a.published_at,retrieved_at:s.annual_retrieved_at??s.retrieved_at,...(bestaetigt?{confirmed_at:s.annual_bestaetigung.bestaetigt_am}:{}),basis:'Jahresabschluss; CFO − Capex separat, kein bestätigter FCFF'+(bestaetigt?` · am ${String(s.annual_bestaetigung.bestaetigt_am).slice(0,10)} bestätigt (yahoo_abschluss_bestaetigt_v1)`:'')});
  const labels:Record<string,string>={revenue:'Umsatz (Gesamtumsatz)',total_debt:'Finanzschulden',cash:'Liquide Mittel',capex:'Investitionsausgaben',operating_cashflow:'Operativer Cashflow',ebit:'EBIT',ebitda:'EBITDA',gross_profit:'Bruttogewinn',net_income:'Jahresüberschuss',total_assets:'Bilanzsumme',equity:'Eigenkapital',revenue_growth:'Umsatzwachstum',weighted_shares:'Verwässerte Aktienzahl',eps_trailing:'Gewinn je Aktie (verwässert)'};
  const additions=new Map<string,{source:Row,fields:string[]}>();

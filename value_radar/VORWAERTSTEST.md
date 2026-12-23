@@ -312,3 +312,7 @@ Bruttomargen über 100 % bleiben offen (`bruttomarge_pruefung_v1`). Im Probelauf
 ## Neue Kennung bewertung_29_12_2026 (23.12.2026, P57)
 
 Buchwert je Aktie über alle Gattungen (`buchwert_gattungen_v1`), ROIC-Beträge bleiben bei Währungsumrechnung erhalten, Aktienbasis für den behaltenen Abschluss nachgetragen. Im Probelauf ändern sich 92 Fair Values und 10 Urteile, deshalb beginnt eine neue Reihe. Begründung: `BEWERTUNG_RECHENWEG.md`.
+
+## Neue Kennung bewertung_30_12_2026 (23.12.2026, P58)
+
+EBITDA einheitlich von ROIC (`ebitda_roic_v1`). Im Probelauf ändern sich 641 Fair Values und 18 Urteile, deshalb beginnt eine neue Reihe. Begründung: `BEWERTUNG_RECHENWEG.md`.

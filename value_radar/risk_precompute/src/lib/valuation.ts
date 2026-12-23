@@ -258,7 +258,8 @@ export function dataCyclical(fund: Fund): boolean {
 // 22.12.2026: bewertung_22_12_2026 (jahrestausch_edinet_v1: vertauschte Geschäftsjahre bei 7011, 8697 und 8630, P47).
 // 23.12.2026: bewertung_23_12_2026 (roic_abschluss_v1: ROIC-Abschluss für Geschäftsjahre, die Yahoo nicht liefert, P36).
 // 23.12.2026: bewertung_29_12_2026 (buchwert_gattungen_v1, ROIC-Beträge bei Währungsumrechnung und Aktienbasis nachgetragen, P57).
-export const FV_REGELN_VERSION = "bewertung_29_12_2026";
+// 23.12.2026: bewertung_30_12_2026 (ebitda_roic_v1: EBITDA einheitlich von ROIC, P58).
+export const FV_REGELN_VERSION = "bewertung_30_12_2026";
 export const ZYKLUS_MITTE_METHODE = "zyklus_mitte_v1", ZYKLUS_REIHE_METHODE = "zyklus_jahresreihe_v1";
 /** Höchstens so viele Jahre im Schnitt, mindestens ZM_MIN_JAHRE; jüngstes Jahr höchstens ZM_MAX_ALTER Jahre alt. */
 export const ZM_JAHRE = 5, ZM_MIN_JAHRE = 4, ZM_MAX_ALTER = 2;

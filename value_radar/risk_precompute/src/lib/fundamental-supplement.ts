@@ -368,7 +368,11 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  // Old phase and forensic inputs cannot explain the newly selected period.
  // ROIC-Abschluss desselben Jahres (roic_abschluss_v1): Phase und Forensik stammen aus denselben Zeilen und bleiben.
  const roicGleich=!!s.roic_abschluss&&sameYear;
- if(!roicGleich){delete f.phase_history;delete f.capital_return_period;delete f._forensik_akt;delete f._forensik_vorjahr;}
+ if(!roicGleich){delete f.phase_history;delete f._forensik_akt;delete f._forensik_vorjahr;}
+ // Kapitalrückgabe (seit 23.12.2026): bleibt bei gleichem Stichtag (≤ SAME_PERIOD_DAYS) und gleicher Berichtswährung. Vorher wurde
+ // sie immer gelöscht, auch im selben Geschäftsjahr. Reine Anzeige: mature und capital_return haben gleiche Methodengewichte.
+ const kap=f.capital_return_period as Row|undefined;
+ if(kap&&!(kap.currency===a.currency&&Math.abs(Date.parse(String(kap.date))-candidate)<=SAME_PERIOD_DAYS*DAY))delete f.capital_return_period;
  // Mehrjahresreihen (seit 20.11.2026): nur löschen, wenn ihr letzter Stichtag nicht dieselbe Periode ist wie der übernommene
  // Abschluss (≤ SAME_PERIOD_DAYS). Vorher wurden sie immer gelöscht, auch bei gleichem Geschäftsjahr (49 von 49 im
  // Bundle-Compare 20.11.); dadurch fehlten Endwachstum und Dreijahreswachstum bei 1.330 von 1.341 Titeln.

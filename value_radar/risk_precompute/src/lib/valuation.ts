@@ -259,7 +259,8 @@ export function dataCyclical(fund: Fund): boolean {
 // 23.12.2026: bewertung_23_12_2026 (roic_abschluss_v1: ROIC-Abschluss für Geschäftsjahre, die Yahoo nicht liefert, P36).
 // 23.12.2026: bewertung_29_12_2026 (buchwert_gattungen_v1, ROIC-Beträge bei Währungsumrechnung und Aktienbasis nachgetragen, P57).
 // 23.12.2026: bewertung_30_12_2026 (ebitda_roic_v1: EBITDA einheitlich von ROIC, P58).
-export const FV_REGELN_VERSION = "bewertung_30_12_2026";
+// 23.12.2026: bewertung_31_12_2026 (fv_nur_analyst_v1: Fair Value offen, wenn nur das Analystenziel trägt, P59).
+export const FV_REGELN_VERSION = "bewertung_31_12_2026";
 export const ZYKLUS_MITTE_METHODE = "zyklus_mitte_v1", ZYKLUS_REIHE_METHODE = "zyklus_jahresreihe_v1";
 /** Höchstens so viele Jahre im Schnitt, mindestens ZM_MIN_JAHRE; jüngstes Jahr höchstens ZM_MAX_ALTER Jahre alt. */
 export const ZM_JAHRE = 5, ZM_MIN_JAHRE = 4, ZM_MAX_ALTER = 2;
@@ -1489,7 +1490,7 @@ export function verlaesslichkeitGrund(x: { kern?: string[]; eigene: Record<strin
   const name = (k: string) => METHODEN_NAMEN[k] ?? k, fehltText = x.fehlend.length ? `; offen oder gedämpft: ${x.fehlend.map(name).join(", ")}` : "";
   const fam = methodenFamilien(keys), nFam = fam.length + (x.hasAnchor ? 1 : 0);
   const basis = { methode: FV_GRUND_METHOD, n_methoden: n, n_familien: nFam, spanne_pct: r1(sp), treiber: null, treiber_seite: null, spanne_ohne_treiber: null, fehlend: x.fehlend } as const;
-  if (x.gesperrt) return { ...basis, ursache: "gesperrt", text: `Fair Value gesperrt: ${x.gesperrt}.` };
+  if (x.gesperrt) return { ...basis, ursache: "gesperrt", text: x.gesperrt.startsWith("Fair Value offen") ? `${x.gesperrt}.` : `Fair Value gesperrt: ${x.gesperrt}.` };
   if (x.usedFallback) return { ...basis, ursache: "rueckfall", text: `Keine Methode trägt, Rückfall auf Analystenziel oder Median${fehltText}.` };
   if (x.kern && x.kern.length < FV_EIGENE_METHODEN_MIN) return { ...basis, ursache: "eigene_methoden",
     text: `${x.kern.length ? `Nur eine eigene Methode zählt (${name(x.kern[0])})` : "Keine eigene Methode zählt, nur das Analystenziel"}; für „mittel“ sind mindestens ${FV_EIGENE_METHODEN_MIN} nötig${fehltText}.` };
@@ -1526,6 +1527,14 @@ export function verlaesslichkeitGrund(x: { kern?: string[]; eigene: Record<strin
 export const FV_EIGENE_METHODEN_METHOD = "fv_eigene_methoden_v1";
 export const FV_EIGENE_METHODEN_MIN = 2;
 export const eigeneKernmethoden = (core: Record<string, number>): string[] => Object.keys(core).filter((k) => k !== "analyst" && k !== "fallback" && core[k] > 0);
+
+/** Fair Value offen, wenn keine eigene Methode trägt (fv_nur_analyst_v1, seit 23.12.2026, Entscheidung des Nutzers, P59): Das
+ *  Analystenziel allein ist keine eigene Bewertung und ließe Firmen zu gut aussehen (Nebius: 218,27 USD, +135 %, nur Analysten). */
+export const FV_NUR_ANALYST_METHOD = "fv_nur_analyst_v1";
+export function nurAnalystText(mitWert: string[]): string {
+  const ursache = mitWert.some((k) => k !== "analyst") ? "die eigenen Werte liegen zu weit vom Kurs oder voneinander entfernt" : "keine eigene Methode liefert einen Wert";
+  return `Fair Value offen: keine eigene Bewertungsmethode trägt (${ursache})${mitWert.includes("analyst") ? "; das Analystenziel allein genügt nicht" : ""}`;
+}
 
 export function fvVerlaesslichkeit(eigeneWerte: number[], hasAnchor: boolean, usedFallback: boolean, capped: boolean, familien?: number): { confidence: "hoch" | "mittel" | "niedrig"; reliable: boolean } {
   const nCore = eigeneWerte.length + (hasAnchor ? 1 : 0);
@@ -1620,15 +1629,17 @@ export function methodenFaktoren(raw: Record<string, number>, price: number | nu
  */
 export function fairValue(
   fund: Fund, peerFunds: Fund[] | null = null, preset: Playbook = "quality",
-  phase: PhaseResult = analysePhase(fund),
+  phase: PhaseResult = analysePhase(fund), vergleich = false,
 ): FairValueResult {
   // Rückgang darf nie anheben (rueckgang_schutz_v1, seit 23.12.2026, P48, Entscheidung des Nutzers): Vergleich mit den Gewichten der
   // Phase, die ohne die Rückgangsregel gälte. Gilt deren Wert, stammen auch Methoden und Gewichte von dort (nachrechenbar).
   if (phase.id === "decline" && !phase.gewichtsphase && phase.ohneRueckgang && preset !== "financial" && preset !== "cyclical") {
-    const eigen = fairValue(fund, peerFunds, preset, { ...phase, gewichtsphase: "decline" });
-    const ohne = fairValue(fund, peerFunds, preset, { ...phase, gewichtsphase: phase.ohneRueckgang });
+    const eigen = fairValue(fund, peerFunds, preset, { ...phase, gewichtsphase: "decline" }, true);
+    const ohne = fairValue(fund, peerFunds, preset, { ...phase, gewichtsphase: phase.ohneRueckgang }, true);
     const angewandt = eigen.fair_value !== null && ohne.fair_value !== null && eigen.fair_value > ohne.fair_value;
-    return { ...(angewandt ? ohne : eigen), rueckgang_schutz: { methode: RUECKGANG_SCHUTZ_METHOD, angewandt, fv_rueckgang: eigen.fair_value, fv_ohne: ohne.fair_value, phase_ohne: phase.ohneRueckgang } };
+    // Die Regel fv_nur_analyst_v1 gilt erst für den gewählten Lauf, nicht für die beiden Vergleichsläufe.
+    const wahl = vergleich ? (angewandt ? ohne : eigen) : fairValue(fund, peerFunds, preset, { ...phase, gewichtsphase: angewandt ? phase.ohneRueckgang : "decline" });
+    return { ...wahl, rueckgang_schutz: { methode: RUECKGANG_SCHUTZ_METHOD, angewandt, fv_rueckgang: eigen.fair_value, fv_ohne: ohne.fair_value, phase_ohne: phase.ohneRueckgang } };
   }
   const dataCheck = fund.valuation_data ?? valuationDataCheck(fund);
   const methods: Record<string, number | null> = {
@@ -1690,7 +1701,7 @@ export function fairValue(
   // übrigen Methoden (Analystenziel, Buchwert) den Wert nicht über den ungeglätteten Fair Value heben; umgekehrt bei Anhebung.
   const zm = zyklusMitte(fund, preset);
   if (zm?.angewandt && zm.verschiebung) {
-    const ohne = fairValue({ ...fund, _zyklus_roh: true }, peerFunds, preset, phase).fair_value;
+    const ohne = fairValue({ ...fund, _zyklus_roh: true }, peerFunds, preset, phase, true).fair_value;
     zm.fv_ohne = ohne; zm.geschuetzt = false;
     if (fv !== null && ohne !== null && ((zm.richtung === "abwaerts" && fv > ohne) || (zm.richtung === "aufwaerts" && fv < ohne))) { fv = ohne; zm.geschuetzt = true; }
   }
@@ -1700,7 +1711,7 @@ export function fairValue(
   // Vergleichslauf mit Sektor-KBV und ungehebelter ROE; betroffen sind Buchwert, begründetes und Forward-KGV.
   if ((preset === "cyclical" || preset === "financial") && !fund._korrektur_roh) {
     const rohFund = { ...fund, _korrektur_roh: true };
-    const roh = fairValue(rohFund, peerFunds, preset, phase);
+    const roh = fairValue(rohFund, peerFunds, preset, phase, true);
     const betroffen = preset === "cyclical" ? ["pb", "ev_ebitda"] : ["pb", "justified_pe", "fwd_pe"];
     const alt: Record<string, number | null> = preset === "cyclical"
       ? { pb: multiplePb(rohFund, preset), ev_ebitda: multipleEvEbitda(rohFund, peerFunds, preset) }
@@ -1760,7 +1771,11 @@ export function fairValue(
   // keine eigene Bewertung und ließe die Firma zu gut aussehen (seit 23.12.2026, P50).
   const sparteGrund = fund.ebitda_offen && !dataCheck.blocked && !ausfall?.offen && !tiefGrund && !eigeneKernmethoden(core).length
     ? `Fair Value offen: ${fund.ebitda_offen.grund}; keine eigene Methode trägt, das Analystenziel allein genügt nicht` : null;
-  const offenGrund = tiefGrund ?? sparteGrund;
+  // Dieselbe Regel für alle Titel (fv_nur_analyst_v1, seit 23.12.2026, P59, Entscheidung des Nutzers). Vergleichsläufe der Schutzregeln
+  // und die Szenarien Bär/Bulle rechnen ohne sie (vergleich), damit die Regel nur das Endergebnis betrifft.
+  const nurAnalystGrund = !vergleich && !dataCheck.blocked && !ausfall?.offen && !tiefGrund && !sparteGrund && !eigeneKernmethoden(core).length
+    ? nurAnalystText(Object.keys(raw)) : null;
+  const offenGrund = tiefGrund ?? sparteGrund ?? nurAnalystGrund;
   if (offenGrund) { fv = null; avail = {}; core = {}; capped = false; for (const k of Object.keys(gewicht)) delete gewicht[k]; }
 
   // Margin of Safety mit Risikoaufschlag
@@ -2449,7 +2464,7 @@ export function szenarioMatrix(
   for (const sz of SZENARIEN) {
     const fSz = szenarioFund(fund, sz, gDelta, opDelta, bewDelta, betaDelta);
     let v: FairValueResult | null = null;
-    try { v = fairValue(fSz, peerFunds, preset, phase); } catch { v = null; }
+    try { v = fairValue(fSz, peerFunds, preset, phase, sz !== "base"); } catch { v = null; }
     if (!v) { blend[sz] = null; upside[sz] = null; continue; }
     runs[sz] = v;
     blend[sz] = v.fair_value;

@@ -161,7 +161,7 @@ def auswerten(staende, merkmale, jetzt=None, splits_von=ft.splits_laden):
                         d0 = d1 = None
                         grund = 'Schlusskurstag fehlt'
                 if grund is None:
-                    r, grund = ft.rendite(k0, k1, t0, zeiten[j], cache.setdefault(sym, splits_von(sym)))
+                    r, grund = ft.rendite(k0, k1, t0, zeiten[j], cache.setdefault(sym, splits_von(sym)), sym)
                 if grund is None:
                     sg, kurz, grund = sigma(m[3][sym], d0, k0.get('currency'))
                 if grund is None and d1 <= d0:

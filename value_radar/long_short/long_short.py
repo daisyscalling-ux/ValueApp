@@ -305,7 +305,7 @@ def messen(ordner=STAENDE, splits_von=splits_laden, ampel_ordner=AMPEL):
                     continue
                 if z['s'] not in splits:
                     splits[z['s']] = splits_von(z['s'])
-                r, _ = rendite(z, b, t0, t1, splits[z['s']])
+                r, _ = rendite(z, b, t0, t1, splits[z['s']], z['s'])
                 if r is not None:
                     roh[z['s']] = (z.get('region'), r)
             reg = {}

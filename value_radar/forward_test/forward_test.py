@@ -16,6 +16,7 @@ import argparse, datetime as dt, hashlib, json, os, re, statistics, subprocess, 
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import kurszeit
+from listing_reference import gleiche_notierung
 
 METHODE = 'fv_vs_target_forward_v2'   # v2 seit 19.11.2026: nur geprueft Schlusskurse (kurszeit.py); v1-Staende = Vorversion
 MIN_ABSTAND = 0.05
@@ -283,14 +284,15 @@ def splits_laden(sym, ordner=None):
     return d.get('splits') or [] if d.get('symbol') == sym else []
 
 
-def rendite(k0, k1, t0, t1, splits):
+def rendite(k0, k1, t0, t1, splits, sym=None):
     """Split-bereinigte Kursrendite -> (wert, grund). Wert None bei Identitaetsbruch oder unbelegtem Kurssprung."""
     for k in (k0, k1):
         if 'kind' in k and k['kind'] != 'schluss':
             return None, 'Kein Schlusskurs'
     if k0.get('currency') != k1.get('currency'):
         return None, 'Waehrung verschieden'
-    if k0.get('isin') and k1.get('isin') and k0['isin'] != k1['isin']:
+    # Geprüfte ISIN-Korrektur derselben Notierung ist kein Identitätsbruch (P56, 23.12.2026).
+    if not gleiche_notierung(sym, k0.get('isin'), k1.get('isin')):
         return None, 'ISIN verschieden'
     f = splitfaktor(splits, t0.date(), t1.date())
     r = k1['price'] * f / k0['price'] - 1
@@ -307,7 +309,7 @@ def gleich_werten(s, s1, t0, t1, h, median, cache, splits_von, erg):
         sym = e['listing_symbol']
         k0, k1 = s['kurse'].get(sym), s1['kurse'].get(sym)
         sp = cache.setdefault(sym, splits_von(sym))
-        r, grund = rendite(k0, k1, t0, t1, sp) if k0 and k1 else (None, 'kein spaeterer Kurs')
+        r, grund = rendite(k0, k1, t0, t1, sp, sym) if k0 and k1 else (None, 'kein spaeterer Kurs')
         m = median.get(e['region'])
         z = erg.setdefault((kohorte_von(s), h), {'n': 0, 'recht': 0, 'falsch': 0, 'unentschieden': 0, 'offen': {}, 'titel': set(),
                                                  'rel': {'beide_oben': [], 'beide_unten': []},
@@ -375,7 +377,7 @@ def auswerten(staende, jetzt=None, splits_von=splits_laden):
                 if not k1:
                     continue
                 sp = cache.setdefault(sym, splits_von(sym))
-                r, _ = rendite(k0, k1, t0, t1, sp)
+                r, _ = rendite(k0, k1, t0, t1, sp, sym)
                 if r is not None:
                     markt.setdefault(k0.get('region'), []).append(r)
             median = {reg: statistics.median(v) for reg, v in markt.items() if len(v) >= MIN_REGION}
@@ -384,7 +386,7 @@ def auswerten(staende, jetzt=None, splits_von=splits_laden):
                 sym = e['listing_symbol']
                 k1 = s1['kurse'].get(sym)
                 sp = cache.setdefault(sym, splits_von(sym))
-                r, grund = rendite(s['kurse'][sym], k1, t0, t1, sp) if k1 else (None, 'kein spaeterer Kurs')
+                r, grund = rendite(s['kurse'][sym], k1, t0, t1, sp, sym) if k1 else (None, 'kein spaeterer Kurs')
                 m = median.get(e['region'])
                 key = (kohorte_von(s), h)
                 z = ergebnis.setdefault(key, {'n': 0, 'fair_value': 0, 'ziel_12m': 0, 'unentschieden': 0, 'offen': {},

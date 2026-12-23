@@ -100,6 +100,12 @@ class Auswertung(unittest.TestCase):
     def test_identitaetsbruch_offen(self):
         self.assertEqual(einmonat(zwei_staende(0, sonder1=zeile('NYSE:A', 110, 80, 120, cur='EUR')))['offen'], {'Waehrung verschieden': 1})
         self.assertEqual(einmonat(zwei_staende(0, sonder1=zeile('NYSE:A', 110, 80, 120, isin='US9999999999')))['offen'], {'ISIN verschieden': 1})
+        # P56: geprüfte Korrektur derselben Notierung ist kein Bruch, ohne passende Notierung schon.
+        t0, t1 = (dt.datetime(2026, 12, d, tzinfo=dt.timezone.utc) for d in (1, 23))
+        a, b = ({'price': p, 'currency': 'USD', 'isin': i} for p, i in ((100, 'US02079K3059'), (110, 'US02079K1079')))
+        self.assertAlmostEqual(ft.rendite(a, b, t0, t1, [], 'NASDAQ:GOOG')[0], 0.1)
+        self.assertEqual(ft.rendite(a, b, t0, t1, [], 'NASDAQ:GOOGL'), (None, 'ISIN verschieden'))
+        self.assertEqual(ft.rendite(a, b, t0, t1, []), (None, 'ISIN verschieden'))
         self.assertEqual(einmonat(zwei_staende(0, sonder1=zeile('NYSE:Z', 110, 80, 120)))['offen'], {'kein spaeterer Kurs': 1})
 
     def test_region_zu_klein_offen(self):

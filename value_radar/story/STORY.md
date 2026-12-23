@@ -86,6 +86,6 @@ Die App zeigt den Abschnitt deshalb seit 10.12.2026 als „Eckdaten laut Firma�
 **ISIN-Abweichungen (31):** Es geht um Aktiengattungen und ADRs (B-Aktien in Schweden und Dänemark, BRK.B, GOOG, HEN3, BF.B, US-Notierungen von BP, GSK, HSBC, Rio Tinto, Unilever, WPP).
 - Nach den bekannten ISINs führt das Universum bei einigen die ISIN der anderen Gattung, etwa STO:ERIC_B mit der A-Aktie, BRK.B mit BRK.A, GOOG mit GOOGL.
 - Bei SIX:ROP und MIL:ISP wirkt die Universum-ISIN dagegen richtig.
-- Seit 10.12.2026 wird die von ROIC gelieferte ISIN mitgeführt (`roic_isin`), nicht übernommen. Die Klärung folgt als eigene PR.
+- Seit 10.12.2026 wird die von ROIC gelieferte ISIN mitgeführt (`roic_isin`), nicht übernommen. Die Klärung steht seit 23.12.2026 in `GATTUNGS-ISIN.md` (22 korrigiert, 9 offen).
 
 **Seit 10.12.2026:** je Lauf bis 40 Stapel (600 Titel, etwa 0,12 $), Zeitgrenze 30 min für die KI, Timeout 60 min. Der Rückstand von 1.188 Titeln ist damit nach 2 Läufen abgebaut.

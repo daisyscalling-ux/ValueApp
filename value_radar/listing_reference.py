@@ -37,3 +37,15 @@ def korrigierte_isin(gespeichert, row):
     if row.get('listing_reference_status') == 'applied' and original.get('isin') == gespeichert and quellen:
         return {'von': gespeichert, 'nach': neu, 'geprueft_am': row.get('listing_reference_reviewed_at'), 'quellen': quellen[:5]}
     return False
+
+
+def gleiche_notierung(listing, isin_a, isin_b, heute=None):
+    """Gehören zwei ISIN zu derselben Notierung (seit 23.12.2026)? Gleich, oder beide in einer gültigen geprüften Korrektur
+    dieser Notierung. Für Kursvergleiche über den Tag der Korrektur hinweg: Die Notierung blieb dieselbe, nur die ISIN war falsch.
+    """
+    if not isin_a or not isin_b or isin_a == isin_b:
+        return True
+    heute = heute or dt.date.today()
+    records = json.loads(Path(__file__).with_name('reviewed_listing_reference.json').read_text(encoding='utf8'))
+    return any(r['listing_symbol'] == listing and isin_a in r['accepted_input_isins'] and isin_b in r['accepted_input_isins']
+               and dt.date.fromisoformat(r['reviewed_at']) <= heute <= dt.date.fromisoformat(r['review_until']) for r in records)

@@ -368,7 +368,10 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  // Old phase and forensic inputs cannot explain the newly selected period.
  // ROIC-Abschluss desselben Jahres (roic_abschluss_v1): Phase und Forensik stammen aus denselben Zeilen und bleiben.
  const roicGleich=!!s.roic_abschluss&&sameYear;
- if(!roicGleich){delete f.phase_history;delete f._forensik_akt;delete f._forensik_vorjahr;}
+ // Phase (phase_reihe_v1, seit 23.12.2026, P48): Die Reihe bleibt im selben Geschäftsjahr. Vorher fehlte sie bei jedem übernommenen
+ // Abschluss; gleiche Firmen bekamen je nach Datenquelle eine andere Phase.
+ if(!sameYear)delete f.phase_history;
+ if(!roicGleich){delete f._forensik_akt;delete f._forensik_vorjahr;}
  // Kapitalrückgabe (seit 23.12.2026): bleibt bei gleichem Stichtag (≤ SAME_PERIOD_DAYS) und gleicher Berichtswährung. Vorher wurde
  // sie immer gelöscht, auch im selben Geschäftsjahr. Reine Anzeige: mature und capital_return haben gleiche Methodengewichte.
  const kap=f.capital_return_period as Row|undefined;

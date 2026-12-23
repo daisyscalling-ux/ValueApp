@@ -292,3 +292,7 @@ ROIC-Abschluss für Geschäftsjahre, die Yahoo nicht liefert (`roic_abschluss_v1
 ## Neue Kennung bewertung_24_12_2026 (23.12.2026, P49)
 
 Höchstens eine eigene Methode im Fair Value ergibt Verlässlichkeit „niedrig“ (`fv_eigene_methoden_v1`). Fair Value, Urteil und 12M-Ziel bleiben gleich. Verlässlichkeit und Quantum-Score ändern sich, deshalb beginnt eine neue Reihe.
+
+## Neue Kennung bewertung_25_12_2026 (23.12.2026, P48)
+
+Die Unternehmensphase hängt nicht mehr von der Datenquelle ab (`phase_reihe_v1`), und „Rückgang“ hebt den Fair Value nie an (`rueckgang_schutz_v1`). Im Probelauf ändern sich 65 Fair Values und 8 Urteile, deshalb beginnt eine neue Reihe.

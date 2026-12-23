@@ -130,7 +130,7 @@ const rowsOf = (r: unknown): Row[] => {
  *  Screener): EV-Reihe (3 Jahre) → reihe_umsatz/ebitda/fcf, umsatz_3j; Multiples (5 Jahre) → pe_history und KGV-Band;
  *  GuV/Cashflow (3 Jahre) → phase_history, capital_return_period. Fehlt ein Block, entsteht das Feld nicht. */
 export const ROIC_RAW_METHOD = 'roic_raw_blocks_v1';
-export const HISTORY_FIELDS = ['reihe_umsatz','reihe_ebitda','reihe_fcf','umsatz_3j','jahresreihe','jahresreihe_status','jahresreihe_hinweis','pe_history','pe_hist_min','pe_hist_max','pe_hist_median','phase_history','capital_return_period','fcf_investitionen'] as const;
+export const HISTORY_FIELDS = ['reihe_umsatz','reihe_ebitda','reihe_fcf','umsatz_3j','jahresreihe','jahresreihe_status','jahresreihe_hinweis','pe_history','pe_hist_min','pe_hist_max','pe_hist_median','phase_history','capital_return_period','fcf_investitionen','revenue_history','gross_margin_history'] as const;
 /** Stichtag einer ROIC-Zeile (period_end_date), für den Periodenabgleich mit dem Jahresabschluss der Ergänzungsdatei. */
 function endeVon(z: Row | null | undefined): string | null { const v = String(gval(z, "period_end_date") ?? ""); return /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : null; }
 
@@ -186,6 +186,17 @@ export function historyFromRoicRaw(raw: Pick<RoicRaw, 'enterprise_value'|'multip
     const u0 = num(gval(drei[0], "ttm_net_sales")), uN = num(gval(drei[drei.length-1], "ttm_net_sales"));
     if (u0 && uN && u0 > 0) out.umsatz_3j = uN / u0 - 1;
   }
+  // Jahresreihen fuer das Risiko-Konstrukt (neueste zuerst). Fehlende Werte werden ausgelassen, nie null gesetzt.
+  // Seit 23.12.2026 hier statt nur in bundleLight (P54, eigener Fehler aus P22): Im Scanner fehlten beide Reihen, der
+  // Vorwärtstest des Risikoscores füllte beim Wettbewerbsblock deshalb höchstens 5 von 15 Punkten.
+  const annual = rowsOf(raw.income).map(r => ({
+    period: String(gval(r, "period_end_date", "date") ?? "").slice(0, 10),
+    revenue: yr(r), gross: num(gval(r, "is_gross_profit")),
+    currency: (gval(r, "currency", "reporting_currency") as string | undefined) ?? null,
+  })).filter(a => /^\d{4}-\d{2}-\d{2}$/.test(a.period) && a.revenue !== null && a.revenue > 0);
+  out.revenue_history = annual.map(a => ({ period: a.period, value: a.revenue, currency: a.currency }));
+  out.gross_margin_history = annual.filter(a => a.gross !== null)
+    .map(a => ({ period: a.period, value: (a.gross as number) / (a.revenue as number), currency: a.currency }));
   // KGV-Band aus 5 Jahren multiples (fuer die Bewertungshistorie und das 12M-Ziel)
   const peHistory = peObservations(rowsOf(raw.multiples));
   out.pe_history = peHistory;
@@ -399,16 +410,6 @@ export function bundleLight(raw: RoicRaw): Fund & Record<string, unknown> {
     return [];
   };
   const incL = listOf(raw.income), balL = listOf(raw.balance), cfL = listOf(raw.cashflow);
-
-  // Jahresreihen fuer das Risiko-Konstrukt (neueste zuerst). Fehlende Werte werden ausgelassen, nie null gesetzt.
-  const annual = incL.map(r => ({
-    period: String(gval(r, "period_end_date", "date") ?? "").slice(0, 10),
-    revenue: yr(r), gross: num(gval(r, "is_gross_profit")),
-    currency: (gval(r, "currency", "reporting_currency") as string | undefined) ?? null,
-  })).filter(a => /^\d{4}-\d{2}-\d{2}$/.test(a.period) && a.revenue !== null && a.revenue > 0);
-  out.revenue_history = annual.map(a => ({ period: a.period, value: a.revenue, currency: a.currency }));
-  out.gross_margin_history = annual.filter(a => a.gross !== null)
-    .map(a => ({ period: a.period, value: (a.gross as number) / (a.revenue as number), currency: a.currency }));
 
   // Finanzlage-Kennzahlen aus dem aktuellen Jahr (balance + income + cashflow).
   const bal0 = balL[0] ?? {}, inc0 = incL[0] ?? {}, cf0 = cfL[0] ?? {};

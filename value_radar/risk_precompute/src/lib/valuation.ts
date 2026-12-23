@@ -49,6 +49,8 @@ export interface Fund {
   revenue_growth?: number | null; earnings_growth?: number | null;
   /** Nur im Szenario (szenarioFund): Verschiebung des Dreijahreswachstums, weil die Reihe selbst unverändert bleibt. */
   _wachstum_delta?: number;
+  /** Nur im Szenario (szenarioFund): Faktor auf EBITDA, EBIT und Marge; die Zyklusmitte bestimmt ihre Verschiebung ohne ihn. */
+  _szenario_op?: number;
   beta?: number | null; roe?: number | null; roic?: number | null;
   gross_margin?: number | null; operating_margin?: number | null;
   net_debt_ebitda?: number | null; current_ratio?: number | null;
@@ -307,7 +309,11 @@ export function zyklusMitte(fund: Fund, preset: Playbook, heute = new Date()): Z
       { ...periode, tief: { methode: ZM_TIEF_METHODE, verlustjahre } });
   const rev = fund.revenue, ebitda = fund.ebitda;
   if (!(typeof rev === "number" && rev > 0) || typeof ebitda !== "number" || !Number.isFinite(ebitda)) return zmOffen("Umsatz oder EBITDA fehlt", periode);
-  const heuteM = ebitda / rev;
+  // Szenario (szenario_zyklusmitte_v1, seit 23.12.2026, P54): Verschiebung aus dem unveränderten EBITDA, danach mit dem
+  // Szenariofaktor skaliert, also EBITDA-Mitte × Faktor. Vorher wurde die Marge des Szenarios auf den Schnitt zurückgezogen;
+  // das hob die Verschiebung auf, der Ertragswert stieg im Bear-Fall sogar (183 Titel mit vertauschten Methoden).
+  const op = typeof fund._szenario_op === "number" && fund._szenario_op > 0 ? fund._szenario_op : 1;
+  const heuteM = ebitda / op / rev;
   const basis = { ...periode, marge_heute: heuteM, ebitda_gemeldet: ebitda };
   if (Math.abs(heuteM) > 1) return zmOffen("EBITDA-Marge heute außerhalb von ±100 %", basis);
   let d = heuteM - schnitt;
@@ -316,7 +322,7 @@ export function zyklusMitte(fund: Fund, preset: Playbook, heute = new Date()): Z
   // Anhebung nur bei nachgewiesener Margenschwankung UND zyklischer Branche: Probelauf 11.12.2026 hob sonst Werbeagentur,
   // Telekom und Spielwaren (WPP +45 %, Telefónica +28 %, Hasbro +24 %), deren Marge strukturell sinkt.
   if (d < 0 && !(dataCyclical(fund) && branchenZyklisch(fund))) { d = 0; richtung = "keine"; grund = "Marge unter dem Schnitt, aber nicht nachweislich zyklisch (Margenschwankung und zyklische Branche verlangt): keine Anhebung"; }
-  return { methode: ZYKLUS_MITTE_METHODE, angewandt: true, grund, ...basis, verschiebung: d, richtung, ebitda_mitte: ebitda - d * rev };
+  return { methode: ZYKLUS_MITTE_METHODE, angewandt: true, grund, ...basis, verschiebung: d * op, richtung, ebitda_mitte: ebitda - d * op * rev };
 }
 /** Satz für „Berechnung und Datenqualität“; amber, wenn die Verschiebung den Wert senkt oder die Zyklusmitte offen ist. */
 export function zyklusMitteText(z: ZyklusMitte | null): { text: string; amber: boolean } | null {
@@ -2355,7 +2361,9 @@ function szenarioFund(
   }
   f._wachstum_delta = vz * gDelta;
   const op = 1.0 + vz * opDelta;
-  for (const k of ["free_cashflow", "ebitda", "eps_forward", "eps_trailing", "net_income", "operating_cashflow"]) {
+  f._szenario_op = op;
+  // EBIT seit 23.12.2026 (P54) mit demselben Faktor: Blieb es stehen, wirkte der Abschreibungsanteil im Bear-Fall kleiner.
+  for (const k of ["free_cashflow", "ebitda", "eps_forward", "eps_trailing", "net_income", "operating_cashflow", "ebit"]) {
     if (f[k] !== null && f[k] !== undefined) f[k] = (f[k] as number) * op;
   }
   if (f.operating_margin !== null && f.operating_margin !== undefined) {
@@ -2371,11 +2379,33 @@ function szenarioFund(
   return f as Fund;
 }
 
+/** Spanne Bear · Base · Bull (szenario_spanne_v1, seit 23.12.2026, P54). Vorher zeigte die App je Szenario den vollen Fair Value;
+ *  Methodenfaktoren und Schutzregeln änderten sich dabei, und die Spanne war bei 317 von 1.342 Titeln vertauscht. Jetzt gelten
+ *  in allen Szenarien die wirksamen Gewichte des Base-Laufs, Base ist der Fair Value. Trägt keine eigene Methode oder fehlt eine
+ *  eigene Kernmethode in einem Szenario, bleibt der Wert offen: Ohne die ausgefallene Methode sähe Bear zu gut aus. */
+export const SZENARIO_SPANNE_METHOD = "szenario_spanne_v1";
+export interface SzenarioSpanne { method: typeof SZENARIO_SPANNE_METHOD; bear: number | null; base: number | null; bull: number | null; grund: string | null }
+export function szenarioSpanne(fv: number | null, methoden: Record<string, Record<string, number | null>>, gewicht: (k: string) => number): SzenarioSpanne {
+  const aus = (bear: number | null, bull: number | null, grund: string | null): SzenarioSpanne => ({ method: SZENARIO_SPANNE_METHOD, bear, base: fv, bull, grund });
+  const pos = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v > 0;
+  if (!pos(fv)) return aus(null, null, "Fair Value offen");
+  const ks = Object.keys(methoden).filter((k) => k !== "fallback" && gewicht(k) > 0 && pos(methoden[k].base));
+  const eigen = ks.filter((k) => k !== "analyst");
+  if (!eigen.length) return aus(null, null, "Keine eigene Methode trägt; das Analystenziel ändert sich in den Szenarien nicht.");
+  const summe = (sz: string) => ks.reduce((s, k) => s + (methoden[k][sz] as number) * gewicht(k), 0);
+  const fehlt = (sz: string) => ks.filter((k) => !pos(methoden[k][sz]));
+  const wert = (sz: string) => fehlt(sz).length ? null : Math.round(fv * summe(sz) / summe("base") * 100) / 100;
+  const luecken = [["Bear", "bear"], ["Bull", "bull"]].filter(([, sz]) => fehlt(sz).length).map(([n, sz]) => `${n} offen: ohne positiven Wert für ${fehlt(sz).map((k) => METHODEN_NAMEN[k] ?? k).join(", ")}`);
+  return aus(wert("bear"), wert("bull"), luecken.length ? luecken.join("; ") + "." : null);
+}
+
 export interface SzenarioMatrix {
   methoden: Record<string, Record<string, number | null>>;
   blend: Record<string, number | null>;
   upside: Record<string, number | null>;
   blend_konsistent: Record<string, number | null>;
+  /** Anzeige der Spanne (szenario_spanne_v1): Fair Value × Verhältnis der Szenariosummen mit den Gewichten des Base-Laufs. */
+  spanne: SzenarioSpanne;
   warnungen: string[];
   preis: number;
 }
@@ -2444,13 +2474,12 @@ export function szenarioMatrix(
   }
 
   const warnungen: string[] = [];
-  if ((blend.bear ?? 0) > (blend.base ?? 0)) {
-    warnungen.push("Der Bear-Wert liegt über dem Base-Wert. Ursache ist der Methodenausfall, nicht ein besseres Szenario.");
-  }
+  const spanne = szenarioSpanne(blend.base, cleaned, (k) => runs.base ? wirksamesGewicht(runs.base, k) : 0);
+  if (spanne.grund) warnungen.push(spanne.grund);
 
   return {
     methoden: cleaned, blend, upside,
-    blend_konsistent: blendKonsistent, warnungen, preis: price,
+    blend_konsistent: blendKonsistent, spanne, warnungen, preis: price,
   };
 }
 

@@ -6,6 +6,7 @@ import fs from 'node:fs';import path from 'node:path';
 import {fetchRawBundle} from './worker/bundle-fetch';
 import {bundleLight} from './src/lib/roic';
 import {evaluateStock} from './src/lib/evaluation';
+import {isinKorrektur} from './src/lib/isin-korrektur';
 import {selectPeers} from './src/lib/peer-selection';
 import {safeUniverse} from './src/lib/listing-identity';
 import {healthDistributionFromRows} from './src/lib/financial-health';
@@ -36,6 +37,8 @@ async function main(){
   try{
    const raw=await fetchRawBundle(sym,env,{prepared},fetch) as Row;
    const fund=bundleLight(raw as any) as Row;fund.ticker=sym;
+   // Geprüfte Gattungs-ISIN wie in der Einzelanalyse (isin-korrektur.ts); vorher meldete E1 fünf Titel fälschlich als Fehler.
+   const korr=isinKorrektur(u,{listing:sym,isin:fund.isin});if(korr){fund.isin=korr.nach;fund._isin_korrektur=korr}
    if(!(typeof fund.price==='number'&&fund.price>0))throw new Error('Kein Kurs im App-Bundle');
    // Wie die Einzelanalyse: Zyklik aus der Universumszeile, Cash-Conversion aus der Branchenprüfung, Peers aus dem Universum.
    fund._cyclicality=u.cyclicality??null;const cov=coverage.get(sym)??null;if(cov?.balance)fund._cash_conversion_history=cov.balance.cashConversion??null;

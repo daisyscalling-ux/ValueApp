@@ -1731,10 +1731,12 @@ export function fairValue(
   const nachHerkunft: Record<string, number> = {};
   if (fv && Object.keys(core).length) {
     const wsum = Object.keys(core).reduce((s, k) => s + gewicht[k], 0);
+    // Anteile am gewichteten Schnitt (Summe 1, seit 23.12.2026), auch wenn Deckel oder Schutzregel einen anderen Fair Value ergeben.
+    const schnitt = Object.keys(core).reduce((s, k) => s + core[k] * gewicht[k], 0) / wsum;
     for (const k of Object.keys(core)) {
       const beitrag = core[k] * gewicht[k] / wsum;
       const h = METHODEN_HERKUNFT[k] ?? "unbekannt";
-      nachHerkunft[h] = (nachHerkunft[h] ?? 0) + beitrag / fv;
+      nachHerkunft[h] = (nachHerkunft[h] ?? 0) + beitrag / schnitt;
     }
   }
 

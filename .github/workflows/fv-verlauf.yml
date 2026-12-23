@@ -18,6 +18,7 @@ on:
       - 'value_radar/fv_verlauf/**'
       - 'value_radar/signalvergleich/**'
       - 'value_radar/long_short/**'
+      - 'value_radar/wirtschaft/**'
 concurrency:
   group: fv-verlauf
   cancel-in-progress: false
@@ -39,6 +40,7 @@ jobs:
           (cd value_radar/fv_verlauf && python -m unittest -v test_fv_verlauf)
           (cd value_radar/signalvergleich && python -m unittest -v test_signalvergleich)
           (cd value_radar/long_short && python -m unittest -v test_long_short test_setups)
+          (cd value_radar/wirtschaft && python -m unittest -v test_treiber_konsens)
       - name: Tagespunkte eintragen
         if: github.event_name != 'pull_request'
         run: |
@@ -51,6 +53,13 @@ jobs:
       - name: Long/Short (Listen und Messung)
         if: github.event_name != 'pull_request'
         run: python value_radar/long_short/long_short.py
+      # Seit 23.12.2026 (P38, Stufe 2): nur Messung. Ein Fehler hier haelt die uebrigen Tagesstaende nicht auf.
+      - name: Treiberrichtung gegen Konsens (Tagesstand und Auswertung)
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          python value_radar/wirtschaft/treiber_konsens.py stand || echo "::warning::Tagesstand Treiber gegen Konsens nicht geschrieben"
+          python value_radar/wirtschaft/treiber_konsens.py || echo "::warning::Auswertung Treiber gegen Konsens fehlgeschlagen"
       - name: Speichern
         if: github.event_name != 'pull_request'
         shell: bash
@@ -58,6 +67,8 @@ jobs:
           git config user.name "value-radar-bot"
           git config user.email "bot@value-radar"
           git add value_radar/daten/fv_verlauf value_radar/daten/signal_staende value_radar/daten/cf_signalvergleich.json value_radar/daten/cf_long_short.json value_radar/daten/long_short
+          if test -d value_radar/daten/treiber_konsens; then git add value_radar/daten/treiber_konsens; fi
+          if test -s value_radar/daten/cf_treiber_konsens.json; then git add value_radar/daten/cf_treiber_konsens.json; fi
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Fair-Value-Verlauf und Signalvergleich: Tagesstand [skip ci]"
           for attempt in 1 2 3 4; do

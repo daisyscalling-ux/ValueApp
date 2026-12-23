@@ -709,6 +709,78 @@ Gruppentest: mittlere Monatsrendite der Titel einer Branche und Region gegen Mar
 - Die übrigen Zuordnungen wurden nicht neu geprüft; das Ablaufdatum 17.12.2027 bleibt.
 - Weiter reiner Kontext: `scoreContribution: 0`.
 
+**Nachlaufprüfung** (daily-risk 23.12.2026, 16:55 UTC): 1.214 gemessen, 167 belastbar, 2.166 Signale, gleich dem Probelauf.
+Ohne Treiber sind 5 Titel.
+
+## Stufe 2: Richtung gegen Konsens (23.12.2026)
+
+Skript `wirtschaft/treiber_konsens.py`, Methode `treiber_konsens_v1`, `scoreContribution: 0`. Läuft täglich im Workflow
+`fv-verlauf`. Tagesstände in `daten/treiber_konsens/`, Auswertung in `daten/cf_treiber_konsens.json`.
+
+**Entscheidung des Nutzers (23.12.2026): nur die Richtung, kein Prozentwert.** Sie ersetzt Punkt 4 der Entscheidungen vom
+17.12.
+
+### Warum kein Prozentwert
+
+Gemessen an 346 US-Titeln mit 8 Jahresumsätzen (SEC), 535 Paare aus Titel und Treiber. Je Paar wurde jedes Jahr einmal
+ausgelassen und aus den übrigen vorhergesagt. Vergleich: Die Firma wächst wie im Schnitt ihrer übrigen Jahre. Zahl =
+mittlerer Fehler des Treibermodells gegen diesen Vergleich.
+
+| Auswahl | alle Zieljahre | Zieljahre außerhalb 2020–2022 |
+|---|---:|---:|
+| alle Paare | +8 % | +12 % |
+| t ≥ 2 und erwartete Richtung | −8 % | +6 % |
+| gemeinsame Elastizität, 14 Ölwerte | −41 % | −6 % |
+
+- Der Treiber des Zieljahres war dabei bekannt. In der Praxis müsste er geschätzt werden; das Ergebnis ist eine Obergrenze.
+- Der Vorteil kommt fast nur aus den Pandemie-Jahren.
+- Außerhalb der USA fehlt die Datenbasis: Das ROIC-Archiv hat meist 5 Jahre.
+
+### Regeln
+
+| Regel | Wert | Begründung |
+|---|---|---|
+| Signal je Titel | „mehr“ oder „weniger“, wenn mindestens ein Branchentreiber es zeigt und keiner dagegen; sonst „gleich“ oder „widerspruch“ | kein Saldo, weil die Treiber nicht gewichtet sind |
+| Dollar | zählt nicht mit | nur Kontrolle in der Regression |
+| Gemessen wird | Änderung von Umsatz- und Gewinnkonsens für das nächste Geschäftsjahr des Starttags | läuft über 180 Tage durch; gleiches Geschäftsjahr auf ±10 Tage |
+| Horizonte | 30, 90, 180 Tage, ±5 | Konzept vom 17.12. |
+| Vergleich | Median der Titel mit „gleich“ in derselben Region (ab 20); zusätzlich Region und Sektor (ab 10) | siehe Verzerrung |
+| Mindestzahl | 200 Paare insgesamt, 30 je Teilgruppe | darunter offen |
+| vorläufig | unter 4 unabhängigen Zeiträumen | wie im Signalvergleich |
+| Frische | Treiber höchstens 72 Stunden, Konsens höchstens 7 Tage | älter ist kein Stand dieses Tages |
+| Offen | Gewinnkonsens am Starttag nicht positiv; ISIN, Währung, Wertpapierart oder Aktiengattung geändert | keine sinnvolle Prozentänderung |
+
+Teilgruppen: Signal, Treiber, Analystenzahl (unter 5, ab 5), Quelle der Richtung (Messung, Branche) und ob sich der
+Gewinnkonsens in den 90 Tagen davor schon in Signalrichtung bewegt hatte.
+
+### Bestand
+
+Sechs Stände sind aus der Git-Historie nachgetragen (18. bis 23.12.2026, je Tag der letzte Commit, mit Commit-Kennung).
+
+| Stand | Titel | mehr | weniger | gleich | Widerspruch |
+|---|---:|---:|---:|---:|---:|
+| 18.12. | 1.048 | 244 | 265 | 539 | 0 |
+| 23.12. | 1.279 | 271 | 409 | 584 | 15 |
+
+Am 23.12. sind 63 von 1.342 Titeln offen: 46 ohne Richtungssignal, 14 ohne nutzbaren Konsens, 2 ohne eindeutige Notierung,
+1 ohne Konsens zur Notierung. Der Sprung zum 23.12. kommt von der neuen Zuordnung (P55). Je Tag rund 100 KB, etwa 37 MB im
+Jahr.
+
+Erste Auswertung: 30 Tage ab etwa 17.01.2027, 90 Tage ab etwa 18.03., 180 Tage ab etwa 16.06.2027.
+
+### Verzerrung und Grenzen (Grundsatz 8)
+
+- **Wenige Wetten:** Alle 680 Signale mit Richtung hängen an 6 Treibern (Zinsen, Cloud-Investitionen, Öl, Agrar, Erdgas, Gold).
+  Viele Paare sind deshalb kein Beleg für viele unabhängige Treffer. Maßgeblich ist die Auswertung je Treiber.
+- **Branche ist kein brauchbarer Vergleich:** Fast alle Titel einer Branche haben dasselbe Signal. Ein Vergleich in der Branche
+  würde die Wirkung wegrechnen. Deshalb zählt die Region als Hauptvergleich. Dort kann aber ein Branchentrend wie ein Treffer
+  des Treibers aussehen. Der engere Vergleich mit Region und Sektor ist nur bei 166 der 680 Titel möglich.
+- **Laufende Trends:** Konsensänderungen setzen sich oft fort. Am 23.12. war der Gewinnkonsens der Titel mit „mehr“ in den 90
+  Tagen davor im Median schon um 2,3 % gestiegen („weniger“: 0,0 %, „gleich“: 0,7 %). Ein Vorsprung zeigt sich nur in der
+  Teilgruppe `konsens_zuvor:noch_nicht`.
+- Renditen sind nicht ausgewertet. Sie lassen sich später über die Tagesstände des Signalvergleichs ergänzen.
+- Die App zeigt die Messung noch nicht an.
+
 ## Offene Punkte
 
 - US-Zwillinge für Inflation und Einzelhandel: Reihen werden gespeichert. Zuordnung wieder prüfen, wenn das Archiv

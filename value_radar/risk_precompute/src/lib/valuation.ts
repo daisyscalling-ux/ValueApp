@@ -23,6 +23,8 @@ export interface Fund {
   isin?: string | null;
   valuation_data?: ReturnType<typeof valuationDataCheck>;
   phase_history?: PhaseYear[];
+  /** EBITDA offen wegen Abschreibung auf eine aufgegebene Sparte (ebitda_sparte_v1, fundamental-supplement.ts). */
+  ebitda_offen?: { methode: string; grund: string; [k: string]: unknown };
   capital_return_period?: CapitalPeriod;
   pe_history?: PeObservation[];
   dividend_yield?: number | null;
@@ -253,7 +255,7 @@ export function dataCyclical(fund: Fund): boolean {
 // 21.12.2026: bewertung_21_12_2026 (roic_quartal_eps_v1: ROIC füllt genau ein fehlendes Quartal in der Prüfung der Konsensbasis, P41).
 // 22.12.2026: bewertung_22_12_2026 (jahrestausch_edinet_v1: vertauschte Geschäftsjahre bei 7011, 8697 und 8630, P47).
 // 23.12.2026: bewertung_23_12_2026 (roic_abschluss_v1: ROIC-Abschluss für Geschäftsjahre, die Yahoo nicht liefert, P36).
-export const FV_REGELN_VERSION = "bewertung_25_12_2026";
+export const FV_REGELN_VERSION = "bewertung_26_12_2026";
 export const ZYKLUS_MITTE_METHODE = "zyklus_mitte_v1", ZYKLUS_REIHE_METHODE = "zyklus_jahresreihe_v1";
 /** Höchstens so viele Jahre im Schnitt, mindestens ZM_MIN_JAHRE; jüngstes Jahr höchstens ZM_MAX_ALTER Jahre alt. */
 export const ZM_JAHRE = 5, ZM_MIN_JAHRE = 4, ZM_MAX_ALTER = 2;
@@ -1732,7 +1734,12 @@ export function fairValue(
   const ausfall = kernAusfall(fund, weights, methods);
   if (ausfall?.offen && !dataCheck.blocked) { fv = null; avail = {}; core = {}; capped = false; for (const k of Object.keys(gewicht)) delete gewicht[k]; }
   const tiefGrund = zmTief && !dataCheck.blocked && !ausfall?.offen ? `Fair Value offen: Zyklusmitte nicht bestimmbar (verkürzte Historie im Tief, ${zmTief.verlustjahre} Verlustjahre); EV/EBITDA und Ertragswert offen, keine Neugewichtung aus Buchwert und Analystenziel` : null;
-  if (tiefGrund) { fv = null; avail = {}; core = {}; capped = false; for (const k of Object.keys(gewicht)) delete gewicht[k]; }
+  // Trägt nach offenem EBITDA (ebitda_sparte_v1) keine eigene Methode mehr, bleibt der Fair Value offen: Das Analystenziel allein ist
+  // keine eigene Bewertung und ließe die Firma zu gut aussehen (seit 23.12.2026, P50).
+  const sparteGrund = fund.ebitda_offen && !dataCheck.blocked && !ausfall?.offen && !tiefGrund && !eigeneKernmethoden(core).length
+    ? `Fair Value offen: ${fund.ebitda_offen.grund}; keine eigene Methode trägt, das Analystenziel allein genügt nicht` : null;
+  const offenGrund = tiefGrund ?? sparteGrund;
+  if (offenGrund) { fv = null; avail = {}; core = {}; capped = false; for (const k of Object.keys(gewicht)) delete gewicht[k]; }
 
   // Margin of Safety mit Risikoaufschlag
   let mos = MARGIN_OF_SAFETY[preset] ?? 0.20;
@@ -1768,14 +1775,14 @@ export function fairValue(
   if (zuWenigEigene) { confidence = "niedrig"; reliable = false; }
   if (dataCheck.blocked) { confidence = "niedrig"; reliable = false; }
   if (ausfall?.offen) { confidence = "niedrig"; reliable = false; }
-  if (tiefGrund) { confidence = "niedrig"; reliable = false; }
+  if (offenGrund) { confidence = "niedrig"; reliable = false; }
   // Gewicht des Fair Value im fundamentalen Teil des 12M-Ziels (methodenkanten_glatt_v1, seit 08.12.2026, Entscheidung des
   // Nutzers): 1 bei verlässlichem Fair Value; ist er nur wegen der Spanne der eigenen Methoden (über KZ_FV_SPANNE_VOLL) nicht
   // verlässlich, stetig abnehmend bis 0 bei KZ_FV_SPANNE_NULL; sonst 0. Vorher sprang der Teil bei 90 % Spanne zwischen
   // „Drittel-Weg zum Fair Value“ und Gewinn × KGV (67 Titel mit 81–99 % Spanne, Sprung im Median 24,5 % vom Kurs).
   const eigeneSpanne = eigeneWerte.length >= 2 && eigenMed ? ((Math.max(...eigeneWerte) - Math.min(...eigeneWerte)) / eigenMed) * 100 : null;
-  let zielFvGewicht = reliable || (zuWenigEigene && ohneEigeneRegel && !dataCheck.blocked && !ausfall?.offen && !tiefGrund) ? 1 : 0;
-  if (!reliable && !zuWenigEigene && !usedFallback && !dataCheck.blocked && !ausfall?.offen && !tiefGrund && eigeneSpanne !== null && eigeneSpanne > KZ_FV_SPANNE_VOLL)
+  let zielFvGewicht = reliable || (zuWenigEigene && ohneEigeneRegel && !dataCheck.blocked && !ausfall?.offen && !offenGrund) ? 1 : 0;
+  if (!reliable && !zuWenigEigene && !usedFallback && !dataCheck.blocked && !ausfall?.offen && !offenGrund && eigeneSpanne !== null && eigeneSpanne > KZ_FV_SPANNE_VOLL)
     zielFvGewicht = Math.round(fvRampe(eigeneSpanne, KZ_FV_SPANNE_VOLL, KZ_FV_SPANNE_NULL) * 1000) / 1000;
 
   // Phasenregel nicht im Finanzmodell (seit 17.11.2026, Entscheidung des Nutzers): Bei Banken und Versicherern spiegelt
@@ -1786,11 +1793,11 @@ export function fairValue(
   const phaseBegrenzt = preset !== 'financial' && PHASE_HOECHSTENS_MITTEL.includes(phase.id) && confidence === 'hoch' ? phase.label : null;
   if (phaseBegrenzt) confidence = 'mittel';
   const verlaesslichkeitGrundWert = verlaesslichkeitGrund({ kern: eigeneKern, eigene: Object.fromEntries(eigene.map((k) => [k, core[k]])), hasAnchor, usedFallback, capped,
-    gesperrt: dataCheck.blocked ? (dataCheck.issues ?? []).join("; ") || "Datenprüfung" : ausfall?.offen ? ausfall.grund : tiefGrund, phaseBegrenzt,
+    gesperrt: dataCheck.blocked ? (dataCheck.issues ?? []).join("; ") || "Datenprüfung" : ausfall?.offen ? ausfall.grund : offenGrund, phaseBegrenzt,
     fehlend: Object.keys(weights).filter((k) => k !== "analyst" && !eigene.includes(k)), confidence });
   return {
     kern_ausfall: ausfall,
-    offen_grund: dataCheck.blocked ? null : ausfall?.offen ? ausfall.grund : tiefGrund,
+    offen_grund: dataCheck.blocked ? null : ausfall?.offen ? ausfall.grund : offenGrund,
     zyklus_mitte: zm,
     kbv_zyklus: preset === "cyclical" ? kbvZyklus(fund) : null,
     kbv_finanz: preset === "financial" ? kbvFinanz(fund) : null,

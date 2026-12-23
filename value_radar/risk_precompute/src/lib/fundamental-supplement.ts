@@ -727,3 +727,24 @@ export function finanzlageAusAbschluss(x:Row):Record<string,number>{
  if(ek!==null&&ta!==null&&ta>0)fl.eigenkapitalquote=ek/ta;
  return fl;
 }
+
+/**
+ * EBITDA offen bei Abschreibung auf eine aufgegebene Sparte (ebitda_sparte_v1, seit 23.12.2026, P50, Entscheidung des Nutzers).
+ * Die Anbieter rechnen EBITDA = operativer Gewinn (nur fortgeführt) + alle Abschreibungen (auch auf die verkaufte Sparte). Das EBITDA ist
+ * dann zu hoch (DSM-Firmenich 2025: 3.849 statt berichtet 1.772 Mio. EUR). Nachweis nur, wenn alle drei Punkte zutreffen:
+ * – Verlust aufgegebener Bereiche ≥ SPARTE_VERLUST_MIN des Umsatzes im jüngsten Jahr,
+ * – Abschreibungsanteil steigt um ≥ SPARTE_DA_PLUS und auf ≥ SPARTE_DA_FAKTOR × Vorjahr,
+ * – die operative Marge fällt um weniger als die Hälfte dieses Anstiegs. Steht die Abschreibung im operativen Gewinn (K+S, Sobi), ist
+ *   die Rückrechnung richtig und das EBITDA bleibt.
+ */
+export const EBITDA_SPARTE_METHOD='ebitda_sparte_v1', SPARTE_VERLUST_MIN=0.05, SPARTE_DA_PLUS=0.05, SPARTE_DA_FAKTOR=1.5;
+export function ebitdaSpartePruefen(f:Row):void{
+ const h=[...(Array.isArray(f.phase_history)?f.phase_history:[])].sort((a:Row,b:Row)=>a.year-b.year),n=h[h.length-1],v=h[h.length-2];
+ if(!n||!v||n.year!==v.year+1||!finite(f.ebitda)||![n.discontinued,n.revenue,n.daShare,v.daShare,n.operatingMargin,v.operatingMargin].every(finite)||n.revenue<=0||v.daShare<=0)return;
+ const verlust=-n.discontinued/n.revenue,plus=n.daShare-v.daShare;
+ if(verlust<SPARTE_VERLUST_MIN||plus<SPARTE_DA_PLUS||n.daShare<SPARTE_DA_FAKTOR*v.daShare||v.operatingMargin-n.operatingMargin>=plus/2)return;
+ const pct=(x:number)=>(x*100).toFixed(1).replace('.',',')+' %';
+ f.ebitda_offen={methode:EBITDA_SPARTE_METHOD,jahr:n.year,ebitda_quelle:f.ebitda,verlust_anteil:verlust,da_anteil:n.daShare,da_anteil_vorjahr:v.daShare,
+  grund:`EBITDA ${n.year} enthält vermutlich eine Abschreibung auf eine aufgegebene Sparte (Abschreibungen ${pct(v.daShare)} → ${pct(n.daShare)} vom Umsatz, Verlust der Sparte ${pct(verlust)})`};
+ for(const k of ['ebitda','ev_ebitda','net_debt_ebitda','ebitda_margin'])f[k]=null;
+}

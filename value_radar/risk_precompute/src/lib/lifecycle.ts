@@ -1,7 +1,9 @@
 /** Unternehmensphase: erklärbare Heuristik, getrennt von Branche und Bewertung. */
 import type { Fund, Playbook } from './valuation';
 export type PhaseId = 'startup'|'hypergrowth'|'operating_leverage'|'capital_return'|'mature'|'decline'|'unknown';
-export interface PhaseYear { year:number; revenue:number|null; netIncome:number|null; operatingMargin:number|null }
+export interface PhaseYear { year:number; revenue:number|null; netIncome:number|null; operatingMargin:number|null;
+ /** Ergebnis aufgegebener Bereiche, in netIncome enthalten; null = nicht gemeldet. */ discontinued?:number|null;
+ /** Abschreibungen laut EBITDA: (EBITDA − operativer Gewinn) ÷ Umsatz. */ daShare?:number|null }
 export interface CapitalPeriod { date:string; currency:string; fcf:number|null; dividends:number|null; buybacks:number|null; dilutedShares:number|null; priorDilutedShares:number|null }
 export interface PeObservation { year:number; value:number }
 export interface PhaseResult { id:PhaseId; label:string; confidence:'mittel'|'niedrig'; reasons:string[]; warnings:string[]; metrics:string[]; years:number[]; capital:ReturnType<typeof capitalReturn>;
@@ -48,7 +50,12 @@ export function analysePhase(f:Fund,ohneRueckgangRegel=false):PhaseResult {
  const contiguous=rows.length===3&&rows[1].year===rows[0].year+1&&rows[2].year===rows[1].year+1;
  const rev=rows.map(r=>finite(r.revenue)),ni=rows.map(r=>finite(r.netIncome)),margin=rows.map(r=>finite(r.operatingMargin));
  const revenueOK=contiguous&&rev.every(x=>x!==null&&x>0);
- const falling=revenueOK&&ni.every(x=>x!==null)&&rev[0]!>rev[1]!&&rev[1]!>rev[2]!&&ni[0]!>ni[1]!&&ni[1]!>ni[2]!;
+ // Fortgeführtes Geschäft (rueckgang_fortgefuehrt_v1, seit 23.12.2026, P50): Verkauft eine Firma eine Sparte, fehlt deren Umsatz nur in den
+ // jüngeren Jahren, und Verlust oder Gewinn daraus stehen im Nettogewinn. „Rückgang“ verlangt deshalb, dass auch der Gewinn ohne
+ // aufgegebene Bereiche zweimal fällt.
+ const cont=rows.map((r,i)=>ni[i]===null?null:ni[i]!-(finite(r.discontinued)??0));
+ const fallingTotal=revenueOK&&ni.every(x=>x!==null)&&rev[0]!>rev[1]!&&rev[1]!>rev[2]!&&ni[0]!>ni[1]!&&ni[1]!>ni[2]!;
+ const falling=fallingTotal&&cont[0]!>cont[1]!&&cont[1]!>cont[2]!;
  const leverage=revenueOK&&margin.every(x=>x!==null)&&rev[1]!>rev[0]!&&rev[2]!>rev[1]!&&margin[2]!-margin[0]!>=.02&&margin[2]!>margin[1]!;
  const latest=rows[rows.length-1],prior=rows[rows.length-2];
  const annualGrowth=latest&&prior&&latest.year===prior.year+1&&latest.revenue!==null&&prior.revenue!==null&&prior.revenue>0
@@ -72,6 +79,7 @@ export function analysePhase(f:Fund,ohneRueckgangRegel=false):PhaseResult {
   if(fcfAbschluss!==null)reasons.push('FCF-Vorzeichen aus operativem Cashflow minus Investitionen des Jahresabschlusses (kein FCFF).');reasons.push(capital.returning?'Kapitalrückgabe gemeldet; ihre Deckung wird gesondert geprüft.':'Eine Kapitalrückgabe ist durch die vorhandenen Daten nicht belegt.');}
  else reasons.push('Die vorhandenen Daten erlauben keine eindeutige Phase.');
  if(growth!==null)reasons.push(`Umsatzwachstum: ${(growth*100).toFixed(1)} %.`);
+ if(fallingTotal&&!falling)warnings.push('Kein „Rückgang“: Umsatz und Nettogewinn fallen, der Gewinn aus fortgeführtem Geschäft aber nicht durchgehend. Aufgegebene Bereiche verzerren die Reihe.');
  if(!contiguous)warnings.push('Keine drei lückenlosen Geschäftsjahre: längerfristiger Margentrend und Rückgang nicht bestätigt.');
  if(['startup','hypergrowth','decline'].includes(id))warnings.push('Der vorhandene DCF bildet Verlustphasen bis zum Break-even bzw. strukturelle Schrumpfung nicht explizit ab. Bewertung ist ein Prüffall.');
  warnings.push('Regelbasierte Einordnung mit möglichen Übergangsphasen; Schwellen sind keine kalibrierte Renditeprognose.');

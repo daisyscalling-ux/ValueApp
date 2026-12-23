@@ -296,3 +296,7 @@ Höchstens eine eigene Methode im Fair Value ergibt Verlässlichkeit „niedrig�
 ## Neue Kennung bewertung_25_12_2026 (23.12.2026, P48)
 
 Die Unternehmensphase hängt nicht mehr von der Datenquelle ab (`phase_reihe_v1`), und „Rückgang“ hebt den Fair Value nie an (`rueckgang_schutz_v1`). Im Probelauf ändern sich 65 Fair Values und 8 Urteile, deshalb beginnt eine neue Reihe.
+
+## Neue Kennung bewertung_26_12_2026 (23.12.2026, P50)
+
+Verkaufte Sparten: „Rückgang“ nur noch, wenn auch der fortgeführte Gewinn fällt (`rueckgang_fortgefuehrt_v1`), und EBITDA offen bei nachgewiesener Abschreibung auf eine aufgegebene Sparte (`ebitda_sparte_v1`). Im Probelauf ändern sich 3 Fair Values und 1 Urteil (DSFIR.AS → „Daten prüfen“).

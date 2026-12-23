@@ -8,7 +8,7 @@ import {fundInEur,type EurRate} from './currency';
 import {peerFundsFromRows} from './peer-valuation';
 import {verifiedCashConversion,cashConversionFromSupplement,gewinnKnick} from './cash-conversion';
 import {finanzsparte} from './finanzsparte';
-import {normalizeMarketCap,convertReportCurrency} from './valuation-data';
+import {normalizeMarketCap,convertReportCurrency,bruttomargePruefen} from './valuation-data';
 import {applyForwardEstimate,applySupplement,applyAnalystRatings,applyEarningsSurprises,ebitdaSpartePruefen,nettoschuldenZeilePruefen} from './fundamental-supplement';
 import {applyValueInputs} from './value-inputs';
 import {historyFromRoicRaw,HISTORY_FIELDS,ROIC_RAW_METHOD} from './roic';
@@ -66,6 +66,8 @@ export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=n
  nettoschuldenZeilePruefen(fund);
  // EBITDA offen bei Abschreibung auf eine aufgegebene Sparte (seit 23.12.2026, ebitda_sparte_v1).
  ebitdaSpartePruefen(fund);
+ // Bruttomarge über 100 % offen (seit 23.12.2026, bruttomarge_pruefung_v1).
+ bruttomargePruefen(fund);
  if('_fundamental_supplement' in fund)applyForwardEstimate(fund,fund._fundamental_supplement??null,Date.now(),fund._supplement_symbol??'');
  // Scanner: Analystenempfehlungen aus derselben Ergänzungsdatei (Einzelanalyse: bereits in bundleLight).
  if('_fundamental_supplement' in fund)applyAnalystRatings(fund,fund._fundamental_supplement??null,Date.now(),fund._supplement_symbol??'');

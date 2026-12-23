@@ -513,4 +513,15 @@ class AppRechenweg(unittest.TestCase):
         self.assertEqual(z['margins'],diag['margen'],'Nettomargenreihe und cv unverändert')
         self.assertNotIn('history',T.zyklik(valuation.zyklisch_aus_margen([0.28,-0.15,0.05,0.30,0.10])),'ohne Jahresreihe kein Feld')
 
+
+class Bruttomarge(unittest.TestCase):
+    """bruttomarge_pruefung_v1: Grenze in Python und TypeScript gleich, Grund steht in der Universumszeile."""
+    def test_grenze_und_feld(self):
+        import re
+        from pathlib import Path
+        w = Path(__file__).resolve().parents[1]
+        zahl = lambda p: float(re.search(r'BRUTTOMARGE_MAX = ([0-9.]+)', (w / p).read_text(encoding='utf-8')).group(1))
+        self.assertEqual(zahl('precompute.py'), zahl('risk_precompute/src/lib/valuation-data.ts'))
+        self.assertIn("bruttomarge_offen", T.FELDER)
+
 if __name__=='__main__':unittest.main()

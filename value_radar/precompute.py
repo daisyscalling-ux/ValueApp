@@ -91,6 +91,7 @@ except Exception:
     ms = None
 
 # ---- Schwellen fuer "meldenswerte" Aenderungen --------------------------------
+BRUTTOMARGE_MAX = 1.0001    # wie valuation-data.ts (bruttomarge_pruefung_v1, seit 23.12.2026)
 COMP_DELTA = 5          # Composite-Aenderung ab X Punkten melden
 UPSIDE_FLIP = True      # Vorzeichenwechsel des Upside melden
 RADAR_DELTA = 8         # Radar-Score-Sprung ab X Punkten melden
@@ -370,8 +371,9 @@ def score_ticker(t: str, deep: bool = True, mit_eingabe: bool = False) -> dict |
         "ebitda_margin": (round(f["ebitda"] / f["revenue"] * 100, 1)
                           if f.get("ebitda") and f.get("revenue")
                           and f.get("revenue") > 0 else None),
+        # Ueber 100 % rechnerisch unmoeglich, bleibt offen (bruttomarge_pruefung_v1, wie valuation-data.ts; Grund: bruttomarge_offen).
         "gross_margin": (round(f["gross_margin"] * 100, 1)
-                         if f.get("gross_margin") is not None else None),
+                         if f.get("gross_margin") is not None and f["gross_margin"] <= BRUTTOMARGE_MAX else None),
         "net_debt_ebitda": f.get("net_debt_ebitda"),
         # Datenbasierte Zyklik mit Margenreihe (fuer die Einzelanalyse ueber /api/peers, gleiche Pruefung wie im Scanner)
         "cyclicality": __import__("ts_bewertung").zyklik(f.get("_zyklus_diagnose")),

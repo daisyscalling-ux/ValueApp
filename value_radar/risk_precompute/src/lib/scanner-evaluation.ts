@@ -95,6 +95,7 @@ export function scannerFields(input:Fund&Row,peerRows:Row[]|null=null,riskCovera
   fv_zyklus_mitte:fv.zyklus_mitte??null,fv_kbv_zyklus:fv.kbv_zyklus??null,fv_kbv_finanz:fv.kbv_finanz??null,fv_industrie:fv.industrie??null,fv_reit_cashflow:fv.reit_cashflow??null,kurs_cashflow:istReit(e.fund)?kursCashflow(e.fund):null,
   // EV/Umsatz (ev_umsatz_v1, seit 16.12.2026): Peer-Wert jeder Zeile; Kontext der wachsenden Verlustbringer, scoreContribution 0.
   ev_umsatz:evUmsatz(e.fund),fv_umsatz_kontext:fv.umsatz_kontext??null,fv_korrektur_schutz:fv.korrektur_schutz??null,fv_rueckgang_schutz:fv.rueckgang_schutz??null,ebitda_offen:e.fund.ebitda_offen??null,
+  bruttomarge_offen:(e.fund as Row).bruttomarge_offen??null,   // bruttomarge_pruefung_v1, seit 23.12.2026
   // Abschreibungskorrektur des EV/EBITDA-Ankers (ev_ebitda_abschreibung_v1, seit 13.12.2026).
   fv_ev_abschreibung:fv.ev_abschreibung??null,
   // Fair Value ohne Kursanker (fv_ohne_kursanker_v1, seit 13.12.2026): nur Kontext, scoreContribution 0.

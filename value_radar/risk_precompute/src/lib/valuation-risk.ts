@@ -3,7 +3,7 @@ const positive=(n:unknown):n is number=>typeof n==='number'&&Number.isFinite(n)&
 export function valuationRisk(price:unknown,fv:FairValueResult,scenarios:SzenarioMatrix|null){
  const keys=Object.keys(fv.core_methods||{}).filter(k=>!['fallback','analyst'].includes(k)&&positive(fv.core_methods[k])&&positive(wirksamesGewicht(fv,k)));
  const baseGap=positive(price)&&positive(fv.fair_value)?fv.fair_value/price-1:null;
- const reason=!positive(price)?'Gültiger Kurs fehlt.':fv.used_fallback||!fv.reliable?'Der Methodenmix ist vorläufig oder verwendet einen Ersatzwert.':keys.length<2?'Mindestens zwei geeignete Kernmethoden benötigt.':!scenarios?'Szenarien fehlen.':keys.some(k=>['bear','base','bull'].some(s=>!positive(scenarios.methoden[k]?.[s])))?'Nicht alle Kernmethoden sind in allen drei Szenarien verfügbar.':'';
+ const reason=!positive(price)?'Gültiger Kurs fehlt.':fv.used_fallback?'Der Methodenmix ist vorläufig oder verwendet einen Ersatzwert.':keys.length<2?'Mindestens zwei geeignete Kernmethoden benötigt.':!fv.reliable?'Der Methodenmix ist vorläufig oder verwendet einen Ersatzwert.':!scenarios?'Szenarien fehlen.':keys.some(k=>['bear','base','bull'].some(s=>!positive(scenarios.methoden[k]?.[s])))?'Nicht alle Kernmethoden sind in allen drei Szenarien verfügbar.':'';
  if(reason)return {reason,baseGap,values:null,distances:null,methods:keys,position:'Bewertungsrisiko offen'};
  const total=keys.reduce((s,k)=>s+wirksamesGewicht(fv,k),0),values:Record<string,number>={},distances:Record<string,number>={};
  for(const s of ['bear','base','bull']){values[s]=keys.reduce((a,k)=>a+scenarios!.methoden[k][s]!*wirksamesGewicht(fv,k),0)/total;distances[s]=values[s]/(price as number)-1}

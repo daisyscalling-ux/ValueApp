@@ -288,3 +288,7 @@ Vertauschte Geschäftsjahre in Japan (`jahrestausch_edinet_v1`). Der Fair Value 
 ## Neue Kennung bewertung_23_12_2026 (22.12.2026, P36)
 
 ROIC-Abschluss für Geschäftsjahre, die Yahoo nicht liefert (`roic_abschluss_v1`). Im Probelauf ändert sich der Fair Value bei 8 der 9 übernommenen Titel, größte Änderung easyJet −15 %.
+
+## Neue Kennung bewertung_24_12_2026 (23.12.2026, P49)
+
+Höchstens eine eigene Methode im Fair Value ergibt Verlässlichkeit „niedrig“ (`fv_eigene_methoden_v1`). Fair Value, Urteil und 12M-Ziel bleiben gleich. Verlässlichkeit und Quantum-Score ändern sich, deshalb beginnt eine neue Reihe.

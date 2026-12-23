@@ -21,6 +21,10 @@ class Tests(unittest.TestCase):
  def test_nordic_share_class_mapping_and_immediate_retry_after_fix(self):
   for listing,expected in [('STO:ATCO_A','ATCO-A.ST'),('STO:VOLV_B','VOLV-B.ST'),('CPH:NOVO_B','NOVO-B.CO'),('STO:INDU_C','INDU-C.ST'),('HEL:UPM','UPM.HE'),('HEL:ORNBV','ORNBV.HE')]:
    self.assertEqual(yahoo_symbol({'listing_symbol':listing}),expected)
+  self.assertEqual(yahoo_symbol({'listing_symbol':'HEL:NDA_FI'}),'NDA-FI.HE')
+  self.assertEqual(yahoo_symbol({'listing_symbol':'STO:NDA_FI'}),'NDA_FI.ST','nur Helsinki')
+  self.assertEqual(yahoo_symbol({'listing_symbol':'HEL:ABC_SE'}),'ABC_SE.HE','nur die Laenderlinie FI')
+  self.assertTrue(corrected_london_retry({'listing_symbol':'HEL:NDA_FI'},{'reason':'provider_or_identity','mapped_symbol':'NDA_FI.HE'}))
   failure={'reason':'provider_or_identity','mapped_symbol':'ATCO_A.ST'}
   self.assertTrue(corrected_london_retry({'listing_symbol':'STO:ATCO_A'},failure))
   self.assertFalse(corrected_london_retry({'listing_symbol':'STO:ATCO_A'},{**failure,'mapped_symbol':'ATCO-A.ST'}))

@@ -311,3 +311,7 @@ Seit Anfang Dezember liefert Yahoo die Zeilen „Total Revenue“ und „Diluted
 - Jahresüberschuss und operativer Cashflow stimmen auf 0,5 % überein.
 
 Es entstehen keine neuen Werte, `annual_retrieved_at` bleibt unverändert. Regeln, Messung und Probelauf (+1.063 Titel) stehen in [YAHOO_ABSCHLUSS.md](YAHOO_ABSCHLUSS.md).
+
+## Nordea: Länderlinie in Helsinki (23.12.2026, P54 Paket 4)
+
+Eigener Fehler: `yahoo_symbol` wandelte nur einbuchstabige Gattungen um (`VOLV_B` zu `VOLV-B.ST`). Aus `HEL:NDA_FI` wurde `NDA_FI.HE`, das Yahoo nicht kennt. Der Export schlug 16-mal in Folge fehl; die Notierung war als einzige von 1.653 ohne Datei. Jetzt gilt für Helsinki auch die Länderlinie `FI` (`NDA-FI.HE`), ebenso in `adr_home_quotes.py`. Andere zweibuchstabige Endungen bleiben unverändert, weil sie nicht geprüft sind. Die geänderte Zuordnung hebt die Wartezeit nach Fehlschlägen auf, der nächste Lauf von `fundamentals-daily` versucht es sofort. ISIN und Währung prüft der Export danach wie bei jedem Titel.

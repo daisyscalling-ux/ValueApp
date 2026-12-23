@@ -1,0 +1,62 @@
+name: workflow-hinweis
+# Meldet fehlgeschlagene oder ausbleibende Workflows als GitHub-Issue (workflow_hinweis_v1, seit 23.12.2026, P54 Paket 4).
+# Nach jedem überwachten Lauf wird dieser Workflow geprüft, einmal täglich alle. Regeln: value_radar/workflow_hinweis/WORKFLOW_HINWEIS.md
+on:
+  workflow_run:
+    workflows:
+      - aenderungen
+      - daily-risk
+      - earnings-daily
+      - forward-test
+      - fundamentals-daily
+      - fv-verlauf
+      - geschaeft-trend
+      - ki-ereignisse
+      - ki-portfolio
+      - market-news
+      - news-briefing
+      - news-trends
+      - news-trends-ki
+      - precompute-3tage
+      - qa-einzelanalyse
+      - quantum-peer-universe
+      - rates-daily
+      - regulatory-daily
+      - sec-8k
+      - story
+    types: [completed]
+  schedule:
+    - cron: '53 15 * * *'
+  workflow_dispatch: {}
+  pull_request:
+    paths: ['.github/workflows/**', 'value_radar/workflow_hinweis/**']
+concurrency:
+  group: workflow-hinweis-${{ github.event_name == 'pull_request' && github.ref || github.event.workflow_run.path || 'alle' }}
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  tests:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 -m unittest -v value_radar/workflow_hinweis/test_workflow_hinweis.py
+  hinweis:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.conclusion != 'skipped'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Läufe prüfen und Hinweise nachführen
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          AUSLOESER: ${{ github.event.workflow_run.path }}
+        run: python3 value_radar/workflow_hinweis/workflow_hinweis.py

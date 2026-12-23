@@ -132,7 +132,8 @@ def yahoo_symbol(row):
  # London commonly publishes RR., NG., etc.; Yahoo uses RR.L, not RR..L.
  if ex=='LSE':t=t.rstrip('.')
  # Nordische Aktiengattungen: STO:ATCO_A / CPH:NOVO_B heissen bei Yahoo ATCO-A.ST / NOVO-B.CO.
- if ex in ('STO','CPH','HEL'):t=re.sub(r'[_ ]([A-Z])$',r'-\1',t)
+ # Seit 23.12.2026 auch die Laenderlinie HEL:NDA_FI -> NDA-FI.HE (P54, eigener Fehler: Nordea fand seit 12.11. keine Datei).
+ if ex in ('STO','CPH','HEL'):t=re.sub(r'[_ ]([A-Z]|FI)$' if ex=='HEL' else r'[_ ]([A-Z])$',r'-\1',t)
  return t.replace('.','-') if ex in ('NASDAQ','NYSE','AMEX','OTC') else t+suffix[ex]
 
 def corrected_london_retry(row,failure):

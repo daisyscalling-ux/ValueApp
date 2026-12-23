@@ -324,3 +324,7 @@ Trägt keine eigene Methode, bleibt der Fair Value offen (`fv_nur_analyst_v1`). 
 ## Neue Kennung bewertung_01_01_2027 (24.12.2026, P60)
 
 Bei 296 von 1.342 Titeln beruht der Fair Value auf den letzten vier Quartalen statt auf dem Jahresabschluss (`vier_quartale_v1`). Im Probelauf ändern sich 86 Fair Values um mehr als 10 % (75 höher, 11 tiefer). Deshalb beginnt eine neue Reihe. Begründung: `BEWERTUNG_RECHENWEG.md`.
+
+## Neue Kennung bewertung_02_01_2027 (24.12.2026, P64)
+
+Fehlerkorrektur: Der Scanner rechnet mit dem neueren Kurs der Zeile (`kurszeit_zeile_v1`). 39 Fair Values ändern sich um mehr als 1 %, 3 um mehr als 5 %. Unter `bewertung_01_01_2027` (P60) entsteht keine Reihe, wenn beide Änderungen vor dem nächsten Precompute gemergt sind.

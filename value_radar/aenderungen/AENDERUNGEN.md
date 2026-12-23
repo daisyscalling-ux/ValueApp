@@ -73,3 +73,7 @@ Ein Stand ohne diese Felder (vor dem 19.12.) ergibt keinen solchen Grund; der er
 **Tests:** `test_schutzregel_als_grund` (Micron-Fall, Wegfall mit Teilanteil, Anteil unter und über der Schwelle, Finanzwert, Zyklusmitte in beide Richtungen, alter Stand ohne Felder, ungültige Felder).
 
 **Nachprüfung 21.12.2026:** 7 Stände (19.12. 21:01 bis 21.12. 04:08 UTC), 2 echte Wechsel: VMRK (Finanzwert-Korrekturschutz entfällt, Fair Value 40,75 → 40,77) und CRWD (Zyklusmitte-Schutz entfällt, 256,42 → 256,73). Beide liegen unter der Schwelle von 10 % und erscheinen daher nicht in der Liste, richtig so. Die Grundtexte aus den echten Ständen stimmen. Details in `BEWERTUNG_RECHENWEG.md`, Abschnitt Schutzregel v2.
+
+## Stand des letzten Laufs je Eintrag (aktueller_stand_v1, 24.12.2026, P64)
+
+Ein Eintrag zeigt Werte und Urteil seines Tages. Am 23.12. wichen 42 von 430 Einträgen im Urteil und 161 im Fair Value (über 1 %) vom letzten Lauf ab. Jeder Eintrag trägt deshalb `aktuell` (Stand, Kurs, Fair Value, Urteil). Die App zeigt es nur bei einer Abweichung. Fehlt der Titel im Lauf oder weicht die Währung ab, bleibt das Feld weg.

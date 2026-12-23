@@ -261,7 +261,8 @@ export function dataCyclical(fund: Fund): boolean {
 // 23.12.2026: bewertung_30_12_2026 (ebitda_roic_v1: EBITDA einheitlich von ROIC, P58).
 // 23.12.2026: bewertung_31_12_2026 (fv_nur_analyst_v1: Fair Value offen, wenn nur das Analystenziel trägt, P59).
 // 24.12.2026: bewertung_01_01_2027 (vier_quartale_v1: Fair Value auf Basis der letzten vier Quartale, P60).
-export const FV_REGELN_VERSION = "bewertung_01_01_2027";
+// 24.12.2026: bewertung_02_01_2027 (kurszeit_zeile_v1: Scanner rechnet mit dem neueren Kurs der Zeile, P64).
+export const FV_REGELN_VERSION = "bewertung_02_01_2027";
 export const ZYKLUS_MITTE_METHODE = "zyklus_mitte_v1", ZYKLUS_REIHE_METHODE = "zyklus_jahresreihe_v1";
 /** Höchstens so viele Jahre im Schnitt, mindestens ZM_MIN_JAHRE; jüngstes Jahr höchstens ZM_MAX_ALTER Jahre alt. */
 export const ZM_JAHRE = 5, ZM_MIN_JAHRE = 4, ZM_MAX_ALTER = 2;

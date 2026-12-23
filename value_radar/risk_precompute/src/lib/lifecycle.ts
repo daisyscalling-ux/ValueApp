@@ -4,7 +4,11 @@ export type PhaseId = 'startup'|'hypergrowth'|'operating_leverage'|'capital_retu
 export interface PhaseYear { year:number; revenue:number|null; netIncome:number|null; operatingMargin:number|null }
 export interface CapitalPeriod { date:string; currency:string; fcf:number|null; dividends:number|null; buybacks:number|null; dilutedShares:number|null; priorDilutedShares:number|null }
 export interface PeObservation { year:number; value:number }
-export interface PhaseResult { id:PhaseId; label:string; confidence:'mittel'|'niedrig'; reasons:string[]; warnings:string[]; metrics:string[]; years:number[]; capital:ReturnType<typeof capitalReturn> }
+export interface PhaseResult { id:PhaseId; label:string; confidence:'mittel'|'niedrig'; reasons:string[]; warnings:string[]; metrics:string[]; years:number[]; capital:ReturnType<typeof capitalReturn>;
+ /** Nur bei „Rückgang“: Phase ohne diese Regel (rueckgang_schutz_v1). */
+ ohneRueckgang?:PhaseId;
+ /** Phase, deren Methodengewichte gelten, wenn die Schutzregel greift; sonst leer. Etikett und Grenzen folgen immer id. */
+ gewichtsphase?:PhaseId }
 const LABELS:Record<PhaseId,string>={startup:'Verlust im letzten Geschäftsjahr',hypergrowth:'Starkes Wachstum',operating_leverage:'Steigende Profitabilität',capital_return:'Etabliert / Kapitalrückgabe',mature:'Etabliert / Kapitalrückgabe offen',decline:'Anhaltender Rückgang',unknown:'Phase offen'};
 const METRICS:Record<PhaseId,string[]>={
  startup:['Umsatz / Bruttogewinn','Liquiditätsreichweite','Weg zur Profitabilität'],
@@ -39,7 +43,7 @@ export function capitalReturn(f:Fund){
  *  FCF fielen wegen eines Jahres mit Umsatzrückgang (Median −2,5 %) auf „Phase offen“. Zwei Jahre Rückgang bei Umsatz und
  *  Gewinn bleiben „Rückgang“ (Regel davor); stärkere Einjahresrückgänge bleiben offen. */
 export const MATURE_GROWTH_MIN=-0.05;
-export function analysePhase(f:Fund):PhaseResult {
+export function analysePhase(f:Fund,ohneRueckgangRegel=false):PhaseResult {
  const rows=[...(f.phase_history??[])].sort((a,b)=>a.year-b.year).slice(-3);
  const contiguous=rows.length===3&&rows[1].year===rows[0].year+1&&rows[2].year===rows[1].year+1;
  const rev=rows.map(r=>finite(r.revenue)),ni=rows.map(r=>finite(r.netIncome)),margin=rows.map(r=>finite(r.operatingMargin));
@@ -60,7 +64,7 @@ export function analysePhase(f:Fund):PhaseResult {
  const fcfBerichtet=finite(f.free_cashflow),fcfAbschluss=fcfBerichtet===null?finite(f.reported_equity_fcf):null;
  const profit=finite(f.net_income)??finite(f.eps_trailing)??finite(latest?.netIncome),fcf=fcfBerichtet??fcfAbschluss,capital=capitalReturn(f);
  let id:PhaseId='unknown';const reasons:string[]=[],warnings:string[]=[];
- if(falling&&(growth===null||growth<0)){id='decline';reasons.push('Umsatz und Nettogewinn fallen über zwei aufeinanderfolgende Jahresvergleiche.');warnings.push('Der Rückgang kann zyklisch sein. Struktur, Sondereffekte und Erholung separat prüfen.');}
+ if(!ohneRueckgangRegel&&falling&&(growth===null||growth<0)){id='decline';reasons.push('Umsatz und Nettogewinn fallen über zwei aufeinanderfolgende Jahresvergleiche.');warnings.push('Der Rückgang kann zyklisch sein. Struktur, Sondereffekte und Erholung separat prüfen.');}
  else if(profit!==null&&profit<=0&&growth!==null){id=(growthHyper??growth)>=.25?'hypergrowth':'startup';reasons.push('Noch kein positiver realisierter Gewinn; Einordnung nach Umsatzwachstum.');}
  else if(profit!==null&&profit>0&&growthHyper!==null&&growthHyper>=.25){id='hypergrowth';reasons.push(growth3!==null?'Mindestens 25 % Umsatzwachstum p. a. über drei Geschäftsjahre bei positivem Gewinn.':'Mindestens 25 % Umsatzwachstum bei positivem Gewinn.');}
  else if(profit!==null&&profit>0&&leverage){id='operating_leverage';reasons.push('Steigender Umsatz und mindestens 2 Prozentpunkte operative Margenverbesserung über drei Geschäftsjahre.');}
@@ -71,13 +75,16 @@ export function analysePhase(f:Fund):PhaseResult {
  if(!contiguous)warnings.push('Keine drei lückenlosen Geschäftsjahre: längerfristiger Margentrend und Rückgang nicht bestätigt.');
  if(['startup','hypergrowth','decline'].includes(id))warnings.push('Der vorhandene DCF bildet Verlustphasen bis zum Break-even bzw. strukturelle Schrumpfung nicht explizit ab. Bewertung ist ein Prüffall.');
  warnings.push('Regelbasierte Einordnung mit möglichen Übergangsphasen; Schwellen sind keine kalibrierte Renditeprognose.');
- return {id,label:LABELS[id],confidence:id==='unknown'?'niedrig':'mittel',reasons,warnings,metrics:METRICS[id],years:rows.map(r=>r.year),capital};
+ return {id,label:LABELS[id],confidence:id==='unknown'?'niedrig':'mittel',reasons,warnings,metrics:METRICS[id],years:rows.map(r=>r.year),capital,...(id==='decline'?{ohneRueckgang:analysePhase(f,true).id}:{})};
 }
 export function phaseWeights(f:Fund,preset:Playbook,defaults:Record<string,number>,phase=analysePhase(f)):Record<string,number>{
  if(preset==='financial'||preset==='cyclical')return {...defaults};
- if(phase.id==='capital_return'||phase.id==='mature')return {dcf:.40,justified_pe:.30,ev_ebitda:.15,analyst:.15};
- if(['operating_leverage','hypergrowth'].includes(phase.id)&&(finite(f.eps_forward)??0)>0)return {fwd_pe:.30,fwd_composite:.25,dcf:.30,analyst:.15};
- if(phase.id==='decline')return {epv:.40,dcf:.30,justified_pe:.15,analyst:.15};
+ const id=phase.gewichtsphase??phase.id;
+ // Steigende Profitabilität seit 23.12.2026 wie etabliert (phase_reihe_v1, P48, Entscheidung des Nutzers): Forward-KGV und Forward-Mix
+ // enthalten denselben Prognosegewinn, und die Marge steigt oft nur nach einem Sonderjahr (27 von 115 Titeln).
+ if(id==='capital_return'||id==='mature'||id==='operating_leverage')return {dcf:.40,justified_pe:.30,ev_ebitda:.15,analyst:.15};
+ if(id==='hypergrowth'&&(finite(f.eps_forward)??0)>0)return {fwd_pe:.30,fwd_composite:.25,dcf:.30,analyst:.15};
+ if(id==='decline')return {epv:.40,dcf:.30,justified_pe:.15,analyst:.15};
  return {...defaults};
 }
 function quantile(xs:number[],q:number):number{const pos=(xs.length-1)*q,lo=Math.floor(pos),hi=Math.ceil(pos);return xs[lo]+(xs[hi]-xs[lo])*(pos-lo);}

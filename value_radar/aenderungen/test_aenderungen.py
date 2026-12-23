@@ -127,6 +127,7 @@ class Lauf(unittest.TestCase):
     def test_phasen_mit_gleichen_gewichten_sind_kein_grund(self):
         art = lambda neu: [x['art'] for x in A.gruende('NASDAQ:ADI', zeile(), zeile(lifecycle_phase=neu), None, None, None, None, None)]
         self.assertNotIn('phase', art('capital_return'))
+        self.assertNotIn('phase', art('operating_leverage'))
         self.assertIn('phase', art('decline'))
 
     def test_schutzregel_als_grund(self):

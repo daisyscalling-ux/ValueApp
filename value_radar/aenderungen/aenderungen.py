@@ -186,8 +186,8 @@ def gruende(sym, alt, neu, methode_alt, methode_neu, commit_alt, commit_neu, fun
             teile.append(f"Analystenziel {alt['target_mean']} → {neu['target_mean']}")
         g.append({'art': 'neuer_konsens', 'text': 'Analystenkonsens geändert' + (': ' + '; '.join(teile) if teile else ''),
                   'quelle': {'url': f"https://finance.yahoo.com/quote/{sym.split(':')[-1]}/analysis/", 'name': 'Yahoo Finance · Analysten', 'veroeffentlicht': None, 'accession': None}})
-    # mature und capital_return haben gleiche Methodengewichte: Der Wechsel erklärt keinen neuen Fair Value.
-    if alt.get('lifecycle_phase') != neu.get('lifecycle_phase') and {alt.get('lifecycle_phase'), neu.get('lifecycle_phase')} != {'mature', 'capital_return'}:
+    # mature, capital_return und (seit P48) operating_leverage haben gleiche Methodengewichte: Der Wechsel erklärt keinen neuen Fair Value.
+    if alt.get('lifecycle_phase') != neu.get('lifecycle_phase') and not {alt.get('lifecycle_phase'), neu.get('lifecycle_phase')} <= {'mature', 'capital_return', 'operating_leverage'}:
         g.append({'art': 'phase', 'text': f"Unternehmensphase {alt.get('lifecycle_phase') or 'offen'} → {neu.get('lifecycle_phase') or 'offen'}", 'quelle': None})
     if alt.get('playbook') != neu.get('playbook'):
         g.append({'art': 'modell', 'text': f"Bewertungsmodell {alt.get('playbook')} → {neu.get('playbook')}", 'quelle': None})

@@ -253,7 +253,7 @@ export function dataCyclical(fund: Fund): boolean {
 // 21.12.2026: bewertung_21_12_2026 (roic_quartal_eps_v1: ROIC füllt genau ein fehlendes Quartal in der Prüfung der Konsensbasis, P41).
 // 22.12.2026: bewertung_22_12_2026 (jahrestausch_edinet_v1: vertauschte Geschäftsjahre bei 7011, 8697 und 8630, P47).
 // 23.12.2026: bewertung_23_12_2026 (roic_abschluss_v1: ROIC-Abschluss für Geschäftsjahre, die Yahoo nicht liefert, P36).
-export const FV_REGELN_VERSION = "bewertung_24_12_2026";
+export const FV_REGELN_VERSION = "bewertung_25_12_2026";
 export const ZYKLUS_MITTE_METHODE = "zyklus_mitte_v1", ZYKLUS_REIHE_METHODE = "zyklus_jahresreihe_v1";
 /** Höchstens so viele Jahre im Schnitt, mindestens ZM_MIN_JAHRE; jüngstes Jahr höchstens ZM_MAX_ALTER Jahre alt. */
 export const ZM_JAHRE = 5, ZM_MIN_JAHRE = 4, ZM_MAX_ALTER = 2;
@@ -1392,6 +1392,8 @@ export interface FairValueResult {
   reit_cashflow: ReitCashflow | null;
   /** EV/Umsatz für wachsende Verlustbringer (ev_umsatz_kontext_v1), nur Kontext; sonst null. */
   umsatz_kontext: UmsatzKontext | null;
+  /** Schutzregel der Phase „Rückgang“ (rueckgang_schutz_v1); null in anderen Phasen, bei Zyklikern und Finanzwerten. */
+  rueckgang_schutz: RueckgangSchutz | null;
   /** Fair Value ohne Kursanker (fv_ohne_kursanker_v1), nur Kontext; null bei offenem Fair Value oder Rückfall. */
   ohne_kursanker: FvOhneKursanker | null;
 }
@@ -1401,6 +1403,8 @@ export interface FairValueResult {
  *  von 1.332 Titeln mehr als 10 % tiefer, bei 139 mehr als 10 % höher (Messung 13.12.). Hier dieselben Methoden mit ihren
  *  Grundgewichten und den Zusatzfaktoren, die nicht vom Kurs abhängen (Gewinneinbruch beim begründeten KGV), ohne Kursband,
  *  Medianabstand und Deckel. Ändert weder Fair Value noch Urteil. */
+export const RUECKGANG_SCHUTZ_METHOD = "rueckgang_schutz_v1";
+export type RueckgangSchutz = { methode: typeof RUECKGANG_SCHUTZ_METHOD; angewandt: boolean; fv_rueckgang: number | null; fv_ohne: number | null; phase_ohne: string };
 export const FV_OHNE_KURSANKER_METHODE = "fv_ohne_kursanker_v1";
 export type FvOhneKursanker = { methode: typeof FV_OHNE_KURSANKER_METHODE; wert: number; zum_fair_value_pct: number | null; zum_kurs_pct: number | null;
   methoden: string[]; scoreContribution: 0 };
@@ -1596,6 +1600,14 @@ export function fairValue(
   fund: Fund, peerFunds: Fund[] | null = null, preset: Playbook = "quality",
   phase: PhaseResult = analysePhase(fund),
 ): FairValueResult {
+  // Rückgang darf nie anheben (rueckgang_schutz_v1, seit 23.12.2026, P48, Entscheidung des Nutzers): Vergleich mit den Gewichten der
+  // Phase, die ohne die Rückgangsregel gälte. Gilt deren Wert, stammen auch Methoden und Gewichte von dort (nachrechenbar).
+  if (phase.id === "decline" && !phase.gewichtsphase && phase.ohneRueckgang && preset !== "financial" && preset !== "cyclical") {
+    const eigen = fairValue(fund, peerFunds, preset, { ...phase, gewichtsphase: "decline" });
+    const ohne = fairValue(fund, peerFunds, preset, { ...phase, gewichtsphase: phase.ohneRueckgang });
+    const angewandt = eigen.fair_value !== null && ohne.fair_value !== null && eigen.fair_value > ohne.fair_value;
+    return { ...(angewandt ? ohne : eigen), rueckgang_schutz: { methode: RUECKGANG_SCHUTZ_METHOD, angewandt, fv_rueckgang: eigen.fair_value, fv_ohne: ohne.fair_value, phase_ohne: phase.ohneRueckgang } };
+  }
   const dataCheck = fund.valuation_data ?? valuationDataCheck(fund);
   const methods: Record<string, number | null> = {
     justified_pe: justifiedPe(fund, preset),
@@ -1817,6 +1829,7 @@ export function fairValue(
     reit_cashflow: preset === "financial" && istReit(fund) ? reitCashflow(fund, peerFunds) : null,
     // EV/Umsatz für wachsende Verlustbringer (ev_umsatz_kontext_v1, seit 16.12.2026): nur Kontext, scoreContribution 0.
     umsatz_kontext: umsatzKontext(fund, peerFunds, preset),
+    rueckgang_schutz: null,
     ohne_kursanker: usedFallback ? null : fvOhneKursanker(raw, weights, { justified_pe: kgvFaktor(fund) }, fv, price),
     nach_herkunft: Object.fromEntries(
       Object.entries(nachHerkunft).sort((a, b) => b[1] - a[1])
@@ -2368,7 +2381,8 @@ export function szenarioMatrix(
   const blend: Record<string, number | null> = {};
   const upside: Record<string, number | null> = {};
 
-  const phase = analysePhase(fund);
+  // Bei „Rückgang“ gelten in allen Szenarien die Gewichte des Base-Fair-Value (rueckgang_schutz_v1).
+  const phase0 = analysePhase(fund), phase = phase0.id === "decline" ? fairValue(fund, peerFunds, preset, phase0).lifecycle : phase0;
   const weights = phaseWeights(fund, preset, basisGewichte(fund, preset), phase);
   // Seit 17.11.2026: je Szenario dieselben Kernmethoden wie im Base-Fair-Value (core_methods ohne Rückfall), Werte aus
   // method_values. Vorher kamen sie aus `methods` (Anzeige der drei nächsten Methoden); bei vier Kernmethoden fehlte eine

@@ -25,6 +25,17 @@ def klasse_ok(row):
         any(str(q).startswith('https://') for q in row.get('listing_reference_sources') or [])
 
 
+def basis_nachtragen(data, row, today=None):
+    """Aktienbasis fuer den behaltenen Jahresabschluss (seit 23.12.2026, P57). Liefert Yahoo keinen Abschluss, entsteht sie beim
+    Abruf nicht, weil die Berichtswaehrung fehlt; der gespeicherte Abschluss kommt erst danach dazu. Vorhandene Basen bleiben."""
+    if not data.get('share_basis'):
+        m = data.get('market') or {}
+        b = ordinary_basis(row, data.get('annual'), m.get('currency'), m.get('source_url'), today)
+        if b and b['symbol'] == data.get('symbol'):
+            data['share_basis'] = b
+    return data
+
+
 def ordinary_basis(row, annual, quote_currency, quote_source_url, today=None):
     today = today or dt.datetime.now(dt.timezone.utc).date()
     symbol = row.get('listing_symbol') or row.get('ticker')

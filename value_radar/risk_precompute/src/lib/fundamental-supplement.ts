@@ -221,6 +221,20 @@ export function splitEpsOffen(s:Row|null|undefined):string|null{
  if(Number.isFinite(neuer)&&neuer-ende>35*DAY)return null;
  return b.grund;
 }
+/**
+ * Buchwert je Aktie bei mehreren Aktiengattungen (buchwert_gattungen_v1, seit 23.12.2026, P57): Das Eigenkapital gehört allen
+ * Gattungen, Yahoo zählt in shares_out aber oft nur die notierte (Henkel Vz.: 135 € statt 51 € je Aktie). Die Gesamtzahl aller
+ * Gattungen gilt nur mit zweitem Beleg: Der von ROIC gemeldete Buchwert je Aktie desselben Geschäftsjahres liegt höchstens
+ * BUCHWERT_TOLERANZ daneben und näher als bei der notierten Gattung. Sonst bleibt die notierte Zahl: Bei Up-C-Firmen (TKO,
+ * Carvana) gehört das ausgewiesene Eigenkapital nur der notierten Klasse.
+ */
+export const BUCHWERT_METHODE='buchwert_gattungen_v1',BUCHWERT_TOLERANZ=0.15,BUCHWERT_GATTUNG_AB=1.05;
+export function buchwertJeAktie(equity:number,notiert:number,alle:unknown,roic:unknown):{wert:number,alle:boolean}{
+ const eigen=equity/notiert;
+ if(!finite(alle)||alle/notiert<=BUCHWERT_GATTUNG_AB||!finite(roic)||roic<=0||eigen<=0)return {wert:eigen,alle:false};
+ const gesamt=equity/alle,ab=Math.abs(gesamt/roic-1);
+ return ab<=BUCHWERT_TOLERANZ&&ab<Math.abs(eigen/roic-1)?{wert:gesamt,alle:true}:{wert:eigen,alle:false};
+}
 export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  const s=raw.fundamental_supplement;
  f.data_sources=[];
@@ -318,7 +332,16 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  if(finite(fields.ebit))f.operating_margin=fields.ebit/fields.revenue;
  if(finite(fields.net_income))f.profit_margin=fields.net_income/fields.revenue;
  if(finite(fields.equity)&&fields.equity>0&&finite(fields.net_income))f.roe=fields.net_income/fields.equity;
- if(finite(fields.equity)&&finite(f.shares_out)&&f.shares_out>0)f.book_value_ps=fields.equity/f.shares_out;
+ // ROIC-Zeile desselben Geschäftsjahres in der Berichtswährung des Abschlusses: Faktor in die Handelswährung, sonst null.
+ const sameYear=primaryDate!==null&&Math.abs(candidate-primaryDate)<=SAME_PERIOD_DAYS*DAY;
+ const roicWaehrung=before.report_fx?null:before.risk_financial?.currency??null;
+ const roicFx=roicWaehrung===null?null:unitRate(roicWaehrung,f.currency)??(unitRate(roicWaehrung,a.currency)===1?annualScale:null);
+ delete f.buchwert_basis;
+ if(finite(fields.equity)&&finite(f.shares_out)&&f.shares_out>0){
+  const b=buchwertJeAktie(fields.equity,f.shares_out,m?.fields?.implied_shares_out,sameYear&&roicFx!==null&&finite(before.book_value_ps)?before.book_value_ps*roicFx:null);
+  f.book_value_ps=b.wert;
+  if(b.alle){f.buchwert_basis={method:BUCHWERT_METHODE,aktien:m.fields.implied_shares_out,notiert:f.shares_out};f.supplement_status+=' · Buchwert je Aktie auf alle Aktiengattungen bezogen, bestätigt durch ROIC';}
+ }
  if(finite(f.net_debt)&&finite(f.ebitda)&&f.ebitda>0)f.net_debt_ebitda=f.net_debt/f.ebitda;
  applyOperatingLease(f,s,a,fields,annualScale,now);
  if(finite(fields.operating_cashflow)&&finite(fields.capex))f.reported_equity_fcf=fields.operating_cashflow-Math.abs(fields.capex);
@@ -328,7 +351,6 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  // (SEC: kein Wachstum, Versicherer: keine Bruttomarge/EBIT), bleiben aus der ROIC-Zeile derselben Periode erhalten.
  // Vorher fielen sie ersatzlos weg (Hartford: begründetes KGV 203 → 127). Beträge nur bei gleicher Währung (Faktor 1),
  // EBITDA/EBIT nur mit Nettoschulden. Bei neuerem Geschäftsjahr gehören die ROIC-Werte zum Vorjahr und bleiben weg.
- const sameYear=primaryDate!==null&&Math.abs(candidate-primaryDate)<=SAME_PERIOD_DAYS*DAY;
  if(sameYear){
   const kept:string[]=[];
   const keep=(k:string)=>{if(!finite(f[k])&&finite(before[k])){f[k]=before[k];kept.push(k);}};
@@ -336,8 +358,10 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
   // Seit 19.11.2026 auch bei reinem Einheitenfaktor (London: Notierung GBp, Abschluss und ROIC-Beträge GBP, Faktor 100),
   // umgerechnet. Vorher fiel in der Einzelanalyse (GBp) z. B. der freie Cashflow weg, im Screener (GBP) nicht (Tesco).
   const roicScale=unitRate(f.risk_financial?.currency??a.currency,f.currency);
-  if(annualScale===1||(unitScale!==null&&roicScale===unitScale)){
-   const sc=annualScale===1?1:roicScale as number;
+  // Seit 23.12.2026 (P57) auch bei Umrechnung zum EZB-Kurs, wenn ROIC und Abschluss dieselbe Berichtswährung haben. Vorher fielen
+  // freier Cashflow und zum Teil EBIT, EBITDA und Nettoschulden ersatzlos weg.
+  if(annualScale===1||(unitScale!==null&&roicScale===unitScale)||(unitScale===null&&roicFx===annualScale)){
+   const sc=annualScale;
    const keepScaled=(k:string)=>{if(!finite(f[k])&&finite(before[k])){f[k]=before[k]*sc;kept.push(k);}};
    // Seit 06.12.2026: Schulden und Nettoschulden aus ROIC nur, wenn ROIC Schulden > 0 meldet. ROIC setzt fehlende Schulden auf 0,
    // die Nettoschulden waren dann nur −Kasse (21 Titel, z. B. E.ON, Knorr-Bremse). Schuldenfreiheit gilt nur geprüft (schulden.py).

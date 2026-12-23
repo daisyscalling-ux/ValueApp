@@ -1,6 +1,6 @@
 """Dated supplemental observations. No calculated fair values, no credentials in output."""
 import argparse, datetime as dt, json, math, os, pathlib, re, subprocess, sys, time, urllib.request
-from share_basis_rule import ordinary_basis
+from share_basis_rule import ordinary_basis,basis_nachtragen
 from listing_identity import listing_matches,SUFFIXES
 from reference_data import fetch_ecb,fetch_sec_listings
 from queue_policy import order_rows, due, failed as queue_failed, annual_supply_status
@@ -1264,6 +1264,7 @@ def main():
     data['marktreaktion']=index_einrechnen(data['marktreaktion'],eintrag,lgrund,schl or {})
    # Never overwrite a newer retained annual block with an older/missing one.
    data=preserve_annual(data,old)
+   data=basis_nachtragen(data,row)   # Aktienbasis auch fuer den behaltenen Abschluss (P57, 23.12.2026)
    data=eps_halten(data,old)
    data=edinet_einsetzen(data,_edinet_doc())
    data=gewinn_edinet_einsetzen(data,_edinet_doc(),row.get('isin'))

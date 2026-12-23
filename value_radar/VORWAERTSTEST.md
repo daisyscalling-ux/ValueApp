@@ -308,3 +308,7 @@ Einmalgewinne werden auch am bereinigten Ist desselben Geschäftsjahres erkannt 
 ## Neue Kennung bewertung_28_12_2026 (23.12.2026, P54 Paket 4)
 
 Bruttomargen über 100 % bleiben offen (`bruttomarge_pruefung_v1`). Im Probelauf mit den Eingaben vom 23.12., 13:05 UTC, ändert sich 1 Fair Value (EVO.ST 1.520,93 → 1.327,68) und kein Urteil.
+
+## Neue Kennung bewertung_29_12_2026 (23.12.2026, P57)
+
+Buchwert je Aktie über alle Gattungen (`buchwert_gattungen_v1`), ROIC-Beträge bleiben bei Währungsumrechnung erhalten, Aktienbasis für den behaltenen Abschluss nachgetragen. Im Probelauf ändern sich 92 Fair Values und 10 Urteile, deshalb beginnt eine neue Reihe. Begründung: `BEWERTUNG_RECHENWEG.md`.

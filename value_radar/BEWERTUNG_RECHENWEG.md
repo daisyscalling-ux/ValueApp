@@ -3267,3 +3267,61 @@ Das Verhältnis 318 zu 643 Mio. Aktien war am 15.11.2026 ohne Erklärung. Ursach
 
 **Grenzen:** Der Umsatz ist nicht selbst aus EDINET belegt, nur über Gewinn und EPS derselben Zeile. Titel ohne EDINET-Bericht und andere Länder sind nicht geprüft. Die eigene Schätzung rechnet bei den drei Titeln ohne das offene Quartal mit dem ganzen Jahr.
 **Verzerrung:** Die Regel wirkt in beide Richtungen. Hier steigt der Gewinn bei allen drei Titeln, im umgekehrten Fall fiele er.
+
+## Buchwert je Aktie, ROIC-Beträge und Aktienbasis (buchwert_gattungen_v1, P57, 23.12.2026, Entscheidung des Nutzers „alle drei umsetzen“)
+
+**Eigene Fehler:** Drei Fehler lagen in unserer Übernahme des Jahresabschlusses, nicht in den Quellen.
+
+| Fehler | Titel | Korrektur |
+|---|---:|---|
+| Buchwert je Aktie = Eigenkapital der ganzen Firma ÷ Aktien nur der notierten Gattung | 67, davon 17 mit anderem Fair Value | Aktien aller Gattungen, wenn ROIC es bestätigt |
+| Freier Cashflow (ROIC, gleiches Jahr) fiel bei Währungsumrechnung weg | 5 (GSK, UL, VOD, WPP, EXPN.L) | Umrechnung zum selben EZB-Kurs wie der Abschluss |
+| Aktienbasis fehlte, wenn Yahoo keinen neuen Abschluss liefert | 74 | im Export nachgetragen (`basis_nachtragen`) |
+
+**Regel Buchwert je Aktie** (`fundamental-supplement.ts`). Die Aktienzahl aller Gattungen (Yahoo `implied_shares_out`) gilt nur, wenn alles zutrifft, sonst bleibt die notierte Zahl:
+
+| Bedingung | Grenze |
+|---|---|
+| Gesamtzahl über der notierten Zahl | mehr als 5 %; darunter bleibt der Unterschied unkorrigiert |
+| ROIC-Buchwert je Aktie desselben Geschäftsjahres vorhanden, Währung bekannt | Stichtage höchstens 35 Tage auseinander |
+| Buchwert mit allen Gattungen nahe am ROIC-Wert | höchstens 15 % (wie `SHARE_CLASS_TOLERANCE`) und näher als mit der notierten Gattung |
+
+Der zweite Beleg ist nötig, weil bei Up-C-Firmen (TKO, Carvana) das ausgewiesene Eigenkapital nur der notierten Klasse gehört. Kennzeichnung: `buchwert_basis` in der Scannerzeile und ein Hinweis im Datenstand der App. Die Grenzen sind gesetzt, nicht kalibriert.
+
+| Titel | Buchwert je Aktie vorher | jetzt |
+|---|---:|---:|
+| GOOGL | 70,53 | 33,78 |
+| HEN3.DE | 135,33 | 50,62 |
+| VOW3.DE | 913,06 | 375,58 |
+| BRK-B | 511,05 | 337,69 |
+
+**Regel ROIC-Beträge:** Freier Cashflow, Kasse, Schulden, EBITDA und EBIT aus der ROIC-Zeile bleiben auch bei Umrechnung, wenn Geschäftsjahr und Berichtswährung gleich sind. Bei anderer oder unbekannter ROIC-Währung bleiben sie offen.
+
+**Wirkung (Probelauf 23.12.2026, 1.342 Titel, gleiche Eingaben):** 92 Fair Values ändern sich, 15 davon um mehr als 10 %, dazu 10 Urteile. Bei den 74 Titeln mit neuer Aktienbasis liegt die mittlere Änderung (Median, 71 Titel) bei −0,5 %.
+
+| Schritt | Fair Values | über 10 % | Urteile |
+|---|---:|---:|---:|
+| Buchwert und ROIC-Beträge | 20 | 4 | 2 |
+| Aktienbasis | 72 | 11 | 8 |
+
+| Titel | Fair Value vorher | jetzt | Urteil |
+|---|---:|---:|---|
+| GSK | 60,36 | 61,42 | beobachten → kauf (freier Cashflow wieder da, Bewertung nicht mehr offen) |
+| EDV.L | 47,95 | 45,48 | kauf → beobachten |
+| SHELL.AS | 49,93 | 44,22 | beobachten → meiden |
+| YAR.OL | 407,96 | 343,75 | beobachten → meiden |
+| MOWI.OL | 222,50 | 212,57 | beobachten → meiden |
+| SBMO.AS | 38,86 | 36,70 | beobachten → meiden |
+| IAG.L | 4,57 | 4,32 | beobachten → meiden |
+| TOM.OL | 86,03 | 78,29 | beobachten → meiden |
+| ORA.PA | 20,20 | 20,20 | beobachten → meiden (nur über die Vergleichsgruppe beim freien Cashflow) |
+| ZEG.L | 22,50 | offen | meiden → Daten prüfen (Aktienzahl passt nicht zum Abschluss) |
+
+**Prosus (88,80 → 56,06 €):** Im Yahoo-Abschluss fehlt das verwässerte EPS. Für ROIC gibt es keine Freigabe, weil kein Vergleichswert vorliegt. Nach der Regel „nur belegtes EPS“ bleibt es offen, damit fällt die Methode mit dem erwarteten KGV weg. Auch GALD.SW und PAF.L verlieren so ihr EPS, ihr Fair Value ändert sich um höchstens 1,3 %.
+
+**Grenzen:**
+- Yahoo und ROIC grenzen EBITDA teils anders ab. Prosus hat bei Yahoo das 37-fache EBITDA von ROIC (EV/EBITDA 6,7 statt 244), dadurch steigt dort die Bewertungsnote von 30 auf 57. Das ist nicht behoben und steht als P58 auf der offenen Liste (27 Titel).
+- Bei 3 der 74 Titel wird der Abschluss weiter nicht angewandt: BGEO.L und TBCG.L (kein EZB-Kurs für den Lari) und GMAB.CO (Abschluss nicht bestätigt).
+- Die Aktienbasis wirkt erst nach dem nächsten Abruf je Titel in `fundamentals-daily`.
+
+**Verzerrung:** Der alte Buchwert ließ Firmen mit mehreren Gattungen zu billig aussehen (KBV zu niedrig). Die Korrektur senkt ihn bei allen 67 Titeln. Ohne ROIC-Beleg bleibt der alte Wert stehen; solche Titel können weiter zu günstig wirken.

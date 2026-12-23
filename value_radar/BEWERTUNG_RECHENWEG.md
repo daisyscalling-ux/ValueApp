@@ -3400,3 +3400,55 @@ Bei 31 der 43 Titel war der Fair Value genau das Analystenziel, zum Beispiel Neb
 - Der Übergang ist hart: Bekommt eine eigene Methode nur ein kleines Gewicht, erscheint der Fair Value wieder, obwohl das Analystenziel überwiegt (rund 12 Titel, Variante C).
 
 **Verzerrung:** Vorher sahen Firmen mit Verlusten und optimistischen Analysten zu gut aus. Jetzt fehlen gerade diese Firmen häufiger in Auswertungen, die einen Fair Value brauchen.
+
+## Ausreißer begrenzen statt ausblenden (P63, 23.12.2026, vom Nutzer verworfen)
+
+**Befund:** Weit abweichende Methoden verlieren ihr Gewicht. Steigt ihr Wert, zählen sie wieder und ziehen den Fair Value nach unten. Test mit 10 % mehr Gewinn: Bei 98 von 1.282 Titeln fällt der Fair Value um mehr als 1 %, obwohl keine Methode fällt.
+
+**Geprüft:** volles Gewicht mit begrenztem Wert, nie höher als bisher. Das hätte 219 Fair Values um mehr als 10 % gesenkt und bei Micron den bewusst ausgeblendeten Buchwert zurückgeholt (604,27 → 490,59). Ein Beleg für bessere Treffer fehlt. **Die Regel wurde nicht eingeführt, der Befund bleibt eine bekannte Grenze.**
+
+## Letzte vier Quartale statt Jahresabschluss (vier_quartale_v1, P60, 24.12.2026, Entscheidung des Nutzers, Variante D)
+
+**Befund (23.12.2026):** Bei 912 Titeln war der Abschluss 273 bis 363 Tage alt. Der Gewinn der letzten vier Quartale wich bei 587 von 884 Titeln um mehr als 10 % ab, bei 322 um mehr als 25 %.
+
+**Regel** (`vier-quartale.ts`, Auswahl in `evaluation.ts`):
+
+| Punkt | Inhalt |
+|---|---|
+| Umgestellt | Umsatz, EBIT, EBITDA, Gewinn, EPS, operative und Nettomarge, ROE, Nettoschulden/EBITDA. Nur gemeinsam. |
+| Bleibt beim Abschluss | Bilanz, Abschreibungen, freier Cashflow, Wachstum, Mehrjahresreihen |
+| Abgleich | Vorjahresquartale gegen Abschluss: Umsatz ±3 %, EBIT und Gewinn ±5 % (`VQ_ABGLEICH`) |
+| Aktienzahl | Stand des letzten Quartals, belegt durch Abschluss oder aktuelle Aktienzahl (±10 %) |
+| Einmaleffekte | Gewinnänderung über 25 % muss vom EBIT getragen sein; kein Quartal mit negativer EBIT-Marge oder mehr als dem Doppelten des Medians |
+| Zykliker | bleiben beim Jahresabschluss |
+| Gegenlauf | Läuft der Fair Value ab 1 % gegen alle eigenen Methoden, bleibt der Jahresabschluss. Das gilt in beide Richtungen und auch, wenn ein Fair Value erst durch fallende Methoden entstünde. |
+
+Jede Zeile trägt `fv_basis` mit Grundlage, Stichtagen, Veränderungen und Grund. Die App rechnet die Quartale selbst nach. Welche Grundlage gilt, übernimmt sie vom gültigen Scannerstand, damit Eingaben, Szenarien und Fair Value zusammenpassen.
+
+**Der Gegenlauf-Schutz** fängt die Grenze aus P63 ab. Er greift bei 23 Titeln, darunter Arista (228,39 statt 159,59) und Corning (91,81 statt 69,51). ZEAL.CO wäre ohne ihn von „Daten prüfen“ auf „kauf“ gesprungen, obwohl der Gewinn um 52 % fiel.
+
+**Wirkung (Probelauf, Eingaben vom 23.12., gegen den Stand ohne die Änderung):**
+
+| Messgröße | Ergebnis |
+|---|---:|
+| umgestellte Titel | 296 von 1.342 |
+| Fair Value ändert sich um mehr als 5 % / 10 % / 25 % | 162 / 86 / 10 |
+| davon über 10 % höher / tiefer | 75 / 11 |
+| „meiden“ → „beobachten“ / umgekehrt | 15 / 6 |
+| „kauf“ | 46 → 48 (neu 4503.T und 5803.T) |
+| Streuung der eigenen Methoden (Median der umgestellten) | 1,79 → 1,67; enger 180, weiter 84 |
+| Verlässlichkeit besser / schlechter | 32 / 19 |
+| neu offen | 1 (SJM, über geänderte Vergleichsfirmen) |
+
+Größte Änderungen: Dell 216,04 → 419,41 (Gewinn +161 %), 5803.T +53 %, Nvidia 124,63 → 181,99; Verbund −29 %, 9602.T −19 %, Merck KGaA −17 %. Micron bleibt bei 604,27. Bei 72 nicht umgestellten Titeln ändert sich der Fair Value um mehr als 1 %, weil sich Vergleichsfirmen ändern; am stärksten ARM mit −14 %.
+
+**Beleg:** Bei 136 Titeln ohne Zykliker, die den Schutz vor Einmaleffekten bestanden und deren Gewinn sich um mehr als 10 % änderte, lagen die vier Quartale in 66 % der Fälle näher am nächsten Quartalsgewinn als das Geschäftsjahr. Ob der Fair Value dadurch Kurse besser trifft, ist nicht belegt.
+
+**Nicht umgestellt (häufigste Gründe):** keine Quartalszahlen 237; Wert im neuen Quartal fehlt 128; Wert im Vorjahresquartal fehlt 122; Gewinn nicht vom EBIT getragen 103; EBIT passt nicht zum Abschluss 102; Zykliker 83; noch kein neues Quartal 65.
+
+**Grenzen:**
+- EBITDA nutzt die Abschreibungen des Abschlusses und ist bei stark wachsenden Investitionen etwas zu niedrig.
+- Zwischen umgestellten und nicht umgestellten Firmen sind die Zeiträume verschieden, auch in den Peer-Vergleichen.
+- Bei 4507.T und EDP fällt der Fair Value um 16 %, obwohl der Gewinn steigt: Dort fällt mindestens eine eigene Methode. Bei Walmart (+15 %) und Norfolk Southern (+5 %) ist es umgekehrt.
+
+**Verzerrung:** In einer Phase steigender Gewinne hebt die Umstellung mehr Fair Values an, als sie senkt. Der Gegenlauf-Schutz wirkt heute überwiegend nach oben: Bei 20 der 23 Titel bleibt der höhere Wert stehen. Umgestellt sind 32 % der japanischen, 27 % der US- und 13 % der europäischen Titel; viele europäische berichten nur halbjährlich.

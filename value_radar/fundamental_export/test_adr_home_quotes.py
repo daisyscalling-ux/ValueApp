@@ -42,6 +42,6 @@ class Homes(unittest.TestCase):
   self.assertTrue(a.name_matches('GSK plc','GSK plc'));self.assertTrue(a.name_matches('BAE Systems plc','BAE Systems plc'))
   self.assertFalse(a.name_matches('GSK plc','GSL Ltd'));self.assertFalse(a.name_matches('GSK plc',None))
  def test_yahoo_symbols(self):
-  for s,c,y in [('EURONEXT:ASML','NL','ASML.AS'),('HKEX:939','HK','0939.HK'),('NSE:HDFCBANK','IN','HDFCBANK.NS'),('LSE:RR.','GB','RR.L'),('STO:VOLV_B','SE','VOLV-B.ST'),('BMV:AMX/B','MX',None),('EURONEXT:X',None,None),('XYZ:A','US',None)]:
+  for s,c,y in [('EURONEXT:ASML','NL','ASML.AS'),('HKEX:939','HK','0939.HK'),('NSE:HDFCBANK','IN','HDFCBANK.NS'),('LSE:RR.','GB','RR.L'),('STO:VOLV_B','SE','VOLV-B.ST'),('HEL:NDA_FI','FI','NDA-FI.HE'),('STO:NDA_FI','SE','NDA_FI.ST'),('BMV:AMX/B','MX',None),('EURONEXT:X',None,None),('XYZ:A','US',None)]:
    self.assertEqual(a.yahoo_home_symbol(s,c),y,s)
 if __name__=='__main__':unittest.main()

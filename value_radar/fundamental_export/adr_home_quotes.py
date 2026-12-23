@@ -50,7 +50,7 @@ def yahoo_home_symbol(symbol, country=None):
     if ex == 'LSE':
         t = t.rstrip('.')
     if ex in ('STO', 'CPH', 'HEL'):
-        t = re.sub(r'[_ ]([A-Z])$', r'-\1', t)
+        t = re.sub(r'[_ ]([A-Z]|FI)$' if ex == 'HEL' else r'[_ ]([A-Z])$', r'-\1', t)   # HEL:NDA_FI -> NDA-FI.HE (seit 23.12.2026)
     if ex == 'HKEX':
         if not t.isdigit():
             return None

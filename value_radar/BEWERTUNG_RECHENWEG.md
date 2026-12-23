@@ -3452,3 +3452,26 @@ Größte Änderungen: Dell 216,04 → 419,41 (Gewinn +161 %), 5803.T +53 %, Nvid
 - Bei 4507.T und EDP fällt der Fair Value um 16 %, obwohl der Gewinn steigt: Dort fällt mindestens eine eigene Methode. Bei Walmart (+15 %) und Norfolk Southern (+5 %) ist es umgekehrt.
 
 **Verzerrung:** In einer Phase steigender Gewinne hebt die Umstellung mehr Fair Values an, als sie senkt. Der Gegenlauf-Schutz wirkt heute überwiegend nach oben: Bei 20 der 23 Titel bleibt der höhere Wert stehen. Umgestellt sind 32 % der japanischen, 27 % der US- und 13 % der europäischen Titel; viele europäische berichten nur halbjährlich.
+
+## Ein Kurs je Scannerzeile (kurszeit_zeile_v1, P64, 24.12.2026, Fehlerkorrektur)
+
+**Befund (Hinweis des Nutzers, Arista):** Startseite „beobachten“, Einzelanalyse „meiden“, beide mit Fair Value 228,39 USD.
+
+**Ursachen:**
+1. **Fehler im eigenen Code.** Der Scannerlauf holt den Kurs frisch, `applySupplement` ersetzte ihn aber durch den Kurs der Ergänzungsdatei. Der Schutz „älterer Kurs ersetzt nie einen neueren“ prüfte nur den ROIC-Quote-Block der App; den hat der Scanner nicht. In der Zeile stand dann der neue Kurs (231,83 USD), Potenzial und Urteil gehörten zum Vortageskurs (226,30 USD).
+2. **Anzeige.** Die Startseite zeigt den Stand vom Tag der Änderung. Spätere Läufe waren dort nicht zu sehen.
+
+**Regel:** Ohne ROIC-Quote zählt die Kurszeit der Zeile (`price_time`). Fehlt sie, ist sie ungültig oder liegt sie in der Zukunft, gilt das bisherige Verhalten.
+
+**Wirkung (Eingaben des Laufs vom 23.12., 23:36 UTC, Regeln einschließlich P60, 1.342 Titel):**
+
+| Messgröße | vorher | nachher |
+|---|---:|---:|
+| Potenzial passt nicht zum Kurs der Zeile (über 0,2 Punkte) | 749 | 17 |
+| davon über 1 Punkt | 136 | 10 |
+
+Fair Value ändert sich um mehr als 1 % bei 39 Titeln, um mehr als 5 % bei 3 (EXR −6,9 %, JBHT +6,5 %, GLW +5,5 %), weil Plausibilitätsgrenzen am Kurs hängen. Das Urteil wechselt bei 11 Titeln; ADI und NEM.DE fallen von „kauf“ auf „beobachten“. Von den 17 übrigen Titeln zeigen die mit begrenztem Fair Value absichtlich das Potenzial zum Analystenziel (z. B. AMD), beim Rest wirkt die Rundung kleiner Kurse.
+
+**Anzeige:** Die Startseite nennt unter einem Eintrag den Stand des letzten Laufs, wenn Urteil oder Fair Value abweichen (`aktueller_stand_v1`). Die Einzelanalyse nennt das Urteil des Scannerlaufs und dessen Kurs, wenn ihr eigenes anders ausfällt.
+
+**Grenzen:** Die Einzelanalyse nutzt den Kurs beim Öffnen, der Scanner den des Laufs. Liegt ein Titel nahe am Fair Value, kann das Urteil deshalb weiter abweichen: Eine Kursbewegung von 1 % ändert bei 24 von 1.283 Titeln das Vorzeichen des Potenzials, 3 % bei 87. Quellen, die nur einen Kurstag liefern (Tiingo), nutzen weiter das alte Verhalten; im Lauf vom 23.12. betraf das keinen Titel.

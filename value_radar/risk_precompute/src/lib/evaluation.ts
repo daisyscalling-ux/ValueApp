@@ -123,7 +123,7 @@ export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=n
  const {playbook,liveValue}=lauf;
  // Scannerstand nur, wenn auch die Live-Prüfung einen Fair Value zulässt (gesperrte Eingänge bleiben offen).
  const stand=scanner?.stand&&liveValue.fair_value!==null?scanner.stand:null;
- const standHerkunft:StandHerkunft|null=!scannerZeile?null:stand?{quelle:'scanner',zeit:stand.zeit}:{quelle:'live',grund:scanner?.grund??'Live-Prüfung sperrt den Fair Value'};
+ const standHerkunft:StandHerkunft|null=!scannerZeile?null:stand?{quelle:'scanner',zeit:stand.zeit,urteil:stand.kauf_urteil,kurs:stand.price,waehrung:String(scannerZeile.currency??'')}:{quelle:'live',grund:scanner?.grund??'Live-Prüfung sperrt den Fair Value'};
  const nativeValue=stand?fvAusScannerStand(liveValue,stand,stand.einheit,fund.price??null,METHODEN_HERKUNFT):liveValue;
  fund._fv_wert=nativeValue.fair_value;
   const scores = scoreStock(fund as never, peerArg as never, playbook);

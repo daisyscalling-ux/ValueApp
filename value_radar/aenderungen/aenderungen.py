@@ -259,6 +259,20 @@ def vergleichen(stand_alt, stand_neu, fund_lesen, tag):
     return eintraege[:MAX_EINTRAEGE_TAG]
 
 
+def aktuell_nachtragen(liste, stand):
+    """Stand des letzten Laufs je Eintrag (aktueller_stand_v1, seit 24.12.2026, P64). Der Eintrag selbst bleibt der Stand seines
+    Tages. Fehlt der Titel oder weicht die Währung ab, gibt es kein Feld (auch kein altes)."""
+    out = []
+    for e in liste:
+        e = {k: v for k, v in e.items() if k != 'aktuell'}
+        z = stand['zeilen'].get(e.get('symbol'))
+        if z and z.get('currency') == e.get('waehrung') and stand.get('universumStand'):
+            e['aktuell'] = {'stand': stand['universumStand'], 'kurs': z.get('price') if _zahl(z.get('price')) else None,
+                            'fair_value': z.get('fair_value') if _zahl(z.get('fair_value')) else None, 'urteil': z.get('kauf_urteil')}
+        out.append(e)
+    return out
+
+
 def lauf(daten, jetzt=None, commit=None):
     jetzt = jetzt or dt.datetime.now(UTC)
     daten = Path(daten)
@@ -281,6 +295,7 @@ def lauf(daten, jetzt=None, commit=None):
         neue = vergleichen(alt, neu, lambda s: _lies(daten / 'fundamentals' / _datei(s)), tag)
     grenze = (jetzt.date() - dt.timedelta(days=FENSTER_TAGE)).isoformat()
     liste = neue + [e for e in liste if e['tag'] > grenze and not (e['tag'] == tag and any(n['symbol'] == e['symbol'] for n in neue))]
+    liste = aktuell_nachtragen(liste, neu)
     ergebnis = {'schema': 1, 'method': METHOD, 'generatedAt': jetzt.isoformat(), 'scoreContribution': 0,
                 'vergleich': {'vorher': (alt or {}).get('universumStand'), 'nachher': neu['universumStand']},
                 'schwellen': {'fair_value_rel': SCHWELLE_REL, 'target_12m_rel': SCHWELLE_REL, 'composite_punkte': SCHWELLE_PUNKTE, 'quantum_punkte': SCHWELLE_PUNKTE},

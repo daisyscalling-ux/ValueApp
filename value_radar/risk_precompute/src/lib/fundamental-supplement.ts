@@ -274,7 +274,10 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  if(quoteScale!==null&&age(m.quote_at,now,4*DAY)){
   // Prefer the quote with the verifiable newer observation timestamp.
   const quote=latestRows(raw.quote)[0];
-  const primaryTime=quote ? period(quote) : null;
+  // kurszeit_zeile_v1 (P64, 24.12.2026): Der Scanner hat keinen ROIC-Quote-Block, aber die Kurszeit der Zeile (price_time).
+  // Ohne sie ersetzte der ältere Kurs der Ergänzungsdatei den frischen Kurs des Laufs; Kurs und Potenzial passten nicht zusammen.
+  const zeilenzeit=typeof f.price_time==='string'?Date.parse(f.price_time):NaN;
+  const primaryTime=quote ? period(quote) : Number.isFinite(zeilenzeit)&&zeilenzeit<=now ? zeilenzeit : null;
   // Seit 19.11.2026: Weichen der bisherige Kurs (ROIC) und der Kurs der Ergänzungsdatei um mehr als PRICE_CONFLICT_FACTOR ab
   // (Keyence: ROIC 14.690 nach dem Split, Yahoo 73.610 davor), werden Kurs, Band, Aktienzahl und Analystenziel nicht gemischt;
   // die Bewertung bleibt gesperrt (valuationDataCheck), bis beide Quellen übereinstimmen. Vorher nahm der Screener ohne

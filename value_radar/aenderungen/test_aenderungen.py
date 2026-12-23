@@ -169,6 +169,18 @@ class Lauf(unittest.TestCase):
         s = A._schutz({'fv_korrektur_schutz': ks(False, v2('x', None)), 'fv_zyklus_mitte': {'angewandt': False, 'geschuetzt': True}})
         self.assertEqual(s, {'korrektur': {'geschuetzt': False, 'anteil': None, 'faktor': None, 'fv_ohne': 503.99, 'finanz': False}, 'zyklus': None})
 
+    def test_aktueller_stand_je_eintrag(self):
+        stand = {'universumStand': '2026-12-23 23:36 UTC', 'zeilen': {'NYSE:ANET': {'currency': 'USD', 'price': 231.83, 'fair_value': 235.28, 'kauf_urteil': 'beobachten'},
+                                                                      'NYSE:X': {'currency': 'EUR', 'price': 1, 'fair_value': None, 'kauf_urteil': 'Daten prüfen'}}}
+        alt = {'symbol': 'NYSE:ANET', 'waehrung': 'USD', 'kurs': 226.3, 'aktuell': {'kurs': 1}}
+        e = A.aktuell_nachtragen([alt, {'symbol': 'NYSE:X', 'waehrung': 'USD', 'aktuell': {'kurs': 1}}, {'symbol': 'NYSE:WEG', 'waehrung': 'USD', 'aktuell': {'kurs': 1}},
+                                  {'symbol': 'NYSE:X', 'waehrung': 'EUR'}], stand)
+        self.assertEqual(e[0]['aktuell'], {'stand': '2026-12-23 23:36 UTC', 'kurs': 231.83, 'fair_value': 235.28, 'urteil': 'beobachten'})
+        self.assertEqual((e[0]['kurs'], alt['aktuell']), (226.3, {'kurs': 1}), 'Eintrag und Eingabe unverändert')
+        self.assertNotIn('aktuell', e[1], 'andere Währung')
+        self.assertNotIn('aktuell', e[2], 'Titel fehlt im Lauf')
+        self.assertIsNone(e[3]['aktuell']['fair_value'])
+
     def test_ohne_universum(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(A.lauf(Path(tmp)), 1)

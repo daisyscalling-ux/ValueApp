@@ -52,7 +52,7 @@ export interface ScannerStand {
   /** Schutzregeln des Scannerlaufs (Beträge in Scanner-Einheit); fehlendes Feld: ältere Zeile, dann gilt die Live-Anzeige. */
   schutz: {fv_zyklus_mitte?: Row | null; fv_korrektur_schutz?: Row | null; fv_rueckgang_schutz?: Row | null};
 }
-export type StandHerkunft = {quelle: 'scanner'; zeit: string} | {quelle: 'live'; grund: string};
+export type StandHerkunft = {quelle: 'scanner'; zeit: string; urteil?: string; kurs?: number; waehrung?: string} | {quelle: 'live'; grund: string};
 
 const zahl = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const positiv = (v: unknown): v is number => zahl(v) && v > 0;

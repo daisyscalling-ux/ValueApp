@@ -3368,3 +3368,35 @@ B lässt die Mischung bestehen. C passt nicht zur Margenreihe von ROIC. Bei A gr
 - Fällt EV/EBITDA weg, weil das operative EBITDA negativ oder sehr klein ist, bleibt mitunter nur das Analystenziel: Nebius 47,31 → 218,27, SoftBank 4.598 → 6.691. Beide stehen auf „meiden“. Das betrifft schon vorher 41 Titel und wird als P59 behandelt.
 
 **Verzerrung:** Yahoo ließ Firmen mit hohen Beteiligungserträgen zu günstig aussehen. Mit ROIC ist es umgekehrt: Der Unternehmenswert enthält die Beteiligungen, das EBITDA nicht mehr. Holdings wie Prosus oder Mitsubishi wirken bei EV/EBITDA deshalb eher zu teuer.
+
+## Fair Value offen ohne eigene Methode (fv_nur_analyst_v1, P59, 23.12.2026, Entscheidung des Nutzers)
+
+**Befund (1.342 Titel, Stand nach P58):** Bei 43 Titeln zählt im Fair Value keine eigene Methode, nur das Analystenziel.
+
+| Ursache | Titel |
+|---|---:|
+| keine eigene Methode liefert einen Wert (meist Verlust) | 21 |
+| eigene Werte zu weit vom Kurs oder voneinander entfernt, Gewicht 0 | 22 |
+
+Bei 31 der 43 Titel war der Fair Value genau das Analystenziel, zum Beispiel Nebius mit 218,27 USD (+135 %). Bei 12 lag er darunter: Dort begrenzt eine Schutzregel (Zyklusmitte oder Korrektur-Schutz) den Wert auf das Ergebnis der Vergleichsrechnung (4004.T, AAL, ALLFG.AS, BA, BE, CRL, DHER.DE, ECHO, LITE, MCHP, TTWO, WYNN).
+
+**Regel** (`fairValue` in `valuation.ts`): Zählt keine eigene Methode, bleiben Fair Value, Einstieg, 12M-Ziel und Quantum offen. Das Urteil lautet „Daten prüfen“ und nennt die Ursache. Das Analystenziel bleibt als Einzelwert sichtbar. Dieselbe Regel galt schon bei verkauften Sparten (P50).
+
+**Reihenfolge:** Die Vergleichsläufe der Schutzregeln (Rückgang, Zyklusmitte, Korrektur) und die Szenarien Bär und Bulle rechnen ohne die Regel; sie gilt nur für das Endergebnis. Sonst blieben vier Titel zu Unrecht offen, bei denen im gewählten Lauf EV/EBITDA zählt (GIS, KER.PA, 6723.T, UHR.SW).
+
+**Varianten:**
+
+| Variante | Titel ohne Fair Value | Bewertung |
+|---|---:|---|
+| **A: offen ohne eigene Methode (gewählt)** | 43 | gleiche Regel wie P50 |
+| B: nur „kauf“ sperren | 0 | ein Titel betroffen (ZEAL.CO), der fremde Wert bliebe stehen |
+| C: offen, wenn eigene Methoden unter einem Drittel tragen | rund 55 | Grenze gesetzt, nicht gemessen |
+
+**Wirkung (Probelauf):** 43 Fair Values offen, bei keinem anderen Titel ändert sich ein Feld. Urteile: 37 „meiden“, 5 „beobachten“ und 1 „kauf“ (ZEAL.CO) werden „Daten prüfen“. Das Firmenprofil ändert sich nicht. Insgesamt sind 60 Fair Values offen (vorher 17).
+
+**Grenzen:**
+- Bei den 37 Titeln entfällt die Warnung „meiden“. „Daten prüfen“ ist kein besseres Urteil, sondern keines.
+- Bei 8 Titeln entfallen Value-Trap-Hinweise, die sich auf den Fair Value stützen („günstig, aber fallender Kurs“).
+- Der Übergang ist hart: Bekommt eine eigene Methode nur ein kleines Gewicht, erscheint der Fair Value wieder, obwohl das Analystenziel überwiegt (rund 12 Titel, Variante C).
+
+**Verzerrung:** Vorher sahen Firmen mit Verlusten und optimistischen Analysten zu gut aus. Jetzt fehlen gerade diese Firmen häufiger in Auswertungen, die einen Fair Value brauchen.

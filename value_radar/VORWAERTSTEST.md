@@ -316,3 +316,7 @@ Buchwert je Aktie über alle Gattungen (`buchwert_gattungen_v1`), ROIC-Beträge 
 ## Neue Kennung bewertung_30_12_2026 (23.12.2026, P58)
 
 EBITDA einheitlich von ROIC (`ebitda_roic_v1`). Im Probelauf ändern sich 641 Fair Values und 18 Urteile, deshalb beginnt eine neue Reihe. Begründung: `BEWERTUNG_RECHENWEG.md`.
+
+## Neue Kennung bewertung_31_12_2026 (23.12.2026, P59)
+
+Trägt keine eigene Methode, bleibt der Fair Value offen (`fv_nur_analyst_v1`). Im Probelauf verlieren 43 Titel ihren Fair Value und damit ihr Urteil, alle anderen bleiben unverändert. Wegen der anderen Zusammensetzung beginnt eine neue Reihe. Begründung: `BEWERTUNG_RECHENWEG.md`.

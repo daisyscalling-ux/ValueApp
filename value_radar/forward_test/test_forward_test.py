@@ -165,7 +165,7 @@ class Schlusskurs(unittest.TestCase):
 
     def test_schema_1_ist_immer_vorversion(self):
         self.assertEqual(ft.kohorte_von({'schema': 1, 'kohorte': 'aktuell'}), 'vorversion')
-        self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'aktuell', 'stand': '2026-12-30 05:00 UTC'}), 'aktuell')
+        self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'aktuell', 'stand': '2026-12-31 05:00 UTC'}), 'aktuell')
         alt = ft.schnappschuss(universum('2026-11-19 13:04 UTC', {}, [zeile('NYSE:A', 100, 80, 120)]), 'x', 'aktuell')
         alt['schema'] = 1
         for k, v in alt['kurse'].items():
@@ -194,7 +194,7 @@ class FairValueRegeln(unittest.TestCase):
         markt = {f'NYSE:M{i}': 110 for i in range(25)}
         alt0 = ft.schnappschuss(universum('2026-11-28 05:00 UTC', {}, [a]), 'x', 'aktuell')
         neu0 = ft.schnappschuss(universum('2026-11-30 05:00 UTC', {}, [a]), 'x', 'aktuell')
-        alt1 = ft.schnappschuss(universum('2026-12-30 05:00 UTC', markt, [zeile('NYSE:A', 125, 80, 120)]), 'x', 'aktuell')
+        alt1 = ft.schnappschuss(universum('2026-12-31 05:00 UTC', markt, [zeile('NYSE:A', 125, 80, 120)]), 'x', 'aktuell')
         neu1 = ft.schnappschuss(universum('2026-12-31 05:00 UTC', markt, [zeile('NYSE:A', 125, 80, 120)]), 'x', 'aktuell')
         erg = ft.auswerten([alt0, neu0, alt1, neu1], jetzt=dt.datetime(2027, 1, 15, tzinfo=dt.timezone.utc), splits_von=lambda s: [])
         k = sorted((z['kohorte'], z['zeitraum'], z['n']) for z in erg['ergebnisse'])
@@ -254,7 +254,9 @@ class RegelKennung(unittest.TestCase):
         s13 = ft.schnappschuss(universum('2026-12-24 02:00 UTC', {}, [dict(zeile('NYSE:A', 100, 80, 120), fv_regeln='bewertung_29_12_2026')]), 'x', 'aktuell')
         self.assertEqual(ft.kohorte_von(s13), 'aktuell_vor_30_12_2026', 'P57')
         s14 = ft.schnappschuss(universum('2026-12-24 02:00 UTC', {}, [dict(zeile('NYSE:A', 100, 80, 120), fv_regeln='bewertung_30_12_2026')]), 'x', 'aktuell')
-        self.assertEqual(ft.kohorte_von(s14), 'aktuell', 'P58')
+        self.assertEqual(ft.kohorte_von(s14), 'aktuell_vor_31_12_2026', 'P58')
+        s15 = ft.schnappschuss(universum('2026-12-24 03:00 UTC', {}, [dict(zeile('NYSE:A', 100, 80, 120), fv_regeln='bewertung_31_12_2026')]), 'x', 'aktuell')
+        self.assertEqual(ft.kohorte_von(s15), 'aktuell', 'P59')
         s3 = ft.schnappschuss(universum('2026-12-16 00:30 UTC', {}, [dict(zeile('NYSE:A', 100, 80, 120), fv_regeln='bewertung_14_12_2026')]), 'x', 'aktuell')
         self.assertEqual(ft.kohorte_von(s3), 'aktuell_vor_15_12_2026', 'Lauf vor dem Merge bleibt trotz spaeterer Zeit in seiner Reihe')
         r = zeile('NYSE:A', 100, 80, 120)
@@ -269,7 +271,7 @@ class RegelKennung(unittest.TestCase):
         a, markt = zeile('NYSE:A', 100, 80, 120), {f'NYSE:M{i}': 110 for i in range(25)}
         st = [ft.schnappschuss(universum(t, {}, [a]), 'x', 'aktuell') for t in ('2026-11-28 05:00 UTC', '2026-12-01 05:00 UTC', '2026-12-16 05:00 UTC')]
         en = [ft.schnappschuss(universum(t, markt, [zeile('NYSE:A', 125, 80, 120)]), 'x', 'aktuell')
-              for t in ('2026-12-30 05:00 UTC', '2027-01-02 05:00 UTC', '2027-01-17 05:00 UTC')]
+              for t in ('2026-12-31 05:00 UTC', '2027-01-02 05:00 UTC', '2027-01-17 05:00 UTC')]
         erg = ft.auswerten(st + en, jetzt=dt.datetime(2027, 2, 1, tzinfo=dt.timezone.utc), splits_von=lambda s: [])
         k = sorted((z['kohorte'], z['zeitraum'], z['n']) for z in erg['ergebnisse'])
         self.assertEqual(k, [('aktuell_vor_14_12_2026', '1M', 1), ('aktuell_vor_20_12_2026', '1M', 1), ('aktuell_vor_29_11_2026', '1M', 1)])
@@ -281,7 +283,7 @@ class RegelKennung(unittest.TestCase):
     def test_gemischte_kohorten_im_index_nur_wenn_vorhanden(self):
         with tempfile.TemporaryDirectory() as d:
             ordner = Path(d)
-            for t, k in (('2026-12-18 02:47 UTC', 'bewertung_15_12_2026'), ('2026-12-30 02:47 UTC', 'bewertung_30_12_2026')):
+            for t, k in (('2026-12-18 02:47 UTC', 'bewertung_15_12_2026'), ('2026-12-31 02:47 UTC', 'bewertung_31_12_2026')):
                 ft.speichern(ft.schnappschuss(universum(t, {}, [dict(zeile('NYSE:A', 100, 80, 120), fv_regeln=k)]), 'x', 'aktuell'), ordner / 'staende')
             doc = ft.index_schreiben(ordner, splits_von=lambda s: [])
             self.assertEqual([x['kohorte'] for x in doc['staende']], ['aktuell_vor_20_12_2026', 'aktuell'])

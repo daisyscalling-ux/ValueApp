@@ -3,7 +3,7 @@
  "method": "kursband_treffer_v1",
  "band_methode": "kursband_unsicherheit_v1",
  "scoreContribution": 0,
- "ausgewertet": "2026-12-23T16:56:09+00:00",
+ "ausgewertet": "2026-12-23T17:06:34+00:00",
  "hinweis": "Kontext (P39): Wie oft lag der Kurs im Kursband der App? Kein Kauf- oder Verkaufssignal, kein Score-Beitrag.",
  "regeln": {
   "z68": 1.0,
@@ -226,8 +226,8 @@
   {
    "kohorte": "archiv",
    "zeitraum": "1M",
-   "n": 3496,
-   "titel": 1316,
+   "n": 3502,
+   "titel": 1318,
    "starttage": 3,
    "anteil_68": 0.761,
    "anteil_90": 0.949,
@@ -241,9 +241,9 @@
    },
    "je_region": {
     "Europa ohne GB": {
-     "n": 1389,
+     "n": 1395,
      "anteil_68": 0.744,
-     "anteil_90": 0.945
+     "anteil_90": 0.946
     },
     "Grossbritannien": {
      "n": 339,
@@ -268,7 +268,7 @@
     "Kurshistorie älter als 7 Tage": 3,
     "Schwankung außerhalb des gültigen Bereichs": 3,
     "Kein Schlusskurs": 451,
-    "ISIN verschieden": 9
+    "ISIN verschieden": 3
    }
   }
  ]

@@ -1,5 +1,5 @@
 import datetime as dt,unittest
-from share_basis_rule import ordinary_basis
+from share_basis_rule import ordinary_basis,basis_nachtragen
 D=dt.date(2026,11,10);Y='https://finance.yahoo.com/quote/X/'
 class ShareBasisRule(unittest.TestCase):
  def row(self,**k):return {'listing_symbol':'OTC:KYCCF','ticker':'KYCCF','isin':'JP3236200006','security_type':'stock','share_class':None,**k}
@@ -20,4 +20,16 @@ class GepruefteKlasse(unittest.TestCase):
  def test_ungeprueft_oder_andere_art_offen(self):
   for k in ({'listing_reference_status':None},{'listing_reference_status':'expired'},{'listing_reference_sources':[]},{'share_class':'Vorzug'},{'share_class':'Partizipationsschein'},{'security_type':'dr'}):
    self.assertIsNone(self.basis(**k),k)
+class Nachtragen(unittest.TestCase):
+ # P57 (23.12.2026): Yahoo ohne Abschluss, der behaltene Block kommt erst danach dazu.
+ R={'listing_symbol':'LSE:DGE','ticker':'DGE.L','isin':'GB0002374006','security_type':'stock','share_class':None}
+ def data(self,**k):return {'symbol':'LSE:DGE','market':{'currency':'GBp','source_url':Y},'annual':{'currency':'USD'},'share_basis':None,**k}
+ def test_behaltener_abschluss_bekommt_basis(self):
+  b=basis_nachtragen(self.data(),self.R,D)['share_basis'];self.assertEqual((b['report_currency'],b['quote_currency'],b['method']),('USD','GBp','rule_ordinary_share_isin_v1'))
+ def test_vorhandene_basis_bleibt(self):
+  alt={'symbol':'LSE:DGE','kind':'ADR'};self.assertIs(basis_nachtragen(self.data(share_basis=alt),self.R,D)['share_basis'],alt)
+ def test_sonst_offen(self):
+  for d,r in ((self.data(annual=None),self.R),(self.data(market=None),self.R),(self.data(annual={'currency':'GBP'}),self.R),(self.data(symbol='LSE:XXX'),self.R),
+              (self.data(),{**self.R,'security_type':'dr'}),(self.data(),{**self.R,'isin':'US25243Q2057'}),(self.data(),{**self.R,'share_class':'Vorzug'})):
+   self.assertIsNone(basis_nachtragen(d,r,D)['share_basis'],(d,r))
 if __name__=='__main__':unittest.main()

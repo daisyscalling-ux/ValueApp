@@ -1,5 +1,6 @@
 name: aenderungen
 # Größere Änderungen im Universum für die Startseite der App (universe_changes_v1, value_radar/aenderungen, seit 25.11.2026).
+# Seit 24.12.2026 zusätzlich die Plausibilitätsprüfung (Ausfälle und auffällige Titel, plausibilitaet_v1, value_radar/plausibilitaet, P62).
 # Läuft nach jedem precompute-3tage und manuell; vergleicht mit dem letzten Stand und hält 7 Tage vor.
 on:
   workflow_run:
@@ -7,7 +8,7 @@ on:
     types: [completed]
   workflow_dispatch: {}
   pull_request:
-    paths: ['.github/workflows/aenderungen.yml', 'value_radar/aenderungen/**']
+    paths: ['.github/workflows/aenderungen.yml', 'value_radar/aenderungen/**', 'value_radar/plausibilitaet/**']
 concurrency:
   group: aenderungen
   cancel-in-progress: false
@@ -26,10 +27,14 @@ jobs:
         with:
           python-version: '3.12'
       - name: Tests
-        run: python -m unittest -v value_radar/aenderungen/test_aenderungen.py
+        run: python -m unittest -v value_radar/aenderungen/test_aenderungen.py value_radar/plausibilitaet/test_plausibilitaet.py
       - name: Änderungen bestimmen
         if: github.event_name != 'pull_request'
         run: python value_radar/aenderungen/aenderungen.py value_radar/daten
+      # Nur Messung. Ein Fehler hier hält die Änderungsliste nicht auf.
+      - name: Plausibilität prüfen
+        if: github.event_name != 'pull_request'
+        run: python value_radar/plausibilitaet/plausibilitaet.py value_radar/daten || echo "::warning::Plausibilitätsprüfung fehlgeschlagen"
       - name: Speichern
         if: github.event_name != 'pull_request'
         shell: bash
@@ -37,6 +42,7 @@ jobs:
           git config user.name "value-radar-bot"
           git config user.email "bot@value-radar"
           git add value_radar/daten/cf_aenderungen.json value_radar/daten/aenderungen
+          if test -s value_radar/daten/cf_plausibilitaet.json; then git add value_radar/daten/cf_plausibilitaet.json value_radar/daten/plausibilitaet; fi
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Änderungen im Universum [skip ci]"
           for attempt in 1 2 3 4; do

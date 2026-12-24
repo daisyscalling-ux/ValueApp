@@ -1,0 +1,180 @@
+"""Chancen und Risiken je Aktie (chancen_risiken_v1, seit 24.12.2026).
+
+Kuratierte Ideen (ideen.json) werden mit den Titeln des Universums verbunden. Zu jeder Idee kommen Schlagzeilen aus dem
+Nachrichtenarchiv (news_trends_v1), die zu genau dieser Notierung gehören, die Firma nennen und zum Thema der Idee passen.
+Regelbasiert, ohne KI-Abruf. Ob eine Schlagzeile für die Chance oder das Risiko spricht, wird nicht bewertet.
+Kein Ergebnis fließt in Fair Value, Score oder Urteil (scoreContribution 0). Doku: value_radar/CHANCEN_RISIKEN.md
+"""
+import datetime as dt
+import json
+import re
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'nachrichten_trends'))
+import trends as nt  # noqa: E402  Archiv, Routine-Filter und Namenskern: eine Quelle der Regeln
+
+METHOD = 'chancen_risiken_v1'
+FENSTER_TAGE = 30          # Schlagzeilen der letzten 30 Tage
+MAX_NACHRICHTEN = 3        # je Titel und Idee
+ARCHIV_MAX_ALTER_STUNDEN = 72   # älteres Archiv: Ideen bleiben, Schlagzeilen bleiben offen
+STAERKEN = ('stark', 'teilweise')
+TEXTFELDER = ('titel', 'these', 'chance', 'risiko')
+
+# Kürzel gelten nur in Großbuchstaben („AI“, nicht „ai“ in anderen Wörtern; „IT“, nicht „it“).
+GROSS = ('AI', 'SiC', 'GaN', 'CAD', 'EDA', 'DX', 'RAN', 'SAF', 'IPO', 'ACA', 'EV', 'IRA', 'STB', 'FAA', 'EPA', 'MRO', 'NATO', 'OCC', 'NAV', 'AUM', 'ITA', 'TAP',
+         'PRT', 'RNG', 'CLO', 'CDN', 'PMI', 'VBP', 'ADC', 'LOE', 'MFN', 'WTP', 'SOC', 'API', 'TIM', 'CMA', 'CMS', 'SMR', 'PSC')
+GROSS_RE = re.compile(r'(?<![\w\\])(' + '|'.join(GROSS) + r')(?!\w)')
+
+# Kauftipps, Aktienvergleiche und reine Kursmeldungen sagen nichts über das Thema und wären ein verstecktes Signal.
+TIPP = re.compile(r"\b(?:contrasting\b|stocks? to (?:buy|sell|watch|own|avoid)|should (?:you|investors|i) (?:buy|sell)|(?:better|best|top|smarter)\b.{0,30}\b(?:buy|stocks?|pick)|a (?:strong )?(?:buy|sell)\b|buy,? sell,? or hold|"
+                  r"(?:over|under)valued|price target|time to (?:buy|sell)|if you(?:'d|’d)? invest|worth buying|millionaire|\d+ (?:reasons|stocks|things)|"
+                  r"shares? (?:edges?|gap|trading|cross|pass)|(?:edges?|moves?|ticks?) (?:higher|lower|up|down)|seasonal returns|gf value|fair value|here's (?:what|how|why)|\$[\d,]+ (?:invested|investment))"
+                  r"|\b(?:buy|sell|hold|neutral|overweight|underweight|outperform)\W{1,2}?(?:rating|points?)\b|\b(?:up|down)grade[sd]?\b|\b(?:cuts?|raises?|lowers?|maintains?) (?:price )?target|\btranscript\b"
+                  r"|\bvaluations?\b|\bmispric|\bdeep value\b|\bprice i'd pay\b|[-:–]\s*(?:strong )?(?:buy|sell|hold)\s*$|\btime to invest\b"
+                  r"|\bvs\b|\(LSE:[A-Z0-9.]+\)", re.I)
+GENERISCH = {'compagnie', 'koninklijke', 'cie', 'financiere', 'banco', 'banca', 'bank', 'international', 'general', 'generale', 'united', 'first', 'national', 'american', 'societe',
+             'industria', 'deutsche', 'royal', 'japan', 'new', 'and', 'of', 'de', 'der', 'des', 'du', 'la', 'le', 'les', 'st', 'class', 'gold', 'global', 'capital', 'energy', 'standard', 'public', 'service'}
+# Gebräuchliche Namen, die nicht im Firmennamen stehen.
+RUFNAMEN = {'NASDAQ:GOOGL': ('Google',), 'NASDAQ:GOOG': ('Google',), 'NASDAQ:META': ('Facebook', 'Instagram'), 'SIX:CFR': ('Richemont', 'Cartier'), 'EURONEXT:MC': ('LVMH',),
+            'BME:ITX': ('Inditex', 'Zara'), 'EURONEXT:ML': ('Michelin',), 'BME:IAG': ('IAG',), 'LSE:IAG': ('IAG', 'British Airways'), 'NYSE:SKYD': ('Paramount',), 'TSE:9983': ('Uniqlo',)}
+# Schlagzeilen, die eine andere Firma oder ein anderes Wort meinen.
+ANDERE = {'TSE:9984': r'SoftBank Corp\b', 'TSE:9434': r'SoftBank Group', 'NYSE:TGT': r'Targets?\s+(?:Area|Price|Date|\$)|(?:Price|Drill|New)\s+Target'}
+
+
+def suchmuster(text):
+    return re.compile(r'\b(?:' + GROSS_RE.sub(lambda m: f'(?-i:{m[1]})', text) + r')(?:s|es)?\b', re.I)
+
+
+def namensmuster(listing, name):
+    """Wörter, an denen die Firma in einer Schlagzeile erkannt wird (Kern des Namens, Kürzel in Großbuchstaben, Rufnamen)."""
+    woerter = [w for w in re.findall(r"[^\W_][\w'\-]+", name or '') if w.casefold() not in nt.FUELLWOERTER][:3]
+    teile = []   # Groß-/Kleinschreibung zählt: „Target“, nicht „target“; durchgehend groß („NVIDIA“) ist erlaubt
+    for w in woerter:
+        if w.casefold() in GENERISCH:
+            continue
+        teile += [re.escape(w)] if len(w) <= 3 else [re.escape(w), re.escape(w.upper()), re.escape(w[:1].upper() + w[1:].lower())]
+    kuerzel = listing.split(':')[-1]
+    if re.fullmatch(r'[A-Z]{3,5}', kuerzel):
+        teile.append(kuerzel)
+    teile += [re.escape(r) for r in RUFNAMEN.get(listing, ())]
+    return re.compile(r'\b(?:' + '|'.join(teile) + r")(?:'s|’s)?(?!\w)") if teile else None
+
+
+def pruefe_ideen(roh):
+    """Prüft die kuratierte Datei. Ein Fehler bricht ab: lieber keine neue Datei als eine einseitige Idee."""
+    fehler = []
+    if roh.get('schema') != 1 or roh.get('scoreContribution') != 0 or not roh.get('kennzeichnung'):
+        fehler.append('Kopf ungültig')
+    for f in ('reviewed_on', 'review_expires'):
+        try:
+            dt.date.fromisoformat(str(roh.get(f)))
+        except ValueError:
+            fehler.append(f'{f} fehlt')
+    for i, t in roh.get('ideen', {}).items():
+        for f in TEXTFELDER:
+            if not isinstance(t.get(f), str) or len(t[f].strip()) < 5:
+                fehler.append(f'{i}: {f} fehlt')
+        if not t.get('signale'):
+            fehler.append(f'{i}: signale fehlt')
+        try:
+            if suchmuster(t.get('suche') or '').search('') or not t.get('suche') or suchmuster(t['suche']).search('qqqq zzzz'):
+                fehler.append(f'{i}: suche fehlt oder trifft alles')
+        except re.error as e:
+            fehler.append(f'{i}: suche ungültig ({e})')
+    for k, t in roh.get('titel', {}).items():
+        ids = [z[0] for z in t.get('ideen', [])]
+        if not ids or len(ids) != len(set(ids)):
+            fehler.append(f'{k}: keine oder doppelte Idee')
+        for z in t.get('ideen', []):
+            if z[0] not in roh['ideen'] or z[1] not in STAERKEN or z[2:] not in ([], ['umgekehrt']):
+                fehler.append(f'{k}: Zuordnung ungültig {z}')
+    return fehler
+
+
+def nachrichten(zeilen, listing, name, muster, jetzt):
+    """Schlagzeilen einer Notierung zu einer Idee: nennt die Firma, passt zum Thema, keine Routine- oder Tippmeldung."""
+    firma = namensmuster(listing, name)
+    if firma is None:
+        return []
+    andere = re.compile(ANDERE[listing]) if listing in ANDERE else None
+    out, gesehen = [], set()
+    for z in sorted(zeilen, key=lambda z: (z['publishedAt'], z['title']), reverse=True):
+        t = nt.zeit(z.get('publishedAt'))
+        titel = z.get('title') or ''
+        if z.get('symbol') != listing or not t or t > jetzt or t < jetzt - dt.timedelta(days=FENSTER_TAGE):
+            continue
+        if not str(z.get('url', '')).startswith('https://') or nt.ist_routine(titel) or TIPP.search(titel) or not firma.search(titel):
+            continue
+        if andere and andere.search(titel):
+            continue
+        # „…, UBS says“: Hier spricht die Bank als Analyst über andere, nicht über sich selbst.
+        if re.search(firma.pattern + r'\s+(?:says?|sees?|analysts?)(?:\s+\S+)?\s*$', titel):
+            continue
+        # Der eigene Name zählt nicht als Thema („Gold“ in einem Firmennamen).
+        if not muster.search(firma.sub('·', titel)):
+            continue
+        kern = re.sub(r'\W+', ' ', titel).casefold().strip()[:60]
+        if kern in gesehen:
+            continue
+        gesehen.add(kern)
+        out.append({k: z[k] for k in ('title', 'url', 'publisher', 'publishedAt')})
+        if len(out) == MAX_NACHRICHTEN:
+            break
+    return out
+
+
+def baue(roh, universum, zeilen, archiv_stand, jetzt):
+    fehler = pruefe_ideen(roh)
+    if fehler:
+        raise SystemExit('Ideen ungültig: ' + '; '.join(fehler[:10]))
+    alt = archiv_stand is None or jetzt - archiv_stand > dt.timedelta(hours=ARCHIV_MAX_ALTER_STUNDEN)
+    je_titel = defaultdict(list)
+    for z in zeilen:
+        if z.get('art') == 'u' and z.get('symbol'):
+            je_titel[z['symbol']].append(z)
+    muster = {i: suchmuster(t['suche']) for i, t in roh['ideen'].items()}
+    titel, stark, zahl = {}, defaultdict(list), {'titel': 0, 'mitIdeen': 0, 'offen': 0, 'mitNachrichten': 0, 'ideenMitNachrichten': 0, 'nachrichten': 0}
+    for u in universum.get('kandidaten', []):
+        k = u.get('listing_symbol') or u.get('ticker')
+        zahl['titel'] += 1
+        ident = {'listing_symbol': k, 'isin': u.get('isin'), 'currency': u.get('currency'), 'name': u.get('name')}
+        q = roh['titel'].get(k)
+        grund = ('Noch keine Idee hinterlegt' if not q else 'Identität nicht prüfbar: ISIN fehlt' if not q['isin'] or not ident['isin']
+                 else 'Identität verworfen: ISIN weicht ab' if q['isin'] != ident['isin'] else 'Identität verworfen: Währung weicht ab' if q['currency'] != ident['currency'] else '')
+        if grund:
+            zahl['offen'] += 1
+            titel[k] = {'identity': ident, 'offen': grund, 'ideen': []}
+            continue
+        ideen = []
+        for z in q['ideen']:
+            n = [] if alt else nachrichten(je_titel.get(k, []), k, u.get('name'), muster[z[0]], jetzt)
+            ideen.append({'id': z[0], 'staerke': z[1], 'umgekehrt': z[2:] == ['umgekehrt'], 'nachrichten': n})
+            if z[1] == 'stark':
+                stark[z[0]].append(k)
+            zahl['nachrichten'] += len(n)
+            zahl['ideenMitNachrichten'] += bool(n)
+        zahl['mitIdeen'] += 1
+        zahl['mitNachrichten'] += any(i['nachrichten'] for i in ideen)
+        titel[k] = {'identity': ident, 'ideen': ideen}
+    return {'schema': 1, 'method': METHOD, 'generatedAt': jetzt.isoformat(), 'scoreContribution': 0,
+            'reviewed_on': roh['reviewed_on'], 'review_expires': roh['review_expires'], 'kennzeichnung': roh['kennzeichnung'],
+            'nachrichten': {'quelle': 'nachrichten_archiv (news_trends_v1)', 'stand': archiv_stand.isoformat() if archiv_stand else None, 'fensterTage': FENSTER_TAGE,
+                            'offen': f'Nachrichtenarchiv fehlt oder ist älter als {ARCHIV_MAX_ALTER_STUNDEN} Stunden' if alt else ''},
+            'zahlen': zahl, 'ideen': {i: {**{f: t[f] for f in (*TEXTFELDER, 'signale')}, 'stark': stark[i]} for i, t in roh['ideen'].items()}, 'titel': titel}
+
+
+def main(daten=Path('value_radar/daten'), jetzt=None):
+    jetzt = jetzt or dt.datetime.now(nt.UTC)
+    roh = json.loads(Path(__file__).with_name('ideen.json').read_text(encoding='utf8'))
+    # Erfasst wird erst nach Veröffentlichung: Dateien ab Fensterbeginn enthalten alle Schlagzeilen des Fensters.
+    zeilen = nt.archiv_lesen(daten / 'nachrichten_archiv', jetzt - dt.timedelta(days=FENSTER_TAGE))
+    staende = [t for t in (nt.zeit(z.get('erfasst')) for z in zeilen) if t]
+    d = baue(roh, json.loads((daten / 'cf_universum.json').read_text(encoding='utf8')), zeilen, max(staende, default=None), jetzt)
+    nt.schreibe(daten / 'cf_chancen_risiken.json', d)
+    print(json.dumps(d['zahlen']))
+
+
+if __name__ == '__main__':
+    main(Path(sys.argv[1]) if len(sys.argv) > 1 else Path('value_radar/daten'))

@@ -22,8 +22,14 @@ jobs:
           python-version: '3.12'
       - name: Regeln testen
         run: python -m unittest discover -s value_radar/nachrichten_trends -p 'test_*.py'
+      - name: Chancen und Risiken testen
+        run: python -m unittest discover -s value_radar/chancen_risiken -p 'test_*.py'
       - name: Archivieren und auswerten
         run: python value_radar/nachrichten_trends/trends.py value_radar/daten
+      # Chancen und Risiken (chancen_risiken_v1, CHANCEN_RISIKEN.md): ein Fehler hier darf das Archiv nicht aufhalten.
+      - name: Schlagzeilen den Ideen zuordnen
+        continue-on-error: true
+        run: python value_radar/chancen_risiken/chancen_risiken.py value_radar/daten
       - name: Archiv und Ergebnis speichern
         shell: bash
         run: |
@@ -31,6 +37,7 @@ jobs:
           git config user.name 'value-radar-bot'
           git config user.email 'bot@value-radar'
           git add value_radar/daten/cf_trends.json value_radar/daten/nachrichten_archiv
+          if [ -f value_radar/daten/cf_chancen_risiken.json ]; then git add value_radar/daten/cf_chancen_risiken.json; fi
           git diff --cached --quiet && exit 0
           git commit -m 'Trends aus Nachrichten aktualisiert [skip ci]'
           for attempt in 1 2 3; do

@@ -3,7 +3,7 @@
  "method": "kursband_treffer_v1",
  "band_methode": "kursband_unsicherheit_v1",
  "scoreContribution": 0,
- "ausgewertet": "2026-12-23T23:50:12+00:00",
+ "ausgewertet": "2026-12-24T04:21:03+00:00",
  "hinweis": "Kontext (P39): Wie oft lag der Kurs im Kursband der App? Kein Kauf- oder Verkaufssignal, kein Score-Beitrag.",
  "regeln": {
   "z68": 1.0,
@@ -27,7 +27,7 @@
   "zeit": "tatsächlicher Abstand der Schlusskurstage in Jahren (Tage / 365,25)",
   "kurs": "geprüfter Schlusskurs, split-bereinigt, ohne Dividenden"
  },
- "staende": 32,
+ "staende": 33,
  "quellen": [
   {
    "stand": "2026-11-21 00:25 UTC",
@@ -220,6 +220,12 @@
    "stand_sha256": "7b0a6df43c940b079ad0ac792c649bddef3fa978ba1295c5fd1b5cbee657c5dd",
    "merkmale": "2026-12-23.json.gz",
    "merkmale_sha256": "6333a00b0203378a4b30f314f6bb2686795b5e4046e81ba3d71f48fa01c13f2c"
+  },
+  {
+   "stand": "2026-12-24 04:15 UTC",
+   "stand_sha256": "82ad615cc15f0e3bf491d94b2dc8047d1cdc966ff680b96a13781dd84e225a0b",
+   "merkmale": "2026-12-24.json.gz",
+   "merkmale_sha256": "6fe8a1ea2ab718901301e08ec80052f5972dc58b277025f5e327b4677c2f1020"
   }
  ],
  "ergebnisse": [

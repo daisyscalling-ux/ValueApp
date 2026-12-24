@@ -26,6 +26,13 @@ ZIEL = {'ereignis': 'rueckgang_ab_einstieg', 'schwelle': 0.20, 'horizont_handels
 # Beginn der auswertbaren Messreihe (seit 23.12.2026, P54): Die Stände vom 21. bis 23.12.2026 (Konstrukt 0.16 und 0.17) rechneten
 # ohne Umsatz- und Bruttomargenreihe, der Wettbewerbsblock hatte höchstens 5 von 15 Punkten. Sie bleiben gespeichert, zählen aber nicht.
 AB_KONSTRUKT = (0, 18)
+# Einzeln ausgeschlossene Tagesstände (seit 24.12.2026, P22, Entscheidung des Nutzers). Nur für einen Ausfall der Eingaben, der alle
+# Titel trifft, und nur bevor Kursverläufe nach dem Stand ausgewertet sind. Die Datei bleibt gespeichert; `sha256` belegt, welche
+# Datei gemeint ist (Test). Schlüssel ist der UTC-Tag des Stands.
+AUSGESCHLOSSEN = {
+    '2026-12-24': {'grund': 'Marktvergleich fehlte bei allen 1.340 Titeln, Umfeldstress höchstens 5 von 15 Punkten befüllt',
+                   'entschieden_am': '2026-12-24', 'sha256': 'ae89c4a35a6d153ed65a29aff25364df9f454956f95424f884bddc7129bb513d'},
+}
 _NOTIERUNG = re.compile(r'^[A-Z0-9_-]+:[A-Z0-9._-]+$')
 
 
@@ -106,9 +113,15 @@ def stand_bauen(rows, ergebnis, jetzt, commit=None):
 
 
 def auswertbar(stand):
-    """Gehört der Stand zur Messreihe? Rückgabe (True, None) oder (False, Grund). Jede Zeile braucht Konstrukt AB_KONSTRUKT oder neuer."""
+    """Gehört der Stand zur Messreihe? Rückgabe (True, None) oder (False, Grund). Jede Zeile braucht Konstrukt AB_KONSTRUKT oder neuer,
+    und der Tag darf nicht in AUSGESCHLOSSEN stehen. Ohne gültiges Datum ist der Ausschluss nicht prüfbar, der Stand zählt dann nicht."""
     if not isinstance(stand, dict) or not isinstance(stand.get('zeilen'), dict) or not stand['zeilen']:
         return False, 'Stand ohne Zeilen'
+    tag = str(stand.get('erstellt') or '')[:10]
+    if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', tag):
+        return False, 'Datum des Stands fehlt'
+    if tag in AUSGESCHLOSSEN:
+        return False, f"Stand vom {tag} ausgeschlossen: {AUSGESCHLOSSEN[tag]['grund']}"
     for z in stand['zeilen'].values():
         m = re.fullmatch(r'(\d+)\.(\d+)', str((z or {}).get('version') or ''))
         if not m:

@@ -1,0 +1,179 @@
+"""Aktualisierung aus Nachrichten (chancen_risiken_ki_v1): Auswahl, Belege, Ablauf, Budget. API simuliert, kein Netz."""
+import copy
+import datetime as dt
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import chancen_risiken as c
+import ki_aktualisierung as K
+import test_chancen_risiken as B
+
+JETZT, P = B.JETZT, 'NASDAQ:PANW'
+ROH = copy.deepcopy(B.ROH)
+ROH['titel']['NYSE:ACME'] = {'isin': 'US0000000001', 'currency': 'USD', 'ideen': [['cyber', 'teilweise']]}
+UNI = {'kandidaten': [*B.UNI['kandidaten'], {'listing_symbol': 'NYSE:ACME', 'isin': 'US0000000001', 'currency': 'USD', 'name': 'Acme Corp'},
+                      {'listing_symbol': 'NYSE:FREMD', 'isin': 'US0000000002', 'currency': 'USD', 'name': 'Fremd Corp'}]}
+NAMEN = {P: 'Palo Alto Networks, Inc.', 'NYSE:ACME': 'Acme Corp'}
+
+
+def zeile(i, titel, symbol=P, tage=1):
+    return {**B.zeile(titel, symbol, tage), 'id': str(i), 'quelle': 'x', 'erfasst': JETZT.isoformat(), 'url': f'https://example.com/{i}'}
+
+
+ZEILEN = [zeile(1, 'Palo Alto Networks wins 500 million cyber contract'), zeile(2, 'Palo Alto Networks receives takeover bid from Acme'), zeile(3, 'Palo Alto Networks board backs Acme bid'),
+          zeile(4, 'Acme offers to buy Palo Alto Networks', 'NYSE:ACME'), zeile(5, 'Acme opens new plant', 'NYSE:ACME')]
+SATZ = 'Die Firma erhält einen großen Auftrag über 500 Millionen.'
+
+
+class Client:
+    def __init__(self, antwort, tokens=5000, stop='end_turn'):
+        self.aufrufe = []
+        self.messages = SimpleNamespace(count_tokens=lambda **k: SimpleNamespace(input_tokens=tokens), create=self.erstellen)
+        self.antwort, self.stop = antwort, stop
+
+    def erstellen(self, **k):
+        self.aufrufe.append(k)
+        return SimpleNamespace(stop_reason=self.stop, usage=SimpleNamespace(input_tokens=5000, output_tokens=500), content=[SimpleNamespace(type='text', text=json.dumps(self.antwort))])
+
+
+def geprueft(neuigkeiten=(), ideen=(), neue=()):
+    markt = [{'title': 'Cyber attacks rise', 'url': 'https://m/1', 'publisher': 'FT', 'publishedAt': JETZT.isoformat(), 'thema': 'Cyber'}]
+    _, ids, nach = K.nachricht(ROH, list(neue), ZEILEN, markt)
+    return K.pruefen({'neuigkeiten': list(neuigkeiten), 'neue_ideen': list(ideen)}, ROH, list(neue), ids, nach, JETZT)
+
+
+def neu(**o):
+    return {'aktie': P, 'idee': 'i1', 'art': 'chance', 'satz': SATZ, 'belege': ['h1'], **o}
+
+
+def idee(**o):
+    return {'titel': 'Übernahme durch Acme', 'these': 'Acme will die Firma kaufen.', 'chance': 'Der Preis kann noch steigen.', 'risiko': 'Der Kauf kann scheitern.', 'signale': ['Zustimmung der Behörden'],
+            'aktien': [P, 'NYSE:ACME'], 'belege': ['h2', 'h4'], **o}
+
+
+class Auswahl(unittest.TestCase):
+    def test_filter(self):
+        z = [*ZEILEN, zeile(6, 'Palo Alto Networks cyber alt', tage=4), zeile(7, 'Should you buy Palo Alto Networks?'), zeile(8, 'Cyber news'), zeile(10, 'Palo Alto Networks Interactive Stock Chart'), zeile(11, 'Form 4 Palo Alto Networks CEO'), zeile(12, 'Class Action Deadline: Palo Alto Networks Investors With Losses'), zeile(9, 'Fremd Corp cyber deal', 'NYSE:FREMD')]
+        self.assertEqual({x['id'] for x in K.auswahl(z, NAMEN, {}, JETZT)}, {'1', '2', '3', '4', '5'})
+        self.assertEqual({x['id'] for x in K.auswahl(z, NAMEN, {K.merker(ZEILEN[0]): ''}, JETZT)}, {'2', '3', '4', '5'})
+
+    def test_reihum_je_titel(self):
+        z = [zeile(i, f'Palo Alto Networks cyber {i}') for i in range(20)] + [zeile(99, 'Acme opens plant', 'NYSE:ACME')]
+        a = K.auswahl(z, NAMEN, {}, JETZT)
+        self.assertEqual((len(a), {x['symbol'] for x in a[:2]}), (K.MAX_JE_TITEL + 1, {P, 'NYSE:ACME'}))
+
+    def test_ereignis_vor_neuerem_artikel(self):
+        a = K.auswahl([zeile(1, 'Palo Alto Networks in the spotlight', tage=0), zeile(2, 'Palo Alto Networks receives takeover bid', tage=2), zeile(3, 'Acme at a glance', 'NYSE:ACME')], NAMEN, {}, JETZT)
+        self.assertEqual(a[0]['id'], '2')
+
+    def test_trends_nur_frisch_und_gueltig(self):
+        t = {'method': 'news_trends_ki_v1', 'generatedAt': JETZT.isoformat(), 'themen': [{'titel': 'KI', 'belege': [B.zeile('Cyber spending rises')]}]}
+        self.assertEqual(len(K.trend_zeilen(t, JETZT)), 1)
+        for o in ({'method': 'x'}, {'generatedAt': (JETZT - dt.timedelta(hours=37)).isoformat()}):
+            self.assertEqual(K.trend_zeilen({**t, **o}, JETZT), [])
+        self.assertEqual(K.trend_zeilen(None, JETZT), [])
+
+
+class Pruefung(unittest.TestCase):
+    def test_gueltig(self):
+        n, i, v = geprueft([neu(), neu(aktie='', satz='Angriffe nehmen laut Bericht zu.', belege=['m1'])], [idee()])
+        self.assertEqual(([x['aktie'] for x in n], len(i), v), ([P, None], 1, {}))
+        self.assertEqual((i[0]['aktien'], n[0]['belege'][0]['url'], n[0]['seit']), ([P, 'NYSE:ACME'], 'https://example.com/1', ZEILEN[0]['publishedAt']))
+
+    def test_neuigkeit_verworfen(self):
+        for o, grund in (({'idee': 'i9'}, 'idee'), ({'aktie': 'NYSE:FREMD'}, 'idee'), ({'art': 'gut'}, 'art'), ({'belege': ['h99']}, 'beleg'), ({'belege': ['h4']}, 'beleg'), ({'belege': ['m1']}, 'beleg'),
+                         ({'aktie': '', 'belege': ['h1']}, 'beleg'), ({'satz': 'Der Auftrag bringt 900 Millionen.'}, 'text'), ({'satz': 'Jetzt kaufen, der Auftrag ist da.'}, 'text'), ({'satz': 'x' * 221}, 'text'), ({'satz': ''}, 'text')):
+            n, _, v = geprueft([neu(**o)])
+            self.assertEqual((n, v), ([], {grund: 1}), o)
+
+    def test_neue_idee_verworfen(self):
+        for o, grund in (({'risiko': ''}, 'text'), ({'chance': 'Kursziel steigt deutlich.'}, 'text'), ({'signale': []}, 'text'), ({'belege': ['h2']}, 'beleg'), ({'belege': ['h2', 'h2']}, 'beleg'),
+                         ({'aktien': ['NYSE:FREMD']}, 'beleg'), ({'these': 'Acme bietet 77 Dollar.'}, 'text')):
+            _, i, v = geprueft([], [idee(**o)])
+            self.assertEqual((i, v), ([], {grund: 1}), o)
+
+
+class Ablauf(unittest.TestCase):
+    def test_neueste_gilt_und_alte_laufen_ab(self):
+        a = {'aktie': P, 'idee': 'cyber', 'art': 'chance', 'satz': 'alt', 'seit': (JETZT - dt.timedelta(days=5)).isoformat()}
+        b = {**a, 'satz': 'neu', 'seit': JETZT.isoformat()}
+        ab = {**a, 'art': 'risiko', 'seit': (JETZT - dt.timedelta(days=31)).isoformat()}
+        n, _ = K.zusammenfuehren({'neuigkeiten': [a, ab]}, [b], [], JETZT)
+        self.assertEqual([x['satz'] for x in n], ['neu'])
+
+    def test_neuigkeit_verlaengert_ki_idee(self):
+        x = {'id': 'ki-1', 'aktien': [P], 'seit': (JETZT - dt.timedelta(days=29)).isoformat()}
+        n = {'aktie': P, 'idee': 'ki-1', 'art': 'risiko', 'satz': 's', 'seit': JETZT.isoformat()}
+        self.assertEqual(K.zusammenfuehren({'neueIdeen': [x]}, [n], [], JETZT)[1][0]['seit'], JETZT.isoformat())
+        self.assertEqual(K.zusammenfuehren({'neueIdeen': [x]}, [], [], JETZT + dt.timedelta(days=2))[1], [])
+
+
+class Lauf(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.d = Path(self.tmp.name)
+        self.addCleanup(self.tmp.cleanup)
+        (self.d / 'cf_universum.json').write_text(json.dumps(UNI))
+        self.alt = K.nt.archiv_lesen
+        K.nt.archiv_lesen = lambda *a: ZEILEN
+        self.addCleanup(lambda: setattr(K.nt, 'archiv_lesen', self.alt))
+
+    def test_lauf_und_kein_doppelter_aufruf(self):
+        cl = Client({'neuigkeiten': [neu()], 'neue_ideen': [idee()]})
+        # IDs hängen an der Tagesstreuung: Belege aus der gesendeten Eingabe nehmen.
+        ids = {z['title']: f'h{n + 1}' for n, z in enumerate(K.auswahl(ZEILEN, NAMEN, {}, JETZT))}
+        cl.antwort['neuigkeiten'][0]['belege'] = [ids[ZEILEN[0]['title']]]
+        cl.antwort['neue_ideen'][0]['belege'] = [ids[ZEILEN[1]['title']], ids[ZEILEN[3]['title']]]
+        e, grund = K.ausfuehren(self.d, cl, JETZT, ROH)
+        self.assertEqual((grund, len(e['neuigkeiten']), len(e['neueIdeen']), len(e['ausgewertet']), e['scoreContribution']), ('', 1, 1, 5, 0))
+        self.assertIn('<schlagzeilen>', cl.aufrufe[0]['messages'][0]['content'])
+        self.assertGreater(K.KO.funktion_usd(self.d / 'ki_kosten.json', '2026-12', K.FUNKTION), 0)
+        (self.d / 'cf_chancen_risiken_ki.json').write_text(json.dumps(e))
+        self.assertIn('Zu wenige', K.ausfuehren(self.d, cl, JETZT, ROH)[1])
+        self.assertEqual(len(cl.aufrufe), 1)
+
+    def test_abbruch_ohne_ergebnis(self):
+        leer = {'neuigkeiten': [], 'neue_ideen': []}
+        for cl, text in ((Client(leer, tokens=95_000), 'zu groß'), (Client(leer, stop='max_tokens'), 'unvollständig')):
+            e, g = K.ausfuehren(self.d, cl, JETZT, ROH)
+            self.assertIsNone(e); self.assertIn(text, g)
+        (self.d / 'ki_kosten.json').write_text(json.dumps({'schema': 1, 'monate': {'2026-12': {'usd': 0.2, 'laeufe': 1, 'funktionen': {K.FUNKTION: {'usd': 0.1999, 'laeufe': 1}}}}}))
+        cl = Client(leer)
+        self.assertIn('Monatsbudget', K.ausfuehren(self.d, cl, JETZT, ROH)[1]); self.assertEqual(cl.aufrufe, [])
+
+
+class Einbau(unittest.TestCase):
+    def ki(self, **o):
+        n, i, _ = geprueft([neu(), neu(aktie='', satz='Angriffe nehmen laut Bericht zu.', belege=['m1'])], [idee()])
+        return {'schema': 1, 'method': K.METHOD, 'scoreContribution': 0, 'generatedAt': JETZT.isoformat(), 'kennzeichnung': 'KI', 'neuigkeiten': n, 'neueIdeen': i, **o}
+
+    def test_in_der_karte(self):
+        d = c.baue(ROH, UNI, [], JETZT, JETZT, self.ki())
+        i = d['titel'][P]['ideen']
+        self.assertEqual([n['allgemein'] for n in i[0]['neu']], [True, False] if i[0]['neu'][0]['allgemein'] else [False, True])
+        self.assertTrue(d['ideen'][i[1]['id']]['ki']); self.assertEqual(d['ideen'][i[1]['id']]['stark'], [P, 'NYSE:ACME'])
+        self.assertEqual([n['allgemein'] for n in d['titel']['NYSE:ACME']['ideen'][0]['neu']], [True])
+
+    def test_ungueltig_oder_abgelaufen(self):
+        for o in ({'method': 'x'}, {'scoreContribution': 1}, {'schema': 2}, {'generatedAt': None}):
+            d = c.baue(ROH, UNI, [], JETZT, JETZT, self.ki(**o))
+            self.assertEqual((len(d['titel'][P]['ideen']), d['titel'][P]['ideen'][0]['neu']), (1, [])); self.assertIn('unbekanntes Format', d['aktualisierung']['offen'])
+        spaeter = JETZT + dt.timedelta(days=31)
+        d = c.baue(ROH, UNI, [], spaeter, spaeter, self.ki())
+        self.assertEqual((len(d['titel'][P]['ideen']), d['zahlen']['mitNeuigkeit']), (1, 0)); self.assertIn('72 Stunden', d['aktualisierung']['offen'])
+
+    def test_bezug(self):
+        r = copy.deepcopy(ROH); r['titel'][P]['bezug'] = 'Die Firma lebt von wenigen großen Kunden aus der Verwaltung.'
+        self.assertEqual(c.baue(r, UNI, [], JETZT, JETZT)['titel'][P]['bezug'], r['titel'][P]['bezug'])
+        for t in ('kurz', 'x' * 221, None):
+            r['titel'][P]['bezug'] = t
+            self.assertTrue(any('bezug' in f for f in c.pruefe_ideen(r)))
+
+
+if __name__ == '__main__':
+    unittest.main()

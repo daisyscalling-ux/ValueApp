@@ -2,11 +2,11 @@
  "schema": 1,
  "method": "offline-input-availability-v2",
  "constructVersion": "0.19",
- "generatedAt": "2026-12-24T00:11:48.894762+00:00",
+ "generatedAt": "2026-12-24T04:30:55.104482+00:00",
  "listings": 1342,
  "overallAverageWeight": {
-  "filled": 81.4,
-  "missing": 1.7,
+  "filled": 81.1,
+  "missing": 2.0,
   "app_only": 14.2,
   "by_design": 2.6
  },
@@ -14,8 +14,8 @@
   "bank": {
    "listings": 87,
    "averageWeight": {
-    "filled": 76.1,
-    "missing": 3.2,
+    "filled": 75.6,
+    "missing": 3.8,
     "app_only": 10.0,
     "by_design": 10.7
    },
@@ -38,11 +38,11 @@
     },
     "Umfeldstress": {
      "weight": 15,
-     "filled": 14.89,
-     "missing": 0.11,
+     "filled": 14.31,
+     "missing": 0.69,
      "app_only": 0.0,
      "by_design": 0.0,
-     "filledShareOfMeasurable": 0.992
+     "filledShareOfMeasurable": 0.954
     },
     "Bewertungsrisiko": {
      "weight": 15,
@@ -65,8 +65,8 @@
   "corporate": {
    "listings": 1127,
    "averageWeight": {
-    "filled": 83.7,
-    "missing": 1.3,
+    "filled": 83.4,
+    "missing": 1.6,
     "app_only": 15.0,
     "by_design": 0.0
    },
@@ -89,11 +89,11 @@
     },
     "Umfeldstress": {
      "weight": 15,
-     "filled": 14.99,
-     "missing": 0.01,
+     "filled": 14.7,
+     "missing": 0.3,
      "app_only": 0.0,
      "by_design": 0.0,
-     "filledShareOfMeasurable": 0.999
+     "filledShareOfMeasurable": 0.98
     },
     "Bewertungsrisiko": {
      "weight": 15,
@@ -116,8 +116,8 @@
   "insurer": {
    "listings": 54,
    "averageWeight": {
-    "filled": 59.5,
-    "missing": 1.6,
+    "filled": 59.2,
+    "missing": 1.9,
     "app_only": 10.0,
     "by_design": 28.9
    },
@@ -140,11 +140,11 @@
     },
     "Umfeldstress": {
      "weight": 15,
-     "filled": 14.91,
-     "missing": 0.09,
+     "filled": 14.54,
+     "missing": 0.46,
      "app_only": 0.0,
      "by_design": 0.0,
-     "filledShareOfMeasurable": 0.994
+     "filledShareOfMeasurable": 0.969
     },
     "Bewertungsrisiko": {
      "weight": 15,
@@ -167,8 +167,8 @@
   "specialist_financial": {
    "listings": 74,
    "averageWeight": {
-    "filled": 69.4,
-    "missing": 6.6,
+    "filled": 69.3,
+    "missing": 6.7,
     "app_only": 10.0,
     "by_design": 14.1
    },
@@ -191,11 +191,11 @@
     },
     "Umfeldstress": {
      "weight": 15,
-     "filled": 14.8,
-     "missing": 0.2,
+     "filled": 14.66,
+     "missing": 0.34,
      "app_only": 0.0,
      "by_design": 0.0,
-     "filledShareOfMeasurable": 0.986
+     "filledShareOfMeasurable": 0.977
     },
     "Bewertungsrisiko": {
      "weight": 15,
@@ -230,6 +230,18 @@
     "Kein positiver Cashflow und kein positives EV/EBITDA": 12,
     "Währungskonflikt: ADR oder unklare Aktienbasis": 4,
     "Kein positiver Cashflow und weniger als drei Peers mit EV/EBITDA": 1
+   }
+  },
+  {
+   "profile": "corporate",
+   "block": "Umfeldstress",
+   "metric": "Markt-ETF",
+   "weight": 10,
+   "missingListings": 33,
+   "filledListings": 1094,
+   "weightedGap": 330,
+   "reasons": {
+    "Kein Markt-ETF zugeordnet": 33
    }
   },
   {
@@ -375,6 +387,18 @@
    }
   },
   {
+   "profile": "bank",
+   "block": "Umfeldstress",
+   "metric": "Markt-ETF",
+   "weight": 10,
+   "missingListings": 5,
+   "filledListings": 82,
+   "weightedGap": 50,
+   "reasons": {
+    "Kein Markt-ETF zugeordnet": 5
+   }
+  },
+  {
    "profile": "specialist_financial",
    "block": "Finanzielle Verwundbarkeit",
    "metric": "Eigenkapitalrendite",
@@ -408,6 +432,18 @@
    "weightedGap": 30,
    "reasons": {
     "Währungskonflikt: Stammaktie, Aktienbasis noch nicht in der Abschlussdatei": 3
+   }
+  },
+  {
+   "profile": "insurer",
+   "block": "Umfeldstress",
+   "metric": "Markt-ETF",
+   "weight": 10,
+   "missingListings": 2,
+   "filledListings": 52,
+   "weightedGap": 20,
+   "reasons": {
+    "Kein Markt-ETF zugeordnet": 2
    }
   },
   {
@@ -472,6 +508,18 @@
   },
   {
    "profile": "specialist_financial",
+   "block": "Umfeldstress",
+   "metric": "Markt-ETF",
+   "weight": 10,
+   "missingListings": 1,
+   "filledListings": 73,
+   "weightedGap": 10,
+   "reasons": {
+    "Kein Markt-ETF zugeordnet": 1
+   }
+  },
+  {
+   "profile": "specialist_financial",
    "block": "Kursrisiko",
    "metric": "Größter Rückgang",
    "weight": 5,
@@ -480,30 +528,6 @@
    "weightedGap": 5,
    "reasons": {
     "Kennzahl in der Vorberechnung noch nicht vorhanden": 1
-   }
-  },
-  {
-   "profile": "insurer",
-   "block": "Kursrisiko",
-   "metric": "Größter Rückgang",
-   "weight": 5,
-   "missingListings": 1,
-   "filledListings": 53,
-   "weightedGap": 5,
-   "reasons": {
-    "Verkürzte Historie: größter Rückgang erst ab zwei Handelsjahren": 1
-   }
-  },
-  {
-   "profile": "insurer",
-   "block": "Umfeldstress",
-   "metric": "Peer-Stress",
-   "weight": 5,
-   "missingListings": 1,
-   "filledListings": 53,
-   "weightedGap": 5,
-   "reasons": {
-    "Weniger als drei Peers ausgewählt": 1
    }
   }
  ],

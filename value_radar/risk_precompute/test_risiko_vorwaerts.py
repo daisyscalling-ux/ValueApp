@@ -1,6 +1,7 @@
 """Tests Vorwärtstest des Risikoscores (risiko_vorwaerts_v1): Prüfung der Zeilen, Stand, Schreiben, Lesen."""
 import datetime as dt
 import gzip
+import hashlib
 import json
 import sys
 import tempfile
@@ -108,7 +109,7 @@ class Stand(unittest.TestCase):
 class Messreihe(unittest.TestCase):
     """P54 (23.12.2026): Stände vor Konstrukt 0.18 zählen nicht, bleiben aber lesbar."""
     def stand(self, *versionen):
-        return {'zeilen': {f'X:{i}': {'version': v} for i, v in enumerate(versionen)}}
+        return {'erstellt': '2026-12-25T04:00:00+00:00', 'zeilen': {f'X:{i}': {'version': v} for i, v in enumerate(versionen)}}
 
     def test_ab_0_18(self):
         for v in ('0.18', '0.19', '0.100', '1.0'):
@@ -134,6 +135,30 @@ class Messreihe(unittest.TestCase):
             if f.exists():
                 s = R.lesen(f)
                 self.assertIsNotNone(s, tag)
+                self.assertFalse(R.auswertbar(s)[0], tag)
+
+    def test_ausgeschlossener_tag(self):
+        """P22 (24.12.2026): Der Stand ohne Marktvergleich zählt nicht, Nachbartage schon."""
+        def am(erstellt):
+            return R.auswertbar({**self.stand('0.19'), 'erstellt': erstellt})
+        ok, grund = am('2026-12-24T04:15:56+00:00')
+        self.assertFalse(ok)
+        self.assertIn('Marktvergleich fehlte', grund)
+        self.assertEqual(am('2026-12-23T23:59:59+00:00'), (True, None))
+        self.assertEqual(am('2026-12-25T00:00:00+00:00'), (True, None))
+        for falsch in (None, '', '24.12.2026'):
+            self.assertEqual(am(falsch), (False, 'Datum des Stands fehlt'), falsch)
+
+    def test_ausschluss_belegt_und_datei_unveraendert(self):
+        ordner = Path(__file__).resolve().parents[1] / 'daten' / 'risiko_vorwaerts'
+        for tag, a in R.AUSGESCHLOSSEN.items():
+            self.assertTrue(a['grund'], tag)
+            self.assertGreaterEqual(a['entschieden_am'], tag)
+            f = ordner / (tag + '.json.gz')
+            if f.exists():
+                self.assertEqual(hashlib.sha256(f.read_bytes()).hexdigest(), a['sha256'], tag)
+                s = R.lesen(f)
+                self.assertEqual(s['erstellt'][:10], tag)
                 self.assertFalse(R.auswertbar(s)[0], tag)
 
 

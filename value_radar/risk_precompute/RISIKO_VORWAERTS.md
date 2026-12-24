@@ -89,6 +89,16 @@ Die Messreihe beginnt mit dem ersten Stand, dessen Zeilen alle Konstrukt 0.18 od
 
 Konstrukt 0.19 (23.12.2026) ändert den Score bei 3 Titeln um höchstens 4 Punkte (Bruttomargen-Trend offen bei Marge über 100 %). Die Messreihe läuft weiter.
 
+## Ausgeschlossener Stand vom 24.12.2026 (P22)
+
+Entscheidung des Nutzers vom 24.12.2026: Der Stand vom 24.12. zählt nicht für die Auswertung.
+
+- **Grund:** Der Marktvergleich war bei allen 1.340 Titeln nicht vorbereitet. Im Block Umfeldstress fehlten damit 10 von 15 Punkten (1.332 Titel mit 5 Punkten, der Rest mit 0). Gegenüber dem 23.12. wich der Score bei 199 von 1.338 Titeln um mindestens 5 Punkte ab, höchstens um 42. Ein Teil davon kommt aus dem Wechsel von Konstrukt 0.16 auf 0.19 und ist nicht getrennt gemessen.
+- **Umsetzung:** `AUSGESCHLOSSEN` in `risiko_vorwaerts.py` mit Grund, Entscheidungsdatum und SHA-256 der Datei. `auswertbar` gibt für diesen Tag `False` und den Grund zurück. Die Datei bleibt unverändert gespeichert.
+- **Folge:** Die Messreihe beginnt frühestens mit dem Stand vom 25.12.2026.
+- **Verzerrung:** Wer Stände ausschließt, nachdem das Ergebnis bekannt ist, kann sich die Auswertung schönrechnen. Der Ausschluss fiel deshalb am Tag des Stands, vor jeder Auswertung, und trifft alle Titel gleich. Weitere Ausschlüsse nur unter denselben Bedingungen.
+- **Grenze:** Es gibt keine automatische Regel. Fällt der Marktvergleich wieder aus, zählt der Stand, bis er einzeln ausgeschlossen wird.
+
 ## Auswertung (folgt, eigener PR)
 
 Sobald Fenster reif sind (21 Handelstage etwa ab Ende Januar 2027, 63 Handelstage etwa ab Ende März 2027):
@@ -115,6 +125,6 @@ Sobald Fenster reif sind (21 Handelstage etwa ab Ende Januar 2027, 63 Handelstag
 - App-Kopien neu: `worker/risk-coverage.ts` und `worker/risk-precompute.ts` (`app-copies.json`).
 - Tests (Workflow `precompute-3tage`):
   - `test-risk-forward.ts`: Gleichlauf mit `riskConstruct`, Frische 36 h, Notierung, Prüfsumme und Stand der Branchenprüfung, Land, Peers ohne Kürzel, Führung und Recht.
-  - `test_risiko_vorwaerts.py`: 7 Tests, darunter 15 Ablehnungsfälle.
+  - `test_risiko_vorwaerts.py`: 13 Tests, darunter 15 Ablehnungsfälle für Zeilen und der Ausschluss einzelner Tage.
   - `test_ts_bewertung.py`: 4 neue Tests (nur zweiter Durchgang, kein Feld in der Universumszeile, Fehler stört den Lauf nicht, Umgebung an node).
   - `test_publish_cf.py`: 2 neue Tests (nur hinzufügen, leerer Ordner).

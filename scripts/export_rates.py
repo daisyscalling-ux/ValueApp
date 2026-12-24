@@ -6,7 +6,7 @@ gespeichert werden Wert (Anteil, 0.0512 = 5,12 %), Stichtag, Quelle, Quell-URL, 
 Fehlt eine Quelle oder ist sie veraltet, steht die Waehrung mit Grund unter `issues`; nichts wird geschaetzt.
 CHF, DKK und PLN haben keine aktuelle amtliche Tagesreihe (SNB-Reihe endet 31.07.2025; DK/PL nur monatlich bei der EZB).
 """
-import csv, datetime as dt, hashlib, io, json, os, urllib.request
+import csv, datetime as dt, hashlib, io, json, os, time, urllib.request
 from pathlib import Path
 
 METHOD = 'gov_10y_v1'
@@ -149,53 +149,96 @@ def parse_ecb_monthly(raw):
     return end, num(r['OBS_VALUE'])
 
 
-def collect(now=None, fetcher=fetch):
+# Seit 24.12.2026 (zins_letzter_wert_v1, P65): Ein gescheiterter Abruf verwarf den noch gueltigen Vortageswert; 302 EUR-Titel
+# rechneten am 24.12. mit der US-Konstante. Jetzt: Wiederholung bei Zeitueberschreitung, Netzfehler und HTTP 5xx (nie bei
+# Ablehnung, HTTP 4xx); danach gilt der letzte geprueft gespeicherte Wert derselben Quelle bis zu seinem Hoechstalter weiter.
+VERSUCHE = 3
+PAUSEN_S = (5, 15)
+WIEDERHOL_BUDGET_S = 180      # danach keine Wiederholung mehr (Workflow bricht nach 10 Minuten ab)
+# GBP 10 Tage (Entscheidung des Nutzers): Die Bank of England veroeffentlicht einige Tage verzoegert, ueber Feiertage noch spaeter.
+MAX_AGE_BY_CURRENCY = {'GBP': 10}
+
+
+def _wiederholbar(exc):
+    code = getattr(exc, 'code', None)
+    return code >= 500 if isinstance(code, int) else isinstance(exc, OSError)   # TimeoutError und URLError sind OSError
+
+
+def abrufen(url, fetcher, schlaf, uhr, ende):
+    for i in range(VERSUCHE):
+        try:
+            return fetcher(url)
+        except Exception as exc:
+            if i == VERSUCHE - 1 or not _wiederholbar(exc) or uhr() + PAUSEN_S[i] >= ende:
+                raise
+            schlaf(PAUSEN_S[i])
+
+
+def uebernehmen(vorher, cur, name, heute, hoechst, grund, jetzt):
+    """Letzter gespeicherter Wert derselben Quelle, gekennzeichnet; None, wenn er fehlt, ungueltig oder zu alt ist."""
+    if not isinstance(vorher, dict) or vorher.get('schema') != 1 or vorher.get('method') != METHOD:
+        return None
+    r = (vorher.get('rates') or {}).get(cur)
+    if not isinstance(r, dict) or r.get('source') != name or not r.get('sha256'):
+        return None
+    v = r.get('value')
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not -0.01 < v < 0.15:
+        return None
+    try:
+        alter = (heute - dt.date.fromisoformat(str(r.get('as_of')))).days
+    except ValueError:
+        return None
+    if not 0 <= alter <= hoechst:
+        return None
+    return {**r, 'uebernommen': {'methode': 'zins_letzter_wert_v1', 'grund': grund, 'geprueft_am': jetzt.isoformat()}}
+
+
+def collect(now=None, fetcher=fetch, vorher=None, schlaf=time.sleep, uhr=time.monotonic):
     now = now or dt.datetime.now(dt.timezone.utc)
     rates, issues = {}, dict(NO_SOURCE)
-    for cur, (name, url, parser) in sources(now.date()).items():
+    ende = uhr() + WIEDERHOL_BUDGET_S
+    aufgaben = [(cur, name, url, parser, MAX_AGE_BY_CURRENCY.get(cur, MAX_AGE_DAYS), {}) for cur, (name, url, parser) in sources(now.date()).items()]
+    aufgaben += [(cur, name, url, parse_ecb_monthly, MONTHLY_MAX_AGE_DAYS, {'frequency': 'monthly'}) for cur, (name, url) in monthly_sources().items()]
+    for cur, name, url, parser, hoechst, extra in aufgaben:
+        monat = bool(extra)
+        grund = None
         try:
-            raw = fetcher(url)
+            raw = abrufen(url, fetcher, schlaf, uhr, ende)
             got = parser(raw)
         except Exception as exc:  # nur Typ/Status, nie Antworttext
-            issues[cur] = 'Abruf fehlgeschlagen: ' + (('HTTP ' + str(exc.code)) if hasattr(exc, 'code') else type(exc).__name__)
-            continue
-        if not got:
-            issues[cur] = 'Antwort ohne gueltigen 10-Jahres-Wert'
+            grund = 'Abruf fehlgeschlagen: ' + (('HTTP ' + str(exc.code)) if hasattr(exc, 'code') else type(exc).__name__)
+        else:
+            if not got:
+                grund = 'Antwort ohne gueltigen ' + ('Monatswert' if monat else '10-Jahres-Wert')
+            elif not 0 <= (now.date() - got[0]).days <= hoechst:
+                grund = (f'Juengster Monatswert ({got[0].isoformat()})' if monat else f'Juengster Wert vom {got[0].isoformat()}') + f' ausserhalb von {hoechst} Tagen'
+        if grund:
+            alt = uebernehmen(vorher, cur, name, now.date(), hoechst, grund, now)
+            if alt:
+                rates[cur] = alt
+            else:
+                issues[cur] = grund
             continue
         d, v = got
-        age = (now.date() - d).days
-        if age < 0 or age > MAX_AGE_DAYS:
-            issues[cur] = f'Juengster Wert vom {d.isoformat()} ausserhalb von {MAX_AGE_DAYS} Tagen'
-            continue
-        rates[cur] = {'value': round(v / 100, 6), 'as_of': d.isoformat(), 'source': name, 'source_url': url,
+        rates[cur] = {'value': round(v / 100, 6), 'as_of': d.isoformat(), **extra, 'max_age_days': hoechst, 'source': name, 'source_url': url,
                       'sha256': hashlib.sha256(raw).hexdigest(), 'retrieved_at': now.isoformat()}
-    for cur, (name, url) in monthly_sources().items():
-        try:
-            raw = fetcher(url)
-            got = parse_ecb_monthly(raw)
-        except Exception as exc:
-            issues[cur] = 'Abruf fehlgeschlagen: ' + (('HTTP ' + str(exc.code)) if hasattr(exc, 'code') else type(exc).__name__)
-            continue
-        if not got:
-            issues[cur] = 'Antwort ohne gueltigen Monatswert'
-            continue
-        d, v = got
-        age = (now.date() - d).days
-        if age < 0 or age > MONTHLY_MAX_AGE_DAYS:
-            issues[cur] = f'Juengster Monatswert ({d.isoformat()}) ausserhalb von {MONTHLY_MAX_AGE_DAYS} Tagen'
-            continue
-        rates[cur] = {'value': round(v / 100, 6), 'as_of': d.isoformat(), 'frequency': 'monthly', 'max_age_days': MONTHLY_MAX_AGE_DAYS,
-                      'source': name, 'source_url': url, 'sha256': hashlib.sha256(raw).hexdigest(), 'retrieved_at': now.isoformat()}
     return {'schema': 1, 'method': METHOD, 'generated_at': now.isoformat(), 'max_age_days': MAX_AGE_DAYS,
             'rates': rates, 'issues': issues}
 
 
+def vorstand(pfad=None):
+    try:
+        return json.loads(Path(pfad or OUT).read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return None
+
+
 def main():
-    doc = collect()
+    doc = collect(vorher=vorstand())
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
     for cur, r in sorted(doc['rates'].items()):
-        print(f"{cur} {r['value']*100:.3f} % Stand {r['as_of']}")
+        print(f"{cur} {r['value']*100:.3f} % Stand {r['as_of']}" + (f" (letzter gueltiger Wert; {r['uebernommen']['grund']})" if r.get('uebernommen') else ''))
     for cur, why in sorted(doc['issues'].items()):
         print(f'{cur} offen: {why}')
     if not doc['rates']:

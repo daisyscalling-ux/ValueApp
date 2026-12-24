@@ -1,5 +1,5 @@
 """Zinsexport: Parser je amtlicher Quelle, Frische, Fehler ohne Antworttext, Waehrungen ohne Tagesquelle offen."""
-import datetime as dt,json,unittest,urllib.error
+import copy,datetime as dt,json,unittest,urllib.error
 import export_rates as R
 
 NOW=dt.datetime(2026,11,17,6,0,tzinfo=dt.timezone.utc)
@@ -38,12 +38,43 @@ class Parser(unittest.TestCase):
         fix=dict(FIX,USD=b'Date,"10 Yr"\n11/01/2026,5.0\n',EUR=b'KEY,TIME_PERIOD,OBS_VALUE\nx,2026-11-20,3.4\n',
                  JPY=b'kein csv',GBP=urllib.error.HTTPError('u',403,'x',{},None),SEK=b'{"date":"2026-11-16","value":null}',NOK=TimeoutError(),
                  DKK=b'KEY,TIME_PERIOD,OBS_VALUE\nx,2026-07,3.1\n',PLN=b'KEY,TIME_PERIOD,OBS_VALUE\n')
-        doc=R.collect(NOW,fetcher_for(fix))
+        doc=R.collect(NOW,fetcher_for(fix),schlaf=lambda s:None)
         self.assertEqual(doc['rates'],{})
         self.assertIn('ausserhalb von 7 Tagen',doc['issues']['USD']);self.assertIn('ausserhalb',doc['issues']['EUR'],'Zukunftsdatum')
         self.assertIn('ohne gueltigen',doc['issues']['JPY']);self.assertEqual(doc['issues']['GBP'],'Abruf fehlgeschlagen: HTTP 403')
         self.assertIn('ohne gueltigen',doc['issues']['SEK']);self.assertEqual(doc['issues']['NOK'],'Abruf fehlgeschlagen: TimeoutError')
         self.assertIn('ausserhalb von 75 Tagen',doc['issues']['DKK'],'Juli-Wert im November zu alt');self.assertIn('ohne gueltigen Monatswert',doc['issues']['PLN'])
+    def test_wiederholung_nur_bei_netzfehlern(self):
+        def lauf(fehler,n,uhr=lambda:0):
+            z=[];p=[];gut=fetcher_for(FIX);eur=R.sources(NOW.date())['EUR'][1]
+            def f(url):
+                if url==eur:
+                    z.append(1)
+                    if len(z)<=n:raise fehler
+                return gut(url)
+            return R.collect(NOW,f,schlaf=p.append,uhr=uhr),len(z),p
+        doc,n,p=lauf(TimeoutError(),2);self.assertEqual((doc['rates']['EUR']['value'],n,p),(0.034224,3,[5,15]));self.assertNotIn('uebernommen',doc['rates']['EUR'])
+        self.assertEqual(lauf(TimeoutError(),9)[1],3);self.assertEqual(lauf(urllib.error.HTTPError('u',503,'x',{},None),1)[1],2)
+        doc,n,p=lauf(urllib.error.HTTPError('u',403,'x',{},None),9);self.assertEqual((n,p,doc['issues']['EUR']),(1,[],'Abruf fehlgeschlagen: HTTP 403'),'Ablehnung nie wiederholen')
+        t=iter(range(0,100000,200));self.assertEqual(lauf(TimeoutError(),9,lambda:next(t))[1],1,'Zeitbudget')
+    def test_letzter_gueltiger_wert(self):
+        vor=R.collect(NOW,fetcher_for(FIX));fix=dict(FIX,EUR=TimeoutError(),DKK=TimeoutError())
+        def nach(tage,v=vor,f=fix):return R.collect(NOW+dt.timedelta(days=tage),lambda u,g=fetcher_for(f):g(u),v,schlaf=lambda s:None)
+        def eur(v):return R.collect(NOW,fetcher_for(fix),v,schlaf=lambda s:None)
+        d=eur(vor);r=d['rates']['EUR'];self.assertEqual((r['value'],r['as_of'],r['retrieved_at'],r['sha256']),tuple(vor['rates']['EUR'][k] for k in('value','as_of','retrieved_at','sha256')))
+        self.assertEqual((r['uebernommen']['methode'],r['uebernommen']['grund']),('zins_letzter_wert_v1','Abruf fehlgeschlagen: TimeoutError'));self.assertNotIn('EUR',d['issues'])
+        self.assertIn('uebernommen',d['rates']['DKK']);self.assertNotIn('uebernommen',d['rates']['USD'])
+        self.assertEqual(eur(d)['rates']['EUR']['as_of'],'2026-11-16','erneute Uebernahme behaelt den Stichtag')
+        for aendern in (lambda x:x.update(as_of='2026-11-09'),lambda x:x.update(as_of='2026-11-18'),lambda x:x.update(as_of='kaputt'),lambda x:x.update(value=0.3),lambda x:x.update(value=True),
+                        lambda x:x.update(source='andere'),lambda x:x.pop('sha256')):
+            v=copy.deepcopy(vor);aendern(v['rates']['EUR']);d=eur(v);self.assertNotIn('EUR',d['rates']);self.assertIn('TimeoutError',d['issues']['EUR'])
+        for v in (None,{},{**vor,'method':'x'}):self.assertNotIn('EUR',eur(v)['rates'])
+        v=copy.deepcopy(vor);v['rates']['EUR']['as_of']='2026-11-10';self.assertIn('EUR',eur(v)['rates'],'7 Tage gelten noch')
+    def test_pfund_hoechstalter_zehn_tage(self):
+        for tag,ok in ((b'07 Nov 2026',True),(b'06 Nov 2026',False)):
+            d=R.collect(NOW,fetcher_for(dict(FIX,GBP=b'DATE,IUDMNZC\n'+tag+b',5.3\n')));self.assertEqual('GBP' in d['rates'],ok)
+        self.assertEqual(R.collect(NOW,fetcher_for(FIX))['rates']['GBP']['max_age_days'],10)
+        self.assertNotIn('EUR',R.collect(NOW,fetcher_for(dict(FIX,EUR=b'KEY,TIME_PERIOD,OBS_VALUE\nx,2026-11-09,3.4\n')))['rates'],'andere Waehrungen bleiben bei 7')
     def test_implausible_values_rejected(self):
         self.assertIsNone(R.parse_sek(b'{"date":"2026-11-16","value":312}'));self.assertIsNone(R.num('abc'))
 

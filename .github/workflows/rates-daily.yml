@@ -1,6 +1,6 @@
 name: rates-daily
 # Rendite 10-jaehriger Staatsanleihen je Waehrung aus amtlichen Quellen (scripts/export_rates.py, seit 17.11.2026).
-# Grundlage des risikolosen Zinses der Kapitalkosten in App und Screener (valuation.ts riskFree, Hoechstalter 7 Tage).
+# Grundlage des risikolosen Zinses der Kapitalkosten in App und Screener (valuation.ts riskFree, Hoechstalter 7 Tage, GBP 10).
 on:
   schedule:
     - cron: '23 5 * * 1-6'

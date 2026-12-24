@@ -3475,3 +3475,24 @@ Fair Value ändert sich um mehr als 1 % bei 39 Titeln, um mehr als 5 % bei 3 (EX
 **Anzeige:** Die Startseite nennt unter einem Eintrag den Stand des letzten Laufs, wenn Urteil oder Fair Value abweichen (`aktueller_stand_v1`). Die Einzelanalyse nennt das Urteil des Scannerlaufs und dessen Kurs, wenn ihr eigenes anders ausfällt.
 
 **Grenzen:** Die Einzelanalyse nutzt den Kurs beim Öffnen, der Scanner den des Laufs. Liegt ein Titel nahe am Fair Value, kann das Urteil deshalb weiter abweichen: Eine Kursbewegung von 1 % ändert bei 24 von 1.283 Titeln das Vorzeichen des Potenzials, 3 % bei 87. Quellen, die nur einen Kurstag liefern (Tiingo), nutzen weiter das alte Verhalten; im Lauf vom 23.12. betraf das keinen Titel.
+
+## Letzter gültiger Zins statt US-Ersatz (zins_letzter_wert_v1, P65, 24.12.2026, Fehlerkorrektur)
+
+**Befund (Kontrolle des Laufs vom 24.12., 04:15 UTC):** 302 EUR- und 113 GBP-Titel rechneten mit dem US-Ersatz (4,2 %, Untergrenze 8,5 %).
+- **EUR, Fehler im eigenen Code:** Der EZB-Abruf scheiterte am 23.12. einmal. `export_rates.py` schrieb die Datei neu und verwarf den Wert vom 21.12. (3,26 %), obwohl er noch 5 Tage gegolten hätte.
+- **GBP:** Der jüngste Wert der Bank of England stammte vom 17.12. Der Export zählt Kalendertage, der Rechenweg zählte Stunden; nachts um 04:15 UTC war der Wert dort schon abgelaufen.
+
+**Regel:**
+
+| Punkt | Inhalt |
+|---|---|
+| Wiederholung | bis zu 3 Versuche bei Zeitüberschreitung, Netzfehler und HTTP 5xx, höchstens 180 s; nie bei HTTP 4xx |
+| Letzter Wert | bleibt mit altem Stichtag und alter Prüfsumme gültig, gleiche Quelle, bis zum Höchstalter; Kennzeichnung `uebernommen` mit Grund, Hinweis in der App |
+| Höchstalter | 7 Kalendertage, GBP 10 (Entscheidung des Nutzers), DKK und PLN 75 (Monatswerte) |
+| Danach | US-Ersatz wie bisher, gekennzeichnet |
+
+**Wirkung (Eingaben vom 24.12., gegen den Stand ohne die Änderung):** 290 Fair Values ändern sich um mehr als 1 % (199 höher, 91 tiefer), 167 um mehr als 5 %, 46 um mehr als 10 %. 20 Urteile wechseln: 13 „meiden“ → „beobachten“, 4 „beobachten“ → „kauf“, 3 „beobachten“ → „meiden“.
+
+**Verzerrung:** Der Ersatz wirkte je Währung in eine Richtung. EUR-Titel standen meist zu niedrig, GBP-Titel zu hoch.
+
+**Grenzen:** Ein bis zu 10 Tage alter Pfund-Zins kann bei schnellen Zinsbewegungen abweichen. CHF hat weiter keine Tagesquelle (59 Titel mit Ersatz).

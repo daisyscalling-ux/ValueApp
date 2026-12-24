@@ -1,8 +1,8 @@
 {
  "schema": 1,
  "method": "offline-input-availability-v2",
- "constructVersion": "0.18",
- "generatedAt": "2026-12-23T16:55:25.797698+00:00",
+ "constructVersion": "0.19",
+ "generatedAt": "2026-12-24T00:11:48.894762+00:00",
  "listings": 1342,
  "overallAverageWeight": {
   "filled": 81.4,
@@ -222,12 +222,12 @@
    "block": "Bewertungsrisiko",
    "metric": "Erwartungslücke Reverse DCF",
    "weight": 10,
-   "missingListings": 75,
-   "filledListings": 1052,
-   "weightedGap": 750,
+   "missingListings": 76,
+   "filledListings": 1051,
+   "weightedGap": 760,
    "reasons": {
     "Währungskonflikt: Stammaktie, Aktienbasis noch nicht in der Abschlussdatei": 59,
-    "Kein positiver Cashflow und kein positives EV/EBITDA": 11,
+    "Kein positiver Cashflow und kein positives EV/EBITDA": 12,
     "Währungskonflikt: ADR oder unklare Aktienbasis": 4,
     "Kein positiver Cashflow und weniger als drei Peers mit EV/EBITDA": 1
    }

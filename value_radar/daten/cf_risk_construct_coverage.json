@@ -2,11 +2,11 @@
  "schema": 1,
  "method": "offline-input-availability-v2",
  "constructVersion": "0.19",
- "generatedAt": "2026-12-24T04:30:55.104482+00:00",
+ "generatedAt": "2026-12-24T16:33:31.012289+00:00",
  "listings": 1342,
  "overallAverageWeight": {
-  "filled": 81.1,
-  "missing": 2.0,
+  "filled": 82.0,
+  "missing": 1.2,
   "app_only": 14.2,
   "by_design": 2.6
  },
@@ -14,8 +14,8 @@
   "bank": {
    "listings": 87,
    "averageWeight": {
-    "filled": 75.6,
-    "missing": 3.8,
+    "filled": 76.3,
+    "missing": 3.1,
     "app_only": 10.0,
     "by_design": 10.7
    },
@@ -38,19 +38,19 @@
     },
     "Umfeldstress": {
      "weight": 15,
-     "filled": 14.31,
-     "missing": 0.69,
+     "filled": 14.89,
+     "missing": 0.11,
      "app_only": 0.0,
      "by_design": 0.0,
-     "filledShareOfMeasurable": 0.954
+     "filledShareOfMeasurable": 0.992
     },
     "Bewertungsrisiko": {
      "weight": 15,
-     "filled": 9.66,
-     "missing": 0.34,
+     "filled": 9.77,
+     "missing": 0.23,
      "app_only": 5.0,
      "by_design": 0.0,
-     "filledShareOfMeasurable": 0.966
+     "filledShareOfMeasurable": 0.977
     },
     "Wettbewerbsanfälligkeit": {
      "weight": 15,
@@ -65,8 +65,8 @@
   "corporate": {
    "listings": 1127,
    "averageWeight": {
-    "filled": 83.4,
-    "missing": 1.6,
+    "filled": 84.2,
+    "missing": 0.8,
     "app_only": 15.0,
     "by_design": 0.0
    },
@@ -89,19 +89,19 @@
     },
     "Umfeldstress": {
      "weight": 15,
-     "filled": 14.7,
-     "missing": 0.3,
+     "filled": 14.99,
+     "missing": 0.01,
      "app_only": 0.0,
      "by_design": 0.0,
-     "filledShareOfMeasurable": 0.98
+     "filledShareOfMeasurable": 0.999
     },
     "Bewertungsrisiko": {
      "weight": 15,
-     "filled": 9.33,
-     "missing": 0.67,
+     "filled": 9.85,
+     "missing": 0.15,
      "app_only": 5.0,
      "by_design": 0.0,
-     "filledShareOfMeasurable": 0.933
+     "filledShareOfMeasurable": 0.985
     },
     "Wettbewerbsanfälligkeit": {
      "weight": 15,
@@ -116,8 +116,8 @@
   "insurer": {
    "listings": 54,
    "averageWeight": {
-    "filled": 59.2,
-    "missing": 1.9,
+    "filled": 60.5,
+    "missing": 0.6,
     "app_only": 10.0,
     "by_design": 28.9
    },
@@ -140,19 +140,19 @@
     },
     "Umfeldstress": {
      "weight": 15,
-     "filled": 14.54,
-     "missing": 0.46,
+     "filled": 14.91,
+     "missing": 0.09,
      "app_only": 0.0,
      "by_design": 0.0,
-     "filledShareOfMeasurable": 0.969
+     "filledShareOfMeasurable": 0.994
     },
     "Bewertungsrisiko": {
      "weight": 15,
-     "filled": 8.89,
-     "missing": 1.11,
+     "filled": 9.81,
+     "missing": 0.19,
      "app_only": 5.0,
      "by_design": 0.0,
-     "filledShareOfMeasurable": 0.889
+     "filledShareOfMeasurable": 0.981
     },
     "Wettbewerbsanfälligkeit": {
      "weight": 15,
@@ -167,10 +167,10 @@
   "specialist_financial": {
    "listings": 74,
    "averageWeight": {
-    "filled": 69.3,
-    "missing": 6.7,
+    "filled": 70.5,
+    "missing": 5.2,
     "app_only": 10.0,
-    "by_design": 14.1
+    "by_design": 14.3
    },
    "blocks": {
     "Kursrisiko": {
@@ -183,27 +183,27 @@
     },
     "Finanzielle Verwundbarkeit": {
      "weight": 25,
-     "filled": 16.82,
-     "missing": 4.12,
+     "filled": 17.43,
+     "missing": 3.31,
      "app_only": 0.0,
-     "by_design": 4.05,
-     "filledShareOfMeasurable": 0.803
+     "by_design": 4.26,
+     "filledShareOfMeasurable": 0.84
     },
     "Umfeldstress": {
      "weight": 15,
-     "filled": 14.66,
-     "missing": 0.34,
+     "filled": 14.8,
+     "missing": 0.2,
      "app_only": 0.0,
      "by_design": 0.0,
-     "filledShareOfMeasurable": 0.977
+     "filledShareOfMeasurable": 0.986
     },
     "Bewertungsrisiko": {
      "weight": 15,
-     "filled": 7.84,
-     "missing": 2.16,
+     "filled": 8.38,
+     "missing": 1.62,
      "app_only": 5.0,
      "by_design": 0.0,
-     "filledShareOfMeasurable": 0.784
+     "filledShareOfMeasurable": 0.838
     },
     "Wettbewerbsanfälligkeit": {
      "weight": 15,
@@ -218,42 +218,15 @@
  },
  "largestGaps": [
   {
-   "profile": "corporate",
-   "block": "Bewertungsrisiko",
-   "metric": "Erwartungslücke Reverse DCF",
-   "weight": 10,
-   "missingListings": 76,
-   "filledListings": 1051,
-   "weightedGap": 760,
-   "reasons": {
-    "Währungskonflikt: Stammaktie, Aktienbasis noch nicht in der Abschlussdatei": 59,
-    "Kein positiver Cashflow und kein positives EV/EBITDA": 12,
-    "Währungskonflikt: ADR oder unklare Aktienbasis": 4,
-    "Kein positiver Cashflow und weniger als drei Peers mit EV/EBITDA": 1
-   }
-  },
-  {
-   "profile": "corporate",
-   "block": "Umfeldstress",
-   "metric": "Markt-ETF",
-   "weight": 10,
-   "missingListings": 33,
-   "filledListings": 1094,
-   "weightedGap": 330,
-   "reasons": {
-    "Kein Markt-ETF zugeordnet": 33
-   }
-  },
-  {
    "profile": "specialist_financial",
    "block": "Finanzielle Verwundbarkeit",
    "metric": "Nettofinanzschulden / Eigenkapital",
    "weight": 15,
-   "missingListings": 17,
-   "filledListings": 37,
-   "weightedGap": 255,
+   "missingListings": 13,
+   "filledListings": 40,
+   "weightedGap": 195,
    "reasons": {
-    "Eigenkapital, Schulden, Kasse oder Bilanzsumme fehlen oder Währungskonflikt": 17
+    "Eigenkapital, Schulden, Kasse oder Bilanzsumme fehlen oder Währungskonflikt": 13
    }
   },
   {
@@ -283,18 +256,17 @@
    }
   },
   {
-   "profile": "specialist_financial",
+   "profile": "corporate",
    "block": "Bewertungsrisiko",
-   "metric": "Erwartungslücke Gewinnwachstum",
+   "metric": "Erwartungslücke Reverse DCF",
    "weight": 10,
-   "missingListings": 16,
-   "filledListings": 58,
-   "weightedGap": 160,
+   "missingListings": 17,
+   "filledListings": 1110,
+   "weightedGap": 170,
    "reasons": {
-    "Verlust oder Jahresergebnis fehlt": 6,
-    "Währungskonflikt: Stammaktie, Aktienbasis noch nicht in der Abschlussdatei": 5,
-    "Umsatzsprung über ±50 %": 4,
-    "Umsatzwachstum fehlt": 1
+    "Kein positiver Cashflow und kein positives EV/EBITDA": 12,
+    "Währungskonflikt: ADR oder unklare Aktienbasis": 4,
+    "Kein positiver Cashflow und weniger als drei Peers mit EV/EBITDA": 1
    }
   },
   {
@@ -308,6 +280,20 @@
    "reasons": {
     "Keine Kurshistorie": 11,
     "Weniger als ein Handelsjahr (Neuemission)": 1
+   }
+  },
+  {
+   "profile": "specialist_financial",
+   "block": "Bewertungsrisiko",
+   "metric": "Erwartungslücke Gewinnwachstum",
+   "weight": 10,
+   "missingListings": 12,
+   "filledListings": 62,
+   "weightedGap": 120,
+   "reasons": {
+    "Verlust oder Jahresergebnis fehlt": 7,
+    "Umsatzsprung über ±50 %": 4,
+    "Umsatzwachstum fehlt": 1
    }
   },
   {
@@ -374,31 +360,6 @@
    }
   },
   {
-   "profile": "insurer",
-   "block": "Bewertungsrisiko",
-   "metric": "Erwartungslücke Eigenkapitalrendite",
-   "weight": 10,
-   "missingListings": 6,
-   "filledListings": 48,
-   "weightedGap": 60,
-   "reasons": {
-    "Währungskonflikt: Stammaktie, Aktienbasis noch nicht in der Abschlussdatei": 5,
-    "KBV fehlt oder unplausibel": 1
-   }
-  },
-  {
-   "profile": "bank",
-   "block": "Umfeldstress",
-   "metric": "Markt-ETF",
-   "weight": 10,
-   "missingListings": 5,
-   "filledListings": 82,
-   "weightedGap": 50,
-   "reasons": {
-    "Kein Markt-ETF zugeordnet": 5
-   }
-  },
-  {
    "profile": "specialist_financial",
    "block": "Finanzielle Verwundbarkeit",
    "metric": "Eigenkapitalrendite",
@@ -427,23 +388,11 @@
    "block": "Bewertungsrisiko",
    "metric": "Erwartungslücke Eigenkapitalrendite",
    "weight": 10,
-   "missingListings": 3,
-   "filledListings": 84,
-   "weightedGap": 30,
-   "reasons": {
-    "Währungskonflikt: Stammaktie, Aktienbasis noch nicht in der Abschlussdatei": 3
-   }
-  },
-  {
-   "profile": "insurer",
-   "block": "Umfeldstress",
-   "metric": "Markt-ETF",
-   "weight": 10,
    "missingListings": 2,
-   "filledListings": 52,
+   "filledListings": 85,
    "weightedGap": 20,
    "reasons": {
-    "Kein Markt-ETF zugeordnet": 2
+    "Währungskonflikt: Stammaktie, Aktienbasis noch nicht in der Abschlussdatei": 2
    }
   },
   {
@@ -507,15 +456,15 @@
    }
   },
   {
-   "profile": "specialist_financial",
-   "block": "Umfeldstress",
-   "metric": "Markt-ETF",
+   "profile": "insurer",
+   "block": "Bewertungsrisiko",
+   "metric": "Erwartungslücke Eigenkapitalrendite",
    "weight": 10,
    "missingListings": 1,
-   "filledListings": 73,
+   "filledListings": 53,
    "weightedGap": 10,
    "reasons": {
-    "Kein Markt-ETF zugeordnet": 1
+    "KBV fehlt oder unplausibel": 1
    }
   },
   {
@@ -528,6 +477,30 @@
    "weightedGap": 5,
    "reasons": {
     "Kennzahl in der Vorberechnung noch nicht vorhanden": 1
+   }
+  },
+  {
+   "profile": "insurer",
+   "block": "Kursrisiko",
+   "metric": "Größter Rückgang",
+   "weight": 5,
+   "missingListings": 1,
+   "filledListings": 53,
+   "weightedGap": 5,
+   "reasons": {
+    "Verkürzte Historie: größter Rückgang erst ab zwei Handelsjahren": 1
+   }
+  },
+  {
+   "profile": "insurer",
+   "block": "Umfeldstress",
+   "metric": "Peer-Stress",
+   "weight": 5,
+   "missingListings": 1,
+   "filledListings": 53,
+   "weightedGap": 5,
+   "reasons": {
+    "Weniger als drei Peers ausgewählt": 1
    }
   }
  ],

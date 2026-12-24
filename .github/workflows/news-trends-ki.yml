@@ -31,19 +31,49 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           LAUF_ANLASS: ${{ github.event_name }}
         run: python value_radar/nachrichten_trends/ki_einordnung.py value_radar/daten
+      # Chancen und Risiken (chancen_risiken_ki_v1, CHANCEN_RISIKEN.md): zweiter Aufruf, nutzt die Trends von oben. Anteil 0,20 $/Monat.
+      # Ein Fehler hier darf die Trends nicht aufhalten.
+      - name: Chancen und Risiken testen (ohne API)
+        id: cr
+        continue-on-error: true
+        run: python -m unittest discover -s value_radar/chancen_risiken -p 'test_*.py'
+      - name: Chancen und Risiken aus neuen Nachrichten aktualisieren
+        if: steps.cr.outcome == 'success'
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          LAUF_ANLASS: ${{ github.event_name }}
+        run: python value_radar/chancen_risiken/ki_aktualisierung.py value_radar/daten
       - name: Ergebnis und Kostenprotokoll speichern
         shell: bash
         run: |
           set -euo pipefail
           git config user.name 'value-radar-bot'
           git config user.email 'bot@value-radar'
-          for f in cf_trends_ki.json ki_kosten.json; do
+          for f in cf_trends_ki.json cf_chancen_risiken_ki.json ki_kosten.json; do
             if test -s "value_radar/daten/$f"; then git add "value_radar/daten/$f"; fi
           done
           git diff --cached --quiet && exit 0
           git commit -m 'KI-Einordnung der Trends [skip ci]'
           for attempt in 1 2 3; do
             git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+      # Die Datei für die App neu bauen, damit Neuigkeiten sofort sichtbar sind und nicht erst mit dem Abendlauf von news-trends.
+      - name: Chancen und Risiken für die App bauen
+        if: steps.cr.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            python value_radar/chancen_risiken/chancen_risiken.py value_radar/daten
+            git add value_radar/daten/cf_chancen_risiken.json
+            git diff --cached --quiet && exit 0
+            git commit -m 'Chancen und Risiken aktualisiert [skip ci]'
             if git push origin HEAD:main; then exit 0; fi
             sleep 5
           done

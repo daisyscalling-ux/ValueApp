@@ -2,7 +2,7 @@
 
 Kuratierte Ideen (ideen.json) werden mit den Titeln des Universums verbunden. Zu jeder Idee kommen Schlagzeilen aus dem
 Nachrichtenarchiv (news_trends_v1), die zu genau dieser Notierung gehören, die Firma nennen und zum Thema der Idee passen.
-Regelbasiert, ohne KI-Abruf. Ob eine Schlagzeile für die Chance oder das Risiko spricht, wird nicht bewertet.
+Regelbasiert, ohne KI-Abruf. Dazu kommen die belegten Neuigkeiten aus ki_aktualisierung.py (chancen_risiken_ki_v1). Ob eine Schlagzeile für die Chance oder das Risiko spricht, wird nicht bewertet.
 Kein Ergebnis fließt in Fair Value, Score oder Urteil (scoreContribution 0). Doku: value_radar/CHANCEN_RISIKEN.md
 """
 import datetime as dt
@@ -16,6 +16,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'nachrichten_trends
 import trends as nt  # noqa: E402  Archiv, Routine-Filter und Namenskern: eine Quelle der Regeln
 
 METHOD = 'chancen_risiken_v1'
+KI_METHOD = 'chancen_risiken_ki_v1'
+IDEEN = Path(__file__).with_name('ideen.json')
+MAX_NEUIGKEITEN, MAX_KI_IDEEN = 2, 2   # je Idee und je Titel
+KI_MAX_ALTER_STUNDEN = 72
+BEZUG_MAX = 220            # Zeichen für „Warum gerade hier“
 FENSTER_TAGE = 30          # Schlagzeilen der letzten 30 Tage
 MAX_NACHRICHTEN = 3        # je Titel und Idee
 ARCHIV_MAX_ALTER_STUNDEN = 72   # älteres Archiv: Ideen bleiben, Schlagzeilen bleiben offen
@@ -85,6 +90,8 @@ def pruefe_ideen(roh):
             fehler.append(f'{i}: suche ungültig ({e})')
     for k, t in roh.get('titel', {}).items():
         ids = [z[0] for z in t.get('ideen', [])]
+        if 'bezug' in t and not (isinstance(t['bezug'], str) and 40 <= len(t['bezug']) <= BEZUG_MAX):
+            fehler.append(f'{k}: bezug ungültig')
         if not ids or len(ids) != len(set(ids)):
             fehler.append(f'{k}: keine oder doppelte Idee')
         for z in t.get('ideen', []):
@@ -93,29 +100,42 @@ def pruefe_ideen(roh):
     return fehler
 
 
+def identitaet(q, u):
+    """Leer, wenn Notierung, ISIN und Währung der kuratierten Zuordnung zum Universum passen; sonst der Grund."""
+    return ('Noch keine Idee hinterlegt' if not q else 'Identität nicht prüfbar: ISIN fehlt' if not q['isin'] or not u.get('isin')
+            else 'Identität verworfen: ISIN weicht ab' if q['isin'] != u['isin'] else 'Identität verworfen: Währung weicht ab' if q['currency'] != u.get('currency') else '')
+
+
+_firmen = {}
+
+
+def firma_muster(listing, name):
+    if (listing, name) not in _firmen:
+        _firmen[listing, name] = (namensmuster(listing, name), re.compile(ANDERE[listing]) if listing in ANDERE else None)
+    return _firmen[listing, name]
+
+
+def brauchbar(z, listing, name):
+    """Schlagzeile mit sicherem Link, die die Firma nennt und keine Routine- oder Tippmeldung ist."""
+    firma, andere = firma_muster(listing, name)
+    titel = z.get('title') or ''
+    if firma is None or not str(z.get('url', '')).startswith('https://') or nt.ist_routine(titel) or TIPP.search(titel) or not firma.search(titel) or (andere and andere.search(titel)):
+        return False
+    # „…, UBS says“: Hier spricht die Bank als Analyst über andere, nicht über sich selbst.
+    return not re.search(firma.pattern + r'\s+(?:says?|sees?|analysts?)(?:\s+\S+)?\s*$', titel)
+
+
 def nachrichten(zeilen, listing, name, muster, jetzt):
     """Schlagzeilen einer Notierung zu einer Idee: nennt die Firma, passt zum Thema, keine Routine- oder Tippmeldung."""
-    firma = namensmuster(listing, name)
-    if firma is None:
-        return []
-    andere = re.compile(ANDERE[listing]) if listing in ANDERE else None
     out, gesehen = [], set()
     for z in sorted(zeilen, key=lambda z: (z['publishedAt'], z['title']), reverse=True):
         t = nt.zeit(z.get('publishedAt'))
-        titel = z.get('title') or ''
-        if z.get('symbol') != listing or not t or t > jetzt or t < jetzt - dt.timedelta(days=FENSTER_TAGE):
-            continue
-        if not str(z.get('url', '')).startswith('https://') or nt.ist_routine(titel) or TIPP.search(titel) or not firma.search(titel):
-            continue
-        if andere and andere.search(titel):
-            continue
-        # „…, UBS says“: Hier spricht die Bank als Analyst über andere, nicht über sich selbst.
-        if re.search(firma.pattern + r'\s+(?:says?|sees?|analysts?)(?:\s+\S+)?\s*$', titel):
+        if z.get('symbol') != listing or not t or t > jetzt or t < jetzt - dt.timedelta(days=FENSTER_TAGE) or not brauchbar(z, listing, name):
             continue
         # Der eigene Name zählt nicht als Thema („Gold“ in einem Firmennamen).
-        if not muster.search(firma.sub('·', titel)):
+        if not muster.search(firma_muster(listing, name)[0].sub('·', z['title'])):
             continue
-        kern = re.sub(r'\W+', ' ', titel).casefold().strip()[:60]
+        kern = re.sub(r'\W+', ' ', z['title']).casefold().strip()[:60]
         if kern in gesehen:
             continue
         gesehen.add(kern)
@@ -125,7 +145,19 @@ def nachrichten(zeilen, listing, name, muster, jetzt):
     return out
 
 
-def baue(roh, universum, zeilen, archiv_stand, jetzt):
+def ki_stand(ki, jetzt):
+    """Neuigkeiten und neue Ideen der KI-Auswertung, sofern Kopf und Laufzeit gültig sind; sonst leer mit Grund."""
+    t = nt.zeit((ki or {}).get('generatedAt'))
+    if not ki or ki.get('schema') != 1 or ki.get('method') != KI_METHOD or ki.get('scoreContribution') != 0 or not t or t > jetzt:
+        return [], [], 'Auswertung neuer Nachrichten liegt noch nicht vor' if not ki else 'Auswertung neuer Nachrichten hat ein unbekanntes Format'
+    grenze = jetzt - dt.timedelta(days=FENSTER_TAGE)
+    gilt = lambda e: (nt.zeit(e.get('seit')) or grenze) > grenze and e.get('belege')
+    alt = jetzt - t > dt.timedelta(hours=KI_MAX_ALTER_STUNDEN)
+    return ([e for e in ki.get('neuigkeiten', []) if gilt(e)], [e for e in ki.get('neueIdeen', []) if gilt(e)],
+            f'letzte Auswertung neuer Nachrichten älter als {KI_MAX_ALTER_STUNDEN} Stunden' if alt else '')
+
+
+def baue(roh, universum, zeilen, archiv_stand, jetzt, ki=None):
     fehler = pruefe_ideen(roh)
     if fehler:
         raise SystemExit('Ideen ungültig: ' + '; '.join(fehler[:10]))
@@ -135,14 +167,21 @@ def baue(roh, universum, zeilen, archiv_stand, jetzt):
         if z.get('art') == 'u' and z.get('symbol'):
             je_titel[z['symbol']].append(z)
     muster = {i: suchmuster(t['suche']) for i, t in roh['ideen'].items()}
-    titel, stark, zahl = {}, defaultdict(list), {'titel': 0, 'mitIdeen': 0, 'offen': 0, 'mitNachrichten': 0, 'ideenMitNachrichten': 0, 'nachrichten': 0}
+    neuigkeiten, ki_ideen, ki_offen = ki_stand(ki, jetzt)
+    neu = defaultdict(list)
+    for n in sorted(neuigkeiten, key=lambda n: n['seit'], reverse=True):
+        neu[n['aktie'], n['idee']].append({k: n[k] for k in ('art', 'satz', 'seit', 'belege')} | {'allgemein': n['aktie'] is None})
+    ki_je = defaultdict(list)
+    for x in sorted(ki_ideen, key=lambda x: x['seit'], reverse=True):
+        for k in x['aktien']:
+            ki_je[k].append(x)
+    titel, stark, zahl = {}, defaultdict(list), {'titel': 0, 'mitIdeen': 0, 'offen': 0, 'mitNachrichten': 0, 'ideenMitNachrichten': 0, 'nachrichten': 0, 'mitBezug': 0, 'mitNeuigkeit': 0, 'neueIdeen': 0}
     for u in universum.get('kandidaten', []):
         k = u.get('listing_symbol') or u.get('ticker')
         zahl['titel'] += 1
         ident = {'listing_symbol': k, 'isin': u.get('isin'), 'currency': u.get('currency'), 'name': u.get('name')}
         q = roh['titel'].get(k)
-        grund = ('Noch keine Idee hinterlegt' if not q else 'Identität nicht prüfbar: ISIN fehlt' if not q['isin'] or not ident['isin']
-                 else 'Identität verworfen: ISIN weicht ab' if q['isin'] != ident['isin'] else 'Identität verworfen: Währung weicht ab' if q['currency'] != ident['currency'] else '')
+        grund = identitaet(q, u)
         if grund:
             zahl['offen'] += 1
             titel[k] = {'identity': ident, 'offen': grund, 'ideen': []}
@@ -150,28 +189,39 @@ def baue(roh, universum, zeilen, archiv_stand, jetzt):
         ideen = []
         for z in q['ideen']:
             n = [] if alt else nachrichten(je_titel.get(k, []), k, u.get('name'), muster[z[0]], jetzt)
-            ideen.append({'id': z[0], 'staerke': z[1], 'umgekehrt': z[2:] == ['umgekehrt'], 'nachrichten': n})
+            ideen.append({'id': z[0], 'staerke': z[1], 'umgekehrt': z[2:] == ['umgekehrt'], 'nachrichten': n,
+                          'neu': (neu[k, z[0]] + neu[None, z[0]])[:MAX_NEUIGKEITEN]})
             if z[1] == 'stark':
                 stark[z[0]].append(k)
             zahl['nachrichten'] += len(n)
             zahl['ideenMitNachrichten'] += bool(n)
+        for x in ki_je[k][:MAX_KI_IDEEN]:
+            ideen.append({'id': x['id'], 'staerke': 'stark', 'umgekehrt': False, 'nachrichten': x['belege'][:MAX_NACHRICHTEN], 'neu': neu[k, x['id']][:MAX_NEUIGKEITEN]})
+            stark[x['id']].append(k)
+            zahl['neueIdeen'] += 1
         zahl['mitIdeen'] += 1
+        zahl['mitBezug'] += 'bezug' in q
+        zahl['mitNeuigkeit'] += any(i['neu'] for i in ideen)
         zahl['mitNachrichten'] += any(i['nachrichten'] for i in ideen)
-        titel[k] = {'identity': ident, 'ideen': ideen}
+        titel[k] = {'identity': ident, **({'bezug': q['bezug']} if 'bezug' in q else {}), 'ideen': ideen}
     return {'schema': 1, 'method': METHOD, 'generatedAt': jetzt.isoformat(), 'scoreContribution': 0,
             'reviewed_on': roh['reviewed_on'], 'review_expires': roh['review_expires'], 'kennzeichnung': roh['kennzeichnung'],
             'nachrichten': {'quelle': 'nachrichten_archiv (news_trends_v1)', 'stand': archiv_stand.isoformat() if archiv_stand else None, 'fensterTage': FENSTER_TAGE,
                             'offen': f'Nachrichtenarchiv fehlt oder ist älter als {ARCHIV_MAX_ALTER_STUNDEN} Stunden' if alt else ''},
-            'zahlen': zahl, 'ideen': {i: {**{f: t[f] for f in (*TEXTFELDER, 'signale')}, 'stark': stark[i]} for i, t in roh['ideen'].items()}, 'titel': titel}
+            'aktualisierung': {'method': KI_METHOD, 'stand': ki.get('generatedAt') if ki else None, 'kennzeichnung': (ki or {}).get('kennzeichnung', ''), 'offen': ki_offen},
+            'zahlen': zahl, 'titel': titel,
+            'ideen': {**{i: {**{f: t[f] for f in (*TEXTFELDER, 'signale')}, 'stark': stark[i]} for i, t in roh['ideen'].items()},
+                      **{x['id']: {**{f: x[f] for f in (*TEXTFELDER, 'signale')}, 'ki': True, 'seit': x['seit'], 'stark': stark[x['id']]} for x in ki_ideen if stark.get(x['id'])}}}
 
 
 def main(daten=Path('value_radar/daten'), jetzt=None):
     jetzt = jetzt or dt.datetime.now(nt.UTC)
-    roh = json.loads(Path(__file__).with_name('ideen.json').read_text(encoding='utf8'))
+    roh = json.loads(IDEEN.read_text(encoding='utf8'))
     # Erfasst wird erst nach Veröffentlichung: Dateien ab Fensterbeginn enthalten alle Schlagzeilen des Fensters.
     zeilen = nt.archiv_lesen(daten / 'nachrichten_archiv', jetzt - dt.timedelta(days=FENSTER_TAGE))
     staende = [t for t in (nt.zeit(z.get('erfasst')) for z in zeilen) if t]
-    d = baue(roh, json.loads((daten / 'cf_universum.json').read_text(encoding='utf8')), zeilen, max(staende, default=None), jetzt)
+    d = baue(roh, json.loads((daten / 'cf_universum.json').read_text(encoding='utf8')), zeilen, max(staende, default=None), jetzt,
+             nt.lies(daten / 'cf_chancen_risiken_ki.json', None))
     nt.schreibe(daten / 'cf_chancen_risiken.json', d)
     print(json.dumps(d['zahlen']))
 

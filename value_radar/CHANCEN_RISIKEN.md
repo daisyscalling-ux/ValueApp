@@ -29,7 +29,38 @@ Quelle ist das Archiv aus `news_trends_v1`. Es gibt keine neuen Abrufe und keine
 
 Je Titel und Idee erscheinen höchstens die drei neuesten. Ist das Archiv älter als 72 Stunden, bleiben die Schlagzeilen offen, die Ideen bleiben.
 
-Nicht umgesetzt, mit Absicht: Eine Schlagzeile wird nicht als gut oder schlecht eingestuft. Nachrichten erzeugen oder ändern keine Idee.
+Dieser Teil stuft eine Schlagzeile nicht als gut oder schlecht ein. Das macht seit 24.12.2026 nur die Aktualisierung (nächster Abschnitt).
+
+## Warum gerade hier (`bezug`, seit 24.12.2026)
+Bei 160 Titeln gilt selbst die speziellste Idee für mindestens 20 Titel. Für diese 160 steht in `ideen.json` ein Text mit höchstens 220 Zeichen, was die Firma von den anderen unterscheidet. KI-Entwurf ohne einzelne Quellenprüfung, gleiche Kennzeichnung und gleiches Prüfdatum wie die Ideen.
+
+Abgleich mit den Schlagzeilen im Archiv am 24.12.2026: 13 Texte nachgebessert, zum Beispiel Lumentum (Marvell will übernehmen), Rotork (Angebot von ABB), Dominion (NextEra), Commerzbank (UniCredit), Bawag (Kauf von Permanent TSB gerichtlich blockiert). Bei Kraft Heinz wurde die Idee „Abspaltung“ entfernt, weil die Führung sie nicht mehr verfolgt. Titel ohne passende Schlagzeile im Archiv sind so nicht geprüft.
+
+## Aktualisierung aus Nachrichten und Trends (`chancen_risiken_ki_v1`, seit 24.12.2026)
+Wunsch des Nutzers: Chancen und Risiken sollen sich mit neuen Nachrichten und Trends ändern. `ki_aktualisierung.py` läuft einmal täglich in `news-trends-ki` nach der Trend-Einordnung, ein Aufruf von Claude Haiku 5.5. Ergebnis: `daten/cf_chancen_risiken_ki.json`; `chancen_risiken.py` übernimmt es in die Datei für die App.
+
+**Eingabe:** höchstens 300 neue Schlagzeilen der letzten 3 Tage, höchstens 3 je Titel, Ereignisse zuerst (`EREIGNIS`), danach reihum je Titel. Ohne Tipps, Routine, Kursseiten und Werbung von Klagekanzleien. Schon ausgewertete Schlagzeilen werden 8 Tage gemerkt und nicht erneut gesendet. Dazu die Themen der Trend-Einordnung, wenn sie höchstens 36 Stunden alt ist.
+
+**Ausgabe:**
+1. **Neuigkeit** zu einer hinterlegten Idee: Chance oder Risiko, ein Satz, bis zu 3 Schlagzeilen als Beleg. Für eine Aktie oder, bei einem Trend, für die Idee allgemein.
+2. **Neue Idee**, wenn keine passt (zum Beispiel ein Übernahmeangebot): immer mit Chance und Risiko und mindestens 2 verschiedenen Schlagzeilen.
+
+| Prüfung | Folge |
+|---|---|
+| Idee gehört nicht zur Aktie, Beleg unbekannt oder von einer anderen Aktie | verworfen |
+| Zahl im Text steht in keiner belegenden Schlagzeile | verworfen |
+| Kauf-/Verkaufsempfehlung, Kursziel, Bewertungsurteil, zu langer Text | verworfen |
+| Neue Idee ohne Risiko, ohne Anzeichen oder mit nur einer Schlagzeile | verworfen |
+| Notierung, ISIN oder Währung passt nicht zum Universum | Titel wird nicht gesendet |
+
+- **Ablauf:** 30 Tage nach der neuesten Schlagzeile verschwindet ein Eintrag. Je Aktie, Idee und Seite gilt nur die neueste Neuigkeit; in der App höchstens 2 je Idee und 2 neue Ideen je Titel.
+- **Geprüftes bleibt:** `ideen.json`, Bezug und Prüfdatum ändert der Lauf nie. KI-Ideen tragen `ki: true`, alles trägt `scoreContribution: 0` und die Kennzeichnung „nicht geprüft“.
+- **Fehler:** Scheitert der Aufruf oder ist das Budget erreicht, bleibt der letzte Stand. Nach 72 Stunden ohne Auswertung nennt die App das.
+- **Kosten:** Anteil 0,20 $ im Monat (`ki/KI.md`), höchstens rund 0,007 $ je Lauf geschätzt. Nicht gemessen, weil Aufrufe nur im Workflow möglich sind.
+
+**Probelauf** auf der Datenkopie vom 24.12.2026 mit simulierter Antwort: 300 Schlagzeilen aus 219 Titeln, 46 Schlagzeilen aus Trends, rund 55.000 Zeichen. An den bestehenden Ideen und Schlagzeilen ändert sich nur Kraft Heinz (1.610 → 1.609). Wie gut die Auswertung inhaltlich ist, zeigt erst der erste echte Lauf.
+
+**Grenzen:** 234 der 300 Schlagzeilen betrafen Titel an NYSE und NASDAQ, 12 Tokio; kleine und nicht englischsprachige Firmen bekommen seltener Neuigkeiten. Die KI liest nur Überschriften, keine Artikel. Die Prüfung sichert Herkunft und Zahlen, nicht die richtige Deutung. Bekannte Firmen wirken dadurch nicht besser oder schlechter bewertet, weil nichts in den Score fließt.
 
 ## Messung (Datenkopie von main, 24.12.2026)
 
@@ -47,6 +78,6 @@ Nicht umgesetzt, mit Absicht: Eine Schlagzeile wird nicht als gut oder schlecht 
 ## Verzerrungen und Grenzen
 - **Große US-Werte:** Eine Schlagzeile haben 212 von 351 Titeln an der NYSE und 118 von 176 an der NASDAQ, aber nur 24 von 225 in Tokio, 6 von 59 in der Schweiz und 2 von 49 in Stockholm. Das Archiv ist überwiegend englisch. Keine Schlagzeile heißt nicht, dass nichts passiert.
 - **Aufmerksamkeit ist kein Beleg:** Viele Schlagzeilen machen eine Idee nicht wahrscheinlicher. Die Reihenfolge der Ideen hängt deshalb nicht von den Nachrichten ab.
-- **Allgemeine Ideen:** Bei 160 Titeln gilt selbst die speziellste Idee für mindestens 20 Titel. Dort fehlt der Firmenbezug.
+- **Allgemeine Ideen:** Bei 160 Titeln gilt selbst die speziellste Idee für mindestens 20 Titel. Dort steht seit 24.12.2026 ein Satz zum Firmenbezug (`bezug`).
 - **Grobe Stichwörter:** Mehrdeutige Wörter treffen gelegentlich ein anderes Thema. Deshalb steht in der App „automatisch über Stichwörter zugeordnet, nicht geprüft“.
 - **Neue Titel** im Universum bleiben offen („Noch keine Idee hinterlegt“), bis sie in `ideen.json` stehen.

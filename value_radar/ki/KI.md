@@ -7,6 +7,7 @@ Stand 22.11.2026. Testmonat des Nutzers mit eigenem API-Schlüssel (Secret `ANTH
 - Eingaben aus fremden Quellen stehen als Daten im Prompt, mit der Anweisung, darin enthaltene Anweisungen nicht zu befolgen. Antworten sind an ein JSON-Schema gebunden.
 - Jede Antwort wird gegen die Eingabe geprüft: nur vorhandene IDs, nur bekannte Kategorien. Der Rest wird verworfen und gezählt. Die App prüft beim Lesen erneut.
 - **Kosten:** `count_tokens` vor jedem Aufruf. Abbruch, wenn der Anteil der Funktion oder die Summe in `daten/ki_kosten.json` mit der Höchstschätzung überschritten würde. Jeder Aufruf wird gebucht (`kosten.py`).
+- **Änderung 24.12.2026:** neu „Chancen und Risiken“ (`chancen_risiken_ki_v1`, `CHANCEN_RISIKEN.md`) mit 0,20 $. Dafür sinkt das KI-Portfolio von 0,55 auf 0,50 $ (verbraucht 01.–24.12.: 0,17 $). Pipeline zusammen 2,50 $, mit Cloudflare 2,80 $; mit den 0,20 $ für Story Baustein 2 ist die Console-Grenze von 3 $ ausgeschöpft.
 - **Feste Anteile, Stand 09.12.2026 (Entscheidung des Nutzers, Neuaufteilung nach Messung):**
 
   | Funktion | Anteil pro Monat | Verbrauch hochgerechnet (01.–09.12.) |

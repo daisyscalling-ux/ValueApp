@@ -41,14 +41,17 @@ class Client:
         return SimpleNamespace(stop_reason=self.stop, usage=SimpleNamespace(input_tokens=5000, output_tokens=500), content=[SimpleNamespace(type='text', text=json.dumps(self.antwort))])
 
 
-def geprueft(neuigkeiten=(), ideen=(), neue=()):
+def geprueft(neuigkeiten=(), ideen=(), neue=(), trends=()):
     markt = [{'title': 'Cyber attacks rise', 'url': 'https://m/1', 'publisher': 'FT', 'publishedAt': JETZT.isoformat(), 'thema': 'Cyber'}]
     _, ids, nach = K.nachricht(ROH, list(neue), ZEILEN, markt)
-    return K.pruefen({'neuigkeiten': list(neuigkeiten), 'neue_ideen': list(ideen)}, ROH, list(neue), ids, nach, JETZT)
+    return K.pruefen({'neuigkeiten': list(neuigkeiten), 'trends': list(trends), 'neue_ideen': list(ideen)}, ROH, list(neue), ids, nach, JETZT, NAMEN)
 
 
 def neu(**o):
     return {'aktie': P, 'idee': 'i1', 'art': 'chance', 'satz': SATZ, 'belege': ['h1'], **o}
+
+
+TREND = {'idee': 'i1', 'art': 'risiko', 'satz': 'Angriffe nehmen laut Bericht zu.', 'belege': ['m1']}
 
 
 def idee(**o):
@@ -58,7 +61,7 @@ def idee(**o):
 
 class Auswahl(unittest.TestCase):
     def test_filter(self):
-        z = [*ZEILEN, zeile(6, 'Palo Alto Networks cyber alt', tage=4), zeile(7, 'Should you buy Palo Alto Networks?'), zeile(8, 'Cyber news'), zeile(10, 'Palo Alto Networks Interactive Stock Chart'), zeile(11, 'Form 4 Palo Alto Networks CEO'), zeile(12, 'Class Action Deadline: Palo Alto Networks Investors With Losses'), zeile(9, 'Fremd Corp cyber deal', 'NYSE:FREMD')]
+        z = [*ZEILEN, zeile(6, 'Palo Alto Networks cyber alt', tage=4), zeile(7, 'Should you buy Palo Alto Networks?'), zeile(8, 'Cyber news'), zeile(10, 'Palo Alto Networks Interactive Stock Chart'), zeile(11, 'Form 4 Palo Alto Networks CEO'), zeile(13, 'Palo Alto Networks Sued for Securities Law Violations - Contact the DJS Law Group'), zeile(12, 'Class Action Deadline: Palo Alto Networks Investors With Losses'), zeile(9, 'Fremd Corp cyber deal', 'NYSE:FREMD')]
         self.assertEqual({x['id'] for x in K.auswahl(z, NAMEN, {}, JETZT)}, {'1', '2', '3', '4', '5'})
         self.assertEqual({x['id'] for x in K.auswahl(z, NAMEN, {K.merker(ZEILEN[0]): ''}, JETZT)}, {'2', '3', '4', '5'})
 
@@ -81,15 +84,26 @@ class Auswahl(unittest.TestCase):
 
 class Pruefung(unittest.TestCase):
     def test_gueltig(self):
-        n, i, v = geprueft([neu(), neu(aktie='', satz='Angriffe nehmen laut Bericht zu.', belege=['m1'])], [idee()])
+        n, i, v = geprueft([neu()], [idee()], trends=[TREND])
         self.assertEqual(([x['aktie'] for x in n], len(i), v), ([P, None], 1, {}))
         self.assertEqual((i[0]['aktien'], n[0]['belege'][0]['url'], n[0]['seit']), ([P, 'NYSE:ACME'], 'https://example.com/1', ZEILEN[0]['publishedAt']))
 
     def test_neuigkeit_verworfen(self):
-        for o, grund in (({'idee': 'i9'}, 'idee'), ({'aktie': 'NYSE:FREMD'}, 'idee'), ({'art': 'gut'}, 'art'), ({'belege': ['h99']}, 'beleg'), ({'belege': ['h4']}, 'beleg'), ({'belege': ['m1']}, 'beleg'),
+        for o, grund in (({'aktie': 'NYSE:FREMD'}, 'beleg'), ({'art': 'gut'}, 'art'), ({'belege': ['h99']}, 'beleg'), ({'belege': ['h4']}, 'beleg'), ({'belege': ['m1']}, 'beleg'),
                          ({'aktie': '', 'belege': ['h1']}, 'beleg'), ({'satz': 'Der Auftrag bringt 900 Millionen.'}, 'text'), ({'satz': 'Jetzt kaufen, der Auftrag ist da.'}, 'text'), ({'satz': 'x' * 221}, 'text'), ({'satz': ''}, 'text')):
             n, _, v = geprueft([neu(**o)])
             self.assertEqual((n, v), ([], {grund: 1}), o)
+
+    def test_ohne_passende_idee_bei_der_firma(self):
+        # Idee unbekannt, leer oder das Thema steht nicht in der Schlagzeile: Meldung bleibt, aber ohne Idee.
+        for o in ({'idee': 'i9'}, {'idee': ''}, {'belege': ['h3'], 'satz': 'Der Vorstand unterstützt das Angebot.'}):
+            n, _, v = geprueft([neu(**o)])
+            self.assertEqual(([x['idee'] for x in n], v), ([None], {}), o)
+        self.assertEqual(geprueft([neu()])[0][0]['idee'], 'cyber')
+
+    def test_trend_verworfen(self):
+        for o, grund in (({'idee': ''}, 'idee'), ({'idee': 'i9'}, 'idee'), ({'belege': ['h1']}, 'beleg'), ({'art': 'x'}, 'art')):
+            self.assertEqual(geprueft(trends=[{**TREND, **o}])[::2], ([], {grund: 1}), o)
 
     def test_neue_idee_verworfen(self):
         for o, grund in (({'risiko': ''}, 'text'), ({'chance': 'Kursziel steigt deutlich.'}, 'text'), ({'signale': []}, 'text'), ({'belege': ['h2']}, 'beleg'), ({'belege': ['h2', 'h2']}, 'beleg'),
@@ -136,6 +150,10 @@ class Lauf(unittest.TestCase):
         (self.d / 'cf_chancen_risiken_ki.json').write_text(json.dumps(e))
         self.assertIn('Zu wenige', K.ausfuehren(self.d, cl, JETZT, ROH)[1])
         self.assertEqual(len(cl.aufrufe), 1)
+        (self.d / 'cf_chancen_risiken_ki.json').write_text(json.dumps({**e, 'regeln': 1}))
+        cl.antwort['neuigkeiten'], cl.antwort['neue_ideen'] = [], []
+        neu_, _ = K.ausfuehren(self.d, cl, JETZT, ROH)
+        self.assertEqual((neu_['neuigkeiten'], neu_['neueIdeen']), ([], []), 'Einträge alter Regeln zählen nicht')
 
     def test_abbruch_ohne_ergebnis(self):
         leer = {'neuigkeiten': [], 'neue_ideen': []}
@@ -149,13 +167,14 @@ class Lauf(unittest.TestCase):
 
 class Einbau(unittest.TestCase):
     def ki(self, **o):
-        n, i, _ = geprueft([neu(), neu(aktie='', satz='Angriffe nehmen laut Bericht zu.', belege=['m1'])], [idee()])
+        n, i, _ = geprueft([neu(), neu(satz='Acme will die Firma übernehmen.', belege=['h2'])], [idee()], trends=[TREND])
         return {'schema': 1, 'method': K.METHOD, 'scoreContribution': 0, 'generatedAt': JETZT.isoformat(), 'kennzeichnung': 'KI', 'neuigkeiten': n, 'neueIdeen': i, **o}
 
     def test_in_der_karte(self):
         d = c.baue(ROH, UNI, [], JETZT, JETZT, self.ki())
         i = d['titel'][P]['ideen']
         self.assertEqual([n['allgemein'] for n in i[0]['neu']], [True, False] if i[0]['neu'][0]['allgemein'] else [False, True])
+        self.assertEqual([n['satz'] for n in d['titel'][P]['neu']], ['Acme will die Firma übernehmen.']); self.assertNotIn('neu', d['titel']['NYSE:ACME'])
         self.assertTrue(d['ideen'][i[1]['id']]['ki']); self.assertEqual(d['ideen'][i[1]['id']]['stark'], [P, 'NYSE:ACME'])
         self.assertEqual([n['allgemein'] for n in d['titel']['NYSE:ACME']['ideen'][0]['neu']], [True])
 

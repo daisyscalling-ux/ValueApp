@@ -105,5 +105,13 @@ class Nachrichten(unittest.TestCase):
             self.assertIn('Nachrichtenarchiv', c.baue(ROH, UNI, [z], stand, JETZT)['nachrichten']['offen'])
 
 
+
+class Kuerzel(unittest.TestCase):
+    def test_mehrdeutige_kuerzel(self):
+        for k, name, titel, ok in (('NYSE:LNG', 'Cheniere Energy, Inc.', 'Venture Global and PTT Announce 20-Year LNG Agreement', False), ('NYSE:LNG', 'Cheniere Energy, Inc.', 'Cheniere signs LNG deal', True),
+                                   ('NASDAQ:PTC', 'PTC Inc.', 'PTC Therapeutics wins approval', False), ('NASDAQ:PTC', 'PTC Inc.', 'PTC wins contract', True), ('NYSE:GE', 'GE Aerospace', 'GE HealthCare launches scanner', False)):
+            self.assertEqual(c.brauchbar(zeile(titel, k), k, name), ok, titel)
+
+
 if __name__ == '__main__':
     unittest.main()

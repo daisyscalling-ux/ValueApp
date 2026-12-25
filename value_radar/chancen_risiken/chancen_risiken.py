@@ -45,7 +45,9 @@ GENERISCH = {'compagnie', 'koninklijke', 'cie', 'financiere', 'banco', 'banca', 
 RUFNAMEN = {'NASDAQ:GOOGL': ('Google',), 'NASDAQ:GOOG': ('Google',), 'NASDAQ:META': ('Facebook', 'Instagram'), 'SIX:CFR': ('Richemont', 'Cartier'), 'EURONEXT:MC': ('LVMH',),
             'BME:ITX': ('Inditex', 'Zara'), 'EURONEXT:ML': ('Michelin',), 'BME:IAG': ('IAG',), 'LSE:IAG': ('IAG', 'British Airways'), 'NYSE:SKYD': ('Paramount',), 'TSE:9983': ('Uniqlo',)}
 # Schlagzeilen, die eine andere Firma oder ein anderes Wort meinen.
-ANDERE = {'TSE:9984': r'SoftBank Corp\b', 'TSE:9434': r'SoftBank Group', 'NYSE:TGT': r'Targets?\s+(?:Area|Price|Date|\$)|(?:Price|Drill|New)\s+Target'}
+# Kürzel, die auch ein gewöhnliches Wort sind: Flüssiggas (LNG) ist nicht Cheniere, eine Pflichtentnahme (RMD) nicht ResMed.
+KUERZEL_MEHRDEUTIG = {'NYSE:LNG', 'NYSE:RMD'}
+ANDERE = {'NASDAQ:PTC': r'PTC Therapeutics', 'NYSE:SOLV': r'SOLV Energy', 'NASDAQ:ADI': r'ADI Global', 'NYSE:HPQ': r'HPQ\b.*(?:Silicon|Gen4|Cells)', 'NYSE:WEC': r'Formula|racing', 'NYSE:GE': r'GE (?:HealthCare|Vernova)', 'NYSE:DOW': r'Dow Jones|[Tt]he Dow|Dow (?:falls|rises|futures)', 'NASDAQ:FOX': r'Kaplan Fox', 'NASDAQ:FOXA': r'Kaplan Fox', 'TSE:9984': r'SoftBank Corp\b', 'TSE:9434': r'SoftBank Group', 'NYSE:TGT': r'Targets?\s+(?:Area|Price|Date|\$)|(?:Price|Drill|New)\s+Target'}
 
 
 def suchmuster(text):
@@ -61,7 +63,7 @@ def namensmuster(listing, name):
             continue
         teile += [re.escape(w)] if len(w) <= 3 else [re.escape(w), re.escape(w.upper()), re.escape(w[:1].upper() + w[1:].lower())]
     kuerzel = listing.split(':')[-1]
-    if re.fullmatch(r'[A-Z]{3,5}', kuerzel):
+    if re.fullmatch(r'[A-Z]{3,5}', kuerzel) and listing not in KUERZEL_MEHRDEUTIG:
         teile.append(kuerzel)
     teile += [re.escape(r) for r in RUFNAMEN.get(listing, ())]
     return re.compile(r'\b(?:' + '|'.join(teile) + r")(?:'s|’s)?(?!\w)") if teile else None
@@ -201,9 +203,10 @@ def baue(roh, universum, zeilen, archiv_stand, jetzt, ki=None):
             zahl['neueIdeen'] += 1
         zahl['mitIdeen'] += 1
         zahl['mitBezug'] += 'bezug' in q
-        zahl['mitNeuigkeit'] += any(i['neu'] for i in ideen)
+        eigene = neu[k, None][:MAX_NEUIGKEITEN]   # Meldung zur Firma, zu der keine Idee passt
+        zahl['mitNeuigkeit'] += bool(eigene) or any(i['neu'] for i in ideen)
         zahl['mitNachrichten'] += any(i['nachrichten'] for i in ideen)
-        titel[k] = {'identity': ident, **({'bezug': q['bezug']} if 'bezug' in q else {}), 'ideen': ideen}
+        titel[k] = {'identity': ident, **({'bezug': q['bezug']} if 'bezug' in q else {}), **({'neu': eigene} if eigene else {}), 'ideen': ideen}
     return {'schema': 1, 'method': METHOD, 'generatedAt': jetzt.isoformat(), 'scoreContribution': 0,
             'reviewed_on': roh['reviewed_on'], 'review_expires': roh['review_expires'], 'kennzeichnung': roh['kennzeichnung'],
             'nachrichten': {'quelle': 'nachrichten_archiv (news_trends_v1)', 'stand': archiv_stand.isoformat() if archiv_stand else None, 'fensterTage': FENSTER_TAGE,

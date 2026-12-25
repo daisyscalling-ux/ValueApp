@@ -3528,5 +3528,5 @@ Fair Value ändert sich um mehr als 1 % bei 39 Titeln, um mehr als 5 % bei 3 (EX
 - Bei rund 200 weiteren Titeln enthält das EBITDA Einmalposten, liegt aber über dem operativen Ergebnis und bleibt.
 - 23 Zykliker haben nur ein früheres Jahr mit solchem EBITDA; ihre Reihe bleibt unverändert.
 - Bei 8 Titeln ohne Finanzwerte (z. B. DeNA, Chugai, Infineon) fehlt die Abschreibung in der Quelle.
-- Risikoscore und Belastungstest lesen weiter das EBITDA der Quelle.
+- Risikoscore und Belastungstest lasen zunächst weiter das EBITDA der Quelle. Seit Konstrukt 0.20 (P74) gilt dort `ebitda_risiko_v1`, siehe `RISIKOSCORE.md` der App.
 - Renault: Der Fair Value sinkt, weil die Nettoschulden das Finanzierungsgeschäft enthalten und EV/EBITDA danach keinen Wert liefert.

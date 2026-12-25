@@ -51,7 +51,7 @@
   {
    "app": "src/lib/ebitda-operativ.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/ebitda-operativ.ts",
-   "sha256": "55637a6e22a854537d690dd50dd82ae94ae18fde928a4b0a6bcc86d006b153d8"
+   "sha256": "445d916631e4ff6e809ccf71c481a0a010ad9fe69760c534f862a461152b4e05"
   },
   {
    "app": "src/lib/evaluation.ts",
@@ -131,7 +131,7 @@
   {
    "app": "src/lib/risk-construct.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/risk-construct.ts",
-   "sha256": "f79879aaba8fcce27dfa9a0d4df4cef929a942e36df5db2e33a0a59d38e68053"
+   "sha256": "30804ab99a74124b346de88219a9fd299529abe7ff710b45337daf326be3b423"
   },
   {
    "app": "src/lib/risk-context.ts",
@@ -141,7 +141,7 @@
   {
    "app": "src/lib/risk-score.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/risk-score.ts",
-   "sha256": "70f04133ed06f8c2e1d716f1fb30158cee4c183f36d2d5e4a20516c97c2cec6d"
+   "sha256": "815d90a04d69d045552ac3c3593881e63bfdde99e3daf3286a81b4acc25d5960"
   },
   {
    "app": "src/lib/risk-statistics.ts",

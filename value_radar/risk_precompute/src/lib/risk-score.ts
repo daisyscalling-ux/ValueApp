@@ -1,4 +1,5 @@
 import {historyStatistics} from './risk-statistics';
+import {ebitdaRisikoZeile} from './ebitda-operativ';
 type Row=Record<string,any>;
 export type RiskMetric={name:string;weight:number;score:number|null;value:string;reason:string};
 const num=(v:unknown)=>v===null||v===undefined||v===''?null:typeof v==='number'&&Number.isFinite(v)?v:null;
@@ -33,10 +34,10 @@ export function riskScore(history:Row|null,fund:Row,now=Date.now(),extra:RiskMet
  const f=fund.risk_financial,asof=Date.parse(f?.asof),age=(now-asof)/86400000;
  const financial=/finance|financial|bank|insurance|versicher/i.test(String(fund.sector)+' '+String(fund.industry));
  const reason=financial?'Für Finanzunternehmen sind Kapital- und Kreditkennzahlen erforderlich.':!f?.currency?'Berichtswährung fehlt.':!Number.isFinite(asof)||age<0||age>550?'Finanzstichtag fehlt oder ist nicht aktuell.':'';
- const debt=num(f?.debt),cash=num(f?.cash),ebitda=num(f?.ebitda),fcff=num(f?.fcff),revenue=num(f?.revenue);
+ const debt=num(f?.debt),cash=num(f?.cash),einmal=ebitdaRisikoZeile(f,now),ebitda=einmal?.ebitda??num(f?.ebitda),fcff=num(f?.fcff),revenue=num(f?.revenue);
  const sparte=ebitdaOffen(fund);
  const leverage=!reason&&!sparte&&debt!==null&&debt>=0&&cash!==null&&cash>=0&&ebitda!==null&&ebitda>0?(debt-cash)/ebitda:null;
- add('Nettoschulden / EBITDA',15,leverage===null?null:scale(leverage,1,6),leverage===null?'—':leverage.toFixed(1)+'×',reason||(sparte?sparte+'.':leverage===null?'Gültige Schulden, Cash und positives EBITDA benötigt.':'Gemeinsame Berichtszeile, kein Währungsmix.'));
+ add('Nettoschulden / EBITDA',15,leverage===null?null:scale(leverage,1,6),leverage===null?'—':leverage.toFixed(1)+'×',reason||(sparte?sparte+'.':leverage===null?'Gültige Schulden, Cash und positives EBITDA benötigt.':'Gemeinsame Berichtszeile, kein Währungsmix.'+(einmal?' '+einmal.hinweis:'')));
  const margin=!reason&&fcff!==null&&revenue!==null&&revenue>0?fcff/revenue:null;
  add('Cashflow-Puffer · berichteter FCFF / Umsatz',10,margin===null?null:100-scale(margin,-.10,.15),margin===null?'—':pct(margin),reason||(margin===null?'Berichteter FCFF oder Umsatz fehlt.':'FCFF des Anbieters; nicht mit Eigenkapital-FCF gleichgesetzt.'));
  if(seg)notes.push('Kurshistorie ab '+seg.from+' (nach einer Handelspause von '+seg.pauseDays+' Tagen); größter Rückgang offen.');

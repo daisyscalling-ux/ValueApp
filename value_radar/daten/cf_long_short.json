@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "long_short_ep_sector_v1",
- "erstellt": "2026-12-25T12:40:08+00:00",
+ "erstellt": "2026-12-25T17:13:57+00:00",
  "scoreContribution": 0,
  "regeln": {
   "termin_tage": 14,
@@ -29,8 +29,8 @@
  },
  "grundlage": "Rückblick 2008–2025: Gewinnrendite bestes Fünftel +9,9 % gegen schlechtestes +3,8 % Überrendite im Jahr; Momentum und Qualität ohne Vorteil.",
  "heute": {
-  "stand": "2026-12-25 04:02 UTC",
-  "fv_regeln": "bewertung_03_01_2027",
+  "stand": "2026-12-25 17:10 UTC",
+  "fv_regeln": "bewertung_04_01_2027",
   "fv_regeln_quelle": "zeile",
   "long": [
    {
@@ -81,8 +81,8 @@
     "isin": "US87165B1035",
     "currency": "USD",
     "country": "US",
-    "fair_value": 109.02,
-    "target_12m": 79.93,
+    "fair_value": 108.99,
+    "target_12m": 79.92,
     "kauf_urteil": "beobachten",
     "fv_confidence": "hoch",
     "value_trap": false,
@@ -153,8 +153,8 @@
     "isin": "US1924461023",
     "currency": "USD",
     "country": "US",
-    "fair_value": 94.48,
-    "target_12m": 69.94,
+    "fair_value": 94.43,
+    "target_12m": 69.93,
     "kauf_urteil": "beobachten",
     "fv_confidence": "hoch",
     "value_trap": false,
@@ -213,7 +213,7 @@
    {
     "s": "NYSE:GSK",
     "sektor": "Health technology",
-    "ep": 0.07166,
+    "ep": 0.071862,
     "rang": 1.0,
     "sektor_n": 45,
     "price": 49.4,
@@ -223,8 +223,8 @@
     "isin": "GB00BN7SWP63",
     "currency": "USD",
     "country": "US",
-    "fair_value": 61.26,
-    "target_12m": 54.29,
+    "fair_value": 61.11,
+    "target_12m": 54.27,
     "kauf_urteil": "beobachten",
     "fv_confidence": "mittel",
     "value_trap": false,
@@ -248,18 +248,18 @@
    {
     "s": "TSE:4902",
     "sektor": "Producer manufacturing",
-    "ep": 0.10257,
+    "ep": 0.102622,
     "rang": 1.0,
     "sektor_n": 34,
-    "price": 595.3,
-    "kind": "handel",
+    "price": 595.0,
+    "kind": "schluss",
     "region": "Japan",
     "name": "Konica Minolta, Inc.",
     "isin": "JP3300600008",
     "currency": "JPY",
     "country": "JP",
     "fair_value": 381.6,
-    "target_12m": 567.65,
+    "target_12m": 567.51,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
@@ -277,7 +277,7 @@
       "sma200_abstand": -0.0087,
       "risiko_abruf": "2026-12-24T15:52:57.553Z",
       "termin": "2027-02-04",
-      "boersenwert_eur": 1702400004
+      "boersenwert_eur": 1701542083
      },
      "groesse": 0.68
     }
@@ -295,8 +295,8 @@
     "isin": "US5261071071",
     "currency": "USD",
     "country": "US",
-    "fair_value": 325.01,
-    "target_12m": 368.21,
+    "fair_value": 324.99,
+    "target_12m": 368.2,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
@@ -332,8 +332,8 @@
     "isin": "US2810201077",
     "currency": "USD",
     "country": "US",
-    "fair_value": 80.36,
-    "target_12m": 67.3,
+    "fair_value": 80.35,
+    "target_12m": 67.29,
     "kauf_urteil": "beobachten",
     "fv_confidence": "mittel",
     "value_trap": false,
@@ -367,8 +367,8 @@
     "isin": "DK0062498333",
     "currency": "DKK",
     "country": "DK",
-    "fair_value": 604.07,
-    "target_12m": 339.7,
+    "fair_value": 603.59,
+    "target_12m": 339.63,
     "kauf_urteil": "kauf",
     "fv_confidence": "mittel",
     "value_trap": false,
@@ -473,8 +473,8 @@
     "isin": "US5500211090",
     "currency": "USD",
     "country": "US",
-    "fair_value": 149.49,
-    "target_12m": 109.43,
+    "fair_value": 149.36,
+    "target_12m": 109.41,
     "kauf_urteil": "beobachten",
     "fv_confidence": "mittel",
     "value_trap": false,
@@ -510,8 +510,8 @@
     "isin": "NO0003733800",
     "currency": "NOK",
     "country": "NO",
-    "fair_value": 112.56,
-    "target_12m": 111.07,
+    "fair_value": 112.17,
+    "target_12m": 111,
     "kauf_urteil": "beobachten",
     "fv_confidence": "hoch",
     "value_trap": false,
@@ -545,8 +545,8 @@
     "isin": "US16119P1084",
     "currency": "USD",
     "country": "US",
-    "fair_value": 387.36,
-    "target_12m": 211.83,
+    "fair_value": 387.13,
+    "target_12m": 211.8,
     "kauf_urteil": "kauf",
     "fv_confidence": "mittel",
     "value_trap": false,
@@ -572,7 +572,7 @@
    {
     "s": "NASDAQ:PDD",
     "sektor": "Retail trade",
-    "ep": 0.109287,
+    "ep": 0.109619,
     "rang": 1.0,
     "sektor_n": 24,
     "price": 90.13,
@@ -582,15 +582,15 @@
     "isin": "US7223041028",
     "currency": "USD",
     "country": "US",
-    "fair_value": 204.11,
-    "target_12m": 118.34,
+    "fair_value": 204.23,
+    "target_12m": 118.26,
     "kauf_urteil": "kauf",
     "fv_confidence": "niedrig",
     "value_trap": false,
     "health": 90.8,
     "lifecycle_phase": "hypergrowth",
     "price_day": "2026-12-24",
-    "pe": 9.2,
+    "pe": 9.1,
     "umsetzbarkeit": {
      "ampel": "gruen",
      "gruende": [],
@@ -642,7 +642,7 @@
    {
     "s": "OSL:YAR",
     "sektor": "Process industries",
-    "ep": 0.132056,
+    "ep": 0.132328,
     "rang": 1.0,
     "sektor_n": 22,
     "price": 404.6,
@@ -652,8 +652,8 @@
     "isin": "NO0010208051",
     "currency": "NOK",
     "country": "NO",
-    "fair_value": 390.14,
-    "target_12m": 406.66,
+    "fair_value": 390.67,
+    "target_12m": 406.7,
     "kauf_urteil": "meiden",
     "fv_confidence": "niedrig",
     "value_trap": false,
@@ -677,7 +677,7 @@
    {
     "s": "EURONEXT:SBMO",
     "sektor": "Industrial services",
-    "ep": 0.126674,
+    "ep": 0.126416,
     "rang": 1.0,
     "sektor_n": 21,
     "price": 38.84,
@@ -687,7 +687,7 @@
     "isin": "NL0000360618",
     "currency": "EUR",
     "country": "NL",
-    "fair_value": 38.33,
+    "fair_value": 38.32,
     "target_12m": 40.95,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
@@ -712,25 +712,25 @@
    {
     "s": "TSE:6479",
     "sektor": "Electronic technology",
-    "ep": 0.080492,
+    "ep": 0.083309,
     "rang": 1.0,
     "sektor_n": 21,
-    "price": 3757.0,
-    "kind": "handel",
+    "price": 3630.0,
+    "kind": "schluss",
     "region": "Japan",
     "name": "MinebeaMitsumi Inc.",
     "isin": "JP3906000009",
     "currency": "JPY",
     "country": "JP",
-    "fair_value": 4678.37,
-    "target_12m": 4244.33,
+    "fair_value": 4665.67,
+    "target_12m": 4192.37,
     "kauf_urteil": "meiden",
     "fv_confidence": "hoch",
     "value_trap": false,
     "health": 30.8,
     "lifecycle_phase": "capital_return",
     "price_day": "2026-12-25",
-    "pe": 12.4,
+    "pe": 12,
     "umsetzbarkeit": {
      "ampel": "gelb",
      "gruende": [
@@ -741,7 +741,7 @@
       "sma200_abstand": 0.0123,
       "risiko_abruf": "2026-12-24T15:53:02.567Z",
       "termin": "2027-02-05",
-      "boersenwert_eur": 8710774184
+      "boersenwert_eur": 8416318948
      },
      "groesse": 0.59
     }
@@ -943,11 +943,11 @@
     "isin": "US92556V1061",
     "currency": "USD",
     "country": "US",
-    "fair_value": null,
-    "target_12m": null,
-    "kauf_urteil": "Daten prüfen",
+    "fair_value": 15.28,
+    "target_12m": 19.61,
+    "kauf_urteil": "meiden",
     "fv_confidence": "niedrig",
-    "value_trap": false,
+    "value_trap": true,
     "health": 1.5,
     "lifecycle_phase": "decline",
     "price_day": "2026-12-24",
@@ -970,18 +970,18 @@
    {
     "s": "TSE:3436",
     "sektor": "Producer manufacturing",
-    "ep": -0.014402,
+    "ep": -0.01448,
     "rang": 0.0,
     "sektor_n": 34,
-    "price": 2333.0,
-    "kind": "handel",
+    "price": 2320.5,
+    "kind": "schluss",
     "region": "Japan",
     "name": "SUMCO Corporation",
     "isin": "JP3322930003",
     "currency": "JPY",
     "country": "JP",
-    "fair_value": 2466.64,
-    "target_12m": 2817.46,
+    "fair_value": 2463.52,
+    "target_12m": 2812.16,
     "kauf_urteil": "meiden",
     "fv_confidence": "niedrig",
     "value_trap": false,
@@ -999,7 +999,7 @@
       "sma200_abstand": -0.2157,
       "risiko_abruf": "2026-12-24T15:54:53.663Z",
       "termin": "2027-02-10",
-      "boersenwert_eur": 4710614217
+      "boersenwert_eur": 4685375178
      },
      "groesse": 0.33
     }
@@ -1054,7 +1054,7 @@
     "isin": "US92840M1027",
     "currency": "USD",
     "country": "US",
-    "fair_value": 99.06,
+    "fair_value": 99.07,
     "target_12m": 160.21,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
@@ -1091,8 +1091,8 @@
     "isin": "DE000BAY0017",
     "currency": "EUR",
     "country": "DE",
-    "fair_value": 61.58,
-    "target_12m": 59.1,
+    "fair_value": 70.11,
+    "target_12m": 60.45,
     "kauf_urteil": "meiden",
     "fv_confidence": "niedrig",
     "value_trap": false,
@@ -1309,8 +1309,8 @@
     "isin": "US1266501006",
     "currency": "USD",
     "country": "US",
-    "fair_value": 81.23,
-    "target_12m": 92.47,
+    "fair_value": 94.75,
+    "target_12m": 94.62,
     "kauf_urteil": "meiden",
     "fv_confidence": "niedrig",
     "value_trap": false,
@@ -1441,18 +1441,18 @@
    {
     "s": "TSE:6963",
     "sektor": "Electronic technology",
-    "ep": -0.12855,
+    "ep": -0.129524,
     "rang": 0.0,
     "sektor_n": 21,
-    "price": 3193.0,
-    "kind": "handel",
+    "price": 3169.0,
+    "kind": "schluss",
     "region": "Japan",
     "name": "ROHM Company Limited",
     "isin": "JP3982800009",
     "currency": "JPY",
     "country": "JP",
-    "fair_value": 1698.8,
-    "target_12m": 3710.9,
+    "fair_value": 1701.01,
+    "target_12m": 3701.57,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
@@ -1470,7 +1470,7 @@
       "sma200_abstand": -0.2456,
       "risiko_abruf": "2026-12-24T15:53:32.448Z",
       "termin": "2027-02-09",
-      "boersenwert_eur": 7116868520
+      "boersenwert_eur": 7063374989
      },
      "groesse": 0.45
     }
@@ -1668,25 +1668,25 @@
    {
     "s": "TSE:6473",
     "sektor": "Producer manufacturing",
-    "ep": 0.016312,
+    "ep": 0.016441,
     "rang": 0.0303,
     "sektor_n": 34,
-    "price": 2305.0,
-    "kind": "handel",
+    "price": 2287.0,
+    "kind": "schluss",
     "region": "Japan",
     "name": "JTEKT Corporation",
     "isin": "JP3292200007",
     "currency": "JPY",
     "country": "JP",
     "fair_value": 1292.39,
-    "target_12m": 2209.77,
+    "target_12m": 2201.61,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
     "health": 41.9,
     "lifecycle_phase": "capital_return",
     "price_day": "2026-12-25",
-    "pe": 61.3,
+    "pe": 60.8,
     "umsetzbarkeit": {
      "ampel": "gruen",
      "gruende": [],
@@ -1695,7 +1695,7 @@
       "sma200_abstand": 0.1488,
       "risiko_abruf": "2026-12-24T15:55:47.146Z",
       "termin": "2027-02-02",
-      "boersenwert_eur": 4236866464
+      "boersenwert_eur": 4203780305
      },
      "groesse": 0.75
     }
@@ -1713,8 +1713,8 @@
     "isin": "US3687361044",
     "currency": "USD",
     "country": "US",
-    "fair_value": 222.28,
-    "target_12m": 255,
+    "fair_value": 222.42,
+    "target_12m": 255.13,
     "kauf_urteil": "meiden",
     "fv_confidence": "niedrig",
     "value_trap": false,
@@ -1758,7 +1758,7 @@
     "health": 36.3,
     "lifecycle_phase": "decline",
     "price_day": "2026-12-23",
-    "pe": 248.8,
+    "pe": 249.2,
     "umsetzbarkeit": {
      "ampel": "gelb",
      "gruende": [
@@ -2069,7 +2069,7 @@
     "4W": 28
    }
   },
-  "stand": "2026-12-25 04:02 UTC",
+  "stand": "2026-12-25 17:10 UTC",
   "long": [
    {
     "s": "NASDAQ:NTAP",
@@ -2305,8 +2305,8 @@
      }
     },
     "kontext": {
-     "fair_value": 451.47,
-     "target_12m": 733.31,
+     "fair_value": 451.16,
+     "target_12m": 733.26,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -2538,8 +2538,8 @@
      }
     },
     "kontext": {
-     "fair_value": 25965.95,
-     "target_12m": 20727.86,
+     "fair_value": 25937.45,
+     "target_12m": 20726.39,
      "kauf_urteil": "beobachten",
      "fv_confidence": "niedrig",
      "value_trap": false,
@@ -2648,8 +2648,8 @@
      }
     },
     "kontext": {
-     "fair_value": 63.68,
-     "target_12m": 63.08,
+     "fair_value": 63.8,
+     "target_12m": 63.12,
      "kauf_urteil": "beobachten",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -2703,7 +2703,7 @@
      }
     },
     "kontext": {
-     "fair_value": 38.33,
+     "fair_value": 38.32,
      "target_12m": 40.95,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
@@ -2868,8 +2868,8 @@
      }
     },
     "kontext": {
-     "fair_value": 25.76,
-     "target_12m": 28.96,
+     "fair_value": 25.74,
+     "target_12m": 28.95,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -2925,8 +2925,8 @@
      }
     },
     "kontext": {
-     "fair_value": 192.11,
-     "target_12m": 281.22,
+     "fair_value": 189.47,
+     "target_12m": 280.8,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -3148,7 +3148,7 @@
     },
     "kontext": {
      "fair_value": 238.03,
-     "target_12m": 237.82,
+     "target_12m": 237.91,
      "kauf_urteil": "beobachten",
      "fv_confidence": "niedrig",
      "value_trap": false,
@@ -3202,8 +3202,8 @@
      }
     },
     "kontext": {
-     "fair_value": 222.28,
-     "target_12m": 255,
+     "fair_value": 222.42,
+     "target_12m": 255.13,
      "kauf_urteil": "meiden",
      "fv_confidence": "niedrig",
      "value_trap": false,
@@ -3385,7 +3385,7 @@
      }
     },
     "kontext": {
-     "fair_value": 27.36,
+     "fair_value": 27.37,
      "target_12m": 34.7,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
@@ -3440,8 +3440,8 @@
      }
     },
     "kontext": {
-     "fair_value": 58.97,
-     "target_12m": 128.58,
+     "fair_value": 58.36,
+     "target_12m": 127.21,
      "kauf_urteil": "meiden",
      "fv_confidence": "hoch",
      "value_trap": false,
@@ -3550,8 +3550,8 @@
      }
     },
     "kontext": {
-     "fair_value": 885.59,
-     "target_12m": 782.51,
+     "fair_value": 886.47,
+     "target_12m": 780.85,
      "kauf_urteil": "kauf",
      "fv_confidence": "hoch",
      "value_trap": false,
@@ -3605,8 +3605,8 @@
      }
     },
     "kontext": {
-     "fair_value": 22.99,
-     "target_12m": 39.3,
+     "fair_value": 21.15,
+     "target_12m": 39.01,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -3660,8 +3660,8 @@
      }
     },
     "kontext": {
-     "fair_value": 33.33,
-     "target_12m": 101.71,
+     "fair_value": 33.41,
+     "target_12m": 101.96,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -3775,10 +3775,10 @@
      }
     },
     "kontext": {
-     "fair_value": 158.21,
-     "target_12m": 177.44,
+     "fair_value": 195.47,
+     "target_12m": 183.54,
      "kauf_urteil": "meiden",
-     "fv_confidence": "hoch",
+     "fv_confidence": "mittel",
      "value_trap": false,
      "pe": 233
     }
@@ -3889,8 +3889,8 @@
      }
     },
     "kontext": {
-     "fair_value": 149.49,
-     "target_12m": 109.43,
+     "fair_value": 149.36,
+     "target_12m": 109.41,
      "kauf_urteil": "beobachten",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -3948,8 +3948,8 @@
      }
     },
     "kontext": {
-     "fair_value": 205.69,
-     "target_12m": 312.83,
+     "fair_value": 205.6,
+     "target_12m": 312.82,
      "kauf_urteil": "meiden",
      "fv_confidence": "mittel",
      "value_trap": false,

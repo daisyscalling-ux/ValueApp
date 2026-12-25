@@ -225,3 +225,5 @@ Die Blockgewichte (30/25/15/15/15) und die Gewichte je Kennzahl stimmen mit der 
 **Nachtrag 23.12.2026, Konstrukt 0.18 (P54):** `CONSTRUCT_VERSION` steht auf 0.18. Die Szenarien der Zykliker sind wieder geordnet; „Abstand des Kurses über dem Bear-Szenario“ wird in der App bei 143 weiteren Titeln berechnet. Diese Messung zählt nur vorliegende Eingaben (`app_only` bei Szenarien) und ändert sich nicht.
 
 **Nachtrag 23.12.2026, Konstrukt 0.19 (P54):** `CONSTRUCT_VERSION` steht auf 0.19. Der Bruttomargen-Trend bleibt offen, wenn der Bruttogewinn in einem der drei Jahre über dem Umsatz liegt (4 Titel: EVO.ST, G24.DE, RED.MC, SRG.MI). Diese Messung zählt die Kennzahl als `app_only` und ändert sich nicht.
+
+**Nachtrag 25.12.2026, Konstrukt 0.20 (P74):** `CONSTRUCT_VERSION` steht auf 0.20. Einmalposten im EBITDA werden bei 51 Titeln nach `ebitda_risiko_v1` behandelt: bei einem betroffenen Jahr ganz herausgerechnet, bei zwei oder drei nur die Wertminderung. Diese Messung zählt nur vorliegende Eingaben und bildet die Regel nicht ab. In der App wird Nettoschulden / EBITDA bei 6 weiteren Titeln berechnet (Dentsu, Centene, Echo, International Paper, Nexi, Renault).

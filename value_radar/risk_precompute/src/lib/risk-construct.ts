@@ -14,12 +14,13 @@ import {intlBankCapital,missingRequirementReason,CREDIT_METHODS} from './intl-ba
 import {depositaryOrigin} from './depositary';
 import {BRUTTOMARGE_MAX} from './valuation-data';
 import {domesticStandard,DOMESTIC_CAPITAL_REASON,DOMESTIC_LCR_REASON} from './domestic-standard';
+import {ebitdaRisiko} from './ebitda-operativ';
 
 type Row=Record<string,any>;
 /** Risikoscore rechnet mit Leasing (seit 23.11.2026): die Bewertung nimmt es bei US-GAAP heraus (fundamental-supplement.ts). */
 const nettoschuldenRisiko=(f:Fund&Row):number|null=>finite((f as Row).net_debt_mit_leasing)?(f as Row).net_debt_mit_leasing as number:finite(f.net_debt)?f.net_debt as number:null;
 /** 0.13 seit 13.12.2026: Erwartungslücke mit dem Reverse DCF auf Eigenkapitalebene (reverse_dcf_fcfe_v1), siehe RISIKOSCORE.md. */
-export const CONSTRUCT_VERSION='0.19';
+export const CONSTRUCT_VERSION='0.20';
 export type Block='Kursrisiko'|'Finanzielle Verwundbarkeit'|'Umfeldstress'|'Bewertungsrisiko'|'Wettbewerbsanfälligkeit';
 export type ConstructMetric=RiskMetric&{block:Block};
 export const BLOCK_WEIGHTS:Record<Block,number>={'Kursrisiko':30,'Finanzielle Verwundbarkeit':25,'Umfeldstress':15,'Bewertungsrisiko':15,'Wettbewerbsanfälligkeit':15};
@@ -127,8 +128,10 @@ export function valuationMetrics(fund:Fund&Row,fv:FairValueResult|undefined,prof
 // EBITDA-Marge des Universums: ROIC-TTM oder gekennzeichneter Ersatz aus dem Jahresabschluss (ebitda_margin_source).
 // Ein Ersatz zählt nur mit bekannter Methode und Stichtag <= 460 Tage; sonst gilt die Marge als fehlend.
 export const EBITDA_MARGIN_FALLBACK='annual_statement_ebitda_over_revenue_v1';
+/** Marge mit Einmalposten nach ebitda_risiko_v1 (seit 0.20), nur für die eigene ROIC-Marge, nicht für den Ersatz aus dem Jahresabschluss. */
+const margeEinmal=(r:Row|null|undefined,now:number)=>!finite(r?.ebitda_margin)||ebitdaOffen(r)||r?.ebitda_margin_source!=null?null:ebitdaRisiko(r?.ebitda_operativ,now);
 export function margin(r:Row|null|undefined,now=Date.now()):number|null{
- const v=r?.ebitda_margin;if(!finite(v)||ebitdaOffen(r))return null;const src=r?.ebitda_margin_source;if(src==null)return v;
+ const v=r?.ebitda_margin;if(!finite(v)||ebitdaOffen(r))return null;const src=r?.ebitda_margin_source;if(src==null){const m=margeEinmal(r,now)?.marge;return finite(m)?m*100:v;}
  const age=(now-Date.parse(src?.end))/86400000;
  return src?.method===EBITDA_MARGIN_FALLBACK&&typeof src.end==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(src.end)&&age>=0&&age<=460&&Math.abs(v)<=100?v:null;
 }
@@ -146,11 +149,13 @@ export function competitionMetrics(fund:Row,reference:Row|null,peerRows:Row[],pr
  const peers=peerList.map(p=>margin(p)).filter(finite);
  const substituted=[reference,...peerList].filter(r=>finite(margin(r))&&r?.ebitda_margin_source).length;
  const note=substituted?' Ersatz bei '+substituted+' Wert'+(substituted>1?'en':'')+': EBITDA / Umsatz aus dem Jahresabschluss, weil ROIC keine TTM-Marge liefert (Stichtag je Wert im Universum).':'';
+ const eigen=sparte?null:margeEinmal(reference,Date.now()),bereinigt=peerList.filter(p=>finite(margeEinmal(p,Date.now())?.marge)).length;
+ const einmal=(eigen&&(eigen.basis==='quelle'||finite(eigen.marge))?' '+eigen.hinweis:'')+(bereinigt?' Einmalposten herausgerechnet bei '+bereinigt+' Vergleichsfirm'+(bereinigt>1?'en':'a')+'.':'');
  const med=median(peers);
  if(financial)out.push(open(B,peerName,5,'EBITDA-Marge ist für Finanzunternehmen nicht aussagekräftig.'));
  else if(sparte)out.push(open(B,peerName,5,sparte+'.'));
  else if(!finite(own)||peers.length<3||med===null)out.push(open(B,peerName,5,'Eigene EBITDA-Marge und mindestens drei Peers aus dem Universum benötigt ('+peers.length+' verfügbar).'));
- else{const diff=med-own;out.push(metric(B,peerName,5,lin(diff,0,15),own.toLocaleString('de-DE',{maximumFractionDigits:1})+' % vs. Median '+med.toLocaleString('de-DE',{maximumFractionDigits:1})+' % ('+peers.length+' Peers)','Universumswerte für Unternehmen und Peers aus derselben Quelle. 0 Punkte ab Median, 100 Punkte bei 15 Prozentpunkten darunter. Peer-Auswahl ist keine bestätigte Wettbewerberliste.'+note))}
+ else{const diff=med-own;out.push(metric(B,peerName,5,lin(diff,0,15),own.toLocaleString('de-DE',{maximumFractionDigits:1})+' % vs. Median '+med.toLocaleString('de-DE',{maximumFractionDigits:1})+' % ('+peers.length+' Peers)','Universumswerte für Unternehmen und Peers aus derselben Quelle. 0 Punkte ab Median, 100 Punkte bei 15 Prozentpunkten darunter. Peer-Auswahl ist keine bestätigte Wettbewerberliste.'+note+einmal))}
  const rev=annualSeries(fund.revenue_history);
  if(!rev||!rev.every(x=>x.value>0))out.push(open(B,revName,5,'Drei aufeinanderfolgende Geschäftsjahre mit positivem Umsatz in einer Währung benötigt.'));
  else{const g=[rev[0].value/rev[1].value-1,rev[1].value/rev[2].value-1],worst=Math.min(...g);out.push(metric(B,revName,5,lin(worst,0,-.2),pct(worst)+' (schwächstes Jahr)','Schwächere der beiden letzten Jahresveränderungen. 0 Punkte ohne Rückgang, 100 Punkte ab 20 % Rückgang. Übernahmen und Verkäufe können die Reihe verzerren.'))}

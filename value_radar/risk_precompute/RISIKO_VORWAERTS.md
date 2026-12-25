@@ -89,6 +89,8 @@ Die Messreihe beginnt mit dem ersten Stand, dessen Zeilen alle Konstrukt 0.18 od
 
 Konstrukt 0.19 (23.12.2026) ändert den Score bei 3 Titeln um höchstens 4 Punkte (Bruttomargen-Trend offen bei Marge über 100 %). Die Messreihe läuft weiter.
 
+Konstrukt 0.20 (25.12.2026, P74) behandelt Einmalposten im EBITDA (`ebitda_risiko_v1`). Der Score ändert sich bei 63 von 1.340 Titeln, bei 16 davon um 5 Punkte oder mehr (größte Änderung: Hasbro 58 auf 40). Die Messreihe läuft weiter; jede Zeile führt ihre Konstruktversion, sodass die Auswertung den Wechsel ausweisen kann.
+
 ## Ausgeschlossener Stand vom 24.12.2026 (P22)
 
 Entscheidung des Nutzers vom 24.12.2026: Der Stand vom 24.12. zählt nicht für die Auswertung.

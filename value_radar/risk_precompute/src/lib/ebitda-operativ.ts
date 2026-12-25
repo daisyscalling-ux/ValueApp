@@ -38,12 +38,13 @@ export function ebitdaOperativ(rf:Row|null|undefined,reihe:unknown):EbitdaOperat
   betroffen:gleich.filter(x=>unterEbit(x===z?q:x.ebitda_quelle,x.ebit)).length,geprueft:gleich.length,
   margen:Object.fromEntries(gleich.map(x=>[x.jahr,Math.round((x.ebit+x.abschreibung)/x.umsatz*1e6)/1e6]))};
 }
-/** Vor applySupplement: setzt EBITDA, EBIT und ihre Margen der ROIC-Zeile. Risikoscore und Belastungstest lesen weiter risk_financial. */
+/** Vor applySupplement: setzt EBITDA, EBIT und ihre Margen der ROIC-Zeile. risk_financial.ebitda bleibt der
+ *  Quellenwert; die Angaben daneben braucht der Risikoscore (ebitdaRisiko). */
 export function ebitdaOperativVorbereiten(f:Row):void{
  const o=ebitdaOperativ(f.risk_financial,f.ebitda_operativ_reihe);
  delete f.ebitda_operativ;
- if(!o)return;
- f.ebitda_operativ=o;
+ if(!o){if(f.risk_financial?.ebitda_operativ){f.risk_financial={...f.risk_financial};delete f.risk_financial.ebitda_operativ;}return;}
+ f.ebitda_operativ=o;f.risk_financial={...f.risk_financial,ebitda_operativ:o};
  // Im Scanner kann f.ebitda von Yahoo stammen; ersetzt wird nur der Wert derselben ROIC-Zeile.
  const e=num(f.ebitda);if(e===null||Math.abs(e-o.ebitda_quelle)>0.01*Math.abs(o.ebitda_quelle))return;
  const umsatz=num(f.revenue);
@@ -60,6 +61,32 @@ export function zyklusReiheOperativ(f:Row):void{
  if(o?.methode!==EBITDA_OPERATIV_METHODE||!Array.isArray(rows))return;
  f._cyclicality={...c,history:{...c.history,rows:rows.map((r:Row)=>{const m=o.margen[String(r?.year)];
   return num(m)===null||num(r.ebitda_margin)===null?r:{...r,ebitda_margin:m,ebitda:num(r.revenue)===null?r.ebitda:m*r.revenue};})}};
+}
+/**
+ * EBITDA für Risikoscore und Belastungstest (ebitda_risiko_v1, seit 25.12.2026, P74, Konstrukt 0.20, Entscheidung des Nutzers).
+ * Ein betroffenes Geschäftsjahr: operativ wie in der Bewertung. Zwei oder drei: nur die Wertminderung kommt zurück (kein Geldabfluss),
+ * höchstens bis zum operativen Wert; wiederkehrende Kosten für Umbau oder Rechtsstreit zählen weiter als Risiko.
+ * Prüft beim Lesen erneut: Methode, Zahlen, Reihenfolge der Werte, Zahl der Jahre, Alter; sonst null und damit der Quellenwert.
+ */
+export const EBITDA_RISIKO_METHODE='ebitda_risiko_v1',EBITDA_RISIKO_MAX_TAGE=550;
+export type EbitdaRisiko={methode:typeof EBITDA_RISIKO_METHODE;basis:'operativ'|'wertminderung'|'quelle';ebitda:number;marge:number|null;hinweis:string};
+export function ebitdaRisiko(x:unknown,now=Date.now()):EbitdaRisiko|null{
+ const o=x as EbitdaOperativ|null|undefined;if(o?.methode!==EBITDA_OPERATIV_METHODE)return null;
+ const op=num(o.ebitda),q=num(o.ebitda_quelle),n=num(o.betroffen),g=num(o.geprueft),ende=tag(o.ende),alter=(now-Date.parse(String(ende)))/86400000;
+ if(op===null||q===null||q>=op||n===null||g===null||!Number.isInteger(n)||!Number.isInteger(g)||n<1||n>g||!ende||!(alter>=0&&alter<=EBITDA_RISIKO_MAX_TAGE))return null;
+ const w=num(o.wertminderung),basis=n===1?'operativ':w!==null&&w>0?'wertminderung':'quelle',ebitda=basis==='operativ'?op:basis==='wertminderung'?Math.min(op,q+w!):q;
+ // Marge des Abschlussjahres, auf denselben Umsatz gerechnet. Ohne operatives EBITDA über null kein Umsatz ableitbar.
+ const m=num(o.margen?.[Object.keys(o.margen??{}).sort().at(-1)??'']),marge=basis==='quelle'||m===null||m<=0||m>1||op<=0?null:m*ebitda/op;
+ const jahre=`${n} von ${g} geprüften Jahren`;
+ const hinweis=basis==='operativ'?`EBITDA ohne Einmalposten gerechnet (betroffen ist nur der Abschluss ${ende}, geprüfte Jahre: ${g}).`
+  :basis==='wertminderung'?`Einmalposten in ${jahre}: Nur die Wertminderung ist herausgerechnet, übrige Kosten zählen weiter als Risiko. Auch wiederholte Wertminderungen können ein Warnzeichen sein.`
+  :`Einmalposten in ${jahre} zählen weiter als Risiko; das EBITDA der Quelle bleibt.`;
+ return {methode:EBITDA_RISIKO_METHODE,basis,ebitda,marge,hinweis};
+}
+/** Für risk_financial: nur, wenn die Angaben zu genau dieser Zeile gehören (Stichtag, Währung, Quellenwert). */
+export function ebitdaRisikoZeile(rf:Row|null|undefined,now=Date.now()):EbitdaRisiko|null{
+ const o=rf?.ebitda_operativ as EbitdaOperativ|undefined,q=num(rf?.ebitda);
+ return o&&q!==null&&q===o.ebitda_quelle&&tag(rf?.asof)===o.ende&&rf?.currency===o.waehrung?ebitdaRisiko(o,now):null;
 }
 /** Satz für „Berechnung und Datenqualität“. */
 export function ebitdaOperativText(x:unknown):string|null{

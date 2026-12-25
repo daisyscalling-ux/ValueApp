@@ -168,7 +168,7 @@ class Lauf(unittest.TestCase):
 class Einbau(unittest.TestCase):
     def ki(self, **o):
         n, i, _ = geprueft([neu(), neu(satz='Acme will die Firma übernehmen.', belege=['h2'])], [idee()], trends=[TREND])
-        return {'schema': 1, 'method': K.METHOD, 'scoreContribution': 0, 'generatedAt': JETZT.isoformat(), 'kennzeichnung': 'KI', 'neuigkeiten': n, 'neueIdeen': i, **o}
+        return {'schema': 1, 'method': K.METHOD, 'regeln': K.REGELN, 'scoreContribution': 0, 'generatedAt': JETZT.isoformat(), 'kennzeichnung': 'KI', 'neuigkeiten': n, 'neueIdeen': i, **o}
 
     def test_in_der_karte(self):
         d = c.baue(ROH, UNI, [], JETZT, JETZT, self.ki())
@@ -182,6 +182,9 @@ class Einbau(unittest.TestCase):
         for o in ({'method': 'x'}, {'scoreContribution': 1}, {'schema': 2}, {'generatedAt': None}):
             d = c.baue(ROH, UNI, [], JETZT, JETZT, self.ki(**o))
             self.assertEqual((len(d['titel'][P]['ideen']), d['titel'][P]['ideen'][0]['neu']), (1, [])); self.assertIn('unbekanntes Format', d['aktualisierung']['offen'])
+        for alt in (1, None):
+            d = c.baue(ROH, UNI, [], JETZT, JETZT, self.ki(regeln=alt))
+            self.assertEqual((len(d['titel'][P]['ideen']), d['zahlen']['mitNeuigkeit']), (1, 0)); self.assertIn('geänderten Regeln', d['aktualisierung']['offen'])
         spaeter = JETZT + dt.timedelta(days=31)
         d = c.baue(ROH, UNI, [], spaeter, spaeter, self.ki())
         self.assertEqual((len(d['titel'][P]['ideen']), d['zahlen']['mitNeuigkeit']), (1, 0)); self.assertIn('72 Stunden', d['aktualisierung']['offen'])

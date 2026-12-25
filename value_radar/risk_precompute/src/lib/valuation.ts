@@ -5,6 +5,7 @@ import type { GewinnKnick } from './cash-conversion';
 import type { Finanzsparte } from './finanzsparte';
 import { finanzsparte as finanzsparteVon } from './finanzsparte';
 import { steuersatz, type Steuersatz } from './steuersatz';
+import { DA_ERSATZ_METHODE, ZYKLUS_OPERATIV_METHODE, type AbschreibungErsatz } from './ebitda-operativ';
 import { FCF_CAPEX_METHOD } from './roic';
 /**
  * valuation.ts - Portierung des Bewertungskerns aus valuation.py
@@ -38,6 +39,8 @@ export interface Fund {
   /** Operativer Cashflow minus Investitionen des übernommenen Jahresabschlusses (kein FCFF; fundamental-supplement.ts). */
   reported_equity_fcf?: number | null;
   net_income?: number | null; ebitda?: number | null; ebit?: number | null;
+  /** Abschreibungsanteil des letzten vollständigen Abschlusses und Hinweis auf fehlende Abschreibung (ebitda-operativ.ts, P75). */
+  abschreibung_ersatz?: AbschreibungErsatz | null; ebitda_ohne_abschreibung?: unknown;
   revenue?: number | null; net_debt?: number | null; total_debt?: number | null;
   /** Gewinnknick im Conversion-Fenster (cash-conversion.ts, gesetzt in evaluateStock) und kuratierte Finanzsparte (finanzsparte.ts). */
   gewinn_knick?: GewinnKnick | null; finanzsparte?: Finanzsparte | null;
@@ -65,7 +68,8 @@ export interface Fund {
   /** Datenbasierte Zyklik der Pipeline (cf_universum.json: cyclicality), Pruefung in dataCyclical. */
   _cyclicality?: { method?: string; margins?: number[]; cv?: number; cyclical?: boolean;
     /** Jahresreihe (zyklus_jahresreihe_v1, seit 11.12.2026), Basis der Zyklusmitte. */
-    history?: { method?: string; rows?: { year: number; revenue?: number | null; ebitda?: number | null; ebitda_margin?: number | null; net_margin?: number | null }[] } | null } | null;
+    history?: { method?: string; rows?: { year: number; revenue?: number | null; ebitda?: number | null; ebitda_margin?: number | null; net_margin?: number | null }[];
+      /** Operativ gerechnete frühere Jahre (zyklus_operativ_v1, ebitda-operativ.ts, P75). */ operativ_methode?: string; operativ_jahre?: number[] } | null } | null;
   /** Intern: Fair Value ohne Zyklusmitte (Schutzregel in fairValue). */
   _zyklus_roh?: boolean;
   /** Interner Vergleichslauf der Zykliker-Korrekturschutzregel (zyklus_korrektur_schutz_v1): KBV fest 1,8, ohne Abschreibungsfaktor. */
@@ -264,7 +268,8 @@ export function dataCyclical(fund: Fund): boolean {
 // 24.12.2026: bewertung_02_01_2027 (kurszeit_zeile_v1: Scanner rechnet mit dem neueren Kurs der Zeile, P64).
 // 24.12.2026: bewertung_03_01_2027 (zins_letzter_wert_v1: letzter gültiger Zins bleibt bis zum Höchstalter, GBP 10 Tage, P65).
 // 25.12.2026: bewertung_04_01_2027 (ebitda_operativ_v1: EBITDA unter dem operativen Ergebnis wird operativ gerechnet, P71).
-export const FV_REGELN_VERSION = "bewertung_04_01_2027";
+// 25.12.2026: bewertung_05_01_2027 (zyklus_operativ_v1, abschreibung_vorabschluss_v1: Einmalposten früherer Jahre, fehlendes EBIT, P75).
+export const FV_REGELN_VERSION = "bewertung_05_01_2027";
 export const ZYKLUS_MITTE_METHODE = "zyklus_mitte_v1", ZYKLUS_REIHE_METHODE = "zyklus_jahresreihe_v1";
 /** Höchstens so viele Jahre im Schnitt, mindestens ZM_MIN_JAHRE; jüngstes Jahr höchstens ZM_MAX_ALTER Jahre alt. */
 export const ZM_JAHRE = 5, ZM_MIN_JAHRE = 4, ZM_MAX_ALTER = 2;
@@ -286,6 +291,7 @@ export interface ZyklusMitte {
   fv_ohne?: number | null; geschuetzt?: boolean;
   /** Verkürzte Historie im Tief (ZM_TIEF_METHODE): EV/EBITDA, Ertragswert und Fair Value offen. */
   tief?: { methode: typeof ZM_TIEF_METHODE; verlustjahre: number } | null;
+  /** Frühere Jahre des Schnitts, die operativ gerechnet sind (zyklus_operativ_v1). */ operativ_jahre?: number[];
 }
 function zmOffen(grund: string, extra: Partial<ZyklusMitte> = {}): ZyklusMitte {
   return { methode: ZYKLUS_MITTE_METHODE, angewandt: false, grund, marge_heute: null, marge_schnitt: null, jahre: null, von: null, bis: null,
@@ -309,7 +315,9 @@ export function zyklusMitte(fund: Fund, preset: Playbook, heute = new Date()): Z
   if (xs.length < ZM_MIN_JAHRE) return zmOffen(`EBITDA-Marge für weniger als ${ZM_MIN_JAHRE} aufeinanderfolgende Jahre`);
   if (jahre[0] < heute.getUTCFullYear() - ZM_MAX_ALTER) return zmOffen(`jüngstes Geschäftsjahr der Reihe (${jahre[0]}) älter als ${ZM_MAX_ALTER} Jahre`);
   const schnitt = xs.reduce((a, b) => a + b, 0) / xs.length;
-  const periode = { marge_schnitt: schnitt, jahre: xs.length, von: jahre[jahre.length - 1], bis: jahre[0] };
+  // Operativ gerechnete frühere Jahre (zyklus_operativ_v1, P75), nur soweit sie im Schnitt stehen.
+  const opJahre = h.operativ_methode === ZYKLUS_OPERATIV_METHODE && Array.isArray(h.operativ_jahre) ? h.operativ_jahre.filter((j: number) => jahre.includes(j)) : [];
+  const periode = { marge_schnitt: schnitt, jahre: xs.length, von: jahre[jahre.length - 1], bis: jahre[0], ...(opJahre.length ? { operativ_jahre: opJahre } : {}) };
   const verlustjahre = xs.filter((m) => m < 0).length;
   if (xs.length < ZM_JAHRE && verlustjahre > ZM_TIEF_MAX_VERLUSTJAHRE)
     return zmOffen(`verkürzte Historie im Tief: ${xs.length} Jahre (${periode.von}–${periode.bis}), davon ${verlustjahre} mit negativer EBITDA-Marge`,
@@ -337,7 +345,7 @@ export function zyklusMitteText(z: ZyklusMitte | null): { text: string; amber: b
   const p = (x: number | null) => x === null ? "–" : (x * 100).toLocaleString("de-DE", { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + " %";
   if (z.tief) return { text: `Zyklusmitte nicht bestimmbar (${z.tief.methode}): ${z.grund}. EV/EBITDA, Ertragskraftwert und Fair Value bleiben offen; weder der kurze Schnitt noch das gemeldete EBITDA taugen als Zyklusmitte.`, amber: true };
   if (!z.angewandt) return { text: `Zyklusmitte offen: ${z.grund}. EV/EBITDA und Ertragskraftwert rechnen mit dem gemeldeten EBITDA; ein Gipfel oder Tal ist nicht bereinigt.`, amber: true };
-  const kopf = `Zyklusmitte (${z.methode}): EBITDA-Marge heute ${p(z.marge_heute)}, Schnitt ${z.von}–${z.bis} (${z.jahre} Jahre) ${p(z.marge_schnitt)}.`;
+  const kopf = `Zyklusmitte (${z.methode}): EBITDA-Marge heute ${p(z.marge_heute)}, Schnitt ${z.von}–${z.bis} (${z.jahre} Jahre) ${p(z.marge_schnitt)}.${z.operativ_jahre?.length ? ` ${z.operativ_jahre.join(", ")} operativ gerechnet, weil die Quelle dort Einmalposten abzieht; Firmen mit früheren Wertminderungen sehen dadurch besser aus.` : ""}`;
   if (z.richtung === "keine" || !z.verschiebung) return { text: `${kopf} ${z.grund ?? "Keine Verschiebung."}`, amber: false };
   const pp = Math.abs(z.verschiebung * 100).toLocaleString("de-DE", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
   const ab = z.richtung === "abwaerts";
@@ -870,16 +878,21 @@ export const DA_ANTEIL_SEKTOR: Record<string, number> = {
   "Energy": 0.436, "Financial Services": 0.055, "Healthcare": 0.240, "Industrials": 0.273, "Technology": 0.207,
   "Utilities": 0.397, "_default": 0.261,
 };
-export type EvAbschreibung = { methode: typeof EV_DA_METHOD; faktor: number; anteil: number | null; referenz: number; sektor: string; grund: string | null };
+export type EvAbschreibung = { methode: typeof EV_DA_METHOD; faktor: number; anteil: number | null; referenz: number; sektor: string; grund: string | null;
+  /** Gesetzt, wenn der Anteil aus einem früheren Abschluss stammt (abschreibung_vorabschluss_v1). */ ersatz?: AbschreibungErsatz };
 export function evAbschreibung(fund: Fund): EvAbschreibung {
   const sektor = normalisierenSektor(fund.sector, fund.industry), referenz = DA_ANTEIL_SEKTOR[sektor] ?? DA_ANTEIL_SEKTOR["_default"];
   const ebit = fund.ebit, ebitda = fund.ebitda, basis = { methode: EV_DA_METHOD, referenz, sektor } as const;
-  if (typeof ebit !== "number" || !Number.isFinite(ebit) || !ebitda || ebitda <= 0) return { ...basis, faktor: 1, anteil: null, grund: "EBIT fehlt, Anker ohne Abschreibungskorrektur" };
-  if (ebit <= 0) return { ...basis, faktor: EV_DA_FAKTOR_MIN, anteil: null, grund: "EBIT ≤ 0: Mindestfaktor" };
-  const anteil = Math.max(0, 1 - Math.min(ebit, ebitda) / ebitda);
+  // Seit 25.12.2026 (P75): Fehlt das EBIT, gilt der Abschreibungsanteil des letzten vollständigen Abschlusses.
+  const fehlt = typeof ebit !== "number" || !Number.isFinite(ebit), x = fund.abschreibung_ersatz;
+  const ersatz = fehlt && x?.methode === DA_ERSATZ_METHODE && x.anteil > 0 && x.anteil < 1 ? x : null;
+  if (!ebitda || ebitda <= 0 || (fehlt && !ersatz)) return { ...basis, faktor: 1, anteil: null, grund: "EBIT fehlt, Anker ohne Abschreibungskorrektur" };
+  if (!ersatz && fund.ebitda_ohne_abschreibung) return { ...basis, faktor: 1, anteil: null, grund: "Abschreibung fehlt in der Quelle, Anker ohne Abschreibungskorrektur" };
+  if (!ersatz && ebit! <= 0) return { ...basis, faktor: EV_DA_FAKTOR_MIN, anteil: null, grund: "EBIT ≤ 0: Mindestfaktor" };
+  const anteil = ersatz ? ersatz.anteil : Math.max(0, 1 - Math.min(ebit!, ebitda) / ebitda);
   const roh = (1 - anteil) / (1 - referenz);
   return { ...basis, faktor: Math.round(Math.max(EV_DA_FAKTOR_MIN, Math.min(EV_DA_FAKTOR_MAX, roh)) * 1000) / 1000, anteil: Math.round(anteil * 1000) / 1000,
-    grund: roh < EV_DA_FAKTOR_MIN ? "unter Mindestfaktor begrenzt" : roh > EV_DA_FAKTOR_MAX ? "nur Abschlag: unterdurchschnittliche Abschreibungen ohne Aufschlag" : null };
+    grund: roh < EV_DA_FAKTOR_MIN ? "unter Mindestfaktor begrenzt" : roh > EV_DA_FAKTOR_MAX ? "nur Abschlag: unterdurchschnittliche Abschreibungen ohne Aufschlag" : null, ...(ersatz ? { ersatz } : {}) };
 }
 
 /** Industriegeschäft bei Konzernen mit Finanzsparte (captive_finance_segment_v1, seit 13.12.2026, Entscheidung des Nutzers).
@@ -1067,7 +1080,7 @@ export function multipleEvEbitda(
   const iwx = industrie ? industrieWerte(fund) : null;
   if (industrie && !iwx?.ok) return null;
   const iw = iwx && iwx.ok ? iwx : null;
-  const daFaktor = cyclical && fund._korrektur_roh ? 1 : evAbschreibung(iw ? { ...fund, ebit: iw.ebit_industrie, ebitda: iw.ebitda_industrie } : fund).faktor;
+  const daFaktor = cyclical && fund._korrektur_roh ? 1 : evAbschreibung(iw ? { ...fund, ebit: iw.ebit_industrie, ebitda: iw.ebitda_industrie, abschreibung_ersatz: null, ebitda_ohne_abschreibung: null } : fund).faktor;
   if (cyclical) fund = zyklusFund(fund, preset);
   const shares = fund.shares_out, ebitda = fund.ebitda ? fund.ebitda * (iw ? iw.ebitda_faktor : 1) : fund.ebitda;
   if (fund.net_debt == null && !iw) return null;

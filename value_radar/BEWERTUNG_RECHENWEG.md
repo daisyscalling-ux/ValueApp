@@ -3526,7 +3526,39 @@ Fair Value ändert sich um mehr als 1 % bei 39 Titeln, um mehr als 5 % bei 3 (EX
 
 **Grenzen:**
 - Bei rund 200 weiteren Titeln enthält das EBITDA Einmalposten, liegt aber über dem operativen Ergebnis und bleibt.
-- 23 Zykliker haben nur ein früheres Jahr mit solchem EBITDA; ihre Reihe bleibt unverändert.
-- Bei 8 Titeln ohne Finanzwerte (z. B. DeNA, Chugai, Infineon) fehlt die Abschreibung in der Quelle.
+- Zykliker mit nur einem früheren solchen Jahr und 8 Titel ohne Abschreibung: seit P75 geregelt, siehe nächster Abschnitt. Die hier zuerst genannte Zahl von 23 Zyklikern war falsch, es sind 14.
 - Risikoscore und Belastungstest lasen zunächst weiter das EBITDA der Quelle. Seit Konstrukt 0.20 (P74) gilt dort `ebitda_risiko_v1`, siehe `RISIKOSCORE.md` der App.
 - Renault: Der Fair Value sinkt, weil die Nettoschulden das Finanzierungsgeschäft enthalten und EV/EBITDA danach keinen Wert liefert.
+
+## Fehlende und verzerrte Abschreibungen (25.12.2026, P75, Entscheidung des Nutzers)
+
+**Ursachen der 8 Titel:**
+- **Eigener Fehler:** `providers.py` setzte im Yahoo-Weg das EBIT gleich dem EBITDA (71 Titel, darunter Octave, SHIFT, Ferguson, Infineon, Skydance). Das EBIT bleibt dort jetzt offen. Für sich genommen ändert das keinen Fair Value.
+- **Quelle:** Bei DeNA, Chugai und Airbnb weist ROIC im jüngsten Abschluss keine Abschreibung aus, das EBITDA entspricht dem EBIT.
+
+| Regel | Inhalt |
+|---|---|
+| `zyklus_operativ_v1` | Früheres Jahr der Zyklusreihe mit EBITDA unter dem operativen Ergebnis: Marge aus operativem Ergebnis + Abschreibungen. Nur wenn die Marge der Reihe zum ROIC-Wert passt (0,5 Prozentpunkte). |
+| `abschreibung_vorabschluss_v1` | EBIT fehlt: Abschreibungsanteil des letzten vollständigen ROIC-Abschlusses, höchstens 550 Tage alt (ein Geschäftsjahr und sechs Monate Meldefrist), nur mit positivem operativem Ergebnis. EBIT und EBITDA bleiben unverändert. |
+| `ebitda_ohne_abschreibung_v1` | EBITDA = EBIT ohne Abschreibung: Wert bleibt, die App zeigt einen Hinweis. Kein Abschlag, weil das EBITDA schon zu niedrig ist. |
+
+**Wirkung (Eingaben vom 25.12., 1.342 Titel, gegen main):** 8 Fair Values und 3 Urteile ändern sich.
+
+| Titel | bisher | neu | Urteil |
+|---|---:|---:|---|
+| Umicore | 11,24 | 23,30 | meiden → beobachten |
+| Take-Two | offen | 68,75 | Daten prüfen → meiden |
+| Ericsson | 62,86 | 77,17 | meiden |
+| Newmont | 56,65 | 64,89 | meiden |
+| Smiths Group | 20,05 | 20,62 | meiden |
+| Vallourec | 16,25 | 16,61 | meiden → beobachten |
+| GTT | 136,21 | 136,83 | meiden |
+| Infineon | 67,87 | 54,62 | beobachten |
+
+Der Risikowert der Scannerzeile ändert sich bei 6 Titeln: Umicore 48 → 43, Take-Two 32 → 35, vier weitere um 1 Punkt. Die Methode des Risikoscores bleibt gleich.
+
+**Verworfen:** EV/EBITDA bei DeNA und Airbnb offen lassen. Ihr Fair Value stiege um 17 % und 21 %, die Datenlücke ließe sie also besser aussehen.
+
+**Verzerrung:** Firmen mit früheren Wertminderungen sehen besser aus. Umicore verdoppelt sich, weil 2024 allein den Schnitt drückte. Die App nennt die betroffenen Jahre.
+
+**Grenzen:** Der Ersatzanteil greift bei 3 Titeln, nur bei Infineon senkt er den Wert; SHIFT und Ferguson liegen unter dem Sektorwert. ROIC liefert 3 Jahre, ältere Jahre der Reihe bleiben ungeprüft. Octave und Skydance haben keine ROIC-Reihe, ihr Anker bleibt ohne Abschlag.

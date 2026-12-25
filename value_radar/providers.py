@@ -542,7 +542,9 @@ def _merge_sources(ticker, A, B, C=None, use_tiingo=False):
         "quick_ratio": _pick(A.get("quick_ratio"), C.get("quick_ratio")),
         "net_debt": net_debt,
         "net_debt_ebitda": (net_debt / ebitda) if (ebitda and ebitda > 0) else None,
-        "ebit": ebitda,
+        # Seit 25.12.2026 (P75): Yahoo liefert kein EBIT. Vorher stand hier das EBITDA (71 Titel); die Bewertung sah dadurch
+        # einen Abschreibungsanteil von 0 %. ROIC und der Jahresabschluss tragen das EBIT nach, sonst bleibt es offen.
+        "ebit": None,
         "ebitda": ebitda,
         "free_cashflow": fcf,
         "operating_cashflow": A.get("operating_cashflow"),

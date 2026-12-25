@@ -46,3 +46,12 @@ Comcast behielt nach der Sondereffekt-Regel einen Fair Value von +155 % („kauf
 ## Zins für DKK und PLN als EZB-Monatswert (19.11.2026)
 
 `scripts/export_rates.py` ergänzt DKK und PLN aus der EZB-Reihe „Langfristige Zinssätze“ (IRS, Monatswert, Stichtag Monatsletzter, `frequency: monthly`, Höchstalter 75 Tage). `riskFree` akzeptiert Monatswerte bis 75 Tage, gekennzeichnet. CHF bleibt ohne amtliche Quelle beim Ersatz. Livetest 19.11.: DKK 3,228 %, PLN 6,320 % (Stand 31.10.). Betroffen sind 41 Titel (23 DKK, 18 PLN), die bisher mit 4,2 % rechneten.
+
+## 48 Titel ohne Live-Fair-Value im QA-Lauf vom 25.12.2026 (P72, `stand_eingaben_v1`)
+
+- **Befund:** K1 meldet 48 Titel mit Fair Value im Scanner und ohne Fair Value in der Live-Rechnung (20.12.: 2), davon 39 REITs.
+- **Ursache:** Das ROIC-Profil liefert der App hier kein Land, der operative Cashflow des Scanners (Yahoo) fehlt ihr. Live bleibt nur das Analystenziel, das seit P59 allein nicht genügt. Die App verwarf dann auch den geprüften Scannerstand. Fehler im eigenen Code (23.12.).
+- **Korrektur (App):** Der Scannerstand gilt weiter, wenn live eine tragende Methode des Scannerlaufs fehlt. Land nur aus der Scannerzeile derselben Notierung und ISIN. `qa-runner.ts` setzt das Land genauso.
+- **Messung:** Nachgestellt an 46 der 48 Titel mit vorhandenen Dateien, ohne ROIC-Abruf (Anbieterfelder aus dem Archiv, Land leer): vorher 45 offen, danach 3 (Ferguson, Infineon, SHIFT). 2 waren nicht nachstellbar (SKYD, Covestro).
+- **Scanner:** 1.340 Titel vor und nach der Änderung mit gleicher Prüfsumme über Fair Value, 12M-Ziel und Composite.
+- **Grenze:** Dass das Land fehlt, folgt aus dem Befund (Buchwert-Methode offen trotz Buchwert), nicht aus der Rohantwort. Der QA-Lauf rechnet ohne Scannerstand; K1 zeigt REITs weiter mit Abweichung, weil der Cashflow live fehlt.

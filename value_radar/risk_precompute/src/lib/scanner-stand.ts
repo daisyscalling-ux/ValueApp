@@ -5,7 +5,7 @@
 // 1.463 JPY, Einzelanalyse rund 1.130 JPY). Live bleiben Kurs, Abstand zum Kurs, Scores und die übrigen Diagnosen.
 // Die Scannerzeile wird beim Lesen erneut geprüft: Methode, Notierung, ISIN, Währung, Alter, Wertebereiche und Nachrechnung
 // des Fair Value aus den Kernmethoden. Scheitert eine Prüfung, rechnet die App live und nennt den Grund.
-import {FV_EIGENE_METHODEN_MIN, FV_REGELN_VERSION, FV_STREUUNG_WARNUNG, eigeneKernmethoden, type FairValueResult, type Kursziel12m} from './valuation';
+import {FV_EIGENE_METHODEN_MIN, FV_REGELN_VERSION, FV_STREUUNG_WARNUNG, FV_GRUND_METHOD, eigeneKernmethoden, nurAnalystText, type FairValueResult, type Kursziel12m} from './valuation';
 import {schutzAnwenden} from './fv-schutz';
 
 function analystAbstandAus(core: Record<string, number>): number | null {
@@ -46,13 +46,15 @@ export interface ScannerStand {
   /** Gewicht des Fair Value im fundamentalen 12M-Teil (methodenkanten_glatt_v1, seit 08.12.2026); null in älteren Zeilen. */
   ziel_fv_gewicht: number | null; eigene_spanne: number | null;
   ziel_teile: {fundamental: number | null; analyst: number | null; momentum: number | null; eps: number | null; kgv: number | null} | null;
+  /** Grund der Verlässlichkeit aus dem Scannerlauf; gilt, wenn live kein Fair Value entsteht (stand_eingaben_v1). */
+  grund_verlaesslichkeit: FairValueResult['verlaesslichkeit_grund'] | null;
   kauf_urteil: string; zeit: string;
   /** Faktor Scanner-Einheit → Einheit der Einzelanalyse (1, oder 100 bei Pfund → Pence). */
   einheit: number;
   /** Schutzregeln des Scannerlaufs (Beträge in Scanner-Einheit); fehlendes Feld: ältere Zeile, dann gilt die Live-Anzeige. */
   schutz: {fv_zyklus_mitte?: Row | null; fv_korrektur_schutz?: Row | null; fv_rueckgang_schutz?: Row | null};
 }
-export type StandHerkunft = {quelle: 'scanner'; zeit: string; urteil?: string; kurs?: number; waehrung?: string} | {quelle: 'live'; grund: string};
+export type StandHerkunft = {quelle: 'scanner'; zeit: string; hinweis?: string; urteil?: string; kurs?: number; waehrung?: string} | {quelle: 'live'; grund: string};
 
 const zahl = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const positiv = (v: unknown): v is number => zahl(v) && v > 0;
@@ -137,9 +139,21 @@ export function pruefeScannerStand(row: Row | null | undefined, fund: {ticker?: 
     confidence: check.confidence, reliable: check.reliable, fallback: check.fallback,
     ziel_fv_gewicht: typeof zg === 'number' ? zg : null, eigene_spanne: typeof sp === 'number' && Number.isFinite(sp) ? sp : null,
     ziel_teile: tg && typeof tg === 'object' ? {fundamental: opt(tg.fundamental), analyst: opt(tg.analyst), momentum: opt(tg.momentum), eps: opt(tg.eps), kgv: opt(tg.kgv)} : null,
+    grund_verlaesslichkeit: row.fv_verlaesslichkeit_grund?.methode === FV_GRUND_METHOD && typeof row.fv_verlaesslichkeit_grund.text === 'string' ? row.fv_verlaesslichkeit_grund : null,
     kauf_urteil: row.kauf_urteil, zeit: String(row.export_observed_at), einheit,
     schutz: Object.fromEntries(['fv_zyklus_mitte', 'fv_korrektur_schutz', 'fv_rueckgang_schutz'].filter((k) => k in row).map((k) => [k, row[k] ?? null])),
   }};
+}
+
+/** Fehlen nur der Live-Rechnung die Eingaben (stand_eingaben_v1, seit 25.12.2026, P72)? Der Anbieter liefert der App bei manchen Titeln
+ *  weniger als dem Scanner (REITs: Land und operativer Cashflow). Live bleibt dann nur das Analystenziel, und fv_nur_analyst_v1 (P59)
+ *  öffnet den Fair Value. Fehlt live mindestens eine eigene Methode, die im Scannerlauf trägt, widerspricht das dem geprüften Stand
+ *  nicht, er gilt weiter. Hat die Live-Rechnung alle diese Methoden und verwirft sie, sperrt die Datenprüfung, fehlt das EPS oder ist
+ *  die Zyklusmitte offen, bleibt der Fair Value offen. */
+export const STAND_EINGABEN_METHOD = 'stand_eingaben_v1';
+export function nurEingabenFehlen(live: FairValueResult, s: ScannerStand | null | undefined): boolean {
+  return !!s && live.fair_value === null && live.offen_grund === nurAnalystText(Object.keys(live.method_values))
+    && eigeneKernmethoden(s.core).some((k) => !(k in live.method_values));
 }
 
 /** Fair Value der Anzeige aus dem geprüften Scannerstand. faktor: Umrechnung Handelswährung → Anzeigewährung (1 ohne
@@ -180,7 +194,8 @@ export function fvAusScannerStand(live: FairValueResult, s: ScannerStand, faktor
     methoden_streuung: streuungAus(s.values), streuung_warnung: (streuungAus(s.values) ?? 0) >= FV_STREUUNG_WARNUNG,
     // Analystenabstand aus dem Scannerstand: Analystenziel ÷ Median der übrigen Kernmethoden (wie valuation.ts, ohne Faktorgrenze).
     analyst_abstand: analystAbstandAus(s.core),
-    fair_value: fv, entry_price: entry,
+    fair_value: fv, entry_price: entry, offen_grund: null,
+    ...(live.fair_value === null ? {verlaesslichkeit_grund: s.grund_verlaesslichkeit as FairValueResult['verlaesslichkeit_grund']} : {}),
     target_12m: live.target_12m && live.fair_value ? r2(live.target_12m * fv / live.fair_value) : live.target_12m,
     upside_pct: preis && preis > 0 ? Math.round((fv / preis - 1) * 1000) / 10 : null,
     methods: Object.fromEntries(naechste), method_values: map(s.values), verworfen,

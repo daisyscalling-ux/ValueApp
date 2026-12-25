@@ -1,1 +1,1 @@
-{"state": "retained_first_daily_observation", "file": "2026-12-24.json.gz", "observedAt": "2026-12-24T00:11:42.750570+00:00", "sha256": "6960deeb538592e524613ba2a5930b9a13970f4bfc2380790a6e5e38075bae6e"}
+{"state": "recorded", "file": "2026-12-25.json.gz", "observedAt": "2026-12-25T00:10:11.111494+00:00", "sha256": "ddc53878ec5a0b31d1bc3d52687a2dd81b1b846725a9a86269b2903c24213e7b", "bytes": 934, "listings": 1342}

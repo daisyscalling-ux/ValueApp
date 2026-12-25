@@ -263,7 +263,8 @@ export function dataCyclical(fund: Fund): boolean {
 // 24.12.2026: bewertung_01_01_2027 (vier_quartale_v1: Fair Value auf Basis der letzten vier Quartale, P60).
 // 24.12.2026: bewertung_02_01_2027 (kurszeit_zeile_v1: Scanner rechnet mit dem neueren Kurs der Zeile, P64).
 // 24.12.2026: bewertung_03_01_2027 (zins_letzter_wert_v1: letzter gültiger Zins bleibt bis zum Höchstalter, GBP 10 Tage, P65).
-export const FV_REGELN_VERSION = "bewertung_03_01_2027";
+// 25.12.2026: bewertung_04_01_2027 (ebitda_operativ_v1: EBITDA unter dem operativen Ergebnis wird operativ gerechnet, P71).
+export const FV_REGELN_VERSION = "bewertung_04_01_2027";
 export const ZYKLUS_MITTE_METHODE = "zyklus_mitte_v1", ZYKLUS_REIHE_METHODE = "zyklus_jahresreihe_v1";
 /** Höchstens so viele Jahre im Schnitt, mindestens ZM_MIN_JAHRE; jüngstes Jahr höchstens ZM_MAX_ALTER Jahre alt. */
 export const ZM_JAHRE = 5, ZM_MIN_JAHRE = 4, ZM_MAX_ALTER = 2;

@@ -332,3 +332,7 @@ Fehlerkorrektur: Der Scanner rechnet mit dem neueren Kurs der Zeile (`kurszeit_z
 ## Neue Kennung bewertung_03_01_2027 (24.12.2026, P65)
 
 Fehlerkorrektur beim risikolosen Zins (`zins_letzter_wert_v1`). Der Stand vom 24.12., 04:15 UTC (`bewertung_02_01_2027`) rechnete bei 302 EUR- und 113 GBP-Titeln mit dem US-Ersatzzins und bildet eine eigene Reihe.
+
+## Neue Kennung bewertung_04_01_2027 (25.12.2026, P71)
+
+EBITDA operativ gerechnet (`ebitda_operativ_v1`), wenn die Quelle einen Wert unter dem operativen Ergebnis liefert. 156 Fair Values ändern sich, 22 um mehr als 5 %, dazu 8 Urteile. Begründung: `BEWERTUNG_RECHENWEG.md`.

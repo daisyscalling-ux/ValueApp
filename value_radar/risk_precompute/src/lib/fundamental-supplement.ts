@@ -238,7 +238,7 @@ export function buchwertJeAktie(equity:number,notiert:number,alle:unknown,roic:u
 /**
  * EBITDA einheitlich von ROIC (ebitda_roic_v1, seit 23.12.2026, P58, Entscheidung des Nutzers „ROIC für alle“).
  * Yahoo rechnet Vorsteuergewinn + Zinsaufwand + Abschreibungen, also mit Beteiligungs- und Einmalerträgen (Prosus 12,9 statt
- * 0,35 Mrd. USD). ROIC rechnet operativ; daher kommen auch SEC-Titel, Margenreihe (zyklus_mitte_v1) und Risikoscore. Nur bei gleichem
+ * 0,35 Mrd. USD). ROIC rechnet überwiegend operativ, bei rund einem Viertel der Titel aber mit Einmalposten (ebitda_operativ_v1, P71); daher kommen auch SEC-Titel, Margenreihe (zyklus_mitte_v1) und Risikoscore. Nur bei gleichem
  * Geschäftsjahr und bekannter Währung. Liegt das ROIC-EBITDA unter dem operativen Ergebnis des Abschlusses, ist es nicht plausibel
  * (Moncler: 338 bei 913 Mio. EUR EBIT) und der Wert des Abschlusses bleibt. Fehlt das EBITDA im Abschluss, gilt die Regel für
  * beibehaltene ROIC-Felder.
@@ -254,7 +254,7 @@ export function ebitdaRoicText(b:unknown):string|null{
  const x=b as Row|null|undefined;
  if(x?.method!==EBITDA_ROIC_METHODE||!finite(x.ebitda)||!finite(x.abschluss)||x.ebitda===0||Math.abs(x.abschluss/x.ebitda-1)<0.2)return null;
  const q=x.abschluss/x.ebitda,wie=q>0?`das ${q.toLocaleString('de-DE',{maximumFractionDigits:q<10?2:0})}-Fache`:'einen Wert mit anderem Vorzeichen';
- return `EBITDA von ROIC, operativ gerechnet. Der Jahresabschluss${typeof x.quelle==='string'&&x.quelle?` (${x.quelle})`:''} nennt ${wie}; dort zählen auch Beteiligungs- und Einmaleffekte.`;
+ return `EBITDA von ROIC. Der Jahresabschluss${typeof x.quelle==='string'&&x.quelle?` (${x.quelle})`:''} nennt ${wie}; beide Quellen behandeln Beteiligungs- und Einmaleffekte verschieden.`;
 }
 export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  const s=raw.fundamental_supplement;
@@ -351,8 +351,14 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  const roicWaehrung=before.report_fx?null:before.risk_financial?.currency??null;
  const roicFx=roicWaehrung===null?null:unitRate(roicWaehrung,f.currency)??(unitRate(roicWaehrung,a.currency)===1?annualScale:null);
  delete f.ebitda_basis;
- const eb=ebitdaAusRoic(fields.ebitda,fields.ebit,sameYear&&roicFx!==null&&finite(before.risk_financial?.ebitda)?before.risk_financial.ebitda*roicFx:null); // nur die geprüfte ROIC-Zeile; f.ebitda kann im Screener von Yahoo stammen
- if(eb.roic){f.ebitda_basis={method:EBITDA_ROIC_METHODE,ebitda:eb.wert,abschluss:fields.ebitda,quelle:a.source??null,periode:a.end};fields.ebitda=eb.wert;f.supplement_status+=' · EBITDA von ROIC (operatives Ergebnis vor Abschreibungen) statt aus dem Abschluss';}
+ // Operativ gerechnetes EBITDA und EBIT (ebitda_operativ_v1, P71) nur für dasselbe Geschäftsjahr und mit bekannter Währung.
+ const operativ=sameYear&&roicFx!==null?before.ebitda_operativ as Row|undefined:undefined;
+ if(!operativ)delete f.ebitda_operativ;
+ else if(finite(fields.ebit))fields.ebit=operativ.ebit*(roicFx as number);
+ const eb=ebitdaAusRoic(fields.ebitda,fields.ebit,operativ?operativ.ebitda*(roicFx as number):sameYear&&roicFx!==null&&finite(before.risk_financial?.ebitda)?before.risk_financial.ebitda*roicFx:null); // nur die geprüfte ROIC-Zeile; f.ebitda kann im Screener von Yahoo stammen
+ if(operativ)f.supplement_status+=' · EBITDA operativ gerechnet (operatives Ergebnis + Abschreibungen von ROIC)';
+ if(eb.roic&&operativ)fields.ebitda=eb.wert;
+ else if(eb.roic){f.ebitda_basis={method:EBITDA_ROIC_METHODE,ebitda:eb.wert,abschluss:fields.ebitda,quelle:a.source??null,periode:a.end};fields.ebitda=eb.wert;f.supplement_status+=' · EBITDA von ROIC (operatives Ergebnis vor Abschreibungen) statt aus dem Abschluss';}
  for(const k of FINANCIAL)delete f[k];
  delete f.reported_equity_fcf;
  delete f.investitionsanteil;

@@ -3496,3 +3496,37 @@ Fair Value ändert sich um mehr als 1 % bei 39 Titeln, um mehr als 5 % bei 3 (EX
 **Verzerrung:** Der Ersatz wirkte je Währung in eine Richtung. EUR-Titel standen meist zu niedrig, GBP-Titel zu hoch.
 
 **Grenzen:** Ein bis zu 10 Tage alter Pfund-Zins kann bei schnellen Zinsbewegungen abweichen. CHF hat weiter keine Tagesquelle (59 Titel mit Ersatz).
+
+## EBITDA operativ gerechnet (ebitda_operativ_v1, P71, 25.12.2026, Entscheidung des Nutzers)
+
+**Befund (Eingaben vom 25.12.2026):** ROIC leitet das EBITDA bei einem Teil der Titel aus dem Ergebnis vor Steuern ab. Wertminderungen und andere Einmalposten sind dann abgezogen. Das betrifft 250 von 1.041 prüfbaren Titeln ohne Finanzwerte. Die Annahme aus P58, ROIC rechne operativ, war dort falsch. Bei 53 Titeln liegt das EBITDA unter dem operativen Ergebnis derselben Zeile und ist als operative Größe unmöglich.
+
+| Titel (Mio.) | EBITDA bisher | operativ | EV/EBITDA |
+|---|---:|---:|---:|
+| Hasbro | 182 | 1.229 | 96 → 14 |
+| Viatris | −395 | 3.052 | 204 → 12 |
+| Bayer | 1.921 | 8.924 | 44 → 9,5 |
+
+**Regel** (`src/lib/ebitda-operativ.ts`):
+
+| Punkt | Inhalt |
+|---|---|
+| Auslöser | ROIC-EBITDA mehr als 0,1 % unter dem operativen Ergebnis derselben ROIC-Zeile |
+| Ersatz | operatives Ergebnis + Abschreibungen, beides von ROIC, gleicher Stichtag, gleiche Währung |
+| EBIT, operative Marge | aus derselben Quelle, sonst wäre EBITDA − EBIT keine Abschreibung |
+| Zyklusmitte | Margen derselben Jahre gleich gerechnet, soweit ROIC die Zeilen liefert (3 Jahre) |
+| Offen | Abschreibung fehlt, ist 0 oder negativ; Summe über 100 % des Umsatzes; anderes Geschäftsjahr als der Abschluss |
+| Kennzeichnung | `ebitda_operativ` in der Scannerzeile, Satz in der App mit beiden Werten, Wertminderung und Zahl der betroffenen Jahre |
+
+**Wirkung (gegen denselben Stand ohne die Änderung, 1.342 Titel):** Die Regel greift bei 51 Titeln (2 der 53 haben kein verwendbares EBITDA). 156 Fair Values ändern sich, 38 davon direkt, der Rest über die Vergleichsfirmen: 30 steigen, 121 sinken, 5 kommen neu hinzu (Dentsu, Centene, Hasbro, J.M. Smucker, Viatris). 89 ändern sich um mehr als 1 %, 22 um mehr als 5 %, 10 um mehr als 10 %. 8 Urteile wechseln: 5 „Daten prüfen“ → „meiden“, 3 „beobachten“ → „meiden“ (LY Corporation, Bellway, Rightmove). Größte Änderungen: Air Products −40 %, Renault −15 %, FedEx Freight +31 %, Taylor Wimpey +25 %, Rockwool +24 %, CVS +17 %. Ohne die Korrektur der Vorjahre wären Orlen (−15 %) und International Paper (−24 %) zu stark gefallen; jetzt bleiben beide unter 5 %.
+
+**Verworfen:** alle 704 abweichenden Titel umstellen (737 Fair Values, 103 über 5 %, ungeklärte Sprünge wie Bolloré +243 %). EV/EBITDA bei den 53 Titeln offen lassen (2 Fair Values fallen weg).
+
+**Verzerrung:** Firmen, die jedes Jahr „einmalige“ Kosten melden, sehen operativ gerechnet besser aus. Der Hinweis nennt deshalb, in wie vielen der geprüften Jahre das so war (26 Titel mehrfach, z. B. Entain, Delivery Hero, Block). Nettogewinn, KGV und Cashflow bleiben unverändert.
+
+**Grenzen:**
+- Bei rund 200 weiteren Titeln enthält das EBITDA Einmalposten, liegt aber über dem operativen Ergebnis und bleibt.
+- 23 Zykliker haben nur ein früheres Jahr mit solchem EBITDA; ihre Reihe bleibt unverändert.
+- Bei 8 Titeln ohne Finanzwerte (z. B. DeNA, Chugai, Infineon) fehlt die Abschreibung in der Quelle.
+- Risikoscore und Belastungstest lesen weiter das EBITDA der Quelle.
+- Renault: Der Fair Value sinkt, weil die Nettoschulden das Finanzierungsgeschäft enthalten und EV/EBITDA danach keinen Wert liefert.

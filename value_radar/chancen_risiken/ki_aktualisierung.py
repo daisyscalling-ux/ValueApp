@@ -25,9 +25,9 @@ nt = CR.nt
 METHOD = CR.KI_METHOD
 MODELL = KO.MODELL
 FUNKTION = 'chancen_risiken'
-REGELN = 2                 # 25.12.2026: Themenprüfung, Meldungen ohne Idee, eigene Trendliste. Einträge älterer Regeln zählen nicht mehr.
+REGELN = CR.KI_REGELN
 KENNZEICHNUNG = 'KI-Auswertung von Schlagzeilen (Claude Haiku 5.5), nicht geprüft'
-MAX_TOKENS = 8000
+MAX_TOKENS = 8000          # Denken zählt mit: „medium“ überschritt die Grenze am 25.12.2026, „low“ brauchte 2.823
 MAX_SCHLAGZEILEN, MAX_JE_TITEL = 250, 3
 NEU_TAGE = 3               # so alt darf eine noch nicht ausgewertete Schlagzeile höchstens sein
 GEMERKT_TAGE = 8           # so lange bleibt gemerkt, was schon ausgewertet ist (nichts doppelt bezahlen)
@@ -233,7 +233,7 @@ def ausfuehren(daten, client, jetzt, roh=None):
         return None, f'Eingabe zu groß ({zahl} Tokens)'
     if not KO.passt(kosten, monat, zahl, MAX_TOKENS, FUNKTION):
         return None, f'Monatsbudget erreicht (Anteil {KO.ANTEILE[FUNKTION]:.2f} $)'
-    a = client.messages.create(model=MODELL, max_tokens=MAX_TOKENS, system=SYSTEM, output_config={'effort': 'medium', 'format': {'type': 'json_schema', 'schema': SCHEMA}},
+    a = client.messages.create(model=MODELL, max_tokens=MAX_TOKENS, system=SYSTEM, output_config={'effort': 'low', 'format': {'type': 'json_schema', 'schema': SCHEMA}},
                                messages=[{'role': 'user', 'content': text}])
     usd = KO.buchen(kosten, monat, FUNKTION, a.usage.input_tokens, a.usage.output_tokens)
     if a.stop_reason != 'end_turn':

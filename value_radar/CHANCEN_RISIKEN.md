@@ -70,7 +70,9 @@ Wunsch des Nutzers: Chancen und Risiken sollen sich mit neuen Nachrichten und Tr
 | Werbung von Klagekanzleien bei Caterpillar | Filter zu eng | `SEITE` erweitert, Regel im Prompt |
 | 7 Meldungen bei einer unpassenden Idee, z. B. Whistleblower bei „Selbstfahrende Autos“ | die KI musste eine Idee wählen | Themenprüfung über das Suchmuster; sonst ohne Idee bei der Firma |
 | Kein Trend | gemeinsame Liste mit den Firmenmeldungen | eigene Liste `trends` |
-| 2 Sätze mit Zusätzen, die nicht in der Schlagzeile stehen (Nike, Aufschlag bei Imperial Brands) | freie Ergänzung | strengerer Prompt, `effort` mittel. Code kann das nur bei Zahlen prüfen |
+| 2 Sätze mit Zusätzen, die nicht in der Schlagzeile stehen (Nike, Aufschlag bei Imperial Brands) | freie Ergänzung | strengerer Prompt. Code kann das nur bei Zahlen prüfen |
+
+**Zweiter Lauf (25.12.2026, 9:53 UTC):** kein Ergebnis, 0,0067 $. `effort` mittel war mein Fehler: Das Denken zählt zur Antwort und überschritt die 8.000 Tokens. Zurück auf `low`. Außerdem zeigte die App danach weiter die Einträge nach alten Regeln; jetzt verwirft schon `chancen_risiken.py` sie über `regeln`, unabhängig vom KI-Lauf.
 
 Einträge nach alten Regeln zählen nicht mehr; der nächste Lauf wertet die letzten 3 Tage neu aus. Die Antwort vom 25.12. durch die neuen Regeln geschickt: 16 Meldungen bleiben, 6 bei einer Idee, 10 bei der Firma. Darunter sind 3 (DoorDash, Tesla, Darden), die inhaltlich zur Idee passen, deren Schlagzeile das Stichwort aber nicht nennt. Das ist der gewollte Preis: lieber ohne Idee als falsch zugeordnet.
 

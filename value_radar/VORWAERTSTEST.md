@@ -336,3 +336,7 @@ Fehlerkorrektur beim risikolosen Zins (`zins_letzter_wert_v1`). Der Stand vom 24
 ## Neue Kennung bewertung_04_01_2027 (25.12.2026, P71)
 
 EBITDA operativ gerechnet (`ebitda_operativ_v1`), wenn die Quelle einen Wert unter dem operativen Ergebnis liefert. 156 Fair Values ändern sich, 22 um mehr als 5 %, dazu 8 Urteile. Begründung: `BEWERTUNG_RECHENWEG.md`.
+
+## Neue Kennung bewertung_05_01_2027 (25.12.2026, P75)
+
+Frühere Jahre der Zyklusreihe operativ gerechnet, Abschreibungsanteil aus dem letzten Abschluss bei fehlendem EBIT. 8 Fair Values und 3 Urteile ändern sich. Unter `bewertung_04_01_2027` entsteht nur dann eine Reihe, wenn vor dem Merge ein Precompute lief. Begründung: `BEWERTUNG_RECHENWEG.md`.

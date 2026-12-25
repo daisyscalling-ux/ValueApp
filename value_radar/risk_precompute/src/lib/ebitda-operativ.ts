@@ -58,7 +58,8 @@ export function ebitdaOperativVorbereiten(f:Row):void{
 export function zyklusReiheOperativ(f:Row):void{
  if(num(f.ebitda)===null)delete f.ebitda_operativ;
  const o=f.ebitda_operativ as EbitdaOperativ|undefined,c=f._cyclicality,rows=c?.history?.rows;
- if(o?.methode!==EBITDA_OPERATIV_METHODE||!Array.isArray(rows))return;
+ if(!Array.isArray(rows))return;
+ if(o?.methode!==EBITDA_OPERATIV_METHODE){zyklusVorjahreOperativ(f,rows);return;}
  f._cyclicality={...c,history:{...c.history,rows:rows.map((r:Row)=>{const m=o.margen[String(r?.year)];
   return num(m)===null||num(r.ebitda_margin)===null?r:{...r,ebitda_margin:m,ebitda:num(r.revenue)===null?r.ebitda:m*r.revenue};})}};
 }
@@ -87,6 +88,56 @@ export function ebitdaRisiko(x:unknown,now=Date.now()):EbitdaRisiko|null{
 export function ebitdaRisikoZeile(rf:Row|null|undefined,now=Date.now()):EbitdaRisiko|null{
  const o=rf?.ebitda_operativ as EbitdaOperativ|undefined,q=num(rf?.ebitda);
  return o&&q!==null&&q===o.ebitda_quelle&&tag(rf?.asof)===o.ende&&rf?.currency===o.waehrung?ebitdaRisiko(o,now):null;
+}
+/**
+ * Zyklusreihe, wenn nur frühere Jahre betroffen sind (zyklus_operativ_v1, seit 25.12.2026, P75, Entscheidung des Nutzers).
+ * Gleicher Auslöser wie oben, je Geschäftsjahr: Quellenwert unter dem operativen Ergebnis. Ersetzt wird nur eine Marge, die zum
+ * Quellenwert der ROIC-Zeile passt (dieselbe Zahl); die Jahre stehen in history.operativ_jahre und im Text der Zyklusmitte.
+ */
+export const ZYKLUS_OPERATIV_METHODE='zyklus_operativ_v1',ZYKLUS_OPERATIV_ABGLEICH=0.005;
+function zyklusVorjahreOperativ(f:Row,rows:Row[]):void{
+ const c=f._cyclicality;if(c.history.operativ_jahre)return; // bereits gerechnet
+ const reihe=Array.isArray(f.ebitda_operativ_reihe)?f.ebitda_operativ_reihe as OperativJahr[]:[],jahre:number[]=[];
+ const neu=rows.map(r=>{
+  const x=reihe.find(z=>z.jahr===r?.year),m=num(r?.ebitda_margin);
+  if(!x||m===null||x.ebitda_quelle===null||!unterEbit(x.ebitda_quelle,x.ebit)||Math.abs(m-x.ebitda_quelle/x.umsatz)>ZYKLUS_OPERATIV_ABGLEICH)return r;
+  const op=(x.ebit+x.abschreibung)/x.umsatz;jahre.push(x.jahr);
+  return {...r,ebitda_margin:op,ebitda:num(r.revenue)===null?r.ebitda:op*r.revenue};
+ });
+ if(jahre.length)f._cyclicality={...c,history:{...c.history,rows:neu,operativ_methode:ZYKLUS_OPERATIV_METHODE,operativ_jahre:jahre.sort((a,b)=>a-b)}};
+}
+/**
+ * Abschreibungsanteil am EBITDA aus dem letzten vollständigen ROIC-Abschluss (abschreibung_vorabschluss_v1, seit 25.12.2026, P75).
+ * Nur Ersatz für den Abschreibungsfaktor des EV/EBITDA, wenn das aktuelle EBIT fehlt; ersetzt weder EBIT noch EBITDA. Höchstens 550 Tage alt.
+ */
+export const DA_ERSATZ_METHODE='abschreibung_vorabschluss_v1',DA_ERSATZ_MAX_TAGE=550;
+export type AbschreibungErsatz={methode:typeof DA_ERSATZ_METHODE;ende:string;anteil:number};
+export function abschreibungErsatz(reihe:unknown,now=Date.now()):AbschreibungErsatz|null{
+ const xs=Array.isArray(reihe)?reihe as OperativJahr[]:[],z=[...xs].sort((a,b)=>b.ende.localeCompare(a.ende))[0];if(!z)return null;
+ const alter=(now-Date.parse(z.ende))/86400000;
+ if(!(alter>=0&&alter<=DA_ERSATZ_MAX_TAGE)||!(z.ebit>0)||!(z.abschreibung>0))return null;
+ return {methode:DA_ERSATZ_METHODE,ende:z.ende,anteil:Math.round(z.abschreibung/(z.ebit+z.abschreibung)*1e4)/1e4};
+}
+/** ROIC-Abschluss ohne ausgewiesene Abschreibung: EBITDA = operatives Ergebnis (ebitda_ohne_abschreibung_v1, P75). Nur Hinweis. */
+export const OHNE_ABSCHREIBUNG_METHODE='ebitda_ohne_abschreibung_v1';
+export type OhneAbschreibung={methode:typeof OHNE_ABSCHREIBUNG_METHODE;ende:string};
+export function ebitdaOhneAbschreibung(income:unknown,cashflow:unknown):OhneAbschreibung|null{
+ const i=zeilen(income).filter(z=>tag(z.period_end_date)).sort((a,b)=>String(b.period_end_date).localeCompare(String(a.period_end_date)))[0];if(!i)return null;
+ const ende=tag(i.period_end_date)!,ebit=num(i.is_oper_income),ebitda=num(i.ebitda),c=zeilen(cashflow).find(z=>tag(z.period_end_date)===ende);
+ if(ebit===null||ebit<=0||ebitda!==ebit||num(c?.cf_depr_amort)||num(i.is_depr_exp))return null;
+ return {methode:OHNE_ABSCHREIBUNG_METHODE,ende};
+}
+/** Hinweis nur, solange der Fund wirklich mit diesem Wert rechnet (EBITDA = EBIT); setzt den Ersatz des Abschreibungsanteils. */
+export function abschreibungPruefen(f:Row,now=Date.now()):void{
+ const e=num(f.ebitda),b=num(f.ebit);
+ if(f.ebitda_ohne_abschreibung&&!(e!==null&&b!==null&&e>0&&Math.abs(e-b)<=EBITDA_OPERATIV_TOLERANZ*e))delete f.ebitda_ohne_abschreibung;
+ delete f.abschreibung_ersatz;
+ // Nicht bei EBITDA = EBIT ohne Abschreibung: Dieses EBITDA ist schon zu niedrig, ein Abschlag träfe es doppelt.
+ if(e!==null&&e>0&&b===null){const x=abschreibungErsatz(f.ebitda_operativ_reihe,now);if(x)f.abschreibung_ersatz=x;}
+}
+export function ohneAbschreibungText(x:unknown):string|null{
+ const o=x as OhneAbschreibung|null|undefined;
+ return o?.methode===OHNE_ABSCHREIBUNG_METHODE&&tag(o.ende)?`Die Quelle weist im Abschluss ${o.ende} keine Abschreibungen aus. Das EBITDA entspricht dort dem operativen Ergebnis und ist damit eher zu niedrig; EV/EBITDA rechnet mit diesem Wert.`:null;
 }
 /** Satz für „Berechnung und Datenqualität“. */
 export function ebitdaOperativText(x:unknown):string|null{

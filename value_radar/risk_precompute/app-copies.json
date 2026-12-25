@@ -51,12 +51,12 @@
   {
    "app": "src/lib/ebitda-operativ.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/ebitda-operativ.ts",
-   "sha256": "445d916631e4ff6e809ccf71c481a0a010ad9fe69760c534f862a461152b4e05"
+   "sha256": "6786195a1a6dd8a7e9ab56c8006ceab49262287811af7ed0470bd3072f1fa6b5"
   },
   {
    "app": "src/lib/evaluation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/evaluation.ts",
-   "sha256": "139e80e6d9ab6e2f795a033d4d8c60aebf2b483a4559f39184fc45888aed8a4a"
+   "sha256": "4696350c0bc99b8db65352152aa3f99106036dd45178c20d5d8834f37b3a9212"
   },
   {
    "app": "src/lib/financial-health.ts",
@@ -161,12 +161,12 @@
   {
    "app": "src/lib/roic.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/roic.ts",
-   "sha256": "014344a72b9393ace8495530f3431007038f825ff06ef706829085f7961c9b76"
+   "sha256": "4cb338d13b21f04149067dd923e6cb3c6a8c12a16766a7385ff13d1a0200d659"
   },
   {
    "app": "src/lib/scanner-evaluation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/scanner-evaluation.ts",
-   "sha256": "3d4c3b718e1af88d7ea6493e8f2da00a874d489ab66c0e18c56181054f7f02da"
+   "sha256": "31cf862ea499fff00fc6235f6253e805fd565cde2473a63f19f5b61e06419c5e"
   },
   {
    "app": "src/lib/scanner-stand.ts",
@@ -211,7 +211,7 @@
   {
    "app": "src/lib/valuation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/valuation.ts",
-   "sha256": "265a1e04f0cd8a156e166c66a61315a439a2c8fcae91225762632ecdb7b882e4"
+   "sha256": "2bca3ac8930a1c65f2390eb913c3c82deed09fd4c55e6efc7725e6d359599e30"
   },
   {
    "app": "src/lib/value-inputs.ts",

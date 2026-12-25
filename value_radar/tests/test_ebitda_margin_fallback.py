@@ -57,5 +57,16 @@ class FallbackTests(unittest.TestCase):
         self.assertEqual(rows[0]['ebitda_margin'], -14.2)
 
 
+class YahooOhneEbit(unittest.TestCase):
+    """Seit 25.12.2026 (P75): Yahoo liefert kein EBIT, es darf nicht gleich dem EBITDA sein."""
+    def test_ebit_bleibt_offen(self):
+        import providers
+        a={'name':'X','price':50.0,'currency':'EUR','shares_out':10.0,'market_cap':500.0,'ebitda':40.0,'total_debt':30.0,'cash':10.0}
+        out=providers._merge_sources('XETR:X',a,{},{})
+        self.assertEqual(out['ebitda'],40.0)
+        self.assertIsNone(out['ebit'])
+        self.assertEqual(out['net_debt_ebitda'],0.5)
+
+
 if __name__ == '__main__':
     unittest.main()

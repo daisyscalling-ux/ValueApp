@@ -14,7 +14,7 @@ import {applyForwardEstimate,applySupplement,applyAnalystRatings,applyEarningsSu
 import {applyValueInputs} from './value-inputs';
 import {historyFromRoicRaw,HISTORY_FIELDS,ROIC_RAW_METHOD} from './roic';
 import {jahrestauschBeleg,jahrestauschRoic} from './jahrestausch';
-import {ebitdaOperativVorbereiten,zyklusReiheOperativ} from './ebitda-operativ';
+import {ebitdaOperativVorbereiten,zyklusReiheOperativ,abschreibungPruefen} from './ebitda-operativ';
 import {financialHealth,healthProfile,healthRank,type HealthDistribution} from './financial-health';
 export const FINANZWERT_BILANZ_METHOD='finanzwert_bilanz_offen_v1';
 export const FINANZWERT_BILANZ_GRUND='Bilanz offen: keine passende Bilanzkennzahl für Banken, Versicherer und REITs (Einlagen und Rückstellungen sind keine Schulden im üblichen Sinn)';
@@ -101,6 +101,8 @@ export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=n
  if('_fundamental_supplement' in fund)applyAnalystRatings(fund,fund._fundamental_supplement??null,Date.now(),fund._supplement_symbol??'');
  if('_fundamental_supplement' in fund)applyEarningsSurprises(fund,fund._fundamental_supplement??null,Date.now(),fund._supplement_symbol??'');
  zyklusReiheOperativ(fund);
+ // Fehlende Abschreibung: Hinweis und Ersatz des Abschreibungsanteils (seit 25.12.2026, P75).
+ abschreibungPruefen(fund);
  const peers=peerFundsFromRows(peerRows),peerArg=peers.length?peers:null;
  // Kennzahlen aus Kurs und Abschluss bis zum Fair Value; f wird ergänzt.
  const rechne=(fund:Fund&Record<string,any>)=>{

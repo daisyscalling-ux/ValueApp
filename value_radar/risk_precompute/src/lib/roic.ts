@@ -2,7 +2,7 @@ import { mitRoicAbschluss } from './roic-abschluss';
 import { applySupplement, applyForwardEstimate, applyAnalystRatings, applyEarningsSurprises } from './fundamental-supplement';
 import { normalizeFinancialRows, normalizeMarketCap, valuationDataCheck, convertReportCurrency } from './valuation-data';
 import { jahrestauschBeleg, jahrestauschRoic } from './jahrestausch';
-import { operativReihe, ebitdaOperativVorbereiten } from './ebitda-operativ';
+import { operativReihe, ebitdaOperativVorbereiten, ebitdaOhneAbschreibung } from './ebitda-operativ';
 import {financialRiskInput} from './risk-score';
 /**
  * roic.ts - Datenanbindung: rohe roic-API-Antworten -> Fund-Objekt.
@@ -131,7 +131,7 @@ const rowsOf = (r: unknown): Row[] => {
  *  Screener): EV-Reihe (3 Jahre) → reihe_umsatz/ebitda/fcf, umsatz_3j; Multiples (5 Jahre) → pe_history und KGV-Band;
  *  GuV/Cashflow (3 Jahre) → phase_history, capital_return_period. Fehlt ein Block, entsteht das Feld nicht. */
 export const ROIC_RAW_METHOD = 'roic_raw_blocks_v1';
-export const HISTORY_FIELDS = ['reihe_umsatz','reihe_ebitda','reihe_fcf','umsatz_3j','jahresreihe','jahresreihe_status','jahresreihe_hinweis','pe_history','pe_hist_min','pe_hist_max','pe_hist_median','phase_history','capital_return_period','fcf_investitionen','revenue_history','gross_margin_history','ebitda_operativ_reihe'] as const;
+export const HISTORY_FIELDS = ['reihe_umsatz','reihe_ebitda','reihe_fcf','umsatz_3j','jahresreihe','jahresreihe_status','jahresreihe_hinweis','pe_history','pe_hist_min','pe_hist_max','pe_hist_median','phase_history','capital_return_period','fcf_investitionen','revenue_history','gross_margin_history','ebitda_operativ_reihe','ebitda_ohne_abschreibung'] as const;
 /** Stichtag einer ROIC-Zeile (period_end_date), für den Periodenabgleich mit dem Jahresabschluss der Ergänzungsdatei. */
 function endeVon(z: Row | null | undefined): string | null { const v = String(gval(z, "period_end_date") ?? ""); return /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : null; }
 
@@ -210,6 +210,8 @@ export function historyFromRoicRaw(raw: Pick<RoicRaw, 'enterprise_value'|'multip
   Object.assign(out, phaseInputs(raw as RoicRaw));
   // Operatives Ergebnis und Abschreibungen je Jahr (ebitda_operativ_v1, seit 25.12.2026, P71).
   out.ebitda_operativ_reihe = operativReihe(raw.income, raw.cashflow);
+  // Abschluss ohne ausgewiesene Abschreibung (ebitda_ohne_abschreibung_v1, seit 25.12.2026, P75), nur Hinweis.
+  { const x = ebitdaOhneAbschreibung(raw.income, raw.cashflow); if (x) out.ebitda_ohne_abschreibung = x; }
   // Investitionsnachweis für den gemeldeten FCF (fcf_capex_nachweis_v1): dieselbe EV-Zeile wie free_cashflow in bundleLight.
   out.fcf_investitionen = fcfInvestitionsnachweis(raw.cashflow, evAlle[0]);
   return out;

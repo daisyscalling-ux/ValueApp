@@ -21,7 +21,7 @@ ALT = "python-v1"
 FELDER = ("scanner_method", "fv_regeln", "playbook", "lifecycle_phase", "composite", "fair_value", "upside", "entry", "quantum",
           "target_12m", "fv_confidence", "fv_reliable", "valuation_issues", "momentum", "quality", "value", "growth",
           "catalyst", "health", "cat_neutral", "value_trap", "vt_warnung", "kauf_urteil", "meiden_grund", "share_count_basis",
-          "annual_supplement_applied", "supplement_annual_end", "supplement_retained_fields", "buchwert_basis", "ebitda_basis", "ebitda_operativ", "score_diagnostics",
+          "annual_supplement_applied", "supplement_annual_end", "supplement_retained_fields", "buchwert_basis", "ebitda_basis", "ebitda_operativ", "ebitda_ohne_abschreibung", "score_diagnostics",
           "peer_count", "composite_peer_metrics", "ev_ebitda_anchor", "fv_ev_abschreibung", "nettoschulden_pruefung", "fv_kbv_zyklus", "fv_kbv_finanz", "fv_industrie", "fv_rueckgang_schutz", "fv_basis", "ebitda_offen", "bruttomarge_offen", "fv_reit_cashflow", "kurs_cashflow", "ev_umsatz", "fv_umsatz_kontext", "fv_korrektur_schutz", "cash_conversion", "cash_conversion_source", "cash_conversion_origin", "health_source", "health_parts", "health_raw", "health_profile",
           "market_cap", "market_cap_source", "eps_forward", "eps_forward_method", "eps_forward_source", "eps_forward_status", "eps_forward_check", "expectation_gap",
           "report_fx", "report_fx_status", "value_inputs", "eps_forward_no_profit", "roic_history_status", "eps_basis",

@@ -262,7 +262,9 @@ class RegelKennung(unittest.TestCase):
         s17 = ft.schnappschuss(universum('2026-12-24 23:00 UTC', {}, [dict(zeile('NYSE:A', 100, 80, 120), fv_regeln='bewertung_02_01_2027')]), 'x', 'aktuell')
         self.assertEqual(ft.kohorte_von(s17), 'aktuell_vor_03_01_2027', 'P64')
         s18 = ft.schnappschuss(universum('2026-12-24 23:30 UTC', {}, [dict(zeile('NYSE:A', 100, 80, 120), fv_regeln='bewertung_03_01_2027')]), 'x', 'aktuell')
-        self.assertEqual(ft.kohorte_von(s18), 'aktuell', 'P65')
+        self.assertEqual(ft.kohorte_von(s18), 'aktuell_vor_04_01_2027', 'P65')
+        s19 = ft.schnappschuss(universum('2026-12-25 23:30 UTC', {}, [dict(zeile('NYSE:A', 100, 80, 120), fv_regeln='bewertung_04_01_2027')]), 'x', 'aktuell')
+        self.assertEqual(ft.kohorte_von(s19), 'aktuell', 'P71')
         s3 = ft.schnappschuss(universum('2026-12-16 00:30 UTC', {}, [dict(zeile('NYSE:A', 100, 80, 120), fv_regeln='bewertung_14_12_2026')]), 'x', 'aktuell')
         self.assertEqual(ft.kohorte_von(s3), 'aktuell_vor_15_12_2026', 'Lauf vor dem Merge bleibt trotz spaeterer Zeit in seiner Reihe')
         r = zeile('NYSE:A', 100, 80, 120)
@@ -289,7 +291,7 @@ class RegelKennung(unittest.TestCase):
     def test_gemischte_kohorten_im_index_nur_wenn_vorhanden(self):
         with tempfile.TemporaryDirectory() as d:
             ordner = Path(d)
-            for t, k in (('2026-12-18 02:47 UTC', 'bewertung_15_12_2026'), ('2026-12-31 02:47 UTC', 'bewertung_03_01_2027')):
+            for t, k in (('2026-12-18 02:47 UTC', 'bewertung_15_12_2026'), ('2026-12-31 02:47 UTC', 'bewertung_04_01_2027')):
                 ft.speichern(ft.schnappschuss(universum(t, {}, [dict(zeile('NYSE:A', 100, 80, 120), fv_regeln=k)]), 'x', 'aktuell'), ordner / 'staende')
             doc = ft.index_schreiben(ordner, splits_von=lambda s: [])
             self.assertEqual([x['kohorte'] for x in doc['staende']], ['aktuell_vor_20_12_2026', 'aktuell'])

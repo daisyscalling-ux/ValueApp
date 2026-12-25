@@ -39,7 +39,7 @@ Abgleich mit den Schlagzeilen im Archiv am 24.12.2026: 13 Texte nachgebessert, z
 ## Aktualisierung aus Nachrichten und Trends (`chancen_risiken_ki_v1`, seit 24.12.2026)
 Wunsch des Nutzers: Chancen und Risiken sollen sich mit neuen Nachrichten und Trends ändern. `ki_aktualisierung.py` läuft einmal täglich in `news-trends-ki` nach der Trend-Einordnung, ein Aufruf von Claude Haiku 5.5. Ergebnis: `daten/cf_chancen_risiken_ki.json`; `chancen_risiken.py` übernimmt es in die Datei für die App.
 
-**Eingabe:** höchstens 300 neue Schlagzeilen der letzten 3 Tage, höchstens 3 je Titel, Ereignisse zuerst (`EREIGNIS`), danach reihum je Titel. Ohne Tipps, Routine, Kursseiten und Werbung von Klagekanzleien. Schon ausgewertete Schlagzeilen werden 8 Tage gemerkt und nicht erneut gesendet. Dazu die Themen der Trend-Einordnung, wenn sie höchstens 36 Stunden alt ist.
+**Eingabe:** höchstens 250 (bis 25.12.2026: 300) neue Schlagzeilen der letzten 3 Tage, höchstens 3 je Titel, Ereignisse zuerst (`EREIGNIS`), danach reihum je Titel. Ohne Tipps, Routine, Kursseiten und Werbung von Klagekanzleien. Schon ausgewertete Schlagzeilen werden 8 Tage gemerkt und nicht erneut gesendet. Dazu die Themen der Trend-Einordnung, wenn sie höchstens 36 Stunden alt ist.
 
 **Ausgabe:**
 1. **Neuigkeit** zu einer hinterlegten Idee: Chance oder Risiko, ein Satz, bis zu 3 Schlagzeilen als Beleg. Für eine Aktie oder, bei einem Trend, für die Idee allgemein.
@@ -47,7 +47,9 @@ Wunsch des Nutzers: Chancen und Risiken sollen sich mit neuen Nachrichten und Tr
 
 | Prüfung | Folge |
 |---|---|
-| Idee gehört nicht zur Aktie, Beleg unbekannt oder von einer anderen Aktie | verworfen |
+| Beleg unbekannt oder von einer anderen Aktie | verworfen |
+| Idee gehört nicht zur Aktie, oder keine Schlagzeile trifft das Suchmuster der Idee | Meldung erscheint bei der Firma, ohne Idee |
+| Trend trifft das Suchmuster der Idee nicht | verworfen |
 | Zahl im Text steht in keiner belegenden Schlagzeile | verworfen |
 | Kauf-/Verkaufsempfehlung, Kursziel, Bewertungsurteil, zu langer Text | verworfen |
 | Neue Idee ohne Risiko, ohne Anzeichen oder mit nur einer Schlagzeile | verworfen |
@@ -59,6 +61,18 @@ Wunsch des Nutzers: Chancen und Risiken sollen sich mit neuen Nachrichten und Tr
 - **Kosten:** Anteil 0,20 $ im Monat (`ki/KI.md`), höchstens rund 0,007 $ je Lauf geschätzt. Nicht gemessen, weil Aufrufe nur im Workflow möglich sind.
 
 **Probelauf** auf der Datenkopie vom 24.12.2026 mit simulierter Antwort: 300 Schlagzeilen aus 219 Titeln, 46 Schlagzeilen aus Trends, rund 55.000 Zeichen. An den bestehenden Ideen und Schlagzeilen ändert sich nur Kraft Heinz (1.610 → 1.609). Wie gut die Auswertung inhaltlich ist, zeigt erst der erste echte Lauf.
+
+**Erster echter Lauf (25.12.2026, Regeln 1):** 30.662 Tokens ein, 2.823 aus, 0,0045 $. 18 Neuigkeiten, 1 neue Idee, 5 verworfen, 0 allgemeine Trends. Alle 19 Einträge gegen die Schlagzeilen gelesen, Fehler und Korrektur:
+
+| Befund | Ursache | Regeln 2 (25.12.2026) |
+|---|---|---|
+| Vertrag von Venture Global bei Cheniere | eigener Filter: Kürzel LNG heißt auch Flüssiggas | `KUERZEL_MEHRDEUTIG`; weitere Verwechslungen (PTC, SOLV, ADI, HPQ, WEC, GE, DOW, FOX) in `ANDERE`. Gilt auch für die Schlagzeilen je Idee |
+| Werbung von Klagekanzleien bei Caterpillar | Filter zu eng | `SEITE` erweitert, Regel im Prompt |
+| 7 Meldungen bei einer unpassenden Idee, z. B. Whistleblower bei „Selbstfahrende Autos“ | die KI musste eine Idee wählen | Themenprüfung über das Suchmuster; sonst ohne Idee bei der Firma |
+| Kein Trend | gemeinsame Liste mit den Firmenmeldungen | eigene Liste `trends` |
+| 2 Sätze mit Zusätzen, die nicht in der Schlagzeile stehen (Nike, Aufschlag bei Imperial Brands) | freie Ergänzung | strengerer Prompt, `effort` mittel. Code kann das nur bei Zahlen prüfen |
+
+Einträge nach alten Regeln zählen nicht mehr; der nächste Lauf wertet die letzten 3 Tage neu aus. Die Antwort vom 25.12. durch die neuen Regeln geschickt: 16 Meldungen bleiben, 6 bei einer Idee, 10 bei der Firma. Darunter sind 3 (DoorDash, Tesla, Darden), die inhaltlich zur Idee passen, deren Schlagzeile das Stichwort aber nicht nennt. Das ist der gewollte Preis: lieber ohne Idee als falsch zugeordnet.
 
 **Grenzen:** 234 der 300 Schlagzeilen betrafen Titel an NYSE und NASDAQ, 12 Tokio; kleine und nicht englischsprachige Firmen bekommen seltener Neuigkeiten. Die KI liest nur Überschriften, keine Artikel. Die Prüfung sichert Herkunft und Zahlen, nicht die richtige Deutung. Bekannte Firmen wirken dadurch nicht besser oder schlechter bewertet, weil nichts in den Score fließt.
 

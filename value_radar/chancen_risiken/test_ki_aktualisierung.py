@@ -51,7 +51,7 @@ def neu(**o):
     return {'aktie': P, 'idee': 'i1', 'art': 'chance', 'satz': SATZ, 'belege': ['h1'], **o}
 
 
-TREND = {'idee': 'i1', 'art': 'risiko', 'satz': 'Angriffe nehmen laut Bericht zu.', 'belege': ['m1']}
+TREND = {'idee': 'i1', 'satz': 'Angriffe nehmen laut Bericht zu.', 'belege': ['m1']}
 
 
 def idee(**o):
@@ -101,8 +101,15 @@ class Pruefung(unittest.TestCase):
             self.assertEqual(([x['idee'] for x in n], v), ([None], {}), o)
         self.assertEqual(geprueft([neu()])[0][0]['idee'], 'cyber')
 
+    def test_trend_ohne_richtung(self):
+        self.assertNotIn('art', K.SCHEMA['properties']['trends']['items']['properties'])
+        self.assertEqual([x['art'] for x in geprueft([neu()], trends=[{**TREND, 'art': 'chance'}])[0]], ['chance', 'trend'])
+        alt = {'aktie': None, 'idee': 'cyber', 'art': 'chance', 'satz': 'alt', 'seit': JETZT.isoformat()}
+        n, _ = K.zusammenfuehren({'neuigkeiten': [alt, {**alt, 'art': 'risiko'}, {**alt, 'aktie': P}]}, [], [], JETZT)
+        self.assertEqual([(x['aktie'], x['art']) for x in n], [(None, 'trend'), (P, 'chance')])
+
     def test_trend_verworfen(self):
-        for o, grund in (({'idee': ''}, 'idee'), ({'idee': 'i9'}, 'idee'), ({'belege': ['h1']}, 'beleg'), ({'art': 'x'}, 'art')):
+        for o, grund in (({'idee': ''}, 'idee'), ({'idee': 'i9'}, 'idee'), ({'belege': ['h1']}, 'beleg'), ({'satz': ''}, 'text')):
             self.assertEqual(geprueft(trends=[{**TREND, **o}])[::2], ([], {grund: 1}), o)
 
     def test_neue_idee_verworfen(self):
@@ -176,7 +183,7 @@ class Einbau(unittest.TestCase):
         self.assertEqual([n['allgemein'] for n in i[0]['neu']], [True, False] if i[0]['neu'][0]['allgemein'] else [False, True])
         self.assertEqual([n['satz'] for n in d['titel'][P]['neu']], ['Acme will die Firma übernehmen.']); self.assertNotIn('neu', d['titel']['NYSE:ACME'])
         self.assertTrue(d['ideen'][i[1]['id']]['ki']); self.assertEqual(d['ideen'][i[1]['id']]['stark'], [P, 'NYSE:ACME'])
-        self.assertEqual([n['allgemein'] for n in d['titel']['NYSE:ACME']['ideen'][0]['neu']], [True])
+        self.assertEqual([(n['allgemein'], n['art']) for n in d['titel']['NYSE:ACME']['ideen'][0]['neu']], [(True, 'trend')])
 
     def test_ungueltig_oder_abgelaufen(self):
         for o in ({'method': 'x'}, {'scoreContribution': 1}, {'schema': 2}, {'generatedAt': None}):

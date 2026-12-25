@@ -148,6 +148,11 @@ def nachrichten(zeilen, listing, name, muster, jetzt):
     return out
 
 
+def neutral(n):
+    """Allgemeine Trends ohne Chance oder Risiko (trend_neutral_v1, 25.12.2026, Entscheidung des Nutzers): Die Richtung kann je Firma verschieden sein."""
+    return {**n, 'art': 'trend'} if n['aktie'] is None else n
+
+
 def ki_stand(ki, jetzt):
     """Neuigkeiten und neue Ideen der KI-Auswertung, sofern Kopf und Laufzeit gültig sind; sonst leer mit Grund."""
     t = nt.zeit((ki or {}).get('generatedAt'))
@@ -174,7 +179,7 @@ def baue(roh, universum, zeilen, archiv_stand, jetzt, ki=None):
     muster = {i: suchmuster(t['suche']) for i, t in roh['ideen'].items()}
     neuigkeiten, ki_ideen, ki_offen = ki_stand(ki, jetzt)
     neu = defaultdict(list)
-    for n in sorted(neuigkeiten, key=lambda n: n['seit'], reverse=True):
+    for n in sorted(map(neutral, neuigkeiten), key=lambda n: n['seit'], reverse=True):
         neu[n['aktie'], n['idee']].append({k: n[k] for k in ('art', 'satz', 'seit', 'belege')} | {'allgemein': n['aktie'] is None})
     ki_je = defaultdict(list)
     for x in sorted(ki_ideen, key=lambda x: x['seit'], reverse=True):

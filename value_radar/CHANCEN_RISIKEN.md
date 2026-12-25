@@ -42,7 +42,7 @@ Wunsch des Nutzers: Chancen und Risiken sollen sich mit neuen Nachrichten und Tr
 **Eingabe:** höchstens 250 (bis 25.12.2026: 300) neue Schlagzeilen der letzten 3 Tage, höchstens 3 je Titel, Ereignisse zuerst (`EREIGNIS`), danach reihum je Titel. Ohne Tipps, Routine, Kursseiten und Werbung von Klagekanzleien. Schon ausgewertete Schlagzeilen werden 8 Tage gemerkt und nicht erneut gesendet. Dazu die Themen der Trend-Einordnung, wenn sie höchstens 36 Stunden alt ist.
 
 **Ausgabe:**
-1. **Neuigkeit** zu einer hinterlegten Idee: Chance oder Risiko, ein Satz, bis zu 3 Schlagzeilen als Beleg. Für eine Aktie oder, bei einem Trend, für die Idee allgemein.
+1. **Neuigkeit** zu einer hinterlegten Idee: Chance oder Risiko, ein Satz, bis zu 3 Schlagzeilen als Beleg. Bei einem allgemeinen Trend ohne Chance oder Risiko (`trend_neutral_v1`).
 2. **Neue Idee**, wenn keine passt (zum Beispiel ein Übernahmeangebot): immer mit Chance und Risiko und mindestens 2 verschiedenen Schlagzeilen.
 
 | Prüfung | Folge |
@@ -75,6 +75,12 @@ Wunsch des Nutzers: Chancen und Risiken sollen sich mit neuen Nachrichten und Tr
 **Zweiter Lauf (25.12.2026, 9:53 UTC):** kein Ergebnis, 0,0067 $. `effort` mittel war mein Fehler: Das Denken zählt zur Antwort und überschritt die 8.000 Tokens. Zurück auf `low`. Außerdem zeigte die App danach weiter die Einträge nach alten Regeln; jetzt verwirft schon `chancen_risiken.py` sie über `regeln`, unabhängig vom KI-Lauf.
 
 Einträge nach alten Regeln zählen nicht mehr; der nächste Lauf wertet die letzten 3 Tage neu aus. Die Antwort vom 25.12. durch die neuen Regeln geschickt: 16 Meldungen bleiben, 6 bei einer Idee, 10 bei der Firma. Darunter sind 3 (DoorDash, Tesla, Darden), die inhaltlich zur Idee passen, deren Schlagzeile das Stichwort aber nicht nennt. Das ist der gewollte Preis: lieber ohne Idee als falsch zugeordnet.
+
+**Dritter Lauf (25.12.2026, 12:57 UTC, Regeln 2):** 0,0033 $, 7 Neuigkeiten (5 je Firma, 2 Trends), 1 neue Idee. Alle 8 gegen die Schlagzeilen gelesen: Firmen stimmen. Ein US-Gesetz gegen Chinas Zugang zu KI-Chips stand aber bei 25 Titeln als Chance.
+
+**Trends ohne Richtung (`trend_neutral_v1`, 25.12.2026, Entscheidung des Nutzers):** Ein Trend betrifft viele Firmen, seine Richtung kann je Firma verschieden sein. Die KI gibt deshalb keine Richtung mehr an, gespeicherte Trends werden beim Zusammenführen neutral. Bei Meldungen zu einer Firma bleibt Chance oder Risiko. Je Idee gilt nur der neueste Trend.
+
+**Offen:** Schlagzeilen zur Gilead-Zulassung und zur Kartellprüfung bei DoorDash hat die KI gelesen, aber nicht gemeldet.
 
 **Grenzen:** 234 der 300 Schlagzeilen betrafen Titel an NYSE und NASDAQ, 12 Tokio; kleine und nicht englischsprachige Firmen bekommen seltener Neuigkeiten. Die KI liest nur Überschriften, keine Artikel. Die Prüfung sichert Herkunft und Zahlen, nicht die richtige Deutung. Bekannte Firmen wirken dadurch nicht besser oder schlechter bewertet, weil nichts in den Score fließt.
 

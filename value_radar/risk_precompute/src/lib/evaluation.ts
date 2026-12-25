@@ -1,6 +1,6 @@
 import { mitRoicAbschluss } from './roic-abschluss';
 import {classifyPlaybook,fairValue,kursziel12m,analystTarget,epsBasis,METHODEN_HERKUNFT,type Fund,type FairValueResult} from './valuation';
-import {pruefeScannerStand,fvAusScannerStand,zielAusScannerStand,type StandHerkunft} from './scanner-stand';
+import {pruefeScannerStand,nurEingabenFehlen,fvAusScannerStand,zielAusScannerStand,type StandHerkunft} from './scanner-stand';
 import {vierQuartale,gegenlauf,VIER_QUARTALE_METHODE} from './vier-quartale';
 import {scoreStock,quantumScore} from './scoring';
 import {altmanZ,istFinanzwert,type Row} from './scores';
@@ -66,6 +66,10 @@ export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=n
  if(fund._fundamental_supplement)fund._fundamental_supplement=mitRoicAbschluss(fund._fundamental_supplement);
  // Ein Stand für alle (seit 28.11.2026): Nur App-Aufrufe übergeben die Scannerzeile; der Scanner selbst rechnet ohne.
  const scanner=scannerZeile?pruefeScannerStand(scannerZeile,{ticker:input._listing_symbol??input.ticker,isin:input.isin,currency:input.currency}):null;
+ // Land aus der Scannerzeile derselben Notierung und ISIN, wenn das Profil keines liefert (seit 25.12.2026, P72): entscheidet bei
+ // Immobilienwerten über Zeitwert oder Anschaffungskosten (kbv_immobilien_nav_v1).
+ if(scannerZeile&&!/^[A-Z]{2}$/.test(String(fund.country??''))&&/^[A-Z]{2}$/.test(String(scannerZeile.country??''))
+  &&scannerZeile.isin&&scannerZeile.isin===fund.isin&&scannerZeile.listing_symbol===(input._listing_symbol??input.ticker)){fund.country=scannerZeile.country;fund.country_quelle='scannerzeile';}
  // Scanner (seit 17.11.2026): Historienfelder aus denselben ROIC-Rohblöcken wie bundleLight (historyFromRoicRaw), vor dem
  // Jahresblock-Schritt wie in der Einzelanalyse. Von der Pipeline mitgelieferte Werte zählen nicht; ohne gültige Blöcke
  // derselben Notierung bleiben KGV-Band, Reihen und Gewinnhistorie offen.
@@ -122,8 +126,10 @@ export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=n
  fund=lauf.fund;
  const {playbook,liveValue}=lauf;
  // Scannerstand nur, wenn auch die Live-Prüfung einen Fair Value zulässt (gesperrte Eingänge bleiben offen).
- const stand=scanner?.stand&&liveValue.fair_value!==null?scanner.stand:null;
- const standHerkunft:StandHerkunft|null=!scannerZeile?null:stand?{quelle:'scanner',zeit:stand.zeit,urteil:stand.kauf_urteil,kurs:stand.price,waehrung:String(scannerZeile.currency??'')}:{quelle:'live',grund:scanner?.grund??'Live-Prüfung sperrt den Fair Value'};
+ // Fehlen nur live die Eingaben, gilt er weiter (stand_eingaben_v1, seit 25.12.2026, P72).
+ const eingabenFehlen=nurEingabenFehlen(liveValue,scanner?.stand);
+ const stand=scanner?.stand&&(liveValue.fair_value!==null||eingabenFehlen)?scanner.stand:null;
+ const standHerkunft:StandHerkunft|null=!scannerZeile?null:stand?{quelle:'scanner',zeit:stand.zeit,urteil:stand.kauf_urteil,kurs:stand.price,waehrung:String(scannerZeile.currency??''),...(eingabenFehlen?{hinweis:'Live nicht nachgerechnet: Der Anbieter liefert der App hier nicht alle Eingaben für die Methoden des Scannerlaufs.'}:{})}:{quelle:'live',grund:scanner?.grund??'Live-Prüfung sperrt den Fair Value'};
  const nativeValue=stand?fvAusScannerStand(liveValue,stand,stand.einheit,fund.price??null,METHODEN_HERKUNFT):liveValue;
  fund._fv_wert=nativeValue.fair_value;
   const scores = scoreStock(fund as never, peerArg as never, playbook);

@@ -39,6 +39,8 @@ async function main(){
    const fund=bundleLight(raw as any) as Row;fund.ticker=sym;
    // Geprüfte Gattungs-ISIN wie in der Einzelanalyse (isin-korrektur.ts); vorher meldete E1 fünf Titel fälschlich als Fehler.
    const korr=isinKorrektur(u,{listing:sym,isin:fund.isin});if(korr){fund.isin=korr.nach;fund._isin_korrektur=korr}
+   // Land wie in der App aus der Universumszeile derselben ISIN, wenn das Profil keines liefert (seit 25.12.2026, P72).
+   if(!/^[A-Z]{2}$/.test(String(fund.country??''))&&u.isin&&u.isin===fund.isin)fund.country=u.country??null;
    if(!(typeof fund.price==='number'&&fund.price>0))throw new Error('Kein Kurs im App-Bundle');
    // Wie die Einzelanalyse: Zyklik aus der Universumszeile, Cash-Conversion aus der Branchenprüfung, Peers aus dem Universum.
    fund._cyclicality=u.cyclicality??null;const cov=coverage.get(sym)??null;if(cov?.balance)fund._cash_conversion_history=cov.balance.cashConversion??null;

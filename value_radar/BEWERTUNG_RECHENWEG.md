@@ -3562,3 +3562,38 @@ Der Risikowert der Scannerzeile ändert sich bei 6 Titeln: Umicore 48 → 43, Ta
 **Verzerrung:** Firmen mit früheren Wertminderungen sehen besser aus. Umicore verdoppelt sich, weil 2024 allein den Schnitt drückte. Die App nennt die betroffenen Jahre.
 
 **Grenzen:** Der Ersatzanteil greift bei 3 Titeln, nur bei Infineon senkt er den Wert; SHIFT und Ferguson liegen unter dem Sektorwert. ROIC liefert 3 Jahre, ältere Jahre der Reihe bleiben ungeprüft. Octave und Skydance haben keine ROIC-Reihe, ihr Anker bleibt ohne Abschlag.
+
+## Neue Aktien nach dem Bilanzstichtag (26.12.2026, P79, `neue_aktien_nach_abschluss_v1`)
+
+**Eigener Fehler:** Nach einer Fusion oder Kapitalerhöhung teilte die Bewertung Eigenkapital, EBITDA und Cashflow des alten Abschlusses durch die neue Aktienzahl. **Entscheidung des Nutzers:** Der Fair Value bleibt offen, bis ein Abschluss mit der neuen Aktienzahl vorliegt.
+
+| Regel | Wert |
+|---|---|
+| Auslöser | heutige Aktienzahl mehr als 25 % über der am Bilanzstichtag |
+| Aktienzahl am Stichtag | Block `per_share`, Stichtag ±10 Tage; fehlt sie, die gewichtete des Abschlusses |
+| Split | gesperrt wird nur, wenn der Wert mit und ohne belegten Split abweicht |
+| Ausnahme | mehrere Aktiengattungen (`alle_gattungen`): Die Quelle zählt am Stichtag oft nur eine |
+
+Die Schwelle ist gesetzt (wie `UMBAU_ABWEICHUNG`), nicht kalibriert.
+
+**Probelauf** (Bewertungseingaben vom 26.12., 05:29 UTC, gegen main ohne die Änderung): 11 Fair Values entfallen, alle mit Urteil „meiden“ → „Daten prüfen“. Auch Score und 12-Monats-Ziel bleiben dort offen.
+
+| Titel | Aktien am Stichtag (Mio.) | heute (Mio.) | Fair Value bisher | Kurs |
+|---|---:|---:|---:|---:|
+| Aedifica | 47,5 | 92,6 | 51,74 | 67,70 |
+| Devon | 622 | 1.140 | 33,59 | 43,59 |
+| Fifth Third | 661 | 904 | 40,47 | 47,27 |
+| Huntington Bancshares | 1.568 | 2.015 | 14,71 | 13,59 |
+| Kimberly-Clark | 332 | 614 | 85,40 | 103,35 |
+| Strategy | 312 | 416 | 154,16 | 65,90 |
+| Pennon | 472 | 692 | 2,75 | 3,56 |
+| PPC | 349 | 587 | 28,69 | 21,90 |
+| Skyworks | 149 | 235 | 46,06 | 78,44 |
+| Vivmark | 391 | 775 | 42,46 | 68,72 |
+| Waters | 59,5 | 98,3 | 318,03 | 486,12 |
+
+ARCHION nennt den Grund zusätzlich, der Fair Value war schon offen. 12 Titel ändern sich über ihre Vergleichsgruppen, meist US-Immobilien (Vivmark fällt dort als Vergleich weg), höchstens um 8,5 %. Ein Urteil wechselt: Public Storage beobachten → meiden.
+
+**Verzerrung:** Die Regel nimmt vor allem zu niedrige Werte heraus, begünstigt Fusionen aber nicht: Statt eines Werts steht „Daten prüfen“. Rückkäufe lösen sie nicht aus.
+
+**Grenzen:** Zwischen 15 und 25 % neuen Aktien (Poste Italiane, Martin Marietta) bleibt die Verzerrung bestehen. Rosebank hat keine gewichtete Aktienzahl und wird nicht geprüft, der Fair Value ist dort ohnehin offen. Bei Kapitalerhöhungen kurz nach dem Stichtag dauert die Sperre bis zum nächsten Jahresbericht.

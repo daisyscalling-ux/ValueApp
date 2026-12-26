@@ -344,3 +344,7 @@ Frühere Jahre der Zyklusreihe operativ gerechnet, Abschreibungsanteil aus dem l
 ## Neue Kennung bewertung_06_01_2027 (26.12.2026, P79)
 
 Fehlerkorrektur: 42 gehaltene Yahoo-Abschlüsse gelten wieder. Im Probelauf ändern sich 39 ihrer Fair Values, 7 davon um mindestens 10 %, und 2 Urteile. Begründung: `fundamental_export/YAHOO_ABSCHLUSS.md`.
+
+## Neue Kennung bewertung_07_01_2027 (26.12.2026, P79)
+
+Fair Value offen bei mehr als 25 % neuen Aktien nach dem Bilanzstichtag (`neue_aktien_nach_abschluss_v1`). 11 Fair Values entfallen, 12 ändern sich über Vergleichsgruppen. Unter `bewertung_06_01_2027` entsteht nur dann eine Reihe, wenn vor dem Merge ein Precompute lief. Begründung: `BEWERTUNG_RECHENWEG.md`.

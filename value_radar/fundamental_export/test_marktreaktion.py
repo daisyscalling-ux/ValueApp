@@ -2,7 +2,7 @@
 import datetime as dt
 import json
 import unittest
-from export_fundamentals import (fehlende_pakete, termin_tabelle, termine_abrufen, reaktion_zusammenfuehren, reaktionen_aktie, leitindex, index_einrechnen, REAKTION_METHOD, LEITINDIZES_PATH)
+from export_fundamentals import (fehlende_pakete, termin_tabelle, termin_nah, termine_abrufen, reaktion_zusammenfuehren, reaktionen_aktie, leitindex, index_einrechnen, REAKTION_METHOD, LEITINDIZES_PATH)
 
 HEUTE = dt.date(2026, 11, 29)
 # Schlusskurse (Ortszeit), Dividende am 2026-11-25
@@ -88,6 +88,16 @@ class Neuabruf(unittest.TestCase):
         self.assertTrue(termine_abrufen({**alt, 'as_of': '2026-10-01T00:00:00+00:00'}, HEUTE), 'älter als 30 Tage')
         self.assertTrue(termine_abrufen({**alt, 'naechster_termin': '2026-11-28'}, HEUTE), 'Termin vorbei')
         self.assertTrue(termine_abrufen({**alt, 'quartale': [{'grund': 'Kurs nach der Bekanntgabe fehlt noch'}]}, HEUTE))
+
+
+    def test_kurz_vor_dem_termin_oefter(self):
+        def f(termin, stand): return termin_nah({'as_of': stand + 'T00:00:00+00:00', 'naechster_termin': termin}, HEUTE)
+        h = HEUTE.isoformat(); tage = lambda n: (HEUTE + dt.timedelta(days=n)).isoformat()
+        self.assertTrue(f(tage(21), tage(-3))); self.assertTrue(f(h, tage(-3)))
+        self.assertFalse(f(tage(22), tage(-3)), 'noch zu weit weg'); self.assertFalse(f(tage(5), tage(-2)), 'Stand noch frisch')
+        self.assertFalse(f(tage(-1), tage(-3)), 'vergangene Termine regelt termine_abrufen')
+        self.assertTrue(f(None, tage(-7))); self.assertFalse(f(None, tage(-6)))
+        self.assertFalse(termin_nah(None, HEUTE)); self.assertFalse(f(tage(5), 'kaputt'))
 
 
 class Abruf(unittest.TestCase):

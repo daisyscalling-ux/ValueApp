@@ -151,6 +151,11 @@ def widersprueche(r):
     p, fv, ziel = zahl(r.get('price')), zahl(r.get('fair_value')), zahl(r.get('target_mean'))
     eps, vor = zahl(r.get('eps_trailing')), zahl(r.get('eps_forward'))
     di, ki = _teil(r, 'score_diagnostics', 'dcf_inputs') or {}, _teil(r, 'score_diagnostics', 'kgv_inputs') or {}
+    # Seit 26.12.2026 (P79): Die Zeile nennt das EPS auf 2 Stellen; bei Pfundbeträgen (Informa 0,008 → 0,01) verfälscht das jede
+    # Gegenprobe. Es gilt der genauere Wert der Bewertung, wenn er gerundet genau die Zeile ergibt.
+    genau = zahl(ki.get('eps'))
+    if eps is not None and genau is not None and ki.get('eps_source') == 'reported' and abs(genau - eps) <= 0.00501:
+        eps = genau
     aktien, gewinn, mc = zahl(di.get('aktien')), zahl(ki.get('net_income')), zahl(r.get('market_cap'))
     q = lambda a, b: a / b if a is not None and b is not None and a > 0 and b > 0 else None
     mal = lambda a, b: a * b if a is not None and b is not None else None

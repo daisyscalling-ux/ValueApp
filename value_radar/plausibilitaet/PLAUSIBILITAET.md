@@ -53,3 +53,25 @@ Nur Messung: `scoreContribution` 0, keine Wirkung auf Fair Value, Score oder Urt
 - Verzerrung: Titel ohne Gewinn oder ohne Analysten durchlaufen weniger Regeln und fallen seltener auf. Eine leere Liste heißt nicht fehlerfrei.
 - Ausfälle unter 30 Titeln werden nicht gemeldet, auch nicht der Zins kleiner Währungen.
 - Geprüft werden 1.340 von 1.342 Titeln; zwei haben keine eindeutige Notierung.
+
+## Durchsicht der 144 auffälligen Titel (26.12.2026, P79)
+
+Stand 05:32 UTC, 144 Titel mit 173 Meldungen.
+
+| Regel | Meldungen | Ergebnis |
+|---|---:|---|
+| Abschluss nicht genutzt | 52 | 42 eigener Fehler in der Bestätigung (`YAHOO_ABSCHLUSS.md`), 5 warten auf den neuen Jahresbericht, 4 seit 14 Uhr UTC bestätigt, FLSmidth offen (Quelle meldet Gewinn 0) |
+| Gewinn ÷ Aktien gegen EPS | 22 | 8 durch neue Aktien nach dem Bilanzstichtag (siehe unten), 1 falsche Aktienzahl (Investec), 13 erklärbar: Vorzugs- und Hybridkapital, Minderheiten, Verwässerung, aufgegebene Geschäfte, Zusammenschluss kurz vor dem Stichtag, Rundung |
+| KGV × EPS gegen Kurs | 3 | Fehlalarm: Die Prüfung rechnete mit dem auf 2 Stellen gerundeten EPS (easyJet, Glencore, Informa). Behoben |
+| Fair Value gegen Ziel und Kurs | 42 | keine falschen Eingaben gefunden, eine Prognose offen (Nordic Semiconductor, Währung der Schätzung). 11 Werte liegen genau auf der Untergrenze von 30 % des Kurses |
+| Prognose gegen EPS | 13 | Vorjahr durch Einmaleffekte oder Zyklus gedrückt, plausibel |
+| EV/EBITDA, EBITDA-Marge, Eigenkapitalrendite | 34 | erwartet: Holdings, Immobilien, junge Firmen, Rückkäufe |
+| Analystenziel gegen Kurs | 7 | Kurs stark gefallen, Ziele hinken nach |
+
+An Unternehmensmeldungen oder Berichten geprüft sind OTE, CVC, easyJet, Investec, PPC, Pennon, Kimberly-Clark und Skyworks. Die übrigen Einordnungen stützen sich auf den Vergleich der gespeicherten Quellen.
+
+**Offen, Methode nötig:**
+- **Neue Aktien nach dem Bilanzstichtag:** Bei 13 Titeln liegt die heutige Aktienzahl mehr als 25 % über der des Abschlusses (Fusion oder Kapitalerhöhung). Altes Eigenkapital und EBITDA werden durch die neue Aktienzahl geteilt. 11 davon haben einen Fair Value: Aedifica, Devon, Fifth Third, Huntington, Kimberly-Clark, Strategy, Pennon, PPC, Skyworks, Vivmark, Waters.
+- **Investec:** Buchwert je Aktie 9,69 £ statt der gemeldeten 6,37 £. Das Eigenkapital umfasst beide Gesellschaften, die Aktienzahl nur Investec plc.
+
+**Genaues EPS:** Die Gegenproben nutzen das EPS der Bewertung (4 Stellen), wenn es gerundet zur Zeile passt. Wirkung: genau die 3 Fehlalarme entfallen, sonst ändert sich nichts.

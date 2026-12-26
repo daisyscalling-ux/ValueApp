@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "long_short_ep_sector_v1",
- "erstellt": "2026-12-26T00:05:14+00:00",
+ "erstellt": "2026-12-26T03:05:58+00:00",
  "scoreContribution": 0,
  "regeln": {
   "termin_tage": 14,
@@ -29,7 +29,7 @@
  },
  "grundlage": "Rückblick 2008–2025: Gewinnrendite bestes Fünftel +9,9 % gegen schlechtestes +3,8 % Überrendite im Jahr; Momentum und Qualität ohne Vorteil.",
  "heute": {
-  "stand": "2026-12-26 00:02 UTC",
+  "stand": "2026-12-26 03:01 UTC",
   "fv_regeln": "bewertung_05_01_2027",
   "fv_regeln_quelle": "zeile",
   "long": [
@@ -86,7 +86,7 @@
     "kauf_urteil": "beobachten",
     "fv_confidence": "hoch",
     "value_trap": false,
-    "health": 94.9,
+    "health": 93.7,
     "lifecycle_phase": "capital_return",
     "price_day": "2026-12-24",
     "pe": 6.9,
@@ -419,7 +419,7 @@
      "eingaben": {
       "vol": null,
       "sma200_abstand": -0.4526,
-      "risiko_abruf": "2026-12-25T17:55:56.715Z",
+      "risiko_abruf": "2026-12-26T00:07:13.304Z",
       "termin": null,
       "boersenwert_eur": 8645000000
      }
@@ -473,7 +473,7 @@
     "isin": "US5500211090",
     "currency": "USD",
     "country": "US",
-    "fair_value": 149.33,
+    "fair_value": 149.31,
     "target_12m": 109.41,
     "kauf_urteil": "beobachten",
     "fv_confidence": "mittel",
@@ -582,7 +582,7 @@
     "isin": "US7223041028",
     "currency": "USD",
     "country": "US",
-    "fair_value": 204.21,
+    "fair_value": 204.22,
     "target_12m": 118.26,
     "kauf_urteil": "kauf",
     "fv_confidence": "niedrig",
@@ -2071,7 +2071,7 @@
     "4W": 28
    }
   },
-  "stand": "2026-12-26 00:02 UTC",
+  "stand": "2026-12-26 03:01 UTC",
   "long": [
    {
     "s": "NASDAQ:NTAP",
@@ -2481,7 +2481,7 @@
     },
     "kontext": {
      "fair_value": 25937.45,
-     "target_12m": 20725.18,
+     "target_12m": 20724.66,
      "kauf_urteil": "beobachten",
      "fv_confidence": "niedrig",
      "value_trap": false,
@@ -3665,7 +3665,7 @@
      }
     },
     "kontext": {
-     "fair_value": 149.33,
+     "fair_value": 149.31,
      "target_12m": 109.41,
      "kauf_urteil": "beobachten",
      "fv_confidence": "mittel",

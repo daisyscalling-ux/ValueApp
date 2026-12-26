@@ -84,6 +84,14 @@ class Titel(unittest.TestCase):
         self.assertEqual(self.regeln(fair_value=None, target_mean=None, eps_trailing=-1, pe=None), set(), 'fehlend oder negativ ist kein Widerspruch')
         self.assertEqual(self.regeln(fair_value=float('nan')), set()); self.assertNotIn('ziel_kurs', self.regeln(target_mean=200), 'Grenze gehört dazu')
 
+    def test_genaues_eps_statt_gerundetem(self):
+        t = lambda **k: {'kgv_inputs': {'eps_source': 'reported', **k}, 'dcf_inputs': {}}
+        r = dict(price=9.23, pe=1154, eps_trailing=0.01, fair_value=9, target_mean=10, market_cap=None)
+        self.assertIn('kgv_kurs', self.regeln(**r))
+        self.assertNotIn('kgv_kurs', self.regeln(**r, score_diagnostics=t(eps=0.008)))
+        self.assertIn('kgv_kurs', self.regeln(**r, score_diagnostics=t(eps=0.03)), 'anderer Wert zählt nicht')
+        self.assertIn('kgv_kurs', self.regeln(**r, score_diagnostics=t(eps=0.008, eps_source='normalized')))
+
     def test_eps_nur_bei_gleicher_waehrung_und_berichtetem_eps(self):
         d = lambda q='reported', **o: self.regeln(score_diagnostics={'kgv_inputs': {'net_income': 1000, 'eps_source': q}, 'dcf_inputs': {'aktien': 100}}, market_cap=10000, **o)
         self.assertEqual(d(), {'eps_gewinn'}); self.assertEqual(d('consensus'), set()); self.assertEqual(d(report_fx={'rate': 1}), set())

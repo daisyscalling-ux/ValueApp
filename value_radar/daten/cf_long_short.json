@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "long_short_ep_sector_v1",
- "erstellt": "2026-12-26T15:54:57+00:00",
+ "erstellt": "2026-12-26T23:20:43+00:00",
  "scoreContribution": 0,
  "regeln": {
   "termin_tage": 14,
@@ -2098,7 +2098,7 @@
       "ueberraschung_pct": 8.87,
       "gegen_markt": 0.026322
      },
-     "termin": null
+     "termin": "2027-03-04"
     },
     "bewertung": {
      "score": 100,
@@ -3414,8 +3414,12 @@
      "r5": 0.0338,
      "vol20": 0.3514,
      "hoch52": -0.4084,
-     "meldung": null,
-     "termin": null
+     "meldung": {
+      "datum": "2026-12-09",
+      "ueberraschung_pct": 0.81,
+      "gegen_markt": -0.046067
+     },
+     "termin": "2027-03-11"
     },
     "bewertung": {
      "score": 70,
@@ -3845,7 +3849,7 @@
    }
   ],
   "zaehlung": {
-   "setup_long": 75,
+   "setup_long": 76,
    "setup_short": 12,
    "ohne_statistik": 12,
    "bewertet": 1328

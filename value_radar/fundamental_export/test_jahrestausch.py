@@ -92,7 +92,7 @@ class Bestaetigung(unittest.TestCase):
         def grund(d): return B.bestaetigen(d)['yahoo_abschluss']['bestaetigung']
         d = daten(); d['yahoo_abschluss']['vergleich']['werte']['net_income'] = 332129e6; self.assertEqual(grund(d), 'wert_abweichend')
         d = daten(); d['annual']['fields']['operating_cashflow'] = 5e9; self.assertEqual(grund(d), 'wert_fehlt')
-        d = daten(); d['annual']['field_sources']['net_income']['ersetzter_wert'] = None; self.assertEqual(grund(d), 'abgeleiteter_wert')
+        d = daten(); d['annual']['field_sources']['net_income']['ersetzter_wert'] = None; self.assertEqual(grund(d), 'wert_fehlt')  # seit 26.12.2026 (P79): Vorwert offen, Bilanzwerte fehlen hier
         d = daten(); d['annual']['field_sources']['net_income']['derivation'] = 'andere'; self.assertEqual(grund(d), 'abgeleiteter_wert')
         d = daten(); d['annual']['field_sources']['net_income']['end'] = '2025-03-31'; self.assertEqual(grund(d), 'abgeleiteter_wert')
         d = daten(); d['annual']['field_sources'] = {}; d['annual']['fields']['net_income'] = 245447e6; self.assertEqual(grund(d), 'wert_fehlt', 'ohne EDINET bleibt der Cashflow Pflicht')

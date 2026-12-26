@@ -340,3 +340,7 @@ EBITDA operativ gerechnet (`ebitda_operativ_v1`), wenn die Quelle einen Wert unt
 ## Neue Kennung bewertung_05_01_2027 (25.12.2026, P75)
 
 Frühere Jahre der Zyklusreihe operativ gerechnet, Abschreibungsanteil aus dem letzten Abschluss bei fehlendem EBIT. 8 Fair Values und 3 Urteile ändern sich. Unter `bewertung_04_01_2027` entsteht nur dann eine Reihe, wenn vor dem Merge ein Precompute lief. Begründung: `BEWERTUNG_RECHENWEG.md`.
+
+## Neue Kennung bewertung_06_01_2027 (26.12.2026, P79)
+
+Fehlerkorrektur: 42 gehaltene Yahoo-Abschlüsse gelten wieder. Im Probelauf ändern sich 39 ihrer Fair Values, 7 davon um mindestens 10 %, und 2 Urteile. Begründung: `fundamental_export/YAHOO_ABSCHLUSS.md`.

@@ -22,6 +22,13 @@ heutigen verglichen. Vorher blieb der Block unbestätigt, und die App rechnete m
 Heavy, JPX, Sompo). Fehlt der operative Cashflow im Block und im heutigen Abruf, zählt hier allein der Gewinn: Stichtag und
 Gewinn sind durch EDINET belegt.
 
+Ergänzung 26.12.2026 (P79, eigener Fehler): 61 Blöcke blieben unbestätigt, obwohl Yahoo denselben Abschluss zeigt.
+- 21 Titel: Der Cashflow kam schon beim ersten Abruf unter dem zweiten Namen des Anbieters (CASHFLOW_ERSATZNAME, gemeldete
+  Zeile, keine Ableitung). Die Prüfung wertete ihn als abgeleitet. Jetzt wird dieselbe Zeile von heute verglichen.
+- 40 Titel: Gewinn oder Cashflow fehlt im Block und heute (39 Titel, dazu 1 Titel mit Gewinn aus EDINET ohne Vorwert). Jetzt
+  müssen an seiner Stelle Eigenkapital UND Bilanzsumme übereinstimmen (ERSATZVERGLEICH). Fehlen beide Hauptwerte oder nennt
+  nur eine Seite den Wert, bleibt der Block unbestätigt.
+
 Grenzen: Eine Korrektur des Umsatzes oder des EPS bei unverändertem Gewinn und Cashflow wird nicht erkannt. Die Bestätigung
 gilt wie ein Abruf 7 Tage (queue_policy.annual_supply_status, App fundamental-supplement.ts).
 Verzerrung: Begünstigt werden nur Titel, deren gehaltener Block schon aus einem vollständigen Abruf stammt. Ein Titel, dessen
@@ -39,8 +46,14 @@ QUELLE = 'Yahoo annual statements'
 TOLERANZ = 0.005
 NEUERES_GJ_TAGE = 35
 VERGLEICH = (('net_income', 'income', 'Net Income'), ('operating_cashflow', 'cashflow', 'Operating Cash Flow'))
-HINWEIS = ('Jahresabschluss {stichtag} aus dem Abruf vom {abruf}, am {datum} bestätigt: gleicher Stichtag, Jahresüberschuss '
-           'und operativer Cashflow unverändert. Der Anbieter liefert die Umsatzzeile seit Anfang Dezember 2026 nicht mehr.')
+# Seit 26.12.2026 (P79): zweiter Name derselben gemeldeten Zeile (yahoo_annual, reported_alternative_label) und die beiden
+# Bilanzwerte, die einen auf beiden Seiten fehlenden Hauptwert vertreten.
+CASHFLOW_ERSATZNAME = 'Cash Flowsfromusedin Operating Activities Direct'
+CASHFLOW_ERSATZFELD = 'operating_cashflow_ersatzname'
+ERSATZVERGLEICH = (('equity', 'balance', 'Stockholders Equity'), ('total_assets', 'balance', 'Total Assets'))
+NAMEN = {'net_income': 'Jahresüberschuss', 'operating_cashflow': 'operativer Cashflow', 'equity': 'Eigenkapital', 'total_assets': 'Bilanzsumme'}
+HINWEIS = ('Jahresabschluss {stichtag} aus dem Abruf vom {abruf}, am {datum} bestätigt: gleicher Stichtag, {felder} '
+           'unverändert. Der Anbieter liefert die Umsatzzeile seit Anfang Dezember 2026 nicht mehr.')
 
 
 def _zahl(v):
@@ -65,7 +78,8 @@ def vergleichswerte(frames, info):
     if not daten:
         return None
     neu = daten[0]
-    werte = {feld: _zahl(((frames.get(tab) or {}).get(neu) or {}).get(zeile)) for feld, tab, zeile in VERGLEICH}
+    werte = {feld: _zahl(((frames.get(tab) or {}).get(neu) or {}).get(zeile)) for feld, tab, zeile in VERGLEICH + ERSATZVERGLEICH}
+    werte[CASHFLOW_ERSATZFELD] = _zahl(((frames.get('cashflow') or {}).get(neu) or {}).get(CASHFLOW_ERSATZNAME))
     return {'stichtag': str(neu)[:10], 'waehrung': (info or {}).get('financialCurrency'), 'werte': werte}
 
 
@@ -81,6 +95,41 @@ def _edinet_vorwert(annual):
     if q.get('derivation') != 'gewinn_edinet_v1' or q.get('end') != annual.get('end') or not q.get('docID'):
         return None
     return _zahl(q.get('ersetzter_wert'))
+
+
+def _vergleichsplan(annual):
+    """(Liste (feld, gehaltener Wert, Feld in den heutigen Werten), auf Blockseite fehlende Hauptwerte, Grund oder None)."""
+    quellen, werte = annual.get('field_sources') or {}, annual.get('fields') or {}
+    vorwert = _edinet_vorwert(annual)
+    plan, fehlend = [], []
+    for feld, _, _ in VERGLEICH:
+        q, gehalten, heute = quellen.get(feld), _zahl(werte.get(feld)), feld
+        if q is not None:
+            if feld == 'net_income' and vorwert is not None:
+                gehalten = vorwert
+            elif feld == 'net_income' and q.get('derivation') == 'gewinn_edinet_v1' and q.get('end') == annual.get('end') and q.get('docID') \
+                    and 'ersetzter_wert' in q and q['ersetzter_wert'] is None:
+                gehalten = None  # Anbieter nannte keinen Gewinn
+            elif feld == 'operating_cashflow' and q.get('derivation') == 'reported_alternative_label' and q.get('provider_field') == CASHFLOW_ERSATZNAME \
+                    and q.get('end') == annual.get('end'):
+                heute = CASHFLOW_ERSATZFELD
+            else:
+                return [], [], 'abgeleiteter_wert'
+        if gehalten is None:
+            fehlend.append(feld)
+        else:
+            plan.append((feld, gehalten, heute))
+    if not plan:
+        return [], fehlend, 'wert_fehlt'
+    # P47: Mit EDINET-Beleg für den Gewinn genügt der Gewinn, wenn der Cashflow auf beiden Seiten fehlt.
+    if fehlend and not (vorwert is not None and fehlend == ['operating_cashflow']):
+        for feld, _, _ in ERSATZVERGLEICH:
+            if feld in quellen:
+                return [], fehlend, 'abgeleiteter_wert'
+            if _zahl(werte.get(feld)) is None:
+                return [], fehlend, 'wert_fehlt'
+            plan.append((feld, _zahl(werte.get(feld)), feld))
+    return plan, fehlend, None
 
 
 def pruefen(data):
@@ -103,24 +152,23 @@ def pruefen(data):
         return None, 'neueres_gj'
     if not v.get('waehrung') or v.get('waehrung') != a.get('currency'):
         return None, 'waehrung_abweichend'
-    quellen = a.get('field_sources') or {}
-    verglichen = {}
-    vorwert = _edinet_vorwert(a)
-    for feld, _, _ in VERGLEICH:
-        ersetzt = feld == 'net_income' and vorwert is not None
-        if feld in quellen and not ersetzt:
-            return None, 'abgeleiteter_wert'
-        gehalten, neu = vorwert if ersetzt else _zahl((a.get('fields') or {}).get(feld)), _zahl((v.get('werte') or {}).get(feld))
-        if feld == 'operating_cashflow' and vorwert is not None and gehalten is None and neu is None:
-            continue
-        if gehalten is None or neu is None:
+    plan, fehlend, grund = _vergleichsplan(a)
+    if grund:
+        return None, grund
+    werte, verglichen = v.get('werte') or {}, {}
+    if any(_zahl(werte.get(feld)) is not None for feld in fehlend):
+        return None, 'wert_fehlt'  # nur eine Seite nennt den Wert
+    for feld, gehalten, schluessel in plan:
+        neu = _zahl(werte.get(schluessel))
+        if neu is None:
             return None, 'wert_fehlt'
         if not gleich(gehalten, neu):
             return None, 'wert_abweichend'
         verglichen[feld] = {'gehalten': gehalten, 'heute': neu}
+    felder = [NAMEN[f] for f in verglichen]
     return {'methode': METHODE, 'bestaetigt_am': heute, 'stichtag': str(ende), 'abgerufen_am': abruf,
             'waehrung': a.get('currency'), 'toleranz': TOLERANZ, 'verglichen': verglichen,
-            'hinweis': HINWEIS.format(stichtag=str(ende), abruf=abruf[:10], datum=heute[:10])}, 'bestaetigt'
+            'hinweis': HINWEIS.format(felder=' und '.join([', '.join(felder[:-1]), felder[-1]] if len(felder) > 1 else felder), stichtag=str(ende), abruf=abruf[:10], datum=heute[:10])}, 'bestaetigt'
 
 
 def bestaetigen(data):
@@ -142,12 +190,11 @@ def gueltig(data, now=None):
         return None
     if b.get('abgerufen_am') != data.get('annual_retrieved_at'):
         return None
-    vorwert = _edinet_vorwert(a)
-    for feld, _, _ in VERGLEICH:
+    plan, _, grund = _vergleichsplan(a)
+    if grund:
+        return None
+    for feld, gehalten, _ in plan:
         w = (b.get('verglichen') or {}).get(feld) or {}
-        gehalten = vorwert if feld == 'net_income' and vorwert is not None else _zahl((a.get('fields') or {}).get(feld))
-        if feld == 'operating_cashflow' and vorwert is not None and gehalten is None and not w:
-            continue
         if gehalten != _zahl(w.get('gehalten')) or not gleich(_zahl(w.get('gehalten')), _zahl(w.get('heute'))):
             return None
     try:

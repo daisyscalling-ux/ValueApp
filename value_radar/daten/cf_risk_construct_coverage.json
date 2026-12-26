@@ -2,11 +2,11 @@
  "schema": 1,
  "method": "offline-input-availability-v2",
  "constructVersion": "0.20",
- "generatedAt": "2026-12-25T18:05:31.769705+00:00",
+ "generatedAt": "2026-12-26T00:31:07.119902+00:00",
  "listings": 1342,
  "overallAverageWeight": {
   "filled": 82.0,
-  "missing": 1.1,
+  "missing": 1.2,
   "app_only": 14.2,
   "by_design": 2.7
  },
@@ -14,8 +14,8 @@
   "bank": {
    "listings": 88,
    "averageWeight": {
-    "filled": 76.0,
-    "missing": 3.3,
+    "filled": 75.2,
+    "missing": 4.1,
     "app_only": 10.0,
     "by_design": 10.7
    },
@@ -30,11 +30,11 @@
     },
     "Finanzielle Verwundbarkeit": {
      "weight": 25,
-     "filled": 21.48,
-     "missing": 2.87,
+     "filled": 20.68,
+     "missing": 3.66,
      "app_only": 0.0,
      "by_design": 0.65,
-     "filledShareOfMeasurable": 0.882
+     "filledShareOfMeasurable": 0.849
     },
     "Umfeldstress": {
      "weight": 15,
@@ -256,6 +256,18 @@
    }
   },
   {
+   "profile": "bank",
+   "block": "Finanzielle Verwundbarkeit",
+   "metric": "Kreditqualität",
+   "weight": 7.5,
+   "missingListings": 18,
+   "filledListings": 70,
+   "weightedGap": 135.0,
+   "reasons": {
+    "Geprüfte Kreditqualität fehlt": 18
+   }
+  },
+  {
    "profile": "corporate",
    "block": "Bewertungsrisiko",
    "metric": "Erwartungslücke Reverse DCF",
@@ -315,23 +327,11 @@
    "block": "Finanzielle Verwundbarkeit",
    "metric": "Liquiditätsdeckung (LCR)",
    "weight": 7.5,
-   "missingListings": 12,
-   "filledListings": 71,
-   "weightedGap": 90.0,
+   "missingListings": 13,
+   "filledListings": 70,
+   "weightedGap": 97.5,
    "reasons": {
-    "Geprüfte LCR fehlt": 12
-   }
-  },
-  {
-   "profile": "bank",
-   "block": "Finanzielle Verwundbarkeit",
-   "metric": "Kreditqualität",
-   "weight": 7.5,
-   "missingListings": 11,
-   "filledListings": 77,
-   "weightedGap": 82.5,
-   "reasons": {
-    "Geprüfte Kreditqualität fehlt": 11
+    "Geprüfte LCR fehlt": 13
    }
   },
   {
@@ -339,11 +339,11 @@
    "block": "Finanzielle Verwundbarkeit",
    "metric": "Kernkapital-Puffer (CET1)",
    "weight": 10,
-   "missingListings": 8,
-   "filledListings": 78,
-   "weightedGap": 80,
+   "missingListings": 9,
+   "filledListings": 77,
+   "weightedGap": 90,
    "reasons": {
-    "Geprüfte Kapitalquote mit Anforderung fehlt": 8
+    "Geprüfte Kapitalquote mit Anforderung fehlt": 9
    }
   },
   {

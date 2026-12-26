@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "long_short_ep_sector_v1",
- "erstellt": "2026-12-26T03:05:58+00:00",
+ "erstellt": "2026-12-26T05:32:37+00:00",
  "scoreContribution": 0,
  "regeln": {
   "termin_tage": 14,
@@ -29,7 +29,7 @@
  },
  "grundlage": "Rückblick 2008–2025: Gewinnrendite bestes Fünftel +9,9 % gegen schlechtestes +3,8 % Überrendite im Jahr; Momentum und Qualität ohne Vorteil.",
  "heute": {
-  "stand": "2026-12-26 03:01 UTC",
+  "stand": "2026-12-26 05:28 UTC",
   "fv_regeln": "bewertung_05_01_2027",
   "fv_regeln_quelle": "zeile",
   "long": [
@@ -419,7 +419,7 @@
      "eingaben": {
       "vol": null,
       "sma200_abstand": -0.4526,
-      "risiko_abruf": "2026-12-26T00:07:13.304Z",
+      "risiko_abruf": "2026-12-26T03:07:21.739Z",
       "termin": null,
       "boersenwert_eur": 8645000000
      }
@@ -473,8 +473,8 @@
     "isin": "US5500211090",
     "currency": "USD",
     "country": "US",
-    "fair_value": 149.31,
-    "target_12m": 109.41,
+    "fair_value": 149.3,
+    "target_12m": 109.4,
     "kauf_urteil": "beobachten",
     "fv_confidence": "mittel",
     "value_trap": false,
@@ -2071,7 +2071,7 @@
     "4W": 28
    }
   },
-  "stand": "2026-12-26 03:01 UTC",
+  "stand": "2026-12-26 05:28 UTC",
   "long": [
    {
     "s": "NASDAQ:NTAP",
@@ -2481,7 +2481,7 @@
     },
     "kontext": {
      "fair_value": 25937.45,
-     "target_12m": 20724.66,
+     "target_12m": 20724.23,
      "kauf_urteil": "beobachten",
      "fv_confidence": "niedrig",
      "value_trap": false,
@@ -3665,8 +3665,8 @@
      }
     },
     "kontext": {
-     "fair_value": 149.31,
-     "target_12m": 109.41,
+     "fair_value": 149.3,
+     "target_12m": 109.4,
      "kauf_urteil": "beobachten",
      "fv_confidence": "mittel",
      "value_trap": false,

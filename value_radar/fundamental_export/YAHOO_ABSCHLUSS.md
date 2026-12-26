@@ -292,3 +292,24 @@ TSE:4751 behält den Fair Value; Qualität 33,7 → 30,6, das Urteil wechselt vo
 - Mit den Abschlüssen Dezember 2026 kommen bis zu 618 Titel dazu, höchstens etwa 620 ROIC-Abrufe je Tag (4 je Titel, alle 4 Tage).
 
 `coverage.json` führt unter `roic_abschluss` jeden Kandidaten mit Ergebnis und Grund.
+
+## Lücke in der Bestätigung (26.12.2026, P79, eigener Fehler)
+
+**Befund** (Durchsicht der 144 auffälligen Titel): 61 gehaltene Abschlüsse blieben unbestätigt und liefen nach 7 Tagen ab, obwohl Yahoo denselben Stichtag und Gewinn zeigt. 42 davon stehen im Universum. Das Eigenkapital des heutigen Abrufs (`per_share`) ist bei allen 61 gleich.
+
+| Ursache | Dateien | im Universum | Regel ab jetzt |
+|---|---:|---:|---|
+| Cashflow unter dem zweiten Namen des Anbieters, als abgeleitet gewertet | 21 | 13 | dieselbe gemeldete Zeile wird verglichen |
+| Gewinn oder Cashflow fehlt im Block und heute (meist Japan: kein Cashflow) | 40 | 29 | Eigenkapital **und** Bilanzsumme müssen auf 0,5 % gleich sein |
+
+Mindestens ein Hauptwert (Gewinn oder Cashflow) bleibt Pflicht. Nennt nur eine Seite den Wert, bleibt der Block unbestätigt. Die App prüft beides neu.
+
+**Probelauf** (Bewertungseingaben vom 26.12., 05:29 UTC, gleicher Code, nur die Bestätigung ergänzt):
+- 41 Abschlüsse gelten wieder. TUB bleibt offen, weil sein Umsatz 0 ist.
+- 39 Fair Values dieser Titel ändern sich, 7 um mindestens 10 %: Kirin +27 %, Telefónica +25 %, Recruit +21 %, ASML Amsterdam +21 %, Genmab +15 %, Chugai +13 %, NX Holdings −11 %.
+- 54 weitere Titel ändern sich über ihre Vergleichsgruppen, höchstens 6,4 %. 2 Urteile wechseln: Sumitomo Pharma kauf → beobachten, Constellation Brands beobachten → kauf.
+- Bilanzsumme und zweiter Cashflow-Name von heute waren nicht gespeichert und sind im Probelauf als gleich angenommen. Der erste Lauf prüft sie wirklich; es können also weniger Titel werden.
+
+**Weiter offen:** FLSmidth (Yahoo meldet Gewinn 0, Vergleich nicht möglich) und fünf Titel mit neuerem Geschäftsjahr ohne Bericht der Quelle (Carnival, Lennar, Adobe, SHIFT, Infineon).
+
+**Verzerrung:** Betroffen waren vor allem Japan, Versicherer und Holdings. Ihr Fair Value beruhte auf den älteren Anbieterwerten, teils zu hoch, teils zu tief (−11 % bis +27 %).

@@ -76,7 +76,7 @@
   {
    "app": "src/lib/fundamental-supplement.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/fundamental-supplement.ts",
-   "sha256": "927ba64d97a231d9c43dc3695f927de4fee9b79fd93f254268468ecba0a633d6"
+   "sha256": "1c83ae7cf645ce2cb8cfcee2c26887b5bc59150943683283e78d66b152307372"
   },
   {
    "app": "src/lib/intl-bank.ts",
@@ -211,7 +211,7 @@
   {
    "app": "src/lib/valuation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/valuation.ts",
-   "sha256": "2bca3ac8930a1c65f2390eb913c3c82deed09fd4c55e6efc7725e6d359599e30"
+   "sha256": "734d4dc869bc4201a1e6e6d094db4ee193cc7bba47f45865d3a1db44966d1e17"
   },
   {
    "app": "src/lib/value-inputs.ts",

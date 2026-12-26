@@ -55,6 +55,9 @@ export const UMSATZ_ERSATZ_METHODE='umsatz_ersatz_gesamtumsatz_v1',UMSATZ_ERSATZ
  * Eintrag in field_sources), gleiche Richtung und Toleranz neu gerechnet. Die Werte bleiben die des ursprünglichen Abrufs.
  */
 export const BESTAETIGT_METHODE='yahoo_abschluss_bestaetigt_v1',BESTAETIGT_TOLERANZ=0.005,BESTAETIGT_TAGE=7;
+/** Zweiter Name derselben gemeldeten Cashflow-Zeile bei Yahoo (yahoo_bestaetigung.py, CASHFLOW_ERSATZNAME). */
+export const CASHFLOW_ERSATZNAME='Cash Flowsfromusedin Operating Activities Direct';
+const BESTAETIGT_NAMEN:Record<string,string>={net_income:'Jahresüberschuss',operating_cashflow:'operativer Cashflow',equity:'Eigenkapital',total_assets:'Bilanzsumme'};
 export function pruefeBestaetigung(s:Row,a:Row,now:number):string|null{
  const b=s?.annual_bestaetigung;
  if(!b||typeof b!=='object'||b.methode!==BESTAETIGT_METHODE)return null;
@@ -63,14 +66,30 @@ export function pruefeBestaetigung(s:Row,a:Row,now:number):string|null{
  if(!age(b.bestaetigt_am,now,BESTAETIGT_TAGE*DAY)||!(Date.parse(b.bestaetigt_am)>Date.parse(s.annual_retrieved_at)))return null;
  // Seit 22.12.2026 (P47): Hat EDINET den Gewinn ersetzt, gilt der Vergleich dem ersetzten Anbieterwert. Fehlt dann der Cashflow
  // im Block und heute, genügt der Gewinn: Stichtag und Gewinn sind durch EDINET belegt.
- const eq=a.field_sources?.net_income,edinet=eq?.derivation===GEWINN_EDINET_METHODE&&finite(eq.ersetzter_wert)&&!pruefeGewinnErsatz(a).verworfen;
+ // Seit 26.12.2026 (P79): Der zweite Anbietername des Cashflows ist eine gemeldete Zeile und zählt. Fehlt ein Hauptwert auf beiden
+ // Seiten, müssen an seiner Stelle Eigenkapital und Bilanzsumme übereinstimmen; mindestens ein Hauptwert ist Pflicht.
+ const fs=a.field_sources??{},eq=fs.net_income,belegt=eq?.derivation===GEWINN_EDINET_METHODE&&!pruefeGewinnErsatz(a).verworfen,edinet=belegt&&finite(eq.ersetzter_wert);
+ const verglichen:string[]=[],passt=(k:string,g:unknown)=>{
+  const v=b.verglichen?.[k],h=v?.heute;
+  if(!finite(g)||!finite(h)||v.gehalten!==g||g===0||h===0||(g>0)!==(h>0)||Math.abs(g-h)>BESTAETIGT_TOLERANZ*Math.max(Math.abs(g),Math.abs(h)))return false;
+  verglichen.push(BESTAETIGT_NAMEN[k]);return true;
+ };
+ let fehlt=0;
  for(const k of ['net_income','operating_cashflow']){
-  const ersetzt=edinet&&k==='net_income',g=ersetzt?eq.ersetzter_wert:a.fields?.[k],v=b.verglichen?.[k],h=v?.heute;
-  if(edinet&&k==='operating_cashflow'&&!finite(g)&&!v)continue;
-  if((a.field_sources?.[k]&&!ersetzt)||!finite(g)||!finite(h)||v.gehalten!==g||g===0||h===0||(g>0)!==(h>0))return null;
-  if(Math.abs(g-h)>BESTAETIGT_TOLERANZ*Math.max(Math.abs(g),Math.abs(h)))return null;
+  const q=fs[k],gewinn=k==='net_income';let g=a.fields?.[k];
+  if(q){
+   if(gewinn&&belegt)g=eq.ersetzter_wert;
+   else if(gewinn||q.derivation!=='reported_alternative_label'||q.provider_field!==CASHFLOW_ERSATZNAME||q.end!==a.end)return null;
+  }
+  if(finite(g)){if(!passt(k,g))return null;continue;}
+  if(b.verglichen?.[k])return null;
+  if(edinet&&!gewinn)continue;
+  fehlt++;
  }
- return `Jahresabschluss ${a.end} aus dem Abruf vom ${s.annual_retrieved_at.slice(0,10)}, am ${String(b.bestaetigt_am).slice(0,10)} bestätigt (yahoo_abschluss_bestaetigt_v1): gleicher Stichtag, Jahresüberschuss und operativer Cashflow unverändert. Der Anbieter liefert die Umsatzzeile seit Anfang Dezember 2026 nicht mehr.`;
+ if(!verglichen.length)return null;
+ if(fehlt)for(const k of ['equity','total_assets'])if(fs[k]||!passt(k,a.fields?.[k]))return null;
+ const namen=verglichen.length>1?`${verglichen.slice(0,-1).join(', ')} und ${verglichen.at(-1)}`:verglichen[0];
+ return `Jahresabschluss ${a.end} aus dem Abruf vom ${s.annual_retrieved_at.slice(0,10)}, am ${String(b.bestaetigt_am).slice(0,10)} bestätigt (yahoo_abschluss_bestaetigt_v1): gleicher Stichtag, ${namen} unverändert. Der Anbieter liefert die Umsatzzeile seit Anfang Dezember 2026 nicht mehr.`;
 }
 export function pruefeUmsatzErsatz(a:Row):{hinweis:string|null;zuruecksetzen:number|null}{
  const q=a?.field_sources?.revenue;

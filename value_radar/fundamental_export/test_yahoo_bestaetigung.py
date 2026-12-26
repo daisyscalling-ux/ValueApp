@@ -41,11 +41,76 @@ class VergleichswerteTests(unittest.TestCase):
         frames = {'income': {'2024-12-31T00:00:00.000': {'Net Income': 1.0}, '2025-12-31T00:00:00.000': {'Net Income': 2.0, 'Total Revenue': None}},
                   'cashflow': {'2025-12-31T00:00:00.000': {'Operating Cash Flow': 3.0}}}
         v = B.vergleichswerte(frames, {'financialCurrency': 'SEK'})
-        self.assertEqual(v, {'stichtag': '2025-12-31', 'waehrung': 'SEK', 'werte': {'net_income': 2.0, 'operating_cashflow': 3.0}})
+        self.assertEqual(v, {'stichtag': '2025-12-31', 'waehrung': 'SEK', 'werte': {'net_income': 2.0, 'operating_cashflow': 3.0, 'equity': None, 'total_assets': None,
+                                                                                        'operating_cashflow_ersatzname': None}})
 
     def test_ohne_erfolgsrechnung_none(self):
         self.assertIsNone(B.vergleichswerte({'income': {}}, {}))
         self.assertIsNone(B.vergleichswerte({'income': {'kein-datum': {}}}, {}))
+
+
+ALIAS = {'derivation': 'reported_alternative_label', 'provider_field': B.CASHFLOW_ERSATZNAME, 'end': '2025-12-31'}
+
+
+def ohne(feld, **werte):
+    """Hauptwert fehlt im Block und heute; Eigenkapital und Bilanzsumme liegen vor."""
+    d = titel(**{'annual__fields__' + feld: None, 'yahoo_abschluss__vergleich__werte__' + feld: None})
+    d['annual']['fields'].update(equity=109535e6, total_assets=292374e6)
+    d['yahoo_abschluss']['vergleich']['werte'].update({'equity': 109535e6, 'total_assets': 292374e6, **werte})
+    return d
+
+
+class LueckeP79Tests(unittest.TestCase):
+    """26.12.2026: zweiter Anbietername des Cashflows und fehlender Hauptwert auf beiden Seiten."""
+
+    def test_ersatzname_wird_mit_derselben_zeile_verglichen(self):
+        d = titel(annual__field_sources__operating_cashflow=ALIAS, yahoo_abschluss__vergleich__werte__operating_cashflow=None,
+                  yahoo_abschluss__vergleich__werte__operating_cashflow_ersatzname=32954e6)
+        self.assertEqual(B.bestaetigen(d)['yahoo_abschluss']['bestaetigung'], 'bestaetigt')
+        self.assertIsNotNone(B.gueltig(d))
+        for name, aend, grund in (('abweichend', {'yahoo_abschluss__vergleich__werte__operating_cashflow_ersatzname': 30000e6}, 'wert_abweichend'),
+                                  ('heute fehlt', {'yahoo_abschluss__vergleich__werte__operating_cashflow_ersatzname': None}, 'wert_fehlt'),
+                                  ('andere Zeile', {'annual__field_sources__operating_cashflow': {**ALIAS, 'provider_field': 'Free Cash Flow'}}, 'abgeleiteter_wert'),
+                                  ('anderes Jahr', {'annual__field_sources__operating_cashflow': {**ALIAS, 'end': '2024-12-31'}}, 'abgeleiteter_wert')):
+            with self.subTest(name):
+                self.assertEqual(B.pruefen(titel(**{'annual__field_sources__operating_cashflow': ALIAS,
+                                                    'yahoo_abschluss__vergleich__werte__operating_cashflow_ersatzname': 32954e6, **aend}))[1], grund)
+
+    def test_fehlender_hauptwert_braucht_eigenkapital_und_bilanzsumme(self):
+        for feld in ('operating_cashflow', 'net_income'):
+            with self.subTest(feld):
+                d = B.bestaetigen(ohne(feld))
+                self.assertEqual(d['yahoo_abschluss']['bestaetigung'], 'bestaetigt')
+                self.assertEqual(len(d['annual_bestaetigung']['verglichen']), 3)
+                self.assertNotIn(feld, d['annual_bestaetigung']['verglichen'])
+                self.assertIn('Eigenkapital und Bilanzsumme unverändert', d['annual_bestaetigung']['hinweis'])
+                self.assertIsNotNone(B.gueltig(d))
+                d['annual']['fields']['equity'] = 1e9
+                self.assertIsNone(B.gueltig(d))
+
+    def test_fehlender_hauptwert_negativfaelle(self):
+        f = 'operating_cashflow'
+        self.assertEqual(B.pruefen(ohne(f, equity=100000e6))[1], 'wert_abweichend')
+        self.assertEqual(B.pruefen(ohne(f, total_assets=None))[1], 'wert_fehlt')
+        self.assertEqual(B.pruefen(ohne(f, operating_cashflow=5e9))[1], 'wert_fehlt')  # heute doch gemeldet
+        d = ohne(f)
+        d['annual']['fields']['equity'] = None
+        self.assertEqual(B.pruefen(d)[1], 'wert_fehlt')
+        d = ohne(f)
+        d['annual']['field_sources']['equity'] = {'derivation': 'x'}
+        self.assertEqual(B.pruefen(d)[1], 'abgeleiteter_wert')
+        d = ohne(f)
+        d['annual']['fields']['net_income'] = d['yahoo_abschluss']['vergleich']['werte']['net_income'] = None
+        self.assertEqual(B.pruefen(d)[1], 'wert_fehlt')  # beide Hauptwerte fehlen
+
+    def test_edinet_gewinn_ohne_vorwert(self):
+        q = {'derivation': 'gewinn_edinet_v1', 'end': '2025-12-31', 'docID': 'S100XTBJ', 'ersetzter_wert': None}
+        d = ohne('net_income')
+        d['annual']['fields']['net_income'] = 434012e6
+        d['annual']['field_sources']['net_income'] = q
+        self.assertEqual(B.pruefen(d)[1], 'bestaetigt')
+        d['annual']['field_sources']['net_income'] = {k: v for k, v in q.items() if k != 'docID'}
+        self.assertEqual(B.pruefen(d)[1], 'abgeleiteter_wert')
 
 
 class PruefenTests(unittest.TestCase):

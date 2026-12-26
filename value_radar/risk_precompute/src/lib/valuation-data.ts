@@ -109,6 +109,34 @@ export function decadeError(ratio:number):number|null{
   for (let k=1;k<=6;k++) for (const e of [k,-k]) if (Math.abs(ratio/Math.pow(10,e)-1)<=DECADE_TOLERANCE) return e;
   return null;
 }
+/**
+ * Neue Aktien nach dem Bilanzstichtag (neue_aktien_nach_abschluss_v1, seit 26.12.2026, P79, Entscheidung des Nutzers).
+ * Nach Fusion oder Kapitalerhöhung teilt die Bewertung altes Eigenkapital, EBITDA und Cashflow durch die neue Aktienzahl
+ * (Devon: Buchwert 13,62 statt 24,53 $ je Aktie). Liegt die heutige Aktienzahl mehr als NEUE_AKTIEN_SCHWELLE über der des
+ * Bilanzstichtags, bleibt der Fair Value offen, bis ein Abschluss mit der neuen Aktienzahl vorliegt. Vergleichswert ist die
+ * Aktienzahl am Stichtag (Block per_share, Stichtag ±NEUE_AKTIEN_STICHTAG_TAGE wegen 52/53-Wochen-Jahren); fehlt sie, die
+ * gewichtete des Abschlusses. Belegte Splits zählen: Gesperrt wird nur, wenn der Wert mit und ohne Split-Bereinigung abweicht.
+ * Nicht geprüft: mehrere Gattungen (alle_gattungen), dort zählt die Quelle am Stichtag oft nur eine Gattung (TKO).
+ * Rückgänge gelten nicht als Umbau, meist sind es Rückkäufe. 25 % ist gesetzt wie UMBAU_ABWEICHUNG, nicht kalibriert.
+ */
+export const NEUE_AKTIEN_METHODE='neue_aktien_nach_abschluss_v1', NEUE_AKTIEN_SCHWELLE=0.25, NEUE_AKTIEN_STICHTAG_TAGE=10;
+function stichtagsAktien(s: Row, ende: string): number|null {
+  const b = s.per_share;
+  if (b?.method !== 'yahoo_annual_per_share_v1' || !Array.isArray(b.jahre)) return null;
+  const t = Date.parse(ende);
+  const j = b.jahre.filter((x: Row) => positive(x?.fields?.shares) && Math.abs(Date.parse(x.end)-t) <= NEUE_AKTIEN_STICHTAG_TAGE*86400000)
+    .sort((x: Row, y: Row) => Math.abs(Date.parse(x.end)-t)-Math.abs(Date.parse(y.end)-t))[0];
+  return j ? j.fields.shares : null;
+}
+export function neueAktien(f: Row): string|null {
+  const a = f.annual_shares;
+  if (!a || !positive(f.shares_out) || f.share_count_basis==='alle_gattungen') return null;
+  const basis = positive(a.stichtag) ? a.stichtag : a.unadjusted, faktor = positive(a.split_factor) ? a.split_factor : 1;
+  if (!positive(basis) || decadeError(f.shares_out/basis)!==null) return null;
+  if (![basis, basis*faktor].every(v => f.shares_out/v > 1+NEUE_AKTIEN_SCHWELLE)) return null;
+  const mio = (v: number) => (v/1e6).toLocaleString('de-DE',{maximumFractionDigits:v<1e8?1:0});
+  return `Neue Aktien seit dem Jahresabschluss ${a.end.split('-').reverse().join('.')}: ${mio(basis)} Mio. ${positive(a.stichtag)?'am Stichtag':'im Jahresschnitt'}, heute ${mio(f.shares_out)} Mio. (Fusion oder Kapitalerhöhung). Fair Value offen, bis ein Abschluss mit der neuen Aktienzahl vorliegt.`;
+}
 export function normalizeMarketCap(f: Row, supplement?: Row|null, now = Date.now(), symbol?: string|null): void {
   if (f.market_cap_source === 'kurs_x_aktien') return;
   const s = supplement, a = s?.annual, w = a?.fields?.weighted_shares;
@@ -124,6 +152,7 @@ export function normalizeMarketCap(f: Row, supplement?: Row|null, now = Date.now
         if (Number.isFinite(d)&&d>end&&d<=now&&positive(r)&&STANDARD_SPLITS.some(x=>Math.abs(x/r-1)<1e-4)) {factor*=r;used.push({date:sp.date,ratio:r});}
       }
       f.annual_shares = { value: w/units*factor, unadjusted: w/units, split_factor: factor, splits: used, end: a.end, source: a.source ?? null };
+      const st = stichtagsAktien(s, a.end); if (st !== null) f.annual_shares.stichtag = st/units;
     }
     // Mehrere Aktiengattungen (Entscheidung des Nutzers, 15.11.2026): Zählt die Notierung nur ihre Gattung
     // (Henkel Vz. 151 Mio.), die Firma aber alle (414 Mio.), gilt die Gesamtzahl aller Gattungen, wenn sie zum
@@ -167,6 +196,7 @@ export function valuationDataCheck(f: Row, raw?: Row) {
   // Börsenwert = Kurs × Aktienzahl (normalizeMarketCap). Gegengeprüft wird die Aktienbasis, in dieser Reihenfolge:
   // 1. Anbieterwert, wenn Stichtag ≤ 120 Tage und gleiche Währung; 2. Aktienzahl im Jahresabschluss (≤ 550 Tage);
   // 3. älterer Anbieterwert, nur Größenordnung; 4. ohne jeden Vergleichswert nur Warnung.
+  const neu = neueAktien(f); if (neu) issues.push(neu);
   if (f.share_count_basis==='alle_gattungen'&&f.share_count_note) warnings.push(f.share_count_note+'.');
   if (positive(f.price) && positive(f.shares_out)) {
     const own = f.price*f.shares_out, prov = f.market_cap_provider, ann = f.annual_shares;

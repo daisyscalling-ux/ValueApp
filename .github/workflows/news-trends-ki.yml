@@ -6,7 +6,14 @@ name: news-trends-ki
 on:
   schedule:
     - cron: '17 10 * * *'    # Rückfall, 11:17 bzw. 12:17 Berliner Zeit
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      art:
+        description: 'taeglich (normaler Lauf, nur main) oder probe (KI-Auswahl an festen Schlagzeilen testen, jeder Branch, ohne Commit)'
+        required: false
+        default: taeglich
+        type: choice
+        options: [taeglich, probe]
 concurrency:
   group: news-trends-ki
   cancel-in-progress: false
@@ -14,7 +21,7 @@ permissions:
   contents: write
 jobs:
   ki:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && inputs.art != 'probe'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -31,7 +38,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           LAUF_ANLASS: ${{ github.event_name }}
         run: python value_radar/nachrichten_trends/ki_einordnung.py value_radar/daten
-      # Chancen und Risiken (chancen_risiken_ki_v1, CHANCEN_RISIKEN.md): zweiter Aufruf, nutzt die Trends von oben. Anteil 0,20 $/Monat.
+      # Chancen und Risiken (chancen_risiken_ki_v1, CHANCEN_RISIKEN.md): zweiter Aufruf, nutzt die Trends von oben. Anteil 0,30 $/Monat.
       # Ein Fehler hier darf die Trends nicht aufhalten.
       - name: Chancen und Risiken testen (ohne API)
         id: cr
@@ -78,3 +85,29 @@ jobs:
             sleep 5
           done
           exit 1
+  # Probelauf der KI-Auswahl (value_radar/chancen_risiken/ki_probelauf.py, P70): zwei Aufrufe, rund 0,02 $. Kein Commit, daher nicht in ki_kosten.json.
+  probe:
+    if: inputs.art == 'probe'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: SDK installieren
+        run: pip install anthropic==2.12.0
+      - name: Regeln testen (ohne API)
+        run: python -m unittest discover -s value_radar/chancen_risiken -p 'test_*.py'
+      - name: Probelauf
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python value_radar/chancen_risiken/ki_probelauf.py value_radar/daten ki_probelauf.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ki-probelauf-${{ github.run_id }}
+          path: ki_probelauf.json
+          if-no-files-found: ignore

@@ -17,7 +17,7 @@ import trends as nt  # noqa: E402  Archiv, Routine-Filter und Namenskern: eine Q
 
 METHOD = 'chancen_risiken_v1'
 KI_METHOD = 'chancen_risiken_ki_v1'
-KI_REGELN = 2   # 25.12.2026: Themenprüfung, Meldungen ohne Idee, eigene Trendliste. Einträge älterer Regeln zählen nicht mehr.
+KI_REGELN = 3   # 26.12.2026: Einzelentscheidung je Ereignis-Schlagzeile (vorher 2, 25.12.: Themenprüfung, Meldungen ohne Idee, eigene Trendliste). Einträge älterer Regeln zählen nicht mehr.
 IDEEN = Path(__file__).with_name('ideen.json')
 MAX_NEUIGKEITEN, MAX_KI_IDEEN = 2, 2   # je Idee und je Titel
 KI_MAX_ALTER_STUNDEN = 72

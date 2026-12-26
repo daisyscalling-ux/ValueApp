@@ -348,3 +348,7 @@ Fehlerkorrektur: 42 gehaltene Yahoo-Abschlüsse gelten wieder. Im Probelauf änd
 ## Neue Kennung bewertung_07_01_2027 (26.12.2026, P79)
 
 Fair Value offen bei mehr als 25 % neuen Aktien nach dem Bilanzstichtag (`neue_aktien_nach_abschluss_v1`). 11 Fair Values entfallen, 12 ändern sich über Vergleichsgruppen. Unter `bewertung_06_01_2027` entsteht nur dann eine Reihe, wenn vor dem Merge ein Precompute lief. Begründung: `BEWERTUNG_RECHENWEG.md`.
+
+## Neue Kennung bewertung_08_01_2027 (26.12.2026, P79)
+
+Investec mit Buchwert je Aktie laut Geschäftsbericht (`buchwert_geschaeftsbericht_v1`), 1 Fair Value geändert. Die Reihe `bewertung_07_01_2027` bleibt entsprechend kurz. Begründung: `BEWERTUNG_RECHENWEG.md`.

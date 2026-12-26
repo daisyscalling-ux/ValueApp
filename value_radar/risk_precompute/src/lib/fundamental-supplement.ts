@@ -230,6 +230,23 @@ export function epsBerichtGueltig(q:Row|null|undefined,ende:string|null|undefine
   &&typeof q.seite==='string'&&q.seite.trim()!==''&&Number.isFinite(rv)&&Number.isFinite(ab)&&rv<=now&&now<ab+DAY
   &&typeof ende==='string'&&String(q.geschaeftsjahr_ende??'').slice(0,10)===ende.slice(0,10);
 }
+/** Buchwert je Aktie aus dem Geschäftsbericht (buchwert_geschaeftsbericht_v1, seit 26.12.2026, P79, zuerst Investec): Zwei notierte
+ *  Gesellschaften mit einem Abschluss; die Quelle nennt das Eigenkapital beider (samt Vorzugsaktien und Nachranganleihen), aber
+ *  nur die Aktien der einen (9,69 statt 6,366 £). Beim Lesen erneut geprüft: Quelle, Prüfsumme, Frist, Stichtag, Währung, Gewinn
+ *  (2 %), Anteile und Aktienzahl (10 %). Ungültig oder offen → Buchwert offen, denn der selbst gerechnete Wert ist hier falsch. */
+export const BUCHWERT_BERICHT_METHODE='buchwert_geschaeftsbericht_v1';
+export function buchwertBericht(a:Row|null|undefined,now=Date.now()):{wert:Row|null,offen:string|null}{
+ const b=a?.buchwert_bericht;
+ if(!b||typeof b!=='object')return {wert:null,offen:null};
+ if(b.method===BUCHWERT_BERICHT_METHODE&&b.status==='offen')return {wert:null,offen:String(b.grund??'nicht belegt')};
+ const f=a?.fields??{},rv=Date.parse(String(b.reviewed_on??'')),ab=Date.parse(String(b.review_expires??''));
+ const bw=b.buchwert_je_aktie,ek=b.eigenkapital_stammaktionaere,gs=b.gewinn_stammaktionaere,ge=b.gewinn_eigentuemer;
+ const ok=b.method===BUCHWERT_BERICHT_METHODE&&b.status==='geprueft'&&b.end===a?.end&&b.waehrung===a?.currency
+  &&String(b.source_url??'').startsWith('https://')&&/^[0-9a-f]{64}$/.test(String(b.sha256??''))&&Number.isFinite(rv)&&Number.isFinite(ab)&&rv<=now&&now<ab+DAY
+  &&[bw,ek,gs,ge,f.net_income,f.equity,f.weighted_shares].every(finite)&&bw>0&&ek>0&&f.weighted_shares>0
+  &&Math.abs(ge-f.net_income)<=.02*Math.max(Math.abs(ge),Math.abs(f.net_income))&&gs<=ge&&ek<=f.equity*1.001&&Math.abs(ek/bw/f.weighted_shares-1)<=.1;
+ return ok?{wert:b,offen:null}:{wert:null,offen:'Kennzeichnung ungültig oder Prüfung abgelaufen'};
+}
 export const SPLIT_EPS_OFFEN_METHODE='split_eps_offen_v1',SPLIT_BASIS_METHODEN=['split_basis_v1','split_basis_klein_v1'];
 export function splitEpsOffen(s:Row|null|undefined):string|null{
  const b=s?.annual?.split_basis;
@@ -389,10 +406,21 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  if(finite(fields.net_income))f.profit_margin=fields.net_income/fields.revenue;
  if(finite(fields.equity)&&fields.equity>0&&finite(fields.net_income))f.roe=fields.net_income/fields.equity;
  delete f.buchwert_basis;
+ const bericht=buchwertBericht(a,now),bb=bericht.wert;
+ if(bb&&finite(f.shares_out)&&f.shares_out>0){
+  // Aktien beider Gesellschaften = Eigenkapital ÷ Buchwert je Aktie laut Bericht; Börsenwert wie bei mehreren Gattungen.
+  const alle=bb.eigenkapital_stammaktionaere/bb.buchwert_je_aktie,listed=f.shares_out_listed_class??f.shares_out,mio=(x:number)=>Math.round(x/1e6);
+  f.book_value_ps=bb.buchwert_je_aktie*annualScale;f.roe=bb.gewinn_stammaktionaere/bb.eigenkapital_stammaktionaere;
+  f.shares_out_listed_class=listed;f.shares_out=alle;f.share_count_basis='alle_gattungen';if(finite(f.price))f.market_cap=f.price*alle;
+  f.share_count_note=`${bb.grund}: Aktienzahl beider Gesellschaften (${mio(alle)} Mio. statt ${mio(listed)} Mio.), Börsenwert zum Kurs dieser Notierung`;
+  f.buchwert_basis={method:BUCHWERT_BERICHT_METHODE,aktien:alle,notiert:listed,quelle:bb.source_url,geprueft:bb.reviewed_on};
+  f.supplement_status+=` · Buchwert je Aktie laut Geschäftsbericht ${a.end}, nur Anteil der Stammaktionäre`;
+ }else
  if(finite(fields.equity)&&finite(f.shares_out)&&f.shares_out>0){
   const b=buchwertJeAktie(fields.equity,f.shares_out,m?.fields?.implied_shares_out,sameYear&&roicFx!==null&&finite(before.book_value_ps)?before.book_value_ps*roicFx:null);
   f.book_value_ps=b.wert;
-  if(b.alle){f.buchwert_basis={method:BUCHWERT_METHODE,aktien:m.fields.implied_shares_out,notiert:f.shares_out};f.supplement_status+=' · Buchwert je Aktie auf alle Aktiengattungen bezogen, bestätigt durch ROIC';}
+  if(bericht.offen){delete f.book_value_ps;f.supplement_status+=' · Buchwert je Aktie offen: Eigenkapital und Aktienzahl der Quelle gehören nicht zusammen ('+bericht.offen+')';}
+  else if(b.alle){f.buchwert_basis={method:BUCHWERT_METHODE,aktien:m.fields.implied_shares_out,notiert:f.shares_out};f.supplement_status+=' · Buchwert je Aktie auf alle Aktiengattungen bezogen, bestätigt durch ROIC';}
  }
  if(finite(f.net_debt)&&finite(f.ebitda)&&f.ebitda>0)f.net_debt_ebitda=f.net_debt/f.ebitda;
  applyOperatingLease(f,s,a,fields,annualScale,now);

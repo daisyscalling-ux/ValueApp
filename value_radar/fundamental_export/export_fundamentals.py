@@ -17,6 +17,7 @@ import aktien_einheit as AKTIEN_EINHEIT
 import roic_abschluss as ROIC_ABSCHLUSS
 import roic_quartal_guv as ROIC_QUARTAL_GUV
 import eps_bericht as EPS_BERICHT
+import buchwert_bericht as BUCHWERT_BERICHT
 import jahrestausch as JAHRESTAUSCH
 UTC=dt.timezone.utc
 def stamp(): return dt.datetime.now(UTC).isoformat()
@@ -1218,7 +1219,7 @@ def schulden_nachtragen(rows,out,index):
   try:data=json.loads((out/fn).read_text(encoding='utf-8'))
   except ValueError:continue
   vorher=json.dumps(data,sort_keys=True)
-  data=EPS_BERICHT.einsetzen(SPLIT_BASIS.reihe(ps_eps_nachtragen(eps_pruefen(SPLIT_BASIS.jahresabschluss(schulden_einsetzen(gewinn_edinet_einsetzen(data,_edinet_doc(),row.get('isin')),row))))),row.get('isin'))
+  data=BUCHWERT_BERICHT.einsetzen(EPS_BERICHT.einsetzen(SPLIT_BASIS.reihe(ps_eps_nachtragen(eps_pruefen(SPLIT_BASIS.jahresabschluss(schulden_einsetzen(gewinn_edinet_einsetzen(data,_edinet_doc(),row.get('isin')),row))))),row.get('isin')),row.get('isin'))
   if json.dumps(data,sort_keys=True)!=vorher:save(out/fn,data);n+=1
  print(f'Gesamtschulden, EDINET-Gewinn, Split-Basis, EPS-Prüfung, EPS je Aktie und EPS aus Geschäftsberichten nachgetragen: {n}')
  return n
@@ -1295,6 +1296,8 @@ def main():
    # EPS aus dem Geschäftsbericht (eps_geschaeftsbericht_v1, seit 21.12.2026): nur ohne Anbieter-EPS, gleiche ISIN und Währung,
    # Jahresgewinn auf 2 % gleich; auch die Jahre je Aktie. Nach Split-Basis und Archiv, damit nichts den Wert überschreibt.
    data=EPS_BERICHT.einsetzen(data,row.get('isin'))
+   # Buchwert je Aktie aus dem Bericht (buchwert_geschaeftsbericht_v1, seit 26.12.2026, P79): bisher nur Investec.
+   data=BUCHWERT_BERICHT.einsetzen(data,row.get('isin'))
    # ROIC-Quartals-EPS als Rohblock für genau eine Quartalslücke (roic_quartal_v1, seit 20.12.2026, P41); die App entscheidet.
    data=ROIC_QUARTALE.einsetzen({**data,'quartal_roic':(old or {}).get('quartal_roic')},row.get('isin'),ROIC_QUARTALE.roic_aufloesen,ROIC_QUARTALE.roic_abrufen)
    # ROIC-Quartals-GuV (Umsatz, EBIT, Gewinn, Aktienzahl) für die eigene Schätzung (roic_quartal_guv_v1, seit 22.12.2026, P28).

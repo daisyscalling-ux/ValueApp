@@ -24,7 +24,9 @@ PROMPT_MAX_TOKENS = 90_000
 # davon 0,20 $ vorgesehen für Story Baustein 2 (Guidance aus Earnings Calls), sobald er gebaut ist.
 # 24.12.2026: neu Chancen und Risiken (chancen_risiken_ki_v1) 0,20 $, geschätzt rund 0,006 $ je Tag. Dafür KI-Portfolio 0,55 -> 0,50 $
 # (verbraucht 01.–24.12.: 0,17 $). Summe 2,50 $ + 0,30 $ Cloudflare = 2,80 $; die 0,20 $ für Story Baustein 2 bleiben frei.
-ANTEILE = {'risiko_ereignisse': 0.70, 'news_briefing': 0.70, 'ki_portfolio': 0.50, 'trends_einordnung': 0.25, 'story_beschreibung': 0.15, 'chancen_risiken': 0.20}
+# 26.12.2026: Chancen und Risiken 0,20 -> 0,30 $ (Einzelentscheidung je Ereignis, gemessen im Mittel 0,0083 $ je Lauf, rund 0,26 $ im Monat).
+# Dafür KI-Portfolio 0,50 -> 0,40 $ (verbraucht 01.–26.12.: 0,19 $). Summe unverändert.
+ANTEILE = {'risiko_ereignisse': 0.70, 'news_briefing': 0.70, 'ki_portfolio': 0.40, 'trends_einordnung': 0.25, 'story_beschreibung': 0.15, 'chancen_risiken': 0.30}
 KI_BUDGET_USD = round(sum(ANTEILE.values()), 2)
 
 

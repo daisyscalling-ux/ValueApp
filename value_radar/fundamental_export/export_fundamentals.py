@@ -880,6 +880,7 @@ REAKTION_QUARTALE=8
 REAKTION_MAX_LUECKE_TAGE=7
 REAKTION_MAX_BETRAG=0.8
 TERMINE_NEU_TAGE=30
+TERMIN_NAH_TAGE,TERMIN_NAH_NEU_TAGE,TERMIN_FEHLT_NEU_TAGE=21,3,7
 LEITINDIZES_PATH=pathlib.Path(__file__).with_name('leitindizes.json')
 
 def termine_abrufen(alt,heute=None):
@@ -893,6 +894,17 @@ def termine_abrufen(alt,heute=None):
  n=alt.get('naechster_termin')
  if n and str(n)[:10]<=heute.isoformat():return True
  return any(q.get('grund')=='Kurs nach der Bekanntgabe fehlt noch' for q in alt.get('quartale') or [])
+
+def termin_nah(alt,heute=None):
+ """Terminkalender (P77, 26.12.2026): In den TERMIN_NAH_TAGE vor dem Bericht den Termin alle TERMIN_NAH_NEU_TAGE erneuern,
+ ohne bekannten Termin alle TERMIN_FEHLT_NEU_TAGE. Yahoo-Termine, die Wochen alt waren, lagen bis zu 13 Tage daneben."""
+ heute=heute or dt.datetime.now(UTC).date();alt=alt or {}
+ try:
+  alter=(heute-dt.date.fromisoformat(str(alt.get('as_of'))[:10])).days
+  n=alt.get('naechster_termin')
+  if not n:return alter>=TERMIN_FEHLT_NEU_TAGE
+  return 0<=(dt.date.fromisoformat(str(n)[:10])-heute).days<=TERMIN_NAH_TAGE and alter>=TERMIN_NAH_NEU_TAGE
+ except ValueError:return False
 
 def fehlende_pakete():
  """Pakete, ohne die get_earnings_dates nie gelingt (yfinance liest die Termine per pandas.read_html). Fehlt eines, bricht der
@@ -1246,7 +1258,8 @@ def main():
    yahoo_symbol(row) # Validate mappings before starting a network subprocess.
    old=json.loads(dest.read_text(encoding='utf-8')) if dest.exists() else None
    ta=termine_abrufen((old or {}).get('marktreaktion'))
-   kind={**row,'_termine_abrufen':ta,'_quartale_abrufen':quartale_abrufen((old or {}).get('quartal_ist'),ta),
+   # Der Kalender erneuert nur die Termine; die Quartals-GuV folgt weiter allein termine_abrufen.
+   kind={**row,'_termine_abrufen':ta or termin_nah((old or {}).get('marktreaktion')),'_quartale_abrufen':quartale_abrufen((old or {}).get('quartal_ist'),ta),
     '_ps_eps':ps_eps_kandidaten(symbol,yahoo_symbol(row),old)}
    result=subprocess.run([sys.executable,__file__,'--child',json.dumps(kind),'--result',str(temp)],timeout=45,capture_output=True)
    if result.returncode or not temp.exists(): raise ValueError('collector failed')

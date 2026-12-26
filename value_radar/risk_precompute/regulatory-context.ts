@@ -2,6 +2,7 @@ import {verifiedLiquidity,verifiedLiquidityExemption} from './holding-liquidity'
 import {verifiedCapitalRequirement} from './capital-requirement';
 import {verifiedCreditQuality} from './regulatory-credit';
 import {withInsurerSolvency} from './insurer-solvency';
+import {INTL_CREDIT_MAX_AGE_DAYS} from './src/lib/intl-bank';
 type Row=Record<string,any>;
 const DAY=86400000;
 const dateOnly=(v:any)=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
@@ -36,11 +37,11 @@ export function verifiedEuCapital(archive:Row|undefined|null,row:Row,identityOK:
  const credit=cr1||c?.state==='available'&&c.method==='eba-npl-v1'&&c.unit==='fraction'&&c.period===r.period&&c.lei===r.lei&&typeof c.ratio==='number'&&Number.isFinite(c.ratio)&&c.ratio>=0&&c.ratio<=1&&/^[0-9a-f]{64}$/.test(c.sourceFileSha256||'')?c:null;
  return {...r,metrics,capitalRequirement:requirement,creditQuality:credit,liquidity};
 }
-// CR1 mit eigenem Stichtag (Japan: CR1 nur im Jahres-/Halbjahresbericht): <= 270 Tage, nicht nach dem KM1-Stichtag, eigene Quelle mit SHA-256.
+// CR1 mit eigenem Stichtag (Japan: CR1 nur im Jahres-/Halbjahresbericht): <= 310 Tage (intl_cr1_takt_v1, hier erst seit 26.12.2026), nicht nach dem KM1-Stichtag, eigene Quelle mit SHA-256.
 // Quellenart -> Methode: Basel CR1 (ausgefallen) bzw. UK CR1 (notleidend, EBA-Definition, seit 12.11.2026).
 const CR1_SOURCES:Record<string,string>={basel_pillar3_cr1:'basel-cr1-default-v1',uk_pillar3_cr1:'uk-cr1-npl-v1'};
 function separateCr1(c:Row,r:Row,now:number){
- return c.periodBasis==='separate_cr1'&&dateOnly(c.period)&&c.period<=r.period&&fresh(c.period,now,270)&&CR1_SOURCES[c.sourceType]===c.method&&/^[0-9a-f]{64}$/.test(c.sourceFileSha256||'')&&typeof c.sourceUrl==='string'&&c.sourceUrl.startsWith('https://')&&typeof c.sourceDetail==='string'&&c.sourceDetail.trim()!=='';
+ return c.periodBasis==='separate_cr1'&&dateOnly(c.period)&&c.period<=r.period&&fresh(c.period,now,INTL_CREDIT_MAX_AGE_DAYS)&&CR1_SOURCES[c.sourceType]===c.method&&/^[0-9a-f]{64}$/.test(c.sourceFileSha256||'')&&typeof c.sourceUrl==='string'&&c.sourceUrl.startsWith('https://')&&typeof c.sourceDetail==='string'&&c.sourceDetail.trim()!=='';
 }
 // Banken ausserhalb EU/EWR/USA: veroeffentlichte Basel-Kennzahlen (APRA, spaeter KM1). Hoechstalter 270 Tage (Quartalsdaten).
 export function verifiedIntlCapital(archive:Row|undefined|null,row:Row,identityOK:boolean,now:number):Row|null{

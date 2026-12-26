@@ -209,3 +209,9 @@ Die britischen Werte zum 30.06.2026 gelten bis 06.05.2027 statt 27.03.2027.
 - Die Halbjahreswerte zum 30.09.2026 trage ich ein, sobald sie erscheinen (voraussichtlich Mitte bis Ende Januar).
 
 **Korrektur SMFG.** SMFG hat die Quelldatei am 11.11.2026 ersetzt (neue SHA-256). Darin stehen 110.071.557 statt der abgelegten 110.071.947 Mio. Yen nicht ausgefallene Kredite. Die Quote bleibt bei 1,24 %. Ob die Bank korrigiert oder ich falsch gelesen habe, lässt sich nicht mehr klären. Eingetragen ist der Wert der aktuellen Datei mit ihrer Prüfsumme.
+
+## Nachtrag 26. Dezember 2026: 310 Tage auch in der Vorberechnung
+
+**Eigener Fehler.** Die Regel vom 17.12. (`intl_cr1_takt_v1`) fehlte in einer fünften Stelle: `regulatory-context.ts` prüfte den gesonderten CR1-Block weiter mit 270 Tagen. Der Probelauf vom 17.12. zählte nur die Blöcke im Kontext und bemerkte das nicht. Seit dem Risikolauf vom 26.12. fehlte die Kreditqualität deshalb bei MUFG, SMFG, Mizuho, SMTH, Shizuoka, Chiba und Yokohama im Risikoscore.
+
+**Behebung.** Die Vorberechnung nutzt jetzt dieselbe Konstante wie die App (`INTL_CREDIT_MAX_AGE_DAYS` aus `intl-bank.ts`). KM1 bleibt bei 270 Tagen. Tests: Grenztage 310 und 311, KM1 mit mehr als 270 Tagen bleibt ungültig.

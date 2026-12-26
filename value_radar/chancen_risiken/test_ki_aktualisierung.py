@@ -2,15 +2,18 @@
 import copy
 import datetime as dt
 import json
+import re
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import chancen_risiken as c
 import ki_aktualisierung as K
+import ki_probelauf as PL
 import test_chancen_risiken as B
 
 JETZT, P = B.JETZT, 'NASDAQ:PANW'
@@ -43,8 +46,10 @@ class Client:
 
 def geprueft(neuigkeiten=(), ideen=(), neue=(), trends=()):
     markt = [{'title': 'Cyber attacks rise', 'url': 'https://m/1', 'publisher': 'FT', 'publishedAt': JETZT.isoformat(), 'thema': 'Cyber'}]
-    _, ids, nach = K.nachricht(ROH, list(neue), ZEILEN, markt)
-    return K.pruefen({'neuigkeiten': list(neuigkeiten), 'trends': list(trends), 'neue_ideen': list(ideen)}, ROH, list(neue), ids, nach, JETZT, NAMEN)
+    _, ids, nach = K.nachricht(ROH, list(neue), ZEILEN, markt, NAMEN)
+    # Prüft die offene Auswahl: Die Testzeilen enthalten Ereigniswörter, die sonst nur der eigene Block entscheiden darf.
+    with mock.patch.object(K, 'EREIGNIS', re.compile(r'(?!)')):
+        return K.pruefen({'neuigkeiten': list(neuigkeiten), 'trends': list(trends), 'neue_ideen': list(ideen)}, ROH, list(neue), ids, nach, JETZT, NAMEN)
 
 
 def neu(**o):
@@ -119,6 +124,84 @@ class Pruefung(unittest.TestCase):
             self.assertEqual((i, v), ([], {grund: 1}), o)
 
 
+def urteil(i, u='risiko', **o):
+    return {'id': i, 'urteil': u, 'idee': '', 'satz': 'Der Vorstand unterstützt das Angebot.', **o}
+
+
+class Einzelentscheidung(unittest.TestCase):
+    MARKT = [{'title': 'Bid wave', 'url': 'https://m/1', 'publisher': 'FT', 'publishedAt': JETZT.isoformat(), 'thema': 'x'}]
+
+    def lauf(self, ereignisse, neuigkeiten=()):
+        text, ids, nach = K.nachricht(ROH, [], ZEILEN, self.MARKT, NAMEN)
+        a = {'ereignisse': ereignisse, 'neuigkeiten': list(neuigkeiten)}
+        return text, K.einzeln(a, ids, NAMEN), K.pruefen(a, ROH, [], ids, nach, JETZT, NAMEN)
+
+    def test_eigener_block(self):
+        text, _, _ = self.lauf([])
+        block = text.split('<ereignisse>')[1].split('</ereignisse>')[0]
+        self.assertEqual([z.split(' | ')[0] for z in block.strip().splitlines()], ['h1', 'h2', 'h3', 'h4', 'h5'])
+
+    def test_ausgelassene_werden_gezaehlt(self):
+        _, (neu_, zahl, offen), _ = self.lauf([urteil('h3'), urteil('h1', 'meinung'), urteil('h99'), urteil('m1'), urteil('h2', 'super')])
+        self.assertEqual((len(neu_), zahl, offen), (1, {'risiko': 1, 'meinung': 1}, ['h2', 'h4', 'h5']))
+
+    def test_aktie_aus_der_schlagzeile(self):
+        n = self.lauf([urteil('h4', 'chance', aktie=P)])[2][0]
+        self.assertEqual([(x['aktie'], x['art'], x['idee']) for x in n], [('NYSE:ACME', 'chance', None)])
+
+    def test_erste_entscheidung_gilt_und_keine_doppelte_meldung(self):
+        n = self.lauf([urteil('h3'), urteil('h3', 'chance')], [neu(belege=['h3'], satz='Doppelt gemeldet.')])[2][0]
+        self.assertEqual([(x['art'], x['satz']) for x in n], [('risiko', 'Der Vorstand unterstützt das Angebot.')])
+
+    def test_aussortiertes_kommt_nicht_zurueck(self):
+        for e in ([urteil('h3', 'meinung')], []):
+            self.assertEqual(self.lauf(e, [neu(belege=['h3'], satz='Der Vorstand unterstützt das Angebot.')])[2][0], [])
+
+    def test_denken_ist_aus(self):
+        cl = Client({})
+        K.fragen(cl, 'x'); K.fragen(cl, 'x', {'type': 'adaptive'})
+        self.assertEqual([a['thinking']['type'] for a in cl.aufrufe], ['disabled', 'adaptive'])
+
+    def test_pruefungen_gelten_auch_hier(self):
+        n, _, v = self.lauf([urteil('h3', satz='Das Angebot liegt bei 77 Dollar.'), urteil('h2', satz='')])[2]
+        self.assertEqual((n, v), ([], {'text': 2}))
+
+
+class Probelauf(unittest.TestCase):
+    def test_bewerten(self):
+        e = {'h1': 'melden', 'h2': 'nicht', 'h3': 'offen'}
+        self.assertTrue(PL.bewerten(e, {'h1': 'risiko', 'h2': 'meinung', 'h3': 'chance'})['ziel'])
+        b = PL.bewerten(e, {'h2': 'chance'})
+        self.assertEqual((b['fehlt'], b['falsch'], b['ohneEntscheidung'], b['ziel']), (['h1'], ['h2'], ['h1', 'h3'], False))
+
+    def test_fixture_und_ablauf(self):
+        d = json.loads(Path(PL.__file__).with_name('probelauf_20261226.json').read_text(encoding='utf8'))
+        roh = json.loads(c.IDEEN.read_text(encoding='utf8'))
+        cl = Client({'ereignisse': [], 'neuigkeiten': [], 'trends': [], 'neue_ideen': []})
+        _, erwartet, l = PL.probe(cl, d, roh, d['namen'])
+        self.assertEqual((len(cl.aufrufe), len(erwartet), l[0]['getroffen'], l[0]['ziel']), (4, len(d['erwartet']), 0, False))
+        self.assertGreaterEqual(l[0]['pflicht'], 15)
+
+
+class Filter(unittest.TestCase):
+    def test_werbung_und_pflichtmeldungen(self):
+        for t in ('Kaplan Fox Encourages Investors of Acme Who Suffered Losses to Contact the Firm', 'ACME Investors Have Opportunity to Join Acme Corp Fraud Investigation with SBS Law',
+                  'Acme Discloses 3.45% Interest in Acme', 'UBS AG Discloses Acme Dealings Under Irish Takeover Panel Rules', 'Acme Transaction in Own Shares - December 23', 'Too Late to Buy Acme After 2% Rally?'):
+            self.assertTrue(K.SEITE2.search(t), t)
+        for t in ('Acme sued by shareholders over merger', 'Acme launches share buyback programme of 100 million', 'FTC opens investigation into Acme', 'Acme sell-off over FDA inquiry', 'Law firm Acme to be acquired'):
+            self.assertFalse(K.SEITE2.search(t), t)
+
+    def test_ereignis(self):
+        for t in ('Acme Signs $570 Million Aquisition For Engine-Parts Maker', 'Acme Is Exiting Footwear', 'Acme recalls 5,000 cars'):
+            self.assertTrue(K.ist_ereignis(zeile(1, t, 'NYSE:ACME'), NAMEN), t)
+        self.assertFalse(K.ist_ereignis(zeile(1, 'Acme at a glance', 'NYSE:ACME'), NAMEN))
+
+    def test_obergrenze(self):
+        namen = {f'NYSE:A{i}': 'Acme Corp' for i in range(K.MAX_EREIGNISSE + 5)}
+        a = K.auswahl([zeile(i, 'Acme recalls cars', k) for i, k in enumerate(namen)], namen, {}, JETZT)
+        self.assertEqual(len(a), K.MAX_EREIGNISSE)
+
+
 class Ablauf(unittest.TestCase):
     def test_neueste_gilt_und_alte_laufen_ab(self):
         a = {'aktie': P, 'idee': 'cyber', 'art': 'chance', 'satz': 'alt', 'seit': (JETZT - dt.timedelta(days=5)).isoformat()}
@@ -145,20 +228,21 @@ class Lauf(unittest.TestCase):
         self.addCleanup(lambda: setattr(K.nt, 'archiv_lesen', self.alt))
 
     def test_lauf_und_kein_doppelter_aufruf(self):
-        cl = Client({'neuigkeiten': [neu()], 'neue_ideen': [idee()]})
+        cl = Client({'neuigkeiten': [], 'neue_ideen': [idee()]})
         # IDs hängen an der Tagesstreuung: Belege aus der gesendeten Eingabe nehmen.
         ids = {z['title']: f'h{n + 1}' for n, z in enumerate(K.auswahl(ZEILEN, NAMEN, {}, JETZT))}
-        cl.antwort['neuigkeiten'][0]['belege'] = [ids[ZEILEN[0]['title']]]
+        cl.antwort['ereignisse'] = [urteil(f'h{i}', 'meinung') for i in range(1, 6) if f'h{i}' not in (ids[ZEILEN[0]['title']], ids[ZEILEN[4]['title']])] + [urteil(ids[ZEILEN[0]['title']], 'chance', satz=SATZ)]
         cl.antwort['neue_ideen'][0]['belege'] = [ids[ZEILEN[1]['title']], ids[ZEILEN[3]['title']]]
         e, grund = K.ausfuehren(self.d, cl, JETZT, ROH)
-        self.assertEqual((grund, len(e['neuigkeiten']), len(e['neueIdeen']), len(e['ausgewertet']), e['scoreContribution']), ('', 1, 1, 5, 0))
+        self.assertEqual((grund, len(e['neuigkeiten']), len(e['neueIdeen']), len(e['ausgewertet']), e['scoreContribution']), ('', 1, 1, 4, 0))
+        self.assertEqual((e['lauf']['ohneEntscheidung'], e['lauf']['ereignisse']), (1, {'chance': 1, 'meinung': 3}), 'eine ohne Entscheidung: nicht gemerkt, nächster Lauf fragt erneut')
         self.assertIn('<schlagzeilen>', cl.aufrufe[0]['messages'][0]['content'])
         self.assertGreater(K.KO.funktion_usd(self.d / 'ki_kosten.json', '2026-12', K.FUNKTION), 0)
         (self.d / 'cf_chancen_risiken_ki.json').write_text(json.dumps(e))
         self.assertIn('Zu wenige', K.ausfuehren(self.d, cl, JETZT, ROH)[1])
         self.assertEqual(len(cl.aufrufe), 1)
         (self.d / 'cf_chancen_risiken_ki.json').write_text(json.dumps({**e, 'regeln': 1}))
-        cl.antwort['neuigkeiten'], cl.antwort['neue_ideen'] = [], []
+        cl.antwort['ereignisse'], cl.antwort['neue_ideen'] = [], []
         neu_, _ = K.ausfuehren(self.d, cl, JETZT, ROH)
         self.assertEqual((neu_['neuigkeiten'], neu_['neueIdeen']), ([], []), 'Einträge alter Regeln zählen nicht')
 

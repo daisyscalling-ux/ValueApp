@@ -39,7 +39,7 @@ Abgleich mit den Schlagzeilen im Archiv am 24.12.2026: 13 Texte nachgebessert, z
 ## Aktualisierung aus Nachrichten und Trends (`chancen_risiken_ki_v1`, seit 24.12.2026)
 Wunsch des Nutzers: Chancen und Risiken sollen sich mit neuen Nachrichten und Trends ändern. `ki_aktualisierung.py` läuft einmal täglich in `news-trends-ki` nach der Trend-Einordnung, ein Aufruf von Claude Haiku 5.5. Ergebnis: `daten/cf_chancen_risiken_ki.json`; `chancen_risiken.py` übernimmt es in die Datei für die App.
 
-**Eingabe:** höchstens 250 (bis 25.12.2026: 300) neue Schlagzeilen der letzten 3 Tage, höchstens 3 je Titel, Ereignisse zuerst (`EREIGNIS`), danach reihum je Titel. Ohne Tipps, Routine, Kursseiten und Werbung von Klagekanzleien. Schon ausgewertete Schlagzeilen werden 8 Tage gemerkt und nicht erneut gesendet. Dazu die Themen der Trend-Einordnung, wenn sie höchstens 36 Stunden alt ist.
+**Eingabe:** höchstens 250 (bis 25.12.2026: 300) neue Schlagzeilen der letzten 3 Tage, höchstens 3 je Titel, Ereignisse zuerst (`EREIGNIS`, seit 26.12.2026 höchstens 80), danach reihum je Titel. Ohne Tipps, Routine, Kursseiten und Werbung von Klagekanzleien. Schon ausgewertete Schlagzeilen werden 8 Tage gemerkt und nicht erneut gesendet. Dazu die Themen der Trend-Einordnung, wenn sie höchstens 36 Stunden alt ist.
 
 **Ausgabe:**
 1. **Neuigkeit** zu einer hinterlegten Idee: Chance oder Risiko, ein Satz, bis zu 3 Schlagzeilen als Beleg. Bei einem allgemeinen Trend ohne Chance oder Risiko (`trend_neutral_v1`).
@@ -58,7 +58,7 @@ Wunsch des Nutzers: Chancen und Risiken sollen sich mit neuen Nachrichten und Tr
 - **Ablauf:** 30 Tage nach der neuesten Schlagzeile verschwindet ein Eintrag. Je Aktie, Idee und Seite gilt nur die neueste Neuigkeit; in der App höchstens 2 je Idee und 2 neue Ideen je Titel.
 - **Geprüftes bleibt:** `ideen.json`, Bezug und Prüfdatum ändert der Lauf nie. KI-Ideen tragen `ki: true`, alles trägt `scoreContribution: 0` und die Kennzeichnung „nicht geprüft“.
 - **Fehler:** Scheitert der Aufruf oder ist das Budget erreicht, bleibt der letzte Stand. Nach 72 Stunden ohne Auswertung nennt die App das.
-- **Kosten:** Anteil 0,20 $ im Monat (`ki/KI.md`), höchstens rund 0,007 $ je Lauf geschätzt. Nicht gemessen, weil Aufrufe nur im Workflow möglich sind.
+- **Kosten:** Anteil 0,20 $ im Monat (`ki/KI.md`). Gemessen 0,003 bis 0,007 $ je Lauf; mit den Einzelentscheidungen (Regeln 3) und Denken 0,008 $, ohne Denken geschätzt 0,004 bis 0,005 $.
 
 **Probelauf** auf der Datenkopie vom 24.12.2026 mit simulierter Antwort: 300 Schlagzeilen aus 219 Titeln, 46 Schlagzeilen aus Trends, rund 55.000 Zeichen. An den bestehenden Ideen und Schlagzeilen ändert sich nur Kraft Heinz (1.610 → 1.609). Wie gut die Auswertung inhaltlich ist, zeigt erst der erste echte Lauf.
 
@@ -80,7 +80,30 @@ Einträge nach alten Regeln zählen nicht mehr; der nächste Lauf wertet die let
 
 **Trends ohne Richtung (`trend_neutral_v1`, 25.12.2026, Entscheidung des Nutzers):** Ein Trend betrifft viele Firmen, seine Richtung kann je Firma verschieden sein. Die KI gibt deshalb keine Richtung mehr an, gespeicherte Trends werden beim Zusammenführen neutral. Bei Meldungen zu einer Firma bleibt Chance oder Risiko. Je Idee gilt nur der neueste Trend.
 
-**Offen:** Schlagzeilen zur Gilead-Zulassung und zur Kartellprüfung bei DoorDash hat die KI gelesen, aber nicht gemeldet.
+**Lauf vom 26.12.2026 (Regeln 2):** 250 Schlagzeilen, 8 Meldungen, 0,0032 $. Die KI überging klare Ereignisse, zum Beispiel das Verkaufsverbot für Metas Datenbrille, den Ford-Rückruf, die FDA-Anfrage bei SharkNinja und das Kartellverfahren gegen Amazon (wie zuvor Gilead und DoorDash). Bei Caterpillar meldete sie die Klägersuche einer Kanzlei als Risiko, obwohl der Prompt das ausschließt.
+
+**Einzelentscheidung (`ereignis_einzeln_v1`, Regeln 3, 26.12.2026):**
+
+| Teil | Regel |
+|---|---|
+| Filter vor der KI (`SEITE2`) | weitere Kanzleien, Pflichtmeldungen zu Beständen und Rückkäufen, Kursprognosen, Serienartikel. Am Archiv gemessen: 288 von 12.655 Überschriften in 30 Tagen, Stichprobe von 90 gelesen |
+| Eigener Block `<ereignisse>` | höchstens 80 Schlagzeilen, die das Muster `EREIGNIS` treffen (neu: exit, signs) |
+| Entscheidung je Schlagzeile | chance, risiko, meinung, werbung, andere_firma oder nebensache. Die Aktie kommt aus der Schlagzeile, nicht aus der Antwort |
+| Ausgelassen | wird als `ohneEntscheidung` gezählt und am nächsten Tag erneut gefragt |
+
+Beleg-, Zahlen- und Textprüfung gelten unverändert. Mehr Meldungen heißt nicht mehr Gewicht: `scoreContribution` bleibt 0. **Verzerrung:** Das Muster kennt nur englische Wörter; Ereignisse ohne Stichwort laufen weiter über die offene Auswahl. Je Aktie, Idee und Seite bleibt nur die neueste Meldung, ein zweites Ereignis derselben Firma kann sie verdrängen.
+
+**Probelauf:** `news-trends-ki` mit `art = probe` auf dem Branch, je Variante zwei Aufrufe an den Schlagzeilen vom 26.12. Erwartung und Ziel wurden vorher festgelegt (`probelauf_20261226.json`): mindestens 80 % der Pflicht-Meldungen, höchstens 1 falsche je Lauf.
+
+**Erster Probelauf (26.12.2026, 11:55 UTC, mit Denken):** Ziel erreicht, 15 und 17 von 17 getroffen, 0 falsche, 0 ohne Entscheidung, je 0,008 $. Drei Mängel, danach korrigiert:
+
+| Befund | Korrektur |
+|---|---|
+| 10.557 und 11.230 von 12.000 erlaubten Tokens bei 46 Ereignissen, davon rund 8.000 Denken. Mit 80 Ereignissen wäre die Antwort abgebrochen, der Monatsanteil von 0,20 $ überschritten | Denken aus (`DENKEN`), Grenze 16.000. Der zweite Probelauf vergleicht beide Varianten |
+| RTX: im Block als „meinung“ entschieden, über die offene Auswahl trotzdem gemeldet | Ereignis-Schlagzeilen zählen nur noch im eigenen Block |
+| Neue Idee fasste Imperial Brands und DCC zusammen, zwei verschiedene Übernahmen | Regel im Prompt: genau ein Vorhaben je Idee. Code kann das nicht prüfen |
+
+**Zweiter Probelauf:** steht noch aus.
 
 **Grenzen:** 234 der 300 Schlagzeilen betrafen Titel an NYSE und NASDAQ, 12 Tokio; kleine und nicht englischsprachige Firmen bekommen seltener Neuigkeiten. Die KI liest nur Überschriften, keine Artikel. Die Prüfung sichert Herkunft und Zahlen, nicht die richtige Deutung. Bekannte Firmen wirken dadurch nicht besser oder schlechter bewertet, weil nichts in den Score fließt.
 

@@ -36,7 +36,7 @@ test('Basel CR1 defaulted-loan ratio passes only with matching method and period
  assert.equal(verifiedIntlCapital(archive({...record,creditQuality:{...credit,period:'2026-03-31'}}),row,true,now)!.creditQuality,null);
  assert.equal(verifiedIntlCapital(archive({...record,creditQuality:{...credit,method:'eba-npl-v1'}}),row,true,now)!.creditQuality,null);
 });
-test('Basel CR1 with its own reporting date (Japan) needs source, SHA-256 and age <= 270 days',()=>{
+test('Basel CR1 with its own reporting date (Japan) needs source, SHA-256 and age <= 310 days',()=>{
  const credit={state:'available',method:'basel-cr1-default-v1',unit:'fraction',ratio:.0107,period:'2026-03-31',periodBasis:'separate_cr1',sourceType:'basel_pillar3_cr1',sourceUrl:'https://example.org/b3.pdf',sourceFileSha256:'d'.repeat(64),sourceDetail:'PDF page 30, CR1 row 1'};
  const ok=(c:any)=>verifiedIntlCapital(archive({...record,creditQuality:c}),row,true,now)!.creditQuality;
  assert.equal(ok(credit).ratio,.0107);
@@ -45,7 +45,10 @@ test('Basel CR1 with its own reporting date (Japan) needs source, SHA-256 and ag
  assert.equal(ok({...credit,sourceType:'basel_pillar3_km1'}),null);
  assert.equal(ok({...credit,sourceDetail:''}),null);
  assert.equal(ok({...credit,period:'2026-09-30'}),null,'not after the KM1 date');
- assert.equal(ok({...credit,period:'2026-02-10'}),null,'older than 270 days');
+ assert.equal(ok({...credit,period:'2026-02-10'}).ratio,.0107,'272 days: valid since intl_cr1_takt_v1');
+ assert.equal(ok({...credit,period:'2026-01-04'}).ratio,.0107,'last valid day');
+ assert.equal(ok({...credit,period:'2026-01-03'}),null,'older than 310 days');
+ assert.equal(verifiedIntlCapital(archive({...record,period:'2026-02-10',liquidity:null,creditQuality:{...credit,period:'2026-01-31'}}),row,true,now),null,'KM1 itself stays at 270 days');
 });
 test('Japanese domestic standard: CET1 requirement and LCR not applicable, credit quality stays open; proofs and identity are rechecked',()=>{
  const drow={listing_symbol:'TSE:8308',ticker:'8308.T',isin:'JP3500610005',currency:'JPY',name:'Resona',security_type:'stock'};

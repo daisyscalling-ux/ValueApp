@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "method": "buchwert_geschaeftsbericht_v1",
+  "regel": "Nur für Titel, deren Eigenkapital und Aktienzahl beim Anbieter nachweislich nicht zusammengehören. Alle Zahlen aus dem Bericht, mit Quell-URL, SHA-256 und Fundstelle. Bei Webseiten gilt die SHA-256 des reinen Textes (ohne Skripte, Stile und Auszeichnung, Leerraum auf ein Zeichen gekürzt), weil sich der Quelltext bei jedem Abruf ändert. Prüfung jährlich mit dem neuen Bericht erneuern; ohne passenden Eintrag bleibt der Buchwert offen.",
+  "eintraege": [
+    {
+      "method": "buchwert_geschaeftsbericht_v1",
+      "listing_symbol": "LSE:INVP",
+      "isin": "GB00B17BBQ50",
+      "name": "Investec plc",
+      "geschaeftsjahr_ende": "2026-03-31",
+      "waehrung": "GBP",
+      "buchwert_je_aktie": 6.366,
+      "eigenkapital_stammaktionaere": 5343849000.0,
+      "gewinn_stammaktionaere": 655357000.0,
+      "gewinn_eigentuemer": 724507000.0,
+      "grund": "Zwei notierte Gesellschaften (Investec plc und Investec Limited) mit einem gemeinsamen Abschluss",
+      "source_url": "https://www.investegate.co.uk/announcement/rns/investec--invp/final-results-31-03-2026/9578809",
+      "sha256": "7b01871926dbbca1ceaf8130190dd6197927e93b7577ba1230df5b9b85663f76",
+      "seite": "Kennzahlentabelle, Gewinn- und Verlustrechnung, Bilanz",
+      "beleg": "Net asset value per share 636.6p at 31 March 2026; Ordinary shareholders' equity GBP'000 5 343 849; Earnings attributable to equity holders 724 507, to ordinary shareholders 655 357",
+      "reviewed_on": "2026-12-26",
+      "review_expires": "2027-06-30"
+    }
+  ]
+}

@@ -3597,3 +3597,23 @@ ARCHION nennt den Grund zusätzlich, der Fair Value war schon offen. 12 Titel ä
 **Verzerrung:** Die Regel nimmt vor allem zu niedrige Werte heraus, begünstigt Fusionen aber nicht: Statt eines Werts steht „Daten prüfen“. Rückkäufe lösen sie nicht aus.
 
 **Grenzen:** Zwischen 15 und 25 % neuen Aktien (Poste Italiane, Martin Marietta) bleibt die Verzerrung bestehen. Rosebank hat keine gewichtete Aktienzahl und wird nicht geprüft, der Fair Value ist dort ohnehin offen. Bei Kapitalerhöhungen kurz nach dem Stichtag dauert die Sperre bis zum nächsten Jahresbericht.
+
+## Investec: Buchwert laut Geschäftsbericht (26.12.2026, P79, `buchwert_geschaeftsbericht_v1`)
+
+Investec besteht aus zwei notierten Gesellschaften (Investec plc in London, Investec Limited in Johannesburg) mit einem gemeinsamen Abschluss. **Zwei Fehler** steckten im Buchwert je Aktie:
+
+| | bisher (Yahoo) | laut Bericht 31.03.2026 |
+|---|---:|---:|
+| Eigenkapital (Mio. £) | 6.071,7, mit Vorzugsaktien und Nachranganleihen | 5.343,8, nur Stammaktionäre |
+| Aktien (Mio.) | 626,6, nur Investec plc | 839,4, beide Gesellschaften |
+| Gewinn (Mio. £) | 724,5 | 655,4, nur Stammaktionäre |
+| Eigenkapitalrendite | 11,9 % | 12,3 % |
+| **Buchwert je Aktie (£)** | **9,69** | **6,366** |
+
+Der Buchwert je Aktie, das Eigenkapital und der Gewinn stehen im Bericht. Die Aktienzahl folgt daraus (Eigenkapital ÷ Buchwert je Aktie). Sie gilt auch für den Börsenwert, wie bei mehreren Aktiengattungen; Kursunterschiede zwischen London und Johannesburg bleiben unberücksichtigt.
+
+**Prüfung:** Liste `fundamental_export/buchwert_bericht.json`, gebunden an Notierung, ISIN, Währung und Geschäftsjahr. Jahresgewinn auf 2 % und Aktienzahl auf 10 % gleich dem Abschluss. Pipeline und App prüfen getrennt. Passt der Eintrag nicht oder ist die Prüfung abgelaufen (30.06.2027), bleibt der Buchwert offen: Der selbst gerechnete Wert ist hier bekannt falsch.
+
+**Probelauf** (Eingaben vom 26.12., 05:29 UTC): Methode Buchwert 12,79 → 8,64 £, Fair Value 9,64 → 8,21 £, Score 44 → 46, 12-Monats-Ziel 6,88 → 6,61 £, Urteil unverändert „meiden“. Kein anderer Titel ändert sich.
+
+**Grenzen:** Der neue Eintrag muss nach jedem Jahresbericht (Mai) von Hand geprüft werden. Nachranganleihen und Vorzugsaktien stecken auch bei anderen Banken im Yahoo-Eigenkapital; die Anzahl ist nicht gemessen. In der Buchwert-Methode kürzt sich das Eigenkapital heraus, solange das Ziel-KBV nicht an einer Grenze liegt; das angezeigte KBV ist dort aber zu niedrig.

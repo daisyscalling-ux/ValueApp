@@ -387,6 +387,11 @@
    "pfad": "value_radar/daten/cf_universum.json",
    "sha256": "b421bfab438de0aa",
    "m": "158516f24184"
+  },
+  "2026-12-26": {
+   "pfad": "value_radar/daten/cf_universum.json",
+   "sha256": "3d0b3e8c3f5f7bbd",
+   "m": "7dde90c2011e"
   }
  }
 }

@@ -360,3 +360,7 @@ Buchwert-Methode der Finanzwerte mit dem Gewinn der Stammaktionäre (`gewinn_sta
 ## Neue Kennung bewertung_10_01_2027 (27.12.2026, P80)
 
 Aktienzahl aller Gattungen ab 5 % Abstand mit Beleg (`alle_gattungen_v2`), 27 Fair Values um im Median 5,4 % niedriger. Unter `bewertung_09_01_2027` entsteht nur dann eine Reihe, wenn vor dem Merge ein Precompute lief. Begründung: `BEWERTUNG_RECHENWEG.md`.
+
+## Neue Kennung bewertung_11_01_2027 (27.12.2026, P84)
+
+Porsche SE mit gemeldetem Substanzwert statt EV/EBITDA, Ertragswert und Buchwert (`substanzwert_bericht_v1`); ein Fair Value ändert sich (56,16 auf 39,49 €). Unter `bewertung_10_01_2027` entsteht nur dann eine Reihe, wenn vor dem Merge ein Precompute lief. Begründung: `BEWERTUNG_RECHENWEG.md`.

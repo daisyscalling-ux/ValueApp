@@ -230,6 +230,19 @@ export function epsBerichtGueltig(q:Row|null|undefined,ende:string|null|undefine
   &&typeof q.seite==='string'&&q.seite.trim()!==''&&Number.isFinite(rv)&&Number.isFinite(ab)&&rv<=now&&now<ab+DAY
   &&typeof ende==='string'&&String(q.geschaeftsjahr_ende??'').slice(0,10)===ende.slice(0,10);
 }
+/** Gewinnanteil der Stammaktionäre (gewinn_stammaktionaere_v1, seit 27.12.2026, P82, Entscheidung des Nutzers). Der Jahresgewinn
+ *  der Quelle enthält Dividenden auf Vorzugsaktien und Zinsen auf Nachranganleihen; das EPS nicht. Anteil = verwässertes EPS ×
+ *  verwässerte Aktien ÷ Jahresgewinn desselben Abschlusses. Unter STAMMANTEIL_MIN Lücke (oder innerhalb der EPS-Rundung) keine
+ *  Kürzung, über STAMMANTEIL_MAX keine Kürzung mit Grund: So viel erklärt Vorzugskapital nicht (höchste Bank 13,9 %, Barclays). */
+export const STAMMANTEIL_METHODE='gewinn_stammaktionaere_v1',STAMMANTEIL_MIN=.01,STAMMANTEIL_MAX=.2;
+export function gewinnStammanteil(f:Row|null|undefined):{method:string,anteil:number,luecke:number,grund:string|null}|null{
+ const ni=f?.net_income,eps=f?.eps_trailing,sh=f?.weighted_shares;
+ if(!finite(ni)||!finite(eps)||!finite(sh)||ni<=0||eps<=0||sh<=0)return null;
+ const luecke=1-eps*sh/ni,runden=(Math.abs(eps*100-Math.round(eps*100))<1e-6?.005:.0005)/eps;
+ if(luecke<=Math.max(STAMMANTEIL_MIN,runden))return null;
+ const zuGross=luecke>STAMMANTEIL_MAX;
+ return {method:STAMMANTEIL_METHODE,anteil:zuGross?1:1-luecke,luecke,grund:zuGross?`EPS × Aktien liegt ${Math.round(luecke*100)} % unter dem Jahresgewinn; Ursache ungeklärt, Gewinn nicht gekürzt`:null};
+}
 /** Buchwert je Aktie aus dem Geschäftsbericht (buchwert_geschaeftsbericht_v1, seit 26.12.2026, P79, zuerst Investec): Zwei notierte
  *  Gesellschaften mit einem Abschluss; die Quelle nennt das Eigenkapital beider (samt Vorzugsaktien und Nachranganleihen), aber
  *  nur die Aktien der einen (9,69 statt 6,366 £). Beim Lesen erneut geprüft: Quelle, Prüfsumme, Frist, Stichtag, Währung, Gewinn
@@ -405,7 +418,7 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  if(finite(fields.ebit))f.operating_margin=fields.ebit/fields.revenue;
  if(finite(fields.net_income))f.profit_margin=fields.net_income/fields.revenue;
  if(finite(fields.equity)&&fields.equity>0&&finite(fields.net_income))f.roe=fields.net_income/fields.equity;
- delete f.buchwert_basis;
+ delete f.buchwert_basis;delete f.gewinn_stammanteil;
  const bericht=buchwertBericht(a,now),bb=bericht.wert;
  if(bb&&finite(f.shares_out)&&f.shares_out>0){
   // Aktien beider Gesellschaften = Eigenkapital ÷ Buchwert je Aktie laut Bericht; Börsenwert wie bei mehreren Gattungen.
@@ -415,8 +428,11 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
   f.share_count_note=`${bb.grund}: Aktienzahl beider Gesellschaften (${mio(alle)} Mio. statt ${mio(listed)} Mio.), Börsenwert zum Kurs dieser Notierung`;
   f.buchwert_basis={method:BUCHWERT_BERICHT_METHODE,aktien:alle,notiert:listed,quelle:bb.source_url,geprueft:bb.reviewed_on};
   f.supplement_status+=` · Buchwert je Aktie laut Geschäftsbericht ${a.end}, nur Anteil der Stammaktionäre`;
- }else
- if(finite(fields.equity)&&finite(f.shares_out)&&f.shares_out>0){
+ }else{
+  // Investec oben rechnet schon mit dem Gewinn der Stammaktionäre laut Bericht.
+  const st=finite(fields.eps_trailing)&&finite(fields.net_income)?gewinnStammanteil(a.fields):null;if(st)f.gewinn_stammanteil=st;
+ }
+ if(!bb&&finite(fields.equity)&&finite(f.shares_out)&&f.shares_out>0){
   const b=buchwertJeAktie(fields.equity,f.shares_out,m?.fields?.implied_shares_out,sameYear&&roicFx!==null&&finite(before.book_value_ps)?before.book_value_ps*roicFx:null);
   f.book_value_ps=b.wert;
   if(bericht.offen){delete f.book_value_ps;f.supplement_status+=' · Buchwert je Aktie offen: Eigenkapital und Aktienzahl der Quelle gehören nicht zusammen ('+bericht.offen+')';}

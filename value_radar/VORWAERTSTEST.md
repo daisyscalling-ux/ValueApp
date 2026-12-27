@@ -368,3 +368,7 @@ Porsche SE mit gemeldetem Substanzwert statt EV/EBITDA, Ertragswert und Buchwert
 ## Neue Kennung bewertung_12_01_2027 (27.12.2026, P81)
 
 Fair Value offen nach großem Kauf oder Verkauf mit anderem Umsatzwachstum (`umbau_nach_abschluss_v1`); 10 Fair Values fallen weg, kein anderer ändert sich. Unter `bewertung_11_01_2027` entsteht nur dann eine Reihe, wenn vor dem Merge ein Precompute lief. Begründung: `BEWERTUNG_RECHENWEG.md`.
+
+## Neue Kennung bewertung_13_01_2027 (27.12.2026, P86)
+
+Marktdaten der Ergänzungsdatei gelten 7 statt 4 Tage ab Kurszeit (`marktdaten_frist_v2`); 149 Fair Values ändern sich gegenüber dem Lauf vom 27.12. Dessen Stand unter `bewertung_12_01_2027` enthält die abgelaufenen Marktdaten. Begründung: `BEWERTUNG_RECHENWEG.md`.

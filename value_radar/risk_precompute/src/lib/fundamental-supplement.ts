@@ -2,6 +2,8 @@ import {latestRows,period,annualUnitsPerListingUnit,UMBAU_METHODE} from './valua
 import {jahrestauschBeleg,TAUSCH_FELDER} from './jahrestausch';
 type Row=Record<string,any>;
 const DAY=86400000;
+/** marktdaten_frist_v2 (P86, 27.12.2026): Höchstalter der Kurszeit für Kurs, Aktienzahl, Band, Analystenziel und Beta, in Kalendertagen. */
+export const MARKTDATEN_MAX_TAGE=7;
 /** Gleiche Periode: Stichtage höchstens so viele Tage auseinander (Jahresblock, Reihen). */
 export const SAME_PERIOD_DAYS=35;
 /** Toleranz für 52/53-Wochen-Jahre (stichtag_5253_v1), wie ABGLEICH_STICHTAG_TAGE im Exporter. */
@@ -386,7 +388,11 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  // nicht der Abruf der Datei (≤ 7 Tage, oben). Vorher zusätzlich Abruf ≤ 36 h: Bei ~700 Titeln fehlten je nach Tageszeit
  // Band, Aktienzahl, Analystenziel und Beta in der App, der Scanner hatte sie (QA K1/E4). Ein älterer Yahoo-Kurs ersetzt
  // weiterhin nie einen neueren ROIC-Kurs (primaryTime).
- if(quoteScale!==null&&age(m.quote_at,now,4*DAY)){
+ // Seit 27.12.2026 (marktdaten_frist_v2, P86, Entscheidung des Nutzers): 7 statt 4 Tage, wie beim letzten Kurs im Arbeitsstandard.
+ // Mit 4 Tagen liefen die Daten über Weihnachten ab; ohne Hinweis galt dann die Aktienzahl des letzten Jahresabschlusses.
+ if(quoteScale!==null&&typeof m.quote_at==='string'&&Date.parse(m.quote_at)<now-MARKTDATEN_MAX_TAGE*DAY)
+  f.supplement_status+=` · Marktdaten vom ${m.quote_at.slice(0,10)} älter als ${MARKTDATEN_MAX_TAGE} Tage: Aktienzahl, Kursband, Analystenziel und Beta nicht übernommen`;
+ if(quoteScale!==null&&age(m.quote_at,now,MARKTDATEN_MAX_TAGE*DAY)){
   // Prefer the quote with the verifiable newer observation timestamp.
   const quote=latestRows(raw.quote)[0];
   // kurszeit_zeile_v1 (P64, 24.12.2026): Der Scanner hat keinen ROIC-Quote-Block, aber die Kurszeit der Zeile (price_time).

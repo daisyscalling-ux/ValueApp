@@ -364,3 +364,7 @@ Aktienzahl aller Gattungen ab 5 % Abstand mit Beleg (`alle_gattungen_v2`), 27 Fa
 ## Neue Kennung bewertung_11_01_2027 (27.12.2026, P84)
 
 Porsche SE mit gemeldetem Substanzwert statt EV/EBITDA, Ertragswert und Buchwert (`substanzwert_bericht_v1`); ein Fair Value ändert sich (56,16 auf 39,49 €). Unter `bewertung_10_01_2027` entsteht nur dann eine Reihe, wenn vor dem Merge ein Precompute lief. Begründung: `BEWERTUNG_RECHENWEG.md`.
+
+## Neue Kennung bewertung_12_01_2027 (27.12.2026, P81)
+
+Fair Value offen nach großem Kauf oder Verkauf mit anderem Umsatzwachstum (`umbau_nach_abschluss_v1`); 10 Fair Values fallen weg, kein anderer ändert sich. Unter `bewertung_11_01_2027` entsteht nur dann eine Reihe, wenn vor dem Merge ein Precompute lief. Begründung: `BEWERTUNG_RECHENWEG.md`.

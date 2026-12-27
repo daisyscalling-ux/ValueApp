@@ -33,6 +33,9 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'fundamental_export'))
+import cik_vorgaenger as CIK_VORGAENGER  # noqa: E402
+
 METHOD = 'sec_8k_items_v1'
 MAX_ALTER_TAGE = 730
 ABRUFE_JE_SEKUNDE = 5
@@ -177,6 +180,23 @@ BELEG_LAENGE = 300
 UTC = dt.timezone.utc
 
 
+def vorgaenger_meldungen(alt, abruf, jetzt):
+    """Käufe und Verkäufe (Item 2.01) der geprüften Vorgängernummer (cik_vorgaenger_v1, seit 27.12.2026, P81).
+
+    Nur für die Umbau-Prüfung des Fair Value. Die übrigen Meldungen des Vorgängers gehen nicht in Halte-Check und Risikoscore ein.
+    Das Kürzel steht dort oft nicht mehr; die Identität trägt der geprüfte Eintrag."""
+    try:
+        sub = abruf(alt)
+    except Exception:  # noqa: BLE001 - offen mit Grund, Lauf geht weiter
+        return {'cik': alt, 'offen': 'SEC-Abruf fehlgeschlagen'}
+    if not sub or str(sub.get('cik', '')).lstrip('0') != str(alt):
+        return {'cik': alt, 'offen': 'Keine passende SEC-Meldungsliste'}
+    e = auswerten({**sub, 'tickers': ['VORGAENGER']}, alt, 'VORGAENGER', jetzt)
+    if 'meldungen' not in e:
+        return {'cik': alt, 'offen': e['offen']}
+    return {'cik': alt, 'erfasstAb': e['erfasstAb'], 'meldungen': [m for m in e['meldungen'] if '2.01' in m['items']]}
+
+
 def auswerten(sub, cik, ticker, jetzt):
     """Reine Auswertung einer Meldungsliste. Rückgabe: Eintrag mit meldungen oder offen-Grund."""
     tick = [str(t).upper() for t in (sub.get('tickers') or [])]
@@ -291,23 +311,25 @@ def holen(url, ua, versuche=4):
             time.sleep(5 * (v + 1))
 
 
-def berechne(universum, abruf, jetzt):
+def berechne(universum, abruf, jetzt, vorgaenger_liste=None):
     titel, zahl = {}, {'abgerufen': 0, 'fehler': 0, 'verworfen': 0, 'ausland': 0, 'ohne_meldungsliste': 0}
     for r in universum:
         ls, cik = r.get('listing_symbol'), r.get('cik')
         if not ls or not cik or not str(cik).isdigit():
             continue
         ident = {'listing_symbol': ls, 'isin': r.get('isin'), 'currency': r.get('currency'), 'cik': int(cik)}
+        alt = CIK_VORGAENGER.vorgaenger(r, vorgaenger_liste, jetzt.date())
+        zusatz = {'vorgaenger': vorgaenger_meldungen(alt, abruf, jetzt)} if alt else {}
         try:
             sub = abruf(int(cik))
             zahl['abgerufen'] += 1
         except Exception:  # noqa: BLE001 - Abruf fehlgeschlagen: offen mit Grund, Lauf geht weiter
             zahl['fehler'] += 1
-            titel[ls] = {'identity': ident, 'offen': 'SEC-Abruf fehlgeschlagen'}
+            titel[ls] = {'identity': ident, 'offen': 'SEC-Abruf fehlgeschlagen', **zusatz}
             continue
         if sub is None:
             zahl['ohne_meldungsliste'] += 1
-            titel[ls] = {'identity': ident, 'offen': 'Keine SEC-Meldungsliste zu dieser CIK'}
+            titel[ls] = {'identity': ident, 'offen': 'Keine SEC-Meldungsliste zu dieser CIK', **zusatz}
             continue
         if isinstance(sub.get('name'), str) and sub['name'].strip():
             ident['sec_name'] = sub['name'].strip()[:120]
@@ -316,7 +338,7 @@ def berechne(universum, abruf, jetzt):
             zahl['verworfen'] += 1
         if 'Ausländischer' in str(e.get('offen', '')):
             zahl['ausland'] += 1
-        titel[ls] = {'identity': ident, **e}
+        titel[ls] = {'identity': ident, **e, **zusatz}
     je_item = {k: 0 for k in ITEMS}
     titel_je_item = {k: 0 for k in ITEMS}
     for t in titel.values():

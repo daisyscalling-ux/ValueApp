@@ -152,3 +152,10 @@ Die Stichprobe der Textklassen fand echte CEO-Wechsel, die v2 übersah: „reins
 - Eine fremde Besitzform vor dem Titel („IPG’s CEO“) zählt nicht.
 
 Messung auf 1.084 zwischengespeicherten Sätzen: 6 neue echte Treffer, 0 verlorene. Einzelheiten und Probelauf in `value_radar/FUEHRUNG_RECHT.md`.
+
+## Vorgängernummer und Umbau-Prüfung (27.12.2026, P81)
+
+- Sysco und ExxonMobil melden unter einer neuen SEC-Nummer. Für sie liest der Lauf zusätzlich die Liste der geprüften alten Nummer (`cik_vorgaenger_v1`, `fundamental_export/cik_vorgaenger.json`).
+- Übernommen werden daraus nur Meldungen mit Item 2.01, getrennt im Feld `vorgaenger`. Halte-Check, CEO-Wechsel und „Führung und Recht“ lesen dieses Feld nicht und bleiben unverändert.
+- `fundamentals-daily` überträgt alle 2.01-Meldungen in die Fundamentaldatei (`umbau_meldung`). Dort entscheidet `umbau_nach_abschluss_v1` über den Fair Value, siehe `BEWERTUNG_RECHENWEG.md`.
+- Reihenfolge nach einer neuen Meldung: `sec-8k`, dann `fundamentals-daily`, dann der Precompute.

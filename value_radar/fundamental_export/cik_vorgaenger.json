@@ -1,0 +1,33 @@
+{
+ "method": "cik_vorgaenger_v1",
+ "eintraege": [
+  {
+   "listing_symbol": "NYSE:SYY",
+   "isin": "US87184T1016",
+   "cik": 2134688,
+   "cik_vorgaenger": 96021,
+   "ab": "2026-12-16",
+   "source_url": "https://finviz.com/news/434200/sysco-completes-acquisition-of-jetro-restaurant-depot",
+   "sha256": "23194bd8978d04099442232b9af44ed247f6f5a69afc062e94964d16de0d3fca",
+   "beleg": "Sysco Holdings Corporation is the new parent entity of Sysco Corporation",
+   "sec_url": "https://www.sec.gov/Archives/edgar/data/2134688/000110465926137625/tm2631345d27_8k12b.htm",
+   "hinweis": "Firmenmitteilung vom 16.12.2026 gelesen; die SEC-Meldung 8-K12B (Nachfolge nach Rule 12g-3(a)) nur über die Websuche geprüft, nicht geladen",
+   "reviewed_on": "2026-12-27",
+   "review_expires": "2027-10-31"
+  },
+  {
+   "listing_symbol": "NYSE:XOM",
+   "isin": "US30233Q1085",
+   "cik": 2115436,
+   "cik_vorgaenger": 34088,
+   "ab": "2026-07-01",
+   "source_url": "https://investor.exxonmobil.com/sec-filings/all-sec-filings/content/0001193125-26-291990/d71068d8k12b.htm",
+   "sha256": "8275df425ab0024d23fe38efdac6f8a9e048c817355a2efb697ca8ec79f376a3",
+   "beleg": "establishing ExxonMobil Holdings Corporation as the successor registrant of ExxonMobil's common stock pursuant to Rule 12g-3(a)",
+   "sec_url": null,
+   "hinweis": "Meldung 8-K12B vom 01.07.2026 auf der Investorenseite der Firma",
+   "reviewed_on": "2026-12-27",
+   "review_expires": "2027-04-30"
+  }
+ ]
+}

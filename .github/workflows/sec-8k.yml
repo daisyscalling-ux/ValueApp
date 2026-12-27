@@ -8,7 +8,7 @@ on:
     - cron: '41 12 * * *'
   workflow_dispatch: {}
   pull_request:
-    paths: ['.github/workflows/sec-8k.yml', 'value_radar/sec_ereignisse/**']
+    paths: ['.github/workflows/sec-8k.yml', 'value_radar/sec_ereignisse/**', 'value_radar/fundamental_export/cik_vorgaenger.*']
 concurrency:
   group: sec-8k
   cancel-in-progress: false

@@ -58,6 +58,18 @@ class Auswertung(unittest.TestCase):
         s['filings']['recent']['items'] = s['filings']['recent']['items'][:-1]
         self.assertIn('unvollständig', S.auswerten(s, '1', 'ACN', JETZT)['offen'])
 
+    def test_vorgaengernummer(self):
+        """cik_vorgaenger_v1 (P81): nur Item 2.01 des Vorgängers, getrennt abgelegt."""
+        uni = [{'listing_symbol': 'NYSE:SYY', 'ticker': 'SYY', 'cik': '0002134688', 'isin': 'US87184T1016', 'currency': 'USD'}]
+        alt = {**sub([('8-K', '2026-12-08', '0001104659-26-000001', '2.01,9.01', 'a.htm'), ('8-K', '2026-12-07', '0001104659-26-000002', '5.02', 'b.htm')],
+                     tickers=()), 'cik': '0000096021'}
+        out = S.berechne(uni, lambda c: alt if c == 96021 else sub([], tickers=()), JETZT.replace(month=12, day=27))['titel']['NYSE:SYY']
+        self.assertIn('Identität', out['offen'])
+        self.assertEqual([(m['datum'], m['url'].split('/')[-3]) for m in out['vorgaenger']['meldungen']], [('2026-12-08', '96021')])
+        falsch = S.vorgaenger_meldungen(96021, lambda c: {**alt, 'cik': '1'}, JETZT)
+        self.assertNotIn('meldungen', falsch)
+        self.assertNotIn('vorgaenger', S.berechne([{**uni[0], 'isin': 'US8718291078'}], lambda c: alt, JETZT)['titel']['NYSE:SYY'])
+
     def test_lauf_und_messung(self):
         uni = [{'listing_symbol': 'NYSE:ACN', 'ticker': 'ACN', 'cik': '1467373', 'isin': 'IE00B4BNMY34', 'currency': 'USD'},
                {'listing_symbol': 'NYSE:FAIL', 'ticker': 'FAIL', 'cik': '2'}, {'listing_symbol': 'NYSE:NONE', 'ticker': 'NONE', 'cik': '3'},

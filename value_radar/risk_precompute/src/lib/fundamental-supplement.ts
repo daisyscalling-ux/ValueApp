@@ -1,4 +1,4 @@
-import {latestRows,period,annualUnitsPerListingUnit} from './valuation-data';
+import {latestRows,period,annualUnitsPerListingUnit,UMBAU_METHODE} from './valuation-data';
 import {jahrestauschBeleg,TAUSCH_FELDER} from './jahrestausch';
 type Row=Record<string,any>;
 const DAY=86400000;
@@ -283,6 +283,45 @@ export function substanzwertBericht(s:Row|null|undefined,waehrung:unknown,now=Da
  if(k===null)return offen('Währung abweichend');
  return {methode:SUBSTANZWERT_METHODE,je_aktie:nav/n*k,marktwert_je_aktie:mw/n*k,schulden_je_aktie:ns/n*k,stichtag:b.stichtag,quelle:b.source_url,geprueft:b.reviewed_on,grund:String(b.grund??'')};
 }
+/** Umbau nach dem Jahresabschluss (umbau_nach_abschluss_v1, seit 27.12.2026, P81, Entscheidung des Nutzers: 15 Prozentpunkte):
+ *  Nach einem großen Kauf oder Verkauf zeigen Gewinn und EBITDA des Abschlusses noch die alte Firma, Schulden und Prognosen schon
+ *  die neue (Charter nach Cox: Fair Value 387 bei Kurs 184). Der Fair Value bleibt offen, wenn beides zutrifft:
+ *  1. eigene SEC-Meldung 8-K, Item 2.01 (Kauf oder Verkauf bedeutender Vermögenswerte abgeschlossen) nach dem Stichtag;
+ *  2. das erwartete Umsatzwachstum zum Vorjahresquartal weicht von jedem bisherigen Maß (Geschäftsjahr, letztes Quartal vor der
+ *     Meldung) in dieselbe Richtung ab, mindestens um UMBAU_SCHWELLE. Es zählen nur Quartale, die nach der Meldung beginnen
+ *     und deren Vorjahresquartal davor endet; ohne Prognose das gemeldete Quartal.
+ *  Eine Verlangsamung zählt nur bei schrumpfendem Umsatz: ONEOK wuchs um 55 %, erwartet sind noch 9 bis 16 %, kein Umbau. */
+export const UMBAU_SCHWELLE=0.15,UMBAU_MIN_ANALYSTEN=2,UMBAU_KONSENS_MAX_TAGE=45,UMBAU_BEGINN_SPIELRAUM=14;
+export type Umbau={methode:string;offen:boolean;abschluss:string;datum:string;url:string;erwartet:number|null;bisher:number|null;abweichung:number|null;basis:'prognose'|'gemeldet'|null};
+export function umbauNachAbschluss(s:Row|null|undefined,isin:unknown,wachstumErsatz:unknown=null,now=Date.now()):Umbau|null{
+ const b=s?.umbau_meldung,ende=s?.annual?.end??s?.latest_fiscal_end,e=Date.parse(String(ende??''));
+ if(!b||typeof b!=='object'||b.method!==UMBAU_METHODE||typeof b.isin!=='string'||b.isin!==isin||!Number.isFinite(e))return null;
+ const ciks=(Array.isArray(b.cik)?b.cik:[]).filter((c:unknown)=>Number.isInteger(c)&&(c as number)>0);
+ const tag=(x:unknown)=>/^\d{4}-\d{2}-\d{2}$/.test(String(x??''))?Date.parse(String(x)):NaN;
+ const meldungen=(Array.isArray(b.meldungen)?b.meldungen as Row[]:[]).filter((m)=>{const d=tag(m?.datum),acc=String(m?.accession??'');
+  return d>e&&d<=now+DAY&&/^\d{10}-\d{2}-\d{6}$/.test(acc)&&ciks.some((c:number)=>String(m.url??'').startsWith(`https://www.sec.gov/Archives/edgar/data/${c}/${acc.replace(/-/g,'')}/`));});
+ if(!meldungen.length)return null;
+ const quartale=(s?.quartal_guv?.usable===true&&Array.isArray(s.quartal_guv.quartale)?s.quartal_guv.quartale as Row[]:[])
+  .filter((q)=>Number.isFinite(tag(q?.quarter_end))&&finite(q.revenue)&&q.revenue>0).sort((x,y)=>tag(y.quarter_end)-tag(x.quarter_end));
+ const jahr=(q:Row):number|null=>{const v=quartale.find((x)=>Math.abs(tag(q.quarter_end)-tag(x.quarter_end)-365*DAY)<=10*DAY);return v?q.revenue/v.revenue-1:null;};
+ const k=s?.quartal_konsens,prognosen=(k?.usable===true&&age(k.as_of,now,UMBAU_KONSENS_MAX_TAGE*DAY)?['0q','+1q'].map((x)=>k.periods?.[x]):[])
+  .filter((q:Row|undefined):q is Row=>!!q&&finite(q.revenue_avg)&&q.revenue_avg>0&&finite(q.year_ago_revenue)&&q.year_ago_revenue>0&&finite(q.revenue_analysts)&&q.revenue_analysts>=UMBAU_MIN_ANALYSTEN);
+ const jw=finite(s?.annual?.fields?.revenue_growth)?s!.annual.fields.revenue_growth:s?.annual?null:wachstumErsatz;
+ const juengste=[...meldungen].sort((x,y)=>String(y.datum).localeCompare(String(x.datum)))[0];
+ let best:Umbau={methode:UMBAU_METHODE,offen:false,abschluss:String(ende),datum:juengste.datum,url:juengste.url,erwartet:null,bisher:null,abweichung:null,basis:null};
+ for(const m of meldungen){
+  const d=tag(m.datum),passt=(q:Row)=>{const t=tag(q.quarter_end);return t-91*DAY+UMBAU_BEGINN_SPIELRAUM*DAY>=d&&t-365*DAY<d;};
+  const vor=quartale.find((q)=>tag(q.quarter_end)<d),bisher=[jw,vor?jahr(vor):null].filter(finite);
+  let basis:'prognose'|'gemeldet'='prognose',neu=prognosen.filter(passt).map((q:Row)=>q.revenue_avg/q.year_ago_revenue-1);
+  if(!neu.length){basis='gemeldet';neu=quartale.filter(passt).map(jahr).filter(finite);}
+  let x:Umbau|null=null,gleich=true;
+  for(const n of neu)for(const a of bisher){const v=n-a;if(x&&v*x.abweichung!<=0)gleich=false;if(!x||Math.abs(v)<Math.abs(x.abweichung!))x={...best,datum:m.datum,url:m.url,erwartet:n,bisher:a,abweichung:v,basis};}
+  if(!x)continue;
+  x.offen=gleich&&Math.abs(x.abweichung!)>=UMBAU_SCHWELLE&&neu.every((n:number)=>n*x!.abweichung!>0);
+  if(best.abweichung===null||x.offen&&!best.offen||x.offen===best.offen&&Math.abs(x.abweichung!)>Math.abs(best.abweichung))best=x;
+ }
+ return best;
+}
 export const SPLIT_EPS_OFFEN_METHODE='split_eps_offen_v1',SPLIT_BASIS_METHODEN=['split_basis_v1','split_basis_klein_v1'];
 export function splitEpsOffen(s:Row|null|undefined):string|null{
  const b=s?.annual?.split_basis;
@@ -334,6 +373,8 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  if(!s||s.schema!==1||s.symbol!==raw.resolved_symbol){f.supplement_status=raw.supplement_status??'Keine datierte Ersatzquelle verfügbar';return;}
  // Vor der Altersprüfung der Datei: Der Substanzwert hat eigene Fristen, und ohne ihn kämen die falschen Methoden zurück.
  const substanz=substanzwertBericht(s,f.currency,now,f.isin);if(substanz)f.substanzwert=substanz;else delete f.substanzwert;
+ // Ebenfalls vor der Altersprüfung: Eine eingereichte SEC-Meldung veraltet nicht, der Konsens hat ein eigenes Höchstalter.
+ const umbau=umbauNachAbschluss(s,f.isin,f.revenue_growth,now);if(umbau)f.umbau=umbau;else delete f.umbau;
  if(!age(s.retrieved_at,now,7*DAY)){f.supplement_status='Ersatzdaten veraltet oder ungültig datiert';return;}
  f.supplement_status=[raw.supplement_status,...(s.issues??[])].filter(Boolean).join(' · ')||'Datierte Ersatzquelle verfügbar';
  // split_eps_offen_v1: offenes EPS der Split-Prüfung auch gegen Anbieterwerte, bevor ein Jahresblock übernommen wird.

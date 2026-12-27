@@ -3639,3 +3639,38 @@ Beide Grenzen sind gesetzt, nicht kalibriert.
 **Verzerrung:** Die Regel senkt nur, nie erhöht sie. Die 24 Titel ohne belegte Lücke könnten dadurch im Vergleich leicht zu gut aussehen.
 
 **Grenzen:** Angezeigte Eigenkapitalrendite, KBV und das faire KGV rechnen weiter mit dem ganzen Gewinn beziehungsweise Eigenkapital. Aviva (Lücke 26 %) bleibt ungekürzt, die Ursache ist nicht geklärt. Die Lücke kann auch andere Gründe haben, etwa aufgegebene Geschäfte oder mehrere Gewinnklassen.
+
+## Aktienzahl aller Gattungen mit weiteren Belegen (27.12.2026, P80, `alle_gattungen_v2`)
+
+**Anlass:** Gewinn, EBITDA und Schulden der ganzen Firma wurden bei einigen Titeln durch die Aktien nur einer Gattung geteilt. Die Regel vom 15.11. prüft die Gesamtzahl (Yahoo `impliedSharesOutstanding`) nur gegen den Jahresschnitt. Der zählt bei Porsche SE selbst nur eine Gattung, fehlt bei Puig und stammt bei Medline aus der Zeit vor dem Börsengang. Gefunden in der nächtlichen Datenprüfung.
+
+**Entscheidung des Nutzers:** Die Gesamtzahl gilt ab 5 % Abstand zur notierten Gattung. Die Regel vom 15.11. (15 %) bleibt und läuft zuerst.
+
+| Regel | Wert |
+|---|---|
+| Mindestabstand Gesamtzahl zu notierter Gattung | 5 % |
+| Beleg | Aktien am Bilanzstichtag, Jahresschnitt oder letztes Quartal (höchstens 200 Tage alt) |
+| Toleranz zum Beleg | 5 %; der Beleg muss näher an der Gesamtzahl liegen als an der notierten Gattung |
+| Splits nach dem Stichtag | Beleg gilt mit und ohne Bereinigung |
+| Nur das Quartal belegt die Zahl | Prüfung auf neue Aktien (`neue_aktien_nach_abschluss_v1`) läuft mit der notierten Gattung weiter |
+| Kein passender Beleg | keine Umstellung |
+
+Die Grenzen sind gesetzt, nicht kalibriert. Die App zeigt den Beleg im Hinweis.
+
+**Probelauf** (Eingaben vom 27.12., 03:21 UTC, gegen main ohne die Änderung): 40 Titel umgestellt, 27 Fair Values sinken, im Median −5,4 %.
+
+| Titel | bisher | neu |
+|---|---|---|
+| Puig | 42,41 | 27,21 |
+| Medline | 42,52 | 32,43 |
+| Porsche SE | 67,39 | 56,16 |
+| UHS | 352,77 | 317,57 |
+
+Urteile: NIBE von „beobachten“ auf „meiden“, ISS durch die Rangfolge von „meiden“ auf „beobachten“. Über die Vergleichsgruppen ändern sich weitere Fair Values, am stärksten Roper (−6,9 %) und Autodesk (−4,9 %). Kein gesperrter Titel wird frei. Mit 15 % Abstand wären es 5 umgestellte Titel und 3 geänderte Fair Values.
+
+**Verzerrung:** Die Regel erhöht die Aktienzahl und senkt damit Werte je Aktie. 16 Titel mit mehr als 5 % Abstand haben keinen passenden Beleg und bleiben unverändert: IBKR, BX, FOXA, EXO, SAGA_B, CHTR, RKT, ARES, SPG, TREL_B, UDR, BXP, BPT, ESS, RKLB, DOC. Sie könnten im Vergleich zu gut aussehen.
+
+**Grenzen:**
+- Kursunterschiede zwischen den Gattungen gehen nicht ein.
+- Risikoscore: Bei Spezialfinanzierern rechnet die Verschuldung mit Buchwert je Aktie × Aktienzahl, jetzt mit allen Aktien. Überschlagen aus den Eingaben ändert sich nur diese eine Kennzahl bei Balder (40 → 36 Punkte) und ICG (65 → 61).
+- Porsche SE bleibt mit 56,16 € fraglich, die Verlässlichkeit steigt sogar auf „hoch“: Das EBITDA der Holding besteht vor allem aus dem VW-Anteil. Das EPS 8,65 bleibt verworfen; freigegeben ändert es den Fair Value nicht (gemessen).

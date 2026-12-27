@@ -356,3 +356,7 @@ Investec mit Buchwert je Aktie laut Geschäftsbericht (`buchwert_geschaeftsberic
 ## Neue Kennung bewertung_09_01_2027 (27.12.2026, P82)
 
 Buchwert-Methode der Finanzwerte mit dem Gewinn der Stammaktionäre (`gewinn_stammaktionaere_v1`), 52 Fair Values um im Mittel 1,7 % niedriger. Unter `bewertung_08_01_2027` entsteht nur dann eine Reihe, wenn vor dem Merge ein Precompute lief. Begründung: `BEWERTUNG_RECHENWEG.md`.
+
+## Neue Kennung bewertung_10_01_2027 (27.12.2026, P80)
+
+Aktienzahl aller Gattungen ab 5 % Abstand mit Beleg (`alle_gattungen_v2`), 27 Fair Values um im Median 5,4 % niedriger. Unter `bewertung_09_01_2027` entsteht nur dann eine Reihe, wenn vor dem Merge ein Precompute lief. Begründung: `BEWERTUNG_RECHENWEG.md`.

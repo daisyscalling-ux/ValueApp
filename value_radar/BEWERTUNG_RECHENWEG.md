@@ -3715,3 +3715,56 @@ Das Urteil bleibt „meiden“. „Niedrig“ folgt aus `fv_eigene_methoden_v1`:
 - Der Wert folgt den Kursen von VW und Porsche AG erst mit dem nächsten Bericht. Der Eintrag muss vierteljährlich erneuert werden und läuft am 18.04.2027 ab.
 - KGV, EV/EBITDA, Schuldenquote, Risikoscore und Teilscores der Porsche SE rechnen weiter mit dem gemeldeten Ergebnis. Ihr EV/EBITDA zählt auch weiter in der Vergleichsgruppe der Autohersteller.
 - 49 Titel haben mindestens 40 % des Gewinns außerhalb des EBITDA, 24 davon mit EV/EBITDA, DCF oder Ertragswert. Ein systematischer Nachteil ist nicht messbar (Fair Value zu Kurs im Median 0,97 gegen 0,86 bei allen). Bolloré (2,57 bei Kurs 4,03) ist noch einzeln zu prüfen.
+
+## Umbau nach dem Jahresabschluss (27.12.2026, P81, `umbau_nach_abschluss_v1`)
+
+**Anlass:** Nach einem großen Kauf oder Verkauf zeigen Gewinn und EBITDA des Jahresabschlusses noch die alte Firma, Schulden und Prognosen schon die neue. Charter stand nach dem Kauf von Cox auf „kauf“ (Fair Value 387,13 bei Kurs 184,47). Die Regel `neue_aktien_nach_abschluss_v1` (P79) greift erst ab 25 % neuen Aktien und sieht bar bezahlte Käufe und Abspaltungen nicht.
+
+**Messung** (Stand 27.12., 03:20 UTC): 83 Titel mit 8-K-Meldung Item 2.01, davon 51 nach dem Stichtag des Abschlusses.
+
+**Entscheidung des Nutzers:** Fair Value offen ab 15 Prozentpunkten Abstand.
+
+| Regel | Wert |
+|---|---|
+| Beleg | Eigene SEC-Meldung 8-K, Item 2.01 (Kauf oder Verkauf bedeutender Vermögenswerte abgeschlossen), nach dem Stichtag. Berichtigungen (8-K/A) zählen nicht |
+| Erwartetes Wachstum | Umsatzkonsens gegen Vorjahresquartal, laufendes und nächstes Quartal, mindestens 2 Analysten, höchstens 45 Tage alt |
+| Welche Quartale | Beginn nach der Meldung (Spielraum 14 Tage), Vorjahresquartal endet vor der Meldung |
+| Ohne passende Prognose | gemeldetes Quartal nach dem Umbau gegen Vorjahr |
+| Bisheriges Wachstum | Geschäftsjahr und letztes Quartal vor der Meldung |
+| Schwelle | Alle Vergleiche zeigen in dieselbe Richtung, und der kleinste Abstand beträgt mindestens 15 Punkte |
+| Verlangsamung | zählt nur, wenn der Umsatz schrumpft |
+| Ende | erster Jahresabschluss mit Stichtag nach der Meldung |
+
+Die übrigen Grenzen (2 Analysten, 14 und 45 Tage) sind gesetzt, nicht kalibriert.
+
+**Gegenüber der Messung vor der Entscheidung geändert:**
+- ONEOK fällt weg: Der Umsatz wuchs 2025 um 55 % und soll weiter um 9 bis 16 % wachsen. Das ist eine Normalisierung, kein Umbau.
+- 2 statt 3 Analysten: Sonst greift die Regel bei Sysco nie (nur 2 Schätzungen).
+- Es zählt jede Meldung nach dem Abschluss, nicht nur die letzte. Dadurch kommt Martin Marietta dazu (Meldung vom 23.02.2026, 28 Punkte).
+
+**Probelauf** (Eingaben vom 27.12., 03:21 UTC, gegen den Stand mit P84): 10 von 1.342 Fair Values werden offen.
+
+| Titel | Fair Value vorher | Kurs | Urteil vorher | Umsatz erwartet / bisher |
+|---|---|---|---|---|
+| Charter | 387,13 | 184,47 | kauf | +20 / −1 % |
+| Sysco | 68,34 | 78,58 | meiden | +22 / +4 % |
+| Keurig Dr Pepper | 28,87 | 33,41 | meiden | +69 / +9 % |
+| Paramount Skydance | 6,97 | 8,77 | meiden | +127 / +4 % |
+| Global Payments | 100,88 | 90,33 | meiden | +36 / 0 % |
+| Constellation Energy | 249,78 | 280,65 | meiden | +46 / +13 % |
+| Martin Marietta | 236,60 | 566,03 | meiden | +37 / +9 % |
+| Copart | 26,72 | 34,14 | meiden | +21 / +2 % |
+| Aptiv | 42,57 | 37,58 | meiden | −36 / +3 % |
+| International Paper | 24,49 | 30,10 | meiden | −32 / +49 % |
+
+Alle zehn stehen danach auf „Daten prüfen“. Acht weitere Titel waren schon offen und bekommen nur einen zusätzlichen Grund. Kein anderer Fair Value ändert sich. Für Sysco ist die Meldung im Probelauf von Hand eingesetzt; im Betrieb kommt sie erst nach einem Lauf von `sec-8k`.
+
+**Vorgängernummer (`cik_vorgaenger_v1`):** Sysco (seit 16.12.2026) und ExxonMobil (seit 01.07.2026) melden unter einer neuen Muttergesellschaft mit neuer SEC-Nummer. Dort gibt es noch keinen Jahresabschluss, und der gespeicherte Abschluss ließ sich nicht erneuern. `fundamental_export/cik_vorgaenger.json` nennt die alte Nummer mit Quelle, Prüfsumme und Ablauf (Sysco 31.10.2027, ExxonMobil 30.04.2027). Sie gilt nur, solange die neue Nummer keinen Jahresabschluss liefert. Bei Sysco ist die Mitteilung der Firma gelesen; die SEC-Meldung zur Rechtsnachfolge ist nur über die Websuche geprüft.
+
+**Verzerrung:** Die Regel wirkt nur bei US-Emittenten mit 8-K-Pflicht. Firmen aus Europa und Asien sowie ausländische Emittenten in den USA behalten ihren Fair Value nach einem Umbau und können dadurch zu gut oder zu schlecht aussehen. Ein Wachstumssprung ohne Meldung genügt nicht: Das träfe 38 weitere Titel, darunter Micron, BP und Equinor, meist wegen Preisen und Zyklus.
+
+**Grenzen:**
+- Verkauft eine wachsende Firma einen kleineren Teil und wächst weiter, greift die Regel nicht. Käufe unter der Schwelle auch nicht (S&P Global 13 Punkte Rückgang, Fox 14 Punkte Anstieg).
+- Der erste Abschluss nach dem Umbau enthält die neue Firma oft nur für einige Monate (Charter: gut vier). Der Fair Value kehrt dann zurück, obwohl Gewinn und EBITDA noch zu niedrig sein können.
+- Ohne Prognose und ohne gemeldetes Quartal ist der Umbau nicht prüfbar, der Fair Value bleibt.
+- Risikoscore, KGV und Teilscores rechnen weiter mit dem gemeldeten Abschluss.

@@ -160,6 +160,14 @@ export function neueAktien(f: Row): string|null {
   const mio = (v: number) => (v/1e6).toLocaleString('de-DE',{maximumFractionDigits:v<1e8?1:0});
   return `Neue Aktien seit dem Jahresabschluss ${a.end.split('-').reverse().join('.')}: ${mio(basis)} Mio. ${positive(a.stichtag)?'am Stichtag':'im Jahresschnitt'}, heute ${mio(heute)} Mio. (Fusion oder Kapitalerhöhung). Fair Value offen, bis ein Abschluss mit der neuen Aktienzahl vorliegt.`;
 }
+/** Grund, wenn ein Umbau nach dem Jahresabschluss den Fair Value offen lässt (Regel: umbauNachAbschluss, fundamental-supplement.ts). */
+export const UMBAU_METHODE='umbau_nach_abschluss_v1';
+export function umbauText(u:unknown):string|null{
+ const x=u as Row|null|undefined;
+ if(!x||x.methode!==UMBAU_METHODE||x.offen!==true||!Number.isFinite(x.erwartet)||!Number.isFinite(x.bisher))return null;
+ const pz=(v:number)=>{const r=Math.round(v*100);return `${r>0?'+':r<0?'−':''}${Math.abs(r)} %`;},tag=(d:string)=>d.split('-').reverse().join('.');
+ return `Umbau nach dem Jahresabschluss ${tag(x.abschluss)}: großer Kauf oder Verkauf laut SEC-Meldung vom ${tag(x.datum)}, Umsatzwachstum ${x.basis==='gemeldet'?'gemeldet':'erwartet'} ${pz(x.erwartet)} statt bisher ${pz(x.bisher)}. Der Abschluss zeigt noch die alte Firma. Fair Value offen, bis ein Abschluss nach dem Umbau vorliegt.`;
+}
 function gattungenAusBelegen(f: Row, s: Row, now: number): void {
   const a = s.annual, cur = (x: unknown) => (x==='GBp'||x==='GBX') ? 'GBP' : x;
   if (!a || typeof a.end!=='string' || !Number.isFinite(Date.parse(a.end)) || now-Date.parse(a.end)>ANNUAL_SHARES_MAX_AGE_DAYS*86400000) return;
@@ -239,6 +247,8 @@ export function valuationDataCheck(f: Row, raw?: Row) {
   // 1. Anbieterwert, wenn Stichtag ≤ 120 Tage und gleiche Währung; 2. Aktienzahl im Jahresabschluss (≤ 550 Tage);
   // 3. älterer Anbieterwert, nur Größenordnung; 4. ohne jeden Vergleichswert nur Warnung.
   const neu = neueAktien(f); if (neu) issues.push(neu);
+  // Großer Kauf oder Verkauf nach dem Stichtag (umbau_nach_abschluss_v1, seit 27.12.2026, P81).
+  const umbau = umbauText(f.umbau); if (umbau) issues.push(umbau);
   if (f.share_count_basis==='alle_gattungen'&&f.share_count_note) warnings.push(f.share_count_note+'.');
   if (positive(f.price) && positive(f.shares_out)) {
     const own = f.price*f.shares_out, prov = f.market_cap_provider, ann = f.annual_shares;

@@ -19,6 +19,8 @@ import roic_quartal_guv as ROIC_QUARTAL_GUV
 import eps_bericht as EPS_BERICHT
 import buchwert_bericht as BUCHWERT_BERICHT
 import substanzwert_bericht as SUBSTANZWERT_BERICHT
+import umbau_meldung as UMBAU_MELDUNG
+import cik_vorgaenger as CIK_VORGAENGER
 import jahrestausch as JAHRESTAUSCH
 UTC=dt.timezone.utc
 def stamp(): return dt.datetime.now(UTC).isoformat()
@@ -512,6 +514,19 @@ def sec_revenue_growth(facts,accn,end):
    except (KeyError,ValueError):continue
   if cur is not None and prior and prior>0 and cur>0:return {'value':cur/prior-1,'tag':tag,'prior_end':prior_end}
  return None
+def companyfacts(cik,ua):
+ req=urllib.request.Request(f'https://data.sec.gov/api/xbrl/companyfacts/CIK{int(cik):010d}.json',headers={'User-Agent':ua,'Accept':'application/json'})
+ with urllib.request.urlopen(req,timeout=12) as response:return response.read()
+def sec_abschluss(cik,vorgaenger,laden):
+ """SEC-Abschluss der eigenen CIK; liefert sie keinen, der geprüften Vorgängernummer (cik_vorgaenger_v1, seit 27.12.2026, P81)."""
+ erster=fehler=None
+ for c in [cik]+([str(vorgaenger)] if vorgaenger else []):
+  try:roh=laden(c);daten=json.loads(roh);sec=sec_annual(daten,c)
+  except Exception as e:fehler=fehler or e;continue
+  if sec:return c,roh,daten,sec
+  erster=erster or (c,roh,daten,None)
+ if erster:return erster
+ raise fehler
 def sec_annual(data,cik,now=None):
  today=now or dt.datetime.now(UTC).date(); facts=data.get('facts',{}).get('us-gaap',{}); groups={}
  if str(data.get('cik','')).lstrip('0')!=str(cik).lstrip('0'): return None
@@ -1105,9 +1120,9 @@ def collect(row):
  sec_daten=sec_roh=None
  if cik.isdigit() and ua and ys.find('.')<0:
   try:
-   req=urllib.request.Request(f'https://data.sec.gov/api/xbrl/companyfacts/CIK{int(cik):010d}.json',headers={'User-Agent':ua,'Accept':'application/json'})
-   with urllib.request.urlopen(req,timeout=12) as response: sec_roh=response.read()
-   sec_daten=json.loads(sec_roh); sec=sec_annual(sec_daten,cik)
+   cik,sec_roh,sec_daten,sec=sec_abschluss(cik,CIK_VORGAENGER.vorgaenger(row),lambda c:companyfacts(c,ua))
+   if sec and int(cik)!=int(row['cik']):
+    sec['cik_vorgaenger']=int(cik);errors.append(f'SEC-Abschluss unter der früheren Meldenummer der Firma, CIK {int(cik)} (cik_vorgaenger_v1)')
    if sec and (not annual or not stichtag_aelter(sec['end'],annual['end'])): annual=enrich_matching_annual(sec,annual)
   except Exception: errors.append('SEC unavailable; no replacement fabricated')
  # Reviewed issuer releases bridge the interval before structured 10-K facts
@@ -1213,7 +1228,7 @@ def eps_pruefen(data):
  return EPS_PRUEFUNG.pruefen(AKTIEN_EINHEIT.berichtigen(data),_edinet_doc(),EPS_ZWEIT.freigabe_laden())
 def schulden_nachtragen(rows,out,index):
  """Ohne Abruf auf alle gespeicherten Dateien anwenden, damit die Regel nicht erst beim nächsten Abruf des Titels greift."""
- n=0
+ n=0;sec_titel=UMBAU_MELDUNG.sec_laden(out.parent/'cf_sec_8k.json')
  for row in rows:
   fn=index['listings'].get(row.get('listing_symbol') or row['ticker'])
   if not fn or not (out/fn).exists():continue
@@ -1222,6 +1237,7 @@ def schulden_nachtragen(rows,out,index):
   vorher=json.dumps(data,sort_keys=True)
   data=BUCHWERT_BERICHT.einsetzen(EPS_BERICHT.einsetzen(SPLIT_BASIS.reihe(ps_eps_nachtragen(eps_pruefen(SPLIT_BASIS.jahresabschluss(schulden_einsetzen(gewinn_edinet_einsetzen(data,_edinet_doc(),row.get('isin')),row))))),row.get('isin')),row.get('isin'))
   data=SUBSTANZWERT_BERICHT.einsetzen(data,row.get('isin'))
+  data=UMBAU_MELDUNG.einsetzen(data,row,sec_titel)
   if json.dumps(data,sort_keys=True)!=vorher:save(out/fn,data);n+=1
  print(f'Gesamtschulden, EDINET-Gewinn, Split-Basis, EPS-Prüfung, EPS je Aktie und EPS aus Geschäftsberichten nachgetragen: {n}')
  return n
@@ -1302,6 +1318,8 @@ def main():
    data=BUCHWERT_BERICHT.einsetzen(data,row.get('isin'))
    # Substanzwert einer Beteiligungsholding (substanzwert_bericht_v1, seit 27.12.2026, P84): bisher nur Porsche SE.
    data=SUBSTANZWERT_BERICHT.einsetzen(data,row.get('isin'))
+   # Käufe und Verkäufe laut SEC (umbau_nach_abschluss_v1, seit 27.12.2026, P81): hier nur der bisherige Block, neu gesetzt am Laufende.
+   data=UMBAU_MELDUNG.einsetzen(data,row,{},(old or {}).get('umbau_meldung'))
    # ROIC-Quartals-EPS als Rohblock für genau eine Quartalslücke (roic_quartal_v1, seit 20.12.2026, P41); die App entscheidet.
    data=ROIC_QUARTALE.einsetzen({**data,'quartal_roic':(old or {}).get('quartal_roic')},row.get('isin'),ROIC_QUARTALE.roic_aufloesen,ROIC_QUARTALE.roic_abrufen)
    # ROIC-Quartals-GuV (Umsatz, EBIT, Gewinn, Aktienzahl) für die eigene Schätzung (roic_quartal_guv_v1, seit 22.12.2026, P28).

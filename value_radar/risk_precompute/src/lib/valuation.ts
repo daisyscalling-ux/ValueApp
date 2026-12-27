@@ -277,7 +277,8 @@ export function dataCyclical(fund: Fund): boolean {
 // 27.12.2026: bewertung_09_01_2027 (gewinn_stammaktionaere_v1: Buchwert-Methode der Finanzwerte ohne Vorzugs- und Nachranganteil, P82).
 // 27.12.2026: bewertung_10_01_2027 (alle_gattungen_v2: Aktienzahl aller Gattungen ab 5 % Abstand, belegt durch Stichtag, Jahresschnitt oder Quartal, P80).
 // 27.12.2026: bewertung_11_01_2027 (substanzwert_bericht_v1: Beteiligungsholding mit gemeldetem Substanzwert statt EV/EBITDA, Ertragswert und Buchwert, P84).
-export const FV_REGELN_VERSION = "bewertung_11_01_2027";
+// 27.12.2026: bewertung_12_01_2027 (umbau_nach_abschluss_v1: Fair Value offen nach großem Kauf oder Verkauf mit anderem Umsatzwachstum, P81).
+export const FV_REGELN_VERSION = "bewertung_12_01_2027";
 export const ZYKLUS_MITTE_METHODE = "zyklus_mitte_v1", ZYKLUS_REIHE_METHODE = "zyklus_jahresreihe_v1";
 /** Höchstens so viele Jahre im Schnitt, mindestens ZM_MIN_JAHRE; jüngstes Jahr höchstens ZM_MAX_ALTER Jahre alt. */
 export const ZM_JAHRE = 5, ZM_MIN_JAHRE = 4, ZM_MAX_ALTER = 2;

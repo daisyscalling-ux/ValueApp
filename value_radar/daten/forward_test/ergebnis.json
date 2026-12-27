@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "fv_vs_target_forward_v2",
- "ausgewertet": "2026-12-26T23:24:03+00:00",
+ "ausgewertet": "2026-12-27T00:20:52+00:00",
  "regeln": {
   "min_abstand": 0.05,
   "unentschieden": 0.02,
@@ -18,7 +18,7 @@
    1.0
   ]
  },
- "staende": 42,
+ "staende": 43,
  "methoden": {
   "469a605c6977": {
    "scanner_method": "ts-evaluate-v1",
@@ -124,6 +124,15 @@
    "terminal_growth": "ja",
    "risk_free": "ja",
    "roic_history": "ja"
+  },
+  "96f5812c3400": {
+   "fv_regeln": "bewertung_07_01_2027",
+   "scanner_method": "ts-evaluate-v1",
+   "value_inputs": "value_inputs_v1",
+   "eps_basis": "ja",
+   "terminal_growth": "ja",
+   "risk_free": "ja",
+   "roic_history": "ja"
   }
  },
  "ergebnisse": [
@@ -131,33 +140,33 @@
    "kohorte": "aktuell_vor_29_11_2026",
    "gemischt": null,
    "zeitraum": "1M",
-   "n": 1344,
-   "titel": 367,
-   "fair_value_recht": 384,
-   "ziel_12m_recht": 677,
-   "unentschieden": 283,
-   "anteil_fair_value": 0.362,
-   "median_marktbereinigt_pct": 1.87,
+   "n": 1590,
+   "titel": 375,
+   "fair_value_recht": 445,
+   "ziel_12m_recht": 814,
+   "unentschieden": 331,
+   "anteil_fair_value": 0.353,
+   "median_marktbereinigt_pct": 1.96,
    "nach_oben_zeigte": {
     "fair_value": {
-     "stieg": 8,
-     "fiel": 28
+     "stieg": 10,
+     "fiel": 34
     },
     "ziel_12m": {
-     "stieg": 649,
-     "fiel": 376
+     "stieg": 780,
+     "fiel": 435
     }
    },
    "nach_methode": {
     "3dfe30828883": {
-     "fair_value": 384,
-     "ziel_12m": 677,
-     "unentschieden": 283
+     "fair_value": 445,
+     "ziel_12m": 814,
+     "unentschieden": 331
     }
    },
    "offen": {
     "ISIN verschieden": 1,
-    "kein spaeterer Kurs": 3,
+    "kein spaeterer Kurs": 4,
     "Kein Schlusskurs": 65
    }
   },
@@ -200,19 +209,17 @@
    }
   }
  ],
- "ohne_passenden_spaeteren_stand": {
-  "aktuell_vor_29_11_2026 1M": 670
- },
+ "ohne_passenden_spaeteren_stand": {},
  "gleichlaeufig_ergebnisse": [
   {
    "kohorte": "aktuell_vor_29_11_2026",
    "gemischt": null,
    "zeitraum": "1M",
-   "n": 2208,
-   "titel": 611,
-   "recht": 991,
-   "falsch": 661,
-   "unentschieden": 556,
+   "n": 2627,
+   "titel": 631,
+   "recht": 1180,
+   "falsch": 786,
+   "unentschieden": 661,
    "anteil_recht": 0.6,
    "median_marktbereinigt_pct": {
     "beide_oben": 1.03,
@@ -221,25 +228,25 @@
    "abstand_oben_unten_pp": 2.61,
    "nach_richtung": {
     "beide_oben": {
-     "recht": 820,
-     "falsch": 571,
-     "unentschieden": 446
+     "recht": 970,
+     "falsch": 674,
+     "unentschieden": 525
     },
     "beide_unten": {
-     "recht": 171,
-     "falsch": 90,
-     "unentschieden": 110
+     "recht": 210,
+     "falsch": 112,
+     "unentschieden": 136
     }
    },
    "nach_methode": {
     "7bffdf72338e": {
-     "recht": 991,
-     "falsch": 661,
-     "unentschieden": 556
+     "recht": 1180,
+     "falsch": 786,
+     "unentschieden": 661
     }
    },
    "offen": {
-    "kein spaeterer Kurs": 15,
+    "kein spaeterer Kurs": 19,
     "Kein Schlusskurs": 238
    }
   }

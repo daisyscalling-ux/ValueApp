@@ -260,6 +260,29 @@ export function buchwertBericht(a:Row|null|undefined,now=Date.now()):{wert:Row|n
   &&Math.abs(ge-f.net_income)<=.02*Math.max(Math.abs(ge),Math.abs(f.net_income))&&gs<=ge&&ek<=f.equity*1.001&&Math.abs(ek/bw/f.weighted_shares-1)<=.1;
  return ok?{wert:b,offen:null}:{wert:null,offen:'Kennzeichnung ungültig oder Prüfung abgelaufen'};
 }
+/** Substanzwert je Aktie aus dem Bericht (substanzwert_bericht_v1, seit 27.12.2026, P84, Entscheidung des Nutzers für Porsche SE): Bei
+ *  einer reinen Beteiligungsholding ist das EBITDA das anteilige Ergebnis der Beteiligungen samt Zu- und Abschreibungen, kein
+ *  Betriebsergebnis. Gemeldeter Net Asset Value = Marktwert der Beteiligungen − Nettoschulden, je Aktie aller Gattungen. Beim Lesen
+ *  erneut geprüft: ISIN der Datei, Quelle, Prüfsumme, Frist, Alter, Rechnung (0,1 %), Aktienzahl (2 %), Währung. Vorhandener, aber
+ *  ungültiger oder offener Eintrag → Fair Value offen; die operativen Methoden sind hier bekannt falsch und kehren nicht zurück. */
+export const SUBSTANZWERT_METHODE='substanzwert_bericht_v1',SUBSTANZWERT_MAX_TAGE=200;
+export function substanzwertBericht(s:Row|null|undefined,waehrung:unknown,now=Date.now(),isin:unknown=null):Row|null{
+ const b=s?.substanzwert_bericht;
+ if(!b||typeof b!=='object')return null;
+ const offen=(grund:string):Row=>({methode:SUBSTANZWERT_METHODE,je_aktie:null,marktwert_je_aktie:null,schulden_je_aktie:null,stichtag:null,quelle:null,geprueft:null,grund});
+ if(b.method===SUBSTANZWERT_METHODE&&b.status==='offen')return offen(String(b.grund??'nicht belegt'));
+ const st=Date.parse(String(b.stichtag??'')),rv=Date.parse(String(b.reviewed_on??'')),ab=Date.parse(String(b.review_expires??''));
+ const nav=b.substanzwert,mw=b.marktwert_beteiligungen,ns=b.nettoschulden,n=b.aktienzahl,m=s?.market?.fields?.implied_shares_out;
+ if(b.method!==SUBSTANZWERT_METHODE||b.status!=='geprueft'||!String(b.source_url??'').startsWith('https://')||!/^[0-9a-f]{64}$/.test(String(b.sha256??''))
+  ||![st,rv,ab].every(Number.isFinite)||rv>now||now>=ab+DAY||st>rv||![nav,mw,ns,n].every(finite)||!(nav>0&&mw>0&&n>0))return offen('Kennzeichnung ungültig oder Prüfung abgelaufen');
+ if(now-st>SUBSTANZWERT_MAX_TAGE*DAY)return offen(`gemeldeter Substanzwert älter als ${SUBSTANZWERT_MAX_TAGE} Tage`);
+ if(typeof b.isin!=='string'||typeof isin==='string'&&isin&&isin!==b.isin)return offen('ISIN abweichend');
+ if(Math.abs(mw-ns-nav)>.001*nav)return offen('Marktwert minus Nettoschulden ergibt nicht den Substanzwert');
+ if(!finite(m)||Math.abs(n/m-1)>.02)return offen('Aktienzahl aller Gattungen fehlt oder weicht ab');
+ const k=unitRate(b.waehrung,waehrung);
+ if(k===null)return offen('Währung abweichend');
+ return {methode:SUBSTANZWERT_METHODE,je_aktie:nav/n*k,marktwert_je_aktie:mw/n*k,schulden_je_aktie:ns/n*k,stichtag:b.stichtag,quelle:b.source_url,geprueft:b.reviewed_on,grund:String(b.grund??'')};
+}
 export const SPLIT_EPS_OFFEN_METHODE='split_eps_offen_v1',SPLIT_BASIS_METHODEN=['split_basis_v1','split_basis_klein_v1'];
 export function splitEpsOffen(s:Row|null|undefined):string|null{
  const b=s?.annual?.split_basis;
@@ -309,6 +332,8 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  const s=raw.fundamental_supplement;
  f.data_sources=[];
  if(!s||s.schema!==1||s.symbol!==raw.resolved_symbol){f.supplement_status=raw.supplement_status??'Keine datierte Ersatzquelle verfügbar';return;}
+ // Vor der Altersprüfung der Datei: Der Substanzwert hat eigene Fristen, und ohne ihn kämen die falschen Methoden zurück.
+ const substanz=substanzwertBericht(s,f.currency,now,f.isin);if(substanz)f.substanzwert=substanz;else delete f.substanzwert;
  if(!age(s.retrieved_at,now,7*DAY)){f.supplement_status='Ersatzdaten veraltet oder ungültig datiert';return;}
  f.supplement_status=[raw.supplement_status,...(s.issues??[])].filter(Boolean).join(' · ')||'Datierte Ersatzquelle verfügbar';
  // split_eps_offen_v1: offenes EPS der Split-Prüfung auch gegen Anbieterwerte, bevor ein Jahresblock übernommen wird.

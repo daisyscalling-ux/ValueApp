@@ -50,7 +50,7 @@ KATEGORIEN = {'value': 'Bewertung', 'quality': 'Qualität', 'momentum': 'Momentu
 ZIEL_TEILE = {'fundamental': 'fundamentaler Teil', 'analyst': 'Analystenteil', 'momentum': 'Momentumteil'}
 DATEN_REL = 0.05              # Gewinn je Aktie, Buchwert je Aktie, Aktienzahl
 NAMEN = {'dcf': 'DCF', 'justified_pe': 'begründetes KGV', 'ev_ebitda': 'EV/EBITDA', 'analyst': 'Analystenziel', 'pb': 'Kurs/Buchwert',
-         'epv': 'Ertragskraft', 'fwd_pe': 'Forward-KGV', 'fwd_composite': 'Forward-Mix', 'hist_pe': 'historisches KGV', 'fallback': 'Ersatzwert'}
+         'epv': 'Ertragskraft', 'fwd_pe': 'Forward-KGV', 'fwd_composite': 'Forward-Mix', 'hist_pe': 'historisches KGV', 'nav': 'Substanzwert laut Bericht', 'fallback': 'Ersatzwert'}
 UTC = dt.timezone.utc
 SCHUTZ_ANTEIL_DIFF = 0.10     # Anteil der Ausnahme korrektur_schutz_kbv_ausfall (0–1)
 

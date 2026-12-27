@@ -31,7 +31,7 @@
   {
    "app": "src/lib/currency.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/currency.ts",
-   "sha256": "e2380d714fafaed2d798a83b22b4a6e27b18604dc36bce8a5c666cadd7c9eea6"
+   "sha256": "1b6dcd1e87424e842cd54ec8857bd8bfc5d67281dd15d57d6c90938cd7e49636"
   },
   {
    "app": "src/lib/depositary.ts",
@@ -76,7 +76,7 @@
   {
    "app": "src/lib/fundamental-supplement.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/fundamental-supplement.ts",
-   "sha256": "e703fed866d17516967c14372a85a57180deb5a4ad5be0b5bd47bb1f4a064fa6"
+   "sha256": "8885968af462df18ee3f9663dd9ddef8db880c2c8ff6d92b61734ecf9665b95c"
   },
   {
    "app": "src/lib/intl-bank.ts",
@@ -166,7 +166,7 @@
   {
    "app": "src/lib/scanner-evaluation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/scanner-evaluation.ts",
-   "sha256": "31cf862ea499fff00fc6235f6253e805fd565cde2473a63f19f5b61e06419c5e"
+   "sha256": "791fc6fa5f8266600949c5baf26d2ba872e940c32f8ea915df62d974928183fa"
   },
   {
    "app": "src/lib/scanner-stand.ts",
@@ -211,7 +211,7 @@
   {
    "app": "src/lib/valuation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/valuation.ts",
-   "sha256": "43f50c584d03e25ec6dedfef393ac5080c353c789e600db7d9002278a202a78f"
+   "sha256": "d4a18fe7cf4ec64ec41441af59db176c5a4e59987b439934a98ed02b0c3f4906"
   },
   {
    "app": "src/lib/value-inputs.ts",

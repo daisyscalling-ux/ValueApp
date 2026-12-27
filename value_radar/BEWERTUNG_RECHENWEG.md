@@ -3674,3 +3674,44 @@ Urteile: NIBE von „beobachten“ auf „meiden“, ISS durch die Rangfolge von
 - Kursunterschiede zwischen den Gattungen gehen nicht ein.
 - Risikoscore: Bei Spezialfinanzierern rechnet die Verschuldung mit Buchwert je Aktie × Aktienzahl, jetzt mit allen Aktien. Überschlagen aus den Eingaben ändert sich nur diese eine Kennzahl bei Balder (40 → 36 Punkte) und ICG (65 → 61).
 - Porsche SE bleibt mit 56,16 € fraglich, die Verlässlichkeit steigt sogar auf „hoch“: Das EBITDA der Holding besteht vor allem aus dem VW-Anteil. Das EPS 8,65 bleibt verworfen; freigegeben ändert es den Fair Value nicht (gemessen).
+
+## Beteiligungsholding mit gemeldetem Substanzwert (27.12.2026, P84, `substanzwert_bericht_v1`)
+
+**Anlass:** Das EBITDA der Porsche SE ist das anteilige Ergebnis von Volkswagen und Porsche AG samt Zu- und Abschreibungen, kein eigenes Geschäft: operative Marge 98 %, Geldzufluss 26 % des EBITDA. EV/EBITDA und Ertragswert ergaben 54,8 und 72,0 €, der Fair Value 56,16 € bei Verlässlichkeit „hoch“.
+
+**Messung:** 1.333 Titel mit ROIC-Abschluss. Das Muster (operative Marge über 60 %, wenig Geldzufluss oder hohe unbare Erträge) zeigen Porsche SE, Balder und Merlin. Die beiden Immobilienfirmen rechnen über Buchwert und KGV und sind nicht betroffen. ROIC füllt das Feld für Beteiligungsergebnisse nie; der Anteil ist aus der Gewinnrechnung abgeleitet.
+
+**Entscheidung des Nutzers:** Substanzwert (Net Asset Value) laut Bericht nutzen.
+
+| Regel | Wert |
+|---|---|
+| Substanzwert je Aktie | (Marktwert der Beteiligungen − Nettoschulden) ÷ Aktien aller Gattungen, alles laut Bericht |
+| Gewicht | 0,85, das Gewicht aller ersetzten Methoden; Analystenziel wie bisher 0,15 |
+| Entfallen | EV/EBITDA, Ertragswert, Buchwert und alle übrigen eigenen Methoden |
+| Höchstalter des Stichtags | 200 Tage |
+| Aktienzahl | höchstens 2 % Abstand zur Gesamtzahl der Quelle |
+| Rechnung im Bericht | auf 0,1 % nachvollziehbar |
+| Kein gültiger Eintrag | Fair Value offen mit Grund, kein Rückfall auf die operativen Methoden |
+| Szenarien | Marktwert der Beteiligungen ±20 %, Schulden gleich |
+
+Der Buchwert (123,48 € je Aktie) enthält dieselben Beteiligungen zum höheren Nutzungswert und zählt deshalb nicht. Die Buchwert-Methode war schon vorher offen, weil die Nettomarge 2024 außerhalb von ±100 % liegt. Die Grenzen sind gesetzt, nicht kalibriert. Die Einträge stehen in `fundamental_export/substanzwert_bericht.json`; Pipeline und App prüfen getrennt.
+
+**Quelle:** Mitteilung zum 3. Quartal 2026 der Porsche SE, Stichtag 30.09.2026: 17.543 − 5.103 = 12.440 Mio. €, geteilt durch 306,25 Mio. Aktien sind 40,62 €. Der Halbjahresbericht (12.507 Mio. €, 40,84 €) ist damit überholt.
+
+**Probelauf** (Eingaben vom 27.12., 03:21 UTC, gegen den Stand mit P80): 1 von 1.342 Titeln ändert sich.
+
+| Porsche SE | vorher | nachher |
+|---|---|---|
+| Fair Value | 56,16 | 39,49 |
+| Einstieg | 42,12 | 29,62 |
+| 12M-Ziel | 33,55 | 30,62 |
+| Verlässlichkeit | hoch | niedrig |
+
+Das Urteil bleibt „meiden“. „Niedrig“ folgt aus `fv_eigene_methoden_v1`: Es zählt nur eine eigene Methode.
+
+**Verzerrung:** Holdings notieren meist unter ihrem Substanzwert; Porsche SE nannte zum 31.12.2025 einen Abschlag von 31 %. Ein Abschlag ist nicht eingerechnet, weil er gesetzt wäre. Der Fair Value kann deshalb zu gut aussehen; die App nennt das im Hinweis.
+
+**Grenzen:**
+- Der Wert folgt den Kursen von VW und Porsche AG erst mit dem nächsten Bericht. Der Eintrag muss vierteljährlich erneuert werden und läuft am 18.04.2027 ab.
+- KGV, EV/EBITDA, Schuldenquote, Risikoscore und Teilscores der Porsche SE rechnen weiter mit dem gemeldeten Ergebnis. Ihr EV/EBITDA zählt auch weiter in der Vergleichsgruppe der Autohersteller.
+- 49 Titel haben mindestens 40 % des Gewinns außerhalb des EBITDA, 24 davon mit EV/EBITDA, DCF oder Ertragswert. Ein systematischer Nachteil ist nicht messbar (Fair Value zu Kurs im Median 0,97 gegen 0,86 bei allen). Bolloré (2,57 bei Kurs 4,03) ist noch einzeln zu prüfen.

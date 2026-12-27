@@ -3617,3 +3617,25 @@ Der Buchwert je Aktie, das Eigenkapital und der Gewinn stehen im Bericht. Die Ak
 **Probelauf** (Eingaben vom 26.12., 05:29 UTC): Methode Buchwert 12,79 → 8,64 £, Fair Value 9,64 → 8,21 £, Score 44 → 46, 12-Monats-Ziel 6,88 → 6,61 £, Urteil unverändert „meiden“. Kein anderer Titel ändert sich.
 
 **Grenzen:** Der neue Eintrag muss nach jedem Jahresbericht (Mai) von Hand geprüft werden. Nachranganleihen und Vorzugsaktien stecken auch bei anderen Banken im Yahoo-Eigenkapital; die Anzahl ist nicht gemessen. In der Buchwert-Methode kürzt sich das Eigenkapital heraus, solange das Ziel-KBV nicht an einer Grenze liegt; das angezeigte KBV ist dort aber zu niedrig.
+
+## Finanzwerte: Gewinn der Stammaktionäre (27.12.2026, P82, `gewinn_stammaktionaere_v1`)
+
+**Anlass:** Der Jahresgewinn der Quellen enthält Dividenden auf Vorzugsaktien und Zinsen auf Nachranganleihen. Sie stehen den Stammaktionären nicht zu; das EPS zieht sie bereits ab. Die Buchwert-Methode (`kbv_finanz_v1`) rechnete mit dem ganzen Gewinn und lag zu hoch. **Entscheidung des Nutzers:** nur noch der Gewinn der Stammaktionäre.
+
+| Regel | Wert |
+|---|---|
+| Anteil | verwässertes EPS × verwässerte Aktien ÷ Jahresgewinn, alles aus demselben Abschluss |
+| Wirkt auf | Ziel-KBV der Buchwert-Methode und Gegenprüfung „Ertragskraft gegen Buchwert“, nur im Finanzmodell |
+| Mindestlücke | 1 %, und größer als die Rundung des EPS |
+| Obergrenze | 20 %; darüber keine Kürzung, mit Grund (höchste Bank 13,9 %) |
+| Ohne EPS, Aktienzahl oder bei Verlust | keine Kürzung |
+
+Beide Grenzen sind gesetzt, nicht kalibriert.
+
+**Messung** (107 Banken und Börsenfirmen ohne Investec): 45 mit einer Lücke über 1 %, 41 davon auch über die Kapitalquoten bestätigt (Tier 1 minus CET1). 24 weitere zeigen solche Anleihen nur in den Quoten (z. B. BNP Paribas, ING, Intesa); dort bleibt die Rechnung unverändert. Die Regel gilt auch für Versicherer und Leasingfirmen im Finanzmodell.
+
+**Probelauf** (Eingaben vom 27.12., 03:21 UTC, gegen main ohne die Änderung): 52 Fair Values ändern sich, im Mittel −1,7 %, bei 25 mindestens −2 %. Am stärksten: Barclays −4,8 %, Société Générale und NN Group −4,7 %, Deutsche Bank −4,6 %, ABN AMRO −4,4 %. Kein Urteil und kein Score wechselt, kein Titel ändert sich indirekt. Darin steckt Investec (−4,1 %) noch ohne den Beleg aus dem Geschäftsbericht; mit Beleg greift diese Regel dort nicht.
+
+**Verzerrung:** Die Regel senkt nur, nie erhöht sie. Die 24 Titel ohne belegte Lücke könnten dadurch im Vergleich leicht zu gut aussehen.
+
+**Grenzen:** Angezeigte Eigenkapitalrendite, KBV und das faire KGV rechnen weiter mit dem ganzen Gewinn beziehungsweise Eigenkapital. Aviva (Lücke 26 %) bleibt ungekürzt, die Ursache ist nicht geklärt. Die Lücke kann auch andere Gründe haben, etwa aufgegebene Geschäfte oder mehrere Gewinnklassen.

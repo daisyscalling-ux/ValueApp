@@ -272,7 +272,8 @@ export function dataCyclical(fund: Fund): boolean {
 // 26.12.2026: bewertung_06_01_2027 (yahoo_abschluss_bestaetigt_v1 erweitert: 42 gehaltene Abschlüsse gelten wieder, P79).
 // 26.12.2026: bewertung_07_01_2027 (neue_aktien_nach_abschluss_v1: Fair Value offen bei neuer Aktienzahl nach dem Stichtag, P79).
 // 26.12.2026: bewertung_08_01_2027 (buchwert_geschaeftsbericht_v1: Investec mit Buchwert laut Bericht, P79).
-export const FV_REGELN_VERSION = "bewertung_08_01_2027";
+// 27.12.2026: bewertung_09_01_2027 (gewinn_stammaktionaere_v1: Buchwert-Methode der Finanzwerte ohne Vorzugs- und Nachranganteil, P82).
+export const FV_REGELN_VERSION = "bewertung_09_01_2027";
 export const ZYKLUS_MITTE_METHODE = "zyklus_mitte_v1", ZYKLUS_REIHE_METHODE = "zyklus_jahresreihe_v1";
 /** Höchstens so viele Jahre im Schnitt, mindestens ZM_MIN_JAHRE; jüngstes Jahr höchstens ZM_MAX_ALTER Jahre alt. */
 export const ZM_JAHRE = 5, ZM_MIN_JAHRE = 4, ZM_MAX_ALTER = 2;
@@ -1146,7 +1147,14 @@ export function ekKostenKbv(fund: Fund): number {
  *  Ohne prüfbare ROE offen, kein Rückfall auf 1,3. Ein Durchschnitt mehrerer Jahre wie bei den Zyklikern half hier nicht
  *  (Abstand 0,41 → 0,43; Nettomargen über 100 %, weil der Umsatz bei Banken uneinheitlich definiert ist). */
 export const KBV_FINANZ_METHOD = "kbv_finanz_v1", KBV_FINANZ_MIN = 0.5, KBV_FINANZ_MAX = 3.0;
-export type KbvFinanz = { methode: typeof KBV_FINANZ_METHOD; kbv: number | null; roe: number | null; ek_kosten: number | null; grund: string | null; ausgenommen: boolean ; immobilien_nav?: typeof KBV_IMMOBILIEN_NAV_METHOD };
+export type KbvFinanz = { methode: typeof KBV_FINANZ_METHOD; kbv: number | null; roe: number | null; ek_kosten: number | null; grund: string | null; ausgenommen: boolean ; immobilien_nav?: typeof KBV_IMMOBILIEN_NAV_METHOD;
+  /** Gewinnanteil der Stammaktionäre (gewinn_stammaktionaere_v1, seit 27.12.2026, P82); die roe ist dann bereits gekürzt. */
+  stammanteil?: { method: string; anteil: number; grund: string | null } };
+/** Eigenkapitalrendite auf den Gewinn der Stammaktionäre; ohne belegte Lücke die berichtete. */
+export function roeStamm(fund: Fund): number | null | undefined {
+  const s = (fund as Record<string, any>).gewinn_stammanteil, r = fund.roe;
+  return typeof r === "number" && s && typeof s.anteil === "number" && s.anteil > 0 && s.anteil <= 1 ? r * s.anteil : r;
+}
 /** Ausgenommene Branchen (Entscheidungen des Nutzers 13.12.2026): bisheriges Sektor-KBV, gekennzeichnet mit Grund.
  *  Immobilienwerte: ROE ÷ Kosten erklärt ihr Markt-KBV kaum (Rangkorrelation 0,28; Banken 0,62, Versicherer 0,57), die ROE ist
  *  durch Abschreibungen und Neubewertungen verzerrt, FFO fehlt.
@@ -1182,13 +1190,14 @@ export function kbvFinanz(fund: Fund): KbvFinanz {
       return offen(land ? `Immobilienwert: Bilanzierung im Land ${land} nicht belegt (Zeitwert oder Anschaffungskosten), Buchwert-Methode offen` : "Immobilienwert: Land fehlt, Bilanzierung nicht belegt, Buchwert-Methode offen");
   }
   if (ausnahme) return offen(`bisheriges Sektor-KBV (${ausnahme})`, true);
-  const roe = fund.roe;
+  const roe = roeStamm(fund), sa = (fund as Record<string, any>).gewinn_stammanteil;
   if (typeof roe !== "number" || !Number.isFinite(roe)) return offen("Eigenkapitalrendite fehlt");
   if (Math.abs(roe) > 1) return offen(`Eigenkapitalrendite ${Math.round(roe * 100)} % außerhalb von ±100 %`);
   const coe = ekKostenKbv(fund), r3 = (x: number) => Math.round(x * 1000) / 1000;
   const roh = roe / coe, kbv = Math.max(KBV_FINANZ_MIN, Math.min(KBV_FINANZ_MAX, roh));
   return { methode: KBV_FINANZ_METHOD, kbv: r3(kbv), roe: r3(roe), ek_kosten: r3(coe),
-    grund: roh < KBV_FINANZ_MIN ? "unter Mindest-KBV begrenzt" : roh > KBV_FINANZ_MAX ? "über Höchst-KBV begrenzt" : null, ausgenommen: false };
+    grund: roh < KBV_FINANZ_MIN ? "unter Mindest-KBV begrenzt" : roh > KBV_FINANZ_MAX ? "über Höchst-KBV begrenzt" : null, ausgenommen: false,
+    ...(sa ? { stammanteil: { method: sa.method, anteil: r3(sa.anteil), grund: sa.grund ?? null } } : {}) };
 }
 
 export function kbvZyklus(fund: Fund, heute = new Date()): KbvZyklus {

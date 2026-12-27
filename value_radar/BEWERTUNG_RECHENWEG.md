@@ -3768,3 +3768,25 @@ Alle zehn stehen danach auf „Daten prüfen“. Acht weitere Titel waren schon 
 - Der erste Abschluss nach dem Umbau enthält die neue Firma oft nur für einige Monate (Charter: gut vier). Der Fair Value kehrt dann zurück, obwohl Gewinn und EBITDA noch zu niedrig sein können.
 - Ohne Prognose und ohne gemeldetes Quartal ist der Umbau nicht prüfbar, der Fair Value bleibt.
 - Risikoscore, KGV und Teilscores rechnen weiter mit dem gemeldeten Abschluss.
+
+## Marktdaten gelten 7 statt 4 Tage (27.12.2026, P86, `marktdaten_frist_v2`)
+
+**Fehler im eigenen Code:** Kurs, Aktienzahl, 52-Wochen-Band, Analystenziel, Analystenzahl und Beta der Ergänzungsdatei galten nur 4 Kalendertage ab Kurszeit. Viele Börsen hatten den letzten Kurs vor Weihnachten am 23.12. gegen 16:30 Uhr UTC. Der Precompute vom 27.12. rechnete um 18:39 Uhr, die Daten von 317 Titeln waren abgelaufen. Ohne Hinweis galten dann die älteren ROIC-Werte, etwa die Aktienzahl des letzten Jahresabschlusses.
+
+**Entscheidung des Nutzers (27.12.2026):** 7 Tage, wie beim letzten Kurs im Arbeitsstandard. Ersetzt die 4 Tage vom 21.11.2026. Läuft die Frist ab, nennt der Status der Datenquellen Datum und fehlende Werte.
+
+**Probelauf** (Eingaben und Uhrzeit des Laufs vom 27.12., gegen dessen Ergebnis): 149 von 1.342 Fair Values ändern sich, 85 steigen. 8 Urteile wechseln: Adidas, Alpha Bank, Castellum, Orkla und PZU von „meiden“ auf „beobachten“, Genmab von „Daten prüfen“ auf „beobachten“, Telecom Italia von „Daten prüfen“ auf „meiden“, PPC von „meiden“ auf „Daten prüfen“.
+
+| Titel | Lauf 27.12. | mit 7 Tagen |
+|---|---|---|
+| Lundbergs | 611,58 | 746,32 |
+| Castellum | 153,20 | 178,14 |
+| Trelleborg | 299,68 | 339,02 |
+| Var Energi | 98,79 | 90,82 |
+| PPC | 37,74 | offen (587 statt 349 Mio. Aktien) |
+
+**Verzerrung:** Die Aktienzahl des Jahresabschlusses wirkt in beide Richtungen: Nach Rückkäufen ist sie zu hoch, nach Kapitalerhöhungen zu niedrig, der Fair Value also zu hoch.
+
+**Grenzen:**
+- Nach einer Kapitalerhöhung oder einem neuen Kursziel kann der alte Wert bis zu 3 Tage länger gelten als bisher.
+- Schließt eine Börse länger als 7 Tage oder fällt der Abruf so lange aus, gelten wieder die ROIC-Werte, dann mit Hinweis im Status.

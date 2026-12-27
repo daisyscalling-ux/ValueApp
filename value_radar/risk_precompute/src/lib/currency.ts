@@ -25,6 +25,7 @@ export function fundInEur(input:Row,quote:EurRate|null,now=Date.now()):Row {
  if(Array.isArray(fund.jahresreihe))fund.jahresreihe=fund.jahresreihe.map((r:Row)=>r.waehrung===from?{...r,umsatz:scale(r.umsatz),ebitda:scale(r.ebitda),fcf:scale(r.fcf),waehrung:'EUR'}:r);
  if(Array.isArray(fund.phase_history))fund.phase_history=fund.phase_history.map((r:Row)=>({...r,revenue:scale(r.revenue),netIncome:scale(r.netIncome),discontinued:scale(r.discontinued)}));
  if(fund.capital_return_period?.currency===from){const p={...fund.capital_return_period,currency:'EUR'};for(const k of ['fcf','dividends','buybacks'])p[k]=scale(p[k]);fund.capital_return_period=p;}
+ if(fund.substanzwert){const w={...fund.substanzwert};for(const k of ['je_aktie','marktwert_je_aktie','schulden_je_aktie'])w[k]=scale(w[k]);fund.substanzwert=w;}
  fund.currency='EUR';fund._native_currency=from;fund._fx=rate;fund._fx_live=true;
  fund.data_sources=[...(input.data_sources??[]),{source:quote.source,observed_at:quote.observed_at,retrieved_at:new Date(now).toISOString(),basis:`Anzeigeumrechnung ${from} → EUR, Faktor ${rate}`}];
  return fund;

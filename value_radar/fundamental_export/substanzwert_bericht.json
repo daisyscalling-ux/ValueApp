@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "method": "substanzwert_bericht_v1",
+  "regel": "Nur für reine Beteiligungsholdings, deren EBITDA das Ergebnis der Beteiligungen enthält. Alle Zahlen aus dem Bericht, mit Quell-URL, SHA-256 und Fundstelle. Mit jedem Bericht (Porsche SE: vierteljährlich) erneuern; ohne gültigen Eintrag bleibt der Fair Value offen.",
+  "eintraege": [
+    {
+      "method": "substanzwert_bericht_v1",
+      "listing_symbol": "XETR:PAH3",
+      "isin": "DE000PAH0038",
+      "name": "Porsche Automobil Holding SE",
+      "stichtag": "2026-09-30",
+      "waehrung": "EUR",
+      "substanzwert": 12440000000.0,
+      "marktwert_beteiligungen": 17543000000.0,
+      "nettoschulden": 5103000000.0,
+      "aktienzahl": 306250000.0,
+      "grund": "Reine Beteiligungsholding: Das operative Ergebnis ist das anteilige Ergebnis von Volkswagen und Porsche AG samt Zu- und Abschreibungen",
+      "source_url": "https://www.porsche-se.com/fileadmin/downloads/investorrelations/mandatorypublications/interimreport-26/PSE2026_Q3_Deutsch_web.pdf",
+      "sha256": "1530db577b7533d4dac1ffce5092416be3eb143a163595dd61739b9aa043481a",
+      "seite": "Glossar, Tabelle Net Asset Value",
+      "beleg": "Marktkapitalisierung Volkswagen 11.304, abgeleitete Marktkapitalisierung Porsche AG 5.570, Portfoliobeteiligungen 211 + 448 + 10; Marktwert Kern- und Portfoliobeteiligungen 17.543; abzgl. Konzern-Nettoverschuldung 5.103; Net Asset Value 12.440 (Mio. EUR, 30. Sep. 2026)",
+      "aktien_quelle": "https://www.porsche-se.com/fileadmin/downloads/investorrelations/mandatorypublications/annualreport-25/PSE-GB_Deutsch_2025_.pdf",
+      "aktien_sha256": "e9fb5339be35767e830a836cde0ff06af5107ed704647c26cd4fa0445f59efc8",
+      "aktien_beleg": "Je 153.125.000 Stamm- und Vorzugsaktien",
+      "reviewed_on": "2026-12-27",
+      "review_expires": "2027-04-18"
+    }
+  ]
+}

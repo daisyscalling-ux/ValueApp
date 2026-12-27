@@ -26,6 +26,8 @@ export interface Fund {
   phase_history?: PhaseYear[];
   /** EBITDA offen wegen Abschreibung auf eine aufgegebene Sparte (ebitda_sparte_v1, fundamental-supplement.ts). */
   ebitda_offen?: { methode: string; grund: string; [k: string]: unknown };
+  /** Gemeldeter Substanzwert je Aktie einer Beteiligungsholding (substanzwert_bericht_v1, fundamental-supplement.ts, P84). */
+  substanzwert?: Substanzwert | null;
   capital_return_period?: CapitalPeriod;
   pe_history?: PeObservation[];
   dividend_yield?: number | null;
@@ -274,7 +276,8 @@ export function dataCyclical(fund: Fund): boolean {
 // 26.12.2026: bewertung_08_01_2027 (buchwert_geschaeftsbericht_v1: Investec mit Buchwert laut Bericht, P79).
 // 27.12.2026: bewertung_09_01_2027 (gewinn_stammaktionaere_v1: Buchwert-Methode der Finanzwerte ohne Vorzugs- und Nachranganteil, P82).
 // 27.12.2026: bewertung_10_01_2027 (alle_gattungen_v2: Aktienzahl aller Gattungen ab 5 % Abstand, belegt durch Stichtag, Jahresschnitt oder Quartal, P80).
-export const FV_REGELN_VERSION = "bewertung_10_01_2027";
+// 27.12.2026: bewertung_11_01_2027 (substanzwert_bericht_v1: Beteiligungsholding mit gemeldetem Substanzwert statt EV/EBITDA, Ertragswert und Buchwert, P84).
+export const FV_REGELN_VERSION = "bewertung_11_01_2027";
 export const ZYKLUS_MITTE_METHODE = "zyklus_mitte_v1", ZYKLUS_REIHE_METHODE = "zyklus_jahresreihe_v1";
 /** Höchstens so viele Jahre im Schnitt, mindestens ZM_MIN_JAHRE; jüngstes Jahr höchstens ZM_MAX_ALTER Jahre alt. */
 export const ZM_JAHRE = 5, ZM_MIN_JAHRE = 4, ZM_MAX_ALTER = 2;
@@ -964,6 +967,23 @@ export const REIT_WEIGHTS: Record<string, number> = { pb: 0.35, kurs_cashflow: 0
 export const REIT_CF_HINWEIS = "Cashflow-Näherung, kein FFO: operativer Cashflow ohne Abzug der Erhaltungsinvestitionen, ein Geschäftsjahr";
 export function istReit(fund: Fund): boolean { return (fund.industry ?? "").trim().toLowerCase() === REIT_INDUSTRIE; }
 /** Grundgewichte des Playbooks; REITs im Finanzmodell mit Kurs/Cashflow statt der KGV-Methoden. */
+/** Beteiligungsholding mit gemeldetem Substanzwert (substanzwert_bericht_v1, seit 27.12.2026, P84, Entscheidung des Nutzers, bisher
+ *  nur Porsche SE): Der Substanzwert ersetzt alle eigenen Methoden (EV/EBITDA, Ertragswert, Buchwert) und trägt ihr Gewicht 0,85.
+ *  Der Buchwert entfällt, weil er dieselben Beteiligungen enthält, aber zum höheren Nutzungswert. Kein Holding-Abschlag: Er wäre
+ *  gesetzt, nicht gemessen, und steht als Hinweis im Text. Ohne gültigen Substanzwert bleibt der Fair Value offen. */
+export type Substanzwert = { methode: string; je_aktie: number | null; marktwert_je_aktie: number | null; schulden_je_aktie: number | null;
+  stichtag: string | null; quelle: string | null; geprueft: string | null; grund: string };
+export const SUBSTANZWERT_WEIGHTS: Record<string, number> = { nav: 0.85, analyst: 0.15 };
+/** Szenario Bär/Bulle: Marktwert der Beteiligungen ∓ bewDelta, Schulden unverändert. Gesetzt wie die Bewertungsspanne, nicht kalibriert. */
+function substanzwertSzenario(s: Substanzwert, faktor: number): Substanzwert {
+  if (s.je_aktie === null || s.marktwert_je_aktie === null || s.schulden_je_aktie === null) return s;
+  const mw = s.marktwert_je_aktie * faktor;
+  return { ...s, marktwert_je_aktie: mw, je_aktie: mw - s.schulden_je_aktie };
+}
+/** Methodengewichte des Titels: Substanzwert vor Playbook und Phase. */
+function methodenGewichte(fund: Fund, preset: Playbook, phase: PhaseResult): Record<string, number> {
+  return fund.substanzwert ? { ...SUBSTANZWERT_WEIGHTS } : phaseWeights(fund, preset, basisGewichte(fund, preset), phase);
+}
 export function basisGewichte(fund: Fund, preset: Playbook): Record<string, number> {
   return preset === "financial" && istReit(fund) ? REIT_WEIGHTS : (WEIGHTS[preset] ?? WEIGHTS.quality);
 }
@@ -1345,7 +1365,7 @@ export const FAIR_VALUE_MIN_MULT = 0.3;
 export const TERMINAL_ANTEIL_WARN = 0.75;
 export const METHODEN_HERKUNFT: Record<string, string> = {
   justified_pe: "multiple", fwd_pe: "multiple", fwd_composite: "multiple",
-  hist_pe: "multiple", ev_ebitda: "multiple", kurs_cashflow: "multiple", pb: "substanz",
+  hist_pe: "multiple", ev_ebitda: "multiple", kurs_cashflow: "multiple", pb: "substanz", nav: "substanz",
   epv: "ertragskraft", dcf: "cashflow", analyst: "markt", fallback: "notbehelf",
 };
 
@@ -1381,6 +1401,8 @@ export interface FairValueResult {
   offen_grund: string | null;
   /** Zyklusmitte (zyklus_mitte_v1): nur bei Zyklikern, sonst null. */
   zyklus_mitte: ZyklusMitte | null;
+  /** Gemeldeter Substanzwert einer Beteiligungsholding (substanzwert_bericht_v1), sonst null. */
+  substanzwert: Substanzwert | null;
   /** Begründetes KBV der Zykliker (kbv_zyklus_v1), sonst null. */
   kbv_zyklus: KbvZyklus | null;
   /** Begründetes KBV der Finanzwerte (kbv_finanz_v1), sonst null. */
@@ -1486,7 +1508,7 @@ export function fvOhneKursanker(raw: Record<string, number>, weights: Record<str
 export const FV_GRUND_METHOD = "fv_verlaesslichkeit_grund_v1";
 export const METHODEN_NAMEN: Record<string, string> = {
   justified_pe: "begründetes KGV", ev_ebitda: "EV/EBITDA", dcf: "DCF", pb: "Buchwert (KBV)", epv: "Ertragswert",
-  fwd_pe: "Forward-KGV", fwd_composite: "Forward-Mischung", hist_pe: "historisches KGV", kurs_cashflow: "Kurs/Cashflow (REIT-Peers)", analyst: "Analystenziel", fallback: "Rückfall",
+  fwd_pe: "Forward-KGV", fwd_composite: "Forward-Mischung", hist_pe: "historisches KGV", kurs_cashflow: "Kurs/Cashflow (REIT-Peers)", nav: "Substanzwert laut Bericht", analyst: "Analystenziel", fallback: "Rückfall",
 };
 /** Methodenfamilien (methodenfamilien_v1, seit 13.12.2026, Entscheidung des Nutzers): Methoden auf derselben Datenbasis sind
  *  keine unabhängige Bestätigung. Forward-KGV, begründetes KGV, historisches KGV und Forward-Mischung beruhen alle auf dem
@@ -1497,10 +1519,10 @@ export const METHODEN_NAMEN: Record<string, string> = {
 export const FAMILIEN_METHODE = "methodenfamilien_v1";
 export const METHODEN_FAMILIE: Record<string, string> = {
   justified_pe: "gewinn_multiple", hist_pe: "gewinn_multiple", fwd_pe: "gewinn_multiple", fwd_composite: "gewinn_multiple",
-  ev_ebitda: "ev_multiple", dcf: "barwert", epv: "barwert", pb: "buchwert", kurs_cashflow: "cashflow_multiple",
+  ev_ebitda: "ev_multiple", dcf: "barwert", epv: "barwert", pb: "buchwert", kurs_cashflow: "cashflow_multiple", nav: "substanzwert",
 };
 export const FAMILIEN_NAMEN: Record<string, string> = {
-  gewinn_multiple: "Gewinn-Multiple", ev_multiple: "EV-Multiple", barwert: "Barwert", buchwert: "Buchwert", cashflow_multiple: "Cashflow-Multiple",
+  gewinn_multiple: "Gewinn-Multiple", ev_multiple: "EV-Multiple", barwert: "Barwert", buchwert: "Buchwert", substanzwert: "Substanzwert", cashflow_multiple: "Cashflow-Multiple",
 };
 export function methodenFamilien(keys: string[]): string[] {
   return [...new Set(keys.filter((k) => k !== "analyst" && k !== "fallback").map((k) => METHODEN_FAMILIE[k] ?? k))];
@@ -1665,7 +1687,7 @@ export function fairValue(
 ): FairValueResult {
   // Rückgang darf nie anheben (rueckgang_schutz_v1, seit 23.12.2026, P48, Entscheidung des Nutzers): Vergleich mit den Gewichten der
   // Phase, die ohne die Rückgangsregel gälte. Gilt deren Wert, stammen auch Methoden und Gewichte von dort (nachrechenbar).
-  if (phase.id === "decline" && !phase.gewichtsphase && phase.ohneRueckgang && preset !== "financial" && preset !== "cyclical") {
+  if (phase.id === "decline" && !phase.gewichtsphase && phase.ohneRueckgang && !fund.substanzwert && preset !== "financial" && preset !== "cyclical") {
     const eigen = fairValue(fund, peerFunds, preset, { ...phase, gewichtsphase: "decline" }, true);
     const ohne = fairValue(fund, peerFunds, preset, { ...phase, gewichtsphase: phase.ohneRueckgang }, true);
     const angewandt = eigen.fair_value !== null && ohne.fair_value !== null && eigen.fair_value > ohne.fair_value;
@@ -1686,10 +1708,13 @@ export function fairValue(
     kurs_cashflow: multipleKursCashflow(fund, peerFunds, preset),
     analyst: analystTarget(fund),
   };
+  // Beteiligungsholding (substanzwert_bericht_v1): nur gemeldeter Substanzwert und Analystenziel, keine operative Methode.
+  const substanz = fund.substanzwert ?? null;
+  if (substanz) { for (const k of Object.keys(methods)) if (k !== "analyst") methods[k] = null; methods.nav = substanz.je_aktie; }
   // Verkürzte Historie im Tief (zyklus_tief_historie_v1): EV/EBITDA und Ertragswert offen, Fair Value offen (unten).
-  const zmTief = zyklusMitte(fund, preset)?.tief ?? null;
+  const zmTief = substanz ? null : zyklusMitte(fund, preset)?.tief ?? null;
   if (zmTief) { methods.ev_ebitda = null; methods.epv = null; methods.fwd_composite = null; }
-  const weights = phaseWeights(fund, preset, basisGewichte(fund, preset), phase);
+  const weights = methodenGewichte(fund, preset, phase);
   const price = fund.price ?? null;
 
   // 1) verfuegbare positive Methoden im Playbook
@@ -1731,7 +1756,7 @@ export function fairValue(
   }
   // Zyklusmitte-Schutz (zyklus_mitte_v1): Fallen EV/EBITDA oder Ertragskraftwert durch die Absenkung weg, dürfen die
   // übrigen Methoden (Analystenziel, Buchwert) den Wert nicht über den ungeglätteten Fair Value heben; umgekehrt bei Anhebung.
-  const zm = zyklusMitte(fund, preset);
+  const zm = substanz ? null : zyklusMitte(fund, preset);
   if (zm?.angewandt && zm.verschiebung) {
     const ohne = fairValue({ ...fund, _zyklus_roh: true }, peerFunds, preset, phase, true).fair_value;
     zm.fv_ohne = ohne; zm.geschuetzt = false;
@@ -1741,7 +1766,7 @@ export function fairValue(
   let korrekturSchutz: KorrekturSchutz | null = null;
   // Seit 13.12.2026 auch für Finanzwerte (begründetes KBV kbv_finanz_v1, KGV mit berichteter ROE; Entscheidung des Nutzers):
   // Vergleichslauf mit Sektor-KBV und ungehebelter ROE; betroffen sind Buchwert, begründetes und Forward-KGV.
-  if ((preset === "cyclical" || preset === "financial") && !fund._korrektur_roh) {
+  if ((preset === "cyclical" || preset === "financial") && !fund._korrektur_roh && !substanz) {
     const rohFund = { ...fund, _korrektur_roh: true };
     const roh = fairValue(rohFund, peerFunds, preset, phase, true);
     const betroffen = preset === "cyclical" ? ["pb", "ev_ebitda"] : ["pb", "justified_pe", "fwd_pe"];
@@ -1805,9 +1830,12 @@ export function fairValue(
     ? `Fair Value offen: ${fund.ebitda_offen.grund}; keine eigene Methode trägt, das Analystenziel allein genügt nicht` : null;
   // Dieselbe Regel für alle Titel (fv_nur_analyst_v1, seit 23.12.2026, P59, Entscheidung des Nutzers). Vergleichsläufe der Schutzregeln
   // und die Szenarien Bär/Bulle rechnen ohne sie (vergleich), damit die Regel nur das Endergebnis betrifft.
+  // Substanzwert offen (P84): kein Rückfall auf EV/EBITDA oder Ertragswert, auch nicht in den Szenarien.
+  const substanzGrund = substanz && substanz.je_aktie === null && !dataCheck.blocked
+    ? `Fair Value offen: Beteiligungsholding ohne gültigen Substanzwert (${substanz.grund}); EV/EBITDA und Ertragswert rechnen dort mit dem Ergebnis der Beteiligungen und gelten nicht` : null;
   const nurAnalystGrund = !vergleich && !dataCheck.blocked && !ausfall?.offen && !tiefGrund && !sparteGrund && !eigeneKernmethoden(core).length
     ? nurAnalystText(Object.keys(raw)) : null;
-  const offenGrund = tiefGrund ?? sparteGrund ?? nurAnalystGrund;
+  const offenGrund = substanzGrund ?? tiefGrund ?? sparteGrund ?? nurAnalystGrund;
   if (offenGrund) { fv = null; avail = {}; core = {}; capped = false; for (const k of Object.keys(gewicht)) delete gewicht[k]; }
 
   // Margin of Safety mit Risikoaufschlag
@@ -1873,8 +1901,9 @@ export function fairValue(
     kern_ausfall: ausfall,
     offen_grund: dataCheck.blocked ? null : ausfall?.offen ? ausfall.grund : offenGrund,
     zyklus_mitte: zm,
-    kbv_zyklus: preset === "cyclical" ? kbvZyklus(fund) : null,
-    kbv_finanz: preset === "financial" ? kbvFinanz(fund) : null,
+    substanzwert: substanz,
+    kbv_zyklus: preset === "cyclical" && !substanz ? kbvZyklus(fund) : null,
+    kbv_finanz: preset === "financial" && !substanz ? kbvFinanz(fund) : null,
     korrektur_schutz: korrekturSchutz,
     lifecycle: phase, method_weights: weights, core_methods: core, used_fallback: usedFallback,
     fair_value: fv ? Math.round(fv * 100) / 100 : null,
@@ -2434,6 +2463,7 @@ function szenarioFund(
   if (f.beta !== null && f.beta !== undefined) {
     f.beta = Math.max(0.3, (f.beta as number) - vz * betaDelta * d);
   }
+  if (fund.substanzwert) f.substanzwert = substanzwertSzenario(fund.substanzwert, 1.0 + vz * bewDelta);
   return f as Fund;
 }
 
@@ -2488,7 +2518,7 @@ export function szenarioMatrix(
 
   // Bei „Rückgang“ gelten in allen Szenarien die Gewichte des Base-Fair-Value (rueckgang_schutz_v1).
   const phase0 = analysePhase(fund), phase = phase0.id === "decline" ? fairValue(fund, peerFunds, preset, phase0).lifecycle : phase0;
-  const weights = phaseWeights(fund, preset, basisGewichte(fund, preset), phase);
+  const weights = methodenGewichte(fund, preset, phase);
   // Seit 17.11.2026: je Szenario dieselben Kernmethoden wie im Base-Fair-Value (core_methods ohne Rückfall), Werte aus
   // method_values. Vorher kamen sie aus `methods` (Anzeige der drei nächsten Methoden); bei vier Kernmethoden fehlte eine
   // in allen Szenarien, und das Bewertungsrisiko blieb offen (META, MSFT).

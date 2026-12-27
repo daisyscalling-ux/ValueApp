@@ -128,14 +128,55 @@ function stichtagsAktien(s: Row, ende: string): number|null {
     .sort((x: Row, y: Row) => Math.abs(Date.parse(x.end)-t)-Math.abs(Date.parse(y.end)-t))[0];
   return j ? j.fields.shares : null;
 }
+/**
+ * Gesamtzahl aller Gattungen mit weiteren Belegen (alle_gattungen_v2, P80). Greift erst, wenn die Regel vom 15.11.2026 (±15 %
+ * zum Jahresschnitt) nicht greift: Yahoo nennt teils auch im Abschluss nur eine Gattung (Porsche SE), nennt keine Zahl (Puig)
+ * oder den Schnitt vor dem Börsengang (Medline). Die Gesamtzahl gilt, wenn sie mehr als GATTUNG_ABSTAND über der notierten
+ * Gattung liegt und bis auf GATTUNG_BELEG_TOLERANZ zu einem Beleg passt: Jahresschnitt, Aktien am Bilanzstichtag oder letztes
+ * Quartal (≤ GATTUNG_QUARTAL_TAGE). Die Schwelle von 5 % ist gesetzt (Entscheidung des Nutzers, 27.12.2026), nicht kalibriert. Der Beleg muss näher an der Gesamtzahl liegen als an der notierten Gattung.
+ */
+export const GATTUNG_METHODE='alle_gattungen_v2', GATTUNG_ABSTAND=0.05, GATTUNG_BELEG_TOLERANZ=0.05, GATTUNG_QUARTAL_TAGE=200;
+export type GattungBeleg={art:'jahresschnitt'|'stichtag'|'quartal';wert:number;ende:string};
+function quartalsAktien(s: Row, now: number): {wert:number;ende:string}|null {
+  const g = s.quartal_guv, y = s.quartal_ist;
+  const q = [...(g?.method==='roic_quartal_guv_v1' && g.usable===true && Array.isArray(g.quartale) ? g.quartale : []),
+    ...(y?.method==='yahoo_quarterly_actuals_v1' && Array.isArray(y.quartale) ? y.quartale : [])]
+    .filter((x: Row) => { const d = Date.parse(x?.quarter_end); return positive(x?.weighted_shares) && Number.isFinite(d) && d <= now && now-d <= GATTUNG_QUARTAL_TAGE*86400000; })
+    .sort((x: Row, z: Row) => Date.parse(z.quarter_end)-Date.parse(x.quarter_end))[0];
+  return q ? {wert:q.weighted_shares, ende:q.quarter_end} : null;
+}
+export function gattungBeleg(gesamt: unknown, notiert: unknown, belege: GattungBeleg[]): GattungBeleg|null {
+  if (!positive(gesamt) || !positive(notiert) || gesamt/notiert <= 1+GATTUNG_ABSTAND) return null;
+  return belege.find(b => positive(b.wert) && Math.abs(gesamt/b.wert-1) <= GATTUNG_BELEG_TOLERANZ && Math.abs(gesamt/b.wert-1) < Math.abs(notiert/b.wert-1)) ?? null;
+}
 export function neueAktien(f: Row): string|null {
   const a = f.annual_shares;
-  if (!a || !positive(f.shares_out) || f.share_count_basis==='alle_gattungen') return null;
+  // Belegt nur das letzte Quartal die Gesamtzahl, bleibt offen, ob seit dem Abschluss neue Aktien kamen: dann zählt die notierte Gattung.
+  const nurQuartal = f.share_count_beleg?.art==='quartal', heute = nurQuartal ? f.shares_out_listed_class : f.shares_out;
+  if (!a || !positive(heute) || (f.share_count_basis==='alle_gattungen' && !nurQuartal)) return null;
   const basis = positive(a.stichtag) ? a.stichtag : a.unadjusted, faktor = positive(a.split_factor) ? a.split_factor : 1;
-  if (!positive(basis) || decadeError(f.shares_out/basis)!==null) return null;
-  if (![basis, basis*faktor].every(v => f.shares_out/v > 1+NEUE_AKTIEN_SCHWELLE)) return null;
+  if (!positive(basis) || decadeError(heute/basis)!==null) return null;
+  if (![basis, basis*faktor].every(v => heute/v > 1+NEUE_AKTIEN_SCHWELLE)) return null;
   const mio = (v: number) => (v/1e6).toLocaleString('de-DE',{maximumFractionDigits:v<1e8?1:0});
-  return `Neue Aktien seit dem Jahresabschluss ${a.end.split('-').reverse().join('.')}: ${mio(basis)} Mio. ${positive(a.stichtag)?'am Stichtag':'im Jahresschnitt'}, heute ${mio(f.shares_out)} Mio. (Fusion oder Kapitalerhöhung). Fair Value offen, bis ein Abschluss mit der neuen Aktienzahl vorliegt.`;
+  return `Neue Aktien seit dem Jahresabschluss ${a.end.split('-').reverse().join('.')}: ${mio(basis)} Mio. ${positive(a.stichtag)?'am Stichtag':'im Jahresschnitt'}, heute ${mio(heute)} Mio. (Fusion oder Kapitalerhöhung). Fair Value offen, bis ein Abschluss mit der neuen Aktienzahl vorliegt.`;
+}
+function gattungenAusBelegen(f: Row, s: Row, now: number): void {
+  const a = s.annual, cur = (x: unknown) => (x==='GBp'||x==='GBX') ? 'GBP' : x;
+  if (!a || typeof a.end!=='string' || !Number.isFinite(Date.parse(a.end)) || now-Date.parse(a.end)>ANNUAL_SHARES_MAX_AGE_DAYS*86400000) return;
+  // Ohne Jahresschnitt ist die Einheit nur bei gleicher Währung und ohne Hinterlegungsverhältnis klar.
+  const units = s.share_basis ? annualUnitsPerListingUnit(s) : (a.currency && cur(a.currency)===cur(s.market?.currency) ? 1 : null);
+  if (!units) return;
+  const ann = f.annual_shares, st = stichtagsAktien(s, a.end), q = quartalsAktien(s, now), k = positive(ann?.split_factor) ? ann.split_factor : 1, belege: GattungBeleg[] = [];
+  if (st!==null) belege.push({art:'stichtag',wert:st/units,ende:a.end});
+  if (ann) belege.push({art:'jahresschnitt',wert:ann.unadjusted,ende:a.end});
+  if (k!==1) belege.push(...belege.map(b => ({...b,wert:b.wert*k})));
+  if (q) belege.push({art:'quartal',wert:q.wert/units,ende:q.ende});
+  const gesamt = s.market?.fields?.implied_shares_out, b = gattungBeleg(gesamt, f.shares_out, belege);
+  if (!b) return;
+  const mio = (v: number) => (v/1e6).toLocaleString('de-DE',{maximumFractionDigits:v<1e8?1:0}), text = {stichtag:'Aktienzahl am Bilanzstichtag',jahresschnitt:'Jahresschnitt',quartal:'letztes Quartal'}[b.art];
+  if (!ann && b.art!=='quartal') f.annual_shares = { value:b.wert, unadjusted:b.wert, split_factor:1, splits:[], end:a.end, source:s.per_share?.source ?? a.source ?? null, stichtag:b.wert };
+  f.shares_out_listed_class=f.shares_out;f.shares_out=gesamt;f.share_count_basis='alle_gattungen';f.share_count_beleg={method:GATTUNG_METHODE,...b};
+  f.share_count_note=`Aktienzahl aller Gattungen (${mio(gesamt)} Mio. statt ${mio(f.shares_out_listed_class)} Mio. dieser Gattung), belegt durch ${text} ${b.ende.split('-').reverse().join('.')} (${mio(b.wert)} Mio.); Börsenwert zum Kurs dieser Gattung, Kursunterschiede zwischen den Gattungen unberücksichtigt`;
 }
 export function normalizeMarketCap(f: Row, supplement?: Row|null, now = Date.now(), symbol?: string|null): void {
   if (f.market_cap_source === 'kurs_x_aktien') return;
@@ -165,6 +206,7 @@ export function normalizeMarketCap(f: Row, supplement?: Row|null, now = Date.now
       f.share_count_note=`Aktienzahl aller Gattungen (${Math.round(impl/1e6)} Mio. statt ${Math.round(f.shares_out_listed_class/1e6)} Mio. dieser Gattung), Börsenwert zum Kurs dieser Gattung; Kursunterschiede zwischen den Gattungen unberücksichtigt`;
     }
   }
+  if (s && s.schema===1 && (symbol==null || s.symbol===symbol) && f.share_count_basis!=='alle_gattungen') gattungenAusBelegen(f, s, now);
   if (!(positive(f.price) && positive(f.shares_out))) return;
   const rf = f.risk_financial;
   f.market_cap_provider = positive(f.market_cap) ? { value: f.market_cap, asof: rf?.asof ?? null, currency: rf?.currency ?? null } : null;

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "method": "issuer-business-groups-v1",
-  "generatedAt": "2026-12-27T03:33:39.879095+00:00",
+  "generatedAt": "2026-12-27T15:10:49.481302+00:00",
   "inputSha256": "f6f02bd731ea64d8121957faa72116c5448302ebd6cddf1fa7d781f388b2f0fb",
   "summary": {
     "inputListings": 1342,
@@ -63503,7 +63503,7 @@
         "label": "REIT - Residential",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/VMRK/profile/",
-        "observedAt": "2026-12-25T17:43:04.322382+00:00",
+        "observedAt": "2026-12-27T15:10:46.408418+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [
@@ -83911,7 +83911,7 @@
         "label": "Asset Management",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/ROSE.L/profile/",
-        "observedAt": "2026-12-25T17:43:18.533289+00:00",
+        "observedAt": "2026-12-27T15:10:47.811023+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [

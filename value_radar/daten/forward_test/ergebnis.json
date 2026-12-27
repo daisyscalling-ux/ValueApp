@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "fv_vs_target_forward_v2",
- "ausgewertet": "2026-12-27T03:27:08+00:00",
+ "ausgewertet": "2026-12-27T11:50:51+00:00",
  "regeln": {
   "min_abstand": 0.05,
   "unentschieden": 0.02,
@@ -209,7 +209,9 @@
    }
   }
  ],
- "ohne_passenden_spaeteren_stand": {},
+ "ohne_passenden_spaeteren_stand": {
+  "aktuell_vor_29_11_2026 1M": 653
+ },
  "gleichlaeufig_ergebnisse": [
   {
    "kohorte": "aktuell_vor_29_11_2026",

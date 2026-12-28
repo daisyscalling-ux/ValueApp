@@ -388,3 +388,7 @@ Octave ohne Fair Value, weil die gemeldeten Quartale das EPS des Anbieters wider
 ## Neue Kennung bewertung_16_01_2027 (28.12.2026, P91)
 
 7 japanische Titel mit Cash-Conversion aus EDINET, 7 Fair Values und 2 Urteile ändern sich (`cash_edinet_v1`). Begründung und Zahlen: `BEWERTUNG_RECHENWEG.md`.
+
+## Neue Kennung bewertung_17_01_2027 (28.12.2026, P82)
+
+Buchwert, KBV und Eigenkapitalrendite der Finanzwerte ohne Vorzugsaktien und Nachranganleihen (`stammkapital_v1`). 61 Titel tragen die Kennzeichnung, 43 Fair Values und 2 Urteile ändern sich. Begründung und Zahlen: `BEWERTUNG_RECHENWEG.md`.

@@ -376,3 +376,7 @@ Marktdaten der Ergänzungsdatei gelten 7 statt 4 Tage ab Kurszeit (`marktdaten_f
 ## Neue Kennung bewertung_14_01_2027 (28.12.2026, P89 und P90)
 
 Nach dem Geschäftsjahresende zählt bis zu 120 Tage die Schätzung für das Folgejahr (`konsens_uebergang_v1`), der Pfund-Zins gilt 14 statt 10 Tage. 78 Fair Values ändern sich gegenüber dem Lauf vom 28.12. Begründung: `BEWERTUNG_RECHENWEG.md`.
+
+## PEG mit Wachstum pro Jahr (28.12.2026, P92)
+
+Keine neue Kennung, weil sich kein Fair Value ändert. Der Fingerabdruck der Zeile führt die Rechenart als `peg` (`peg_pro_jahr_v1`). 4 Urteile und 302 Gesamtnoten ändern sich. Begründung: `BEWERTUNG_RECHENWEG.md`.

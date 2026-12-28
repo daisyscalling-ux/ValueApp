@@ -590,7 +590,7 @@ Bewertungsrelevant offen bleiben 47 Titel:
 | Kennzahl | Rechnung | Offen (zählt nicht) | Schlechteste Note (0) |
 |---|---|---|---|
 | Forward-KGV | Kurs / geprüftes 12M-Prognose-EPS (`consensus_ntm_blend_v1`) | kein geprüfter Konsens (mit dessen Grund), Kurs fehlt | geprüfter Konsens erwartet keinen Gewinn |
-| PEG | Forward-KGV / (Prognose-EPS ÷ berichtetes EPS − 1) in % | wie Forward-KGV; berichtetes EPS ≤ 0 | kein Gewinn erwartet; Prognose-EPS ≤ berichtetes EPS |
+| PEG | Forward-KGV / Wachstum pro Jahr in % (seit 28.12.2026, P92, siehe unten; vorher das ganze Wachstum) | wie Forward-KGV; berichtetes EPS ≤ 0 | kein Gewinn erwartet; Prognose-EPS ≤ berichtetes EPS |
 | FCF-Rendite | FCFF / (Börsenwert + Nettoschulden) | Abschlusswährung nicht umgerechnet; FCFF, Börsenwert oder Nettoschulden fehlen; Unternehmenswert ≤ 0 | – |
 
 - **FCF-Rendite gegen den Unternehmenswert, nicht gegen den Börsenwert.** `free_cashflow` ist in beiden Wegen der Cashflow des Unternehmens vor Zinsen (ROIC `ttm_free_cash_flow_firm`). Geteilt durch den Börsenwert ließe er verschuldete Firmen systematisch billig erscheinen.
@@ -3825,7 +3825,7 @@ Schon heute: 12 Prognosen kehren zurück (Jahresende 27. und 28.12. und 30.11.),
 
 **Grenzen:**
 - Stellt Yahoo die Schätzung um, bevor das vierte Quartal in den Quartalszahlen steht, ist das nicht erkennbar; dann gilt kurz die Schätzung für das übernächste Jahr.
-- Das PEG teilt durch das Wachstum vom letzten berichteten Gewinn bis zur Prognose, als wäre es ein Jahr. Am Jahresende liegen bei 441 von 600 Titeln mit PEG zwei Jahre dazwischen; das PEG wirkt dann zu günstig. Das galt schon vor dieser Regel und ist nicht Teil dieser Änderung.
+- Das PEG teilt durch das Wachstum vom letzten berichteten Gewinn bis zur Prognose, als wäre es ein Jahr. Am Jahresende liegen bei 441 von 600 Titeln mit PEG zwei Jahre dazwischen; das PEG wirkt dann zu günstig. Das galt schon vor dieser Regel; behoben mit P92 (siehe unten, dort auch die berichtigte Zahl).
 
 ## Pfund-Zins gilt 14 statt 10 Tage (28.12.2026, P90)
 
@@ -3838,3 +3838,40 @@ Schon heute: 12 Prognosen kehren zurück (Jahresende 27. und 28.12. und 30.11.),
 **Verzerrung:** Der Ersatz ist 0,84 Punkte niedriger und lässt britische Titel meist zu günstig aussehen.
 
 **Grenze:** Veröffentlicht die Bank of England bis zum 31.12. keinen neuen Wert, greift ab dem 01.01. wieder der Ersatz.
+
+## PEG mit Wachstum pro Jahr (28.12.2026, P92, `peg_pro_jahr_v1`)
+
+**Fehler im eigenen Code:** Das PEG teilte das Forward-KGV durch das gesamte Wachstum vom letzten Jahresabschluss bis zur Prognose, als läge ein Jahr dazwischen. Gemessen am 28.12.: 866 Titel mit PEG, Abstand im Median 1,99 Jahre, bei 623 über 1,75 Jahre. Auch Titel, deren Fair Value die letzten vier Quartale nutzt, rechnen das PEG gegen den Jahresabschluss; die im Abschnitt zu P89 genannten 441 Titel waren deshalb zu niedrig.
+
+**Entscheidung des Nutzers (28.12.2026):**
+
+| Punkt | Regel |
+|---|---|
+| Wachstum | (Prognose-EPS ÷ berichtetes EPS)^(1 ÷ Jahre) − 1 |
+| Jahre | Zielende der Prognose (`ziel_ende`) minus Stichtag des Abschlusses (`supplement_annual_end`) |
+| Zielende | gewichtetes Mittel beider Geschäftsjahresenden, also zwölf Monate ab heute; im Übergang nach dem Jahresende das Ende des Folgejahres |
+| Zulässig | 0,9 bis 2,6 Jahre (52-Wochen-Jahre; Abschluss höchstens 550 Tage alt plus zwölf Monate), sonst offen mit Grund |
+| Prognose ≤ berichtetes EPS | unverändert schlechteste Note |
+| Kennzeichnung | `peg_methode` und `peg_wachstum` (Jahre, Wachstum pro Jahr, von, bis) in `value_inputs`; die App zeigt beides |
+| Vergleichsfirmen | nur mit `peg_methode`, damit nie zwei Rechenarten verglichen werden |
+
+**Verworfen:** Wachstum allein aus dem Konsens (Folgejahr gegen laufendes Jahr). 773 Bewertungsnoten und 25 Urteile hätten sich geändert. Das ändert die Aussage der Kennzahl und nicht nur den Zeitfehler.
+
+**Probelauf (1.342 Titel, Eingaben des Laufs vom 28.12., gegen main):**
+
+| Kennzahl | vorher | nachher |
+|---|---|---|
+| PEG im Median | 0,54 | 1,10 |
+| PEG unter 1 | 632 | 396 |
+| PEG vorhanden | 866 | 857 |
+
+- 383 Bewertungsnoten anders, 328 davon tiefer (Median −3,7, höchstens −15,1).
+- 302 Gesamtnoten anders (−4 bis +3). Kein Fair Value ändert sich.
+- 4 Urteile: STZ „kauf“ → „beobachten“, UMG.AS „beobachten“ → „meiden“, 8601.T und ALO.PA „meiden“ → „beobachten“ (ihre Vergleichsfirmen schneiden schlechter ab).
+- 9 PEG-Werte bleiben offen, weil der Stichtag des Abschlusses fehlt: 3697.T, 9983.T, CCL, FERG, IGG.L, NDA-FI.HE, PDD, SB1NO.OL, TREL-B.ST.
+
+**Verzerrung:** Vorher sahen Titel mit altem Jahresabschluss (Ende Dezember) günstiger aus als solche mit frischem (z. B. Apple und Micron, 1,3 Jahre), und das PEG sprang mit jedem neuen Abschluss. Beides entfällt.
+
+**Grenzen:**
+- Die feste Skala (0,5 bis 3) bleibt. Sie ist nicht kalibriert; mit den höheren PEG-Werten sinken die Noten auf ihr im Schnitt.
+- Das Wachstum pro Jahr unterstellt gleichmäßiges Wachstum über den Zeitraum.

@@ -140,6 +140,7 @@ def fingerabdruck(r, stand=None, regel=None):
         'fv_regeln': regel or fv_regeln(stand),
         'scanner_method': r.get('scanner_method'),
         'value_inputs': vi.get('method'),
+        'peg': vi.get('peg_methode'),   # seit 28.12.2026 (P92): PEG mit Wachstum pro Jahr
         'eps_basis': 'ja' if 'eps_basis' in r else 'nein',
         'terminal_growth': 'ja' if 'terminal_growth' in r else 'nein',
         'risk_free': 'ja' if 'risk_free' in r else 'nein',

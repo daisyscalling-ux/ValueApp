@@ -42,7 +42,9 @@ FELDER = ("scanner_method", "fv_regeln", "playbook", "lifecycle_phase", "composi
           # Seit 28.12.2026: Uebergang des Konsens nach dem Jahresende (konsens_uebergang_v1), Kennzeichnung mit Frist.
           "eps_forward_uebergang",
           # Seit 28.12.2026 (P79): Hinweis der EPS-Pruefung, z. B. EPS offen ohne eigenen Jahresabschluss (eps_ohne_abschluss_v1).
-          "eps_pruefung")
+          "eps_pruefung",
+          # Seit 28.12.2026 (P96): leere Jahre der ROIC-Reihe Umsatz/EBITDA/FCFF (jahresreihe_offen_v1), nur Messung.
+          "jahresreihe_offen")
 PRIVAT_ERLAUBT = {"_analyst_trend", "_cash_conversion_history", "_risk_coverage", "_pruef_eingang", "_cyclicality",
                   "_fundamental_supplement", "_supplement_symbol", "_rates"}
 

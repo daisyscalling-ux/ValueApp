@@ -9,6 +9,7 @@ import {safeUniverse} from './src/lib/listing-identity';
 import {financialHealth,healthProfile,type HealthDistribution} from './src/lib/financial-health';
 import {evaluateStock} from './src/lib/evaluation';
 import {riskForward,type RvDaten} from './risk-forward';
+import {jahresreiheOffen} from './jahresreihe-offen';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -41,7 +42,11 @@ for(const [ticker,fund] of Object.entries(data.funds??{})){
   const row=byTicker.get(ticker);
   const peers=row?selectPeers({...row,...Object.fromEntries(['sector','industry','currency','isin','sub_industry'].filter(k=>fund[k]).map(k=>[k,fund[k]]))},universe):null;
   out[ticker]=scannerFields(fund,peers,coverageOf(fund),dist);
-  if(rv){try{const listing=String(row?.listing_symbol||fund._listing_symbol||'');const e=evaluateStock({...fund},null,peers,coverageOf(fund),dist);
+  // Leere Jahre der Kennzahlen-Tabelle (P96), nur Messung: Die Jahresreihe entsteht erst in evaluateStock. Ein Fehler hier
+  // lässt die Bewertung unberührt (Feld fehlt = nicht geprüft).
+  let e:ReturnType<typeof evaluateStock>|null=null;
+  try{e=evaluateStock({...fund},null,peers,coverageOf(fund),dist);(out[ticker] as Record<string,unknown>).jahresreihe_offen=jahresreiheOffen(e.fund as Record<string,any>);}catch{}
+  if(rv){try{const listing=String(row?.listing_symbol||fund._listing_symbol||'');e??=evaluateStock({...fund},null,peers,coverageOf(fund),dist);
    (out[ticker] as Record<string,unknown>).risiko_vorwaerts=riskForward(listing,e.fund as Record<string,any>,e.fv,row??null,peers??[],rv);
   }catch(err){(out[ticker] as Record<string,unknown>).risiko_vorwaerts={error:String(err).slice(0,200)}}}
  }catch(e){out[ticker]={error:String(e).slice(0,200)}}

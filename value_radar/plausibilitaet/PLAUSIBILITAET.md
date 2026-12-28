@@ -75,3 +75,42 @@ An Unternehmensmeldungen oder Berichten geprüft sind OTE, CVC, easyJet, Investe
 - **Investec:** Buchwert je Aktie 9,69 £ statt der gemeldeten 6,37 £. Das Eigenkapital umfasst beide Gesellschaften, die Aktienzahl nur Investec plc.
 
 **Genaues EPS:** Die Gegenproben nutzen das EPS der Bewertung (4 Stellen), wenn es gerundet zur Zeile passt. Wirkung: genau die 3 Fehlalarme entfallen, sonst ändert sich nichts.
+
+## Lücken der Kennzahlen-Tabelle (tabellen_luecken_v1, seit 28.12.2026, P96)
+
+Anlass: Bei Allstate waren EBITDA, KGV 2022/2023 und der Umsatz „Heute“ leer. Die nächtliche Datenprüfung konnte das nicht melden, weil sie nur die aktuellen Felder je Titel zählt, nicht die Jahre der Tabelle in der Einzelanalyse und nicht die Spalte „Heute“.
+
+`risk_precompute/tabellen-luecken.ts` zählt sie jetzt nach jedem Precompute (Workflow `aenderungen`) und schreibt `daten/cf_tabellen_luecken.json`. Nur Messung: Bewertung, Score und App lesen die Datei nicht.
+
+**Gleicher Rechenweg:** Das Skript nutzt die App-Funktionen selbst (Kopien `kennzahlen-luecken.ts` und `kennzahlen-je-aktie.ts`, jetzt 59 geprüfte Kopien). Umsatz, EBITDA und FCFF je Jahr liegen nicht im Repo. Der Precompute schreibt deshalb je Zeile `jahresreihe_offen` (`jahresreihe_offen_v1`) mit den leeren Jahren. Fehlt das Feld, gilt die Reihe als nicht geprüft.
+
+| Art | Bedeutung | Beispiele |
+|---|---|---|
+| gewollt | fachlich leer | KGV bei Verlust oder über 1.000, KBV bei negativem Eigenkapital, EBITDA bei Finanzwerten, „Heute“ direkt nach dem Jahresabschluss |
+| quelle | Yahoo und ROIC gefragt, beide ohne Quartale | „Heute“ bei Halbjahresberichtern |
+| luecke | alles andere, auch durch eigene Prüfregeln | Quartale lückenhaft, Eigenkapital fehlt |
+
+**Probelauf** mit den Eingaben des Precompute 52346967958 (1.342 Titel, die vier jüngsten Geschäftsjahre; ein Titel zählt je Feld und Art einmal):
+
+| Feld | gewollt | quelle | luecke |
+|---|---:|---:|---:|
+| „Heute“ (Umsatz, Gewinn, EPS) | 42 | 219 | 390 |
+| „Heute“, nur EPS | 0 | 0 | 31 |
+| FCFF | 0 | 0 | 328 |
+| KGV | 253 | 0 | 171 |
+| KBV | 54 | 0 | 131 |
+| Gewinn je Aktie | 0 | 0 | 74 |
+| Gewinn | 0 | 0 | 18 |
+| EBITDA | 169 | 0 | 10 |
+| Jahre je Aktie fehlen | 0 | 0 | 10 |
+| ROIC-Reihe fehlt ganz | 0 | 0 | 8 |
+| Umsatz | 0 | 0 | 5 |
+
+Fair Value, Noten und Urteile ändern sich bei 0 von 1.342 Titeln.
+
+**Spalte „Heute“, 651 leere Titel insgesamt:** 229 hat der Lückenfüller nie bei ROIC angefragt, davon 224, weil er ein EBIT im Jahresabschluss verlangt (`bedarf()`; vor allem Banken und Versicherer). Ob ROIC für sie Quartale liefert, misst der Workflow `roic-quartal-probe` mit der neuen Art `heute`. Bei 181 sind ROIC-Quartale gespeichert, bei 241 hat ROIC keine verwendbaren Quartale (227 davon ohne Umsatz, EBIT und Gewinn, meist Halbjahresberichter).
+
+**Grenzen**
+- FCFF zählt nach der ROIC-Lieferung. Verlust- und Steuerertragsjahre leitet die App zusätzlich ab (P85); ihre Zahl ist hier also zu hoch.
+- „Kein Kurs zum Geschäftsjahresende“ ist bei jungen Börsennotierungen normal, zählt aber als Lücke, weil das Datum der Erstnotierung nicht vorliegt.
+- Nicht geprüft: Dividende je Aktie, Prognosespalten, „Operativer CF − Capex (SEC)“.

@@ -6,15 +6,17 @@ name: roic-quartal-probe
 # (fundamental_export/roic_quartale.py probelauf, je Titel Notierungssuche + Quartalsabruf, rund 260 Abrufe), für den Probelauf.
 # Seit 22.12.2026 (P28) dritte Art „felder“: Umsatz, EBIT und Aktienzahl je Quartal für alle Titel mit Jahresschätzung, gegen
 # Yahoo geprüft (fundamental_export/roic_quartalsfelder.py, rund 2.200 Abrufe, unter 240 je Minute).
+# Seit 28.12.2026 (P96) vierte Art „heute“: dieselbe Messung für Titel ohne EBIT im Abschluss (vor allem Banken und Versicherer),
+# die der Lückenfüller bisher nie anfragt (rund 500 Abrufe).
 on:
   workflow_dispatch:
     inputs:
       art:
-        description: 'probe (Tarifprobe), luecken (Rohblöcke P41) oder felder (Umsatz, EBIT, Aktienzahl je Quartal, P28)'
+        description: 'probe (Tarifprobe), luecken (Rohblöcke P41), felder (Umsatz, EBIT, Aktienzahl je Quartal, P28) oder heute (wie felder, Titel ohne EBIT, P96)'
         required: true
         default: probe
         type: choice
-        options: [probe, luecken, felder]
+        options: [probe, luecken, felder, heute]
 permissions:
   contents: read
 jobs:
@@ -44,15 +46,15 @@ jobs:
           ROIC_API_KEY: ${{ secrets.ROIC_API_KEY }}
         run: python roic_quartale.py probelauf ../daten/fundamentals ../daten/cf_universum.json ../../roic_quartal_luecken.json
       - name: Regeln Quartalsfelder testen (ohne Netz)
-        if: inputs.art == 'felder'
+        if: inputs.art == 'felder' || inputs.art == 'heute'
         working-directory: value_radar/fundamental_export
         run: python -m unittest -v test_roic_quartalsfelder.py test_roic_quartale.py
       - name: Quartalsfelder messen
-        if: inputs.art == 'felder'
+        if: inputs.art == 'felder' || inputs.art == 'heute'
         working-directory: value_radar/fundamental_export
         env:
           ROIC_API_KEY: ${{ secrets.ROIC_API_KEY }}
-        run: python roic_quartalsfelder.py ../daten/fundamentals ../daten/cf_universum.json ../../roic_quartalsfelder.json
+        run: python roic_quartalsfelder.py ../daten/fundamentals ../daten/cf_universum.json ../../roic_quartalsfelder.json ${{ inputs.art }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

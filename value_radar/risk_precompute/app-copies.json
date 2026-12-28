@@ -285,6 +285,16 @@
    "sha256": "32e6c58274cdc2ffd82ca4ff35ee69757add0255adf6fc11ac0453fd54b67070"
   },
   {
+   "app": "src/lib/kennzahlen-je-aktie.ts",
+   "pipeline": "value_radar/risk_precompute/src/lib/kennzahlen-je-aktie.ts",
+   "sha256": "275e51d7fb81a3fcbe462f2957d2ae0bed68f8895a61df5417c243f03918d7ae"
+  },
+  {
+   "app": "src/lib/kennzahlen-luecken.ts",
+   "pipeline": "value_radar/risk_precompute/src/lib/kennzahlen-luecken.ts",
+   "sha256": "5f8bbe91a75f23fb1a3cb999490922073008ab597889274ae90a317af242064f"
+  },
+  {
    "app": "src/lib/laufendes-jahr.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/laufendes-jahr.ts",
    "sha256": "60435c9ccc0f51965395c9fd625ca3fd5004433bd77ca0b892ca6186ebd39a99"

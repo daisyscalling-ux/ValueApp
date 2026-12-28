@@ -31,6 +31,17 @@ def bedarf(data):
     return bool(a.get('end') and a.get('currency') and R._zahl(f.get('revenue')) and f['revenue'] > 0 and R._zahl(f.get('ebit')) and R._zahl(f.get('net_income')))
 
 
+def ohne_ebit(data):
+    """Titel, die der Lückenfüller nie bei ROIC anfragt, weil im Jahresabschluss kein EBIT steht (vor allem Banken und
+    Versicherer, P96). Umsatz, Gewinn und Währung liegen vor; für die Spalte „Heute“ reicht das."""
+    a = data.get('annual') or {}
+    f = a.get('fields') or {}
+    return bool(a.get('end') and a.get('currency') and R._zahl(f.get('revenue')) and f['revenue'] > 0 and R._zahl(f.get('net_income')) and not R._zahl(f.get('ebit')))
+
+
+AUSWAHL = {'felder': bedarf, 'heute': ohne_ebit}
+
+
 def feldwerte(zeile):
     out = {}
     for name, (schluessel, _) in FELDER.items():
@@ -85,7 +96,7 @@ def auswerten(titel):
     return z
 
 
-def messen(ordner, universum, aufloesen, abrufen):
+def messen(ordner, universum, aufloesen, abrufen, auswahl=bedarf):
     isins = {r.get('listing_symbol') or r.get('ticker'): r.get('isin') for r in universum.get('kandidaten') or []}
     titel, leer, abbruch = {}, 0, None
     for p in sorted(pathlib.Path(ordner).glob('*.json')):
@@ -94,7 +105,7 @@ def messen(ordner, universum, aufloesen, abrufen):
         except (OSError, ValueError):
             continue
         s = d.get('symbol') if isinstance(d, dict) else None
-        if s not in isins or not bedarf(d):
+        if s not in isins or not auswahl(d):
             continue
         isin = isins[s]
         aufl = zeilen = None
@@ -127,7 +138,9 @@ def messen(ordner, universum, aufloesen, abrufen):
 
 def main():
     ordner, universum, ziel = sys.argv[1:4]
-    doc = messen(ordner, json.loads(pathlib.Path(universum).read_text(encoding='utf-8')), R.roic_aufloesen, R.roic_abrufen)
+    art = sys.argv[4] if len(sys.argv) > 4 else 'felder'
+    doc = messen(ordner, json.loads(pathlib.Path(universum).read_text(encoding='utf-8')), R.roic_aufloesen, R.roic_abrufen, AUSWAHL[art])
+    doc['art'] = art
     pathlib.Path(ziel).write_text(json.dumps(doc, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     print(json.dumps({'abbruch': doc['abbruch'], 'zaehlung': doc['zaehlung']}, ensure_ascii=False, indent=1))
     if doc['abbruch']:

@@ -122,6 +122,7 @@ class Eingabe(unittest.TestCase):
         self.assertIn('fv_ohne_kursanker',T.FELDER,'Fair Value ohne Kursanker als Kontext (13.12.2026)')
         self.assertIn('eps_forward_basis',T.FELDER,'Gewinnbasis des Konsens (14.12.2026)')
         self.assertIn('eps_pruefung',T.FELDER,'EPS-Pruefung (28.12.2026)')
+        self.assertIn('jahresreihe_offen',T.FELDER,'Leere Jahre der Kennzahlen-Tabelle (P96)')
         self.assertIn('eps_forward_uebergang',T.FELDER,'Uebergang nach dem Jahresende (28.12.2026)')
         self.assertIn('value_inputs',T.FELDER);self.assertIn('eps_forward_no_profit',T.FELDER)
 

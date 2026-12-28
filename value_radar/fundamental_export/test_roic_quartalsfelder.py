@@ -61,6 +61,13 @@ class Messung(unittest.TestCase):
         e, rufe = messen([bank], zeilen=[zeile('2026-06-30')])
         self.assertEqual((rufe, e['titel']), ([], {}))
 
+    def test_auswahl_heute_nur_ohne_ebit(self):
+        bank = datei(); bank['annual']['fields'].pop('ebit')
+        verlustlos = datei('NYSE:X'); verlustlos['annual']['fields'] = {'revenue': 4000}
+        self.assertEqual([F.ohne_ebit(x) for x in (bank, datei(), verlustlos, {}, datei(currency=None))], [True, False, False, False, False])
+        self.assertFalse(any(F.bedarf(x) and F.ohne_ebit(x) for x in (bank, datei())), 'keine doppelten Abrufe')
+        self.assertEqual(F.AUSWAHL['heute'], F.ohne_ebit)
+
     def test_abbruch_ohne_antwort(self):
         viele = [datei(f'NYSE:T{i:03}') for i in range(40)]
         e, _ = messen(viele, aufl=None)

@@ -5,6 +5,7 @@ from listing_identity import listing_matches,SUFFIXES
 from reference_data import fetch_ecb,fetch_sec_listings
 from queue_policy import order_rows, due, failed as queue_failed, annual_supply_status
 from operating_lease import operating_lease
+import cash_edinet as CASH_EDINET
 from eps_zweitquelle import edinet_einsetzen,roic_einsetzen,roic_zeilen,gewinn_edinet_einsetzen,EDINET_DATEI
 import schulden as SCHULDEN
 import eps_pruefung as EPS_PRUEFUNG
@@ -1238,8 +1239,9 @@ def schulden_nachtragen(rows,out,index):
   data=BUCHWERT_BERICHT.einsetzen(EPS_BERICHT.einsetzen(SPLIT_BASIS.reihe(ps_eps_nachtragen(eps_pruefen(SPLIT_BASIS.jahresabschluss(schulden_einsetzen(gewinn_edinet_einsetzen(data,_edinet_doc(),row.get('isin')),row))))),row.get('isin')),row.get('isin'))
   data=SUBSTANZWERT_BERICHT.einsetzen(data,row.get('isin'))
   data=UMBAU_MELDUNG.einsetzen(data,row,sec_titel)
+  data=CASH_EDINET.einsetzen(data,CASH_EDINET.cash_laden(),_edinet_doc(),row.get('isin'))
   if json.dumps(data,sort_keys=True)!=vorher:save(out/fn,data);n+=1
- print(f'Gesamtschulden, EDINET-Gewinn, Split-Basis, EPS-Prüfung, EPS je Aktie und EPS aus Geschäftsberichten nachgetragen: {n}')
+ print(f'Gesamtschulden, EDINET-Gewinn, EDINET-Cashflow-Jahr, Split-Basis, EPS-Prüfung, EPS je Aktie und EPS aus Geschäftsberichten nachgetragen: {n}')
  return n
 def main():
  ap=argparse.ArgumentParser(); ap.add_argument('--universe',default='daten/cf_universum.json');ap.add_argument('--out',default='daten/fundamentals');ap.add_argument('--symbols',default='');ap.add_argument('--budget-min',type=float,default=120);ap.add_argument('--child');ap.add_argument('--result');args=ap.parse_args()
@@ -1320,6 +1322,8 @@ def main():
    data=SUBSTANZWERT_BERICHT.einsetzen(data,row.get('isin'))
    # Käufe und Verkäufe laut SEC (umbau_nach_abschluss_v1, seit 27.12.2026, P81): hier nur der bisherige Block, neu gesetzt am Laufende.
    data=UMBAU_MELDUNG.einsetzen(data,row,{},(old or {}).get('umbau_meldung'))
+   # Fehlendes Geschäftsjahr der Cashflow-Reihe aus EDINET (cash_edinet_v1, seit 28.12.2026, P91).
+   data=CASH_EDINET.einsetzen(data,CASH_EDINET.cash_laden(),_edinet_doc(),row.get('isin'))
    # ROIC-Quartals-EPS als Rohblock für genau eine Quartalslücke (roic_quartal_v1, seit 20.12.2026, P41); die App entscheidet.
    data=ROIC_QUARTALE.einsetzen({**data,'quartal_roic':(old or {}).get('quartal_roic')},row.get('isin'),ROIC_QUARTALE.roic_aufloesen,ROIC_QUARTALE.roic_abrufen)
    # ROIC-Quartals-GuV (Umsatz, EBIT, Gewinn, Aktienzahl) für die eigene Schätzung (roic_quartal_guv_v1, seit 22.12.2026, P28).

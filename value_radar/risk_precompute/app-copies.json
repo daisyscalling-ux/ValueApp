@@ -26,7 +26,7 @@
   {
    "app": "src/lib/cash-conversion.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/cash-conversion.ts",
-   "sha256": "4694c0d9624048fe33cb7a67d8f21f48e2ef95e79e04973359d265ab75015e5d"
+   "sha256": "5d4817940b65f679a0ab4f64bc5a378f123462c9a9493046f8bdf2c873a5e8ba"
   },
   {
    "app": "src/lib/currency.ts",
@@ -56,7 +56,7 @@
   {
    "app": "src/lib/evaluation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/evaluation.ts",
-   "sha256": "adae3403e1521fb4b977ff616e6603cf43d10cb760277393f482e2f496ccf2e0"
+   "sha256": "b548cfd228d52c9a0370f2d69fb1a2b462b44804804dd8bb9c09d236b1d6d482"
   },
   {
    "app": "src/lib/financial-health.ts",
@@ -211,7 +211,7 @@
   {
    "app": "src/lib/valuation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/valuation.ts",
-   "sha256": "682b50232c303e2b970255ed81acbcfbd23ed53d2e69f70f2b44c77beb916b50"
+   "sha256": "9c40d12a876d907153cc8f4bfe169c6b812692e1f71bc600a47a44ed24493aab"
   },
   {
    "app": "src/lib/value-inputs.ts",

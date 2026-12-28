@@ -384,3 +384,7 @@ Keine neue Kennung, weil sich kein Fair Value ändert. Der Fingerabdruck der Zei
 ## Neue Kennung bewertung_15_01_2027 (28.12.2026, P79)
 
 Octave ohne Fair Value, weil die gemeldeten Quartale das EPS des Anbieters widerlegen (`eps_ohne_abschluss_v1`); kein anderer Fair Value ändert sich. Unter `bewertung_14_01_2027` stehen deshalb nur die Läufe zwischen den Merges. Begründung: `BEWERTUNG_RECHENWEG.md`.
+
+## Neue Kennung bewertung_16_01_2027 (28.12.2026, P91)
+
+7 japanische Titel mit Cash-Conversion aus EDINET, 7 Fair Values und 2 Urteile ändern sich (`cash_edinet_v1`). Begründung und Zahlen: `BEWERTUNG_RECHENWEG.md`.

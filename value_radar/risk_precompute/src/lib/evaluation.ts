@@ -113,10 +113,10 @@ export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=n
  // Ersatz aus der Yahoo-Jahreshistorie derselben Ergänzungsdatei, nur wenn ROIC keine gültige Conversion liefert (gekennzeichnet).
  // Scanner: _fundamental_supplement.cash_history; Einzelanalyse: _fundamental_cash_history (bundleLight, Identität geprüft).
  const roicCc=verifiedCashConversion(fund._cash_conversion_history);
- const supCc=roicCc?null:cashConversionFromSupplement(fund._fundamental_supplement?.cash_history??fund._fundamental_cash_history);
+ const supCc=roicCc?null:cashConversionFromSupplement(fund._fundamental_supplement?.cash_history??fund._fundamental_cash_history,Date.now(),fund.isin);
  const cc=roicCc??(supCc?verifiedCashConversion(supCc):null);
- const origin=roicCc?'ROIC, geprüft':'Yahoo-Jahresabschlüsse, Ersatz für fehlende ROIC-Historie';
- if(cc){fund.cash_conversion=cc.value;fund.cash_conversion_origin=roicCc?'roic_history':'yahoo_annual_history';fund.cash_conversion_source=cc.years+' Geschäftsjahre bis '+cc.periods[cc.periods.length-1].end+' ('+origin+')'+(cc.clamped?', nach oben begrenzt auf 1,5':'')+(cc.value<=0?'; freier Cashflow in Summe nicht positiv, DCF offen':'');}
+ const origin=roicCc?'ROIC, geprüft':'Yahoo-Jahresabschlüsse'+(supCc?.edinetBericht?', letztes Jahr aus EDINET-Bericht '+supCc.edinetBericht:'')+', Ersatz für fehlende ROIC-Historie';
+ if(cc){fund.cash_conversion=cc.value;fund.cash_conversion_origin=roicCc?'roic_history':supCc?.origin??'yahoo_annual_history';fund.cash_conversion_source=cc.years+' Geschäftsjahre bis '+cc.periods[cc.periods.length-1].end+' ('+origin+')'+(cc.clamped?', nach oben begrenzt auf 1,5':'')+(cc.value<=0?'; freier Cashflow in Summe nicht positiv, DCF offen':'');}
  else{fund.cash_conversion=null;fund.cash_conversion_source=null;fund.cash_conversion_origin=null;}
  // DCF-Sperren (seit 22.11.2026): immer hier neu bestimmt, mitgelieferte Werte zählen nicht (valuation.ts, dcfSperre).
  fund.gewinn_knick=cc&&cc.value>0?gewinnKnick(cc):null;

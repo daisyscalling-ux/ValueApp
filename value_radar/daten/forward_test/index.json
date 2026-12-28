@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "fv_vs_target_forward_v2",
- "erstellt": "2026-12-28T08:39:00+00:00",
+ "erstellt": "2026-12-28T13:13:10+00:00",
  "regeln": {
   "min_abstand": 0.05,
   "unentschieden": 0.02,
@@ -408,7 +408,7 @@
   {
    "datei": "2026-12-28T0007.json",
    "stand": "2026-12-28 00:07 UTC",
-   "kohorte": "aktuell",
+   "kohorte": "aktuell_vor_14_01_2027",
    "method": "fv_vs_target_forward_v2",
    "eintraege": 173,
    "gleichlaeufig": 459,

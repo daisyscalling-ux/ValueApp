@@ -31,7 +31,7 @@ def daten():
             'per_share': {'jahre': [{'end': '2025-03-31', 'currency': 'JPY', 'fields': {'eps_diluted': 98.84, 'net_income': 332129e6}},
                                     {'end': '2026-03-31', 'currency': 'JPY', 'fields': {'eps_diluted': 98.84, 'net_income': 245447e6}}]},
             'quartal_ist': {'quartale': [{'quarter_end': '2026-06-30', 'revenue': 1.0}, {'quarter_end': '2026-03-31', 'revenue': 2.0, 'net_income_common': 3.0}]},
-            'quartal_guv': {'quartale': [{'quarter_end': '2026-03-31', 'revenue': 2.0, 'net_income': 3.0, 'ebit': 1.0}]}}
+            'quartal_guv': {'quartale': [{'quarter_end': '2026-03-31', 'revenue': 2.0, 'net_income': 3.0, 'ebit': 1.0, 'eps_diluted': 4.0}]}}
 
 
 def lauf(d, e=None, z=zeilen, isin=ISIN, alt=None):
@@ -47,6 +47,7 @@ class Tausch(unittest.TestCase):
         self.assertEqual([j['fields'] for j in d['per_share']['jahre']], [{'eps_diluted': 73.02, 'net_income': 245447e6}, {'eps_diluted': 98.84, 'net_income': 332129e6}])
         self.assertEqual([q['revenue'] for q in d['quartal_ist']['quartale']], [1.0, None])
         self.assertIsNone(d['quartal_guv']['quartale'][0]['net_income'])
+        self.assertIsNone(d['quartal_guv']['quartale'][0]['eps_diluted'])
         zwei = lauf(copy.deepcopy(d))
         self.assertEqual(zwei, d, 'zweiter Lauf ändert nichts')
 

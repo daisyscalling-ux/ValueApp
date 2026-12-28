@@ -173,7 +173,7 @@ def reihen(data):
                 continue
             j['feld_quellen'] = {**(j.get('feld_quellen') or {}), k: {'derivation': METHODE, 'docID': e['docID'], 'ersetzter_wert': j['fields'].get(k)}}
             j['fields'][k] = float(w)
-    for block, felder in (('quartal_ist', ('revenue', 'ebit', 'net_income_common', 'eps_diluted')), ('quartal_guv', ('revenue', 'ebit', 'net_income'))):
+    for block, felder in (('quartal_ist', ('revenue', 'ebit', 'net_income_common', 'eps_diluted')), ('quartal_guv', ('revenue', 'ebit', 'net_income', 'eps_diluted'))):
         for x in ((data.get(block) or {}).get('quartale') or []):
             if _nahe(x, b['end']) or _nahe(x, b['vorjahr_end']):
                 for k in felder:

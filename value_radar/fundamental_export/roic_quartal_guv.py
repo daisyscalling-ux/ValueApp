@@ -8,6 +8,8 @@ auf 1 % gleich mit Yahoo.
 
 Erzeugt nur den Rohblock `quartal_guv` samt Gegenprobe. `quartal_ist` bleibt unverändert, ROIC überschreibt nie einen
 Yahoo-Wert. Ob ein Wert eingesetzt wird, entscheidet die App beim Lesen nach eigener Prüfung.
+Seit 28.12.2026 (P96) auch für Titel ohne EBIT im Jahresabschluss (vor allem Banken und Versicherer) und mit dem gemeldeten
+Quartals-EPS (`eps_diluted`): Die Spalte „Heute“ der Kennzahlen-Tabelle braucht nur Umsatz, Gewinn und EPS (heute_roic_v1).
 Abruf nur, wenn ein neues Quartal zu erwarten ist und der letzte Versuch mehr als 7 Tage zurückliegt (2 Abrufe je Titel).
 """
 import datetime as dt
@@ -32,9 +34,9 @@ def pruefung(quartale, ist):
                        'ok': len(v) >= MIN_VERGLEICHE and sum(abs(x) > TOLERANZ for x in v) <= MAX_AUSREISSER} for k, v in roh.items()}
 
 
-def juengstes(block):
-    """Jüngstes Quartal des Blocks mit Umsatz, EBIT und Gewinn, sonst None."""
-    e = [R._datum(q.get('quarter_end')) for q in (block or {}).get('quartale') or [] if all(R._zahl(q.get(k)) for k in ('revenue', 'ebit', 'net_income'))]
+def juengstes(block, felder=('revenue', 'ebit', 'net_income')):
+    """Jüngstes Quartal des Blocks mit allen genannten Feldern, sonst None."""
+    e = [R._datum(q.get('quarter_end')) for q in (block or {}).get('quartale') or [] if all(R._zahl(q.get(k)) for k in felder)]
     return max((x for x in e if x), default=None)
 
 
@@ -46,6 +48,14 @@ def bekannt(data):
     return max((x for x in map(R._datum, e) if x), default=None)
 
 
+def eps_nachladen(block):
+    """Block aus der Zeit vor dem Quartals-EPS, den die Spalte „Heute“ allein braucht: Nur wenn eine Gegenprobe scheitert, ergänzt
+    die App keine ganzen Quartale und rechnet mit ROIC allein. Alle anderen Blöcke kommen beim nächsten fälligen Abruf dazu."""
+    p = (block or {}).get('pruefung') or {}
+    return bool((block or {}).get('usable') and block.get('quartale') and not any('eps_diluted' in q for q in block['quartale'])
+                and not all((p.get(k) or {}).get('ok') for k in ('revenue', 'ebit', 'net_income')))
+
+
 def faellig(data, alt, isin, jetzt):
     if not isinstance(alt, dict) or alt.get('method') != METHODE:
         return True
@@ -55,8 +65,9 @@ def faellig(data, alt, isin, jetzt):
     v = R._datum(alt.get('letzter_versuch'))
     if v and (jetzt.date() - v).days <= WARTE_TAGE:
         return False
-    j, b = juengstes(alt), bekannt(data)
-    return j is None or (jetzt.date() - j).days > QUARTAL_ALT_TAGE or bool(b and (b - j).days > NEUES_QUARTAL_TAGE)
+    # Ohne EBIT im Abschluss zählt ein Quartal schon mit Umsatz und Gewinn, sonst wäre der Titel jede Woche fällig.
+    j, b = juengstes(alt, ('revenue', 'net_income') if F.ohne_ebit(data) else ('revenue', 'ebit', 'net_income')), bekannt(data)
+    return j is None or eps_nachladen(alt) or (jetzt.date() - j).days > QUARTAL_ALT_TAGE or bool(b and (b - j).days > NEUES_QUARTAL_TAGE)
 
 
 def einsetzen(data, alt, isin, aufloesen, abrufen, jetzt=None):
@@ -65,7 +76,7 @@ def einsetzen(data, alt, isin, aufloesen, abrufen, jetzt=None):
     data.pop('quartal_guv', None)
     if isinstance(alt, dict) and alt.get('method') == METHODE and (alt.get('inputIdentity') or {}).get('listing_symbol') == data.get('symbol'):
         data['quartal_guv'] = alt
-    if not F.bedarf(data) or not isin or not faellig(data, data.get('quartal_guv'), isin, jetzt):
+    if not (F.bedarf(data) or F.ohne_ebit(data)) or not isin or not faellig(data, data.get('quartal_guv'), isin, jetzt):
         return data
     waehrung = data['annual']['currency']
     try:
@@ -77,7 +88,8 @@ def einsetzen(data, alt, isin, aufloesen, abrufen, jetzt=None):
     versuch = jetzt.isoformat()
     qs = []
     for q in F.quartale(roh, zeilen) if roh else []:
-        z = {'quarter_end': q['quarter_end'], 'period_label': q['period_label'], 'fiscal_year': q['fiscal_year'], **{v: q[k] for k, v in NAMEN.items()}}
+        z = {'quarter_end': q['quarter_end'], 'period_label': q['period_label'], 'fiscal_year': q['fiscal_year'], **{v: q[k] for k, v in NAMEN.items()},
+             'eps_diluted': q['eps_diluted']}
         if z['revenue'] is not None and z['revenue'] <= 0:
             z['revenue'] = None
         if any(z[k] is not None for k in ('revenue', 'ebit', 'net_income')):

@@ -3875,3 +3875,26 @@ Schon heute: 12 Prognosen kehren zurück (Jahresende 27. und 28.12. und 30.11.),
 **Grenzen:**
 - Die feste Skala (0,5 bis 3) bleibt. Sie ist nicht kalibriert; mit den höheren PEG-Werten sinken die Noten auf ihr im Schnitt.
 - Das Wachstum pro Jahr unterstellt gleichmäßiges Wachstum über den Zeitraum.
+
+## Falsches KGV ohne Wechselkurs und veraltetes EPS ohne Jahresabschluss (28.12.2026, P79)
+
+Zwei Fehler im eigenen Code, gefunden von der nächtlichen Datenprüfung.
+
+**1. Kennzahlen aus zwei Währungen (`waehrung_offen_v1`).** TBC Bank und Bank of Georgia berichten in Lari, für den die EZB keinen Kurs veröffentlicht. Fair Value und Urteil waren gesperrt, KGV und KBV blieben aber stehen: Kurs in Pfund geteilt durch Gewinn in Lari (KGV 2,4 und 2,8, KBV 0,52 und 0,71). Jetzt bleiben EPS, Buchwert je Aktie, KGV, KBV und EV/EBITDA offen (`WAEHRUNG_OFFEN_FELDER`). Quoten ohne Kursbezug (Eigenkapitalrendite, Margen) bleiben. Die falschen KBV zählen damit auch nicht mehr als Vergleichswert anderer Banken.
+
+**2. Anbieter-EPS ohne eigenen Jahresabschluss (`eps_ohne_abschluss_v1`).** Octave Intelligence hat bei Yahoo keinen Jahresabschluss. Der Fair Value stützte sich auf ein EPS von 11,57 SEK, obwohl die Firma für das zweite Quartal 2026 einen Verlust von 1.971 Mio. $ meldet.
+
+| Punkt | Regel |
+|---|---|
+| Geltung | nur ohne übernommenen Jahresabschluss und bei positivem EPS |
+| Nachweis | Gewinn der Stammaktionäre aus den gemeldeten Quartalen der letzten zwölf Monate, dieselbe Notierung, Abruf höchstens 45 Tage alt |
+| Widerlegt | Summe negativ; mit nur drei Quartalen muss der Verlust auch das beste gemeldete Quartal übersteigen |
+| Folge | EPS und KGV offen, Grund in `eps_pruefung` und in der App |
+
+**Probelauf (1.342 Titel, gegen main):** 1 Fair Value entfällt (Octave 170,56 SEK, „meiden“ → „Daten prüfen“, weil nur noch das Analystenziel bliebe). Kein anderer Fair Value, keine Note und kein Urteil ändert sich. Bei 2 Titeln werden KGV und KBV offen.
+
+**Verzerrung:** Die Prüfung wirkt nur gegen ein zu gutes EPS. Ein Verlust-EPS trotz Quartalsgewinnen bleibt stehen, es macht eine Firma nicht zu günstig.
+
+**Grenzen:**
+- Ein positives, aber deutlich zu hohes EPS ohne Verlust in den Quartalen erkennt die Regel nicht. 9 der 23 Titel ohne übernommenen Jahresabschluss haben ohnehin keinen Fair Value; bei den übrigen 13 außer Octave gibt es keinen solchen Widerspruch (Exor meldet keine Quartale).
+- Fällt die EZB-Datei aus, bleiben KGV und KBV aller betroffenen Titel offen, statt falsch zu stehen.

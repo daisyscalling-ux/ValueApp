@@ -724,6 +724,31 @@ function aktienzahlFuerQuartale(s:Row,qi:Row,quartale:string[],now:number,proben
  if(proben.some(p=>Math.abs(p.gewinn/sh-p.eps)>QUARTAL_EPS_GEGENPROBE*Math.max(Math.abs(p.eps),bezug)))return {grund:'Gegenprobe am gelieferten Quartals-EPS verfehlt (z. B. mehrere Aktiengattungen)'};
  return {aktien:sh};
 }
+/**
+ * Gewinn je Aktie des Anbieters ohne eigenen Jahresabschluss (eps_ohne_abschluss_v1, seit 28.12.2026, P79).
+ * Fehlt der Jahresabschluss, bleibt sonst das EPS des Kursanbieters ungeprüft stehen (Octave: 11,57 SEK, während die Firma
+ * für die letzten Quartale 1,9 Mrd. $ Verlust meldet). Zeigen die Quartale der letzten zwölf Monate einen Verlust, ist ein
+ * positives EPS widerlegt und bleibt offen. Es braucht mindestens drei Quartale; fehlt das vierte, muss der Verlust größer
+ * sein als das beste gemeldete Quartal, damit die Lücke das Ergebnis nicht drehen kann. Nur diese Richtung: Ein Verlust-EPS
+ * bei Quartalsgewinnen macht eine Firma nicht zu günstig.
+ */
+export const EPS_OHNE_ABSCHLUSS_METHODE='eps_ohne_abschluss_v1';
+export function epsOhneAbschlussPruefen(f:Row,s:Row|null|undefined,now=Date.now(),symbol=''):void{
+ if(f.annual_supplement_applied||!finite(f.eps_trailing)||f.eps_trailing<=0)return;
+ const qi=s?.quartal_ist;
+ if(!s||s.symbol!==symbol||!qi||qi.method!=='yahoo_quarterly_actuals_v1'||!age(qi.as_of,now,QUARTAL_MAX_AGE_DAYS*DAY))return;
+ const alle=(Array.isArray(qi.quartale)?qi.quartale:[]).filter((q:Row)=>finite(q?.net_income_common)&&Number.isFinite(Date.parse(String(q.quarter_end)))&&Date.parse(q.quarter_end)<=now);
+ if(!alle.length)return;
+ const neu=Math.max(...alle.map((q:Row)=>Date.parse(q.quarter_end)));
+ if(now-neu>QUARTAL_MAX_END_DAYS*DAY)return;
+ const jeStichtag=new Map<string,number>(alle.filter((q:Row)=>neu-Date.parse(q.quarter_end)<330*DAY).map((q:Row)=>[q.quarter_end,q.net_income_common]));
+ const w=[...jeStichtag.values()];
+ if(w.length<3||w.length>4)return;
+ const summe=w.reduce((a,b)=>a+b,0),puffer=w.length===4?0:Math.max(0,...w);
+ if(summe+puffer>=0)return;
+ f.eps_pruefung=`EPS offen: Anbieter nennt ${f.eps_trailing.toFixed(2).replace('.',',')}, die letzten ${w.length} gemeldeten Quartale ergeben aber einen Verlust von ${Math.round(-summe/1e6).toLocaleString('de-DE')} Mio. ${qi.currency??''}; kein eigener Jahresabschluss (${EPS_OHNE_ABSCHLUSS_METHODE})`;
+ f.eps_trailing=null;f.pe_trailing=null;f.eps_trailing_comparable=false;
+}
 export function quartalsBasis(s:Row|null|undefined,now=Date.now()):QuartalsBasis|{grund:string}{
  const su=s?.surprises,qi=s?.quartal_ist;
  if(!su||su.method!=='yahoo_earnings_history_v1'||!su.usable||!qi||qi.method!=='yahoo_quarterly_actuals_v1'||!qi.usable)return {grund:'Quartalszahlen fehlen'};

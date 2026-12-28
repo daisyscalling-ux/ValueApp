@@ -11,6 +11,7 @@ import {evaluateStock} from './evaluation';
 import {analystTarget,fcfBasis,reverseDcfImpliedGrowth,reverseDcfInput,fairesKgv,fairesKgvTeile,ungehebelteEkr,investitionsanteil,epsBasis,dcfZerlegung,istReit,kursCashflow,evUmsatz,FV_REGELN_VERSION,type Fund} from './valuation';
 import {valuationDataCheck} from './valuation-data';
 import type {HealthDistribution} from './financial-health';
+import {EPS_OHNE_ABSCHLUSS_METHODE} from './fundamental-supplement';
 
 export const SCANNER_METHOD='ts-evaluate-v1';
 type Row=Record<string,any>;
@@ -87,6 +88,8 @@ export function displayUpside(fund:Fund&Row,fv:{upside_pct:number|null;capped:bo
  return fv.upside_pct;
 }
 
+/** EPS des Anbieters durch Quartalsverluste widerlegt (eps_ohne_abschluss_v1): Auch die Zeile zeigt dann kein altes EPS und KGV. */
+const epsOffen=(f:Row)=>typeof f.eps_pruefung==='string'&&f.eps_pruefung.includes(EPS_OHNE_ABSCHLUSS_METHODE);
 export function scannerFields(input:Fund&Row,peerRows:Row[]|null=null,riskCoverage:Row|null=null,healthDistribution:HealthDistribution|null=null){
  const e=evaluateStock({...input},null,peerRows,riskCoverage,healthDistribution),fv=e.fv,cats=e.scores.category_scores as Record<string,number>;
  // Prüfung auf dem bewerteten Fund (Börsenwert, Berichtswährung und Prognose bereits normalisiert wie in der Einzelanalyse).
@@ -116,7 +119,7 @@ export function scannerFields(input:Fund&Row,peerRows:Row[]|null=null,riskCovera
   expectation_gap:expectationGap(norm,(e.scores as Row)._health_profile??null,blocked),
   // Umgerechnete Kennzahlen für Anzeige und Peers der Universumszeile (nur wenn umgerechnet; sonst bleiben die Pipeline-Werte).
   report_fx:norm.report_fx??null,report_fx_status:norm.report_fx_status??null,
-  report_converted:(norm.report_fx||norm.annual_supplement_applied)?{eps_trailing:r2(norm.eps_trailing),book_value_ps:r2(norm.book_value_ps),pe:r1(norm.pe_trailing),pb:r2(norm.pb),ev_ebitda:r1(norm.ev_ebitda)}:null,
+  report_converted:(norm.report_fx||norm.annual_supplement_applied||norm.report_fx_status||epsOffen(norm))?{eps_trailing:r2(norm.eps_trailing),book_value_ps:r2(norm.book_value_ps),pe:r1(norm.pe_trailing),pb:r2(norm.pb),ev_ebitda:r1(norm.ev_ebitda)}:null,
   eps_forward:typeof e.fund.eps_forward==='number'?Math.round(e.fund.eps_forward*10000)/10000:null,eps_forward_method:e.fund.eps_forward_method??null,
   eps_forward_source:e.fund.eps_forward_source??null,eps_forward_status:e.fund.eps_forward_status??null,eps_forward_check:e.fund.eps_forward_check??null,eps_forward_basis:e.fund.eps_forward_basis??null,eps_forward_uebergang:e.fund.eps_forward_uebergang??null,
   peer_count:e.peerCount,composite_peer_metrics:Object.entries((e.scores as Row).metric_source??{}).filter(([,v])=>v==='peers').map(([k])=>k).sort(),
@@ -151,7 +154,7 @@ export function scannerFields(input:Fund&Row,peerRows:Row[]|null=null,riskCovera
    fv_check:{reliable:fv.reliable??null,confidence:fv.confidence??null,ziel_fv_gewicht:typeof fv.ziel_fv_gewicht==='number'?fv.ziel_fv_gewicht:null,eigene_spanne:fv.eigene_spanne??null,n_core:Object.keys(fv.core_methods??{}).length,fallback:fv.used_fallback??null},
    target:e.kz?{fundamental:r2(e.kz.ziel_fundamental),analyst:r2(e.kz.ziel_analyst),momentum:r2(e.kz.ziel_momentum),eps:r2(e.kz.eps_annahme),kgv:r1(e.kz.kgv_annahme),kgv_hist:r1(e.kz.kgv_hist),zyklus_faktor:e.kz.zyklus_faktor??null}:null},
   roic_history_status:(e.fund as Row).roic_history_status??null,
-  eps_basis:fv.eps_basis?.source??null,
+  eps_pruefung:norm.eps_pruefung??null,eps_basis:fv.eps_basis?.source??null,
   terminal_growth:fv.terminal_growth?{value:fv.terminal_growth.value,source:fv.terminal_growth.source}:null,
   fv_steuersatz:fv.steuersatz?{value:fv.steuersatz.wert,source:fv.steuersatz.quelle,land:fv.steuersatz.land,year:fv.steuersatz.jahr,method:fv.steuersatz.methode}:null,
   fv_wachstum:fv.wachstum?{value:Math.round(fv.wachstum.g*10000)/10000,source:fv.wachstum.quelle,method:fv.wachstum.methode}:null,

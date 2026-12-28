@@ -56,7 +56,7 @@
   {
    "app": "src/lib/evaluation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/evaluation.ts",
-   "sha256": "4696350c0bc99b8db65352152aa3f99106036dd45178c20d5d8834f37b3a9212"
+   "sha256": "adae3403e1521fb4b977ff616e6603cf43d10cb760277393f482e2f496ccf2e0"
   },
   {
    "app": "src/lib/financial-health.ts",
@@ -76,7 +76,7 @@
   {
    "app": "src/lib/fundamental-supplement.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/fundamental-supplement.ts",
-   "sha256": "29dfb284383be881e7bac455424621cb704ebb58f849ac0867f218cc4451982c"
+   "sha256": "cd66c1e1a7960800f4b7abc9a47dafef008751382d353edacc3554d09ef514f8"
   },
   {
    "app": "src/lib/intl-bank.ts",
@@ -161,12 +161,12 @@
   {
    "app": "src/lib/roic.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/roic.ts",
-   "sha256": "4cb338d13b21f04149067dd923e6cb3c6a8c12a16766a7385ff13d1a0200d659"
+   "sha256": "c10e536f25cd61cde3341454f3c53adede3037746952a9bf23981e854189230c"
   },
   {
    "app": "src/lib/scanner-evaluation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/scanner-evaluation.ts",
-   "sha256": "da73129c4aab2d24840fa14ee727091a2c9739cd33609515b924b5bfe7e6e972"
+   "sha256": "8f2f1db7a7c81b071d3e6d63017582af455efa3b33d270046bf0757b4eb6e40f"
   },
   {
    "app": "src/lib/scanner-stand.ts",
@@ -201,7 +201,7 @@
   {
    "app": "src/lib/valuation-data.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/valuation-data.ts",
-   "sha256": "322357e7e73372f294fffa092c1ff9355126da43fda8c6c13f255c35b70b4d20"
+   "sha256": "7cd87c051ccfae61f931e0ae9b4effa8f97e8f1cdcd86fb6e0536ce522c7259d"
   },
   {
    "app": "src/lib/valuation-risk.ts",
@@ -211,7 +211,7 @@
   {
    "app": "src/lib/valuation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/valuation.ts",
-   "sha256": "e7a76e3bfbdf088fcd57e03766c9541ec2c785ba6a33869e412a84c5de7e7b4b"
+   "sha256": "682b50232c303e2b970255ed81acbcfbd23ed53d2e69f70f2b44c77beb916b50"
   },
   {
    "app": "src/lib/value-inputs.ts",

@@ -121,6 +121,7 @@ class Eingabe(unittest.TestCase):
         self.assertIn('value_trap_pruefung',T.FELDER,'Value-Trap-Prüfung in der Zeile (04.12.2026)');self.assertIn('fv_kern_ausfall',T.FELDER)
         self.assertIn('fv_ohne_kursanker',T.FELDER,'Fair Value ohne Kursanker als Kontext (13.12.2026)')
         self.assertIn('eps_forward_basis',T.FELDER,'Gewinnbasis des Konsens (14.12.2026)')
+        self.assertIn('eps_pruefung',T.FELDER,'EPS-Pruefung (28.12.2026)')
         self.assertIn('eps_forward_uebergang',T.FELDER,'Uebergang nach dem Jahresende (28.12.2026)')
         self.assertIn('value_inputs',T.FELDER);self.assertIn('eps_forward_no_profit',T.FELDER)
 
@@ -417,10 +418,11 @@ class AppRechenweg(unittest.TestCase):
             ohne=[{**zeile('OSL:EQNR',eq),'listing_symbol':'OSL:EQNR'}];T.anwenden(ohne,risiko={},ordner=d+'/fehlt')
         self.assertNotEqual(mit[0]['kauf_urteil'],'Daten prüfen');self.assertGreater(mit[0]['fair_value'],100)
         self.assertEqual(ohne[0]['kauf_urteil'],'Daten prüfen');self.assertIn('EZB',' '.join(ohne[0]['valuation_issues']))
-        # Zeilenwerte fuer Anzeige und Peers umgerechnet und gekennzeichnet; ohne Kurs bleiben sie, mit Status
+        # Zeilenwerte fuer Anzeige und Peers umgerechnet und gekennzeichnet; ohne Kurs offen, mit Status (P79)
         self.assertAlmostEqual(mit[0]['eps_trailing'],2.8*11.09/1.16,places=2);self.assertEqual(mit[0]['report_fx']['from'],'USD')
         self.assertAlmostEqual(mit[0]['pe'],407.6/(2.8*11.09/1.16),places=0)
         self.assertNotIn('report_converted',mit[0]);self.assertIn('EZB',ohne[0]['report_fx_status'])
+        self.assertEqual([ohne[0].get(k) for k in ('eps_trailing','pe','pb','book_value_ps')],[None]*4)
 
     def test_newer_fiscal_year_from_supplement_reaches_the_row(self):
         import json,datetime as dt

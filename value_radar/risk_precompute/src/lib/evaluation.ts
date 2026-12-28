@@ -10,7 +10,7 @@ import {peerFundsFromRows} from './peer-valuation';
 import {verifiedCashConversion,cashConversionFromSupplement,gewinnKnick} from './cash-conversion';
 import {finanzsparte} from './finanzsparte';
 import {normalizeMarketCap,convertReportCurrency,bruttomargePruefen} from './valuation-data';
-import {applyForwardEstimate,applySupplement,applyAnalystRatings,applyEarningsSurprises,ebitdaSpartePruefen,nettoschuldenZeilePruefen} from './fundamental-supplement';
+import {epsOhneAbschlussPruefen, applyForwardEstimate,applySupplement,applyAnalystRatings,applyEarningsSurprises,ebitdaSpartePruefen,nettoschuldenZeilePruefen} from './fundamental-supplement';
 import {applyValueInputs} from './value-inputs';
 import {historyFromRoicRaw,HISTORY_FIELDS,ROIC_RAW_METHOD} from './roic';
 import {jahrestauschBeleg,jahrestauschRoic} from './jahrestausch';
@@ -39,7 +39,8 @@ export function aktuelleMultiples(f:Record<string,any>):void{
  // EV/EBITDA zum aktuellen Kurs (seit 21.11.2026, Entscheidung des Nutzers nach QA-Befund F2: 830 Titel mit ROIC-Wert zum
  // Geschäftsjahresende). Geht mit 40 % in die EV/EBITDA-Methode ein (multipleEvEbitda). ROIC-Wert bleibt als ev_ebitda_year_end.
  const mc=f.market_cap,nd=f.net_debt,eb=f.ebitda;
- if(ok(mc)&&mc>0&&ok(nd)&&ok(eb)&&eb>0){const neu=(mc+nd)/eb;if(neu>0){if(ok(f.ev_ebitda)&&Math.abs(f.ev_ebitda/neu-1)>0.005&&f.ev_ebitda_year_end===undefined)f.ev_ebitda_year_end=f.ev_ebitda;f.ev_ebitda=neu;}}
+ // Ohne Umrechnung (report_fx_status) stünden Börsenwert und Abschluss in zwei Währungen (waehrung_offen_v1, P79).
+ if(!f.report_fx_status&&ok(mc)&&mc>0&&ok(nd)&&ok(eb)&&eb>0){const neu=(mc+nd)/eb;if(neu>0){if(ok(f.ev_ebitda)&&Math.abs(f.ev_ebitda/neu-1)>0.005&&f.ev_ebitda_year_end===undefined)f.ev_ebitda_year_end=f.ev_ebitda;f.ev_ebitda=neu;}}
  else if(ok(f.ev_ebitda))f.ev_ebitda_basis='Geschäftsjahresende (ROIC), aktueller Wert nicht berechenbar';
 }
 type Lauf={fund:Fund&Record<string,any>;playbook:ReturnType<typeof classifyPlaybook>;liveValue:FairValueResult};
@@ -89,6 +90,7 @@ export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=n
  // Börsenwert = Kurs × Aktienzahl (idempotent; Scanner übergibt die Ergänzungsdatei als _fundamental_supplement).
  normalizeMarketCap(fund,fund._fundamental_supplement??null,Date.now(),fund._supplement_symbol??'');
  // Scanner: Berichtswährung umrechnen und Prognose-EPS nur als geprüfter Konsens (Einzelanalyse: bereits in bundleLight).
+ if('_fundamental_supplement' in fund)epsOhneAbschlussPruefen(fund,fund._fundamental_supplement??null,Date.now(),fund._supplement_symbol??'');
  if('_fundamental_supplement' in fund)convertReportCurrency(fund,fund._fundamental_supplement?.fx??null);
  // Nettoschulden-Prüfung B (seit 13.12.2026, nettoschulden_pruefung_v1): Anbieterwert = −Kasse trotz gemeldeter Schulden.
  nettoschuldenZeilePruefen(fund);

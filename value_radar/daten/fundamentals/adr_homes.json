@@ -34,17 +34,7 @@
    "drs": [
     "NYSE:GSK"
    ],
-   "market": {
-    "currency": "GBP",
-    "quote_at": "2026-12-24T12:35:04+00:00",
-    "source": "Yahoo Finance",
-    "source_url": "https://finance.yahoo.com/quote/GSK.L/",
-    "name": "GSK plc",
-    "fields": {
-     "price": 19.29,
-     "shares_out": 4030952795
-    }
-   }
+   "quoteProblem": "quote_missing"
   },
   "GB00BVZK7T90": {
    "isin": "GB00BVZK7T90",
@@ -90,17 +80,7 @@
    "drs": [
     "NYSE:UL"
    ],
-   "market": {
-    "currency": "GBP",
-    "quote_at": "2026-12-24T12:36:35+00:00",
-    "source": "Yahoo Finance",
-    "source_url": "https://finance.yahoo.com/quote/ULVR.L/",
-    "name": "Unilever PLC",
-    "fields": {
-     "price": 51.11,
-     "shares_out": 2153367701
-    }
-   }
+   "quoteProblem": "quote_missing"
   },
   "GB00BH4HKS39": {
    "isin": "GB00BH4HKS39",
@@ -158,17 +138,7 @@
    "drs": [
     "NASDAQ:VOD"
    ],
-   "market": {
-    "currency": "GBP",
-    "quote_at": "2026-12-24T12:48:08+00:00",
-    "source": "Yahoo Finance",
-    "source_url": "https://finance.yahoo.com/quote/VOD.L/",
-    "name": "Vodafone Group Public Limited Company",
-    "fields": {
-     "price": 1.2705,
-     "shares_out": 23170674812
-    }
-   }
+   "quoteProblem": "quote_missing"
   },
   "JE00B8KF9B49": {
    "isin": "JE00B8KF9B49",
@@ -202,25 +172,17 @@
    "drs": [
     "NYSE:WPP"
    ],
-   "market": {
-    "currency": "GBP",
-    "quote_at": "2026-12-24T12:35:19+00:00",
-    "source": "Yahoo Finance",
-    "source_url": "https://finance.yahoo.com/quote/WPP.L/",
-    "name": "WPP plc",
-    "fields": {
-     "price": 4.1,
-     "shares_out": 1078528483
-    }
-   }
+   "quoteProblem": "quote_missing"
   }
  },
- "generatedAt": "2026-12-28T17:12:10.476167+00:00",
+ "generatedAt": "2026-12-28T18:09:44.906024+00:00",
  "report": {
   "targets": 4,
   "resolved": 4,
   "unresolved": {},
-  "quoted": 4,
-  "quoteFailed": {}
+  "quoted": 0,
+  "quoteFailed": {
+   "quote_missing": 4
+  }
  }
 }

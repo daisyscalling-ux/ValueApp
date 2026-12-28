@@ -144,12 +144,24 @@ Ob ein Quartal ersetzt wird, entscheidet die App beim Lesen (`roic_quartal_eps_v
 
 | Schritt | Regel | Begründung |
 |---|---|---|
-| Titel | Umsatz, EBIT und Gewinn im Jahresabschluss | ohne sie gibt es keine eigene Schätzung (Banken, Versicherer) |
+| Titel | Umsatz, EBIT und Gewinn im Jahresabschluss (seit 28.12. auch ohne EBIT, siehe unten) | ohne sie gibt es keine eigene Schätzung (Banken, Versicherer) |
 | Abruf | erster Abruf; danach nur, wenn anderswo ein neueres Quartal gemeldet ist oder das jüngste älter als 120 Tage ist; höchstens ein Versuch je 7 Tage | 2 Abrufe je Titel; erster Lauf rund 2.200 Abrufe, etwa 13 Minuten zusätzlich |
 | Identität | wie `roic_quartal_v1`: gleiche ISIN, nur Quartalszeilen, Währung des Jahresabschlusses, doppelter Stichtag verworfen | |
 | Werte | Umsatz > 0, Aktienzahl > 0, sonst leer | |
 | Gegenprobe je Feld | mindestens 2 überlappende Yahoo-Quartale, höchstens 1 weicht mehr als 2 % ab | ein einzelner Ausreißer ist meist ein Sonderposten |
 | Fehler | der letzte gute Stand bleibt datiert stehen, `letzter_grund` nennt den Fehler | |
+
+**Seit 28.12.2026 (P96, Entscheidung des Nutzers):** Auch Titel ohne EBIT im Jahresabschluss werden abgefragt (225, vor allem Banken und Versicherer), und jedes Quartal trägt das gemeldete `eps_diluted`. Damit füllt die App die Spalte „Heute“ (`heute_roic_v1`, nur Anzeige):
+
+| Punkt | Regel | Begründung |
+|---|---|---|
+| Vorrang | nur wenn der bisherige Weg nichts ergibt | eigene Werte werden nie ersetzt |
+| Nachweis | ROIC-Quartale des Abschlussjahres treffen Umsatz (±3 %) und Gewinn (±5 %) des Abschlusses | 683 schon gefüllte Titel: Umsatz bei 682 auf 2 %, Gewinn bei 682 auf 5 % gleich |
+| Gewinn je Aktie | Summe der vier Quartals-EPS, nur wenn sie im Abschlussjahr das EPS des Abschlusses auf 5 % trifft | Gewinn ÷ Aktien enthielte Vorzugsdividenden und wäre bei 22 von 138 Titeln mehr als 2 % zu hoch (Public Storage 11 %, Citigroup 6,5 %) |
+| Gegenprobe des bisherigen Wegs | Gewinn ÷ Aktien höchstens 5 % neben der Summe der Quartals-EPS, sonst offen | Devon Energy +8 %, Genuine Parts −14 % |
+| Kosten | erster Lauf rund 2 Abrufe je neuem Titel; danach wie oben nur bei neuem Quartal | ein Quartal zählt ohne EBIT, sonst wäre der Titel jede Woche fällig |
+
+Messung (Lauf 52388653478): 190 der 651 leeren „Heute“-Felder gefüllt, Bewertung bei 0 Titeln anders. Offen bleiben vor allem Halbjahresberichter. Grenze: Die Summe von vier Quartals-EPS weicht bei stark schwankender Aktienzahl leicht vom Jahreswert ab.
 
 Ob ein Wert eingesetzt wird, entscheidet die App beim Lesen nach eigener Prüfung. Bis dahin hat der Block keine Wirkung (`scoreContribution` 0).
 

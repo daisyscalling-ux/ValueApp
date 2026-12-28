@@ -57,7 +57,7 @@ export function titelLuecken(d: Row | null, r: Row, now = Date.now()): Befund[] 
     if (grund === KEIN_QUARTAL) add('Heute', 'gewollt', grund);
     else if (grund === 'keine Quartalszahlen' && g && !g.usable && /meist Halbjahresberichter|keine Quartalszeilen/.test(String(g.reason))) add('Heute', 'quelle', 'Yahoo und ROIC ohne Quartale (meist Halbjahresberichter)');
     else add('Heute', 'luecke', `${grund}${g?.usable ? '; ROIC-Quartale vorhanden' : g ? '; ROIC ohne verwendbare Quartale' : '; ROIC nicht gefragt'}`);
-  } else if (h.heute.eps === null) add('Heute (nur Gewinn je Aktie)', 'luecke', 'Aktienzahl der Quartale nicht belegt');
+  } else if (h.heute.eps === null) add('Heute (nur Gewinn je Aktie)', 'luecke', h.heute.epsGrund ?? 'Aktienzahl der Quartale nicht belegt');
   return [...out.values()];
 }
 

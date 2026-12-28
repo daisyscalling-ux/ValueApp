@@ -292,7 +292,7 @@
   {
    "app": "src/lib/kennzahlen-luecken.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/kennzahlen-luecken.ts",
-   "sha256": "5f8bbe91a75f23fb1a3cb999490922073008ab597889274ae90a317af242064f"
+   "sha256": "48b690cc6e1e952b59fb4acf8d1a0af8bd9cf20fca1a5d84cba72e91add64e46"
   },
   {
    "app": "src/lib/laufendes-jahr.ts",

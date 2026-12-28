@@ -60,9 +60,28 @@ class Guv(unittest.TestCase):
         b = self.lauf(zeilen=[zeile(Q[0], is_sales_revenue_turnover=0, is_sh_for_diluted_eps=-5)])['quartal_guv']['quartale'][0]
         self.assertIsNone(b['revenue']); self.assertIsNone(b['weighted_shares'])
 
-    def test_bank_ohne_ebit_kein_abruf(self):
+    def test_bank_ohne_ebit_wird_abgefragt_aber_nicht_jede_woche(self):
         d = datei(); d['annual']['fields'].pop('ebit')
-        self.assertNotIn('quartal_guv', self.lauf(d)); self.assertEqual(self.rufe, [])
+        z = [zeile(q, is_oper_income=None) for q in Q]
+        alt = self.lauf(copy.deepcopy(d), zeilen=z)['quartal_guv']
+        self.assertTrue(alt['usable']); self.assertIsNone(alt['quartale'][0]['ebit']); self.assertEqual(len(self.rufe), 1)
+        self.lauf(copy.deepcopy(d), alt, zeilen=z, jetzt=JETZT + dt.timedelta(days=20)); self.assertEqual(self.rufe, [], 'kein neues Quartal')
+
+    def test_ohne_gewinn_oder_umsatz_kein_abruf(self):
+        for k in ('net_income', 'revenue'):
+            d = datei(); d['annual']['fields'].pop('ebit'); d['annual']['fields'].pop(k)
+            self.assertNotIn('quartal_guv', self.lauf(d)); self.assertEqual(self.rufe, [])
+
+    def test_quartals_eps_und_einmaliges_nachladen(self):
+        alt = self.lauf()['quartal_guv']; self.assertEqual(alt['quartale'][0]['eps_diluted'], 2.0)
+        spaeter = JETZT + dt.timedelta(days=20)
+        for q in alt['quartale']:
+            q.pop('eps_diluted')
+        self.lauf(alt=alt, jetzt=spaeter); self.assertEqual(self.rufe, [], 'Gegenprobe besteht: kein Nachladen')
+        alt['pruefung']['net_income']['ok'] = False
+        neu = self.lauf(alt=alt, jetzt=spaeter)['quartal_guv']; self.assertEqual(len(self.rufe), 1)
+        neu['pruefung']['net_income']['ok'] = False
+        self.lauf(alt=neu, jetzt=spaeter + dt.timedelta(days=10)); self.assertEqual(self.rufe, [], 'nur einmal')
 
     def test_abruf_nur_bei_neuem_quartal(self):
         alt = self.lauf()['quartal_guv']

@@ -32,8 +32,7 @@ def bedarf(data):
 
 
 def ohne_ebit(data):
-    """Titel, die der Lückenfüller nie bei ROIC anfragt, weil im Jahresabschluss kein EBIT steht (vor allem Banken und
-    Versicherer, P96). Umsatz, Gewinn und Währung liegen vor; für die Spalte „Heute“ reicht das."""
+    """Titel ohne EBIT im Jahresabschluss (vor allem Banken und Versicherer, P96). Bis 28.12.2026 nie bei ROIC angefragt. Umsatz, Gewinn und Währung liegen vor; für die Spalte „Heute“ reicht das."""
     a = data.get('annual') or {}
     f = a.get('fields') or {}
     return bool(a.get('end') and a.get('currency') and R._zahl(f.get('revenue')) and f['revenue'] > 0 and R._zahl(f.get('net_income')) and not R._zahl(f.get('ebit')))

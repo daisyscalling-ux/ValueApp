@@ -7,7 +7,10 @@
 // 2. Operativer CF − Capex: fehlende Jahre der SEC-Zeile aus der Yahoo-Jahresreihe, nur wenn beide Quellen in mindestens zwei
 //    gemeinsamen Jahren übereinstimmen.
 // 3. Spalte „Heute“: Umsatz, Gewinn und EPS der letzten vier Quartale, nur wenn die Quartale des Abschlussjahres den Abschluss treffen.
-import { quartaleErgaenzt, QUARTAL_MAX_ALTER_TAGE } from './laufendes-jahr';
+// 4. „Heute“ aus ROIC-Quartalen allein (heute_roic_v1, seit 28.12.2026, P96, Entscheidung des Nutzers): nur wenn 3. nichts ergibt und die
+//    ROIC-Quartale des Abschlussjahres Umsatz und Gewinn des Abschlusses treffen. EPS = Summe der gemeldeten Quartals-EPS, nicht Gewinn ÷
+//    Aktien: ROICs Gewinn enthält Vorzugsdividenden (Public Storage 11 %, Citigroup 6,5 % zu hoch).
+import { quartaleErgaenzt, roicQuartale, QUARTAL_MAX_ALTER_TAGE } from './laufendes-jahr';
 
 export const FCFF_ABGLEICH = 0.01;
 export const OCF_ABGLEICH = 0.01;
@@ -15,6 +18,9 @@ export const OCF_MIN_JAHRE = 2;
 /** Quartalssumme gegen Abschluss: Umsatz 3 %, Gewinn und gewichtete Aktien 5 % (Grenzen wie vier_quartale_v1). */
 export const HEUTE_UMSATZ = 0.03;
 export const HEUTE_GEWINN = 0.05;
+export const HEUTE_ROIC_METHODE = 'heute_roic_v1';
+/** Summe der vier Quartals-EPS gegen das EPS des Abschlusses. */
+export const HEUTE_EPS = 0.05;
 type Row = Record<string, any>;
 const zahl = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const wert = (r: Row | undefined, k: string): number | null => { const x = r?.[k] ?? r?.fields?.[k]; const v = x && typeof x === 'object' ? x.value : x; return zahl(v) ? v : null; };
@@ -65,12 +71,19 @@ export function ocfErgaenzen(jahre: { jahr: number; ende: string }[], ocf: (numb
   return out;
 }
 
-export interface Heute { bis: string; waehrung: string; umsatz: number; gewinn: number; eps: number | null; }
+/** quelle: nur bei Ersatz gesetzt; epsGrund: warum das EPS offen ist. */
+export interface Heute { bis: string; waehrung: string; umsatz: number; gewinn: number; eps: number | null; quelle?: typeof HEUTE_ROIC_METHODE; epsGrund?: string }
 /** Umsatz, Gewinn und EPS der letzten vier Quartale (Berichtswährung) oder ein Grund. quelle: geprüfte Ergänzungsdatei. */
 export function heuteWerte(quelle: Row | null | undefined, now = Date.now()): { heute: Heute | null; grund: string } {
+  const eigen = heuteAus(quelle, false, now);
+  if (eigen.heute || !quelle?.quartal_guv) return eigen;
+  const roic = heuteAus(quelle, true, now);
+  return roic.heute ? roic : eigen;   // der Grund bleibt der des Hauptwegs
+}
+function heuteAus(quelle: Row | null | undefined, nurRoic: boolean, now: number): { heute: Heute | null; grund: string } {
   const nein = (grund: string) => ({ heute: null, grund }), a = quelle?.annual, f = a?.fields;
   if (!quelle || typeof a?.end !== 'string' || !a.currency || !zahl(f?.revenue) || f.revenue <= 0 || !zahl(f.net_income)) return nein('geprüfter Jahresabschluss fehlt');
-  const qs = quartaleErgaenzt(quelle, a.currency), letzte = qs.at(-1);
+  const qs = nurRoic ? roicQuartale(quelle.quartal_guv, quelle.symbol, a.currency).sort((x, y) => x.ende.localeCompare(y.ende)) : quartaleErgaenzt(quelle, a.currency), letzte = qs.at(-1);
   if (!letzte) return nein('keine Quartalszahlen');
   const kette = (bis: string) => { const i = qs.findIndex((q) => tage(q.ende, bis) <= 20); if (i < 3) return null; const v = qs.slice(i - 3, i + 1);
     return v.every((q, k) => q.umsatz !== null && q.gewinn !== null && (!k || (tage(q.ende, v[k - 1].ende) >= 75 && tage(q.ende, v[k - 1].ende) <= 110))) ? v : null; };
@@ -83,9 +96,21 @@ export function heuteWerte(quelle: Row | null | undefined, now = Date.now()): { 
   if (Math.abs(summe(jahr, 'gewinn') - f.net_income) > HEUTE_GEWINN * Math.abs(f.net_income)) return nein('Quartale passen nicht zum Jahresgewinn');
   const schnitt = (v: typeof vier) => v.every((q) => zahl(q.aktien) && q.aktien > 0) ? v.reduce((s, q) => s + q.aktien!, 0) / 4 : null;
   const n = schnitt(vier), n0 = schnitt(jahr), gewinn = summe(vier, 'gewinn');
+  // Gemeldete Quartals-EPS von ROIC (nur aus dem geprüften Block).
+  const geprueft = roicQuartale(quelle.quartal_guv, quelle.symbol, a.currency).length ? (quelle.quartal_guv.quartale as Row[]) : [];
+  const je = (ende: string) => geprueft.find((q) => typeof q?.quarter_end === 'string' && tage(q.quarter_end.slice(0, 10), ende) <= 7)?.eps_diluted;
+  const epsSumme = (v: typeof vier) => v.every((q) => zahl(je(q.ende))) ? v.reduce((s, q) => s + je(q.ende), 0) : null;
+  if (nurRoic) {
+    const e = epsSumme(vier), e0 = epsSumme(jahr), passt = e !== null && e0 !== null && zahl(f.eps_trailing) && f.eps_trailing !== 0 && Math.abs(e0 / f.eps_trailing - 1) <= HEUTE_EPS;
+    return { heute: { bis: letzte.ende, waehrung: a.currency, umsatz: summe(vier, 'umsatz'), gewinn, eps: passt ? e : null, quelle: HEUTE_ROIC_METHODE,
+      ...(passt ? {} : { epsGrund: e === null || e0 === null ? 'Gewinn je Aktie der Quartale fehlt bei ROIC' : !zahl(f.eps_trailing) || f.eps_trailing === 0 ? 'Gewinn je Aktie des Abschlusses fehlt' : 'Quartale passen nicht zum Gewinn je Aktie des Abschlusses' }) }, grund: '' };
+  }
   // Aktienbasis nur mit Beleg: Die Quartale des Abschlussjahres müssen die gewichtete Aktienzahl des Abschlusses treffen (Split, ADR).
   const eps = n !== null && n0 !== null && zahl(f.weighted_shares) && f.weighted_shares > 0 && Math.abs(n0 / f.weighted_shares - 1) <= HEUTE_GEWINN ? gewinn / n : null;
-  return { heute: { bis: letzte.ende, waehrung: a.currency, umsatz: summe(vier, 'umsatz'), gewinn, eps }, grund: '' };
+  // Seit 28.12.2026 (P96): widersprechen die gemeldeten Quartals-EPS (Vorzugsdividenden, falsche Aktienzahl), bleibt das EPS offen.
+  const e = epsSumme(vier), streit = eps !== null && e !== null && Math.abs(eps - e) > HEUTE_EPS * Math.abs(e);
+  return { heute: { bis: letzte.ende, waehrung: a.currency, umsatz: summe(vier, 'umsatz'), gewinn, eps: streit ? null : eps,
+    ...(streit ? { epsGrund: 'Gewinn ÷ Aktien widerspricht den gemeldeten Quartalswerten' } : {}) }, grund: '' };
 }
 
 /** Sätze unter der Tabelle: warum Zellen je Aktie offen bleiben. jahre: gezeigte Geschäftsjahre. */

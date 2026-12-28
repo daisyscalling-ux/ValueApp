@@ -1,0 +1,36 @@
+name: stammkapital-messung
+# Messung (stammkapital_messung_v1, seit 28.12.2026, P82): Meldet Yahoo bei Finanzwerten das Eigenkapital der Stammaktionäre
+# getrennt, und bestätigt die SEC die Vorzugsaktien? Schreibt keine Daten; Ergebnis als Artefakt und in der Zusammenfassung.
+on:
+  workflow_dispatch: {}
+  pull_request:
+    paths: ['value_radar/fundamental_export/stammkapital_messung.py', '.github/workflows/stammkapital-messung.yml']
+permissions:
+  contents: read
+jobs:
+  messen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install yfinance==0.2.66 pandas==2.3.3 lxml==6.0.2
+      - name: Tests
+        working-directory: value_radar/fundamental_export
+        run: python -m unittest -v test_stammkapital_messung
+      - name: Messen
+        working-directory: value_radar/fundamental_export
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: |
+          mkdir -p ../../messung
+          python stammkapital_messung.py ../../messung/stammkapital_messung.json | tee ../../messung/zusammenfassung.txt
+          { echo '### Stammkapital: Messung'; echo '```'; cat ../../messung/zusammenfassung.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stammkapital-messung-${{ github.run_id }}
+          path: messung/
+          retention-days: 30

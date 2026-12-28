@@ -245,6 +245,36 @@ export function gewinnStammanteil(f:Row|null|undefined):{method:string,anteil:nu
  const zuGross=luecke>STAMMANTEIL_MAX;
  return {method:STAMMANTEIL_METHODE,anteil:zuGross?1:1-luecke,luecke,grund:zuGross?`EPS × Aktien liegt ${Math.round(luecke*100)} % unter dem Jahresgewinn; Ursache ungeklärt, Gewinn nicht gekürzt`:null};
 }
+/** Eigenkapital der Stammaktionäre (stammkapital_v1, seit 28.12.2026, P82, Entscheidung des Nutzers). Das Eigenkapital der Quelle
+ *  enthält Vorzugsaktien und Nachranganleihen (AT1); je Stammaktie ist der Buchwert dann zu hoch, die Bank wirkt zu billig.
+ *  getrennt: Yahoo meldet das Stammkapital selbst. nachrangkapital: „Other Equity Interest“ zählt nur, wenn die Ausschüttung 3–12 %
+ *  seines Durchschnitts beträgt. Rohwerte aus stammkapital.py, hier vollständig neu geprüft; Art und Grenzen müssen gleich bleiben.
+ *  gewinnanteil: Anteil des Jahresgewinns für Stammaktionäre laut derselben Quelle, null wenn nicht plausibel. */
+export const STAMMKAPITAL_METHODE='stammkapital_v1',STAMMKAPITAL_GLEICH=.005,STAMMKAPITAL_MIN=.01,STAMMKAPITAL_MAX_GETRENNT=.5,STAMMKAPITAL_MAX_NACHRANG=.25,STAMMKAPITAL_KUPON=[.03,.12] as const;
+export type Stammkapital={method:string,art:'getrennt'|'nachrangkapital',anteil:number,gewinnanteil:number|null,ende:string,abruf:string};
+export function stammkapital(a:Row|null|undefined,now=Date.now()):Stammkapital|null{
+ const b=a?.stammkapital,ek=b?.eigenkapital,alt=a?.fields?.equity;
+ if(!b||b.method!==STAMMKAPITAL_METHODE||b.playbook!=='financial'||b.end!==a?.end||b.currency!==a?.currency)return null;
+ if(!finite(ek)||ek<=0||!finite(alt)||alt<=0||Math.abs(ek/alt-1)>STAMMKAPITAL_GLEICH)return null;
+ if(!String(b.source_url??'').startsWith('https://')||!(Date.parse(String(b.retrieved_at??''))<=now))return null;
+ const n=b.gewinn,ns=b.gewinn_stamm,s=b.stammkapital,w=b.weitere,vor=b.weitere_vorjahr;
+ let art:Stammkapital['art'],anteil:number;
+ if(finite(s)&&s>0&&1-s/ek>STAMMKAPITAL_MIN&&1-s/ek<=STAMMKAPITAL_MAX_GETRENNT){art='getrennt';anteil=1-s/ek;}
+ else if(finite(w)&&w/ek>STAMMKAPITAL_MIN&&w/ek<=STAMMKAPITAL_MAX_NACHRANG&&finite(n)&&finite(ns)){
+  const satz=(n-ns)/((w+(finite(vor)&&vor>0?vor:w))/2);
+  if(!(satz>=STAMMKAPITAL_KUPON[0]&&satz<=STAMMKAPITAL_KUPON[1]))return null;
+  art='nachrangkapital';anteil=w/ek;
+ }else return null;
+ if(b.art!==art)return null;
+ const ni=a!.fields.net_income,luecke=finite(n)&&n>0&&finite(ns)&&finite(ni)&&Math.abs(n/ni-1)<=.02?1-ns/n:null;
+ return {method:STAMMKAPITAL_METHODE,art,anteil,gewinnanteil:luecke!==null&&luecke>=0&&luecke<=STAMMANTEIL_MAX?1-luecke:null,ende:b.end,abruf:b.retrieved_at};
+}
+export function stammkapitalSatz(s:Stammkapital|null|undefined):string|null{
+ if(!s||s.method!==STAMMKAPITAL_METHODE)return null;
+ const p=(x:number)=>(x*100).toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})+' %';
+ return `Buchwert je Aktie und KBV nur mit dem Eigenkapital der Stammaktionäre: ${p(s.anteil)} des Eigenkapitals sind ${s.art==='getrennt'?'Vorzugsaktien und ähnliche Papiere, laut Quelle getrennt ausgewiesen':'Nachranganleihen (abgeleitet aus dem Posten „weitere Eigenkapitalinstrumente“, bestätigt durch die Höhe der Ausschüttung)'}. `
+  +(s.gewinnanteil!==null?`Die Eigenkapitalrendite rechnet mit ${p(s.gewinnanteil)} des Jahresgewinns auf dieses Eigenkapital.`:'Der Gewinnanteil der Stammaktionäre ist nicht belegt; die Eigenkapitalrendite bezieht sich deshalb weiter auf das gesamte Eigenkapital.');
+}
 /** Buchwert je Aktie aus dem Geschäftsbericht (buchwert_geschaeftsbericht_v1, seit 26.12.2026, P79, zuerst Investec): Zwei notierte
  *  Gesellschaften mit einem Abschluss; die Quelle nennt das Eigenkapital beider (samt Vorzugsaktien und Nachranganleihen), aber
  *  nur die Aktien der einen (9,69 statt 6,366 £). Beim Lesen erneut geprüft: Quelle, Prüfsumme, Frist, Stichtag, Währung, Gewinn
@@ -490,7 +520,7 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  if(finite(fields.ebit))f.operating_margin=fields.ebit/fields.revenue;
  if(finite(fields.net_income))f.profit_margin=fields.net_income/fields.revenue;
  if(finite(fields.equity)&&fields.equity>0&&finite(fields.net_income))f.roe=fields.net_income/fields.equity;
- delete f.buchwert_basis;delete f.gewinn_stammanteil;
+ delete f.buchwert_basis;delete f.gewinn_stammanteil;delete f.stammkapital;
  const bericht=buchwertBericht(a,now),bb=bericht.wert;
  if(bb&&finite(f.shares_out)&&f.shares_out>0){
   // Aktien beider Gesellschaften = Eigenkapital ÷ Buchwert je Aktie laut Bericht; Börsenwert wie bei mehreren Gattungen.
@@ -509,6 +539,15 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
   f.book_value_ps=b.wert;
   if(bericht.offen){delete f.book_value_ps;f.supplement_status+=' · Buchwert je Aktie offen: Eigenkapital und Aktienzahl der Quelle gehören nicht zusammen ('+bericht.offen+')';}
   else if(b.alle){f.buchwert_basis={method:BUCHWERT_METHODE,aktien:m.fields.implied_shares_out,notiert:f.shares_out};f.supplement_status+=' · Buchwert je Aktie auf alle Aktiengattungen bezogen, bestätigt durch ROIC';}
+  // stammkapital_v1: nach der Gattungsprüfung, denn auch der Buchwert von ROIC enthält das ganze Eigenkapital. Die Rendite wechselt nur
+  // mit belegtem Gewinnanteil auf das Stammkapital; sonst stünde der ganze Gewinn über dem gekürzten Eigenkapital (zu hohe Rendite).
+  const sk=bericht.offen?null:stammkapital(a,now);
+  if(sk&&f.book_value_ps>0){
+   const st=f.gewinn_stammanteil,anteil=st&&!st.grund?st.anteil:sk.gewinnanteil;
+   f.book_value_ps*=1-sk.anteil;
+   if(anteil!==null&&finite(f.roe)){f.roe*=anteil/(1-sk.anteil);delete f.gewinn_stammanteil;}
+   f.stammkapital={...sk,gewinnanteil:anteil};f.supplement_status+=' · '+stammkapitalSatz(f.stammkapital);
+  }
  }
  if(finite(f.net_debt)&&finite(f.ebitda)&&f.ebitda>0)f.net_debt_ebitda=f.net_debt/f.ebitda;
  applyOperatingLease(f,s,a,fields,annualScale,now);

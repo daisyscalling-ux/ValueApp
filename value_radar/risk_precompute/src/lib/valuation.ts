@@ -282,7 +282,8 @@ export function dataCyclical(fund: Fund): boolean {
 // 28.12.2026: bewertung_14_01_2027 (konsens_uebergang_v1: nach dem Jahresende zählt bis 120 Tage die Schätzung für das Folgejahr, P89; Pfund-Zins gilt 14 statt 10 Tage, P90).
 // 28.12.2026: bewertung_15_01_2027 (eps_ohne_abschluss_v1: EPS des Anbieters offen, wenn die gemeldeten Quartale einen Verlust ergeben und kein eigener Jahresabschluss vorliegt, P79).
 // 28.12.2026: bewertung_16_01_2027 (cash_edinet_v1: fehlendes Geschäftsjahr der Cash-Conversion aus EDINET, nur Japan, P91).
-export const FV_REGELN_VERSION = "bewertung_16_01_2027";
+// 28.12.2026: bewertung_17_01_2027 (stammkapital_v1: Buchwert, KBV und Eigenkapitalrendite der Finanzwerte ohne Vorzugsaktien und Nachranganleihen, P82).
+export const FV_REGELN_VERSION = "bewertung_17_01_2027";
 export const ZYKLUS_MITTE_METHODE = "zyklus_mitte_v1", ZYKLUS_REIHE_METHODE = "zyklus_jahresreihe_v1";
 /** Höchstens so viele Jahre im Schnitt, mindestens ZM_MIN_JAHRE; jüngstes Jahr höchstens ZM_MAX_ALTER Jahre alt. */
 export const ZM_JAHRE = 5, ZM_MIN_JAHRE = 4, ZM_MAX_ALTER = 2;

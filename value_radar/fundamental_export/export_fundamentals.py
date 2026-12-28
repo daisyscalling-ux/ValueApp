@@ -23,6 +23,7 @@ import substanzwert_bericht as SUBSTANZWERT_BERICHT
 import umbau_meldung as UMBAU_MELDUNG
 import cik_vorgaenger as CIK_VORGAENGER
 import jahrestausch as JAHRESTAUSCH
+import stammkapital as STAMMKAPITAL
 UTC=dt.timezone.utc
 def stamp(): return dt.datetime.now(UTC).isoformat()
 def number(x):
@@ -1185,7 +1186,8 @@ def collect(row):
   except (OSError,ValueError):pass
  basis_path=pathlib.Path(__file__).parent/'share_basis.json'
  bases=json.loads(basis_path.read_text(encoding='utf-8')) if basis_path.exists() else {}
- return {'risk_annual':risk_annual,'annual_diagnostics':diagnostics,'fx':references.get('fx'),'share_basis':bases.get(row.get('listing_symbol') or row['ticker']) or ordinary_basis(row,annual,currency,f'https://finance.yahoo.com/quote/{ys}/'),'schema':1,'symbol':row.get('listing_symbol') or row['ticker'],'yahoo_symbol':ys,'retrieved_at':stamp(),'latest_fiscal_end':dt.datetime.fromtimestamp(latest,UTC).date().isoformat() if latest else None,'annual':annual,'market':{'currency':currency,'quote_at':dt.datetime.fromtimestamp(observed,UTC).isoformat() if observed else None,'source':'Yahoo Finance','source_url':f'https://finance.yahoo.com/quote/{ys}/','fields':market},'cash_history':yahoo_cash_history(frames,info),'estimates':consensus_estimates(estimate_table(t),info,ys),'revenue_estimates':revenue_estimates(periodic_table(t,'revenue_estimate'),periodic_table(t,'eps_trend'),info,ys),'analysts':analyst_recommendations(recommendation_rows(t),ys),'surprises':earnings_surprises(earnings_history_table(t),ys),'quartal_konsens':quartal_konsens(estimate_table(t),periodic_table(t,'revenue_estimate'),info,ys),'quartal_ist':quartal_ist(quartal_tabelle(t),info,ys) if row.get('_quartale_abrufen') else None,'splits':recent_splits(t),'operating_lease':lease,'per_share':per_share,'marktreaktion':reaktion,'yahoo_abschluss':yahoo_abschluss,'issues':errors}
+ return {'stammkapital_roh':STAMMKAPITAL.roh(frames,row.get('playbook'),info.get('financialCurrency'),stamp(),f'https://finance.yahoo.com/quote/{ys}/balance-sheet/'),
+  'risk_annual':risk_annual,'annual_diagnostics':diagnostics,'fx':references.get('fx'),'share_basis':bases.get(row.get('listing_symbol') or row['ticker']) or ordinary_basis(row,annual,currency,f'https://finance.yahoo.com/quote/{ys}/'),'schema':1,'symbol':row.get('listing_symbol') or row['ticker'],'yahoo_symbol':ys,'retrieved_at':stamp(),'latest_fiscal_end':dt.datetime.fromtimestamp(latest,UTC).date().isoformat() if latest else None,'annual':annual,'market':{'currency':currency,'quote_at':dt.datetime.fromtimestamp(observed,UTC).isoformat() if observed else None,'source':'Yahoo Finance','source_url':f'https://finance.yahoo.com/quote/{ys}/','fields':market},'cash_history':yahoo_cash_history(frames,info),'estimates':consensus_estimates(estimate_table(t),info,ys),'revenue_estimates':revenue_estimates(periodic_table(t,'revenue_estimate'),periodic_table(t,'eps_trend'),info,ys),'analysts':analyst_recommendations(recommendation_rows(t),ys),'surprises':earnings_surprises(earnings_history_table(t),ys),'quartal_konsens':quartal_konsens(estimate_table(t),periodic_table(t,'revenue_estimate'),info,ys),'quartal_ist':quartal_ist(quartal_tabelle(t),info,ys) if row.get('_quartale_abrufen') else None,'splits':recent_splits(t),'operating_lease':lease,'per_share':per_share,'marktreaktion':reaktion,'yahoo_abschluss':yahoo_abschluss,'issues':errors}
 def select_registered_rows(universe,index,symbols):
  registry=index.setdefault('registered',{})
  # Remember explicit requests even if their first provider request fails.
@@ -1298,6 +1300,8 @@ def main():
     data['marktreaktion']=index_einrechnen(data['marktreaktion'],eintrag,lgrund,schl or {})
    # Never overwrite a newer retained annual block with an older/missing one.
    data=preserve_annual(data,old)
+   # Eigenkapital der Stammaktionäre (stammkapital_v1, seit 28.12.2026, P82): auch für den behaltenen Abschluss.
+   data=STAMMKAPITAL.einsetzen(data,old,row.get('playbook'))
    data=basis_nachtragen(data,row)   # Aktienbasis auch fuer den behaltenen Abschluss (P57, 23.12.2026)
    data=eps_halten(data,old)
    data=edinet_einsetzen(data,_edinet_doc())

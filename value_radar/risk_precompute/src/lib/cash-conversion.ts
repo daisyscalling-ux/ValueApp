@@ -77,9 +77,30 @@ export function verifiedCashConversion(x:unknown,now=Date.now()):(CashConversion
  * gleiche Prüfung (3–5 aufeinanderfolgende Jahre, eine Währung, ≤ 550 Tage, Deckel 1,5); gekennzeichnet über origin.
  */
 export const CASH_HISTORY_SUPPLEMENT_METHOD='yahoo_annual_cash_history_v1';
-export function cashConversionFromSupplement(history:unknown,now=Date.now()):(CashConversion&{origin:string})|null{
+/**
+ * Fehlendes jüngstes Geschäftsjahr aus EDINET (cash_edinet_v1, seit 28.12.2026, P91, Entscheidung des Nutzers). Die Pipeline
+ * (cash_edinet.py) legt es als eigenen Block neben die Yahoo-Jahre; hier erneut geprüft: ISIN, JPY, volles Jahr, Anschluss an
+ * das letzte Yahoo-Jahr, Bericht mit Prüfsumme und gleicher Gewinn im letzten gemeinsamen Jahr (1 %). Nur EDINET, nicht SEC:
+ * deren Investitionen enthalten nur Sachanlagen und ließen Firmen zu gut aussehen.
+ */
+export const CASH_EDINET_METHODE='cash_edinet_v1',CASH_EDINET_TOLERANZ=0.01;
+const CASH_EDINET_ABLEITUNGEN=['gross_ppe_plus_intangibles','reported_gross_ppe_and_intangibles_total'];
+export function edinetJahr(h:Row,isin:unknown,now=Date.now()):Row|null{
+ const e=h?.edinet as Row,f=e?.fields,letzt=[...(h?.annuals??[])].filter((a:Row)=>dateOnly(a?.end)).sort((a:Row,b:Row)=>a.end.localeCompare(b.end)).pop() as Row|undefined;
+ if(!e||e.method!==CASH_EDINET_METHODE||!letzt||typeof isin!=='string'||!/^JP/.test(isin)||e.isin!==isin||e.currency!=='JPY'||letzt.currency!=='JPY')return null;
+ if(!dateOnly(e.start)||!dateOnly(e.end)||Date.parse(e.end)>now)return null;
+ const tage=(Date.parse(e.end)-Date.parse(e.start))/DAY,abstand=(Date.parse(e.end)-Date.parse(letzt.end))/DAY;
+ if(tage<330||tage>400||abstand<300||abstand>430)return null;
+ if(!/^S[0-9A-Z]{7}$/.test(String(e.docID))||!/^[0-9a-f]{64}$/.test(String(e.sha256))||!/^https:\/\/disclosure2?\.edinet-fsa\.go\.jp\//.test(String(e.source_url))||!CASH_EDINET_ABLEITUNGEN.includes(e.capex_derivation))return null;
+ if(!finite(f?.operating_cashflow)||!finite(f?.capex)||f.capex<0||!finite(f?.net_income))return null;
+ const v=e.gewinn_vergleich,yahoo=letzt.fields?.net_income;
+ if(!v||v.end!==letzt.end||!finite(v.edinet)||!finite(yahoo)||Math.abs(v.edinet-yahoo)>Math.max(Math.abs(v.edinet),Math.abs(yahoo),1)*CASH_EDINET_TOLERANZ)return null;
+ return {end:e.end,currency:'JPY',fields:f};
+}
+export function cashConversionFromSupplement(history:unknown,now=Date.now(),isin:unknown=null):(CashConversion&{origin:string;edinetBericht?:string})|null{
  const h=history as Row;
  if(!h||h.method!==CASH_HISTORY_SUPPLEMENT_METHOD||!Array.isArray(h.annuals))return null;
- const r=cashConversionFromAnnuals(h.annuals,now);
- return {...r,origin:'yahoo_annual_history'};
+ const jahr=edinetJahr(h,isin,now);
+ if(jahr)return {...cashConversionFromAnnuals([...h.annuals,jahr],now),origin:'yahoo_edinet_history',edinetBericht:String(h.edinet.docID)};
+ return {...cashConversionFromAnnuals(h.annuals,now),origin:'yahoo_annual_history'};
 }

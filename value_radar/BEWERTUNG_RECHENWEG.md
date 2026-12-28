@@ -3898,3 +3898,40 @@ Zwei Fehler im eigenen Code, gefunden von der nächtlichen Datenprüfung.
 **Grenzen:**
 - Ein positives, aber deutlich zu hohes EPS ohne Verlust in den Quartalen erkennt die Regel nicht. 9 der 23 Titel ohne übernommenen Jahresabschluss haben ohnehin keinen Fair Value; bei den übrigen 13 außer Octave gibt es keinen solchen Widerspruch (Exor meldet keine Quartale).
 - Fällt die EZB-Datei aus, bleiben KGV und KBV aller betroffenen Titel offen, statt falsch zu stehen.
+
+## Cash-Conversion: fehlendes Geschäftsjahr aus EDINET (`cash_edinet_v1`, 28.12.2026, P91)
+
+**Anlass:** 52 Titel haben keine Cash-Conversion, obwohl ihr Modell sie braucht. Bei 10 davon ist das letzte Geschäftsjahr bei Yahoo älter als 550 Tage. Für 7 japanische Titel liegt das fehlende Jahr schon in unseren EDINET-Daten. Entscheidung des Nutzers vom 28.12.2026: EDINET als Ersatz, SEC nicht.
+
+**Quellenvergleich (gleiche Geschäftsjahre in beiden Quellen):**
+
+| Quelle gegen Yahoo | Investitionen auf 1 % gleich | über 20 % niedriger |
+|---|---|---|
+| EDINET | 125 von 134 | 1 |
+| SEC | 957 von 1.198 | 112 |
+
+Der Jahresgewinn stimmt bei EDINET in 733 von 739 Jahren auf 1 % überein. Die SEC-Reihe enthält nur Sachanlagen; ihr freier Cashflow wäre zu hoch.
+
+**Regel:** `cash_edinet.py` legt das Jahr als Block `cash_history.edinet` neben die Yahoo-Jahre, die App prüft erneut und hängt es an. Bedingungen:
+
+- gleiche Notierung und ISIN, JPY, volles Geschäftsjahr (330 bis 400 Tage), 300 bis 430 Tage nach dem letzten Yahoo-Jahr
+- Abruf höchstens 400 Tage alt; die Altersgrenze von 550 Tagen für das Geschäftsjahr gilt weiter
+- Investitionen brutto aus Sachanlagen und Immateriellen, nie der Netto-Investitions-Cashflow
+- Jahresgewinn aus demselben Bericht; der Gewinn des letzten Yahoo-Jahres stimmt auf 1 % mit EDINET überein
+- Liefert Yahoo das Jahr selbst, entfällt der Block. Eine gültige ROIC-Historie geht immer vor.
+
+**Probelauf (1.342 Titel, gegen den Stand mit P79):** 17 Titel tragen den Block, bei 7 wirkt er. Keine Note ändert sich.
+
+| Titel | Fair Value (JPY) | Conversion | Urteil |
+|---|---|---|---|
+| Nexon (3659) | 3.780 → 3.235 | 1,26 | beobachten → meiden |
+| Kao (4452) | 3.631 → 4.184 | 1,27 | meiden → beobachten |
+| Ajinomoto (2802) | 3.696 → 3.983 | 1,01 | meiden |
+| M3 (2413) | 2.594 → 2.450 | 1,11 | beobachten |
+| Panasonic (6752) | 2.417 → 2.192 | 0,18 | meiden |
+| Nitto Denko (6988) | 4.357 → 4.511 | 0,85 | beobachten |
+| SoftBank Corp. (9434) | 284 → 283 | 1,28 | meiden |
+
+**Verzerrung:** 4 Fair Values sinken, 3 steigen. Die Regel gilt für alle japanischen Titel mit Bericht, nicht nur für diese 7.
+
+**Grenzen:** Dentsu (4324) und LY (4689) bleiben offen, dort fehlen die Investitionen im Bericht. Fortive (SEC) bleibt offen. Ob die Investitionen eines einzelnen Titels gleich abgegrenzt sind, ist nicht je Titel prüfbar, weil EDINET nur das jüngste Jahr liefert.

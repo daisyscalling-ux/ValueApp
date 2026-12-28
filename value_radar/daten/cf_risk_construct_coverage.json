@@ -2,7 +2,7 @@
  "schema": 1,
  "method": "offline-input-availability-v2",
  "constructVersion": "0.20",
- "generatedAt": "2026-12-28T17:39:24.319362+00:00",
+ "generatedAt": "2026-12-28T19:59:08.699211+00:00",
  "listings": 1342,
  "overallAverageWeight": {
   "filled": 81.9,
@@ -97,11 +97,11 @@
     },
     "Bewertungsrisiko": {
      "weight": 15,
-     "filled": 9.87,
-     "missing": 0.13,
+     "filled": 9.86,
+     "missing": 0.14,
      "app_only": 5.0,
      "by_design": 0.0,
-     "filledShareOfMeasurable": 0.987
+     "filledShareOfMeasurable": 0.986
     },
     "Wettbewerbsanfälligkeit": {
      "weight": 15,
@@ -260,12 +260,12 @@
    "block": "Bewertungsrisiko",
    "metric": "Erwartungslücke Reverse DCF",
    "weight": 10,
-   "missingListings": 15,
-   "filledListings": 1111,
-   "weightedGap": 150,
+   "missingListings": 16,
+   "filledListings": 1110,
+   "weightedGap": 160,
    "reasons": {
     "Kein positiver Cashflow und kein positives EV/EBITDA": 11,
-    "Währungskonflikt: ADR oder unklare Aktienbasis": 4
+    "Währungskonflikt: ADR oder unklare Aktienbasis": 5
    }
   },
   {

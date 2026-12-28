@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "long_short_ep_sector_v1",
- "erstellt": "2026-12-28T04:02:12+00:00",
+ "erstellt": "2026-12-28T08:36:56+00:00",
  "scoreContribution": 0,
  "regeln": {
   "termin_tage": 14,
@@ -419,7 +419,7 @@
      "eingaben": {
       "vol": null,
       "sma200_abstand": -0.4526,
-      "risiko_abruf": "2026-12-28T00:11:59.895Z",
+      "risiko_abruf": "2026-12-28T04:03:55.553Z",
       "termin": null,
       "boersenwert_eur": 8645000000
      }

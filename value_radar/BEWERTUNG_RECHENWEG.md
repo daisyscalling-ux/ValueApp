@@ -3935,3 +3935,37 @@ Der Jahresgewinn stimmt bei EDINET in 733 von 739 Jahren auf 1 % überein. Die S
 **Verzerrung:** 4 Fair Values sinken, 3 steigen. Die Regel gilt für alle japanischen Titel mit Bericht, nicht nur für diese 7.
 
 **Grenzen:** Dentsu (4324) und LY (4689) bleiben offen, dort fehlen die Investitionen im Bericht. Fortive (SEC) bleibt offen. Ob die Investitionen eines einzelnen Titels gleich abgegrenzt sind, ist nicht je Titel prüfbar, weil EDINET nur das jüngste Jahr liefert.
+
+## Finanzwerte: Eigenkapital der Stammaktionäre (`stammkapital_v1`, 28.12.2026, P82)
+
+**Anlass:** Das Eigenkapital der Quellen enthält Vorzugsaktien und Nachranganleihen (AT1). Je Stammaktie gerechnet war der Buchwert zu hoch und das KBV zu niedrig, Banken wirkten zu billig (Barclays 0,70 statt 0,83). Der Gewinn war seit `gewinn_stammaktionaere_v1` schon gekürzt. Entscheidung des Nutzers vom 28.12.2026: Regel für alle 62 messbaren Titel.
+
+**Regel:** `stammkapital.py` legt die Rohwerte desselben Stichtags als Block `annual.stammkapital` ab, die App prüft erneut und rechnet.
+
+| Art | Bedingung | Titel |
+|---|---|---|
+| `getrennt` | Yahoo meldet „Common Stock Equity“ 1 bis 50 % unter dem Eigenkapital | 34 (SEC bestätigt 18 von 19) |
+| `nachrangkapital` | „Other Equity Interest“ 1 bis 25 % des Eigenkapitals, Ausschüttung 3 bis 12 % des Durchschnitts zweier Jahre | 28 |
+
+- Nur Finanzmodell, exakt gleicher Stichtag, gleiche Währung, Eigenkapital auf 0,5 % gleich dem gespeicherten Abschluss.
+- Das Modell („financial“) stammt aus der Universumszeile der Pipeline. Die App prüft nur die Angabe im Block, weil ihr beim Lesen des Abschlusses der Sektor noch fehlen kann.
+- Mehrere Aktiengattungen: zuerst die Aktienzahl (`buchwert_gattungen_v1`), dann die Kürzung.
+- Fehlt die Zeile in einem Abruf, gilt der Block desselben Abschlusses mit altem Abrufzeitpunkt weiter.
+- **Rendite:** Gewinnanteil aus dem EPS, sonst aus derselben Quelle (0 bis 20 %, Gewinn auf 2 % gleich), geteilt durch das Stammkapital. Ohne belegten Anteil (Ares, Invesco) bleibt die Rendite beim gesamten Eigenkapital, sonst stünde der ganze Gewinn über dem gekürzten Kapital.
+
+**Fehler im ersten Probelauf:** Bei BNP, Commerzbank, BAWAG, Legal & General und Unipol zeigt das EPS keine Lücke. Dort war nur das Eigenkapital gekürzt, die Rendite also zu hoch. Mit dem Gewinnanteil der Quelle sinkt der Fair Value der Commerzbank jetzt um 5,1 %, der von BNP um 2,0 % (vorher +4,3 %).
+
+**Probelauf (1.342 Titel, gegen denselben Stand ohne Regel):** Die Regel wirkt bei 61 Titeln. Investec rechnet weiter mit dem Geschäftsbericht. Der Buchwert je Aktie sinkt im Median um 9 %, das KBV steigt um 10 %.
+
+- 43 Fair Values, 17 davon über 1 %: von −5,1 % (Commerzbank) bis +5,3 % (Nordnet)
+- 43 Gesamtnoten, −2 bis +6 (Goldman Sachs, Ares); 23 dieser Titel ändern sich nur über Vergleichsfirmen
+- 2 Urteile meiden → beobachten: Erste Group und Orix, beide 49 → 51. Orix nur über Vergleichsfirmen
+- Risikoscore: 4 Titel um je 1 Punkt. Im Probelauf fehlen Branchenprüfung und Marktvergleich, die Kapitaldaten der Banken wirken also nicht mit
+
+**Verzerrung:** Die Fair Values ändern sich wenig, weil Buchwert und Rendite gegenläufig wirken (weniger Buchwert, höhere Rendite). Banken ohne getrennte Angabe wirken gegenüber den gekürzten weiter etwas zu billig.
+
+**Grenzen:**
+- Bei 26 Finanzwerten zeigt der Gewinn eine Lücke, das Eigenkapital ist aber nicht getrennt (z. B. Capital One, PNC, MetLife, Santander, BBVA, Crédit Agricole). Sie bleiben unverändert.
+- „Other Equity Interest“ heißt nicht eindeutig AT1; die Höhe der Ausschüttung ist ein Beleg, kein Nachweis im Bericht.
+- Die KBV-Reihe früherer Jahre in den Kennzahlen je Aktie rechnet weiter mit dem gesamten Eigenkapital und ist mit dem heutigen KBV dieser Titel nicht direkt vergleichbar.
+- Die Regel wirkt erst, wenn `fundamentals-daily` den jeweiligen Titel neu abgerufen hat.

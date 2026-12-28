@@ -23,6 +23,7 @@ import substanzwert_bericht as SUBSTANZWERT_BERICHT
 import umbau_meldung as UMBAU_MELDUNG
 import cik_vorgaenger as CIK_VORGAENGER
 import jahrestausch as JAHRESTAUSCH
+import stammkapital as STAMMKAPITAL
 UTC=dt.timezone.utc
 def stamp(): return dt.datetime.now(UTC).isoformat()
 def number(x):
@@ -1141,6 +1142,9 @@ def collect(row):
  if not annual: errors.append('No current dated annual statements available')
  elif annual['fields'].get('eps_trailing') is None: errors.append('Current annual statements available; diluted EPS missing, earnings multiple excluded')
  diagnostics=annual_diagnostics(annual,frames,info)
+ # Eigenkapital der Stammaktionäre (stammkapital_v1, seit 28.12.2026, P82): Rohwerte desselben Stichtags, nur Finanzmodell.
+ sk=STAMMKAPITAL.block(annual,frames,row.get('playbook'),stamp(),f'https://finance.yahoo.com/quote/{ys}/balance-sheet/')
+ if sk: annual={**annual,'stammkapital':sk}
  # Kurshistorie unbereinigt (Schlusskurs und Dividende je Tag) für die Kennzahlen je Aktie (seit 26.11.2026).
  per_share=None
  try:
@@ -1298,6 +1302,7 @@ def main():
     data['marktreaktion']=index_einrechnen(data['marktreaktion'],eintrag,lgrund,schl or {})
    # Never overwrite a newer retained annual block with an older/missing one.
    data=preserve_annual(data,old)
+   data=STAMMKAPITAL.halten(data,old,row.get('playbook'))   # stammkapital_v1 (P82): Zeile fehlt in einem Abruf
    data=basis_nachtragen(data,row)   # Aktienbasis auch fuer den behaltenen Abschluss (P57, 23.12.2026)
    data=eps_halten(data,old)
    data=edinet_einsetzen(data,_edinet_doc())

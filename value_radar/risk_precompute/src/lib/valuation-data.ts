@@ -50,6 +50,8 @@ export const REPORT_FX_METHOD = 'ecb_reference_v1';
 export const REPORT_FX_MAX_AGE_DAYS = 7;
 export const ECB_URL = 'https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml';
 const REPORT_AMOUNTS = ['revenue','ebitda','ebit','free_cashflow','net_income','cash','total_debt','net_debt','enterprise_value','total_assets','operating_cashflow','reported_equity_fcf','eps_trailing','book_value_ps'];
+/** Felder, die ohne Umrechnung offen bleiben: Werte je Aktie und Verhältnisse zum Kurs. Reine Quoten (ROE, Margen) bleiben. */
+export const WAEHRUNG_OFFEN_FELDER = ['eps_trailing','book_value_ps','pe_trailing','pb','ev_ebitda'];
 const baseCur = (x: unknown) => (x==='GBp'||x==='GBX') ? 'GBP' : x;
 export function convertReportCurrency(f: Row, fx: Row|null|undefined, now = Date.now()): void {
   if (f.report_fx || f.report_fx_status || f.annual_supplement_applied) return;
@@ -58,6 +60,8 @@ export function convertReportCurrency(f: Row, fx: Row|null|undefined, now = Date
   const at = Date.parse(fx?.observed_at), from = fx?.rates?.[baseCur(rc) as string], to = fx?.rates?.[baseCur(lc) as string];
   if (!fx || fx.base!=='EUR' || fx.source_url!==ECB_URL || !Number.isFinite(at) || now-at<0 || now-at>REPORT_FX_MAX_AGE_DAYS*86400000 || !positive(from) || !positive(to)) {
     f.report_fx_status = `Abschluss in ${rc}, Notierung in ${lc}: kein aktueller EZB-Referenzkurs, Umrechnung offen`;
+    // Seit 28.12.2026 (waehrung_offen_v1, P79): Kurs in lc gegen Gewinn oder Buchwert in rc ist keine Kennzahl (TBC Bank KGV 2,4).
+    for (const k of WAEHRUNG_OFFEN_FELDER) f[k] = null;
     return;
   }
   const rate = to/from*((lc==='GBp'||lc==='GBX')?100:1);

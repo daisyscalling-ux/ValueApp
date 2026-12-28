@@ -1,5 +1,5 @@
 import { mitRoicAbschluss } from './roic-abschluss';
-import { applySupplement, applyForwardEstimate, applyAnalystRatings, applyEarningsSurprises } from './fundamental-supplement';
+import { applySupplement, epsOhneAbschlussPruefen, applyForwardEstimate, applyAnalystRatings, applyEarningsSurprises } from './fundamental-supplement';
 import { normalizeFinancialRows, normalizeMarketCap, valuationDataCheck, convertReportCurrency } from './valuation-data';
 import { jahrestauschBeleg, jahrestauschRoic } from './jahrestausch';
 import { operativReihe, ebitdaOperativVorbereiten, ebitdaOhneAbschreibung } from './ebitda-operativ';
@@ -476,6 +476,7 @@ export function bundleLight(raw: RoicRaw): Fund & Record<string, unknown> {
       // Laufendes Jahr „Ist + Rest“ (seit 22.12.2026, P28), geprüft in laufendes-jahr.ts: ROIC-Quartale und aktuelle Aktienzahl.
       symbol: sup.symbol, quartal_guv: sup.quartal_guv ?? null, aktien_aktuell: sup.market?.fields?.shares_out ?? null }; }
   // ROIC-Beträge in der Berichtswährung → Handelswährung (EZB-Kurs der Ergänzungsdatei), vor Prognose und Prüfung.
+  epsOhneAbschlussPruefen(out, raw.fundamental_supplement as Record<string, any> | null, Date.now(), typeof raw.resolved_symbol === 'string' ? raw.resolved_symbol : '');
   convertReportCurrency(out, (raw.fundamental_supplement as Record<string, any> | null)?.fx ?? null);
   normalizeMarketCap(out, raw.fundamental_supplement as Record<string, unknown> | null, Date.now(), typeof raw.resolved_symbol === 'string' ? raw.resolved_symbol : '');
   // Prognose-EPS nur als geprüfter 12-Monats-Konsens (ersetzt Finnhub-Wert und mechanische Fortschreibung).

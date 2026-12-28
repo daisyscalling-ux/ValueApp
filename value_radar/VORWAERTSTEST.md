@@ -380,3 +380,7 @@ Nach dem Geschäftsjahresende zählt bis zu 120 Tage die Schätzung für das Fol
 ## PEG mit Wachstum pro Jahr (28.12.2026, P92)
 
 Keine neue Kennung, weil sich kein Fair Value ändert. Der Fingerabdruck der Zeile führt die Rechenart als `peg` (`peg_pro_jahr_v1`). 4 Urteile und 302 Gesamtnoten ändern sich. Begründung: `BEWERTUNG_RECHENWEG.md`.
+
+## Neue Kennung bewertung_15_01_2027 (28.12.2026, P79)
+
+Octave ohne Fair Value, weil die gemeldeten Quartale das EPS des Anbieters widerlegen (`eps_ohne_abschluss_v1`); kein anderer Fair Value ändert sich. Unter `bewertung_14_01_2027` stehen deshalb nur die Läufe zwischen den Merges. Begründung: `BEWERTUNG_RECHENWEG.md`.

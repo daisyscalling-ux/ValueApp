@@ -70,10 +70,10 @@ class Parser(unittest.TestCase):
             v=copy.deepcopy(vor);aendern(v['rates']['EUR']);d=eur(v);self.assertNotIn('EUR',d['rates']);self.assertIn('TimeoutError',d['issues']['EUR'])
         for v in (None,{},{**vor,'method':'x'}):self.assertNotIn('EUR',eur(v)['rates'])
         v=copy.deepcopy(vor);v['rates']['EUR']['as_of']='2026-11-10';self.assertIn('EUR',eur(v)['rates'],'7 Tage gelten noch')
-    def test_pfund_hoechstalter_zehn_tage(self):
-        for tag,ok in ((b'07 Nov 2026',True),(b'06 Nov 2026',False)):
+    def test_pfund_hoechstalter_vierzehn_tage(self):
+        for tag,ok in ((b'03 Nov 2026',True),(b'02 Nov 2026',False)):
             d=R.collect(NOW,fetcher_for(dict(FIX,GBP=b'DATE,IUDMNZC\n'+tag+b',5.3\n')));self.assertEqual('GBP' in d['rates'],ok)
-        self.assertEqual(R.collect(NOW,fetcher_for(FIX))['rates']['GBP']['max_age_days'],10)
+        self.assertEqual(R.collect(NOW,fetcher_for(FIX))['rates']['GBP']['max_age_days'],14)
         self.assertNotIn('EUR',R.collect(NOW,fetcher_for(dict(FIX,EUR=b'KEY,TIME_PERIOD,OBS_VALUE\nx,2026-11-09,3.4\n')))['rates'],'andere Waehrungen bleiben bei 7')
     def test_implausible_values_rejected(self):
         self.assertIsNone(R.parse_sek(b'{"date":"2026-11-16","value":312}'));self.assertIsNone(R.num('abc'))

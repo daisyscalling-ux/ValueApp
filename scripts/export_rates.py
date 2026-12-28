@@ -155,8 +155,9 @@ def parse_ecb_monthly(raw):
 VERSUCHE = 3
 PAUSEN_S = (5, 15)
 WIEDERHOL_BUDGET_S = 180      # danach keine Wiederholung mehr (Workflow bricht nach 10 Minuten ab)
-# GBP 10 Tage (Entscheidung des Nutzers): Die Bank of England veroeffentlicht einige Tage verzoegert, ueber Feiertage noch spaeter.
-MAX_AGE_BY_CURRENCY = {'GBP': 10}
+# GBP 14 Tage (Entscheidung des Nutzers, 28.12.2026, P90; vorher 10): Die Bank of England veroeffentlicht einige Tage verzoegert,
+# ueber Feiertage noch spaeter; der Wert vom 17.12.2026 war am 28.12. noch der juengste.
+MAX_AGE_BY_CURRENCY = {'GBP': 14}
 
 
 def _wiederholbar(exc):

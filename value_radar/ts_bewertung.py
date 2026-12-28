@@ -38,7 +38,9 @@ FELDER = ("scanner_method", "fv_regeln", "playbook", "lifecycle_phase", "composi
           # Seit 13.12.2026: Fair Value ohne Kursanker (fv_ohne_kursanker_v1), nur Kontext.
           "fv_ohne_kursanker",
           # Seit 14.12.2026: Gewinnbasis des Konsens über die letzten vier Quartale (konsens_quartalsbasis_v1), nur Hinweis.
-          "eps_forward_basis")
+          "eps_forward_basis",
+          # Seit 28.12.2026: Uebergang des Konsens nach dem Jahresende (konsens_uebergang_v1), Kennzeichnung mit Frist.
+          "eps_forward_uebergang")
 PRIVAT_ERLAUBT = {"_analyst_trend", "_cash_conversion_history", "_risk_coverage", "_pruef_eingang", "_cyclicality",
                   "_fundamental_supplement", "_supplement_symbol", "_rates"}
 

@@ -279,7 +279,8 @@ export function dataCyclical(fund: Fund): boolean {
 // 27.12.2026: bewertung_11_01_2027 (substanzwert_bericht_v1: Beteiligungsholding mit gemeldetem Substanzwert statt EV/EBITDA, Ertragswert und Buchwert, P84).
 // 27.12.2026: bewertung_12_01_2027 (umbau_nach_abschluss_v1: Fair Value offen nach großem Kauf oder Verkauf mit anderem Umsatzwachstum, P81).
 // 27.12.2026: bewertung_13_01_2027 (marktdaten_frist_v2: Aktienzahl, Band, Analystenziel und Beta gelten 7 statt 4 Tage ab Kurszeit, P86).
-export const FV_REGELN_VERSION = "bewertung_13_01_2027";
+// 28.12.2026: bewertung_14_01_2027 (konsens_uebergang_v1: nach dem Jahresende zählt bis 120 Tage die Schätzung für das Folgejahr, P89; Pfund-Zins gilt 14 statt 10 Tage, P90).
+export const FV_REGELN_VERSION = "bewertung_14_01_2027";
 export const ZYKLUS_MITTE_METHODE = "zyklus_mitte_v1", ZYKLUS_REIHE_METHODE = "zyklus_jahresreihe_v1";
 /** Höchstens so viele Jahre im Schnitt, mindestens ZM_MIN_JAHRE; jüngstes Jahr höchstens ZM_MAX_ALTER Jahre alt. */
 export const ZM_JAHRE = 5, ZM_MIN_JAHRE = 4, ZM_MAX_ALTER = 2;
@@ -416,8 +417,8 @@ export function terminalGrowth(fund: Fund): TerminalGrowth {
  *  bleibt alles wie bisher (4,2 % und Boden 8,5 %), gekennzeichnet als fallback_us_constant (CHF, DKK, PLN: keine Tagesquelle). */
 export const RATES_MONTHLY_MAX_AGE_DAYS = 75;
 export const RATES_METHOD = "gov_10y_v1", RATES_MAX_AGE_DAYS = 7, WACC_FLOOR_SPREAD = 0.04, WACC_FLOOR_FIXED = 0.085;
-/** Höchstalter in Kalendertagen je Währung (P65, 24.12.2026): Die Bank of England veröffentlicht verzögert, über Feiertage noch später. */
-export const RATES_MAX_AGE_BY_CURRENCY: Record<string, number> = { GBP: 10 };
+/** Höchstalter in Kalendertagen je Währung (P65, 24.12.2026; GBP seit 28.12.2026 14 statt 10, P90): Die Bank of England veröffentlicht verzögert, über Feiertage noch später. */
+export const RATES_MAX_AGE_BY_CURRENCY: Record<string, number> = { GBP: 14 };
 export interface RiskFree { value: number; floor: number; source: "gov_10y" | "fallback_us_constant"; currency: string; as_of: string | null; label: string; note: string | null }
 export function riskFree(fund: Fund, now = Date.now()): RiskFree {
   const f = fund as Record<string, any>;

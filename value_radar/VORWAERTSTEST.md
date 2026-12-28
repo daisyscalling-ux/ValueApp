@@ -372,3 +372,7 @@ Fair Value offen nach großem Kauf oder Verkauf mit anderem Umsatzwachstum (`umb
 ## Neue Kennung bewertung_13_01_2027 (27.12.2026, P86)
 
 Marktdaten der Ergänzungsdatei gelten 7 statt 4 Tage ab Kurszeit (`marktdaten_frist_v2`); 149 Fair Values ändern sich gegenüber dem Lauf vom 27.12. Dessen Stand unter `bewertung_12_01_2027` enthält die abgelaufenen Marktdaten. Begründung: `BEWERTUNG_RECHENWEG.md`.
+
+## Neue Kennung bewertung_14_01_2027 (28.12.2026, P89 und P90)
+
+Nach dem Geschäftsjahresende zählt bis zu 120 Tage die Schätzung für das Folgejahr (`konsens_uebergang_v1`), der Pfund-Zins gilt 14 statt 10 Tage. 78 Fair Values ändern sich gegenüber dem Lauf vom 28.12. Begründung: `BEWERTUNG_RECHENWEG.md`.

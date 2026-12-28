@@ -610,7 +610,8 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  * Geprüfte Prognose-EPS (seit 14.11.2026, Entscheidung des Nutzers): Analystenkonsens als 12-Monats-Mix aus laufendem
  * (0y) und nächstem Geschäftsjahr (+1y), gewichtet nach Restlaufzeit des laufenden Jahres. Gilt nur, wenn
  * – der Block zur Notierung gehört und höchstens ESTIMATE_MAX_AGE_DAYS alt ist,
- * – beide Jahre mindestens FORWARD_MIN_ANALYSTS Analysten haben und das laufende Jahr noch nicht abgelaufen ist,
+ * – beide Jahre mindestens FORWARD_MIN_ANALYSTS Analysten haben und das laufende Jahr noch nicht abgelaufen ist
+ *   (Ausnahme seit 28.12.2026: Übergang nach dem Jahresende, konsens_uebergang_v1),
  * – die Währung gleich, Pfund/Pence oder per frischem EZB-Kurs überleitbar ist (ADR mit Verhältnis ≠ 1: offen),
  * – das Ergebnis höchstens Faktor FORWARD_MAX_FACTOR vom berichteten EPS abweicht (Schutz gegen bereinigte Gewinne).
  * Sonst bleibt eps_forward offen (eps_forward_status nennt den Grund); ungeprüfte Anbieterwerte und die mechanische
@@ -618,6 +619,25 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  */
 export const FORWARD_METHOD='consensus_ntm_blend_v1';
 export const ESTIMATE_SOURCE_METHOD='consensus_0y_1y_v1';
+/**
+ * Übergang nach dem Jahresende (konsens_uebergang_v1, seit 28.12.2026, P89, Entscheidung des Nutzers). Yahoo führt das
+ * abgelaufene Geschäftsjahr weiter als „laufendes“, bis das Unternehmen berichtet. Bisher fiel die Prognose am Tag nach dem
+ * Jahresende weg. Jetzt zählt höchstens UEBERGANG_MAX_TAGE lang allein die Schätzung für das Folgejahr, gekennzeichnet
+ * (eps_forward_uebergang). Das setzt die Gewichtung ohne Sprung fort: Am letzten Tag des Jahres zählt es ohnehin 0 %.
+ * Alle übrigen Prüfungen gelten weiter. Hat die Quelle die Schätzung schon fortgeschrieben, das Jahresende aber nicht,
+ * bleibt die Prognose offen (konsensFortgeschrieben), sonst gälte die Schätzung für das übernächste Jahr.
+ */
+export const UEBERGANG_METHOD='konsens_uebergang_v1', UEBERGANG_MAX_TAGE=120, UEBERGANG_STICHTAG_TAGE=35;
+/** true, wenn das volle Ist des abgelaufenen Jahres (vier Quartale, gleiche Quelle) näher am Vorjahreswert als an der Schätzung
+ *  liegt: Dann meint „laufendes Jahr“ schon das nächste. Ohne vier passende Quartale nicht feststellbar (false). */
+function konsensFortgeschrieben(s:Row,p0:Row,end0:number):boolean{
+ const su=s.surprises;
+ if(!su||su.method!=='yahoo_earnings_history_v1'||!su.usable||!finite(p0.year_ago_eps))return false;
+ const qs=(Array.isArray(su.quarters)?su.quarters:[]).filter((q:Row)=>Number.isFinite(Date.parse(String(q?.quarter_end)))).sort((a:Row,b:Row)=>Date.parse(b.quarter_end)-Date.parse(a.quarter_end)).slice(0,4);
+ if(qs.length<4||qs.some((q:Row)=>!finite(q.eps_actual))||Math.abs(Date.parse(qs[0].quarter_end)-end0)>UEBERGANG_STICHTAG_TAGE*DAY)return false;
+ const ist=qs.reduce((x:number,q:Row)=>x+q.eps_actual,0);
+ return Math.abs(p0.year_ago_eps-ist)<Math.abs(p0.avg-ist);
+}
 export const VORJAHR_TAGE_MIN=330, VORJAHR_TAGE_MAX=400;
 export const FORWARD_MIN_ANALYSTS=3, FORWARD_MAX_FACTOR=2, ESTIMATE_MAX_AGE_DAYS=7, FORWARD_BASIS_TOLERANCE=0.25, FORWARD_MAX_GROWTH=3;
 /**
@@ -745,7 +765,7 @@ const ableitung=(qb:QuartalsBasis)=>({...(qb.abgeleitet.length?{eps_abgeleitet:{
 const ableitungText=(qb:QuartalsBasis)=>(qb.abgeleitet.length?`. Berichtetes EPS für ${qb.abgeleitet.join(', ')} abgeleitet (Quartalsgewinn ÷ verwässerte Aktienzahl des letzten Jahresabschlusses, ${QUARTAL_EPS_METHOD}), weil die Quelle es nicht liefert`:'')
  +(qb.roicQuelle?`. Berichtetes EPS für ${qb.roic.join(', ')} von ROIC (${ROIC_QUARTAL_METHOD}, Stand ${String(qb.roicQuelle.as_of).slice(0,10)}), weil Yahoo es nicht liefert; Gegenprobe an ${qb.roicQuelle.gegenprobe} übrigen Quartalen höchstens ${Math.round(ROIC_QUARTAL_GEGENPROBE*100)} % Abweichung`:'');
 export function applyForwardEstimate(f:Row,s:Row|null|undefined,now=Date.now(),symbol?:string|null):void{
- delete f.eps_forward_no_profit;delete f.eps_forward_basis;
+ delete f.eps_forward_no_profit;delete f.eps_forward_basis;delete f.eps_forward_uebergang;
  const open=(reason:string)=>{delete f.eps_forward;delete f.eps_forward_estimate;delete f.eps_forward_check;f.eps_forward_source=null;f.eps_forward_method=null;f.eps_forward_status=reason;};
  const e=s?.estimates;
  if(!s||s.schema!==1||(symbol!=null&&s.symbol!==symbol))return open('Keine Konsensschätzung für diese Notierung');
@@ -757,8 +777,13 @@ export function applyForwardEstimate(f:Row,s:Row|null|undefined,now=Date.now(),s
  if(!(finite(p0.analysts)&&p0.analysts>=FORWARD_MIN_ANALYSTS&&finite(p1.analysts)&&p1.analysts>=FORWARD_MIN_ANALYSTS))return open(`Weniger als ${FORWARD_MIN_ANALYSTS} Analysten je Geschäftsjahr`);
  const end0=Date.parse(p0.fiscal_end),end1=Date.parse(p1.fiscal_end);
  if(!Number.isFinite(end0)||!Number.isFinite(end1)||end1<=end0)return open('Geschäftsjahresende der Schätzung fehlt');
- if(end0<=now)return open('Laufendes Geschäftsjahr abgelaufen, Konsens noch nicht fortgeschrieben');
- const w0=Math.min(1,(end0-now)/(365*DAY));
+ const uebergang=end0<=now,seitEnde=Math.floor((now-end0)/DAY);
+ if(uebergang){
+  if(seitEnde>UEBERGANG_MAX_TAGE)return open(`Laufendes Geschäftsjahr seit mehr als ${UEBERGANG_MAX_TAGE} Tagen abgelaufen, Konsens noch nicht fortgeschrieben`);
+  if(end1<=now||end1-end0<VORJAHR_TAGE_MIN*DAY||end1-end0>VORJAHR_TAGE_MAX*DAY)return open('Laufendes Geschäftsjahr abgelaufen, Folgejahr der Schätzung nicht eindeutig');
+  if(konsensFortgeschrieben(s,p0,end0))return open('Laufendes Geschäftsjahr abgelaufen; Konsens offenbar schon fortgeschrieben, Geschäftsjahresende der Quelle aber nicht');
+ }
+ const w0=Math.max(0,Math.min(1,(end0-now)/(365*DAY)));
  const ntm=w0*p0.avg+(1-w0)*p1.avg;
  const b=s.share_basis;
  if(b?.kind==='ADR'&&sharesPerUnit(b)!==1)return open('ADR: Aktienbasis der Konsensschätzung ungeklärt');
@@ -778,7 +803,9 @@ export function applyForwardEstimate(f:Row,s:Row|null|undefined,now=Date.now(),s
  // Seit 16.11.2026 (Entscheidung des Nutzers): über Faktor 2 gültig, wenn das Vorjahres-Ist der Analysten zum berichteten
  // EPS passt (± FORWARD_BASIS_TOLERANCE, gleiche Gewinnbasis, nicht bereinigt) und der Konsens höchstens
  // FORWARD_MAX_GROWTH-mal so hoch ist (Micron: Ist 75,52 zu 74,33 berichtet, Konsens 182 = ×2,4).
- const ya=finite(p0.year_ago_eps)&&p0.year_ago_eps>0?p0.year_ago_eps*scale:null;
+ // Im Übergang zählt das Vorjahres-Ist nicht mehr, sobald der Abschluss des abgelaufenen Jahres übernommen ist (dann zwei Jahre Abstand).
+ const yaPasst=!uebergang||!(Math.abs(Date.parse(f.supplement_annual_end)-end0)<=UEBERGANG_STICHTAG_TAGE*DAY);
+ const ya=yaPasst&&finite(p0.year_ago_eps)&&p0.year_ago_eps>0?p0.year_ago_eps*scale:null;
  let check='faktor_2';
  if(Math.max(value/t,t/value)>FORWARD_MAX_FACTOR){
   const sameBasis=ya!==null&&Math.max(ya/t,t/ya)<=1+FORWARD_BASIS_TOLERANCE;
@@ -786,7 +813,7 @@ export function applyForwardEstimate(f:Row,s:Row|null|undefined,now=Date.now(),s
    if(Math.max(value/ya!,ya!/value)>FORWARD_MAX_GROWTH)return open(`Konsens mehr als das ${FORWARD_MAX_GROWTH}-Fache des Vorjahres-Ist (gleiche Gewinnbasis); als Prognose nicht übernommen`);
    check='gleiche_basis_bis_3fach';
   }else{
-   if(scale!==1&&finite(p0.year_ago_eps)&&p0.year_ago_eps>0){
+   if(yaPasst&&scale!==1&&finite(p0.year_ago_eps)&&p0.year_ago_eps>0){
     const roh=p0.year_ago_eps/t,um=p0.year_ago_eps*scale/t,ab=(x:number)=>Math.max(x,1/x);
     if(ab(roh)*KONSENS_WAEHRUNG_FAKTOR<ab(um))return open(`Konsenswährung vermutlich falsch gekennzeichnet: als ${e.currency} gemeldet, das Vorjahres-Ist passt aber ohne Umrechnung zum berichteten EPS in ${f.currency} (×${zahl(roh)} statt ×${zahl(um)} nach Umrechnung); Prognose offen, bis die Währung belegt ist`);
    }
@@ -813,7 +840,9 @@ export function applyForwardEstimate(f:Row,s:Row|null|undefined,now=Date.now(),s
  const vorjahrTage=(Date.parse(p0.fiscal_end)-Date.parse(f.supplement_annual_end))/86400000;
  const istVerhaeltnis=ya!==null&&f.annual_supplement_applied===true&&vorjahrTage>=VORJAHR_TAGE_MIN&&vorjahrTage<=VORJAHR_TAGE_MAX?ya/t:null;
  f.eps_forward_estimate={check,year_ago_eps:ya,ist_verhaeltnis:istVerhaeltnis,ist_periode:istVerhaeltnis===null?null:f.supplement_annual_end,weight_0y:Math.round(w0*1000)/1000,avg_0y:p0.avg,avg_1y:p1.avg,analysts_0y:p0.analysts,analysts_1y:p1.analysts,currency:e.currency,as_of:e.as_of,fiscal_end_0y:p0.fiscal_end,source_url:e.source_url};
- f.eps_forward_source=`Analystenkonsens 12 Monate (${e.source}; ${Math.round(w0*100)} % laufendes, ${100-Math.round(w0*100)} % nächstes Geschäftsjahr; ${p0.analysts}/${p1.analysts} Analysten; Stand ${String(e.as_of).slice(0,10)}`+(check==='faktor_2'?')':check==='quartale_gleiche_basis'?`; über Faktor 2 zum Jahres-EPS, letzte vier Quartale gleiche Gewinnbasis, höchstens ×${FORWARD_MAX_GROWTH} des Quartals-Ist)`:`; über Faktor 2 zum berichteten EPS, gleiche Gewinnbasis wie das Vorjahres-Ist, höchstens ×${FORWARD_MAX_GROWTH})`);
+ if(uebergang)f.eps_forward_uebergang={method:UEBERGANG_METHOD,fiscal_end_0y:p0.fiscal_end,fiscal_end_1y:p1.fiscal_end,tage:seitEnde,max_tage:UEBERGANG_MAX_TAGE,scoreContribution:0,
+  hinweis:`Übergang nach dem Jahresende: Das Geschäftsjahr bis ${String(p0.fiscal_end).slice(0,10)} ist abgelaufen, die Quelle führt es noch als laufendes. Bis zur Umstellung, höchstens ${UEBERGANG_MAX_TAGE} Tage, zählt als Prognose allein die Schätzung für das Folgejahr`};
+ f.eps_forward_source=`Analystenkonsens ${uebergang?`für das Geschäftsjahr bis ${String(p1.fiscal_end).slice(0,10)}`:'12 Monate'} (${e.source}; ${uebergang?'abgelaufenes Jahr zählt nicht':`${Math.round(w0*100)} % laufendes, ${100-Math.round(w0*100)} % nächstes Geschäftsjahr`}; ${p0.analysts}/${p1.analysts} Analysten; Stand ${String(e.as_of).slice(0,10)}`+(check==='faktor_2'?')':check==='quartale_gleiche_basis'?`; über Faktor 2 zum Jahres-EPS, letzte vier Quartale gleiche Gewinnbasis, höchstens ×${FORWARD_MAX_GROWTH} des Quartals-Ist)`:`; über Faktor 2 zum berichteten EPS, gleiche Gewinnbasis wie das Vorjahres-Ist, höchstens ×${FORWARD_MAX_GROWTH})`);
 }
 
 // Analystenempfehlungen (seit 17.11.2026, Entscheidung des Nutzers): einzige Quelle für App und Screener ist der

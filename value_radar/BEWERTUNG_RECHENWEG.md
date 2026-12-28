@@ -3790,3 +3790,51 @@ Alle zehn stehen danach auf „Daten prüfen“. Acht weitere Titel waren schon 
 **Grenzen:**
 - Nach einer Kapitalerhöhung oder einem neuen Kursziel kann der alte Wert bis zu 3 Tage länger gelten als bisher.
 - Schließt eine Börse länger als 7 Tage oder fällt der Abruf so lange aus, gelten wieder die ROIC-Werte, dann mit Hinweis im Status.
+
+## Prognose am Jahreswechsel (28.12.2026, P89, `konsens_uebergang_v1`)
+
+**Fehler im eigenen Code:** Die Prognose mischt die Schätzungen für das laufende und das nächste Geschäftsjahr nach Restlaufzeit. War das laufende Jahr zu Ende, fiel sie ganz weg („Konsens noch nicht fortgeschrieben“). Yahoo führt das alte Jahr aber über das Jahresende hinaus als laufendes: H&M und McCormick (Ende 30.11.) standen am 27.12. noch auf dem alten Jahr. Am 31.12. endet das Geschäftsjahr bei rund 700 Titeln.
+
+**Entscheidung des Nutzers (28.12.2026):**
+
+| Punkt | Regel |
+|---|---|
+| Übergang | nach dem Jahresende zählt allein die Schätzung für das Folgejahr |
+| Frist | höchstens 120 Tage (`UEBERGANG_MAX_TAGE`); bis dahin liegt in der Regel der Jahresbericht vor. Danach offen mit Grund |
+| Kennzeichnung | `eps_forward_uebergang` mit beiden Jahresenden, Tagen und Hinweistext; die App zeigt ihn |
+| Folgejahr | muss 330 bis 400 Tage nach dem alten Jahr enden |
+| Schon fortgeschrieben | Liegt das volle Ist des alten Jahres näher am Vorjahreswert der Quelle als an ihrer Schätzung, meint sie schon das nächste Jahr: offen |
+| Vorjahres-Ist | zählt nicht mehr als Vergleich, sobald der Abschluss des alten Jahres übernommen ist |
+| Übrige Prüfungen | unverändert (Alter, Analysten, Währung, Faktor 2 und 3) |
+
+**Begründung:** Am letzten Tag des Jahres zählt das alte Jahr in der Mischung ohnehin 0 %. Die Regel setzt den Wert ohne Sprung fort.
+
+**Probelauf (Eingaben und Uhrzeit des Laufs vom 28.12., Prognose auf den 31.12. gestellt):**
+
+| Kennzahl | alte Regel | neue Regel |
+|---|---|---|
+| Prognosen | 1.006 → 308 | 1.018 → 1.017 |
+| Fair Values verändert | 183 | 17 (höchstens 0,9 %) |
+| davon über 10 % | 52 | 0 |
+| Urteilswechsel | 65 | 1 |
+| Gesamtnote mindestens 5 Punkte anders | 241 | 1 |
+
+Schon heute: 12 Prognosen kehren zurück (Jahresende 27. und 28.12. und 30.11.), kein Fair Value ändert sich, ein Urteil wechselt (McKesson „beobachten“ → „meiden“). Johnson & Johnson fällt von Gesamtnote 75 auf 64, den Wert vor dem Ausfall.
+
+**Verzerrung:** Der Wegfall beschönigte teure Titel, weil ihre schwache Bewertungsnote fehlte (Johnson & Johnson). Im Übergang ist die Prognose eher zu vorsichtig: Der echte 12-Monats-Mix enthielte schon einen Teil des übernächsten Jahres.
+
+**Grenzen:**
+- Stellt Yahoo die Schätzung um, bevor das vierte Quartal in den Quartalszahlen steht, ist das nicht erkennbar; dann gilt kurz die Schätzung für das übernächste Jahr.
+- Das PEG teilt durch das Wachstum vom letzten berichteten Gewinn bis zur Prognose, als wäre es ein Jahr. Am Jahresende liegen bei 441 von 600 Titeln mit PEG zwei Jahre dazwischen; das PEG wirkt dann zu günstig. Das galt schon vor dieser Regel und ist nicht Teil dieser Änderung.
+
+## Pfund-Zins gilt 14 statt 10 Tage (28.12.2026, P90)
+
+**Befund:** Der jüngste Wert der Bank of England ist vom 17.12. (5,04 %). Am 28.12. um 00:00 UTC lief die Frist von 10 Tagen ab, 113 Pfund-Titel rechneten mit dem US-Ersatz (4,2 %).
+
+**Entscheidung des Nutzers (28.12.2026):** 14 Kalendertage in Export und Rechenweg. Der Wert vom 17.12. gilt damit bis einschließlich 31.12. Andere Währungen bleiben bei 7 Tagen.
+
+**Wirkung (gegen den Lauf vom 28.12.):** 78 Fair Values, 73 davon tiefer, 11 um mehr als 5 % (Mitie −9,0 %). 6 Urteile: EDV.L „kauf“ → „beobachten“; BWY.L, CCC.L, EXPN.L, RMV.L und SN.L „beobachten“ → „meiden“.
+
+**Verzerrung:** Der Ersatz ist 0,84 Punkte niedriger und lässt britische Titel meist zu günstig aussehen.
+
+**Grenze:** Veröffentlicht die Bank of England bis zum 31.12. keinen neuen Wert, greift ab dem 01.01. wieder der Ersatz.

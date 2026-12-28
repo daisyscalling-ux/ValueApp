@@ -188,6 +188,9 @@ class FairValueRegeln(unittest.TestCase):
         self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'vorversion', 'stand': '2026-11-28 05:16 UTC'}), 'vorversion')
         r = zeile('NYSE:A', 100, 80, 120)
         self.assertNotEqual(ft.fingerabdruck(r, '2026-11-28 05:16 UTC')[1], ft.fingerabdruck(r, '2026-11-30 05:16 UTC')[1])
+        neu = dict(r, value_inputs={'method': 'value_inputs_v1', 'peg_methode': 'peg_pro_jahr_v1'})
+        alt = dict(r, value_inputs={'method': 'value_inputs_v1'})
+        self.assertNotEqual(ft.fingerabdruck(neu, '2027-01-14 05:16 UTC')[1], ft.fingerabdruck(alt, '2027-01-14 05:16 UTC')[1], 'PEG pro Jahr (P92)')
 
     def test_alt_und_neu_nicht_gemischt(self):
         a = zeile('NYSE:A', 100, 80, 120)

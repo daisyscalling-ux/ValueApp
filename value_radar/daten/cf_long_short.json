@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "long_short_ep_sector_v1",
- "erstellt": "2026-12-28T00:10:39+00:00",
+ "erstellt": "2026-12-28T04:02:12+00:00",
  "scoreContribution": 0,
  "regeln": {
   "termin_tage": 14,
@@ -29,7 +29,7 @@
  },
  "grundlage": "Rückblick 2008–2025: Gewinnrendite bestes Fünftel +9,9 % gegen schlechtestes +3,8 % Überrendite im Jahr; Momentum und Qualität ohne Vorteil.",
  "heute": {
-  "stand": "2026-12-28 00:07 UTC",
+  "stand": "2026-12-28 03:59 UTC",
   "fv_regeln": "bewertung_13_01_2027",
   "fv_regeln_quelle": "zeile",
   "long": [
@@ -248,25 +248,25 @@
    {
     "s": "TSE:4902",
     "sektor": "Producer manufacturing",
-    "ep": 0.102622,
+    "ep": 0.101852,
     "rang": 1.0,
     "sektor_n": 34,
-    "price": 595.0,
-    "kind": "schluss",
+    "price": 599.5,
+    "kind": "handel",
     "region": "Japan",
     "name": "Konica Minolta, Inc.",
     "isin": "JP3300600008",
     "currency": "JPY",
     "country": "JP",
     "fair_value": 381.6,
-    "target_12m": 567.51,
+    "target_12m": 569.5,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
     "health": 20.8,
     "lifecycle_phase": "capital_return",
-    "price_day": "2026-12-25",
-    "pe": 9.7,
+    "price_day": "2026-12-28",
+    "pe": 9.8,
     "umsetzbarkeit": {
      "ampel": "gelb",
      "gruende": [
@@ -277,7 +277,7 @@
       "sma200_abstand": 0.0127,
       "risiko_abruf": "2026-12-27T14:42:33.522Z",
       "termin": "2027-02-04",
-      "boersenwert_eur": 1701542083
+      "boersenwert_eur": 1714410889
      },
      "groesse": 0.68
     }
@@ -332,7 +332,7 @@
     "isin": "US2810201077",
     "currency": "USD",
     "country": "US",
-    "fair_value": 80.32,
+    "fair_value": 80.33,
     "target_12m": 67.29,
     "kauf_urteil": "beobachten",
     "fv_confidence": "mittel",
@@ -419,7 +419,7 @@
      "eingaben": {
       "vol": null,
       "sma200_abstand": -0.4526,
-      "risiko_abruf": "2026-12-27T18:44:22.438Z",
+      "risiko_abruf": "2026-12-28T00:11:59.895Z",
       "termin": null,
       "boersenwert_eur": 8645000000
      }
@@ -473,7 +473,7 @@
     "isin": "US5500211090",
     "currency": "USD",
     "country": "US",
-    "fair_value": 149.12,
+    "fair_value": 149.1,
     "target_12m": 109.37,
     "kauf_urteil": "beobachten",
     "fv_confidence": "mittel",
@@ -510,8 +510,8 @@
     "isin": "NO0003733800",
     "currency": "NOK",
     "country": "NO",
-    "fair_value": 112.08,
-    "target_12m": 110.98,
+    "fair_value": 112.13,
+    "target_12m": 110.99,
     "kauf_urteil": "beobachten",
     "fv_confidence": "hoch",
     "value_trap": false,
@@ -582,8 +582,8 @@
     "isin": "US7223041028",
     "currency": "USD",
     "country": "US",
-    "fair_value": 204.26,
-    "target_12m": 118.28,
+    "fair_value": 204.27,
+    "target_12m": 118.29,
     "kauf_urteil": "kauf",
     "fv_confidence": "niedrig",
     "value_trap": false,
@@ -712,25 +712,25 @@
    {
     "s": "TSE:6479",
     "sektor": "Electronic technology",
-    "ep": 0.083309,
+    "ep": 0.082648,
     "rang": 1.0,
     "sektor_n": 21,
-    "price": 3630.0,
-    "kind": "schluss",
+    "price": 3659.0,
+    "kind": "handel",
     "region": "Japan",
     "name": "MinebeaMitsumi Inc.",
     "isin": "JP3906000009",
     "currency": "JPY",
     "country": "JP",
-    "fair_value": 4665.67,
-    "target_12m": 4192.37,
+    "fair_value": 4668.57,
+    "target_12m": 4204.21,
     "kauf_urteil": "meiden",
     "fv_confidence": "hoch",
     "value_trap": false,
     "health": 30.8,
     "lifecycle_phase": "capital_return",
-    "price_day": "2026-12-25",
-    "pe": 12,
+    "price_day": "2026-12-28",
+    "pe": 12.1,
     "umsetzbarkeit": {
      "ampel": "gelb",
      "gruende": [
@@ -741,7 +741,7 @@
       "sma200_abstand": 0.042,
       "risiko_abruf": "2026-12-27T14:42:39.675Z",
       "termin": "2027-02-05",
-      "boersenwert_eur": 8416318948
+      "boersenwert_eur": 8483556758
      },
      "groesse": 0.58
     }
@@ -970,24 +970,24 @@
    {
     "s": "TSE:3436",
     "sektor": "Producer manufacturing",
-    "ep": -0.01448,
+    "ep": -0.014477,
     "rang": 0.0,
     "sektor_n": 34,
-    "price": 2320.5,
-    "kind": "schluss",
+    "price": 2321.0,
+    "kind": "handel",
     "region": "Japan",
     "name": "SUMCO Corporation",
     "isin": "JP3322930003",
     "currency": "JPY",
     "country": "JP",
-    "fair_value": 2463.52,
-    "target_12m": 2813.26,
+    "fair_value": 2463.64,
+    "target_12m": 2813.47,
     "kauf_urteil": "meiden",
     "fv_confidence": "niedrig",
     "value_trap": false,
     "health": 28.9,
     "lifecycle_phase": "startup",
-    "price_day": "2026-12-25",
+    "price_day": "2026-12-28",
     "pe": null,
     "umsetzbarkeit": {
      "ampel": "rot",
@@ -999,7 +999,7 @@
       "sma200_abstand": -0.2099,
       "risiko_abruf": "2026-12-27T14:44:23.257Z",
       "termin": "2027-02-10",
-      "boersenwert_eur": 4685375178
+      "boersenwert_eur": 4686384740
      },
      "groesse": 0.33
     }
@@ -1441,24 +1441,24 @@
    {
     "s": "TSE:6963",
     "sektor": "Electronic technology",
-    "ep": -0.129524,
+    "ep": -0.13014,
     "rang": 0.0,
     "sektor_n": 21,
-    "price": 3169.0,
-    "kind": "schluss",
+    "price": 3154.0,
+    "kind": "handel",
     "region": "Japan",
     "name": "ROHM Company Limited",
     "isin": "JP3982800009",
     "currency": "JPY",
     "country": "JP",
-    "fair_value": 1701.01,
-    "target_12m": 3702.18,
+    "fair_value": 1702.34,
+    "target_12m": 3696.35,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
     "health": 90.8,
     "lifecycle_phase": "startup",
-    "price_day": "2026-12-25",
+    "price_day": "2026-12-28",
     "pe": null,
     "umsetzbarkeit": {
      "ampel": "gelb",
@@ -1470,7 +1470,7 @@
       "sma200_abstand": -0.2349,
       "risiko_abruf": "2026-12-27T14:43:03.644Z",
       "termin": "2027-02-09",
-      "boersenwert_eur": 7063374989
+      "boersenwert_eur": 7029941532
      },
      "groesse": 0.45
     }
@@ -1668,25 +1668,25 @@
    {
     "s": "TSE:6473",
     "sektor": "Producer manufacturing",
-    "ep": 0.016441,
+    "ep": 0.016546,
     "rang": 0.0303,
     "sektor_n": 34,
-    "price": 2287.0,
-    "kind": "schluss",
+    "price": 2272.5,
+    "kind": "handel",
     "region": "Japan",
     "name": "JTEKT Corporation",
     "isin": "JP3292200007",
     "currency": "JPY",
     "country": "JP",
     "fair_value": 1292.39,
-    "target_12m": 2201.61,
+    "target_12m": 2194.89,
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
     "health": 41.9,
     "lifecycle_phase": "capital_return",
-    "price_day": "2026-12-25",
-    "pe": 60.8,
+    "price_day": "2026-12-28",
+    "pe": 60.4,
     "umsetzbarkeit": {
      "ampel": "gelb",
      "gruende": [
@@ -1697,7 +1697,7 @@
       "sma200_abstand": 0.156,
       "risiko_abruf": "2026-12-27T14:45:12.934Z",
       "termin": "2027-02-02",
-      "boersenwert_eur": 4203780305
+      "boersenwert_eur": 4177127566
      },
      "groesse": 0.75
     }
@@ -2071,7 +2071,7 @@
     "4W": 28
    }
   },
-  "stand": "2026-12-28 00:07 UTC",
+  "stand": "2026-12-28 03:59 UTC",
   "long": [
    {
     "s": "NASDAQ:NTAP",
@@ -2481,7 +2481,7 @@
     },
     "kontext": {
      "fair_value": 25936.84,
-     "target_12m": 20715.29,
+     "target_12m": 20714.61,
      "kauf_urteil": "beobachten",
      "fv_confidence": "niedrig",
      "value_trap": false,
@@ -3669,7 +3669,7 @@
      }
     },
     "kontext": {
-     "fair_value": 149.12,
+     "fair_value": 149.1,
      "target_12m": 109.37,
      "kauf_urteil": "beobachten",
      "fv_confidence": "mittel",

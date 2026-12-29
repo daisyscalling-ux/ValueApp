@@ -114,3 +114,6 @@ Fair Value, Noten und Urteile ändern sich bei 0 von 1.342 Titeln.
 - FCFF zählt nach der ROIC-Lieferung. Verlust- und Steuerertragsjahre leitet die App zusätzlich ab (P85); ihre Zahl ist hier also zu hoch.
 - „Kein Kurs zum Geschäftsjahresende“ ist bei jungen Börsennotierungen normal, zählt aber als Lücke, weil das Datum der Erstnotierung nicht vorliegt.
 - Nicht geprüft: Dividende je Aktie, Prognosespalten, „Operativer CF − Capex (SEC)“.
+
+**29.12.2026 (`jahr_aus_bestand_v1`):** Die App ergänzt fehlende Jahreswerte aus dem geprüften Jahresabschluss derselben Datei und aus dem früheren SEC-Abgleich (Regeln: `FORTSCHRITT.md` der App). Echte Lücken: Gewinn je Aktie 75 → 70, KGV 172 → 167, Gewinn 18 → 14. Medline, Roivant und Hitachi Construction bleiben offen, weil Gewinn je Aktie und Gewinn nicht zusammenpassen.
+

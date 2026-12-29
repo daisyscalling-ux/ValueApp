@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "method": "issuer-business-groups-v1",
-  "generatedAt": "2026-12-29T06:41:29.385577+00:00",
+  "generatedAt": "2026-12-29T16:20:52.616787+00:00",
   "inputSha256": "24269d2a8e8879667791f4521fea2c331230ab535fe7437ae4f7e50900d9930b",
   "summary": {
     "inputListings": 1342,
@@ -55302,7 +55302,7 @@
         "label": "Farm & Heavy Construction Machinery",
         "level": "provider_subindustry",
         "source": "https://finance.yahoo.com/quote/543A.T/profile/",
-        "observedAt": "2026-12-27T18:49:27.313103+00:00",
+        "observedAt": "2026-12-29T16:20:51.336828+00:00",
         "reason": "identity_checked_provider_industry_not_independently_verified"
       },
       "currencies": [

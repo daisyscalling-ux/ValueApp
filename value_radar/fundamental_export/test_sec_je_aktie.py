@@ -98,6 +98,46 @@ class SecJeAktie(unittest.TestCase):
         jahre, _, _ = lauf(d, splits=[{'date': '2015-07-20', 'ratio': 2.0}])
         self.assertEqual([x for x in jahre if x['end'] == '2013-12-31'][0]['fields']['eps_diluted'], 2.18, 'echter Split: der 10-K hat ihn schon eingerechnet')
 
+    def abspaltung(self, yahoo, eps, splits):
+        A = '0001045810-23-000099'
+        y = [{'end': e, 'fields': dict(zip(('eps_diluted', 'net_income', 'shares'), w))} for e, w in yahoo.items()]
+        d = facts([fakt(6.0, '2020-12-31', '2021-02-20', A, '2020-01-01')] + [fakt(v, e, f'{int(e[:4]) + 1}-02-20', A, f'{e[:4]}-01-01') for e, v in eps.items()], NI, EQ, SH)
+        return y, lauf(d, yahoo=y, splits=[{'date': a, 'ratio': r} for a, r in splits])
+
+    def test_yahoo_jahre_vor_abspaltung_bekommen_belegten_faktor(self):
+        # Becton Dickinson: 1,272 am 10.02.2026; Yahoo-EPS 5,88 unbereinigt, Kurs bereinigt.
+        y, (jahre, block, grund) = self.abspaltung({'2022-12-31': (5.88, 1.78e9, 2.84e8), '2023-12-31': (4.94, 1.48e9, 2.9e8)}, {'2022-12-31': 5.88, '2023-12-31': 4.5}, [('2026-02-10', 1.272)])
+        self.assertIsNone(grund)
+        m = y[0]['abspaltung']
+        self.assertEqual((m['method'], m['faktor'], m['zusammenlegung'], m['beleg']['ende'], m['beleg']['art']), ('abspaltung_yahoo_v1', 1.272, 1, '2022-12-31', 'eps'))
+        self.assertEqual(y[1]['abspaltung']['beleg']['ende'], '2022-12-31', 'Beleg aus dem Nachbarjahr')
+        self.assertEqual(y[0]['fields']['eps_diluted'], 5.88, 'Rohwert bleibt')
+        self.assertEqual(block['abgleich']['je_jahr'], {'2022-12-31': 5.88}, 'Abgleich auf Yahoo-Basis')
+        self.assertAlmostEqual(jahre[-1]['fields']['eps_diluted'], 6.0 / 1.272, 5, 'ältere SEC-Jahre auf Kursbasis')
+
+    def test_ohne_beleg_kein_faktor(self):
+        y, _ = self.abspaltung({'2022-12-31': (4.6226, 1.78e9, 2.84e8)}, {'2022-12-31': 5.88}, [('2026-02-10', 1.272)])
+        self.assertNotIn('abspaltung', y[0], 'Yahoo schon umgerechnet')
+        y, _ = self.abspaltung({'2022-12-31': (5.88, 1.78e9, 2.84e8)}, {'2022-12-31': 5.88}, [('2026-02-10', 2.0)])
+        self.assertNotIn('abspaltung', y[0], 'echter Split')
+        y, _ = self.abspaltung({'2022-12-31': (5.8, 1.78e9, 2.84e8)}, {'2022-12-31': 5.88}, [('2026-02-10', 1.0133)])
+        self.assertNotIn('abspaltung', y[0], 'kleiner Faktor, Yahoo schon umgerechnet')
+        y, _ = self.abspaltung({'2022-12-31': (5.88, 1.78e9, 2.84e8), '2025-12-31': (5.0, 1e9, 2e8)}, {'2022-12-31': 9.0, '2025-12-31': 5.0}, [('2024-02-10', 1.272), ('2026-02-10', 1.1)])
+        self.assertNotIn('abspaltung', y[0], 'Beleg des späteren Jahres deckt die ältere Abspaltung nicht')
+
+    def test_zusammenlegung_im_selben_schritt_braucht_zwei_belege(self):
+        # Honeywell: Yahoo nennt 0,9535 = 1,907 ÷ 2; das Yahoo-EPS ist um die Zusammenlegung 2:1 umgerechnet.
+        sp = [('2025-10-30', 1.061), ('2026-06-29', 0.9535)]
+        y, (_, block, grund) = self.abspaltung({'2022-12-31': (14.54, 4.97e9, 3.34e8), '2023-12-31': (16.94, 5.66e9, 3.26e8)}, {'2022-12-31': 7.27, '2023-12-31': 8.47}, sp)
+        self.assertIsNone(grund); self.assertAlmostEqual(y[0]['abspaltung']['faktor'], 1.061 * 0.9535 * 2, 5); self.assertEqual(y[0]['abspaltung']['zusammenlegung'], 2)
+        self.assertEqual(block['abgleich']['jahre'], 2)
+        y, (_, _, grund) = self.abspaltung({'2022-12-31': (14.54, 4.97e9, 3.34e8)}, {'2022-12-31': 7.27}, sp)
+        self.assertNotIn('abspaltung', y[0]); self.assertIn('weicht ab', grund)
+
+    def test_fehlendes_yahoo_eps_belegt_der_gewinn(self):
+        y, _ = self.abspaltung({'2022-12-31': (None, 1.5e9, 3.5e8)}, {'2022-12-31': 4.1}, [('2026-12-07', 1.118)])
+        self.assertEqual((y[0]['abspaltung']['faktor'], y[0]['abspaltung']['beleg']['art']), (1.118, 'gewinn'))
+
     def test_krummes_verhaeltnis_entscheiden_die_berichte(self):
         # Willis Towers Watson: Zusammenlegung 0,3775 am 05.01.2016, im 10-K danach zurückgerechnet. Abspaltung: gleicher Wert vorher und nachher.
         alt, neu = '0001045810-15-000010', '0001045810-17-000010'
@@ -150,6 +190,14 @@ class ArchivMitSec(unittest.TestCase):
         self.assertEqual((j['2022-01-30']['herkunft'], j['2022-01-30']['fields']['eps_diluted']), ('archiv', 0.39), 'eigene frühere Lieferung schlägt SEC')
         self.assertEqual(j['2020-01-26']['herkunft'], 'sec', 'SEC-Jahr aus dem Vorlauf bleibt SEC')
         self.assertEqual(j['2023-01-31']['herkunft'], 'yahoo')
+
+    def test_abspaltungsfaktor_bleibt_ohne_sec_abruf_nur_bei_gleichen_rohwerten(self):
+        j = {'end': '2022-12-31', 'fields': {'eps_diluted': 5.88, 'net_income': 1, 'shares': 2}}
+        alt = self.datei([{**j, 'herkunft': 'yahoo', 'abspaltung': {'faktor': 1.272}}], '2026-12-29T00:00:00Z')
+        lauf_neu = lambda f=j, **o: per_share_archivieren({**self.datei([dict(f)], '2026-12-30T00:00:00Z'), **o}, alt)['per_share']['jahre'][0].get('abspaltung')
+        self.assertEqual(lauf_neu(), {'faktor': 1.272})
+        self.assertIsNone(lauf_neu({**j, 'fields': {**j['fields'], 'eps_diluted': 4.62}}))
+        self.assertIsNone(lauf_neu(splits=[{'date': '2026-12-30', 'ratio': 2.0}]))
 
     def test_sec_block_wandert_mit_wenn_sec_heute_fehlt(self):
         alt = self.datei([{'end': '2020-01-26', 'fields': {'eps_diluted': 0.17}, 'herkunft': 'sec', 'sec': {'accession': A20}}], '2026-01-10T00:00:00Z')

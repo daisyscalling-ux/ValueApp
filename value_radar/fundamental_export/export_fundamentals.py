@@ -314,6 +314,42 @@ def ps_abgleich(vergleich,yahoo_jahre,quelle):
  out={'jahre':len(gleich),'max_abweichung':round(max((v[1] for v in gleich),default=0.0),6),'je_jahr':{e.isoformat():round(w,6) for e,_,w,_ in gleich}}
  if ab:out.update({'method':PS_STIMMIG_METHODE,'gewinn_belegt':belegt,'abweichend':ab})
  return out,None
+# Yahoo-Jahre vor einer Abspaltung (abspaltung_yahoo_v1, seit 29.12.2026, P100, Entscheidung des Nutzers „alles umrechnen“): Yahoo bereinigt den
+# Kurs, nicht aber EPS und Aktienzahl; KGV und KBV sind dadurch um den Faktor zu niedrig (17 US-Titel, 46 Jahre). Die Rohwerte bleiben
+# unverändert, das Jahr bekommt einen Faktor, den die App nachrechnet und anwendet. Beleg ist der SEC-Wert auf Kursbasis: Yahoo-EPS ÷ SEC-EPS
+# muss auf SEC_PS_TOLERANZ den Faktor treffen und besser passen als ohne Faktor; fehlt das Yahoo-EPS, muss SEC-EPS × Faktor den Gewinn ÷ Aktien treffen (ABSPALTUNG_GEWINN)
+# und besser als ohne Faktor. Ein Beleg gilt auch für frühere und spätere Jahre, die keine weitere krumme Bereinigung haben.
+# Zusammenlegung im selben Schritt (Honeywell 2:1, Yahoo nennt nur das Produkt): ganzzahliges Vielfaches, nur mit zwei Belegjahren.
+ABSPALTUNG_YAHOO='abspaltung_yahoo_v1'
+ABSPALTUNG_MIN=0.005
+ABSPALTUNG_GEWINN=0.10
+ABSPALTUNG_VIELFACHE=(2,3,4,5,8,10,1/2,1/3,1/4,1/5,1/8,1/10)
+def abspaltung_kennzeichnen(yahoo_jahre,krumm,sec_wert):
+ """Setzt j['abspaltung'] in belegten Yahoo-Jahren. krumm: [(Datum, Verhältnis)] ohne echte Splits; sec_wert(Stichtag) → EPS auf Kursbasis."""
+ zeilen=[]
+ for j in yahoo_jahre:
+  j.pop('abspaltung',None)
+  try:end=dt.date.fromisoformat(j['end'])
+  except (KeyError,TypeError,ValueError):continue
+  liste=[(d,r) for d,r in krumm if d>end];f=1.0
+  for _,r in liste:f*=r
+  if liste and abs(f-1)>ABSPALTUNG_MIN:zeilen.append((j,end,liste,f,sec_wert(end)))
+ def beleg(z,k):
+  j,_,_,f,s=z;fl=j.get('fields') or {};y,ni,sh=(number(fl.get(x)) for x in ('eps_diluted','net_income','shares'));f*=k
+  if not s:return None
+  if y is not None:return {'ende':j['end'],'sec':round(s,6),'yahoo':y,'faktor':round(f,6),'art':'eps'} if abs(s*f-y)<=SEC_PS_TOLERANZ*max(abs(s*f),abs(y),0.01) and abs(s*f-y)<abs(s-y) else None
+  if k!=1 or not ni or not sh or sh<=0:return None
+  mit,ohne=abs(s*f*sh/ni-1),abs(s*sh/ni-1)
+  return {'ende':j['end'],'sec':round(s,6),'gewinn_je_aktie':round(ni/sh,6),'faktor':round(f,6),'art':'gewinn'} if mit<=ABSPALTUNG_GEWINN and mit<ohne else None
+ for k in (1,)+ABSPALTUNG_VIELFACHE:
+  belege=[(z,b) for z in zeilen for b in [beleg(z,k)] if b]
+  if len(belege)>=(1 if k==1 else 2):break
+ else:return
+ for j,end,liste,f,_ in zeilen:
+  # Eigenes Jahr zuerst, sonst das nächste Jahr, dessen Beleg alle krummen Bereinigungen dieses Jahres umfasst.
+  pass_=[(abs((z[1]-end).days),b) for z,b in belege if set(liste)<=set(z[2])]
+  if not pass_:continue
+  j['abspaltung']={'method':ABSPALTUNG_YAHOO,'faktor':round(f*k,6),'zusammenlegung':k,'splits':[{'date':d.isoformat(),'ratio':r} for d,r in liste],'beleg':min(pass_,key=lambda x:x[0])[1]}
 def _sec_fakten(facts,tag,unit,dauer):
  """{stichtag: fakt} je Stichtag die zuletzt eingereichte 10-K-Zahl; Flussgrößen nur mit Jahresdauer."""
  out={}
@@ -335,13 +371,7 @@ def sec_jahre_je_aktie(data,cik,kurse,splits,yahoo_jahre,info,sha,stand,heute=No
  facts=data.get('facts',{}).get('us-gaap',{})
  f={k:_sec_fakten(facts,tag,unit,dauer) for k,(tag,unit,dauer) in SEC_PS_TAGS.items()}
  sp=[(dt.date.fromisoformat(s['date']),s['ratio']) for s in splits if number(s.get('ratio')) and s['ratio']>0]
- def faktor(filed):
-  x=1.0
-  for d,r in sp:
-   if d>filed:x*=r
-  return x
- # Für die ausgegebenen Jahre: echte Splits nach Einreichung, Abspaltungen nach Stichtag. Der Abgleich bleibt auf der Basis der
- # Yahoo-Werte (auch Yahoo rechnet das EPS bei Abspaltungen nicht zurück).
+ # Echte Splits nach Einreichung, Abspaltungen nach Stichtag. Der Abgleich bleibt auf der Basis der Yahoo-Rohwerte (mal belegtem Faktor).
  umgerechnet={(d,r) for d,r in sp if echter_split(r) or split_zurueckgerechnet(facts,d,r)}
  def faktor_jahr(end,filed):
   x=1.0
@@ -349,15 +379,19 @@ def sec_jahre_je_aktie(data,cik,kurse,splits,yahoo_jahre,info,sha,stand,heute=No
    if d>(filed if (d,r) in umgerechnet else end):x*=r
   return x
  def eps_adj(end):
-  e=f['eps_diluted'].get(end);return (e['val']/faktor(e['filed']),e) if e else (None,None)
+  e=f['eps_diluted'].get(end);return (e['val']/faktor_jahr(end,e['filed']),e) if e else (None,None)
+ def sec_am(end):
+  nah=[e for e in f['eps_diluted'] if abs((e-end).days)<=7]
+  return eps_adj(min(nah,key=lambda e:abs((e-end).days)))[0] if nah else None
+ abspaltung_kennzeichnen(yahoo_jahre,[x for x in sp if x not in umgerechnet],sec_am)
  # Abgleich mit Yahoo
  yj={dt.date.fromisoformat(j['end']):j for j in yahoo_jahre if isinstance(j.get('end'),str)}
  vergleich=[]
  for end,j in yj.items():
   # Stichtage dürfen bis 7 Tage abweichen (52/53-Wochen-Jahre: Yahoo 31.01., SEC 29.01.).
-  nah=[e for e in f['eps_diluted'] if abs((e-end).days)<=7]
-  y=number((j.get('fields') or {}).get('eps_diluted'));s,_=eps_adj(min(nah,key=lambda e:abs((e-end).days))) if nah else (None,None)
+  y=number((j.get('fields') or {}).get('eps_diluted'));s=sec_am(end)
   if y is None or s is None:continue
+  s*=(j.get('abspaltung') or {}).get('faktor',1)
   ab=abs(s-y)/max(abs(s),abs(y),0.01);vergleich.append((end,ab,s,y))
  abgleich,grund=ps_abgleich(vergleich,yahoo_jahre,'SEC')
  if grund:return [],None,grund
@@ -469,6 +503,12 @@ def per_share_archivieren(data,old):
    if j.get('herkunft') not in QUELL_HERKUNFT:j['herkunft']='yahoo';j['zuletzt_geliefert']=stand
  alt=(old or {}).get('per_share')
  if not isinstance(alt,dict) or alt.get('method')!=PER_SHARE_METHOD:return data
+ # Belegter Abspaltungsfaktor (P100): Fehlt der SEC-Abruf heute, gilt er weiter, solange Rohwerte und Splits gleich sind.
+ if isinstance(neu,dict) and 'sec' not in neu and 'sec_status' not in neu and (old.get('symbol'),old.get('yahoo_symbol'),old.get('splits'))==(data.get('symbol'),data.get('yahoo_symbol'),data.get('splits')):
+  marken={j.get('end'):j for j in alt.get('jahre',[]) if isinstance(j,dict) and isinstance(j.get('abspaltung'),dict)}
+  for j in neu.get('jahre',[]):
+   m=marken.get(j.get('end'))
+   if m and all((m.get('fields') or {}).get(k)==(j.get('fields') or {}).get(k) for k in ('eps_diluted','net_income','shares')):j['abspaltung']=m['abspaltung']
  if (old.get('symbol'),old.get('yahoo_symbol'))!=(data.get('symbol'),data.get('yahoo_symbol')):
   data.setdefault('issues',[]).append('Archiv der Kennzahlen je Aktie verworfen: Notierung abweichend');return data
  if not isinstance(neu,dict):

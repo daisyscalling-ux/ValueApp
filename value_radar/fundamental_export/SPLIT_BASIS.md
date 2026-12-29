@@ -173,3 +173,6 @@ Ergänzungsdateien, danach derselbe App-Rechenweg wie main. Geändert sind nur d
 - Die Reihe je Aktie bleibt bei kleinen Faktoren unverändert, die Wachstumsraten innerhalb der Reihe sind dadurch in sich
   stimmig.
 
+## Reihe je Aktie nach Abspaltungen (P100, 29.12.2026)
+
+Jahre mit belegtem Abspaltungsfaktor (`abspaltung`, `abspaltung_yahoo_v1`) überspringt `reihe()`: Der Faktor steht am Jahr, die Rohwerte bleiben, die App rechnet um. Sonst würde doppelt umgerechnet. Regel und Messung: `BEWERTUNG_RECHENWEG.md`.

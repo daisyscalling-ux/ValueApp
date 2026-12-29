@@ -191,6 +191,8 @@ def _reihe(data, heute):
         alt = j.get('split_basis')
         if isinstance(alt, dict) and alt.get('method') == METHODE:
             continue
+        if isinstance(j.get('abspaltung'), dict):   # abspaltung_yahoo_v1 (P100): Faktor trägt das Jahr, die App rechnet um
+            continue
         f, liste = faktor(data.get('splits'), j['end'])
         if not wesentlich(f):
             continue

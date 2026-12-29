@@ -234,6 +234,29 @@ class Tests(unittest.TestCase):
   for bad,grund in [({**y,'fields':{**y['fields'],'revenue':a['fields']['revenue']*1.09}},'≤10 %'),({**y,'fields':{**y['fields'],'eps_trailing':3.70}},'EPS'),
                     ({**y,'fields':{**y['fields'],'net_income':400e6}},'Gewinn'),({**y,'end':'2026-01-09'},'Stichtag')]:
    self.assertEqual(enrich_matching_annual(copy.deepcopy(a),bad)['fields']['revenue'],12.967e6,grund)
+ def test_umsatz_ersatz_wird_nicht_zurueckgenommen_29_12_2026(self):
+  import copy
+  from export_fundamentals import UMSATZ_ERSATZ_METHODE
+  sec={'end':'2025-12-31','period_type':'annual','currency':'USD','source':'SEC companyfacts / US-GAAP','fields':{'revenue':12.967e6,'net_income':384.462e6,'eps_trailing':3.54,'revenue_growth':0.817}}
+  y={'end':'2025-12-31','period_type':'annual','currency':'USD','source':'Yahoo annual statements','source_url':'https://finance.yahoo.com/quote/CPT/financials/','fields':{'revenue':1573.544e6,'net_income':384.462e6,'eps_trailing':3.54,'revenue_growth':0.02}}
+  stand=lambda annual,tag:{'retrieved_at':f'2026-12-{tag:02d}T12:00:00+00:00','issues':[],'annual':annual}
+  voll=lambda:enrich_matching_annual(copy.deepcopy(sec),copy.deepcopy(y))
+  # Fehlerfall: Der vorige Stand trägt den SEC-Teilumsatz; er darf den Gesamtumsatz nicht wieder ersetzen
+  d1=preserve_annual(stand(voll(),2),stand(copy.deepcopy(sec),1))
+  q=d1['annual']['field_sources']['revenue']
+  self.assertEqual((d1['annual']['fields']['revenue'],d1['annual']['fields']['revenue_growth']),(1573.544e6,0.02))
+  self.assertEqual((q['derivation'],q['source'],q['ersetzter_wert']),(UMSATZ_ERSATZ_METHODE,'Yahoo annual statements',12.967e6))
+  # Zweitquelle fehlt am nächsten Tag: Ersatz bleibt, mit ursprünglicher Quelle und Abrufzeit
+  d2=preserve_annual(stand(copy.deepcopy(sec),3),d1);q=d2['annual']['field_sources']['revenue']
+  self.assertEqual((d2['annual']['fields']['revenue'],d2['annual']['fields']['revenue_growth']),(1573.544e6,0.02))
+  self.assertEqual((q['derivation'],q['source'],q['ersetzter_wert'],q['retrieved_at']),(UMSATZ_ERSATZ_METHODE,'Yahoo annual statements',12.967e6,'2026-12-02T12:00:00+00:00'))
+  # Das Halten verlängert sich nicht selbst: 7 Tage nach dem Abruf der Zweitquelle gilt wieder der SEC-Umsatz
+  d3=preserve_annual(stand(copy.deepcopy(sec),8),d2);self.assertEqual(d3['annual']['fields']['revenue'],1573.544e6)
+  d4=preserve_annual(stand(copy.deepcopy(sec),10),d3);self.assertEqual(d4['annual']['fields']['revenue'],12.967e6)
+  self.assertNotIn('revenue',d4['annual'].get('field_sources',{}))
+  # Gleiche Quelle ist keine Zweitquelle: Ein korrigierter SEC-Umsatz bleibt gegen den alten SEC-Wert stehen
+  neu=copy.deepcopy(sec);neu['fields']['revenue']=20e6
+  self.assertEqual(preserve_annual(stand(neu,2),stand(copy.deepcopy(sec),1))['annual']['fields']['revenue'],20e6)
  def test_eps_halten_seit_03_12_2026(self):
   import copy
   neu=lambda **o:{'symbol':'XETR:HEN3','splits':[],'issues':['Current annual statements available; diluted EPS missing, earnings multiple excluded'],

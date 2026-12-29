@@ -599,7 +599,13 @@ def enrich_matching_annual(primary,secondary):
  # vom Gesamtumsatz der Zweitquelle ab und sind Gewinn UND EPS gleich (Periode doppelt belegt), gilt der Gesamtumsatz der
  # Zweitquelle; Umsatzwachstum ebenso (ohne Zweitwert offen). Gewinn, EPS und Bilanz bleiben. Gemessen 01.12.2026: 7 Titel, u. a.
  # Camden 0,013 statt 1,57 Mrd $ (nur ASC 606 ohne Mieterlöse), American Express 41,3 statt 72,2, Altria 23,3 statt 20,1.
- ersetzen=da('revenue') and da('net_income') and eps and not umsatz and v['revenue'][0]>0 and v['revenue'][1]>0 and abs(v['revenue'][0]/v['revenue'][1]-1)>UMSATZ_ERSATZ_SCHWELLE
+ # Nur eine andere Quelle darf ersetzen, und ein Ersatz wird nie zurückgenommen (Korrektur vom 29.12.2026, eigener Fehler):
+ # preserve_annual gleicht danach mit dem vorigen Stand ab. Dessen SEC-Teilumsatz galt als Zweitquelle und ersetzte den
+ # gerade eingesetzten Gesamtumsatz wieder (Camden 1.573,5 -> 13,0 Mio $, belegt in den Ständen vom 02. bis 07.12.).
+ pq=(primary.get('field_sources') or {}).get('revenue') or {};sq=(secondary.get('field_sources') or {}).get('revenue') or {}
+ gehalten=sq.get('derivation')==UMSATZ_ERSATZ_METHODE
+ fremd=pq.get('derivation')!=UMSATZ_ERSATZ_METHODE and (sq.get('source') or secondary.get('source'))!=primary.get('source')
+ ersetzen=fremd and da('revenue') and da('net_income') and eps and not umsatz and v['revenue'][0]>0 and v['revenue'][1]>0 and abs(v['revenue'][0]/v['revenue'][1]-1)>UMSATZ_ERSATZ_SCHWELLE
  if ersetzen:
   sec_wert,ersatz=v['revenue']
   a['revenue']=ersatz
@@ -609,6 +615,9 @@ def enrich_matching_annual(primary,secondary):
           'matched_fields':matches,'derivation':UMSATZ_ERSATZ_METHODE,'ersetzter_wert':sec_wert,'ersetzte_quelle':primary.get('source'),'abweichung':round(sec_wert/ersatz-1,4),
           'grund':'Umsatz der Primärquelle weicht um mehr als 10 % vom Gesamtumsatz desselben Geschäftsjahres ab (Teilumsatz oder andere Abgrenzung); Gewinn und EPS gleich'}
   if abstand:quelle['quelle_stichtag']=secondary['end']
+  # Aus dem vorigen Stand gehalten (höchstens 7 Tage, preserve_annual): ursprüngliche Quelle und Abrufzeit bleiben.
+  if gehalten:quelle.update({k:sq[k] for k in ('source','source_url','published_at','quelle_stichtag') if k in sq})
+  if sq.get('retrieved_at'):quelle['retrieved_at']=sq['retrieved_at']
   fs=primary.setdefault('field_sources',{});fs['revenue']=quelle
   if 'revenue_growth' in a:fs['revenue_growth']={**quelle,'grund':'Umsatzwachstum zum ersetzten Umsatz'}
   else:fs.pop('revenue_growth',None)

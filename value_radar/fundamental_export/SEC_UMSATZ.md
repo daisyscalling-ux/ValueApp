@@ -207,3 +207,36 @@ Betroffen sind 33 Titel, darunter AAPL, NVDA, PEP, INTC, KHC, COST, AZO, NTAP un
   - `test_stichtag_5253_wochen`;
   - `test_sec_block_mit_5253_stichtag_verdraengt_yahoo_monatsende`.
 - App `tests/fundamental-supplement.test.mjs`: 4 Tage gilt, 8 Tage nicht.
+
+## Korrektur: Umsatz-Ersatz hat nie gewirkt (29. Dezember 2026)
+
+**Befund (eigener Fehler).** `umsatz_ersatz_gesamtumsatz_v1` sollte seit dem 2.12. bei 7 Titeln den Gesamtumsatz statt des SEC-Teilumsatzes einsetzen. In den gespeicherten Daten stand trotzdem immer der SEC-Wert. Gefunden in der nächtlichen Datenprüfung an Camden (13,0 Mio. statt 1.573,5 Mio. $).
+
+**Ursache.** `collect` setzt den Gesamtumsatz richtig ein. Danach gleicht `preserve_annual` mit dem vorigen Stand ab. Dessen SEC-Teilumsatz galt dort als „Zweitquelle“ und ersetzte den Gesamtumsatz wieder. Die gespeicherte Kennzeichnung zeigt es: Quelle und ersetzte Quelle waren beide „SEC companyfacts“, der ersetzte Wert 1.573,5 Mio. $.
+
+**Korrektur.**
+- Nur eine andere Quelle als die der Primärdaten darf den Umsatz ersetzen.
+- Ein schon eingesetzter Ersatz wird nicht zurückgenommen.
+- Fehlt die Zweitquelle später, bleibt der Ersatz mit ursprünglicher Quelle und Abrufzeit höchstens 7 Tage stehen (bestehende Frist von `preserve_annual`). Danach gilt wieder der SEC-Umsatz.
+- Schwelle, Abgleich von Gewinn und EPS und Kennzeichnung sind unverändert.
+
+**Probelauf.**
+
+| Titel (Stand 07.12.) | Zweitquelle, Mio. $ | gespeichert mit altem Code | mit neuem Code |
+|---|---:|---:|---:|
+| Camden | 1.573,5 | 13,0 | 1.573,5 |
+| American Express | 72.230 | 41.304 | 72.230 |
+| M&T Bank | 9.632 | 1.657 | 9.632 |
+| Huntington | 8.131 | 1.562 | 8.131 |
+| Altria | 20.139 | 23.279 | 20.139 |
+| Republic Services | 16.591 | 19.027 | 16.591 |
+| Blackstone | 12.410 | 14.450 | 12.410 |
+
+- Der alte Code trifft im Nachbau alle 7 echt gespeicherten Werte.
+- Der Abgleich der 1.728 heutigen Abschlüsse mit sich selbst liefert mit altem und neuem Code dasselbe Ergebnis.
+
+**Grenze: heute keine Wirkung auf die Daten.** Yahoo liefert seit Anfang Dezember keine Umsatzzeile mehr (`umsatz_fehlt`), also fehlt die Zweitquelle. Die 7 Titel und Hasbro behalten den SEC-Umsatz, bis es wieder eine gibt. Die Korrektur verhindert nur, dass ein Ersatz erneut verloren geht. Die Summe der vier ROIC-Quartale läge vor; ob sie als Zweitquelle gelten darf, ist eine Methodenentscheidung.
+
+**Verzerrung.** Ein zu kleiner Umsatz macht EV/Umsatz zu hoch (M&T, American Express), ein zu großer macht Margen zu klein (Altria, Republic Services). Beides traf nur diese US-Titel.
+
+**Test:** `test_umsatz_ersatz_wird_nicht_zurueckgenommen_29_12_2026` (Rücknahme, Halten, Ablauf nach 7 Tagen, gleiche Quelle).

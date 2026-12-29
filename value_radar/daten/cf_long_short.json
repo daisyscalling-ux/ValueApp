@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "long_short_ep_sector_v1",
- "erstellt": "2026-12-28T20:20:28+00:00",
+ "erstellt": "2026-12-29T01:54:01+00:00",
  "scoreContribution": 0,
  "regeln": {
   "termin_tage": 14,
@@ -420,7 +420,7 @@
       "vol": null,
       "sma200_abstand": -0.4526,
       "risiko_abruf": "2026-12-28T20:01:28.581Z",
-      "termin": null,
+      "termin": "2027-03-18",
       "boersenwert_eur": 8833000000
      }
     }
@@ -3193,7 +3193,9 @@
       "2/2 Trendschnitte in Richtung (50 Tage +2 %, 200 Tage +8 %)",
       "1 Monat +13.6 %, RSI 54"
      ],
-     "warnungen": [],
+     "warnungen": [
+      "Zahlen in 28 Tagen (innerhalb von 4 Wochen)"
+     ],
      "plan": {
       "stopp_pct": 0.1396,
       "ziel_pct": 0.2792,

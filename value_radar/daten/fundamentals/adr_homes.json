@@ -36,12 +36,12 @@
    ],
    "market": {
     "currency": "GBP",
-    "quote_at": "2026-12-29T16:22:33+00:00",
+    "quote_at": "2026-12-29T16:38:11+00:00",
     "source": "Yahoo Finance",
     "source_url": "https://finance.yahoo.com/quote/GSK.L/",
     "name": "GSK plc",
     "fields": {
-     "price": 19.255,
+     "price": 19.26,
      "shares_out": 4030952795
     }
    }
@@ -92,12 +92,12 @@
    ],
    "market": {
     "currency": "GBP",
-    "quote_at": "2026-12-29T16:22:48+00:00",
+    "quote_at": "2026-12-29T16:35:27+00:00",
     "source": "Yahoo Finance",
     "source_url": "https://finance.yahoo.com/quote/ULVR.L/",
     "name": "Unilever PLC",
     "fields": {
-     "price": 51.05,
+     "price": 51.0,
      "shares_out": 2153539141
     }
    }
@@ -160,12 +160,12 @@
    ],
    "market": {
     "currency": "GBP",
-    "quote_at": "2026-12-29T16:22:11+00:00",
+    "quote_at": "2026-12-29T16:48:30+00:00",
     "source": "Yahoo Finance",
     "source_url": "https://finance.yahoo.com/quote/VOD.L/",
     "name": "Vodafone Group Public Limited Company",
     "fields": {
-     "price": 1.262,
+     "price": 1.2595,
      "shares_out": 23170674812
     }
    }
@@ -204,18 +204,18 @@
    ],
    "market": {
     "currency": "GBP",
-    "quote_at": "2026-12-29T16:22:46+00:00",
+    "quote_at": "2026-12-29T17:00:01+00:00",
     "source": "Yahoo Finance",
     "source_url": "https://finance.yahoo.com/quote/WPP.L/",
     "name": "WPP plc",
     "fields": {
-     "price": 4.147,
+     "price": 4.14,
      "shares_out": 1078528483
     }
    }
   }
  },
- "generatedAt": "2026-12-29T16:37:47.114544+00:00",
+ "generatedAt": "2026-12-29T17:55:14.501600+00:00",
  "report": {
   "targets": 4,
   "resolved": 4,

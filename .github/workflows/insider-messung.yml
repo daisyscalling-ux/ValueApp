@@ -1,0 +1,43 @@
+name: insider-messung
+# Messung (insider_messung_v1, seit 29.12.2026): Wie oft kaufen Vorstände und Aufsichtsräte der US-Titel eigene Aktien, und wie lief der
+# Kurs danach? Quartalsdateien der SEC, Abruf mit SEC_USER_AGENT. Schreibt keine Daten; Ergebnis als Artefakt und Zusammenfassung.
+on:
+  workflow_dispatch: {}
+  pull_request:
+    paths: ['value_radar/sec_ereignisse/insider_messung.py', 'value_radar/sec_ereignisse/test_insider_messung.py', '.github/workflows/insider-messung.yml']
+permissions:
+  contents: read
+concurrency:
+  group: insider-messung-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  messen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Tests
+        working-directory: value_radar/sec_ereignisse
+        run: python -m unittest -v test_insider_messung
+      - name: Messen
+        working-directory: value_radar/sec_ereignisse
+        shell: bash
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: |
+          mkdir -p ../../messung
+          python insider_messung.py ../../messung/insider_messung.json | tee ../../messung/zusammenfassung.txt
+      - name: Zusammenfassung
+        if: always()
+        run: |
+          if test -f messung/zusammenfassung.txt; then { echo '### Insiderkäufe: Messung'; echo '```'; cat messung/zusammenfassung.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: insider-messung-${{ github.run_id }}
+          path: messung/
+          retention-days: 30
+          if-no-files-found: warn

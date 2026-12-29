@@ -3970,3 +3970,9 @@ Der Jahresgewinn stimmt bei EDINET in 733 von 739 Jahren auf 1 % überein. Die S
 - „Other Equity Interest“ heißt nicht eindeutig AT1; die Höhe der Ausschüttung ist ein Beleg, kein Nachweis im Bericht.
 - Die KBV-Reihe früherer Jahre in den Kennzahlen je Aktie rechnet weiter mit dem gesamten Eigenkapital und ist mit dem heutigen KBV dieser Titel nicht direkt vergleichbar.
 - Die Regel wirkt erst, wenn `fundamentals-daily` den jeweiligen Titel neu abgerufen hat.
+
+## US-Titel: Jahresumsatz aus ROIC statt Teilumsatz der SEC (`umsatz_roic_jahr_v1`, 29.12.2026, P97)
+
+Weicht der SEC-Umsatz um mehr als 10 % vom ROIC-Jahreswert ab, gilt der ROIC-Wert, wenn vier ROIC-Quartale den Jahresumsatz (1 %) und den SEC-Gewinn (0,1 %) treffen und Yahoo mindestens zwei Quartale bestätigt (2 %). Entscheidung des Nutzers.
+
+**Probelauf (1.342 Titel):** 8 Titel mit neuem Umsatz, 3 Fair Values (Altria 69,98 → 73,44, Republic Services 152,69 → 156,97, Hasbro 65,93 → 58,76), 5 Gesamtnoten (Camden −5, M&T −3, drei Titel +1), kein Urteil. Regeln, Verzerrung und Grenzen: `fundamental_export/UMSATZ_ROIC.md`.

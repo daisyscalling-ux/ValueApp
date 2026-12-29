@@ -392,3 +392,7 @@ Octave ohne Fair Value, weil die gemeldeten Quartale das EPS des Anbieters wider
 ## Neue Kennung bewertung_17_01_2027 (28.12.2026, P82)
 
 Buchwert, KBV und Eigenkapitalrendite der Finanzwerte ohne Vorzugsaktien und Nachranganleihen (`stammkapital_v1`). 61 Titel tragen die Kennzeichnung, 43 Fair Values und 2 Urteile ändern sich. Begründung und Zahlen: `BEWERTUNG_RECHENWEG.md`.
+
+## Neue Kennung bewertung_18_01_2027 (29.12.2026, P97)
+
+Jahresumsatz aus ROIC bei 8 US-Titeln, deren SEC-Umsatz nur ein Teil ist oder anders abgegrenzt (`umsatz_roic_jahr_v1`). 3 Fair Values ändern sich, kein Urteil. Begründung und Zahlen: `fundamental_export/UMSATZ_ROIC.md`.

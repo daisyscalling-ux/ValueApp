@@ -72,8 +72,6 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -136,8 +134,19 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          fetch-depth: 0
+          # Ohne volle Historie (seit 29.12.2026, P99): Das Laden von rund 2 GB dauerte am 28.12. 64 statt 2 Minuten, der Lauf
+          # brach vor der Veroeffentlichung an der Zeitgrenze ab.
           ref: main
+      # Der Export liest die letzten 12 Staende von cf_universum.json (export_continuity.snapshots, hoechstens 14 Tage alt).
+      # Nur diese Historie laden, Dateiinhalte nur fuer diese eine Datei. Scheitert es, rechnet der Export mit dem aktuellen Stand.
+      - name: Historie des Exports laden
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          datei=value_radar/daten/cf_universum.json
+          git fetch --quiet --no-tags --filter=blob:none --shallow-since="15 days ago" origin main
+          for stand in $(git log -12 --format=%H -- "$datei"); do git cat-file -e "$stand:$datei"; done
+          echo "Staende geladen: $(git log -12 --format=%H -- "$datei" | wc -l)"
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
@@ -193,7 +202,6 @@ jobs:
         with:
           ref: main
           path: publication
-          fetch-depth: 0
       - name: JSON mit Konfliktpruefung veroeffentlichen
         run: |
           git -C publication config user.name "value-radar-bot"

@@ -2,6 +2,7 @@
 import datetime as dt
 import json
 import subprocess
+import sys
 from pathlib import Path
 from listing_identity import listing_matches
 from listing_reference import apply_reference
@@ -27,9 +28,11 @@ def snapshots(path):
         for ref in refs:
             raw=subprocess.run(['git','show',ref+':'+rel],cwd=root,capture_output=True,text=True,encoding='utf-8',check=True,timeout=15).stdout
             result.append(json.loads(raw))
-    except (OSError, ValueError, subprocess.SubprocessError):
+    except (OSError, ValueError, subprocess.SubprocessError) as e:
         # A shallow checkout still preserves its current snapshot.
-        pass
+        print(f'Historie des Exports unvollstaendig: {type(e).__name__}', file=sys.stderr)
+    # Sichtbar im Protokoll (seit 29.12.2026, P99): Der Workflow laedt nur die noetige Historie.
+    print(f'Fruehere Staende des Exports: {max(0, len(result)-1)}', file=sys.stderr)
     return result
 
 

@@ -26,3 +26,20 @@ Rollout: merge, run precompute-3tage to regenerate the universe, then daily-risk
 Der Job `collect` lädt jetzt `ref: main`, wie `precompute-3tage` und `daily-risk`. Der Job `test` prüft bei Pull Requests weiter den Stand des PR. Ein Schutztest steht in `fundamental_export/test_queue_policy.py`.
 
 Grenzen: Der wartende Lauf fragt die Titel weiterhin ein zweites Mal ab. Von einem Branch gestartet, läuft der Abruf mit dem Code von main; geschrieben wurde schon immer nach main.
+
+## Laden ohne volle Historie (P99, 29.12.2026)
+
+**Anlass:** Der Precompute 52389750350 (28.12.) hatte alle Titel gerechnet und brach vor der Veröffentlichung an der Zeitgrenze von 260 Minuten ab. Das Laden des Repos mit voller Historie (rund 2 GB) dauerte 64 statt 2 Minuten, das zweite Laden war nach 43 Minuten nicht fertig. Warum GitHub so langsam war, ist ungeklärt.
+
+**Änderung:** `precompute-3tage` lädt nur noch den aktuellen Stand. Der Export braucht die letzten 12 Stände von `cf_universum.json`, damit nach einem Teillauf keine Titel verloren gehen. Dafür lädt ein eigener Schritt 15 Tage Historie ohne Dateiinhalte und dazu nur diese 12 Dateien. Ältere Stände als 14 Tage verwendet der Export ohnehin nicht.
+
+| Messung (29.12.2026, lokal) | Wert |
+|---|---|
+| Aktueller Stand | 9,6 s, 72 MB |
+| 14 Tage Historie ohne Inhalte (997 Commits) | 1,6 s |
+| 12 Stände des Exports | 9 s, zusammen 100 MB |
+| Titel aus 13 Ständen gegen nur aktuellen Stand | 1.340 zu 1.340, kein Unterschied am 29.12. |
+
+- **Veröffentlichung:** Fetch, Rebase und Push funktionieren auch flach. Geprüft mit fremden Änderungen vor dem Fetch und zwischen Fetch und Push.
+- **Ausfall:** Scheitert das Nachladen (höchstens 10 Minuten), läuft der Export mit dem aktuellen Stand weiter. Das Protokoll nennt die Zahl der früheren Stände.
+- **Grenze:** Ist GitHub auch beim flachen Laden sehr langsam, kann der Lauf weiterhin abbrechen. Das Ergebnis liegt dann 7 Tage als Artefakt am Lauf.

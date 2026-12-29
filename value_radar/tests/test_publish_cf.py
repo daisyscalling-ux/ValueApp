@@ -98,6 +98,50 @@ class PublishTests(unittest.TestCase):
             self.assertEqual(p.publish(self.repo, self.source, self.now), 'published')
         self.assertTrue((self.repo/'other.txt').exists())
 
+    # Laden ohne volle Historie (seit 29.12.2026, P99), wie in precompute-3tage.yml.
+    def flach(self):
+        for i in range(3):
+            f = self.other/p.TARGET
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(json.dumps({'stand':f'2026-10-1{i+4} 11:00 UTC', 'anzahl':1, 'kandidaten':[{'ticker':'MSFT'}]}))
+            p.git(self.other, 'add', '.')
+            p.git(self.other, 'commit', '-m', f'stand {i}')
+        p.git(self.other, 'push', 'origin', 'main')
+        p.git(self.remote, 'config', 'uploadpack.allowFilter', 'true')
+        ziel = self.root/'flach'
+        subprocess.run(['git', 'clone', '--depth', '1', self.remote.as_uri(), str(ziel)], check=True, capture_output=True)
+        self.configure(ziel)
+        return ziel
+
+    def test_flaches_laden_haelt_gleichzeitige_aenderungen_und_abgelehnten_push(self):
+        repo = self.flach()
+        self.advance()
+        echt, erster = p.git, []
+        def git(r, *a, check=True):
+            if a[0] == 'push' and pathlib.Path(r) == repo and not erster:
+                erster.append(1)
+                (self.other/'spaet.txt').write_text('x')
+                for b in (('add', '.'), ('commit', '-m', 'spaet'), ('push', 'origin', 'main')):
+                    echt(self.other, *b)
+            return echt(r, *a, check=check)
+        with patch.object(p, 'git', git):
+            self.assertEqual(p.publish(repo, self.source, self.now), 'published')
+        dateien = p.git(self.remote, 'ls-tree', '-r', '--name-only', 'main').stdout.split()
+        self.assertTrue({'other.txt', 'spaet.txt', p.TARGET} <= set(dateien))
+        self.assertEqual(json.loads(p.git(self.remote, 'show', 'main:'+p.TARGET).stdout)['stand'], '2026-10-17 11:00 UTC')
+
+    def test_nachgeladene_historie_liefert_fruehere_staende(self):
+        from export_continuity import snapshots
+        repo = self.flach()
+        self.assertEqual(len(snapshots(repo/p.TARGET)), 2, 'flach: nur der aktuelle Stand (Datei und Commit)')
+        p.git(repo, 'fetch', '--no-tags', '--filter=blob:none', '--shallow-since=2020-01-01', 'origin', 'main')
+        self.assertEqual([d['stand'][:10] for d in snapshots(repo/p.TARGET)], ['2026-10-16', '2026-10-16', '2026-10-15', '2026-10-14'])
+
+    def test_workflow_laedt_historie_des_exports(self):
+        text = (pathlib.Path(p.__file__).resolve().parents[1]/'.github/workflows/precompute-3tage.yml').read_text(encoding='utf-8')
+        self.assertNotIn('fetch-depth: 0', text)
+        self.assertLess(text.index('--filter=blob:none --shallow-since='), text.index('run: python export_cf.py'))
+
     def test_conflicting_export_fails(self):
         original=p.git
         advanced=False

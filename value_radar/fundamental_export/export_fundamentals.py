@@ -23,6 +23,7 @@ import substanzwert_bericht as SUBSTANZWERT_BERICHT
 import umbau_meldung as UMBAU_MELDUNG
 import cik_vorgaenger as CIK_VORGAENGER
 import jahrestausch as JAHRESTAUSCH
+import umsatz_roic as UMSATZ_ROIC
 import stammkapital as STAMMKAPITAL
 UTC=dt.timezone.utc
 def stamp(): return dt.datetime.now(UTC).isoformat()
@@ -1242,8 +1243,9 @@ def schulden_nachtragen(rows,out,index):
   data=SUBSTANZWERT_BERICHT.einsetzen(data,row.get('isin'))
   data=UMBAU_MELDUNG.einsetzen(data,row,sec_titel)
   data=CASH_EDINET.einsetzen(data,CASH_EDINET.cash_laden(),_edinet_doc(),row.get('isin'))
+  data=UMSATZ_ROIC.einsetzen(data,UMSATZ_ROIC.archiv_laden(out.parent/'roic_archiv',data.get('symbol')),row.get('isin'),stamp()[:10])
   if json.dumps(data,sort_keys=True)!=vorher:save(out/fn,data);n+=1
- print(f'Gesamtschulden, EDINET-Gewinn, EDINET-Cashflow-Jahr, Split-Basis, EPS-Prüfung, EPS je Aktie und EPS aus Geschäftsberichten nachgetragen: {n}')
+ print(f'Gesamtschulden, EDINET-Gewinn, EDINET-Cashflow-Jahr, Split-Basis, EPS-Prüfung, EPS je Aktie, EPS aus Geschäftsberichten und ROIC-Umsatz nachgetragen: {n}')
  return n
 def main():
  ap=argparse.ArgumentParser(); ap.add_argument('--universe',default='daten/cf_universum.json');ap.add_argument('--out',default='daten/fundamentals');ap.add_argument('--symbols',default='');ap.add_argument('--budget-min',type=float,default=120);ap.add_argument('--child');ap.add_argument('--result');args=ap.parse_args()
@@ -1280,6 +1282,8 @@ def main():
   try:
    yahoo_symbol(row) # Validate mappings before starting a network subprocess.
    old=json.loads(dest.read_text(encoding='utf-8')) if dest.exists() else None
+   # ROIC-Umsatz des Vorstands zurücknehmen (umsatz_roic_jahr_v1, P97): Der Abgleich unten darf ihn nicht für eine zweite Quelle halten.
+   old=UMSATZ_ROIC.ohne_ersatz(old)
    ta=termine_abrufen((old or {}).get('marktreaktion'))
    # Der Kalender erneuert nur die Termine; die Quartals-GuV folgt weiter allein termine_abrufen.
    kind={**row,'_termine_abrufen':ta or termin_nah((old or {}).get('marktreaktion')),'_quartale_abrufen':quartale_abrufen((old or {}).get('quartal_ist'),ta),
@@ -1333,6 +1337,8 @@ def main():
    # ROIC-Quartals-GuV (Umsatz, EBIT, Gewinn, Aktienzahl) für die eigene Schätzung (roic_quartal_guv_v1, seit 22.12.2026, P28).
    data=ROIC_QUARTAL_GUV.einsetzen(data,(old or {}).get('quartal_guv'),row.get('isin'),ROIC_QUARTALE.roic_aufloesen,ROIC_QUARTALE.roic_abrufen)
    data=JAHRESTAUSCH.reihen(data)
+   # Jahresumsatz aus ROIC, wenn der SEC-Umsatz nur ein Teil ist (umsatz_roic_jahr_v1, seit 29.12.2026, P97).
+   data=UMSATZ_ROIC.einsetzen(data,UMSATZ_ROIC.archiv_laden(out.parent/'roic_archiv',symbol),row.get('isin'),stamp()[:10])
    # ROIC-Abschluss für ein Geschäftsjahr, das Yahoo nennt, aber nicht liefert (roic_abschluss_v1, seit 22.12.2026, P36). Eigener
    # Block neben dem gespeicherten Abschluss; die App prüft ihn beim Lesen neu.
    data=ROIC_ABSCHLUSS.einsetzen(data,(old or {}).get('annual_roic'),row.get('isin'),ROIC_QUARTALE.roic_aufloesen,ROIC_ABSCHLUSS.roic_abrufen,_edinet_doc())

@@ -93,8 +93,34 @@ export function pruefeBestaetigung(s:Row,a:Row,now:number):string|null{
  const namen=verglichen.length>1?`${verglichen.slice(0,-1).join(', ')} und ${verglichen.at(-1)}`:verglichen[0];
  return `Jahresabschluss ${a.end} aus dem Abruf vom ${s.annual_retrieved_at.slice(0,10)}, am ${String(b.bestaetigt_am).slice(0,10)} bestätigt (yahoo_abschluss_bestaetigt_v1): gleicher Stichtag, ${namen} unverändert. Der Anbieter liefert die Umsatzzeile seit Anfang Dezember 2026 nicht mehr.`;
 }
-export function pruefeUmsatzErsatz(a:Row):{hinweis:string|null;zuruecksetzen:number|null}{
+/**
+ * Jahresumsatz aus ROIC (umsatz_roic_jahr_v1, seit 29.12.2026, P97, Entscheidung des Nutzers): Yahoo liefert den Jahresumsatz seit
+ * Dezember 2026 nicht mehr. Die Pipeline setzt bei US-Titeln den ROIC-Jahreswert ein, wenn der SEC-Umsatz um mehr als 10 % abweicht.
+ * Die App rechnet den Beleg nach: SEC-Abschluss in USD, gleiche Notierung und ISIN, Stichtag ±7 Tage, Quartalssumme auf 1 %,
+ * Quartalsgewinn auf 0,1 % gleich dem SEC-Gewinn, mindestens 2 Yahoo-Quartale auf 2 %, Wachstum gleich Jahreswert ÷ Vorjahr.
+ * Fehlt etwas, gilt der SEC-Umsatz und das Wachstum bleibt offen.
+ */
+export const UMSATZ_ROIC_METHODE='umsatz_roic_jahr_v1',UMSATZ_ROIC_SUMME=0.01,UMSATZ_ROIC_GEWINN=0.001,UMSATZ_ROIC_YAHOO=0.02,UMSATZ_ROIC_YAHOO_MIN=2;
+function umsatzRoicBelegt(a:Row,q:Row,ident?:{symbol?:unknown;isin?:unknown}):boolean{
+ const neu=a.fields?.revenue,alt=q.ersetzter_wert,ni=a.fields?.net_income,b=q.beleg??{},i=q.inputIdentity??{},y=Array.isArray(b.yahoo_quartale)?b.yahoo_quartale:[];
+ const pos=(x:unknown):x is number=>finite(x)&&x>0,nah=(x:unknown,z:unknown)=>Math.abs(Date.parse(String(x))-Date.parse(String(z)))<=STICHTAG_5253_TAGE*DAY;
+ if(!pos(neu)||!pos(alt)||neu!==q.wert||Math.abs(alt/neu-1)<=UMSATZ_ERSATZ_SCHWELLE)return false;
+ if(!String(a.source).startsWith('SEC companyfacts')||a.currency!=='USD'||q.currency!=='USD'||i.currency!=='USD'||q.end!==a.end||!nah(q.quelle_stichtag,a.end))return false;
+ if(!String(q.source).startsWith('ROIC')||!String(q.source_url??'').startsWith('https://'))return false;
+ if((typeof ident?.symbol==='string'&&i.listing_symbol!==ident.symbol)||(typeof ident?.isin==='string'&&ident.isin&&i.isin!==ident.isin)||!i.isin)return false;
+ if(!pos(b.quartalssumme)||Math.abs(b.quartalssumme/neu-1)>UMSATZ_ROIC_SUMME||!finite(ni)||ni===0||!finite(b.quartalsgewinn)||Math.abs(b.quartalsgewinn-ni)>UMSATZ_ROIC_GEWINN*Math.abs(ni))return false;
+ if(y.length<UMSATZ_ROIC_YAHOO_MIN||new Set(y.map((x:Row)=>x?.end)).size!==y.length||y.some((x:Row)=>!pos(x?.roic)||!pos(x?.yahoo)||Math.abs(x.roic/x.yahoo-1)>UMSATZ_ROIC_YAHOO))return false;
+ const g=a.fields?.revenue_growth;
+ return pos(b.vorjahr)?finite(g)&&Math.abs(g-(neu/b.vorjahr-1))<1e-6:!finite(g);
+}
+export function pruefeUmsatzErsatz(a:Row,ident?:{symbol?:unknown;isin?:unknown}):{hinweis:string|null;zuruecksetzen:number|null}{
  const q=a?.field_sources?.revenue;
+ if(q?.derivation===UMSATZ_ROIC_METHODE){
+  const alt=q.ersetzter_wert,sec=finite(alt)&&alt>0;
+  if(!umsatzRoicBelegt(a,q,ident))return {hinweis:sec?'Umsatz aus ROIC nicht belegt: SEC-Umsatz gilt, Umsatzwachstum offen':null,zuruecksetzen:sec?alt:null};
+  const neu=a.fields.revenue,mrd=(x:number)=>(x/1e9).toLocaleString('de-DE',{maximumFractionDigits:3});
+  return {hinweis:`Umsatz: Jahresumsatz ${mrd(neu)} Mrd (ROIC) statt SEC-Umsatz ${mrd(alt)} Mrd (${((alt/neu-1)*100).toLocaleString('de-DE',{maximumFractionDigits:0})} %, Teilumsatz oder andere Abgrenzung); vier ROIC-Quartale treffen Umsatz und SEC-Gewinn, ${q.beleg.yahoo_quartale.length} davon bestätigt Yahoo`,zuruecksetzen:null};
+ }
  if(!q||q.derivation!==UMSATZ_ERSATZ_METHODE)return {hinweis:null,zuruecksetzen:null};
  const neu=a.fields?.revenue,alt=q.ersetzter_wert,mf=Array.isArray(q.matched_fields)?q.matched_fields:[];
  const ok=finite(neu)&&neu>0&&finite(alt)&&alt>0&&Math.abs(alt/neu-1)>UMSATZ_ERSATZ_SCHWELLE&&mf.includes('net_income')&&mf.includes('eps_trailing')
@@ -466,7 +492,7 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  // Stichtag (26.09.). Ein Abschluss bis STICHTAG_5253_TAGE vor der ROIC-Periode ist dasselbe Geschäftsjahr, nicht älter.
  if(primaryDate!==null&&candidate<primaryDate-STICHTAG_5253_TAGE*DAY)return;
  const fields:Row={...a.fields};
- const ersatz=pruefeUmsatzErsatz(a);
+ const ersatz=pruefeUmsatzErsatz(a,{symbol:s.symbol,isin:f.isin});
  const schulden=pruefeSchuldenErsatz(a,now);
  if(schulden.verworfen)delete fields.total_debt;
  const gewinn=pruefeGewinnErsatz(a);

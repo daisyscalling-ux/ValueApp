@@ -283,7 +283,8 @@ export function dataCyclical(fund: Fund): boolean {
 // 28.12.2026: bewertung_15_01_2027 (eps_ohne_abschluss_v1: EPS des Anbieters offen, wenn die gemeldeten Quartale einen Verlust ergeben und kein eigener Jahresabschluss vorliegt, P79).
 // 28.12.2026: bewertung_16_01_2027 (cash_edinet_v1: fehlendes Geschäftsjahr der Cash-Conversion aus EDINET, nur Japan, P91).
 // 28.12.2026: bewertung_17_01_2027 (stammkapital_v1: Buchwert, KBV und Eigenkapitalrendite der Finanzwerte ohne Vorzugsaktien und Nachranganleihen, P82).
-export const FV_REGELN_VERSION = "bewertung_17_01_2027";
+// 29.12.2026: bewertung_18_01_2027 (umsatz_roic_jahr_v1: Jahresumsatz aus ROIC bei US-Titeln, deren SEC-Umsatz nur ein Teil ist, P97).
+export const FV_REGELN_VERSION = "bewertung_18_01_2027";
 export const ZYKLUS_MITTE_METHODE = "zyklus_mitte_v1", ZYKLUS_REIHE_METHODE = "zyklus_jahresreihe_v1";
 /** Höchstens so viele Jahre im Schnitt, mindestens ZM_MIN_JAHRE; jüngstes Jahr höchstens ZM_MAX_ALTER Jahre alt. */
 export const ZM_JAHRE = 5, ZM_MIN_JAHRE = 4, ZM_MAX_ALTER = 2;

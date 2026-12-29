@@ -249,13 +249,71 @@ PER_SHARE_ARCHIVE_METHOD='per_share_archive_v1'
 # werden mit allen Yahoo-Splits nach dem Einreichungsdatum auf die heutige Aktienbasis gebracht, damit sie zum
 # split-bereinigten Yahoo-Kurs passen (KGV und KBV hängen davon nicht ab, die Reihe des Gewinns je Aktie schon).
 # Abgleich Pflicht: In mindestens SEC_PS_MIN_ABGLEICH Jahren, die auch Yahoo liefert, darf der Gewinn je Aktie höchstens
-# SEC_PS_TOLERANZ abweichen; sonst wird der ganze SEC-Block verworfen. SEC ergänzt nur Jahre vor dem ältesten Yahoo-Jahr.
+# SEC_PS_TOLERANZ abweichen; zu abweichenden Jahren siehe ps_abgleich. SEC ergänzt nur Jahre vor dem ältesten Yahoo-Jahr.
 SEC_PER_SHARE_METHOD='sec_annual_per_share_v1'
 SEC_PS_TOLERANZ=0.02
 SEC_PS_MIN_ABGLEICH=1
 SEC_PS_MAX_JAHRE=20
 SEC_PS_TAGS={'eps_diluted':('EarningsPerShareDiluted','USD/shares',True),'net_income':('NetIncomeLoss','USD',True),
  'equity':('StockholdersEquity','USD',False),'shares':('CommonStockSharesOutstanding','shares',False)}
+# Abgleich je Jahr statt Alles-oder-nichts (jahr_stimmig_v1, seit 29.12.2026, P98, Entscheidung des Nutzers). Vorher verwarf ein
+# einziges abweichendes Yahoo-Jahr alle Behördenjahre (40 SEC-, 21 EDINET-Titel), auch wenn der Yahoo-Wert der falsche war.
+# Ein abweichendes Jahr blockiert nicht mehr, wenn es erklärt ist:
+# - 'klein': höchstens PS_ABWEICHUNG_MAX (Neufassung, fortgeführtes Geschäft, Abspaltung), oder
+# - 'gewinn': der Yahoo-Wert widerspricht Gewinn ÷ Aktien (Faktor PS_STIMMIG_FAKTOR oder Vorzeichen), der Behördenwert trifft ihn
+#   (PS_BELEG_MIN bis PS_BELEG_MAX).
+# Alles andere kann eine andere Aktienbasis sein (Honeywell, DuPont) und verwirft den Block wie bisher. Nötig bleibt mindestens
+# ein Jahr mit höchstens SEC_PS_TOLERANZ Abweichung oder ein über den Gewinn belegtes Jahr. Nur gleiche Jahre stehen in je_jahr,
+# die übrigen getrennt in 'abweichend'.
+PS_STIMMIG_METHODE='jahr_stimmig_v1'
+# Abspaltungen (abspaltung_stichtag_v1, seit 29.12.2026, P98, eigener Fehler): Yahoo führt sie als Split und bereinigt auch die Kurse
+# (eBay/PayPal 2,376). Ein 10-K rechnet Gewinn je Aktie und Aktienzahl nur bei echten Splits zurück, nie bei Abspaltungen. Ihr Faktor
+# gilt deshalb für jeden Stichtag davor, egal wann eingereicht wurde. Vorher fehlte er, wenn die letzte Einreichung nach der
+# Abspaltung lag (eBay 2013: EPS 2,18 statt 0,92 $, KGV 10,6 statt 25). Echt ist ein Split bei ganzzahligem Verhältnis (auch
+# Zusammenlegung) oder einem üblichen Bruch; kleine Aktiendividenden (bis 1,1) zählen dazu.
+ABSPALTUNG_METHODE='abspaltung_stichtag_v1'
+SPLIT_BRUECHE=(1.5,2.5,1.25,1.2,4/3,5/3,1.1,1.05,1.04,1.03,1.02,1.01,1.005)
+def echter_split(r):
+ x=max(r,1/r)
+ return (x>=1.99 and abs(x-round(x))<=0.002*x) or any(abs(x/b-1)<=0.0002 for b in SPLIT_BRUECHE)
+def split_zurueckgerechnet(facts,datum,r):
+ """Krummes Verhältnis: Hat der 10-K es zurückgerechnet (Willis Towers Watson 0,3775) oder nicht (Abspaltung)? Entscheidend sind Stichtage, die
+ vor und nach dem Datum gemeldet wurden: Liegt EPS vorher ÷ EPS nachher näher am Verhältnis als an 1, war es ein echter Split. Median über die
+ Stichtage; ohne solche Stichtage gilt das Verhältnis als Abspaltung."""
+ import math
+ vor,nach={},{}
+ for f in facts.get('EarningsPerShareDiluted',{}).get('units',{}).get('USD/shares',[]):
+  try:
+   if f.get('form') not in ('10-K','10-K/A') or not 330<=(dt.date.fromisoformat(f['end'])-dt.date.fromisoformat(f['start'])).days<=400:continue
+   gemeldet=dt.date.fromisoformat(f['filed']);v=number(f.get('val'))
+   if not v or dt.date.fromisoformat(f['end'])>=datum:continue
+  except (KeyError,ValueError,TypeError):continue
+  ziel=nach if gemeldet>datum else vor
+  if f['end'] not in ziel or (gemeldet>ziel[f['end']][0]) == (ziel is vor):ziel[f['end']]=(gemeldet,v)
+ q=sorted(math.log(vor[e][1]/nach[e][1]) for e in vor if e in nach and vor[e][1]/nach[e][1]>0)
+ if not q:return False
+ m=q[len(q)//2];return abs(m-math.log(r))<abs(m)
+PS_ABWEICHUNG_MAX=0.25
+PS_STIMMIG_FAKTOR=1.6
+PS_BELEG_MIN,PS_BELEG_MAX=0.8,1.25
+def ps_abgleich(vergleich,yahoo_jahre,quelle):
+ """(abgleich, grund). vergleich: [(Stichtag, Abweichung, Behördenwert, Yahoo-Wert)]."""
+ yj={j['end']:j.get('fields') or {} for j in yahoo_jahre if isinstance(j.get('end'),str)}
+ gleich=[v for v in vergleich if v[1]<=SEC_PS_TOLERANZ];ab={};belegt=0
+ for v in vergleich:
+  if v[1]<=SEC_PS_TOLERANZ:continue
+  e,d,wert,y=v;fl=yj.get(e.isoformat()) or {};ni,sh=number(fl.get('net_income')),number(fl.get('shares'))
+  je=ni/sh if ni and sh and sh>0 else None
+  if je and not 1/PS_STIMMIG_FAKTOR<=y/je<=PS_STIMMIG_FAKTOR and PS_BELEG_MIN<=wert/je<=PS_BELEG_MAX:grund='gewinn';belegt+=1
+  elif d<=PS_ABWEICHUNG_MAX:grund='klein'
+  else:return None,f'Gewinn je Aktie GJ {e.year} weicht ab ({quelle} {wert:.4g}, Yahoo {y:.4g})'
+  ab[e.isoformat()]={'wert':round(wert,6),'yahoo':y,'grund':grund}
+ if len(gleich)<SEC_PS_MIN_ABGLEICH and not belegt:
+  if ab:e,_,wert,y=vergleich[0];return None,f'Gewinn je Aktie GJ {e.year} weicht ab ({quelle} {wert:.4g}, Yahoo {y:.4g})'
+  return None,'Kein Geschäftsjahr zum Abgleich mit Yahoo'
+ out={'jahre':len(gleich),'max_abweichung':round(max((v[1] for v in gleich),default=0.0),6),'je_jahr':{e.isoformat():round(w,6) for e,_,w,_ in gleich}}
+ if ab:out.update({'method':PS_STIMMIG_METHODE,'gewinn_belegt':belegt,'abweichend':ab})
+ return out,None
 def _sec_fakten(facts,tag,unit,dauer):
  """{stichtag: fakt} je Stichtag die zuletzt eingereichte 10-K-Zahl; Flussgrößen nur mit Jahresdauer."""
  out={}
@@ -282,6 +340,14 @@ def sec_jahre_je_aktie(data,cik,kurse,splits,yahoo_jahre,info,sha,stand,heute=No
   for d,r in sp:
    if d>filed:x*=r
   return x
+ # Für die ausgegebenen Jahre: echte Splits nach Einreichung, Abspaltungen nach Stichtag. Der Abgleich bleibt auf der Basis der
+ # Yahoo-Werte (auch Yahoo rechnet das EPS bei Abspaltungen nicht zurück).
+ umgerechnet={(d,r) for d,r in sp if echter_split(r) or split_zurueckgerechnet(facts,d,r)}
+ def faktor_jahr(end,filed):
+  x=1.0
+  for d,r in sp:
+   if d>(filed if (d,r) in umgerechnet else end):x*=r
+  return x
  def eps_adj(end):
   e=f['eps_diluted'].get(end);return (e['val']/faktor(e['filed']),e) if e else (None,None)
  # Abgleich mit Yahoo
@@ -293,15 +359,13 @@ def sec_jahre_je_aktie(data,cik,kurse,splits,yahoo_jahre,info,sha,stand,heute=No
   y=number((j.get('fields') or {}).get('eps_diluted'));s,_=eps_adj(min(nah,key=lambda e:abs((e-end).days))) if nah else (None,None)
   if y is None or s is None:continue
   ab=abs(s-y)/max(abs(s),abs(y),0.01);vergleich.append((end,ab,s,y))
- schlecht=[v for v in vergleich if v[1]>SEC_PS_TOLERANZ]
- if schlecht:
-  e,_,s,y=schlecht[0];return [],None,f'Gewinn je Aktie GJ {e.year} weicht ab (SEC {s:.4g}, Yahoo {y:.4g})'
- if len(vergleich)<SEC_PS_MIN_ABGLEICH:return [],None,'Kein Geschäftsjahr zum Abgleich mit Yahoo'
+ abgleich,grund=ps_abgleich(vergleich,yahoo_jahre,'SEC')
+ if grund:return [],None,grund
  erstes=min(yj) if yj else heute
  out=[]
  for end in sorted(f['eps_diluted'],reverse=True):
   if end>=erstes-dt.timedelta(days=35) or (heute-end).days>365*SEC_PS_MAX_JAHRE:continue
-  eps,quelle=eps_adj(end)
+  quelle=f['eps_diluted'][end];eps_faktor=faktor_jahr(end,quelle['filed']);eps=quelle['val']/eps_faktor
   ni=f['net_income'].get(end);eq=f['equity'].get(end);sh=f['shares'].get(end)
   ende=end.isoformat();bis=[k for k in kurse if k[0]<=ende]
   preis=bis[-1] if bis and (end-dt.date.fromisoformat(bis[-1][0])).days<=7 else None
@@ -309,14 +373,14 @@ def sec_jahre_je_aktie(data,cik,kurse,splits,yahoo_jahre,info,sha,stand,heute=No
   div=[k[2] for k in kurse if start<k[0]<=ende and number(k[2]) is not None and k[2]>0]
   out.append({'end':ende,'currency':'USD','herkunft':'sec',
    'fields':{'eps_diluted':round(eps,6),'net_income':ni['val'] if ni else None,'equity':eq['val'] if eq else None,
-    'shares':sh['val']*faktor(sh['filed']) if sh else None,'dividends_paid':None},
+    'shares':sh['val']*faktor_jahr(end,sh['filed']) if sh else None,'dividends_paid':None},
    'kurs':{'datum':preis[0] if preis else None,'schluss':number(preis[1]) if preis else None,'dividende_je_aktie':round(sum(div),6) if kurse and kurse[0][0]<=start else None,'waehrung':'USD'},
-   'sec':{'accession':quelle['accn'],'filed':quelle['filed'].isoformat(),'form':quelle['form'],'split_faktor':round(faktor(quelle['filed']),6),
+   'sec':{'accession':quelle['accn'],'filed':quelle['filed'].isoformat(),'form':quelle['form'],'split_faktor':round(eps_faktor,6),'abspaltung':ABSPALTUNG_METHODE,
     'source_url':f'https://www.sec.gov/Archives/edgar/data/{int(cik)}/{quelle["accn"].replace("-","")}/'}})
  out.sort(key=lambda x:x['end'])
  # je_jahr (seit 06.12.2026): SEC-Wert je abgeglichenem Yahoo-Stichtag, für die EPS-Prüfung (eps_pruefung.py).
  block={'method':SEC_PER_SHARE_METHOD,'cik':str(cik),'sha256':sha,'abgerufen':stand,'jahre':len(out),
-  'abgleich':{'jahre':len(vergleich),'max_abweichung':round(max(v[1] for v in vergleich),6),'je_jahr':{e.isoformat():round(sv,6) for e,_,sv,_ in vergleich}},'source':'SEC companyfacts / US-GAAP (10-K)'}
+  'abgleich':abgleich,'source':'SEC companyfacts / US-GAAP (10-K)'}
  return out,block,None
 # Ältere japanische Geschäftsjahre aus EDINET (seit 27.11.2026, Entscheidung des Nutzers; Schritt 2 nach edinet_je_aktie.py).
 # Quelle: daten/cf_edinet_je_aktie.json (berichtete Fünfjahresübersichten, edinet_summary_per_share_v1). Aktienbasis je Jahr aus
@@ -378,10 +442,8 @@ def edinet_jahre_je_aktie(eintrag,row,kurse,splits,yahoo_jahre,info,heute=None):
   if yv is None or not nah:continue
   _,_,eps,_,faktor,_,_=umgerechnet[nah[0]];v=eps/faktor
   vergleich.append((ye,abs(v-yv)/max(abs(v),abs(yv),0.01),v,yv))
- schlecht=[v for v in vergleich if v[1]>SEC_PS_TOLERANZ]
- if schlecht:
-  e,_,v,y=schlecht[0];return [],None,f'Gewinn je Aktie GJ {e.year} weicht ab (EDINET {v:.4g}, Yahoo {y:.4g})'
- if len(vergleich)<SEC_PS_MIN_ABGLEICH:return [],None,'Kein Geschäftsjahr zum Abgleich mit Yahoo'
+ abgleich,grund=ps_abgleich(vergleich,yahoo_jahre,'EDINET')
+ if grund:return [],None,grund
  erstes=min(dt.date.fromisoformat(y['end']) for y in yahoo_jahre)
  out=[];offen=[]
  for ende in sorted(umgerechnet):
@@ -397,7 +459,7 @@ def edinet_jahre_je_aktie(eintrag,row,kurse,splits,yahoo_jahre,info,heute=None):
    'edinet':{'docID':b['docID'],'edinetCode':b.get('edinetCode'),'standard':j.get('standard') or b.get('standard'),'eps_art':art,'split_faktor':faktor,
     'kgv_bericht':number(f.get('per')),'fileSha256':b.get('fileSha256'),'source_url':'https://disclosure2.edinet-fsa.go.jp/'}})
  block={'method':EDINET_PER_SHARE_METHOD,'quelle':'EDINET 有価証券報告書 (主要な経営指標等の推移)','abgerufen':eintrag.get('retrievedAt'),'jahre':len(out),
-  'abgleich':{'jahre':len(vergleich),'max_abweichung':round(max(v[1] for v in vergleich),6)},'offen':offen}
+  'abgleich':abgleich,'offen':offen}
  return out,block,None
 QUELL_HERKUNFT=('sec','edinet')  # Jahre aus Behördenquellen: bei jedem Lauf neu, bei Ausfall samt Block behalten
 def per_share_archivieren(data,old):

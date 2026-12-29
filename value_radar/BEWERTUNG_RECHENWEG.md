@@ -929,9 +929,9 @@ US-Leasing: Unter US-GAAP mindert die Miete den operativen Cashflow, „Total De
 - **Gemessen vorab** (`daten/fundamentals`, Stand main): Der Yahoo-Kurs ist split-bereinigt, nicht dividendenbereinigt. NVDA stand am 31.01.2023 bei rund 195 $, Yahoo zeigt 19,54 $. Auch Gewinn je Aktie und Aktienzahl sind bei Yahoo rückwirkend umgerechnet (NVDA GJ 2023: 0,174 statt 1,74). Die bisherige App-Fußnote „Kurse unbereinigt“ war deshalb missverständlich; sie ist korrigiert.
 - **Regel** (`sec_jahre_je_aktie`, Methode `sec_annual_per_share_v1`):
   - Nur US-GAAP-10-K und 10-K/A mit gültiger Accession. Flussgrößen (Gewinn, Gewinn je Aktie) nur mit Jahresdauer (330–400 Tage). Tags: `EarningsPerShareDiluted`, `NetIncomeLoss`, `StockholdersEquity`, `CommonStockSharesOutstanding`.
-  - Je Stichtag gilt die zuletzt eingereichte Zahl (Anpassungen späterer 10-K). Gewinn je Aktie und Aktienzahl werden mit allen Yahoo-Splits nach dem Einreichungsdatum auf die heutige Aktienbasis gebracht. Gewinn und Eigenkapital bleiben unverändert.
+  - Je Stichtag gilt die zuletzt eingereichte Zahl (Anpassungen späterer 10-K). Gewinn je Aktie und Aktienzahl werden mit allen Yahoo-Splits nach dem Einreichungsdatum auf die heutige Aktienbasis gebracht, Abspaltungen seit 29.12.2026 ab dem Stichtag (`abspaltung_stichtag_v1`). Gewinn und Eigenkapital bleiben unverändert.
   - Abschluss und Notierung müssen in USD sein, die CIK muss passen.
-  - **Abgleich Pflicht:** In mindestens einem Jahr, das auch Yahoo liefert, darf der Gewinn je Aktie höchstens 2 % abweichen (`SEC_PS_TOLERANZ`). Stichtage dürfen dabei bis 7 Tage auseinanderliegen (52/53-Wochen-Jahre). Weicht ein Jahr ab oder gibt es kein Abgleichsjahr, wird der ganze SEC-Block verworfen und der Grund steht in `per_share.sec_status`.
+  - **Abgleich Pflicht:** In mindestens einem Jahr, das auch Yahoo liefert, darf der Gewinn je Aktie höchstens 2 % abweichen (`SEC_PS_TOLERANZ`). Stichtage dürfen dabei bis 7 Tage auseinanderliegen (52/53-Wochen-Jahre). Gibt es kein Abgleichsjahr oder ein unerklärt abweichendes Jahr (seit 29.12.2026, siehe `jahr_stimmig_v1`), wird der ganze SEC-Block verworfen und der Grund steht in `per_share.sec_status`.
   - SEC ergänzt nur Jahre vor dem ältesten Yahoo-Jahr. Ein früher von Yahoo geliefertes Archivjahr hat Vorrang vor SEC. Fällt der SEC-Abruf aus, bleiben die SEC-Jahre samt Block erhalten.
   - Kurs am Stichtag (höchstens 7 Tage davor) und Dividenden im Geschäftsjahr aus der Yahoo-Kurshistorie, jetzt 20 statt 6 Jahre. Die Dividende bleibt offen, wenn die Kurshistorie das Geschäftsjahr nicht ganz abdeckt.
 - **App:** prüft Block (Methode, Prüfsumme, Abgleich ≥ 1 Jahr, ≤ 2 %) und je Jahr USD, Accession, SEC-Adresse und Split-Faktor. Ältere Jahre erscheinen als zusätzliche Spalten vor der ROIC-Reihe, nur in den Zeilen je Aktie, kursiv mit Accession.
@@ -3976,3 +3976,33 @@ Der Jahresgewinn stimmt bei EDINET in 733 von 739 Jahren auf 1 % überein. Die S
 Weicht der SEC-Umsatz um mehr als 10 % vom ROIC-Jahreswert ab, gilt der ROIC-Wert, wenn vier ROIC-Quartale den Jahresumsatz (1 %) und den SEC-Gewinn (0,1 %) treffen und Yahoo mindestens zwei Quartale bestätigt (2 %). Entscheidung des Nutzers.
 
 **Probelauf (1.342 Titel):** 8 Titel mit neuem Umsatz, 3 Fair Values (Altria 69,98 → 73,44, Republic Services 152,69 → 156,97, Hasbro 65,93 → 58,76), 5 Gesamtnoten (Camden −5, M&T −3, drei Titel +1), kein Urteil. Regeln, Verzerrung und Grenzen: `fundamental_export/UMSATZ_ROIC.md`.
+
+## Kennzahlen je Aktie: Stimmigkeit je Jahr (`jahr_stimmig_v1`, 29.12.2026, P98)
+
+**Anlass:** Die nächtliche Prüfung fand falsche KGV und KBV früherer Jahre (Berkshire B: KBV 0,001; FirstEnergy: KGV 102). Entscheidung des Nutzers: KBV mit belegter Aktienbasis berichtigen, KGV ersetzen oder offen lassen.
+
+**Messung (1.339 Titel, 11.833 Jahre):** EPS × Aktien ÷ Gewinn weicht um mehr als Faktor 1,6 ab bei
+- KBV: 55 sichtbaren Jahren (24 Titel), weil die Aktienzahl nicht zur notierten Aktie gehört
+- KGV: 35 sichtbaren Jahren (23 Titel), weil das EPS widerspricht und keine Quelle es belegt
+- 52 weiteren Jahren (42 Titel), die 10-K, SEC-Abgleich oder Abschluss belegen (Vorzugsdividenden, Minderheiten). Sie bleiben.
+
+**Regel der App** (`kennzahlen-je-aktie.ts`), vom jüngsten zum ältesten Jahr. Maßstab ist die Aktienzahl des Folgejahres, im jüngsten Jahr die heutige Aktienzahl aller Gattungen:
+
+| Fall | Ergebnis |
+|---|---|
+| Aktienzahl daneben, Gewinn ÷ EPS trifft den Maßstab (0,8 bis 1,25) | KBV mit Gewinn ÷ EPS als Aktienzahl, gekennzeichnet |
+| Aktienzahl passt, EPS belegt | unverändert |
+| Aktienzahl passt, EPS unbelegt | SEC-, EDINET- oder Abschlusswert, wenn er Gewinn ÷ Aktien trifft (0,8 bis 1,25); sonst EPS und KGV offen |
+| nichts passt oder kein Maßstab | KBV offen, unbelegtes EPS offen |
+
+**Drei Fehler in der eigenen Pipeline, mitbehoben:**
+1. **Abgleich mit SEC und EDINET:** Ein einziges abweichendes Yahoo-Jahr verwarf alle älteren Jahre (40 SEC-, 21 EDINET-Titel). Jetzt blockiert ein Jahr nur noch, wenn die Abweichung über 25 % liegt und der Yahoo-Wert zu Gewinn ÷ Aktien passt oder der Behördenwert nicht (`ps_abgleich`). Honeywell und DuPont (andere Aktienbasis) bleiben verworfen.
+2. **Abspaltungen** (`abspaltung_stichtag_v1`): Yahoo führt sie als Split und bereinigt auch die Kurse. Der 10-K rechnet dafür nie zurück. Die Umrechnung ließ den Faktor weg, sobald der letzte 10-K nach der Abspaltung kam (eBay 2013: EPS 2,18 statt 0,92 $, KGV 10,6 statt 25). Jetzt gilt er für jeden Stichtag davor. Bei 50 von 436 SEC-Titeln springt der Faktor um ein krummes Verhältnis; dort können zwei bis drei Jahre betroffen sein.
+3. **Krumme, aber echte Zusammenlegungen** (Willis Towers Watson 0,3775) erkennt `split_zurueckgerechnet` an Stichtagen, die vor und nach dem Datum gemeldet wurden.
+
+**Probelauf (1.342 Titel, heutige Daten, ohne neuen SEC-Abruf):** KBV in 46 Jahren (17 Titel) berichtigt und in 16 Jahren (9 Titel) offen, KGV in 3 Jahren berichtigt und in 32 Jahren (22 Titel) offen. Berkshire B 2025 0,001 → 1,51, HSBC 6,80 → 1,47, BP 10,07 → 1,76, Lindt PS 0,54 → 5,42, FirstEnergy 2025 KGV 101,8 → 25,4.
+SEC-Jahre ohne die neue Kennzeichnung behalten ein KBV nur bei groben Meldefehlern (Aktienzahl unter 20 % des Maßstabs); Boeing, eBay, Everest, Motorola und NiSource bleiben bis zum nächsten `fundamentals-daily` offen. Die Wirkung der Pipeline-Teile ist hier nicht messbar, weil `SEC_USER_AGENT` nur im Workflow liegt.
+
+**Verzerrung:** Die Regel nimmt meist zu hohe KGV weg und hebt zu niedrige KBV an. Sie macht also keinen Titel günstiger, als belegt ist. Einige richtige Werte bleiben offen, wenn Gewinn und EPS verschieden abgegrenzt sind (Sparebanken Norge, vermutlich LEG und Safran).
+
+**Grenzen:** Schwellen gesetzt, nicht kalibriert. Abweichungen unter Faktor 1,6 bleiben unentdeckt. Yahoo rechnet das EPS der letzten vier Jahre bei Abspaltungen nicht zurück, den Kurs schon (Becton Dickinson 1,272); diese KGV sind um den Faktor zu niedrig. Nur Anzeige: kein Einfluss auf Fair Value, Score oder Urteil.

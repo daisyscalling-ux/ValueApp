@@ -17,12 +17,15 @@ const finde = (b: Befund[], feld: string) => b.filter((x) => x.feld === feld);
 assert.deepEqual(titelLuecken(datei(), zeile(), NOW), [{ feld: 'Heute (nur Gewinn je Aktie)', art: 'luecke', grund: 'Aktienzahl der Quartale nicht belegt' }]);
 
 // Verlustjahr und negatives Eigenkapital sind gewollt leer, fehlende Rohwerte und Kurse nicht.
-{ const j = jahre(); j[0] = jahr(2022, { eps_diluted: -5, equity: -10 }); j[1] = jahr(2023, { eps_diluted: null, equity: null }); j[2] = jahr(2024, {}, { kurs: null }); j[3] = jahr(2025, { shares: null });
+{ const j = jahre(); j[0] = jahr(2022, { eps_diluted: -5, net_income: -500, equity: -10 }); j[1] = jahr(2023, { eps_diluted: null, equity: null }); j[2] = jahr(2024, {}, { kurs: null }); j[3] = jahr(2025, { shares: null });
   const b = titelLuecken(datei({ per_share: { method: 'yahoo_annual_per_share_v1', jahre: j } }), zeile(), NOW);
   assert.deepEqual(finde(b, 'KGV').map((x) => [x.art, x.grund, x.jahre]), [['gewollt', 'Verlustjahr', [2022]], ['luecke', 'Gewinn je Aktie fehlt', [2023]], ['luecke', 'kein Kurs zum Geschäftsjahresende (z. B. vor der Erstnotierung)', [2024]]]);
   assert.deepEqual(finde(b, 'KBV').map((x) => [x.art, x.grund, x.jahre]), [['gewollt', 'negatives Eigenkapital', [2022]], ['luecke', 'Eigenkapital fehlt', [2023]], ['luecke', 'kein Kurs zum Geschäftsjahresende (z. B. vor der Erstnotierung)', [2024]], ['luecke', 'Aktienzahl fehlt', [2025]]]);
   assert.deepEqual(finde(b, 'Gewinn je Aktie')[0].jahre, [2023]); }
-assert.deepEqual(finde(titelLuecken(datei({ per_share: { method: 'yahoo_annual_per_share_v1', jahre: [...jahre().slice(0, 3), jahr(2025, { eps_diluted: 0.001 })] } }), zeile(), NOW), 'KGV').map((x) => [x.art, x.jahre]), [['gewollt', [2025]]]);
+assert.deepEqual(finde(titelLuecken(datei({ per_share: { method: 'yahoo_annual_per_share_v1', jahre: [...jahre().slice(0, 3), jahr(2025, { eps_diluted: 0.001, net_income: 0.1 })] } }), zeile(), NOW), 'KGV').map((x) => [x.art, x.jahre]), [['gewollt', [2025]]]);
+// Widersprüchliche Jahre (jahr_stimmig_v1, P98): eigener Grund statt „fehlt“.
+{ const b = titelLuecken(datei({ per_share: { method: 'yahoo_annual_per_share_v1', jahre: [jahr(2022, { eps_diluted: 0.5 }), ...jahre().slice(1)] } }), zeile(), NOW);
+  assert.deepEqual(['Gewinn je Aktie', 'KGV'].map((k) => [finde(b, k)[0].grund, finde(b, k)[0].jahre]), [['Gewinn je Aktie widerspricht Gewinn ÷ Aktien', [2022]], ['Gewinn je Aktie widerspricht Gewinn ÷ Aktien', [2022]]]); assert.equal(finde(b, 'KBV').length, 0); }
 // Andere Währung ist ein eigener Grund, zu wenige Jahre auch.
 assert.equal(finde(titelLuecken(datei({ per_share: { method: 'yahoo_annual_per_share_v1', jahre: jahre().map((x) => ({ ...x, currency: 'EUR' })) } }), zeile(), NOW), 'KGV')[0].grund, 'Abschluss- und Kurswährung verschieden');
 assert.equal(finde(titelLuecken(datei({ per_share: { method: 'yahoo_annual_per_share_v1', jahre: jahre().slice(1) } }), zeile(), NOW), 'Kennzahlen je Aktie')[0].grund, 'weniger als 4 Geschäftsjahre');

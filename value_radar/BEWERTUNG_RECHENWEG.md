@@ -4005,4 +4005,31 @@ SEC-Jahre ohne die neue Kennzeichnung behalten ein KBV nur bei groben Meldefehle
 
 **Verzerrung:** Die Regel nimmt meist zu hohe KGV weg und hebt zu niedrige KBV an. Sie macht also keinen Titel günstiger, als belegt ist. Einige richtige Werte bleiben offen, wenn Gewinn und EPS verschieden abgegrenzt sind (Sparebanken Norge, vermutlich LEG und Safran).
 
-**Grenzen:** Schwellen gesetzt, nicht kalibriert. Abweichungen unter Faktor 1,6 bleiben unentdeckt. Yahoo rechnet das EPS der letzten vier Jahre bei Abspaltungen nicht zurück, den Kurs schon (Becton Dickinson 1,272); diese KGV sind um den Faktor zu niedrig. Nur Anzeige: kein Einfluss auf Fair Value, Score oder Urteil.
+**Grenzen:** Schwellen gesetzt, nicht kalibriert. Abweichungen unter Faktor 1,6 bleiben unentdeckt. Yahoo rechnet das EPS der letzten vier Jahre bei Abspaltungen nicht zurück, den Kurs schon; behoben mit P100, siehe nächster Abschnitt. Nur Anzeige: kein Einfluss auf Fair Value, Score oder Urteil.
+
+## Kennzahlen je Aktie: letzte Jahre vor einer Abspaltung (P100, 29.12.2026)
+
+**Anlass:** Yahoo rechnet eine Abspaltung aus dem alten Kurs heraus, aus Gewinn je Aktie und Aktienzahl aber nicht. KGV und KBV dieser Jahre waren um den Abspaltungsfaktor zu niedrig. Gemessen: 17 US-Titel, KBV in 46 Jahren, KGV in 37 Jahren bei 14 Titeln. Beispiel Becton Dickinson 2022: KGV 29,8 statt 37,9.
+
+**Regel `abspaltung_yahoo_v1`** (Entscheidung des Nutzers: auch den angezeigten Gewinn je Aktie umrechnen):
+
+| Schritt | Wo | Inhalt |
+|---|---|---|
+| Beleg | Pipeline | SEC-Gewinn je Aktie auf Kursbasis × Faktor trifft das Yahoo-EPS auf 2 % und besser als ohne Faktor |
+| Beleg ohne Yahoo-EPS | Pipeline | SEC-Gewinn je Aktie × Faktor trifft Gewinn ÷ Aktienzahl auf 10 % und besser als ohne Faktor |
+| Nachbarjahr | Pipeline | Ein Beleg gilt für andere Jahre, wenn er alle krummen Bereinigungen dieser Jahre umfasst |
+| Zusammenlegung im selben Schritt | Pipeline | Ganzzahliges Vielfaches (Honeywell 2:1), nur mit zwei Belegjahren |
+| Kennzeichnung | Pipeline | `abspaltung` je Jahr mit Faktor, Ereignissen und Beleg; Rohwerte bleiben unverändert |
+| Umrechnung | App | prüft Faktor, Daten und Beleg erneut, dann EPS ÷ Faktor und Aktienzahl × Faktor; kursiv, gemeldeter Wert im Hinweis |
+
+Eine ungültige Angabe lässt Gewinn je Aktie, KGV und KBV des Jahres offen. Der Abgleich mit der SEC rechnet mit demselben Faktor. Dadurch gelten Titel wie Becton Dickinson und FedEx nicht mehr als abweichend und können ältere SEC-Jahre zurückbekommen.
+
+**Probelauf (29.12.2026):** 44 Jahre bei 16 Titeln umgerechnet, andere Jahre dieser Titel unverändert. SEC-Dokumente liegen lokal nicht vor. Grundlage waren die gespeicherten SEC-Abgleichswerte, bei Honeywell ist das zweite Belegjahr angenommen. Maßgeblich ist der nächste Lauf von `fundamentals-daily`.
+
+**Verzerrung:** Vorher sahen Titel nach einer Abspaltung in früheren Jahren zu billig aus. Die Umrechnung nimmt diesen Vorteil weg.
+
+**Grenzen:**
+- Western Digital 2023 und 2024 bleiben ohne Beleg unverändert (KBV 0,78 und 1,78, mit Faktor 1,03 und 2,35).
+- Nur US-Titel mit SEC-Abschluss in USD. Unklar bleiben Prosus 2023 und Galp 2023; bei 9 weiteren Titeln ist das EPS erkennbar schon umgerechnet.
+- Der umgerechnete Gewinn enthält noch das abgespaltene Geschäft, der Kurs vor der Abspaltung auch.
+- Nur Anzeige und Lynch-Prüfung. Kein Einfluss auf Fair Value, Scores und Urteile.

@@ -30,6 +30,19 @@ export const PS_EPS_FRUEHER_METHOD='per_share_eps_frueher_v1';
  *  Ältere Jahre: SEC-Wert aus dem früheren Abgleich mit Yahoo, bestätigt durch Gewinn ÷ Aktien des Jahres oder, ohne Gewinn, durch den
  *  Abschluss (gleiche Aktienbasis). Vorhandene Werte werden nie ersetzt. */
 export const BESTAND_METHODE='jahr_aus_bestand_v1', BESTAND_STIMMIG=0.10, BESTAND_TAGE=7;
+/** Passen Gewinn je Aktie, Gewinn und Aktienzahl eines Jahres zusammen? (jahr_stimmig_v1, seit 29.12.2026, P98, Entscheidung des Nutzers.)
+ *  EPS × Aktien ÷ Gewinn muss zwischen 1/STIMMIG_FAKTOR und STIMMIG_FAKTOR liegen (Rundung des EPS auf einen Cent erlaubt). Sonst, vom
+ *  jüngsten zum ältesten Jahr, gemessen an der Aktienzahl des Folgejahres (im jüngsten Jahr: heutige Aktienzahl aller Gattungen):
+ *  - Aktienzahl daneben, Gewinn ÷ EPS trifft (AKTIEN_MIN bis AKTIEN_MAX): andere Aktienart oder ADR (Berkshire B, HSBC, Lindt PS). Das KBV
+ *    rechnet mit Gewinn ÷ EPS als Aktienzahl, gekennzeichnet.
+ *  - Aktienzahl trifft: Das EPS ist verdächtig. Belegt eine Quelle den Wert (10-K, EDINET, SEC-Abgleich, Geschäftsbericht, geprüfter Abschluss),
+ *    bleibt er (Vorzugsdividenden, Minderheiten: TKO, Carvana). Sonst ersetzt ihn der SEC-, EDINET- oder Abschlusswert, wenn dieser zu
+ *    Gewinn ÷ Aktien passt; sonst bleibt er offen.
+ *  - Nichts trifft oder kein Maßstab: KBV offen, unbelegtes EPS offen.
+ *  SEC-Jahre ohne Kennzeichnung abspaltung_stichtag_v1 (vor dem 29.12.2026 erzeugt) können EPS und Aktienzahl auf verschiedener Basis
+ *  tragen (eBay 2013, PayPal). Dort wird nur ein grober Meldefehler (Aktienzahl unter SEC_GROB des Maßstabs) berichtigt, sonst bleibt das KBV offen.
+ *  Abweichungen unter Faktor 1,6 bleiben unentdeckt. */
+export const STIMMIG_METHODE='jahr_stimmig_v1', STIMMIG_FAKTOR=1.6, AKTIEN_MIN=0.8, AKTIEN_MAX=1.25, EPS_RUNDUNG=0.005, ABWEICHUNG_MAX=0.25, ABSPALTUNG_METHODE='abspaltung_stichtag_v1', SEC_GROB=0.2;
 type Row=Record<string,any>;
 const f=(v:unknown):v is number=>typeof v==='number'&&Number.isFinite(v);
 const pos=(v:unknown):v is number=>f(v)&&v>0;
@@ -49,10 +62,22 @@ export type JahrJeAktie={ende:string;jahr:number;kurs:number|null;kursDatum:stri
  /** Aus dem geprüften Jahresabschluss derselben Datei ergänzt (jahr_aus_bestand_v1). */
  ausAbschluss:('eps'|'gewinn'|'eigenkapital')[];
  /** EPS aus dem SEC-Abgleich ergänzt (jahr_aus_bestand_v1). */
- epsSec:boolean};
+ epsSec:boolean;
+ /** Unbelegtes EPS widersprach Gewinn ÷ Aktien und wurde ersetzt (jahr_stimmig_v1). */
+ epsErsetzt:{quelle:'SEC-Jahresbericht (10-K)'|'EDINET-Jahresbericht'|'geprüfter Jahresabschluss';alt:number}|null;
+ /** Aktienzahl für das KBV aus Gewinn ÷ Gewinn je Aktie (jahr_stimmig_v1). */
+ aktienAusGewinn:boolean;
+ /** Grund, warum EPS und KGV bzw. KBV trotz vorhandener Rohwerte offen sind (jahr_stimmig_v1), sonst null. */
+ epsOffen:string|null;kbvOffen:string|null};
 export type JeAktie={status:'ok'|'offen';grund:string;abschlussWaehrung:string;kursWaehrung:string;jahre:JahrJeAktie[];
  aktuell:{kgv:number|null;kbv:number|null;graham:number|null;peg:number|null;pegWachstum:PegWachstum|null};prognose:{jahr:string;jahrNum:number|null;/** Ende des Geschäftsjahres laut Konsens (seit 25.12.2026). */ende?:string|null;eps:number;kgv:number|null;analysten:number|null}[];hinweise:string[]};
 
+/** EPS × Aktien ÷ Gewinn; null, wenn nicht prüfbar. */
+function stimmigkeit(eps:unknown,aktien:unknown,gewinn:unknown):{falsch:boolean}|null{
+ if(!f(eps)||!pos(aktien)||!f(gewinn)||gewinn===0)return null;
+ return {falsch:!nahBei(eps*aktien/gewinn)&&Math.abs(eps-gewinn/aktien)>EPS_RUNDUNG};
+}
+const nahBei=(v:number)=>v>=1/STIMMIG_FAKTOR&&v<=STIMMIG_FAKTOR,trifft=(v:number)=>v>=AKTIEN_MIN&&v<=AKTIEN_MAX;
 export function kennzahlenJeAktie(sup:Row|null|undefined,fund:Row,now=Date.now()):JeAktie{
  // In der EUR-Anzeige (fundInEur) zählen Kurs und Währung der Notierung, nicht die umgerechnete Anzeige.
  const fx=f(fund._fx)&&fund._fx>0?fund._fx:null,nativ=typeof fund._native_currency==='string'&&fund._native_currency?fund._native_currency:null;
@@ -71,11 +96,16 @@ export function kennzahlenJeAktie(sup:Row|null|undefined,fund:Row,now=Date.now()
  }else if(e)hinweise.push('Forward-KGV offen: Analystenkonsens fehlt oder ist älter als 7 Tage.');
  const b=sup?.per_share;
  if(!b||b.method!==PER_SHARE_METHOD||!Array.isArray(b.jahre)){out.grund='Kennzahlen je Geschäftsjahr fehlen in der Ergänzungsdatei (nächster fundamentals-daily-Lauf).';return out}
+ // Abweichende Jahre (jahr_stimmig_v1) werden nachgerechnet, nicht übernommen: Das Yahoo-Jahr muss widersprechen, der Behördenwert treffen.
+ const imAbschluss=(ende:string)=>b.jahre.find((j:Row)=>j?.end===ende&&(j.herkunft===undefined||j.herkunft==='yahoo'||j.herkunft==='archiv'))?.fields;
+ const belegt=([ende,x]:[string,any]):boolean=>{const fl=imAbschluss(ende);return !!fl&&f(x?.wert)&&!!stimmigkeit(x?.yahoo,fl.shares,fl.net_income)?.falsch&&f(x.wert*fl.shares/fl.net_income)&&trifft(x.wert*fl.shares/fl.net_income)};
+ const abgleichOk=(a:Row|undefined):boolean=>{const ab=Object.entries((a?.abweichend??{}) as Row);if(!f(a?.jahre)||a!.jahre<0||(ab.length&&a!.method!==STIMMIG_METHODE))return false;
+  return (a!.jahre>=1||ab.some(belegt))&&ab.every(([e,x])=>belegt([e,x])||(f(x?.wert)&&f(x?.yahoo)&&Math.abs(x.wert-x.yahoo)<=ABWEICHUNG_MAX*Math.max(Math.abs(x.wert),Math.abs(x.yahoo),.01)))};
  // Herkunft prüfen (seit 26.11.2026): unbekannte Herkunft oder Archivjahr ohne Lieferdatum wird verworfen, nicht angepasst.
- const sb=b.sec,secOk=!!sb&&sb.method===SEC_PER_SHARE_METHOD&&typeof sb.sha256==='string'&&sb.sha256.length>0&&f(sb.abgleich?.jahre)&&sb.abgleich.jahre>=1
+ const sb=b.sec,secOk=!!sb&&sb.method===SEC_PER_SHARE_METHOD&&typeof sb.sha256==='string'&&sb.sha256.length>0&&abgleichOk(sb.abgleich)
   &&f(sb.abgleich?.max_abweichung)&&sb.abgleich.max_abweichung>=0&&sb.abgleich.max_abweichung<=SEC_PS_TOLERANZ;
  const secJahr=(j:Row)=>secOk&&j.currency==='USD'&&/^\d{10}-\d{2}-\d{6}$/.test(String(j.sec?.accession??''))&&String(j.sec?.source_url??'').startsWith('https://www.sec.gov/Archives/edgar/data/')&&pos(j.sec?.split_faktor);
- const eb=b.edinet,edinetOk=!!eb&&eb.method===EDINET_PER_SHARE_METHOD&&f(eb.abgleich?.jahre)&&eb.abgleich.jahre>=1&&f(eb.abgleich?.max_abweichung)&&eb.abgleich.max_abweichung>=0&&eb.abgleich.max_abweichung<=SEC_PS_TOLERANZ;
+ const eb=b.edinet,edinetOk=!!eb&&eb.method===EDINET_PER_SHARE_METHOD&&abgleichOk(eb.abgleich)&&f(eb.abgleich?.max_abweichung)&&eb.abgleich.max_abweichung>=0&&eb.abgleich.max_abweichung<=SEC_PS_TOLERANZ;
  const edinetJahr=(j:Row)=>edinetOk&&j.currency==='JPY'&&/^S[0-9A-Z]{7}$/.test(String(j.edinet?.docID??''))&&String(j.edinet?.source_url??'').startsWith('https://disclosure2.edinet-fsa.go.jp/')
   &&(j.edinet?.split_faktor===null||pos(j.edinet?.split_faktor))&&(j.edinet?.split_faktor!==null||(j.fields?.eps_diluted==null&&j.fields?.bvps==null));
  if(typeof b.edinet_status==='string'&&b.edinet_status)hinweise.push(`Keine EDINET-Jahre: ${b.edinet_status}.`);
@@ -93,7 +123,7 @@ export function kennzahlenJeAktie(sup:Row|null|undefined,fund:Row,now=Date.now()
  const gleichesEps=(x:unknown,y:unknown)=>f(x)&&f(y)&&y!==0&&Math.abs(x/y-1)<=SEC_PS_TOLERANZ;
  const anker=datum(an?.end)&&an.currency==='USD'&&gleichesEps(af.eps_trailing,secEps(an.end));   // SEC-Wert und Abschluss auf gleicher Aktienbasis
  let vorher:number|null=null,vorherEnde:string|null=null;const epsVerworfen:number[]=[],getauscht:number[]=[];
- for(const j of jahre){
+ const roh=jahre.map((j:Row)=>{
   const fl=j.fields??{},k=j.kurs??{};
   const kurs=pos(k.schluss)&&datum(k.datum)&&Math.abs(Date.parse(j.end)-Date.parse(k.datum))<=7*86400000?k.schluss:null;
   const kw=String(k.waehrung??kursW),sc=unitRate(j.currency,kw);   // Abschluss → Kurswährung, nur Einheiten (GBP/GBp)
@@ -112,21 +142,55 @@ export function kennzahlenJeAktie(sup:Row|null|undefined,fund:Row,now=Date.now()
    if(equity==null&&f(af.equity)){equity=af.equity;ausAbschluss.push('eigenkapital')}
   }
   if(eps===null&&fl.eps_diluted==null&&yahooJahr&&j.currency==='USD'){const se=secEps(j.end);if(se!==null&&(gewinn!==null?passt(se,fl.shares,gewinn):anker)){eps=se;epsSec=true}}
+  const hinten=ausAbschluss.includes('eps')||epsSec;
+  const beleg=!yahooJahr||bericht||tausch||hinten||gleichesEps(eps,secEps(j.end))||(!!an&&an.currency===j.currency&&nahe(an.end,j.end)&&gleichesEps(eps,af.eps_trailing));
+  return {j,fl,k,kurs,kw,sc,qe,bericht,eps,gewinn,equity,ausAbschluss,epsSec,beleg,aktien:pos(fl.shares)?fl.shares as number:null,
+   epsErsetzt:null as JahrJeAktie['epsErsetzt'],aktienAusGewinn:false,epsOffen:null as string|null,kbvOffen:null as string|null};
+ });
+ // Stimmigkeit je Jahr (jahr_stimmig_v1), vom jüngsten zum ältesten Jahr.
+ const abweichend=(j:Row):{wert:number;quelle:'SEC-Jahresbericht (10-K)'|'EDINET-Jahresbericht'}|null=>{
+  for(const [ok,bl,w,quelle] of [[secOk,sb,'USD','SEC-Jahresbericht (10-K)'],[edinetOk,eb,'JPY','EDINET-Jahresbericht']] as const){const x=ok&&j.currency===w?bl.abgleich.abweichend?.[j.end]:null;if(f(x?.wert)&&gleichesEps(x.yahoo,j.fields?.eps_diluted))return {wert:x.wert,quelle}}
+  return null};
+ // Heutige Aktienzahl aller Gattungen: Marktwert ÷ Kurs (beide in derselben Anzeigewährung), sonst aus der Ergänzungsdatei.
+ const mf=sup?.market?.fields;let mass:number|null=pos(fund.market_cap)&&pos(fund.price)?fund.market_cap/fund.price:pos(mf?.implied_shares_out)?mf.implied_shares_out:pos(mf?.shares_out)?mf.shares_out:null,falscheBasis:number|null=null;
+ // Ohne heutige Aktienzahl gilt das jüngste stimmige Jahr als Maßstab.
+ if(mass===null)mass=[...roh].reverse().find((x)=>stimmigkeit(x.eps,x.aktien,x.gewinn)?.falsch===false)?.aktien??null;
+ for(const x of [...roh].reverse()){
+  const s=stimmigkeit(x.eps,x.aktien,x.gewinn),sh=x.aktien;if(sh===null)continue;
+  const aktienOk=mass!==null&&nahBei(sh/mass);
+  if(s===null){ // nicht prüfbar: nur die im Folgejahr als falsch erkannte Aktienbasis fällt auf
+   if(falscheBasis!==null&&!aktienOk&&trifft(sh/falscheBasis))x.kbvOffen='Aktienzahl gehört wie im Folgejahr nicht zur notierten Aktie';else if(aktienOk)mass=sh;
+   continue}
+  if(!s.falsch){mass=sh;falscheBasis=null;continue}
+  const ausGewinn=x.gewinn!/x.eps!;
+  if(mass!==null&&!aktienOk&&f(ausGewinn)&&trifft(ausGewinn/mass)){
+   if(x.j.herkunft==='sec'&&x.j.sec?.abspaltung!==ABSPALTUNG_METHODE&&sh/mass>=SEC_GROB)x.kbvOffen='Umrechnung des SEC-Jahres auf die heutige Aktienbasis noch nicht geprüft (Abspaltungen), folgt mit dem nächsten Abruf';
+   else{x.aktien=ausGewinn;x.aktienAusGewinn=true}
+   falscheBasis=sh;mass=ausGewinn;continue}
+  if(!aktienOk)x.kbvOffen='Gewinn je Aktie, Gewinn und Aktienzahl passen nicht zusammen';else mass=sh;
+  if(x.beleg)continue;
+  const alt=x.eps!,am=abweichend(x.j),ab=!!an&&an.currency===x.j.currency&&nahe(an.end,x.j.end)&&f(af.eps_trailing)?af.eps_trailing as number:null;
+  const neu=!aktienOk?null:am&&trifft(am.wert*sh/x.gewinn!)?{eps:am.wert,quelle:am.quelle}:ab!==null&&trifft(ab*sh/x.gewinn!)?{eps:ab,quelle:'geprüfter Jahresabschluss' as const}:null;
+  if(neu){x.eps=neu.eps;x.epsErsetzt={quelle:neu.quelle,alt}}
+  else{x.eps=null;x.epsOffen='Gewinn je Aktie widerspricht Gewinn ÷ Aktienzahl, keine zweite Quelle bestätigt ihn'}
+ }
+ for(const {j,fl,k,kurs,kw,sc,qe,bericht,eps,gewinn,equity,ausAbschluss,epsSec,aktien,epsErsetzt,aktienAusGewinn,epsOffen,kbvOffen} of roh){
   // Buchwert je Aktie direkt (EDINET, seit 27.11.2026), sonst Eigenkapital ÷ Aktien.
-  const bvps=pos(fl.bvps)?fl.bvps:pos(equity)&&pos(fl.shares)?equity/fl.shares:null;
+  const bvps=pos(fl.bvps)?fl.bvps:kbvOffen===null&&pos(equity)&&aktien!==null?equity/aktien:null;
   const kgv=kurs!==null&&sc!==null&&eps!==null&&eps>0?kurs/(eps*sc):null;
   const kbv=kurs!==null&&sc!==null&&bvps!==null?kurs/(bvps*sc):null;
   const dps=f(k.dividende_je_aktie)&&k.dividende_je_aktie>=0?k.dividende_je_aktie:null;
   out.jahre.push({ende:j.end,jahr:Number(j.end.slice(0,4)),kurs,kursDatum:kurs!==null?k.datum:null,eps,gewinn,gewinnWachstum:gewinn!==null&&vorher!==null&&vorher>0&&vorherEnde!==null&&Math.abs(Date.parse(j.end)-Date.parse(vorherEnde)-365*86400000)<=35*86400000?gewinn/vorher-1:null,
-   kgv:kgv!==null&&kgv<1000?kgv:null,kbv:kbv!==null&&kbv<1000?kbv:null,graham:kgv!==null&&kbv!==null&&kgv<1000&&kbv<1000?kgv*kbv:null,dividende:dps,rendite:dps!==null&&kurs!==null?dps/kurs:null,archiv:j.herkunft==='archiv'?String(j.zuletzt_geliefert).slice(0,10):null,sec:j.herkunft==='sec'?String(j.sec.accession):null,edinet:j.herkunft==='edinet'?String(j.edinet.docID):null,epsFrueher:eps!==null&&qe!=null&&!bericht&&!epsSec&&!ausAbschluss.includes('eps')?String(qe.zuletzt_geliefert).slice(0,10):null,epsBericht:eps!==null&&bericht&&!epsSec&&!ausAbschluss.includes('eps')?String(qe.seite):null,ausAbschluss,epsSec});
+   kgv:kgv!==null&&kgv<1000?kgv:null,kbv:kbv!==null&&kbv<1000?kbv:null,graham:kgv!==null&&kbv!==null&&kgv<1000&&kbv<1000?kgv*kbv:null,dividende:dps,rendite:dps!==null&&kurs!==null?dps/kurs:null,archiv:j.herkunft==='archiv'?String(j.zuletzt_geliefert).slice(0,10):null,sec:j.herkunft==='sec'?String(j.sec.accession):null,edinet:j.herkunft==='edinet'?String(j.edinet.docID):null,epsFrueher:eps!==null&&qe!=null&&!bericht&&!epsSec&&!epsErsetzt&&!ausAbschluss.includes('eps')?String(qe.zuletzt_geliefert).slice(0,10):null,epsBericht:eps!==null&&bericht&&!epsSec&&!epsErsetzt&&!ausAbschluss.includes('eps')?String(qe.seite):null,ausAbschluss,epsSec,epsErsetzt,aktienAusGewinn:aktienAusGewinn&&kbv!==null,epsOffen,kbvOffen:pos(equity)?kbvOffen:null});
   vorher=gewinn;vorherEnde=j.end;
   if(sc===null&&kurs!==null)hinweise.push(`GJ ${j.end.slice(0,4)}: Abschluss in ${j.currency}, Kurs in ${kw}; KGV und KBV offen.`);
  }
+ const abgleichText=(a:Row)=>{const n=Object.keys(a.abweichend??{}).length;return (a.jahre>=1?`abgeglichen mit Yahoo in ${a.jahre} Jahr(en), höchste Abweichung ${(a.max_abweichung*100).toFixed(1).replace('.',',')} %`:'Aktienbasis über Gewinn ÷ Aktienzahl belegt')+(n?`; in ${n} weiteren Jahr(en) weicht Yahoo ab`:'')};
  const arch=out.jahre.filter((j)=>j.archiv);
  const sj=out.jahre.filter((j)=>j.sec);
- if(sj.length)hinweise.push(`GJ ${sj[0].jahr}–${sj.at(-1)!.jahr} aus SEC-Jahresberichten (10-K, kursiv): Gewinn je Aktie und Aktienzahl auf die heutige Aktienbasis umgerechnet (Splits laut Yahoo); abgeglichen mit Yahoo in ${sb.abgleich.jahre} Jahr(en), höchste Abweichung ${(sb.abgleich.max_abweichung*100).toFixed(1).replace('.',',')} %.`);
+ if(sj.length)hinweise.push(`GJ ${sj[0].jahr}–${sj.at(-1)!.jahr} aus SEC-Jahresberichten (10-K, kursiv): Gewinn je Aktie und Aktienzahl auf die heutige Aktienbasis umgerechnet (Splits laut Yahoo); ${abgleichText(sb.abgleich)}.`);
  const ej=out.jahre.filter((j)=>j.edinet);
- if(ej.length)hinweise.push(`GJ ${ej[0].jahr}–${ej.at(-1)!.jahr} aus EDINET-Jahresberichten (有価証券報告書, Fünfjahresübersicht, kursiv): Gewinn je Aktie und Buchwert je Aktie über das berichtete KGV auf die heutige Aktienbasis umgerechnet; abgeglichen mit Yahoo in ${eb.abgleich.jahre} Jahr(en), höchste Abweichung ${(eb.abgleich.max_abweichung*100).toFixed(1).replace('.',',')} %.`+(Array.isArray(eb.offen)&&eb.offen.length?` Je Aktie offen: ${eb.offen.slice(0,6).map((x:unknown)=>String(x)).join('; ')}${eb.offen.length>6?' …':''}.`:''));
+ if(ej.length)hinweise.push(`GJ ${ej[0].jahr}–${ej.at(-1)!.jahr} aus EDINET-Jahresberichten (有価証券報告書, Fünfjahresübersicht, kursiv): Gewinn je Aktie und Buchwert je Aktie über das berichtete KGV auf die heutige Aktienbasis umgerechnet; ${abgleichText(eb.abgleich)}.`+(Array.isArray(eb.offen)&&eb.offen.length?` Je Aktie offen: ${eb.offen.slice(0,6).map((x:unknown)=>String(x)).join('; ')}${eb.offen.length>6?' …':''}.`:''));
  const fr=out.jahre.filter((j)=>j.epsFrueher);
  if(fr.length)hinweise.push(`Gewinn je Aktie ${fr.map((j)=>`GJ ${j.jahr}`).join(', ')} aus früherem Yahoo-Abruf (zuletzt geliefert ${[...new Set(fr.map((j)=>j.epsFrueher))].join(', ')}, kursiv): Yahoo liefert das verwässerte EPS seit 01.12.2026 nicht mehr; übernommen nur bei gleichem Jahresgewinn und ohne Split seit dem Abruf.`);
  const gb=out.jahre.filter((j)=>j.epsBericht);
@@ -135,6 +199,11 @@ export function kennzahlenJeAktie(sup:Row|null|undefined,fund:Row,now=Date.now()
  for(const x of out.jahre)if(x.ausAbschluss.length)hinweise.push(`${x.ausAbschluss.map((k)=>NAMEN[k]).join(', ')} GJ ${x.jahr} aus dem geprüften Jahresabschluss (${String(an?.source??'Ergänzungsdatei')}, kursiv): Die Jahresreihe von Yahoo hat hier eine Lücke.`);
  const es=out.jahre.filter((x)=>x.epsSec);
  if(es.length)hinweise.push(`Gewinn je Aktie ${es.map((x)=>`GJ ${x.jahr}`).join(', ')} aus SEC-Jahresberichten (10-K, kursiv): Yahoo liefert ihn nicht mehr; früher mit Yahoo abgeglichen.`);
+ const liste=(l:JahrJeAktie[])=>l.map((x)=>`GJ ${x.jahr}`).join(', '),zahlDe=(v:number)=>v.toLocaleString('de-DE',{maximumFractionDigits:2});
+ const er=out.jahre.filter((x)=>x.epsErsetzt),aa=out.jahre.filter((x)=>x.aktienAusGewinn);
+ if(er.length)hinweise.push(`Gewinn je Aktie berichtigt (kursiv): ${er.map((x)=>`GJ ${x.jahr} ${zahlDe(x.eps!)} statt ${zahlDe(x.epsErsetzt!.alt)} (${x.epsErsetzt!.quelle})`).join('; ')}. Der Yahoo-Wert widersprach Gewinn ÷ Aktienzahl.`);
+ if(aa.length)hinweise.push(`KBV ${liste(aa)} (kursiv): Aktienzahl aus Gewinn ÷ Gewinn je Aktie, weil die gemeldete Aktienzahl nicht zur notierten Aktie gehört (andere Aktienart, ADR oder Meldefehler).`);
+ for(const [k,name] of [['epsOffen','Gewinn je Aktie und KGV'],['kbvOffen','KBV']] as const)for(const g of [...new Set(out.jahre.map((x)=>x[k]).filter(Boolean))])hinweise.push(`${name} ${liste(out.jahre.filter((x)=>x[k]===g))} offen: ${g}.`);
  if(getauscht.length)hinweise.push(`Gewinn und Gewinn je Aktie GJ ${getauscht.join(', ')} berichtigt: Der Anbieter hat die Geschäftsjahre vertauscht (Beleg: EDINET-Bericht).`);
  if(epsVerworfen.length)hinweise.push(`Gewinn je Aktie GJ ${epsVerworfen.join(', ')} offen: Kennzeichnung ungültig (früherer Abruf oder Geschäftsbericht).`);
  if(arch.length)hinweise.push(`Aus dem Archiv (Yahoo liefert nur vier Geschäftsjahre): ${arch.map((j)=>`GJ ${j.jahr}, zuletzt geliefert ${j.archiv}`).join('; ')}.`);

@@ -56,7 +56,7 @@ class EdinetExport(unittest.TestCase):
         self.assertIn('Aktienbasis nicht bestimmbar', ' '.join(block['offen']))
 
     def test_abgleich_identitaet_waehrung_alter(self):
-        y = [{**YAHOO[0], 'fields': {'eps_diluted': 90.0}}] + YAHOO[1:]
+        y = [{**YAHOO[0], 'fields': {'eps_diluted': 60.0}}] + YAHOO[1:]
         self.assertIn('GJ 2024 weicht ab', edinet_jahre_je_aktie(eintrag(), ROW, KURSE, SPLITS, y, INFO, HEUTE)[2])
         self.assertEqual(edinet_jahre_je_aktie(eintrag(), {**ROW, 'isin': 'JP3000000000'}, KURSE, SPLITS, YAHOO, INFO, HEUTE)[2], 'EDINET-Identität abweichend')
         self.assertEqual(edinet_jahre_je_aktie(eintrag(), ROW, KURSE, SPLITS, YAHOO, {'financialCurrency': 'USD', 'currency': 'JPY'}, HEUTE)[2], 'Abschluss oder Notierung nicht in JPY')
@@ -64,6 +64,13 @@ class EdinetExport(unittest.TestCase):
         self.assertEqual(edinet_jahre_je_aktie(None, ROW, KURSE, SPLITS, YAHOO, INFO, HEUTE)[2], 'Keine EDINET-Fünfjahresübersicht')
         ohne_kurs = [k for k in KURSE if k[0] < '2024-01-01']
         self.assertEqual(edinet_jahre_je_aktie(eintrag(), ROW, ohne_kurs, SPLITS, YAHOO, INFO, HEUTE)[2], 'Kein Geschäftsjahr zum Abgleich mit Yahoo')
+
+    def test_falsches_yahoo_jahr_blockiert_nicht(self):
+        # Kikkoman: Yahoo hat den Split 5:1 im Gewinn je Aktie doppelt gerechnet; Gewinn ÷ Aktien belegt EDINET.
+        y = [{**YAHOO[0], 'fields': {'eps_diluted': 20.0, 'net_income': 1e9, 'shares': 1e7}}] + YAHOO[1:]
+        jahre, block, grund = edinet_jahre_je_aktie(eintrag(), ROW, KURSE, SPLITS, y, INFO, HEUTE)
+        self.assertIsNone(grund); self.assertEqual(len(jahre), 3)
+        self.assertEqual((block['abgleich']['jahre'], block['abgleich']['abweichend']['2024-03-31']['wert']), (2, 100.0))
 
     def test_archiv_behaelt_edinet_samt_block(self):
         def datei(jahre, stand):

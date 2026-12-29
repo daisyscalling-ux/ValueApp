@@ -1,7 +1,7 @@
 """SEC-Jahre für die Kennzahlen je Aktie (sec_annual_per_share_v1, seit 27.11.2026)."""
 import datetime as dt
 import unittest
-from export_fundamentals import sec_jahre_je_aktie, per_share_archivieren, SEC_PER_SHARE_METHOD, PER_SHARE_METHOD
+from export_fundamentals import echter_split, sec_jahre_je_aktie, per_share_archivieren, SEC_PER_SHARE_METHOD, PER_SHARE_METHOD
 
 HEUTE = dt.date(2026, 11, 27)
 INFO = {'financialCurrency': 'USD', 'currency': 'USD'}
@@ -58,9 +58,55 @@ class SecJeAktie(unittest.TestCase):
         self.assertEqual(block['abgleich']['max_abweichung'], 0.0, '0,174 aus dem 10-K 2025, nach dem Split eingereicht: Faktor 1')
 
     def test_abweichung_verwirft_den_ganzen_block(self):
-        jahre, block, grund = lauf(yahoo=[{'end': '2023-01-31', 'fields': {'eps_diluted': 0.19}}])
+        jahre, block, grund = lauf(yahoo=[{'end': '2023-01-31', 'fields': {'eps_diluted': 0.35}}])
         self.assertEqual((jahre, block), ([], None))
         self.assertIn('GJ 2023 weicht ab', grund)
+
+    def test_falsches_yahoo_jahr_blockiert_nicht_wenn_gewinn_den_sec_wert_belegt(self):
+        # FirstEnergy: Yahoo nennt in allen Jahren ein Viertel des Gewinns je Aktie.
+        y = lambda eps, ni=1.74e9, sh=1e10: [{'end': '2023-01-31', 'fields': {'eps_diluted': eps, 'net_income': ni, 'shares': sh}}]
+        jahre, block, grund = lauf(yahoo=y(0.0435))
+        self.assertIsNone(grund); self.assertEqual(len(jahre), 1)
+        a = block['abgleich']
+        self.assertEqual((a['jahre'], a['gewinn_belegt'], a['je_jahr'], a['method']), (0, 1, {}, 'jahr_stimmig_v1'))
+        self.assertEqual(a['abweichend'], {'2023-01-31': {'wert': 0.174, 'yahoo': 0.0435, 'grund': 'gewinn'}})
+        self.assertIn('weicht ab', lauf(yahoo=y(0.348, sh=5e9))[2], 'Honeywell: Yahoo in sich stimmig, andere Aktienbasis')
+        self.assertIn('weicht ab', lauf(yahoo=y(0.0435, sh=5e9))[2], 'SEC-Wert trifft Gewinn ÷ Aktien auch nicht')
+        self.assertIn('weicht ab', lauf(yahoo=y(0.0435, ni=None))[2], 'ohne Gewinn kein Beleg')
+
+    def test_kleine_abweichung_braucht_ein_gleiches_jahr(self):
+        eps = EPS + [fakt(0.385, '2022-01-30', '2025-02-26', A25, '2021-02-01')]
+        nah = {'end': '2023-01-31', 'fields': {'eps_diluted': 0.19}}
+        self.assertIn('GJ 2023 weicht ab', lauf(facts(eps, NI, EQ, SH), yahoo=[nah])[2])
+        _, block, grund = lauf(facts(eps, NI, EQ, SH), yahoo=[nah, {'end': '2022-01-31', 'fields': {'eps_diluted': 0.385}}])
+        self.assertIsNone(grund)
+        a = block['abgleich']
+        self.assertEqual((a['jahre'], a['max_abweichung'], a['je_jahr'], a['gewinn_belegt']), (1, 0.0, {'2022-01-31': 0.385}, 0))
+        self.assertEqual(a['abweichend']['2023-01-31']['grund'], 'klein')
+
+    def test_abspaltung_gilt_ab_stichtag_echter_split_ab_einreichung(self):
+        # eBay 2013: PayPal-Abspaltung 2,376 am 20.07.2015. EPS im 10-K vom Februar 2016 nicht zurückgerechnet, Aktienzahl von 2014.
+        self.assertTrue(all(map(echter_split, (2.0, 0.142857, 0.125, 1.5, 0.75, 0.333333, 70.0, 1.1))))
+        self.assertFalse(any(map(echter_split, (2.376, 2.545, 1.061, 1.327, 2.39, 0.9535, 1.589, 2.499))))
+        alt, neu = '0001045810-14-000010', '0001045810-16-000010'
+        d = facts(EPS + [fakt(2.18, '2013-12-31', '2016-02-01', neu, '2013-01-01')], [fakt(2.856e9, '2013-12-31', '2016-02-01', neu, '2013-01-01')],
+                  EQ, [fakt(1.294e9, '2013-12-31', '2014-01-31', alt)])
+        jahre, _, _ = lauf(d, splits=[{'date': '2015-07-20', 'ratio': 2.376}])
+        j = [x for x in jahre if x['end'] == '2013-12-31'][0]
+        self.assertAlmostEqual(j['fields']['eps_diluted'], 2.18 / 2.376, 5); self.assertAlmostEqual(j['fields']['shares'], 1.294e9 * 2.376)
+        self.assertEqual((j['sec']['split_faktor'], j['sec']['abspaltung']), (2.376, 'abspaltung_stichtag_v1'))
+        jahre, _, _ = lauf(d, splits=[{'date': '2015-07-20', 'ratio': 2.0}])
+        self.assertEqual([x for x in jahre if x['end'] == '2013-12-31'][0]['fields']['eps_diluted'], 2.18, 'echter Split: der 10-K hat ihn schon eingerechnet')
+
+    def test_krummes_verhaeltnis_entscheiden_die_berichte(self):
+        # Willis Towers Watson: Zusammenlegung 0,3775 am 05.01.2016, im 10-K danach zurückgerechnet. Abspaltung: gleicher Wert vorher und nachher.
+        alt, neu = '0001045810-15-000010', '0001045810-17-000010'
+        def eps_2014(nachher):
+            d = facts(EPS + [fakt(2.0, '2014-12-31', '2015-02-20', alt, '2014-01-01'), fakt(nachher, '2014-12-31', '2017-02-20', neu, '2014-01-01')], NI, EQ, SH)
+            return [x for x in lauf(d, splits=[{'date': '2016-01-05', 'ratio': 0.3775}])[0] if x['end'] == '2014-12-31'][0]
+        j = eps_2014(5.298)
+        self.assertEqual((j['fields']['eps_diluted'], j['sec']['split_faktor']), (5.298, 1.0))
+        self.assertAlmostEqual(eps_2014(2.0)['fields']['eps_diluted'], 2.0 / 0.3775, 4)
 
     def test_ohne_abgleichsjahr_keine_sec_jahre(self):
         self.assertEqual(lauf(yahoo=[])[2], 'Kein Geschäftsjahr zum Abgleich mit Yahoo')

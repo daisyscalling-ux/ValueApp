@@ -19,6 +19,8 @@ type Row = Record<string, any>;
 const zahl = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const KEIN_QUARTAL = 'seit dem Jahresabschluss ist kein Quartal berichtet';
 
+const WIDERSPRUCH = 'Gewinn je Aktie widerspricht Gewinn ÷ Aktien'; // jahr_stimmig_v1 (P98)
+
 /** Alle leeren Felder eines Titels. d: Ergänzungsdatei, r: Zeile aus cf_universum.json. */
 export function titelLuecken(d: Row | null, r: Row, now = Date.now()): Befund[] {
   const out = new Map<string, Befund>(), finanz = r.playbook === 'financial';
@@ -32,7 +34,7 @@ export function titelLuecken(d: Row | null, r: Row, now = Date.now()): Befund[] 
       for (const j of jr[k] ?? []) add(name, k === 'ebitda' && finanz ? 'gewollt' : 'luecke', k === 'ebitda' && finanz ? 'bei Finanzwerten nicht aussagekräftig' : k === 'fcf' ? 'ROIC liefert keinen Wert (Verlust- und Steuerertragsjahre leitet die App gekennzeichnet ab)' : 'ROIC liefert keinen Wert', j);
   }
   // Je Aktie
-  const je = kennzahlenJeAktie(d, { price: r.price, currency: r.currency }, now);
+  const je = kennzahlenJeAktie(d, { price: r.price, currency: r.currency, market_cap: r.market_cap }, now);
   if (je.status !== 'ok') add('Kennzahlen je Aktie', 'luecke', je.grund);
   else {
     const roh = new Map<string, Row>((d!.per_share.jahre as Row[]).map((x) => [x.end, x])), js = je.jahre.slice(-JAHRE);
@@ -40,12 +42,13 @@ export function titelLuecken(d: Row | null, r: Row, now = Date.now()): Befund[] 
     for (const j of js) {
       const z = roh.get(j.ende) ?? {}, f: Row = z.fields ?? {}, kw = z.kurs?.waehrung ?? r.currency;
       const kurs = j.kurs === null ? 'kein Kurs zum Geschäftsjahresende (z. B. vor der Erstnotierung)' : unitRate(z.currency, kw) === null ? 'Abschluss- und Kurswährung verschieden' : UEBER;
-      if (j.eps === null) add('Gewinn je Aktie', 'luecke', 'Gewinn je Aktie fehlt', j.jahr);
+      if (j.eps === null) add('Gewinn je Aktie', 'luecke', j.epsOffen ? WIDERSPRUCH : 'Gewinn je Aktie fehlt', j.jahr);
       if (j.gewinn === null) add('Gewinn', 'luecke', 'Jahresgewinn fehlt', j.jahr);
       if (j.kgv === null) { if (j.eps !== null && j.eps <= 0) add('KGV', 'gewollt', 'Verlustjahr', j.jahr);
         else if (j.eps !== null && kurs === UEBER) add('KGV', 'gewollt', kurs, j.jahr);
-        else add('KGV', 'luecke', j.eps === null ? 'Gewinn je Aktie fehlt' : kurs, j.jahr); }
+        else add('KGV', 'luecke', j.epsOffen ? WIDERSPRUCH : j.eps === null ? 'Gewinn je Aktie fehlt' : kurs, j.jahr); }
       if (j.kbv === null) { if (zahl(f.equity) && f.equity <= 0) add('KBV', 'gewollt', 'negatives Eigenkapital', j.jahr);
+        else if (j.kbvOffen) add('KBV', 'luecke', 'Aktienzahl widerspricht Gewinn und Gewinn je Aktie', j.jahr);
         else if (kurs === UEBER && (zahl(f.bvps) || zahl(f.equity) && zahl(f.shares))) add('KBV', 'gewollt', kurs, j.jahr);
         else add('KBV', 'luecke', !zahl(f.bvps) && !zahl(f.equity) ? 'Eigenkapital fehlt' : !zahl(f.bvps) && !zahl(f.shares) ? 'Aktienzahl fehlt' : kurs, j.jahr); }
     }

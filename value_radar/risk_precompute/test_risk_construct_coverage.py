@@ -173,6 +173,14 @@ class FcffSubstituteTests(unittest.TestCase):
   m=rc.fcff_metric({},{'fcff_margin':None},ok);self.assertEqual((m['status'],m['reason']),('filled','Ersatz: Jahres-FCF / Umsatz'))
   m=rc.fcff_metric({},{'fcff_margin':None},{'supplementalMetrics':{'fcfRevenue':{'state':'missing'}}});self.assertEqual(m['status'],'missing')
   self.assertEqual(rc.fcff_metric({},{'fcff_margin':None},None)['status'],'missing')
+ def test_real_estate_is_open_by_design_even_with_values(self):
+  # finanz_klasse_v1 (P108): Kaeufe und Neubau praegen den freien Cashflow von Immobilienwerten.
+  import risk_construct_coverage as rc
+  ok={'supplementalMetrics':{'fcfRevenue':{'state':'available','value':.08}}}
+  for i in ('Real estate development','Real estate investment trusts'):
+   self.assertEqual(rc.fcff_metric({},{'fcff_margin':5.0,'industry':i},ok)['status'],'by_design',i)
+  for i in ('Insurance brokers/Services','Financial publishing/Services','Homebuilding'):
+   self.assertEqual(rc.fcff_metric({},{'fcff_margin':5.0,'industry':i},ok)['status'],'filled',i)
 
 
 class ParisPeerTests(unittest.TestCase):

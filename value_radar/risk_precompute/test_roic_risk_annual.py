@@ -236,15 +236,18 @@ class Tests(unittest.TestCase):
    self.assertIsNone(a['fields']['revenue'],k);self.assertNotIn('revenue',a['field_sources'])
  def test_revenue_is_held_back_for_finance_and_real_estate(self):
   p=payloads();p['income']['data'][0]['is_sales_revenue_turnover']=50
-  for x in ({'sector':'Finance','industry':'Real estate investment trusts'},{'sector':'Commercial services','industry':'Financial publishing/Services'}):
+  for x in ({'sector':'Finance','industry':'Real estate investment trusts'},{'sector':'Finance','industry':'Real estate development'},{'sector':'Finance','industry':'Major banks'},{'sector':'Finance','industry':'Insurance brokers'}):
    a=normalize({**ROW,**x},p,NOW);self.assertIsNone(a['fields']['revenue']);self.assertIn('P108',a['revenueHeld'])
+  for x in ({'sector':'Commercial services','industry':'Financial publishing/Services'},{'sector':'Finance','industry':'Insurance brokers/Services'}):
+   a=normalize({**ROW,**x},p,NOW);self.assertEqual(a['fields']['revenue'],50);self.assertNotIn('revenueHeld',a)
   a=normalize({**ROW,'sector':'Technology services','industry':'Internet software/Services'},p,NOW)
   self.assertEqual(a['fields']['revenue'],50);self.assertNotIn('revenueHeld',a)
  def test_finance_pattern_matches_the_app(self):
   import pathlib,re as r
-  app=(pathlib.Path(__file__).parent/'src/lib/risk-score.ts').read_text()
-  from roic_risk_annual import FINANCE
-  self.assertEqual(r.search(r'const financial=/(.+?)/i',app).group(1),FINANCE.pattern)
+  app=(pathlib.Path(__file__).parent/'src/lib/finanz-klasse.ts').read_text()
+  from roic_risk_annual import FINANCE,DIENST
+  from risk_construct_coverage import IMMOBILIEN
+  for name,p in (('FINANZ',FINANCE),('DIENST',DIENST),('IMMOBILIEN',IMMOBILIEN)):self.assertEqual(r.search('const '+name+r'=/(.+)/i;',app).group(1),p.pattern,name)
  def test_period_with_revenue_only_counts_as_empty(self):
   p=payloads();neu={'symbol':ROW['listing_symbol'],'period_type':'annual','period_end_date':'2026-09-30','currency':'USD','fx_applied':False}
   p['balance']['data'].insert(0,dict(neu));p['income']['data'].insert(0,{**neu,'is_sales_revenue_turnover':50})

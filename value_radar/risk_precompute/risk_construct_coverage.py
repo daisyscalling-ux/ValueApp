@@ -30,7 +30,7 @@ BLOCKS = {'Kursrisiko': 30, 'Finanzielle Verwundbarkeit': 25, 'Umfeldstress': 15
 # war. Gewichte und Bloecke sind seit 0.9 unveraendert; 0.10-0.12 sind Zuschlaege ausserhalb der 100 Gewichtspunkte,
 # 0.13-0.15 Rechendetails des Reverse DCF (siehe limitations). test_risk_construct_coverage prueft Version und Bloecke
 # gegen die Kopie (app_stand), damit die Angabe nicht wieder veraltet.
-CONSTRUCT_VERSION = '0.21'
+CONSTRUCT_VERSION = '0.22'
 METHOD = 'offline-input-availability-v2'
 MIN_OBSERVATIONS = 505
 SHORT_OBSERVATIONS = 253
@@ -335,11 +335,16 @@ def insurer_solvency_comparable(row):
     return isin not in SOLVENCY_EXCEPTIONS and isin[:2] in SOLVENCY_COUNTRIES
 
 
+IMMOBILIEN = re.compile(r'^real estate (development|investment trusts)$', re.I)  # finanz_klasse_v1, wie finanz-klasse.ts
+
+
 def fcff_metric(f, u, b):
     """FCFF-Marge wie die App: ROIC-FCFF aus der Universumszeile, sonst gekennzeichneter Ersatz Jahres-FCF / Umsatz
     (fcfSubstitute in valueapp-cf/src/lib/risk-construct.ts, Entscheidung 11.11.2026). Ohne fcff_margin-Feld (alte
     Universumsdateien) bleibt die fruehere Naeherung ueber den Ersatzabschluss."""
     F = 'Finanzielle Verwundbarkeit'
+    if IMMOBILIEN.search(str(u.get('industry') or '').strip()):
+        return m(F, 'FCFF-Marge', 10, 'by_design', 'Bei Immobilienwerten bewusst offen (Käufe und Neubau prägen den freien Cashflow)')
     if 'fcff_margin' not in u:
         return m(F, 'FCFF-Marge', 10, *yes(finite(f.get('operating_cashflow')) and finite(f.get('capex')) and finite(f.get('revenue')) and f['revenue'] > 0,
                                            'Cashflow, Investitionen oder Umsatz fehlen (Näherung über den Ersatzabschluss)'))

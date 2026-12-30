@@ -61,7 +61,7 @@
   {
    "app": "src/lib/financial-health.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/financial-health.ts",
-   "sha256": "a06596792b0acc513519e8f620170ab7c9308a412c7b38bcc7366c33c4ff32f0"
+   "sha256": "9b7a384f526902d624b9b28f333f2384e8809dcfdf968b95993f12d6130b3cb9"
   },
   {
    "app": "src/lib/finanzsparte.ts",
@@ -131,7 +131,7 @@
   {
    "app": "src/lib/risk-construct.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/risk-construct.ts",
-   "sha256": "432ef8f69b9edbc4ce7baaf11bdf2648bc753429e4d6be6d6229eb44682e3ac1"
+   "sha256": "c3d193fdacc5c078206ba9fcf2fc8cc615f723e25a8b984283f2fcdda0b17820"
   },
   {
    "app": "src/lib/risk-context.ts",
@@ -141,7 +141,7 @@
   {
    "app": "src/lib/risk-score.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/risk-score.ts",
-   "sha256": "0bb890cca069ee4208945059a624de15755ed0c7ccb209697440d9b26e58ed81"
+   "sha256": "d010e43db91ab8f0d25bef59082c7d84c6fbb8c90d5b6cda43191e835d70ff96"
   },
   {
    "app": "src/lib/risk-statistics.ts",
@@ -303,6 +303,11 @@
    "app": "src/lib/vier-quartale.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/vier-quartale.ts",
    "sha256": "5f64203d42edd37ac1714bac9eb9ea03596e94041da95e58dcd8d049413863bb"
+  },
+  {
+   "app": "src/lib/finanz-klasse.ts",
+   "pipeline": "value_radar/risk_precompute/src/lib/finanz-klasse.ts",
+   "sha256": "12aaf5b51f77f5b93dca26a7d94d79b3021de33823a258079816e444dece1b11"
   }
  ]
 }

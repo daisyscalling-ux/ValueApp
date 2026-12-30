@@ -1,7 +1,7 @@
 import { mitRoicAbschluss } from './roic-abschluss';
-import {classifyPlaybook,fairValue,kursziel12m,analystTarget,epsBasis,METHODEN_HERKUNFT,type Fund,type FairValueResult} from './valuation';
+import {classifyPlaybook,fairValue,kursziel12m,analystTarget,epsBasis,METHODEN_HERKUNFT,istReit,type Fund,type FairValueResult} from './valuation';
 import {pruefeScannerStand,nurEingabenFehlen,fvAusScannerStand,zielAusScannerStand,type StandHerkunft} from './scanner-stand';
-import {vierQuartale,gegenlauf,VIER_QUARTALE_METHODE} from './vier-quartale';
+import {vierQuartale,gegenlauf,VIER_QUARTALE_METHODE,vierQuartaleFinanz,vqEinmaleffekt} from './vier-quartale';
 import {scoreStock,quantumScore} from './scoring';
 import {altmanZ,istFinanzwert,type Row} from './scores';
 import {scoresPlus} from './scores_plus';
@@ -10,7 +10,7 @@ import {peerFundsFromRows} from './peer-valuation';
 import {verifiedCashConversion,cashConversionFromSupplement,gewinnKnick,capexAbgleich,capexAbgleichText} from './cash-conversion';
 import {finanzsparte} from './finanzsparte';
 import {normalizeMarketCap,convertReportCurrency,bruttomargePruefen} from './valuation-data';
-import {epsOhneAbschlussPruefen, applyForwardEstimate,applySupplement,applyAnalystRatings,applyEarningsSurprises,ebitdaSpartePruefen,nettoschuldenZeilePruefen} from './fundamental-supplement';
+import {epsOhneAbschlussPruefen, applyForwardEstimate,applySupplement,applyAnalystRatings,applyEarningsSurprises,ebitdaSpartePruefen,nettoschuldenZeilePruefen,FORWARD_METHOD} from './fundamental-supplement';
 import {applyValueInputs} from './value-inputs';
 import {historyFromRoicRaw,HISTORY_FIELDS,ROIC_RAW_METHOD} from './roic';
 import {jahrestauschBeleg,jahrestauschRoic} from './jahrestausch';
@@ -49,8 +49,14 @@ type Lauf={fund:Fund&Record<string,any>;playbook:ReturnType<typeof classifyPlayb
 function vierQuartaleWaehlen(fund:Fund&Record<string,any>,rechne:(f:Fund&Record<string,any>)=>Lauf,vorgabe:boolean|null):Lauf{
  if(fund.fv_basis?.methode===VIER_QUARTALE_METHODE&&fund.fv_basis.angewandt)return rechne({...fund});   // schon umgestellt
  const s=fund._fundamental_supplement,quelle=s?{...s,aktien_aktuell:s.market?.fields?.shares_out}:fund._je_aktie_quelle;
- const {basis,werte}=vierQuartale(fund,quelle,epsBasis(fund).source==='reported');
+ const berichtet=epsBasis(fund).source==='reported';
+ let {basis,werte}=vierQuartale(fund,quelle,berichtet);
  const jahr=rechne({...fund});
+ // Finanzwerte ohne EBIT (vier_quartale_finanz_v1, seit 30.12.2026, P105): eigene Regel, nur wenn die allgemeine nicht prüfen konnte.
+ if(!werte&&jahr.playbook==='financial'&&!vqEinmaleffekt(basis)){
+  const konsens=fund.eps_forward_method===FORWARD_METHOD&&typeof fund.eps_forward==='number'?fund.eps_forward:null;
+  ({basis,werte}=vierQuartaleFinanz(fund,quelle,berichtet,istReit(jahr.fund),konsens));
+ }
  const beimJahr=(grund:string|null,q:Lauf|null=null)=>{jahr.fund.fv_basis={...basis,angewandt:false,grund,...(q?{fv_jahresabschluss:jahr.liveValue.fair_value,fv_vier_quartale:q.liveValue.fair_value}:{})};return jahr;};
  if(!werte)return beimJahr(vorgabe?`${basis.grund}. Der gespeicherte Fair Value nutzt die vier Quartale, die Eingaben hier den Abschluss`:basis.grund);
  if(jahr.playbook==='cyclical')return beimJahr('Zykliker, vier Quartale zeigen den Zyklus und nicht das Niveau');

@@ -4076,3 +4076,41 @@ Die Pipeline speichert dafür die Investitionen je Jahr (`cashConversion.periods
 - Yahoo reicht meist nur 4 statt 5 Jahre zurück.
 - Titel ohne gemeinsames Jahr in gleicher Währung bleiben ungeprüft.
 - Der Risikoscore rechnet seinen freien Cashflow je Bilanzsumme weiter mit den ROIC-Investitionen (nicht geändert).
+
+## Finanzwerte auf Basis der letzten vier Quartale (vier_quartale_finanz_v1, P105, 30.12.2026, Entscheidung des Nutzers)
+
+**Befund:** 238 Finanzwerte mit Fair Value rechneten mit dem Jahresabschluss, meist weil die Quartalsregel (`vier_quartale_v1`, P60) ein EBIT verlangt, das Banken und Versicherer nicht melden.
+
+| Punkt | Regel |
+|---|---|
+| Wann | Finanzmodell, und die allgemeine Regel konnte nicht prüfen. Hat sie einen Einmaleffekt erkannt, gibt es keine zweite Chance. |
+| Umgestellt | Gewinn, Gewinn je Aktie, Eigenkapitalrendite; Umsatz und Nettomarge nur, wenn die Vorjahresquartale den Jahresumsatz auf 3 % treffen |
+| Bleibt | Buchwert, Bilanz, Wachstum |
+| Verhältnis | letzte vier Quartale ÷ vier Vorjahresquartale aus derselben Quelle (ROIC, sonst Yahoo mit ROIC-Ergänzung). Eine andere Abgrenzung, etwa Vorzugsdividenden, kürzt sich so weitgehend. |
+| Abgleich | Gewinn der Vorjahresquartale trifft den Abschluss auf 5 %; Aktienzahl des letzten Quartals auf 10 % belegt |
+| Ausreißerquartal | kein Verlust, keines über dem Doppelten des Medians (`VQ_FINANZ_AUSREISSER`) |
+| Konsens | ab 25 % Gewinnänderung (`VQ_FINANZ_KONSENS_AB`) muss der neue Gewinn je Aktie näher am geprüften Konsens liegen als der alte |
+| REITs | bleiben beim Abschluss, ihr Gewinn enthält Verkaufserlöse |
+| Gegenlauf-Schutz | wie P60 |
+
+**Wirkung (Probelauf, Eingaben vom 30.12., 04:27 UTC, gegen den Stand mit P95):** 110 Titel umgestellt (USA 41, Japan 16, Europa und übrige 53).
+
+| Messgröße | Ergebnis |
+|---|---:|
+| Fair Value über 5 % / 10 % / 25 % anders | 73 / 41 / 4 |
+| über 5 % höher / tiefer | 65 / 8 |
+| Urteile | 9 × „meiden“ → „beobachten“, Alpha Bank umgekehrt |
+| Gesamtnoten geändert / um mindestens 3 Punkte | 102 / 39 |
+| Methoden enger / weiter beisammen | 76 / 19 |
+
+Beispiele: Capital One 170,99 → 222,69, Citigroup 87,32 → 106,55, Goldman Sachs 729,71 → 881,13, Lloyds 0,85 → 1,02, Bank Pekao 307,68 → 281,85.
+
+**Verglichene Varianten:** ohne Schutz 123 Titel und 14 Urteile, nur mit Ausreißerschutz 114 und 12. Der Konsens hält unter anderem XTB zurück (sonst 116,91 → 196,29).
+
+**Beleg:** Bei 77 von 110 Titeln lagen die vier Quartale vor dem jüngsten näher am jüngsten Quartalsgewinn als der Abschluss (33-mal umgekehrt), Fehler im Median 15,5 → 12,7 %. Dieselben Titel wurden mit dem jüngsten Quartal ausgewählt, der Vergleich ist also nicht unabhängig. Ob der Fair Value Kurse besser trifft, ist nicht belegt.
+
+**Nicht umgestellt (Finanzwerte, häufigste Gründe):** keine Quartalszahlen 40; REIT 29; Quartal fehlt 16; von der allgemeinen Regel als Einmaleffekt erkannt 14; Gewinn schon bereinigt 9; noch kein neues Quartal 8.
+
+**Verzerrung:** Nach steigenden Gewinnen hebt die Umstellung mehr Fair Values, als sie senkt: Das mittlere Potenzial der 110 Titel geht von −2,0 auf +5,5 %. Zykliker bleiben beim Abschluss und bekommen diesen Auftrieb nicht. Fallen die Bankgewinne, wirkt es umgekehrt.
+
+**Grenzen:** Schwellen gesetzt, nicht kalibriert. Die Eigenkapitalrendite teilt den neuen Gewinn durch das Eigenkapital des Abschlusses und ist bei stark wachsendem Eigenkapital etwas zu hoch.

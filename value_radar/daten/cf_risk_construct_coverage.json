@@ -2,10 +2,10 @@
  "schema": 1,
  "method": "offline-input-availability-v2",
  "constructVersion": "0.20",
- "generatedAt": "2026-12-30T16:06:46.440138+00:00",
+ "generatedAt": "2026-12-30T21:00:07.856831+00:00",
  "listings": 1342,
  "overallAverageWeight": {
-  "filled": 81.9,
+  "filled": 82.0,
   "missing": 1.2,
   "app_only": 14.2,
   "by_design": 2.7
@@ -167,8 +167,8 @@
   "specialist_financial": {
    "listings": 74,
    "averageWeight": {
-    "filled": 70.5,
-    "missing": 5.2,
+    "filled": 70.7,
+    "missing": 5.1,
     "app_only": 10.0,
     "by_design": 14.3
    },
@@ -183,11 +183,11 @@
     },
     "Finanzielle Verwundbarkeit": {
      "weight": 25,
-     "filled": 17.43,
-     "missing": 3.31,
+     "filled": 17.57,
+     "missing": 3.18,
      "app_only": 0.0,
      "by_design": 4.26,
-     "filledShareOfMeasurable": 0.84
+     "filledShareOfMeasurable": 0.847
     },
     "Umfeldstress": {
      "weight": 15,
@@ -359,18 +359,6 @@
    }
   },
   {
-   "profile": "specialist_financial",
-   "block": "Finanzielle Verwundbarkeit",
-   "metric": "Eigenkapitalrendite",
-   "weight": 10,
-   "missingListings": 5,
-   "filledListings": 69,
-   "weightedGap": 50,
-   "reasons": {
-    "Jahresergebnis oder Eigenkapital fehlt": 5
-   }
-  },
-  {
    "profile": "corporate",
    "block": "Finanzielle Verwundbarkeit",
    "metric": "Nettoschulden / EBITDA",
@@ -380,6 +368,18 @@
    "weightedGap": 45,
    "reasons": {
     "EBITDA, Schulden oder Kasse fehlen": 3
+   }
+  },
+  {
+   "profile": "specialist_financial",
+   "block": "Finanzielle Verwundbarkeit",
+   "metric": "Eigenkapitalrendite",
+   "weight": 10,
+   "missingListings": 4,
+   "filledListings": 70,
+   "weightedGap": 40,
+   "reasons": {
+    "Jahresergebnis oder Eigenkapital fehlt": 4
    }
   },
   {

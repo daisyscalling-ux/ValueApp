@@ -1,4 +1,5 @@
 import {latestRows,period,annualUnitsPerListingUnit,UMBAU_METHODE,SPLIT_MARKT_METHODE} from './valuation-data';
+import {JAHR_BERICHT_METHODE} from './ebitda-operativ';
 import {jahrestauschBeleg,TAUSCH_FELDER} from './jahrestausch';
 type Row=Record<string,any>;
 const DAY=86400000;
@@ -366,6 +367,18 @@ export function substanzwertBericht(s:Row|null|undefined,waehrung:unknown,now=Da
  if(k===null)return offen('Währung abweichend');
  return {methode:SUBSTANZWERT_METHODE,je_aktie:nav/n*k,marktwert_je_aktie:mw/n*k,schulden_je_aktie:ns/n*k,stichtag:b.stichtag,quelle:b.source_url,geprueft:b.reviewed_on,grund:String(b.grund??'')};
 }
+/** Fehlendes ältestes Geschäftsjahr der Zyklusreihe aus dem Originalbericht (jahr_bericht_v1, seit 30.12.2026, Entscheidung des Nutzers
+ *  für SanDisk). Beim Lesen erneut geprüft: ISIN, Währung, Quelle, Prüfsumme, Frist, Rechnung EBITDA = operatives Ergebnis +
+ *  Abschreibungen, Wertebereiche. Ungültig → kein Jahr, die Zyklusmitte bleibt wie ohne Eintrag offen. Einsatz: zyklusReiheBericht. */
+export function jahrBericht(s:Row|null|undefined,waehrung:unknown,now=Date.now(),isin:unknown=null):Row|null{
+ const b=s?.jahr_bericht;if(!b||typeof b!=='object'||b.method!==JAHR_BERICHT_METHODE)return null;
+ const ende=Date.parse(String(b.geschaeftsjahr_ende??'')),rv=Date.parse(String(b.reviewed_on??'')),ab=Date.parse(String(b.review_expires??''));
+ const {umsatz:u,ebit:e,abschreibungen:d,gewinn:g}=b,v=b.anschluss_umsatz;
+ if(![ende,rv,ab].every(Number.isFinite)||ende>rv||rv>now||now>=ab+DAY||!String(b.source_url??'').startsWith('https://')||!/^[0-9a-f]{64}$/.test(String(b.sha256??'')))return null;
+ if(typeof isin!=='string'||!isin||b.isin!==isin||typeof b.waehrung!=='string'||b.waehrung!==waehrung)return null;
+ if(![u,e,d,g,v].every(finite)||!(u>0&&d>=0&&v>0)||Math.abs(e+d)>u||Math.abs(g)>u||!Number.isInteger(b.jahr)||Math.abs(new Date(ende).getUTCFullYear()-b.jahr)>1)return null;
+ return {methode:JAHR_BERICHT_METHODE,jahr:b.jahr,umsatz:u,ebit:e,abschreibungen:d,gewinn:g,anschluss_umsatz:v,waehrung:b.waehrung,quelle:b.source_url,geprueft:b.reviewed_on};
+}
 /** Marktdaten rund um einen Split (split_markt_v1, seit 30.12.2026, P102, Entscheidung des Nutzers): Yahoo stellt Kurs, Aktienzahl
  *  und Analystenziel nicht gleichzeitig um. Hitachi Construction stand am Splittag mit neuem Kurs und alter Aktienzahl da, der Fair
  *  Value war rund dreimal zu hoch. Die Pipeline liefert den letzten Stand vor dem Split; die App rechnet selbst nach, welche Werte
@@ -472,6 +485,8 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  if(!s||s.schema!==1||s.symbol!==raw.resolved_symbol){f.supplement_status=raw.supplement_status??'Keine datierte Ersatzquelle verfügbar';return;}
  // Vor der Altersprüfung der Datei: Der Substanzwert hat eigene Fristen, und ohne ihn kämen die falschen Methoden zurück.
  const substanz=substanzwertBericht(s,f.currency,now,f.isin);if(substanz)f.substanzwert=substanz;else delete f.substanzwert;
+ // Ein Originalbericht veraltet nicht; die Prüfung hat eine eigene Frist (jahr_bericht_v1).
+ const jb=jahrBericht(s,f.currency,now,f.isin);if(jb)f.jahr_bericht=jb;else delete f.jahr_bericht;
  // Ebenfalls vor der Altersprüfung: Eine eingereichte SEC-Meldung veraltet nicht, der Konsens hat ein eigenes Höchstalter.
  const umbau=umbauNachAbschluss(s,f.isin,f.revenue_growth,now);if(umbau)f.umbau=umbau;else delete f.umbau;
  const split=splitMarkt(s,now);if(split)f.split_markt=split;else delete f.split_markt;

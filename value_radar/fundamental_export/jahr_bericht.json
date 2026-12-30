@@ -1,0 +1,69 @@
+{
+ "schema": 1,
+ "method": "jahr_bericht_v1",
+ "regel": "Fehlendes ältestes Geschäftsjahr der Zyklusreihe aus dem Originalbericht. Nur mit Quell-URL, SHA-256 des Dokuments, Fundstelle und Belegzeilen, die sec_beleg.py im Dokument findet. Eingesetzt nur in der App-Rechnung, wenn die Quelle dieses Jahr nicht hat. Prüfung jährlich erneuern.",
+ "eintraege": [
+  {
+   "method": "jahr_bericht_v1",
+   "listing_symbol": "NASDAQ:SNDK",
+   "isin": "US80004C2008",
+   "name": "Sandisk Corporation",
+   "jahr": 2022,
+   "geschaeftsjahr_ende": "2022-07-01",
+   "waehrung": "USD",
+   "umsatz": 9754000000,
+   "ebit": 1200000000,
+   "abschreibungen": 525000000,
+   "gewinn": 1064000000,
+   "anschluss_umsatz": 6086000000,
+   "source_url": "https://www.sec.gov/Archives/edgar/data/2023554/000119312525085694/d934557ds1.htm",
+   "sha256": "aefdcbc5c97a76aeaeab654dbd111769393f95193416331ac80520fa32902371",
+   "seite": "Form S-1 vom 18.04.2025, S. F-5 und F-7",
+   "beleg": "Combined Statements of Operations, year ended July 1, 2022: Revenue, net $9,754 million; Operating income $1,200 million; Net income $1,064 million; Goodwill impairment none. Combined Statements of Cash Flows: Depreciation and amortization $525 million",
+   "reviewed_on": "2026-12-30",
+   "review_expires": "2027-12-30",
+   "belegzeilen": [
+    {
+     "label": "Revenue, net",
+     "werte": [
+      6663,
+      6086,
+      9754
+     ]
+    },
+    {
+     "label": "Operating income (loss)",
+     "werte": [
+      -468,
+      -2035,
+      1200
+     ]
+    },
+    {
+     "label": "Depreciation and amortization",
+     "werte": [
+      224,
+      448,
+      525
+     ]
+    },
+    {
+     "label": "Net income (loss)",
+     "werte": [
+      -672,
+      -2143,
+      1064
+     ]
+    },
+    {
+     "label": "Goodwill impairment",
+     "werte": [
+      0,
+      671,
+      0
+     ]
+    }
+   ]
+  }
+ ]
+}

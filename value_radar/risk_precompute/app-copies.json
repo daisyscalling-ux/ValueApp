@@ -51,7 +51,7 @@
   {
    "app": "src/lib/ebitda-operativ.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/ebitda-operativ.ts",
-   "sha256": "6786195a1a6dd8a7e9ab56c8006ceab49262287811af7ed0470bd3072f1fa6b5"
+   "sha256": "8b38ee6940375811e5250ff76140f5356c307e90495709fdb486a5aa267d66ca"
   },
   {
    "app": "src/lib/evaluation.ts",
@@ -76,7 +76,7 @@
   {
    "app": "src/lib/fundamental-supplement.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/fundamental-supplement.ts",
-   "sha256": "abe858559f7f7e20284b50a3aa58b4928b794379c8a6de41f61b957214b2f147"
+   "sha256": "5ef860c418922b8be14b9ec7b91d46c140e5644242a55e88e413f668ad3c6c42"
   },
   {
    "app": "src/lib/intl-bank.ts",
@@ -211,7 +211,7 @@
   {
    "app": "src/lib/valuation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/valuation.ts",
-   "sha256": "487828299e38bbf6aea31b35e0c9616681a338a8008ef635abd0cbedadef97f4"
+   "sha256": "30f109cd69e9f2a44cc05fa967162514cc0fc5b9a56269a8f81b72cd2faa3a5b"
   },
   {
    "app": "src/lib/value-inputs.ts",

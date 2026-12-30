@@ -3,6 +3,8 @@ import contextlib
 import datetime as dt
 import io
 import json
+import shutil
+import subprocess
 import sys
 import tempfile
 import threading
@@ -210,6 +212,39 @@ class Probe(unittest.TestCase):
         self.assertFalse(P.auswerten(t[:7] + [{'lauf': ohne}] * 3)['ziel'])
         self.assertEqual(len(set(P.FIRMEN)), 10)
 
+
+
+class Name(unittest.TestCase):
+    TAG = dt.date(2027, 1, 5)
+
+    def test_falsche_firma_wird_erkannt(self):
+        self.assertFalse(E.name_passt('CPT', 'Camden Property Trust', "Operator: Welcome to the Baytex Energy Corp Third Quarter 2026 Results Conference Call. Property values.", self.TAG))
+        self.assertFalse(E.name_passt('X', 'American Energy Group', 'Welcome to the American Energy Group call.', self.TAG))   # nur allgemeine Wörter
+        self.assertTrue(E.name_passt('CPT', 'Camden Property Trust', "Welcome to Camden's call.", self.TAG))
+        self.assertTrue(E.name_passt('ORSTED.CO', 'Orsted', 'welcome to the Ørsted Q3 call', self.TAG))
+
+    def test_spaete_nennung_zaehlt_erst_ab_drei(self):
+        for n, soll in ((2, False), (3, True)):
+            self.assertEqual(E.name_passt('X', 'Komatsu Ltd.', 'a ' * 2000 + 'Komatsu wins. ' * n, self.TAG), soll)
+
+    def test_kurzname_laeuft_ab(self):
+        t = "welcome to the Wabtec call"
+        self.assertTrue(E.name_passt('WAB', 'Westinghouse Air Brake', t, self.TAG))
+        self.assertFalse(E.name_passt('WAB', 'Westinghouse Air Brake', t, dt.date(2028, 1, 1)))
+        self.assertFalse(E.name_passt('CPT', 'Camden Property Trust', t, self.TAG))
+
+
+class Artefakt(unittest.TestCase):
+    def test_weiterhin_mit_frist_ist_eindeutig(self):
+        rein = lambda t: E.VAGE.search(E.WEITERHIN_FRIST.sub('', t))
+        self.assertIsNone(rein('die Firma die Zulassung weiterhin spätestens im ersten Quartal erwartet'))
+        self.assertIsNotNone(rein('die Firma die Zulassung weiterhin erwartet'))
+        self.assertIsNotNone(rein('die Marge weiterhin spätestens dann deutlich steigt'))
+
+    @unittest.skipUnless(shutil.which('node'), 'node fehlt')
+    def test_browser_prueft_wie_python(self):
+        r = subprocess.run([sys.executable, '-B', str(Path(__file__).resolve().parent / 'artefakt' / 'vergleich.py')], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
 if __name__ == '__main__':
     unittest.main()

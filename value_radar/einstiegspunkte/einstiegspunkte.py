@@ -13,6 +13,7 @@ Stand: nur Probelauf (probelauf.py). Schreibt nichts in daten/, scoreContributio
 """
 import datetime as dt
 import re
+import unicodedata
 
 METHOD = 'einstiegspunkte_ki_v3'
 MODELL = 'claude-sonnet-5-6'
@@ -74,6 +75,9 @@ SCHEMA_PRUEFUNG = _liste('urteile', nr={'type': 'integer'}, **{f: _B for f in FR
 
 VERBOTEN = re.compile(r'\b(?:kaufen sie|jetzt (?:ver)?kaufen|(?:ver)?kaufempfehlung|kursziel|aktienkurs|unterbewertet|überbewertet|fair value)\b', re.I)
 VAGE = re.compile(r'\b(?:stark(?:es|er|e|en)?|solide\w*|robust\w*|gut|gute[rsn]?|weiterhin|positiv entwickelt|stabil(?:isiert)?|deutlich|spürbar|etwa|rund|ungefähr)\b', re.I)
+
+# „weiterhin spätestens im ersten Quartal 2027“ ist eindeutig; die Probe vom 30.12.2026 hatte drei solche Sätze zu Unrecht verworfen.
+WEITERHIN_FRIST = re.compile(r'\bweiterhin (?=spätestens\b|bis (?:spätestens|zum|Ende)\b)', re.I)
 
 
 # --- Zahlen mit Einheit ----------------------------------------------------------------------------------------
@@ -208,6 +212,44 @@ def call_grund(call, protokoll, q, heute):
     return None
 
 
+# --- Gehört das Protokoll zur Firma? ----------------------------------------------------------------------------
+# ROIC lieferte am 30.12.2026 unter Camden (CPT) das Protokoll von Baytex Energy und unter Nissan (7201.T) das der Grupo Aval.
+NAME_ANFANG, NAME_MIN_NENNUNGEN = 2500, 3
+NAME_ALLGEMEIN = frozenset("""the and von der company corp corporation group holding holdings inc international limited ltd plc class adr trust aktiengesellschaft societe spolka sociedad
+    first general american national united global world energy financial finance bank banco banca bancorp insurance health healthcare services service systems technologies technology industries
+    industrial resources properties property realty capital partners communications communication electric power water gas oil foods food products materials pharmaceutical pharmaceuticals
+    pharma medical motor motors air lines airlines telecom solutions brands digital data new royal public automotive mining gold steel life street city west north south southern northern
+    western eastern pacific atlantic central texas california japan canada canadian deutsche svenska koninklijke polska swiss british france""".split())
+# Firmen, die sich im Gespräch nur mit Kurznamen nennen. Je Eintrag am Protokollanfang nachgelesen.
+NAME_ALIAS_GEPRUEFT, NAME_ALIAS_ABLAUF = dt.date(2026, 12, 31), dt.date(2027, 12, 31)
+NAME_ALIAS = {
+    '6857.T': 'advantest', '7951.T': 'yamaha', '8725.T': 'ms ad insurance', '8795.T': 't d insurance', 'ABF.L': 'abf', 'ABI.BR': 'michelob',
+    'ADM': 'adm', 'ADP': 'adps', 'AEP': 'american electric power', 'AIG': 'aigs', 'AKZA.AS': 'akzonobel', 'AMD': 'amd', 'APD': 'air products',
+    'AWK': 'american waters', 'BBVA.MC': 'bbvas', 'BCP.LS': 'millennium bcp', 'BDX': 'bds', 'BESI.AS': 'besis', 'BMW.DE': 'bmw', 'BNY': 'hosted by bny',
+    'CF': 'cf industries', 'DB1.DE': 'deutsche borse', 'DBK.DE': 'deutsche bank', 'DLR': 'digital realty', 'EDV.L': 'endeavor', 'EOAN.DE': 'e on',
+    'FFIV': 'f5', 'FICO': 'ficos', 'GEHC': 'ge healthcare', 'GM': 'general motors', 'HM-B.ST': 'h m group', 'HPQ': 'hp inc', 'HTO.AT': 'ote',
+    'IAG.L': 'international airlines group', 'III.L': '3i', 'ITW': 'itws', 'ITX.MC': 'inditexs', 'LAND.L': 'landsecs', 'MMM': '3ms', 'MTB': 'm t bank',
+    'MUV2.DE': 'munich re', 'NTRS': 'northern trust', 'ON': 'onsemi', 'PCG': 'pg e', 'PEO.WA': 'pekao', 'PZU.WA': 'pzu', 'RBI.VI': 'rbi',
+    'RS1.L': 'rs group', 'SDF.DE': 'k s', 'SEB-A.ST': 'sebs', 'SLHN.SW': 'swiss life', 'SO': 'southern company', 'SOBI.ST': 'sobi',
+    'SPGI': 's p globals', 'STAN.L': 'winters', 'T': 'at ts', 'TIT.MI': 'welcome to tim', 'UAL': 'united airlines', 'UPS': 'ups', 'USB': 'u s bancorp',
+    'WAB': 'wabtec', 'WDC': 'western digitals', 'WDP.BR': 'wdp', 'WST': 'west pharmaceutical',
+}
+
+
+def _falten(s):
+    s = str(s or '').translate(str.maketrans({'ø': 'o', 'Ø': 'O', 'æ': 'ae', 'ß': 'ss', 'ł': 'l', "'": '', '’': ''}))
+    return ' ' + re.sub(r'[^a-z0-9]+', ' ', unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower()) + ' '
+
+
+def name_passt(ticker, name, text, heute):
+    """True, wenn ein kennzeichnendes Wort des Firmennamens (oder ein geprüfter Kurzname) am Anfang oder mindestens dreimal im Protokoll steht."""
+    anfang, ganz = _falten(text[:NAME_ANFANG]), _falten(text)
+    worte = [w for w in _falten(name).split() if len(w) >= 3 and w not in NAME_ALLGEMEIN]
+    if heute <= NAME_ALIAS_ABLAUF and ticker in NAME_ALIAS:
+        worte.append(_falten(NAME_ALIAS[ticker]).strip())
+    return any(f' {w} ' in anfang or f' {w}s ' in anfang or ganz.count(f' {w} ') >= NAME_MIN_NENNUNGEN for w in worte)
+
+
 def stand(call, heute):
     """Datum und nächster Bericht; das vierte Geschäftsquartal schließt das Jahr ab (Zählung der Datenquelle ROIC)."""
     j, q = (call['jahr'], call['quartal'] + 1) if call['quartal'] < 4 else (call['jahr'] + 1, 1)
@@ -260,7 +302,7 @@ def pruefen(antwort, text, zeilen):
                 grund = 'Zahl in der Begründung nicht belegt'
             elif VERBOTEN.search(satz):
                 grund = 'Handlungsaufforderung oder Kurs'
-            elif VAGE.search(p['bedingung']):
+            elif VAGE.search(WEITERHIN_FRIST.sub('', p['bedingung'])):
                 grund = 'Bedingung nicht eindeutig'
         if grund:
             weg.append({**p, 'grund': grund})

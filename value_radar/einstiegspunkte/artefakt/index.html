@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Einstiegspunkte</title>
+<meta name="claude:search" content="Einstiegspunkte: Werkzeug für Aktien. Man gibt eine Aktie ein, Claude liest die letzte Telefonkonferenz der Firma und nennt bis zu drei nachprüfbare Punkte „Einsteigen, wenn …“ mit Zitat. Ergebnisse bleiben gespeichert. Schwarz-weiße Seite mit einem mintgrünen Suchfeld. Auch: Aktiencheck, Earnings-Call-Auswertung, Watchlist-Bedingungen.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0c0b);--ink:light-dark(#0b0c0b,#f4f6f4);--grau:light-dark(#575d59,#a3aba6);--linie:light-dark(#d9dedb,#2b302d);--feld:light-dark(#b8f5d0,#12291c);--akzent:light-dark(#0b0c0b,#b8f5d0);--auf:light-dark(#fff,#0b0c0b);--warn:light-dark(#8a3b00,#ffb37a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.innen{max-width:860px;margin:auto}
+h1,h2{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0;overflow-wrap:break-word}
+h1{font-size:clamp(32px,6vw,46px)}h2{font-size:26px}
+p{margin:8px 0;max-width:68ch}
+#oben{background:var(--feld)}
+#suche{position:relative;margin-top:20px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:8px;padding:12px 14px;min-height:48px}
+textarea{min-height:140px;resize:vertical}
+button{font:inherit;font-weight:600;min-height:44px;padding:9px 18px;border:2px solid var(--akzent);border-radius:8px;background:var(--akzent);color:var(--auf);cursor:pointer}
+button.leise{background:none;color:var(--ink);border-color:var(--linie)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #1f8f55;outline-offset:2px}
+#liste{position:absolute;z-index:5;inset:100% 0 auto;margin:4px 0 0;padding:4px;list-style:none;background:var(--bg);border:2px solid var(--ink);border-radius:8px;max-height:340px;overflow:auto}
+#liste li{padding:9px 10px;border-radius:5px;cursor:pointer;display:flex;gap:10px;justify-content:space-between}
+#liste li[aria-selected=true],#liste li:hover{background:var(--feld)}
+#liste small,.grau{color:var(--grau)}small,.klein{font-size:14px}
+.zeile{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.punkt{border-top:1px solid var(--linie);padding:18px 0}
+.punkt .art{font-size:14px;color:var(--grau)}
+.punkt .satz{font-size:19px;line-height:1.4;margin:4px 0 6px;max-width:62ch}
+.punkt .satz b{background:var(--feld);padding:1px 6px;border-radius:4px}
+summary{cursor:pointer;padding:8px 0;font-weight:600;font-size:15px}
+q{font-style:italic}a{color:inherit}#gespeichert{margin-top:40px}#gespeichert small{font-weight:400}
+.warn{color:var(--warn);font-weight:600}
+#gespeichert ul,.weg{list-style:none;margin:12px 0 0;padding:0}
+#gespeichert li{border-top:1px solid var(--linie);display:flex;gap:8px;align-items:center}
+#gespeichert li button:first-child{flex:1;text-align:left;background:none;border:0;color:var(--ink);padding:12px 0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px}
+#gespeichert li button:last-child{border:0;background:none;color:var(--grau);padding:8px 10px}
+.weg li{padding:8px 0;border-top:1px solid var(--linie);font-size:14px}
+.drei{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+@media(max-width:520px){.drei{grid-template-columns:minmax(0,1fr)}}
+[hidden]{display:none!important}
+</style></head><body>
+<header id="oben" class="band"><div class="innen">
+<h1>Einstiegspunkte</h1>
+<p>Aktie eingeben. Claude liest die letzte Telefonkonferenz und nennt, worauf du bei den nächsten Zahlen achten kannst.</p>
+<div id="suche"><label for="q">Name, Kürzel oder ISIN</label>
+<input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="z. B. Shopify" role="combobox" aria-expanded="false" aria-controls="liste" aria-autocomplete="list">
+<ul id="liste" role="listbox" hidden></ul></div>
+<p id="stand" class="klein" role="status">Titel werden geladen …</p>
+</div></header>
+<main class="band"><div class="innen">
+<section id="aktie" hidden aria-live="polite">
+<h2 id="name"></h2><p id="info" class="grau"></p>
+<p id="hinweis" class="warn" hidden></p>
+<div class="zeile"><button id="los">Auswerten</button><button id="stopp" class="leise" hidden>Abbrechen</button><button id="kopie" class="leise" hidden>Text kopieren</button><a id="app" target="_blank" rel="noopener">In der ValueApp öffnen</a></div>
+<p id="lauf" role="status"></p>
+<div id="punkte"></div>
+<details id="eigen"><summary>Eigenes Protokoll einfügen</summary>
+<p class="klein grau">Für neuere oder fehlende Telefonkonferenzen: das vollständige englische Protokoll mit „Name: Text“ je Absatz einfügen, Absätze durch eine Leerzeile getrennt. Ob es zur gewählten Aktie gehört, kann die Seite nicht prüfen.</p>
+<div class="drei"><div><label for="ed">Datum der Konferenz</label><input id="ed" type="date"></div><div><label for="ej">Geschäftsjahr</label><input id="ej" type="number" inputmode="numeric" min="2025" max="2040"></div><div><label for="eq">Quartal (1 bis 4)</label><input id="eq" type="number" inputmode="numeric" min="1" max="4"></div></div>
+<label for="et">Protokoll</label><textarea id="et"></textarea>
+<div class="zeile"><button id="elos" class="leise">Eigenes Protokoll auswerten</button></div></details>
+</section>
+<section id="gespeichert"><h2>Schon ausgewertet</h2><p id="leer" class="grau">Wird geladen …</p><ul id="alle"></ul></section>
+<p class="klein grau" style="margin-top:32px">KI-Auswertung. Zitate und Zahlen werden gegen das Protokoll geprüft, die Auswahl nur durch einen zweiten KI-Aufruf. Kein Kaufsignal und ohne Einfluss auf Noten und Fair Value. Protokolle: ROIC.ai. Jede Auswertung zählt auf dein Claude-Kontingent, ein gespeichertes Ergebnis nicht.</p>
+</div></main>
+<script src="pruefung.js"></script>
+<script>{
+const $ = i => document.getElementById(i), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const NAMEN = { geschaeft: 'Geschäft', ausblick: 'Ausblick', risiko: 'Risiko' };
+const FEHLER = { not_granted: 'Claude wurde für diese Seite nicht erlaubt. Bitte Seite neu laden und zustimmen.', rate_limited: 'Dein Claude-Kontingent ist gerade ausgeschöpft. Bitte später noch einmal versuchen.', prompt_too_large: 'Das Protokoll ist zu lang.', invalid_json: 'Die Antwort von Claude war nicht lesbar. Bitte noch einmal auswerten.', cancelled: 'Abgebrochen.' };
+const heute = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const dat = s => String(s || '').slice(0, 10).split('-').reverse().join('.');
+const id = l => l.replace(/[^A-Za-z0-9]/g, '_');
+let titel = [], anw = null, sel = null, treffer = [], pos = -1, ctl = null, db = null, sample = null;
+const gesp = new Map();
+
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function suchen() {
+  const s = norm($('q').value.trim());
+  treffer = !s ? [] : titel.map(t => {
+    const k = norm(t.t), n = norm(t.n), l = norm(t.l);
+    return [k === s || l === s || norm(t.i) === s ? 0 : n.startsWith(s) ? 1 : k.startsWith(s) ? 2 : n.includes(' ' + s) ? 3 : n.includes(s) && s.length > 2 ? 4 : 9, t];
+  }).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || a[1].n.length - b[1].n.length).slice(0, 8).map(x => x[1]);
+  pos = treffer.length ? 0 : -1; listeZeigen(!!s);
+}
+function listeZeigen(auf) {
+  const u = $('liste'); u.replaceChildren(...treffer.map((t, i) => {
+    const li = el('li'); li.id = 'o' + i; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', i === pos);
+    li.append(el('span', '', t.n), el('small', '', t.l || t.t)); li.onmousedown = e => { e.preventDefault(); waehlen(t); }; return li;
+  }));
+  if (auf && !treffer.length && titel.length) u.append(el('li', 'grau', 'Keine Aktie im Universum der ValueApp gefunden'));
+  u.hidden = !auf || !u.children.length; $('q').setAttribute('aria-expanded', !u.hidden);
+  if (pos >= 0 && !u.hidden) $('q').setAttribute('aria-activedescendant', 'o' + pos); else $('q').removeAttribute('aria-activedescendant');
+}
+$('q').oninput = suchen; $('q').onblur = () => listeZeigen(false); $('q').onfocus = () => { if ($('q').value) suchen(); };
+$('q').onkeydown = e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (treffer.length) { pos = (pos + (e.key === 'ArrowDown' ? 1 : -1) + treffer.length) % treffer.length; listeZeigen(true); } }
+  else if (e.key === 'Enter' && pos >= 0) { e.preventDefault(); waehlen(treffer[pos]); } else if (e.key === 'Escape') listeZeigen(false);
+};
+
+const callGrund = t => !t.l ? 'Die Börsennotierung dieser Aktie ist nicht eindeutig, deshalb ist keine Auswertung möglich.' : !t.d ? 'Zu dieser Aktie gibt es in der Datenquelle keine Telefonkonferenz.' : t.g ? t.g + '.' : EP.tage(t.d, heute()) > EP.CALL_MAX_ALTER_TAGE ? `Letzte Telefonkonferenz älter als ${EP.CALL_MAX_ALTER_TAGE} Tage.` : null;
+function veraltet(r) {
+  const t = titel.find(x => x.l === r.listing_symbol);
+  if (EP.tage(r.call.datum, heute()) > EP.CALL_MAX_ALTER_TAGE) return `Veraltet: Die Telefonkonferenz ist älter als ${EP.CALL_MAX_ALTER_TAGE} Tage.`;
+  return t && t.d > r.call.datum ? 'Veraltet: Es gibt eine neuere Telefonkonferenz.' : null;
+}
+function waehlen(t) {
+  if (ctl) { $('lauf').textContent = 'Es läuft noch eine Auswertung. Bitte warten oder abbrechen.'; return; }
+  sel = t; $('q').value = t.n; listeZeigen(false); $('q').blur(); $('lauf').textContent = ''; for (const i of ['ed', 'ej', 'eq', 'et']) $(i).value = ''; $('eigen').open = false; zeigen();
+}
+function zeigen() {
+  const t = sel; $('aktie').hidden = !t; if (!t) return;
+  const g = callGrund(t), r = gesp.get(t.l);
+  $('name').textContent = t.n;
+  $('info').textContent = `${t.l || t.t}${t.i ? ' · ' + t.i : ''}${t.d ? ` · letzte Telefonkonferenz ${dat(t.d)} (${t.q}. Quartal ${t.j})` : ''}`;
+  $('app').href = 'https://value-radar.daisyscalling.workers.dev/#/einzelanalyse/' + encodeURI(t.l);
+  const h = r ? veraltet(r) : g; $('hinweis').hidden = !h; $('hinweis').textContent = h ? h + (g && t.l ? ' Du kannst unten ein eigenes Protokoll einfügen.' : '') : '';
+  $('los').textContent = r ? 'Neu auswerten' : 'Auswerten'; $('los').className = r && !veraltet(r) ? 'leise' : '';
+  $('los').disabled = !!g || !!ctl || !anw; $('elos').disabled = !!ctl || !anw; $('eigen').hidden = $('app').hidden = !t.l; $('stopp').hidden = !ctl; $('kopie').hidden = !r;
+  karte(r);
+}
+function karte(r) {
+  const k = $('punkte'); k.replaceChildren(); if (!r) return;
+  if (!r.punkte.length) k.append(el('p', '', 'Kein Punkt hat alle Prüfungen bestanden. Die verworfenen Vorschläge stehen darunter.'));
+  for (const p of r.punkte) {
+    const d = el('div', 'punkt'), s = el('p', 'satz'); s.append(el('b', '', 'Einsteigen, wenn'), ' ' + p.bedingung + '.');
+    const b = el('details'), z = el('p', 'klein'); b.append(el('summary', '', 'Beleg')); const q = el('q', '', p.zitat); q.lang = 'en'; z.append((p.sprecher || 'Firma') + ': ', q); b.append(z);
+    if (p.zitat_warum) { const z2 = el('p', 'klein'), q2 = el('q', '', p.zitat_warum); q2.lang = 'en'; z2.append('Dazu: ', q2); b.append(z2); }
+    d.append(el('div', 'art', NAMEN[p.art]), s, el('p', 'grau', p.warum), b); k.append(d);
+  }
+  const f = el('p', 'klein grau', `Ausgewertet am ${dat(r.am)} mit ${r.modell}, Telefonkonferenz vom ${dat(r.call.datum)}${r.eigen ? ' (eigenes Protokoll, Zugehörigkeit nicht geprüft)' : ''}. ${r.schaetzungen && r.schaetzungen.length ? 'Analystenschätzungen vom ' + dat(r.schaetzungenVom) + '.' : 'Ohne aktuelle Analystenschätzungen.'}${r.sprecherGeprueft === false ? ' Fragesteller waren im Protokoll nicht erkennbar.' : ''}`); k.append(f);
+  if (r.verworfen.length) {
+    const d = el('details'), u = el('ul', 'weg'); d.append(el('summary', '', `Nicht gezeigte Vorschläge (${r.verworfen.length})`));
+    for (const p of r.verworfen) { const li = el('li'); li.append(el('div', '', `${NAMEN[p.art] || 'Ohne Art'}: … wenn ${p.bedingung}.`), el('div', 'grau', p.grund)); u.append(li); } d.append(u); k.append(d);
+  }
+}
+function alle() {
+  const x = [...gesp.values()].sort((a, b) => a.am < b.am ? 1 : -1);
+  $('leer').hidden = !!x.length; if (!x.length && db) $('leer').textContent = 'Noch nichts ausgewertet. Oben eine Aktie eingeben.';
+  $('alle').replaceChildren(...x.map(r => {
+    const li = el('li'), b = el('button'), w = el('button', '', 'Löschen'), v = veraltet(r);
+    b.append(el('span', '', r.name), el('small', 'grau', v ? 'veraltet' : `${r.punkte.length} ${r.punkte.length === 1 ? 'Punkt' : 'Punkte'}, Konferenz ${dat(r.call.datum)}`));
+    b.onclick = () => { waehlen(titel.find(t => t.l === r.listing_symbol) || { t: r.ticker, l: r.listing_symbol, n: r.name, i: r.isin || '', g: 'Titel ist nicht mehr im Universum' }); scrollTo({ top: $('aktie').offsetTop - 16 }); };
+    w.setAttribute('aria-label', r.name + ' löschen');
+    w.onclick = async () => { if (w.textContent === 'Löschen') { w.textContent = 'Wirklich?'; setTimeout(() => { w.textContent = 'Löschen'; }, 4000); return; }
+      try { if (db) await db.doc('ergebnisse/' + id(r.listing_symbol)).delete(); gesp.delete(r.listing_symbol); alle(); zeigen(); } catch { $('lauf').textContent = 'Löschen hat nicht geklappt.'; } };
+    li.append(b, w); return li;
+  }));
+}
+
+let modell = '';
+async function fragen(text, opt) {   // Text statt sample.json, damit sichtbar wird, welches Modell geantwortet hat
+  const a = await sample(text, opt); modell = a.modelApplied === anw.modell ? 'Claude Sonnet 5.6' : 'einem Ersatzmodell von Claude';
+  if (a.truncated) throw { code: 'invalid_json' };
+  try { return JSON.parse(a.text.slice(a.text.indexOf('{'), a.text.lastIndexOf('}') + 1)); } catch { throw { code: 'invalid_json' }; }
+}
+async function auswerten(eigen) {
+  const t = sel; if (!t || !t.l || ctl || !anw) return;
+  if (!sample) sample = await claude.use('sample').catch(() => null);
+  if (!sample) { $('lauf').textContent = 'Claude ist in dieser Ansicht nicht verfügbar. Bitte die Seite in Claude öffnen und angemeldet sein.'; return; }
+  if (ctl) return; ctl = new AbortController(); const signal = ctl.signal, beginn = Date.now(); let schritt = 'Protokoll wird geladen';
+  const takt = setInterval(() => { $('lauf').textContent = `${schritt} … ${Math.round((Date.now() - beginn) / 1000)} s`; }, 500); zeigen();
+  let ende = '';
+  try {
+    const call = eigen ? eigen.call : { datum: t.d, jahr: t.j, quartal: t.q }, h = heute();
+    let text = eigen && eigen.text;
+    if (!text) { const a = await fetch(`protokolle-${String(t.p).padStart(2, '0')}.json`, { signal }); if (!a.ok) throw { code: 'laden' }; text = (await a.json())[t.t]; if (!text) throw { code: 'laden' }; }
+    const frisch = t.z && EP.tage(t.za, h) <= EP.KONSENS_MAX_ALTER_TAGE && !(eigen && eigen.call.datum > t.d), zeilen = frisch ? t.z : [], lage = EP.stand(call, h);
+    const opt = { model: anw.modell, effort: 'low', modelTier: 'default', cache: false, signal };
+    schritt = 'Claude liest das Protokoll (Schritt 1 von 2)';
+    const [kand, weg] = EP.pruefen(await fragen(anw.punkte + EP.nachricht(t.n, text, zeilen, lage), opt), text, zeilen);
+    let punkte = [], weg2 = [];
+    if (kand.length) { schritt = 'Zweite Prüfung der Punkte (Schritt 2 von 2)'; [punkte, weg2] = EP.auswaehlen(kand, await fragen(anw.pruefung + EP.fragePruefung(t.n, kand, zeilen, lage), opt)); }
+    const r = { method: anw.method, ticker: t.t, listing_symbol: t.l, isin: t.i, currency: t.w || '', name: t.n, call, am: new Date().toISOString(), modell, eigen: !!eigen, sha256: eigen ? '' : t.s, schaetzungen: zeilen, schaetzungenVom: zeilen.length ? t.za : '', sprecherGeprueft: kand.length ? kand[0].sprecherGeprueft : null, punkte, verworfen: weg.concat(weg2), scoreContribution: 0 };
+    gesp.set(t.l, r); ende = '';
+    if (db) await db.doc('ergebnisse/' + id(t.l)).set(r).catch(() => { ende = 'Ausgewertet, aber nicht gespeichert. Nach dem Schließen ist das Ergebnis weg.'; }); else ende = 'Ausgewertet, aber Speichern ist in dieser Ansicht nicht möglich.';
+  } catch (e) { ende = FEHLER[e && e.code] || (e && e.code === 'laden' ? 'Das Protokoll konnte nicht geladen werden.' : e && e.name === 'AbortError' ? FEHLER.cancelled : 'Die Auswertung hat nicht geklappt. Bitte noch einmal versuchen.'); }
+  clearInterval(takt); ctl = null; $('lauf').textContent = ende; zeigen(); alle();
+}
+$('los').onclick = () => auswerten(null); $('stopp').onclick = () => ctl && ctl.abort();
+$('elos').onclick = () => {
+  const c = { datum: $('ed').value, jahr: Number($('ej').value), quartal: Number($('eq').value) }, text = $('et').value.replace(/\r\n/g, '\n').trim(), alt = EP.tage(c.datum, heute());
+  const g = !c.datum || alt < 0 || alt > EP.CALL_MAX_ALTER_TAGE ? `Bitte ein Datum aus den letzten ${EP.CALL_MAX_ALTER_TAGE} Tagen angeben.` : !(c.jahr >= 2025 && c.jahr <= 2040) || ![1, 2, 3, 4].includes(c.quartal) ? 'Bitte Geschäftsjahr und Quartal angeben.' : text.length < EP.PROTOKOLL_MIN ? 'Das Protokoll ist zu kurz und wohl nicht vollständig.' : '';
+  if (g) { $('lauf').textContent = g; return; } auswerten({ call: c, text });
+};
+$('kopie').onclick = async () => {
+  const r = gesp.get(sel.l), s = `${r.name} (${r.listing_symbol}), Telefonkonferenz vom ${dat(r.call.datum)}\n` + r.punkte.map(p => `- Einsteigen, wenn ${p.bedingung}. ${p.warum}`).join('\n');
+  try { await navigator.clipboard.writeText(s); $('kopie').textContent = 'Kopiert'; } catch { $('kopie').textContent = 'Kopieren nicht erlaubt'; } setTimeout(() => { $('kopie').textContent = 'Text kopieren'; }, 2000);
+};
+
+const h = self.claude && claude.hot, felder = ['ed', 'ej', 'eq', 'et'];
+if (h && h.snapshot) h.snapshot(() => ({ l: sel && sel.l, q: $('q').value, f: felder.map(i => $(i).value), o: $('eigen').open }));
+const zurueck = d => { if (!d) return; const t = titel.find(x => x.l === d.l); if (t) waehlen(t); if (d.q) $('q').value = d.q; if (t && d.f) felder.forEach((i, n) => { $(i).value = d.f[n] || ''; }); $('eigen').open = !!d.o; };
+(async () => {
+  try {
+    const [a, b] = await Promise.all(['titel.json', 'anweisungen.json'].map(f => fetch(f).then(r => { if (!r.ok) throw 0; return r.json(); })));
+    titel = a.titel; anw = b;
+    $('stand').textContent = `${titel.filter(t => !callGrund(t)).length} von ${titel.length} Aktien der ValueApp auswertbar. Protokolle vom ${dat(a.stand)}.`;
+    if (h && h.ready) h.ready(zurueck); if ($('q').value && document.activeElement === $('q')) suchen(); zeigen(); alle();
+  } catch { $('stand').textContent = 'Die Titelliste konnte nicht geladen werden. Bitte Seite neu laden.'; }
+})();
+(async () => {
+  const warten = setTimeout(() => { $('leer').textContent = 'Gespeicherte Auswertungen sind gerade nicht erreichbar.'; }, 10000);
+  if (!self.claude) return;
+  db = await claude.use('db').catch(() => null); if (!db) return;
+  db.collection('ergebnisse').onSnapshot(s => {
+    clearTimeout(warten); gesp.clear();
+    for (const d of s.docs) { const r = d.data(); if (r && r.listing_symbol && r.call && Array.isArray(r.punkte) && Array.isArray(r.verworfen)) gesp.set(r.listing_symbol, r); }
+    alle(); if (!ctl) zeigen();
+  }, () => { clearTimeout(warten); $('leer').textContent = 'Gespeicherte Auswertungen sind gerade nicht erreichbar.'; });
+})();
+}</script></body></html>

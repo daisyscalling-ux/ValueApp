@@ -98,6 +98,26 @@ Werden sie verfehlt, wird das Thema nach Empfehlung vom 30.12.2026 beendet.
 
 Grenze der Aussage: 9 ausgewertete Firmen sind eine kleine Stichprobe. Beim Einbau die ersten Ergebnisse erneut nachlesen.
 
+## Artefakt statt App (31.12.2026)
+Entscheidung des Nutzers: keine Karte in der App und kein Lauf über alle Titel, sondern ein privates Artefakt in Claude. Man gibt eine Aktie ein und wertet genau diese aus.
+
+| Datei in `artefakt/` | Aufgabe |
+|---|---|
+| `index.html` | Suche, Auswertung in zwei Schritten, gespeicherte Ergebnisse, eigenes Protokoll |
+| `pruefung.js` | Prüfregeln aus `einstiegspunkte.py` für den Browser |
+| `vergleich.py` | prüft, dass beide Fassungen dasselbe liefern (läuft in `test_einstiegspunkte.py` mit) |
+| `bauen.py` | erzeugt Titelliste, Anweisungen und Protokollpakete |
+
+- **Protokolle** stammen von ROIC.ai, werden dem privaten Artefakt beigelegt und gehören nicht in dieses öffentliche Repo; `bauen.py` lehnt einen Zielordner im Repo ab.
+- **Kosten:** Die Auswertung läuft über das Claude-Kontingent des Nutzers, nicht über den API-Schlüssel. Angefragt wird Claude Sonnet 5.6 mit Aufwand `low` wie in der Probe. Antwortet ein anderes Modell, steht das am Ergebnis.
+- **Frische:** Telefonkonferenz höchstens 100 Tage alt, Schätzungen höchstens 7 Tage. Ältere Schätzungen entfallen, das Ergebnis nennt es. Ergebnisse gelten als veraltet, sobald eine neuere Telefonkonferenz in der Titelliste steht.
+- **Falsche Protokolle bei ROIC (31.12.2026):** Unter Camden Property (CPT) kam das Protokoll von Baytex Energy, unter Nissan (7201.T) das der Grupo Aval. Notierung und Datum stimmten, deshalb hatte die Probe dafür keine Prüfung. Neu ist `name_passt`: Ein kennzeichnendes Wort des Firmennamens muss am Protokollanfang oder mindestens dreimal vorkommen. Für 64 Firmen, die sich nur mit Kurznamen melden, gibt es eine nachgelesene Liste (Ablauf 31.12.2027). Vier weitere Titel (Advantest, Yamaha, Tokio Marine, T&D) bleiben offen, weil der Name nicht sicher erkennbar ist. Grenze: Firmen mit gleichem Namenswort unterscheidet die Regel nicht.
+- **Abdeckung:** 870 von 1.342 Titeln auswertbar; 261 ohne Telefonkonferenz, 203 mit einer älter als 100 Tage, 6 mit unklarer Zugehörigkeit, 2 ohne eindeutige Notierung.
+- **Nicht automatisch:** Neue Protokolle kommen erst mit einem neuen Bau in das Artefakt. Bis dahin kann der Nutzer ein eigenes Protokoll einfügen; dessen Zugehörigkeit zur Aktie ist nicht geprüft und so gekennzeichnet.
+- **Unterschied zur Probe:** Das Antwortformat wird nur angewiesen, nicht erzwungen. Unlesbare oder gekürzte Antworten werden verworfen.
+- **Regel berichtigt:** „weiterhin spätestens …“ gilt nicht mehr als unscharf.
+- Die neun ausgewerteten Firmen der Probe sind übernommen, ohne die zwei schwachen Punkte.
+
 ## Grenzen und Verzerrung
 - Die Firmen wählen selbst, worüber sie sprechen. Die Punkte können deshalb zu freundlich ausfallen.
 - Eigene Prognosen setzen Firmen oft vorsichtig an. Eine erreichte Prognose ist kein Qualitätsnachweis; darum darf die höhere Analystenschätzung die Schwelle sein.

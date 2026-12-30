@@ -40,8 +40,8 @@ def probe(client, d, roh, namen, laeufe=2):
     aktie, nicht = {i: z['symbol'] for i, z in ids.items()}, set(d.get('trendNicht', []))
     out = []
     for _ in range(laeufe):
-        a = K.fragen(client, text)
-        kopf = {'stop': a.stop_reason, 'ein': a.usage.input_tokens, 'aus': a.usage.output_tokens, 'usd': round(a.usage.input_tokens * K.KO.PREIS_EIN + a.usage.output_tokens * K.KO.PREIS_AUS, 6)}
+        a, anfragen = K.fragen_mit_denken(client, text)
+        kopf = {'stop': a.stop_reason, 'ein': a.usage.input_tokens, 'aus': a.usage.output_tokens, 'anfragen': len(anfragen), 'mitDenken': K.hat_gedacht(a), 'usd': round(sum(x.usage.input_tokens * K.KO.PREIS_EIN + x.usage.output_tokens * K.KO.PREIS_AUS for x in anfragen), 6)}
         if a.stop_reason != 'end_turn':
             out.append(kopf)
             continue

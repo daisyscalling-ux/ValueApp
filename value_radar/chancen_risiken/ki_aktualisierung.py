@@ -67,7 +67,7 @@ Aufgabe:
 1. ereignisse: Entscheide über JEDE Schlagzeile im Block <ereignisse> einzeln, genau ein Eintrag je ID, in der gegebenen Reihenfolge, keine auslassen.
    urteil = "chance", "risiko" oder "neutral", wenn die Schlagzeile ein tatsächliches Ereignis dieser Firma nennt: Übernahme, Auftrag, Zulassung, Verbot, Rückruf, Verfahren, Klage einer Behörde, Untersuchung, Betriebsausfall, neue Regel, Prognose, Werksschließung, Stellenabbau, deutliche Preisänderung. "chance", wenn es für genau diese Firma günstig ist, "risiko", wenn es ungünstig ist. "neutral", wenn die Überschrift die Richtung nicht hergibt, immer in diesen Fällen: Die Firma kauft oder bietet für eine andere Firma; sie verkauft einen Teil ihres Geschäfts; sie baut Stellen ab. Ein Angebot für die Firma selbst ist dagegen "chance". Wie groß die Wirkung ist, musst du nicht abschätzen.
    "bekannt", wenn dasselbe Ereignis derselben Firma schon im Block <gemeldet> steht oder schon mit einer früheren ID gemeldet ist und nichts Wesentliches dazukommt. Ein anderes Verfahren oder ein anderer Auftrag ist nicht dasselbe Ereignis.
-   Sonst: "meinung" (Kommentar, Frage, Kursbewegung, Analyst, Vergleich, Aktienverkauf eines Managers), "werbung" (Produktwerbung, Kanzlei sucht Kläger), "andere_firma" (das Ereignis betrifft eine andere Firma), "nebensache" (Ereignis ohne Bedeutung für das Geschäft, zum Beispiel Sport, eine Aussage ohne Folgen, die Privatklage einer einzelnen Person ein kleiner Lizenzvertrag oder was mit einem schon verlassenen Standort geschieht). Sagt die Überschrift nicht, was genau geschehen ist („überraschende Entscheidung“, „neue Bedrohung“), ist es "meinung".
+   Sonst: "meinung" (Kommentar, Frage, Kursbewegung, Analyst, Vergleich, Aktienverkauf eines Managers), "werbung" (Produktwerbung, Kanzlei sucht Kläger), "andere_firma" (das Ereignis betrifft eine andere Firma), "nebensache" (Ereignis ohne Bedeutung für das Geschäft, zum Beispiel Sport, eine Aussage ohne Folgen, die Privatklage einer einzelnen Person, ein kleiner Lizenzvertrag oder was mit einem schon verlassenen Standort geschieht). Sagt die Überschrift nicht, was genau geschehen ist („überraschende Entscheidung“, „neue Bedrohung“), ist es "meinung".
    idee und satz wie bei neuigkeiten; satz bleibt leer, wenn das Urteil nicht "chance", "risiko" oder "neutral" ist.
 2. neuigkeiten: Welche Schlagzeile im Block <schlagzeilen> bringt etwas wirklich Neues, das den Kurs der Firma spürbar bewegen kann? Keine IDs aus <ereignisse> verwenden, auch nicht solche mit dem Urteil „meinung“.
    aktie = Symbol aus den Daten; idee = ID der Idee dieser Aktie, wenn die Schlagzeile genau von deren Thema handelt, sonst leer; art = "chance", wenn es für genau diese Firma günstig ist, "risiko", wenn es ungünstig ist, "neutral" wie bei ereignisse; satz = ein deutscher Satz, was neu ist und warum es zählt; belege = IDs der Schlagzeilen dieser Aktie.
@@ -298,6 +298,20 @@ def fragen(client, text):
                                   messages=[{'role': 'user', 'content': text}])
 
 
+def hat_gedacht(a):
+    return any(b.type in ('thinking', 'redacted_thinking') for b in a.content)
+
+
+def fragen_mit_denken(client, text, darf=lambda a: True):
+    """Bei 'adaptive' entscheidet das Modell selbst, ob es nachdenkt. Ohne Denken übersah es im Probelauf vom 30.12.2026 6 von 17 Pflicht-Meldungen, mit Denken in 7 Läufen keine.
+    Darum einmal neu fragen, wenn die Antwort ohne Denken kam. darf(a) bucht die erste Antwort und prüft das Budget. Gibt (antwort, alle Antworten)."""
+    a = fragen(client, text)
+    if a.stop_reason != 'end_turn' or hat_gedacht(a) or not darf(a):
+        return a, [a]
+    b = fragen(client, text)
+    return (b if b.stop_reason == 'end_turn' else a), [a, b]
+
+
 def ausfuehren(daten, client, jetzt, roh=None):
     """Gibt (ergebnis|None, grund). Bei einem Fehler bleibt der letzte Stand unverändert."""
     roh = roh or json.loads(CR.IDEEN.read_text(encoding='utf8'))
@@ -322,8 +336,14 @@ def ausfuehren(daten, client, jetzt, roh=None):
         return None, f'Eingabe zu groß ({zahl} Tokens)'
     if not KO.passt(kosten, monat, zahl, MAX_TOKENS, FUNKTION):
         return None, f'Monatsbudget erreicht (Anteil {KO.ANTEILE[FUNKTION]:.2f} $)'
-    a = fragen(client, text)
-    usd = KO.buchen(kosten, monat, FUNKTION, a.usage.input_tokens, a.usage.output_tokens)
+    betraege = []
+
+    def buchen(x):
+        betraege.append(KO.buchen(kosten, monat, FUNKTION, x.usage.input_tokens, x.usage.output_tokens))
+        return KO.passt(kosten, monat, zahl, MAX_TOKENS, FUNKTION)
+    a, alle = fragen_mit_denken(client, text, buchen)
+    for x in alle[len(betraege):]:
+        buchen(x)
     if a.stop_reason != 'end_turn':
         return None, f'Antwort unvollständig ({a.stop_reason})'
     antwort = json.loads(next(b.text for b in a.content if b.type == 'text'))
@@ -333,7 +353,7 @@ def ausfuehren(daten, client, jetzt, roh=None):
     n, i = zusammenfuehren(alt, neuigkeiten, neue_ideen, jetzt, namen)
     return {'schema': 1, 'method': METHOD, 'regeln': REGELN, 'generatedAt': jetzt.isoformat(), 'modell': MODELL, 'kennzeichnung': KENNZEICHNUNG, 'scoreContribution': 0,
             'lauf': {'schlagzeilen': len(zeilen), 'titel': len({z['symbol'] for z in zeilen}), 'trendZeilen': len(markt), 'neuigkeiten': len(neuigkeiten), 'neueIdeen': len(neue_ideen), 'ohneIdee': sum(1 for x in neuigkeiten if x['idee'] is None), 'trends': sum(1 for x in neuigkeiten if x['aktie'] is None), 'verworfen': verworfen, 'ereignisse': urteile, 'ohneEntscheidung': len(offen),
-                     'input_tokens': a.usage.input_tokens, 'output_tokens': a.usage.output_tokens, 'usd': round(usd, 6)},
+                     'anfragen': len(alle), 'mitDenken': hat_gedacht(a), 'input_tokens': sum(x.usage.input_tokens for x in alle), 'output_tokens': sum(x.usage.output_tokens for x in alle), 'usd': round(sum(betraege), 6)},
             'neuigkeiten': n, 'neueIdeen': i, 'ausgewertet': {**gemerkt, **{merker(z): jetzt.isoformat(timespec='seconds') for z in zeilen if merker(z) not in unentschieden}}}, ''
 
 

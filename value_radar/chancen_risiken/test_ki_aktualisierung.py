@@ -34,14 +34,15 @@ SATZ = 'Die Firma erhält einen großen Auftrag über 500 Millionen.'
 
 
 class Client:
-    def __init__(self, antwort, tokens=5000, stop='end_turn'):
+    def __init__(self, antwort, tokens=5000, stop='end_turn', denkt=(True,)):
         self.aufrufe = []
         self.messages = SimpleNamespace(count_tokens=lambda **k: SimpleNamespace(input_tokens=tokens), create=self.erstellen)
-        self.antwort, self.stop = antwort, stop
+        self.antwort, self.stop, self.denkt = antwort, stop, denkt
 
     def erstellen(self, **k):
         self.aufrufe.append(k)
-        return SimpleNamespace(stop_reason=self.stop, usage=SimpleNamespace(input_tokens=5000, output_tokens=500), content=[SimpleNamespace(type='text', text=json.dumps(self.antwort))])
+        return SimpleNamespace(stop_reason=self.stop, usage=SimpleNamespace(input_tokens=5000, output_tokens=500), 
+                               content=[*([SimpleNamespace(type='thinking', thinking='')] if self.denkt[min(len(self.aufrufe), len(self.denkt)) - 1] else []), SimpleNamespace(type='text', text=json.dumps(self.antwort))])
 
 
 def geprueft(neuigkeiten=(), ideen=(), neue=(), trends=()):
@@ -161,6 +162,13 @@ class Einzelentscheidung(unittest.TestCase):
         cl = Client({})
         K.fragen(cl, 'x')
         self.assertEqual((cl.aufrufe[0]['thinking'], cl.aufrufe[0]['output_config']['effort']), ({'type': 'adaptive'}, 'low'))
+
+    def test_ohne_denken_genau_einmal_neu_fragen(self):
+        for denkt, stop, darf, anfragen, gedacht in (((True,), 'end_turn', True, 1, True), ((False, True), 'end_turn', True, 2, True), ((False, False), 'end_turn', True, 2, False),
+                                                     ((False, True), 'end_turn', False, 1, False), ((False, True), 'max_tokens', True, 1, False)):
+            cl = Client({}, stop=stop, denkt=denkt)
+            a, alle = K.fragen_mit_denken(cl, 'x', lambda _: darf)
+            self.assertEqual((len(cl.aufrufe), len(alle), K.hat_gedacht(a)), (anfragen, anfragen, gedacht))
 
     def test_pruefungen_gelten_auch_hier(self):
         n, _, v = self.lauf([urteil('h3', satz='Das Angebot liegt bei 77 Dollar.'), urteil('h2', satz='')])[2]

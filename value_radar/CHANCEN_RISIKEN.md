@@ -139,7 +139,10 @@ Geprüft und verworfen: „Trend nennt nur eine Firma“ als Code-Regel. Die Nam
 | Probelauf | 26.12. | 30.12. |
 |---|---|---|
 | 1 (30.12., 0,037 $) | Ziel erreicht: 17 von 17 Pflicht-Meldungen, 0 falsche, 10 von 10 Richtungen (beide Läufe) | verfehlt: 6 von 6 Pflicht-Meldungen, 6 von 6 Richtungen, aber 3 falsche (Pfizer-Werk, Surgery Partners, Rocket Lab) und Costco als Trend |
-| 2 | steht aus | steht aus |
+| 2 (30.12., 0,030 $) | Lauf 1 verfehlt: 11 von 17 Pflicht-Meldungen; Lauf 2 erreicht: 17 von 17, 10 von 10 Richtungen; 0 falsche | Ziel erreicht: 6 von 6 Pflicht-Meldungen, 6 von 6 Richtungen, 1 falsche (Rocket Lab, erlaubt ist 1), kein falscher Trend (beide Läufe) |
+| 3 | steht aus | steht aus |
+
+Zum verfehlten Lauf: Die Antwort hatte 2.634 Tokens, die sieben übrigen 9.894 bis 14.168. Das Modell hat vermutlich ohne Nachdenken geantwortet; bei `adaptive` entscheidet es das selbst. Kommt eine Antwort ohne Denken, wird jetzt genau einmal neu gefragt, sofern das Monatsbudget reicht. Beide Anfragen werden gebucht (`lauf.anfragen`, `lauf.mitDenken`). Fehlt das Denken auch beim zweiten Mal, gilt die Antwort trotzdem und ist erkennbar.
 
 Vor dem zweiten Lauf nimmt die Eingabe vom 30.12. 7 Schlagzeilen heraus, die der Code jetzt vorher aussortiert (darunter Surgery Partners). Grenze des Listenfilters: „Lululemon Is Exiting Footwear. These 2 Shoe Stocks …“ enthält ein echtes Ereignis und fällt mit weg.
 

@@ -17,9 +17,10 @@ import trends as nt  # noqa: E402  Archiv, Routine-Filter und Namenskern: eine Q
 
 METHOD = 'chancen_risiken_v1'
 KI_METHOD = 'chancen_risiken_ki_v1'
-KI_REGELN = 3   # 26.12.2026: Einzelentscheidung je Ereignis-Schlagzeile (vorher 2, 25.12.: Themenprüfung, Meldungen ohne Idee, eigene Trendliste). Einträge älterer Regeln zählen nicht mehr.
+KI_REGELN = 4   # 30.12.2026: Ereignisse ohne Richtung, schon Gemeldetes, mehrere Ereignisse je Firma (P70). Vorher 3, 26.12.2026: Einzelentscheidung je Ereignis-Schlagzeile (vorher 2, 25.12.: Themenprüfung, Meldungen ohne Idee, eigene Trendliste). Einträge älterer Regeln zählen nicht mehr.
 IDEEN = Path(__file__).with_name('ideen.json')
 MAX_NEUIGKEITEN, MAX_KI_IDEEN = 2, 2   # je Idee und je Titel
+MAX_OHNE_IDEE = 3          # Meldungen zur Firma, zu denen keine Idee passt (seit 30.12.2026; vorher 2, je Seite nur die neueste)
 KI_MAX_ALTER_STUNDEN = 72
 BEZUG_MAX = 220            # Zeichen für „Warum gerade hier“
 FENSTER_TAGE = 30          # Schlagzeilen der letzten 30 Tage
@@ -35,7 +36,7 @@ GROSS_RE = re.compile(r'(?<![\w\\])(' + '|'.join(GROSS) + r')(?!\w)')
 
 # Kauftipps, Aktienvergleiche und reine Kursmeldungen sagen nichts über das Thema und wären ein verstecktes Signal.
 TIPP = re.compile(r"\b(?:contrasting\b|stocks? to (?:buy|sell|watch|own|avoid)|should (?:you|investors|i) (?:buy|sell)|(?:better|best|top|smarter)\b.{0,30}\b(?:buy|stocks?|pick)|a (?:strong )?(?:buy|sell)\b|buy,? sell,? or hold|"
-                  r"(?:over|under)valued|price target|time to (?:buy|sell)|if you(?:'d|’d)? invest|worth buying|millionaire|\d+ (?:reasons|stocks|things)|"
+                  r"(?:over|under)valued|price target|time to (?:buy|sell)|if you(?:'d|’d)? invest|worth buying|millionaire|\d+ (?:reasons|stocks|things)|(?<![\d.,$])\b\d{1,2} (?:(?!days?|weeks?|months?|years?|million|billion)[\w&-]+ ){1,3}stocks\b|"
                   r"shares? (?:edges?|gap|trading|cross|pass)|(?:edges?|moves?|ticks?) (?:higher|lower|up|down)|seasonal returns|gf value|fair value|here's (?:what|how|why)|\$[\d,]+ (?:invested|investment))"
                   r"|\b(?:buy|sell|hold|neutral|overweight|underweight|outperform)\W{1,2}?(?:rating|points?)\b|\b(?:up|down)grade[sd]?\b|\b(?:cuts?|raises?|lowers?|maintains?) (?:price )?target|\btranscript\b"
                   r"|\bvaluations?\b|\bmispric|\bdeep value\b|\bprice i'd pay\b|[-:–]\s*(?:strong )?(?:buy|sell|hold)\s*$|\btime to invest\b"
@@ -211,7 +212,7 @@ def baue(roh, universum, zeilen, archiv_stand, jetzt, ki=None):
             zahl['neueIdeen'] += 1
         zahl['mitIdeen'] += 1
         zahl['mitBezug'] += 'bezug' in q
-        eigene = neu[k, None][:MAX_NEUIGKEITEN]   # Meldung zur Firma, zu der keine Idee passt
+        eigene = neu[k, None][:MAX_OHNE_IDEE]   # Meldung zur Firma, zu der keine Idee passt
         zahl['mitNeuigkeit'] += bool(eigene) or any(i['neu'] for i in ideen)
         zahl['mitNachrichten'] += any(i['nachrichten'] for i in ideen)
         titel[k] = {'identity': ident, **({'bezug': q['bezug']} if 'bezug' in q else {}), **({'neu': eigene} if eigene else {}), 'ideen': ideen}

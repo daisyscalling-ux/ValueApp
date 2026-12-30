@@ -114,6 +114,25 @@ Ohne Denken hielt die KI die Übernahme von Imperial Brands bei allen drei Firme
 
 **Bleibende Schwächen:** Chance oder Risiko schwankt bei Käufern und Stellenabbau (Altria einmal Chance, einmal Risiko; Oracle ebenso). Eine Meldung zu Altria landete bei der Idee „illegale Vapes“. Die Kennzeichnung „nicht geprüft“ bleibt deshalb. Der Probelauf nutzt nur einen Tag; dieselben Schlagzeilen dienten zum Nachschärfen, ein unabhängiger Test sind erst die nächsten Tagesläufe.
 
+**Nachschärfung (`ereignis_neutral_v1`, Regeln 4, 30.12.2026, P70):** Gesammelt über fünf Tagesläufe (26. bis 30.12.), danach einmal geändert. Alle 58 Einträge und 5 KI-Ideen vom 30.12. gelesen.
+
+| Befund | Korrektur |
+|---|---|
+| Richtung ohne Beleg: Oracles Stellenabbau als Chance; Käufer mal Chance (Altria, Ares, Prysmian), mal Risiko (UnitedHealth, Palo Alto) | Neue Art „neutral“: Käufer, Teilverkauf und Stellenabbau ohne Richtung. Beim Stellenabbau setzt es der Code (`STELLEN`), sonst die KI. Ein Angebot für die Firma selbst bleibt Chance |
+| Falsch übersetzt: Netflix habe „die Weltmeisterschaft gewonnen“ (gemeint sind Übertragungsrechte), sichtbar bei 16 Titeln | Regel im Prompt; eine einzelne Firma ist kein Trend |
+| Trends aus einer Aktienliste („3 Defense Stocks for 2027“) oder einer Analystenmeinung | Listen filtert der Code (`TIPP`), auch bei den Schlagzeilen je Idee; der Rest steht im Prompt |
+| Verdrängt: 74 Meldungen erzeugt, 58 blieben, weil je Firma und Seite nur die neueste ohne Idee zählte (z. B. Aktionärsklage gegen Amazon durch das Kartellverfahren) | Ohne Idee bis zu 3 verschiedene Ereignisse je Firma. Dasselbe Ereignis (`GLEICH_AB`: mindestens die Hälfte der Wörter gleich) zählt einmal |
+| Wiederholt: Hack bei Coinbase an zwei Tagen | Die KI sieht im Block `<gemeldet>`, was schon gemeldet ist, und antwortet „bekannt“ |
+| Erfundene Begründung: „Nachfrage bleibt laut Ideenthema beliebt“ | Verweise auf die Ideenliste verwirft der Code |
+| Neue Ideen nur beim Käufer (Imperial Brands stand nur bei Altria) | Käufer und Ziel zählen, wenn eine Überschrift sie nennt |
+| Nebensachen (Klage eines Leibwächters, kleiner Lizenzvertrag) | Beispiele im Prompt |
+
+Geprüft und verworfen: „Trend nennt nur eine Firma“ als Code-Regel. Die Namenserkennung hält „US“ für T-Mobile US und „Dow“ für Dow Inc.
+
+**Verzerrung:** „neutral“ nimmt Käufern einen Pluspunkt, den die Überschrift nicht belegt. Firmen mit vielen Meldungen zeigen jetzt bis zu 3 statt 2 Einträge; das trifft vor allem große US-Werte. `scoreContribution` bleibt 0. Schwellen gesetzt, nicht kalibriert. Mit Regeln 4 gelten ältere Einträge nicht mehr: Bis zum nächsten KI-Lauf (täglich 8 Uhr UTC) zeigt die Karte keine Neuigkeiten.
+
+**Probelauf:** zusätzlich `probelauf_20261230.json` (42 Ereignisse, 6 Pflicht-Meldungen, 3 unerwünschte Trends). Ziel je Lauf: 80 % der Pflicht-Meldungen, höchstens 1 falsche, 80 % der festgelegten Richtungen, kein unerwünschter Trend. Die Beispiele kommen aus denselben Tagen wie die Befunde; ein unabhängiger Test sind erst die nächsten Tagesläufe. **Ergebnis: steht aus.**
+
 **Grenzen:** 234 der 300 Schlagzeilen betrafen Titel an NYSE und NASDAQ, 12 Tokio; kleine und nicht englischsprachige Firmen bekommen seltener Neuigkeiten. Die KI liest nur Überschriften, keine Artikel. Die Prüfung sichert Herkunft und Zahlen, nicht die richtige Deutung. Bekannte Firmen wirken dadurch nicht besser oder schlechter bewertet, weil nichts in den Score fließt.
 
 ## Messung (Datenkopie von main, 24.12.2026)

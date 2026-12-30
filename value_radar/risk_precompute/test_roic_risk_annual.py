@@ -146,7 +146,7 @@ class Tests(unittest.TestCase):
 
  def test_values_and_provenance(self):
   a=normalize(ROW,payloads(),NOW)
-  self.assertEqual(a['fields'],{'total_assets':100,'cash':20,'equity':40,'net_income':8,'operating_cashflow':10,'total_debt':30,'capex':3})
+  self.assertEqual(a['fields'],{'total_assets':100,'cash':20,'equity':40,'net_income':8,'operating_cashflow':10,'revenue':None,'total_debt':30,'capex':3})
   self.assertEqual(a['field_sources']['total_debt']['components']['bs_st_borrow'],0)
   for s in a['field_sources'].values():self.assertEqual((s['end'],s['currency']),('2026-06-30','USD'))
  def test_debt_requires_both_and_no_inferred_zero(self):
@@ -224,4 +224,35 @@ class Tests(unittest.TestCase):
  def test_budget_no_requests(self):
   s=run({'kandidaten':[ROW]},coverage(),{},lambda *a:self.fail('budget'),NOW,budget=0)
   self.assertEqual(s['report']['budget_reached'],1)
+ # P108, 30.12.2026: Der Umsatz fehlte bei allen Titeln, der FCF-Ersatz des Cashflow-Puffers blieb leer (Reddit).
+ def test_revenue_with_provenance(self):
+  p=payloads();p['income']['data'][0]['is_sales_revenue_turnover']=50;a=normalize(ROW,p,NOW)
+  self.assertEqual(a['fields']['revenue'],50)
+  self.assertEqual((a['field_sources']['revenue']['provider_field'],a['field_sources']['revenue']['end'],a['field_sources']['revenue']['currency']),('is_sales_revenue_turnover','2026-06-30','USD'))
+ def test_revenue_open_when_missing_or_other_period_or_currency(self):
+  self.assertIsNone(normalize(ROW,payloads(),NOW)['fields']['revenue'])
+  for k,v in (('period_end_date','2025-06-30'),('currency','EUR')):
+   p=payloads();p['income']['data'][0].update({'is_sales_revenue_turnover':50,k:v});a=normalize(ROW,p,NOW)
+   self.assertIsNone(a['fields']['revenue'],k);self.assertNotIn('revenue',a['field_sources'])
+ def test_revenue_is_held_back_for_finance_and_real_estate(self):
+  p=payloads();p['income']['data'][0]['is_sales_revenue_turnover']=50
+  for x in ({'sector':'Finance','industry':'Real estate investment trusts'},{'sector':'Commercial services','industry':'Financial publishing/Services'}):
+   a=normalize({**ROW,**x},p,NOW);self.assertIsNone(a['fields']['revenue']);self.assertIn('P108',a['revenueHeld'])
+  a=normalize({**ROW,'sector':'Technology services','industry':'Internet software/Services'},p,NOW)
+  self.assertEqual(a['fields']['revenue'],50);self.assertNotIn('revenueHeld',a)
+ def test_finance_pattern_matches_the_app(self):
+  import pathlib,re as r
+  app=(pathlib.Path(__file__).parent/'src/lib/risk-score.ts').read_text()
+  from roic_risk_annual import FINANCE
+  self.assertEqual(r.search(r'const financial=/(.+?)/i',app).group(1),FINANCE.pattern)
+ def test_period_with_revenue_only_counts_as_empty(self):
+  p=payloads();neu={'symbol':ROW['listing_symbol'],'period_type':'annual','period_end_date':'2026-09-30','currency':'USD','fx_applied':False}
+  p['balance']['data'].insert(0,dict(neu));p['income']['data'].insert(0,{**neu,'is_sales_revenue_turnover':50})
+  a=normalize(ROW,p,NOW);self.assertEqual(a['end'],'2026-06-30');self.assertEqual(a['skippedEmptyPeriods'],['2026-09-30'])
+ def test_records_of_the_old_parser_get_revenue_without_network(self):
+  p=payloads();p['income']['data'][0]['is_sales_revenue_turnover']=50
+  s=run({'kandidaten':[ROW]},coverage(),{},lambda sym,e,t:p[{'balance-sheet':'balance','cash-flow':'cashflow','income-statement':'income'}[e]],NOW)
+  r=s['stocks'][ROW['listing_symbol']];r['parserVersion']='annual-risk-parser-v2';del r['annual']['fields']['revenue']
+  s=run({'kandidaten':[ROW]},coverage(),s,lambda *a:self.fail('kein Abruf'),NOW)
+  self.assertEqual(s['stocks'][ROW['listing_symbol']]['annual']['fields']['revenue'],50)
 if __name__=='__main__':unittest.main()

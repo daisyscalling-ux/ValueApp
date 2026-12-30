@@ -1,4 +1,4 @@
-import {latestRows,period,annualUnitsPerListingUnit,UMBAU_METHODE} from './valuation-data';
+import {latestRows,period,annualUnitsPerListingUnit,UMBAU_METHODE,SPLIT_MARKT_METHODE} from './valuation-data';
 import {jahrestauschBeleg,TAUSCH_FELDER} from './jahrestausch';
 type Row=Record<string,any>;
 const DAY=86400000;
@@ -366,6 +366,22 @@ export function substanzwertBericht(s:Row|null|undefined,waehrung:unknown,now=Da
  if(k===null)return offen('Währung abweichend');
  return {methode:SUBSTANZWERT_METHODE,je_aktie:nav/n*k,marktwert_je_aktie:mw/n*k,schulden_je_aktie:ns/n*k,stichtag:b.stichtag,quelle:b.source_url,geprueft:b.reviewed_on,grund:String(b.grund??'')};
 }
+/** Marktdaten rund um einen Split (split_markt_v1, seit 30.12.2026, P102, Entscheidung des Nutzers): Yahoo stellt Kurs, Aktienzahl
+ *  und Analystenziel nicht gleichzeitig um. Hitachi Construction stand am Splittag mit neuem Kurs und alter Aktienzahl da, der Fair
+ *  Value war rund dreimal zu hoch. Die Pipeline liefert den letzten Stand vor dem Split; die App rechnet selbst nach, welche Werte
+ *  umgestellt sind (Verhältnis näher am Splitfaktor als an 1). Sind sie gemischt, bleibt der Fair Value offen, höchstens 30 Tage. */
+export const SPLIT_MARKT_TAGE=30,SPLIT_MARKT_MIN=1.5,SPLIT_MARKT_MAX=50;
+export function splitMarkt(s:Row|null|undefined,now=Date.now()):{methode:string;faktor:number;datum:string;alt:string[];neu:string[]}|null{
+ const b=s?.split_markt,m=s?.market,v=b?.vorher,pos=(x:unknown):x is number=>finite(x)&&x>0;
+ if(!b||typeof b!=='object'||b.method!==SPLIT_MARKT_METHODE||b.abgeschlossen||!m||b.currency!==m.currency||!age(b.seit,now,(SPLIT_MARKT_TAGE+1)*DAY))return null;
+ const F=b.faktor;if(!pos(F)||!pos(v?.price)||!pos(v?.shares_out)||!pos(m.fields?.price)||!pos(m.fields?.shares_out)||!Number.isFinite(Date.parse(String(b.split_datum??''))))return null;
+ const g=Math.max(F,1/F);if(g<SPLIT_MARKT_MIN||g>SPLIT_MARKT_MAX||Math.abs(g*2-Math.round(g*2))>1e-6*g)return null;
+ const um=(k:string,f:number)=>{const x=Math.log(m.fields[k]/v[k]);return Math.abs(x-Math.log(f))<Math.abs(x);};
+ const neu:string[]=[],alt:string[]=[];
+ (um('price',1/F)?neu:alt).push('Kurs');(um('shares_out',F)?neu:alt).push('Aktienzahl');
+ if(pos(m.fields.target_mean)&&pos(v.target_mean))(um('target_mean',1/F)?neu:alt).push('Analystenziel');
+ return neu.length&&alt.length?{methode:SPLIT_MARKT_METHODE,faktor:F,datum:String(b.split_datum).slice(0,10),alt,neu}:null;
+}
 /** Umbau nach dem Jahresabschluss (umbau_nach_abschluss_v1, seit 27.12.2026, P81, Entscheidung des Nutzers: 15 Prozentpunkte):
  *  Nach einem großen Kauf oder Verkauf zeigen Gewinn und EBITDA des Abschlusses noch die alte Firma, Schulden und Prognosen schon
  *  die neue (Charter nach Cox: Fair Value 387 bei Kurs 184). Der Fair Value bleibt offen, wenn beides zutrifft:
@@ -458,6 +474,7 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  const substanz=substanzwertBericht(s,f.currency,now,f.isin);if(substanz)f.substanzwert=substanz;else delete f.substanzwert;
  // Ebenfalls vor der Altersprüfung: Eine eingereichte SEC-Meldung veraltet nicht, der Konsens hat ein eigenes Höchstalter.
  const umbau=umbauNachAbschluss(s,f.isin,f.revenue_growth,now);if(umbau)f.umbau=umbau;else delete f.umbau;
+ const split=splitMarkt(s,now);if(split)f.split_markt=split;else delete f.split_markt;
  if(!age(s.retrieved_at,now,7*DAY)){f.supplement_status='Ersatzdaten veraltet oder ungültig datiert';return;}
  f.supplement_status=[raw.supplement_status,...(s.issues??[])].filter(Boolean).join(' · ')||'Datierte Ersatzquelle verfügbar';
  // split_eps_offen_v1: offenes EPS der Split-Prüfung auch gegen Anbieterwerte, bevor ein Jahresblock übernommen wird.

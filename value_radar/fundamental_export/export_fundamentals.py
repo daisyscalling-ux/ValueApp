@@ -10,6 +10,7 @@ from eps_zweitquelle import edinet_einsetzen,roic_einsetzen,roic_zeilen,gewinn_e
 import schulden as SCHULDEN
 import eps_pruefung as EPS_PRUEFUNG
 import split_basis as SPLIT_BASIS
+import split_markt as SPLIT_MARKT
 import eps_zweitquelle as EPS_ZWEIT
 import yahoo_diagnose as YAHOO_DIAGNOSE
 import yahoo_bestaetigung as YAHOO_BESTAETIGUNG
@@ -1418,6 +1419,8 @@ def main():
     data['marktreaktion']=index_einrechnen(data['marktreaktion'],eintrag,lgrund,schl or {})
    # Never overwrite a newer retained annual block with an older/missing one.
    data=preserve_annual(data,old)
+   # Kurs, Aktienzahl und Analystenziel rund um einen Split (split_markt_v1, seit 30.12.2026, P102); die App sperrt bei gemischtem Stand.
+   data=SPLIT_MARKT.pruefen(data,old,stamp()[:10])
    # Eigenkapital der Stammaktionäre (stammkapital_v1, seit 28.12.2026, P82): auch für den behaltenen Abschluss.
    data=STAMMKAPITAL.einsetzen(data,old,row.get('playbook'))
    data=basis_nachtragen(data,row)   # Aktienbasis auch fuer den behaltenen Abschluss (P57, 23.12.2026)

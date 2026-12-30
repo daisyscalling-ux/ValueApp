@@ -164,6 +164,14 @@ export function neueAktien(f: Row): string|null {
   const mio = (v: number) => (v/1e6).toLocaleString('de-DE',{maximumFractionDigits:v<1e8?1:0});
   return `Neue Aktien seit dem Jahresabschluss ${a.end.split('-').reverse().join('.')}: ${mio(basis)} Mio. ${positive(a.stichtag)?'am Stichtag':'im Jahresschnitt'}, heute ${mio(heute)} Mio. (Fusion oder Kapitalerhöhung). Fair Value offen, bis ein Abschluss mit der neuen Aktienzahl vorliegt.`;
 }
+/** Grund, wenn Kurs, Aktienzahl und Analystenziel nach einem Split noch gemischt sind (Regel: splitMarkt, fundamental-supplement.ts). */
+export const SPLIT_MARKT_METHODE='split_markt_v1';
+export function splitMarktText(u:unknown):string|null{
+ const x=u as Row|null|undefined;
+ if(!x||x.methode!==SPLIT_MARKT_METHODE||!positive(x.faktor)||!Array.isArray(x.alt)||!Array.isArray(x.neu)||!x.alt.length||!x.neu.length)return null;
+ const z=(v:number)=>v.toLocaleString('de-DE',{maximumFractionDigits:1}),v=x.faktor>=1?`${z(x.faktor)}:1`:`1:${z(1/x.faktor)}`;
+ return `Aktiensplit ${v} um den ${String(x.datum).split('-').reverse().join('.')}: ${x.neu.join(' und ')} schon umgestellt, ${x.alt.join(' und ')} noch nicht. Fair Value offen, bis alle Angaben der Quelle zusammenpassen.`;
+}
 /** Grund, wenn ein Umbau nach dem Jahresabschluss den Fair Value offen lässt (Regel: umbauNachAbschluss, fundamental-supplement.ts). */
 export const UMBAU_METHODE='umbau_nach_abschluss_v1';
 export function umbauText(u:unknown):string|null{
@@ -253,6 +261,8 @@ export function valuationDataCheck(f: Row, raw?: Row) {
   const neu = neueAktien(f); if (neu) issues.push(neu);
   // Großer Kauf oder Verkauf nach dem Stichtag (umbau_nach_abschluss_v1, seit 27.12.2026, P81).
   const umbau = umbauText(f.umbau); if (umbau) issues.push(umbau);
+  // Marktdaten nach einem Split noch gemischt (split_markt_v1, seit 30.12.2026, P102).
+  const split = splitMarktText(f.split_markt); if (split) issues.push(split);
   if (f.share_count_basis==='alle_gattungen'&&f.share_count_note) warnings.push(f.share_count_note+'.');
   if (positive(f.price) && positive(f.shares_out)) {
     const own = f.price*f.shares_out, prov = f.market_cap_provider, ann = f.annual_shares;

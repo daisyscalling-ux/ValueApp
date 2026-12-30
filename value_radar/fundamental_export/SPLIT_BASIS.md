@@ -209,5 +209,39 @@ nur Gewinn je Aktie (90 → 91), weil falsche Werte offen werden.
 **Verzerrung und Grenzen**
 - Ein KBV auf alter Aktienbasis lässt einen Titel nach dem Split um den Faktor zu billig aussehen. Die Nachprüfung nimmt das weg.
 - Am Splittag selbst bleibt die Aktienbasis falsch, bis Yahoo die neue Aktienzahl liefert. Hitachi stand am 29.12. deshalb mit
-  einem Fair Value von 5.186 ¥ bei einem Kurs von 1.767 ¥ im Universum (heute 1.733 ¥). Das löst diese Änderung nicht.
+  einem Fair Value von 5.186 ¥ bei einem Kurs von 1.767 ¥ im Universum (heute 1.733 ¥). Das löst diese Änderung nicht. Behoben mit `split_markt_v1`, siehe unten.
 - Jahre der Reihe ohne Gewinn je Aktie werden weiter nicht umgerechnet; die App lässt sie jetzt offen.
+
+## Fair Value rund um den Splittag (`split_markt_v1`, 30.12.2026, P102)
+
+**Befund:** Yahoo stellt Kurs, Aktienzahl und Analystenziel nicht gleichzeitig um. Gemessen am Datenverlauf:
+
+| Titel | Split | Verlauf |
+|---|---|---|
+| Hitachi Construction | 3:1 am 29.12. | 29.12., 00:27 UTC: Kurs neu (1.759 ¥), Aktienzahl (206,8 Mio.) und Ziel (5.970 ¥) alt; um 16:01 UTC alles neu |
+| Hermès-ADR (nicht im Universum) | 5:1 am 14.12. | Kurs neu ab 13.12., Ziel ab 14.12., Aktienzahl erst am 15.12.; der Split fehlte am 13.12. in der Liste und ab 15.12. wieder |
+| SanDisk, Keyence | 8:1 und 5:1 im November | alles gleichzeitig |
+
+Hitachi stand am 29.12. mit einem Fair Value von 5.186 ¥ bei einem Kurs von 1.767 ¥ im Universum.
+
+**Entscheidung des Nutzers (30.12.2026):** Der Fair Value bleibt offen, bis Kurs und Aktienzahl zusammenpassen.
+
+**Regel** (`split_markt.py`, Prüfung in der App: `splitMarkt`):
+- Die Pipeline speichert den letzten Stand vor dem Split (`split_markt.vorher`). Einen Split erkennt sie an der Splitliste oder daran, dass Yahoo den Kurs zur selben Kurszeit um einen Splitfaktor umrechnet.
+- Es zählen nur Splitfaktoren: Vielfache von 0,5 zwischen 1,5 und 50, auch als Zusammenlegung. Abspaltungen und Gratisaktien zählen nicht; Faktor 100 wäre ein Wechsel zwischen Pfund und Pence.
+- Ein Wert gilt als umgestellt, wenn sein Verhältnis zum Vorstand näher am Faktor liegt als an 1. Das Analystenziel zählt mit, weil es in den Fair Value eingeht.
+- Die App rechnet das selbst nach. Sind die Werte gemischt, ist der Fair Value offen, mit Grund und Urteil „Daten prüfen“.
+- Sind alle umgestellt, trägt der Block `abgeschlossen`. Nach 30 Tagen endet die Regel in jedem Fall.
+
+**Messung:** 10 Tagesvergleiche (20. bis 30.12.) mit je 1.259 bis 1.342 Titeln: ein Treffer (Hitachi am 29.12.), kein Fehlalarm. Mit den Eingaben vom 29.12. ändert sich genau Hitachi (5.186 ¥ → offen, „meiden“ → „Daten prüfen“), mit denen vom 30.12. kein Fair Value, keine Note und kein Urteil.
+
+**Kennung:** Sie bleibt `bewertung_19_01_2027`, weil am aktuellen Stand kein Fair Value betroffen ist. Eine neue Kennung würde die Reihe im Vorwärtstest für alle Titel neu beginnen.
+
+**Verzerrung und Grenzen**
+- Ein neuer Kurs mit alter Aktienzahl lässt einen Titel nach einem Split um den Faktor zu billig aussehen, nach einer Zusammenlegung zu teuer. Die Regel nimmt beides weg und gibt keinem Titel einen Vorteil.
+- Ein Kursrutsch von über 18 % (Faktor 1,5) bis 29 % (Faktor 2) in den Tagen der Umstellung kann die Zuordnung verfälschen.
+- Fehlt der Split in der Liste und ändert sich zugleich die Kurszeit, erkennt die Regel ihn nicht.
+- Das 52-Wochen-Hoch kann länger alt bleiben (Hermès-ADR mindestens 4 Tage). Es sperrt nicht, das Momentum kann in dieser Zeit falsch sein.
+- Die Schwellen sind gesetzt, nicht kalibriert; es gab nur vier Splits zum Nachprüfen.
+
+**Tests:** `test_split_markt.py` (7), App `tests/split-markt.test.mjs` (4).

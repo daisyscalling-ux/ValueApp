@@ -1,6 +1,6 @@
 # Aktienbasis nach Splits (`split_basis_v1`)
 
-Stand: 14.12.2026. Code: `split_basis.py`. Tests: `test_split_basis.py` (28 Fälle, im Workflow `fundamentals-daily.yml`).
+Stand: 30.12.2026. Code: `split_basis.py`. Tests: `test_split_basis.py` (31 Fälle, im Workflow `fundamentals-daily.yml`).
 
 ## Befund
 
@@ -176,3 +176,38 @@ Ergänzungsdateien, danach derselbe App-Rechenweg wie main. Geändert sind nur d
 ## Reihe je Aktie nach Abspaltungen (P100, 29.12.2026)
 
 Jahre mit belegtem Abspaltungsfaktor (`abspaltung`, `abspaltung_yahoo_v1`) überspringt `reihe()`: Der Faktor steht am Jahr, die Rohwerte bleiben, die App rechnet um. Sonst würde doppelt umgerechnet. Regel und Messung: `BEWERTUNG_RECHENWEG.md`.
+
+## Nachprüfung nach dem Splittag (30.12.2026)
+
+**Befund (nächtliche Datenprüfung):** Am Splittag liefert Yahoo den bereinigten Kurs, aber noch die alte Aktienzahl. Dann gilt
+q ≈ 1, und die Regel vermerkte „bereits bereinigt“. Weil ein geprüfter Abschluss nicht erneut geprüft wird, blieb der
+Fehler bis zum nächsten Jahresabschluss stehen. Ursache ist eigener Code. Von 32 Abschlüssen mit diesem Vermerk sind 2 falsch:
+
+| Titel | Split | Aktien beim Befund | Aktien heute |
+|---|---|---:|---:|
+| Hitachi Construction (TSE:6305) | 3:1 am 29.12.2026 | 206,8 Mio. | 620,3 Mio. |
+| Hermès-ADR (OTC:HESAY, nicht im Universum) | 5:1 am 14.12.2026 | 1.046 Mio. | 5.218 Mio. |
+
+**Regel:** Springt die heutige Aktienzahl gegenüber der beim Befund gespeicherten um den Splitfaktor (± 25 % wie bisher), wird
+einmal neu geprüft. Geändert wird nur mit demselben Beleg wie sonst (Aktienzahl und Gewinn ÷ Aktienzahl), sonst bleibt der
+alte Befund. Fehlt der Split inzwischen in der Quelle (HESAY), gilt der gespeicherte. Kennzeichnung: `split_basis.nachpruefung`.
+Schwellen und kleine Faktoren sind unverändert.
+
+**Probelauf** (Kopie von main, 30.12., Eingaben des Precompute 52618042799): genau diese 2 Dateien ändern sich.
+
+| Kennzahl | vorher | nachher |
+|---|---|---|
+| Hitachi, KBV GJ 2026 in der Tabelle | 0,42 (falsch) | 1,25 |
+| Hitachi, KBV GJ 2023 bis 2025 | 0,33 / 0,42 / 0,35 (falsch) | offen mit Grund |
+| Hitachi, Gewinn je Aktie „Heute“ | 401,46 ¥ (falsch) | offen |
+| Hitachi, Gewinn je Aktie und KGV GJ 2026 | offen | 114,69 ¥ und 15,3 |
+| HESAY, Gewinn je Aktie des Abschlusses | 4,307 € | 0,861 € |
+
+Fair Value, Noten und Urteile: 0 von 1.342 Titeln anders. Die Zählung der Tabellenlücken steigt bei KBV (133 → 134) und „Heute“
+nur Gewinn je Aktie (90 → 91), weil falsche Werte offen werden.
+
+**Verzerrung und Grenzen**
+- Ein KBV auf alter Aktienbasis lässt einen Titel nach dem Split um den Faktor zu billig aussehen. Die Nachprüfung nimmt das weg.
+- Am Splittag selbst bleibt die Aktienbasis falsch, bis Yahoo die neue Aktienzahl liefert. Hitachi stand am 29.12. deshalb mit
+  einem Fair Value von 5.186 ¥ bei einem Kurs von 1.767 ¥ im Universum (heute 1.733 ¥). Das löst diese Änderung nicht.
+- Jahre der Reihe ohne Gewinn je Aktie werden weiter nicht umgerechnet; die App lässt sie jetzt offen.

@@ -32,6 +32,10 @@ Bei Abspaltungen enthält das EPS des Abschlusses noch das abgespaltene Geschäf
     unterscheiden.
   - Faktoren mit |ln F| ≤ ln(KLEIN_TOLERANZ) bleiben unberücksichtigt (unter der Messgenauigkeit der Aktienzahl).
   - Die Reihe je Aktie bleibt bei kleinen Faktoren unverändert (Grenze, siehe SPLIT_BASIS.md).
+Nachprüfung (seit 30.12.2026): Am Splittag bereinigt Yahoo den Kurs, liefert aber noch die alte Aktienzahl. Dann ist q ≈ 1
+und der Befund „bereits bereinigt“ falsch (Hitachi Construction 3:1, Hermès-ADR 5:1). Springt die heutige Aktienzahl
+danach um F, wird einmal neu geprüft; geändert wird nur mit demselben Beleg wie oben. Fehlt der Split inzwischen in der
+Quelle, gilt der beim ersten Befund gespeicherte.
 Verzerrung: Die Regel ändert nur Werte, deren Basis die Aktienzahl belegt. Unklare Fälle werden offen, nicht geschätzt.
 Ein unbereinigtes EPS lässt einen Titel nach einem Split um den Faktor F zu billig aussehen (KGV 1,2 statt 9,3 bei SanDisk);
 die Regel nimmt diesen Vorteil weg und gibt keinem Titel einen neuen.
@@ -118,14 +122,24 @@ def _aktien_heute(data):
     return m.get('shares_out') if _zahl(m.get('shares_out')) else None
 
 
+def _am_splittag_geprueft(alt, heute):
+    """Befund „bereits bereinigt“ mit einer Aktienzahl vor dem Split? Dann ist sie seitdem um den Faktor gesprungen."""
+    return (alt.get('method') == METHODE and alt.get('status') == 'bereits_bereinigt' and _zahl(heute)
+            and _zahl(alt.get('aktien_heute')) and alt['aktien_heute'] > 0
+            and _nahe(heute / alt['aktien_heute'], alt.get('faktor')))
+
+
 def _jahresabschluss(data, heute):
     a = data.get('annual')
     if not isinstance(a, dict) or not isinstance(a.get('fields'), dict) or not a.get('end'):
         return
     alt = a.get('split_basis')
+    splits, nachpruefung = data.get('splits'), False
     if isinstance(alt, dict) and alt.get('method') in (METHODE, KLEIN_METHODE) and alt.get('end') == a['end']:
-        return   # schon geprüft (idempotent); ein neuer Abschluss trägt keinen Vermerk
-    f, liste = faktor(data.get('splits'), a['end'])
+        if not _am_splittag_geprueft(alt, heute):
+            return   # schon geprüft (idempotent); ein neuer Abschluss trägt keinen Vermerk
+        splits, nachpruefung = splits or alt.get('splits'), True
+    f, liste = faktor(splits, a['end'])
     ist_klein = klein(f)
     if not (wesentlich(f) or ist_klein):
         return
@@ -135,6 +149,10 @@ def _jahresabschluss(data, heute):
     basis = {'method': KLEIN_METHODE if ist_klein else METHODE, 'end': a['end'], 'faktor': round(f, 6), 'splits': liste,
              'aktien_heute': heute, 'aktien_abschluss': ws,
              'verhaeltnis': round(heute / ws, 4) if _zahl(heute) and _zahl(ws) and ws > 0 else None}
+    if nachpruefung:
+        if b not in ('unbereinigt', 'nur_aktien'):
+            return   # kein Beleg: der bisherige Befund bleibt
+        basis['nachpruefung'] = {'status': alt['status'], 'aktien_heute': alt['aktien_heute']}
     if b == 'bereinigt':
         a['split_basis'] = {**basis, 'status': 'bereits_bereinigt'}
         return
@@ -218,7 +236,7 @@ def _reihe(data, heute):
 
 def jahresabschluss(data):
     """Jahres-EPS auf die Aktienbasis des heutigen Kurses, nur mit Beleg; vor der EPS-Prüfung aufrufen."""
-    if isinstance(data, dict) and data.get('splits'):
+    if isinstance(data, dict) and (data.get('splits') or isinstance((data.get('annual') or {}).get('split_basis'), dict)):
         _jahresabschluss(data, _aktien_heute(data))
     return data
 

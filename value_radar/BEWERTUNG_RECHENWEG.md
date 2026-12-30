@@ -4029,7 +4029,7 @@ Eine ungültige Angabe lässt Gewinn je Aktie, KGV und KBV des Jahres offen. Der
 **Verzerrung:** Vorher sahen Titel nach einer Abspaltung in früheren Jahren zu billig aus. Die Umrechnung nimmt diesen Vorteil weg.
 
 **Grenzen:**
-- Western Digital 2023 und 2024 bleiben ohne Beleg unverändert (KBV 0,78 und 1,78, mit Faktor 1,03 und 2,35).
+- Berichtigt am 30.12.: Western Digital 2023 und 2024 sind umgerechnet (KBV 1,03 und 2,35 statt 0,78 und 1,78). Der Probelauf hatte keinen Beleg; `fundamentals-daily` vom 29.12. fand ihn in der SEC-Meldung zu 2023. Insgesamt 46 Jahre bei 17 Titeln.
 - Nur US-Titel mit SEC-Abschluss in USD. Unklar bleiben Prosus 2023 und Galp 2023; bei 9 weiteren Titeln ist das EPS erkennbar schon umgerechnet.
 - Der umgerechnete Gewinn enthält noch das abgespaltene Geschäft, der Kurs vor der Abspaltung auch.
 - Nur Anzeige und Lynch-Prüfung. Kein Einfluss auf Fair Value, Scores und Urteile.

@@ -4037,3 +4037,42 @@ Eine ungültige Angabe lässt Gewinn je Aktie, KGV und KBV des Jahres offen. Der
 ## Eigenkapital aus der Yahoo-Jahresreihe (P103, 30.12.2026)
 
 Bei 25 US-Titeln nennt die SEC-Datenschnittstelle kein Eigenkapital; KBV, Eigenkapitalrendite und Buchwertmethode fehlten. Es kommt jetzt gekennzeichnet aus der Yahoo-Jahresreihe, wenn Jahresgewinn, Währung und Stichtag passen. CaixaBank bekommt so den Gewinn je Aktie. 5 Fair Values, 3 Urteile, 68 Gesamtnoten. Regeln, Zahlen und Grenzen: `fundamental_export/JAHRESREIHE_ERSATZ.md`.
+
+## Cash-Conversion aus Yahoo bei abweichenden Investitionen (capex_abgleich_v1, P95, 30.12.2026, Entscheidung des Nutzers)
+
+**Befund:** ROIC (`cf_cap_expenditures`) weicht bei 36 von 1.173 Titeln mit beiden Quellen in mindestens einem Jahr um mehr als 10 % des operativen Cashflows von Yahoo ab, 27-mal nach unten, 11-mal nach oben (2-mal beides).
+- **Zu niedrig:** ROIC nennt oft nur einen Restposten. NiSource 2025: ROIC 373, SEC 2.782 (nur Sachanlagen), Yahoo 3.156 Mio. $.
+- **Zu hoch:** einzelne Jahre genau verdoppelt (RWE, SSAB, Dassault Aviation). Der Wert steht so bei ROIC, kein Fehler im eigenen Code.
+- **Gegenprobe mit der SEC (10 Jahre):** 8-mal liegt Yahoo näher, 2-mal ROIC (Akamai, EchoStar). Die SEC-Zahl enthält aber nur Sachanlagen.
+
+| Punkt | Regel |
+|---|---|
+| Vergleich | gleiches Geschäftsjahr, gleiche Währung, Jahre der ROIC-Conversion |
+| Grenze | Abweichung über 10 % des operativen Cashflows von Yahoo (`CAPEX_ABWEICHUNG`), beide Richtungen |
+| Folge | die ganze Yahoo-Reihe zählt, keine Mischung (`yahoo_capex_abgleich`) |
+| Yahoo ohne drei Jahre | Conversion und gemeldeter freier Cashflow offen (`capex_konflikt`) |
+| Kennzeichnung | Jahr und beide Werte in `cash_conversion_source` |
+
+Die Pipeline speichert dafür die Investitionen je Jahr (`cashConversion.periods[].capex`). Ohne sie gilt die Regel nicht; sie wirkt erst, wenn `daily-risk` und danach der Precompute gelaufen sind.
+
+**Wirkung (Probelauf, Eingaben vom 30.12., 04:27 UTC, 1.342 Titel):** 29 Titel nutzen die Yahoo-Reihe, 9 Fair Values, 3 Urteile, keine Gesamtnote.
+
+| Titel | Fair Value | Urteil |
+|---|---|---|
+| AEP | 148,80 → 109,32 | beobachten → meiden |
+| Ralph Lauren | 389,24 → 341,71 | beobachten → meiden |
+| Insulet | 198,83 → 204,50 | kauf → beobachten |
+| CMS Energy | 69,38 → 56,51 | unverändert |
+| NiSource | 54,52 → 47,12 | unverändert |
+| NRG | 73,59 → 100,68 | unverändert |
+| Ryohin Keikaku | 3.949,85 → 4.303,93 | unverändert |
+| Akamai | 81,66 → 80,68 | unverändert |
+| Interpump | 27,07 → 28,07 | unverändert |
+
+**Verzerrung:** Zu niedrige Investitionen ließen vor allem Versorger zu gut aussehen. Bei NRG, Insulet und Interpump steigt der Fair Value, obwohl der DCF fällt (NRG 47,15 → 29,25 $): Der niedrigere DCF gilt eher als Ausreißer und zählt weniger (NRG Gewicht 0,37 → 0,03). Das ist die bekannte Grenze der Ausreißer-Gewichtung (P63), sie lässt diese drei Titel besser aussehen.
+
+**Grenzen:**
+- Die 10 % sind gesetzt, nicht kalibriert (bei 5 % 43 Titel, bei 20 % 29).
+- Yahoo reicht meist nur 4 statt 5 Jahre zurück.
+- Titel ohne gemeinsames Jahr in gleicher Währung bleiben ungeprüft.
+- Der Risikoscore rechnet seinen freien Cashflow je Bilanzsumme weiter mit den ROIC-Investitionen (nicht geändert).

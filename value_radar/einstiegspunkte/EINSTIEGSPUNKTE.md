@@ -105,6 +105,7 @@ Entscheidung des Nutzers: keine Karte in der App und kein Lauf über alle Titel,
 |---|---|
 | `index.html` | Suche, Auswertung in zwei Schritten, gespeicherte Ergebnisse, eigenes Protokoll |
 | `pruefung.js` | Prüfregeln aus `einstiegspunkte.py` für den Browser |
+| `aktualisieren.py` | lädt neue Protokolle nach |
 | `zusatz.js` | Nachprüfen und Fragen |
 | `vergleich.py` | prüft, dass beide Fassungen dasselbe liefern (läuft in `test_einstiegspunkte.py` mit) |
 | `bauen.py` | erzeugt Titelliste, Anweisungen und Protokollpakete |
@@ -134,6 +135,12 @@ Beide stehen in `artefakt/zusatz.js` (nur Browser), Tests in `zusatz.test.mjs`.
 - **Verlauf:** Neue Punkte zu einer anderen Konferenz überschreiben die alten nicht; diese stehen samt Urteil unter „Frühere Einstiegspunkte“.
 - **Verzerrung:** Offene Punkte zählen nicht als erfüllt. Erfüllte Punkte sagen nichts über den Kurs und sind kein Kaufsignal.
 - **Grenze:** Ob Zeitraum und Abgrenzung (bereinigt, organisch) übereinstimmen, beurteilt nur die KI. Getestet mit nachgestellten Antworten, noch nicht mit echten.
+
+### Neue Protokolle nachladen (31.12.2026)
+Eine geplante Aufgabe führt mittwochs und samstags `artefakt/aktualisieren.py` von diesem Branch aus und spielt das Ergebnis ins Artefakt.
+- Geladen wird nur, was seit dem letzten Mal neu ist (gleiche Notierung, ISIN und Konferenz gilt als vorhanden). Neue Protokolle kommen in neue Pakete, leere Pakete werden entfernt. Schätzungen werden für alle Titel erneuert.
+- Nichts wird geändert, wenn `cf_earnings.json` älter als 3 Tage ist, der Zugriff abgelehnt wird, 5 Abrufe in Folge scheitern oder mehr als 10 % der Titel ohne Altersgrund wegfallen.
+- Probelauf am 30.12.2026: 6 Abrufe statt 876, 870 Titel vorher und nachher auswertbar.
 
 ## Grenzen und Verzerrung
 - Die Firmen wählen selbst, worüber sie sprechen. Die Punkte können deshalb zu freundlich ausfallen.

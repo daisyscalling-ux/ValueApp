@@ -251,5 +251,52 @@ class Artefakt(unittest.TestCase):
         r = subprocess.run([sys.executable, '-B', str(Path(__file__).resolve().parent / 'artefakt' / 'vergleich.py')], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
+
+class Aktualisieren(unittest.TestCase):
+    JETZT = dt.datetime(2027, 1, 30, 20, tzinfo=dt.timezone.utc)
+
+    def lauf(self, antwort, stand='2027-01-30 06:00 UTC', calls=None, isin='I1'):
+        sys.path.insert(0, str(Path(__file__).resolve().parent / 'artefakt'))
+        import aktualisieren as A
+        with tempfile.TemporaryDirectory() as o:
+            o = Path(o); d = o / 'daten'; (d / 'fundamentals').mkdir(parents=True)
+            k = lambda t, i: {'ticker': t, 'listing_symbol': 'X:' + t, 'isin': i, 'currency': 'USD', 'name': 'Firma' + t.lower()}
+            (d / 'cf_universum.json').write_text(json.dumps({'kandidaten': [k('AAA', isin), k('BBB', 'I2')]}))
+            c = calls or {'AAA': ('2026-11-01', 2026, 3), 'BBB': ('2027-01-28', 2026, 4)}
+            (d / 'cf_earnings.json').write_text(json.dumps({'stand': stand, 'calls': [{'ticker': t, 'datum': x, 'jahr': j, 'quartal': q} for t, (x, j, q) in c.items()]}))
+            alt = {'titel': [{'t': 'AAA', 'l': 'X:AAA', 'i': 'I1', 'd': '2026-11-01', 'j': 2026, 'q': 3, 'p': 0, 's': 'alt'}, {'t': 'BBB', 'l': 'X:BBB', 'i': 'I2', 'd': '2026-10-28', 'j': 2026, 'q': 3, 'p': 1, 's': 'alt'}]}
+            urls = []
+            b = A.aktualisieren(d, alt, o / 'w', self.JETZT, lambda u: urls.append(u) or antwort(u), 0)
+            f = o / 'w' / 'seite'
+            return b, urls, {x.name: json.loads(x.read_text()) for x in f.iterdir()} if f.exists() else {}
+
+    @staticmethod
+    def gut(u):
+        return json.dumps({'text': f"Willkommen bei Firma{u.split('%3A')[1][:3].lower()}. " * 900}), '200'
+
+    def test_nur_neue_in_neues_paket(self):
+        b, urls, f = self.lauf(self.gut)
+        self.assertTrue(b['ok']); self.assertEqual(len(urls), 1); self.assertIn('BBB/2026/4', urls[0])
+        self.assertEqual(sorted(f), ['protokolle-02.json', 'titel.json']); self.assertEqual(list(f['protokolle-02.json']), ['BBB'])
+        t = {e['t']: e for e in f['titel.json']['titel']}
+        self.assertEqual((t['AAA']['p'], t['AAA']['s'], t['BBB']['p']), (0, 'alt', 2)); self.assertEqual(b['entfernen'], ['protokolle-01.json'])
+
+    def test_andere_isin_wird_neu_geladen(self):
+        self.assertEqual(len(self.lauf(self.gut, isin='I9')[1]), 2)
+
+    def test_abgelaufen_ohne_abruf(self):
+        b, urls, f = self.lauf(self.gut, calls={'AAA': ('2026-10-01', 2026, 3), 'BBB': ('2026-10-28', 2026, 3)})
+        self.assertEqual(urls, []); self.assertIn('älter als', f['titel.json']['titel'][0]['g']); self.assertTrue(b['ok'])
+
+    def test_fehlendes_protokoll_und_falsche_firma(self):
+        for a in (lambda u: ('{"error":"x"}', '404'), lambda u: (json.dumps({'text': 'Willkommen bei Anderswo. ' * 900}), '200')):
+            b, _, f = self.lauf(a); t = f['titel.json']['titel'][1]
+            self.assertIn('g', t); self.assertNotIn('p', t); self.assertFalse(b['ok'])   # 1 von 2 Titeln weg
+
+    def test_abbruch(self):
+        self.assertIn('abgebrochen', self.lauf(lambda u: ('', '403'))[0]['grund'])
+        b, urls, _ = self.lauf(self.gut, stand='2027-01-20 06:00 UTC'); self.assertFalse(b['ok']); self.assertEqual(urls, [])
+
+
 if __name__ == '__main__':
     unittest.main()

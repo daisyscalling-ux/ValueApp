@@ -96,7 +96,8 @@ FV_REGELN = [('2026-11-29T14:46:00+00:00', 'stetig_ausreisser_v1'),
              ('2027-01-15T00:00:00+00:00', 'bewertung_15_01_2027'),
              ('2027-01-16T00:00:00+00:00', 'bewertung_16_01_2027'),
              ('2027-01-17T00:00:00+00:00', 'bewertung_17_01_2027'),
-             ('2027-01-18T00:00:00+00:00', 'bewertung_18_01_2027')]
+             ('2027-01-18T00:00:00+00:00', 'bewertung_18_01_2027'),
+             ('2027-01-19T00:00:00+00:00', 'bewertung_19_01_2027')]
 FV_REGELN_VORHER = 'vor_29_11_2026'
 
 # Reihen, in denen nachweislich mehrere Fair-Value-Regelstaende unter einer Kennung liegen (gemischt_kohorten_v1, seit

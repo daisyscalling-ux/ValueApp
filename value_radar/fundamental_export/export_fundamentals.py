@@ -24,6 +24,7 @@ import umbau_meldung as UMBAU_MELDUNG
 import cik_vorgaenger as CIK_VORGAENGER
 import jahrestausch as JAHRESTAUSCH
 import umsatz_roic as UMSATZ_ROIC
+import jahresreihe_ersatz as JAHRESREIHE_ERSATZ
 import stammkapital as STAMMKAPITAL
 UTC=dt.timezone.utc
 def stamp(): return dt.datetime.now(UTC).isoformat()
@@ -1395,6 +1396,8 @@ def main():
    old=json.loads(dest.read_text(encoding='utf-8')) if dest.exists() else None
    # ROIC-Umsatz des Vorstands zurücknehmen (umsatz_roic_jahr_v1, P97): Der Abgleich unten darf ihn nicht für eine zweite Quelle halten.
    old=UMSATZ_ROIC.ohne_ersatz(old)
+   # Ebenso Eigenkapital und EPS aus der Jahresreihe (P103); beide werden unten neu belegt.
+   old=JAHRESREIHE_ERSATZ.ohne_ersatz(old)
    ta=termine_abrufen((old or {}).get('marktreaktion'))
    # Der Kalender erneuert nur die Termine; die Quartals-GuV folgt weiter allein termine_abrufen.
    kind={**row,'_termine_abrufen':ta or termin_nah((old or {}).get('marktreaktion')),'_quartale_abrufen':quartale_abrufen((old or {}).get('quartal_ist'),ta),
@@ -1450,6 +1453,8 @@ def main():
    data=JAHRESTAUSCH.reihen(data)
    # Jahresumsatz aus ROIC, wenn der SEC-Umsatz nur ein Teil ist (umsatz_roic_jahr_v1, seit 29.12.2026, P97).
    data=UMSATZ_ROIC.einsetzen(data,UMSATZ_ROIC.archiv_laden(out.parent/'roic_archiv',symbol),row.get('isin'),stamp()[:10])
+   # Fehlendes Eigenkapital (US-Titel) und EPS (geprüfte Liste) aus der Jahresreihe (eigenkapital_jahresreihe_v1, seit 30.12.2026, P103).
+   data=JAHRESREIHE_ERSATZ.einsetzen(data,row.get('isin'),stamp()[:10])
    # ROIC-Abschluss für ein Geschäftsjahr, das Yahoo nennt, aber nicht liefert (roic_abschluss_v1, seit 22.12.2026, P36). Eigener
    # Block neben dem gespeicherten Abschluss; die App prüft ihn beim Lesen neu.
    data=ROIC_ABSCHLUSS.einsetzen(data,(old or {}).get('annual_roic'),row.get('isin'),ROIC_QUARTALE.roic_aufloesen,ROIC_ABSCHLUSS.roic_abrufen,_edinet_doc())

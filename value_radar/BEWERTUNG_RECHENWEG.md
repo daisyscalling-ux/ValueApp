@@ -4033,3 +4033,7 @@ Eine ungültige Angabe lässt Gewinn je Aktie, KGV und KBV des Jahres offen. Der
 - Nur US-Titel mit SEC-Abschluss in USD. Unklar bleiben Prosus 2023 und Galp 2023; bei 9 weiteren Titeln ist das EPS erkennbar schon umgerechnet.
 - Der umgerechnete Gewinn enthält noch das abgespaltene Geschäft, der Kurs vor der Abspaltung auch.
 - Nur Anzeige und Lynch-Prüfung. Kein Einfluss auf Fair Value, Scores und Urteile.
+
+## Eigenkapital aus der Yahoo-Jahresreihe (P103, 30.12.2026)
+
+Bei 25 US-Titeln nennt die SEC-Datenschnittstelle kein Eigenkapital; KBV, Eigenkapitalrendite und Buchwertmethode fehlten. Es kommt jetzt gekennzeichnet aus der Yahoo-Jahresreihe, wenn Jahresgewinn, Währung und Stichtag passen. CaixaBank bekommt so den Gewinn je Aktie. 5 Fair Values, 3 Urteile, 68 Gesamtnoten. Regeln, Zahlen und Grenzen: `fundamental_export/JAHRESREIHE_ERSATZ.md`.

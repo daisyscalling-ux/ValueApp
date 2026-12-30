@@ -1,0 +1,31 @@
+name: einstiegspunkte-probe
+# Probelauf der konkreten Einstiegspunkte je Firma (einstiegspunkte_ki_v1, P111, value_radar/einstiegspunkte/EINSTIEGSPUNKTE.md).
+# Nur von Hand, auf jedem Branch: 20 Firmen, Claude Haiku 5.5, höchstens 0,15 $ (Grenze im Code). Schreibt nichts ins Repo.
+on:
+  workflow_dispatch: {}
+concurrency:
+  group: einstiegspunkte-probe
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: SDK installieren
+        run: pip install anthropic==2.12.0
+      - name: Regeln testen (ohne Netz und API)
+        run: python -m unittest discover -s value_radar/einstiegspunkte -p 'test_*.py'
+      - name: Probelauf
+        env:
+          ROIC_API_KEY: ${{ secrets.ROIC_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          set -o pipefail
+          python -u value_radar/einstiegspunkte/probelauf.py value_radar/daten probe.json | tee lauf.txt
+          { echo '## Einstiegspunkte: Probelauf'; echo '```'; cat lauf.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

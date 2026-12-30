@@ -289,7 +289,8 @@ export function dataCyclical(fund: Fund): boolean {
 // 30.12.2026: bewertung_20_01_2027 (capex_abgleich_v1: Cash-Conversion aus Yahoo, wenn die Investitionen von ROIC stark abweichen, P95).
 // 30.12.2026: bewertung_21_01_2027 (vier_quartale_finanz_v1: Gewinn, EPS und Eigenkapitalrendite der Finanzwerte aus den letzten vier Quartalen, P105).
 // 30.12.2026: bewertung_22_01_2027 (jahr_bericht_v1: fehlendes ältestes Jahr der Zyklusreihe aus dem Originalbericht, SanDisk).
-export const FV_REGELN_VERSION = "bewertung_22_01_2027";
+// 30.12.2026: bewertung_23_01_2027 (fcff_abgleich_v1: freier Cashflow vor Zinsen mit den Investitionen aus Yahoo, P107).
+export const FV_REGELN_VERSION = "bewertung_23_01_2027";
 export const ZYKLUS_MITTE_METHODE = "zyklus_mitte_v1", ZYKLUS_REIHE_METHODE = "zyklus_jahresreihe_v1";
 /** Höchstens so viele Jahre im Schnitt, mindestens ZM_MIN_JAHRE; jüngstes Jahr höchstens ZM_MAX_ALTER Jahre alt. */
 export const ZM_JAHRE = 5, ZM_MIN_JAHRE = 4, ZM_MAX_ALTER = 2;

@@ -1,5 +1,6 @@
 import {historyStatistics} from './risk-statistics';
 import {ebitdaRisikoZeile} from './ebitda-operativ';
+import {FCFF_ABGLEICH_METHODE,fcffAbgleichText} from './cash-conversion';
 type Row=Record<string,any>;
 export type RiskMetric={name:string;weight:number;score:number|null;value:string;reason:string};
 const num=(v:unknown)=>v===null||v===undefined||v===''?null:typeof v==='number'&&Number.isFinite(v)?v:null;
@@ -38,8 +39,10 @@ export function riskScore(history:Row|null,fund:Row,now=Date.now(),extra:RiskMet
  const sparte=ebitdaOffen(fund);
  const leverage=!reason&&!sparte&&debt!==null&&debt>=0&&cash!==null&&cash>=0&&ebitda!==null&&ebitda>0?(debt-cash)/ebitda:null;
  add('Nettoschulden / EBITDA',15,leverage===null?null:scale(leverage,1,6),leverage===null?'—':leverage.toFixed(1)+'×',reason||(sparte?sparte+'.':leverage===null?'Gültige Schulden, Cash und positives EBITDA benötigt.':'Gemeinsame Berichtszeile, kein Währungsmix.'+(einmal?' '+einmal.hinweis:'')));
+ // Kennzeichnung nur, wenn der Vermerk zu genau dieser Zeile gehört (fcff_abgleich_v1, P107).
+ const fa=f?.fcff_abgleich,abgleich=fa?.method===FCFF_ABGLEICH_METHODE&&fa.ende===f.asof&&fa.waehrung===f.currency&&fa.fcff===fcff?fa:null;
  const margin=!reason&&fcff!==null&&revenue!==null&&revenue>0?fcff/revenue:null;
- add('Cashflow-Puffer · berichteter FCFF / Umsatz',10,margin===null?null:100-scale(margin,-.10,.15),margin===null?'—':pct(margin),reason||(margin===null?'Berichteter FCFF oder Umsatz fehlt.':'FCFF des Anbieters; nicht mit Eigenkapital-FCF gleichgesetzt.'));
+ add('Cashflow-Puffer · berichteter FCFF / Umsatz',10,margin===null?null:100-scale(margin,-.10,.15),margin===null?'—':pct(margin),reason||(margin===null?'Berichteter FCFF oder Umsatz fehlt.':'FCFF des Anbieters; nicht mit Eigenkapital-FCF gleichgesetzt.'+(abgleich?' '+fcffAbgleichText(abgleich)+'.':'')));
  if(seg)notes.push('Kurshistorie ab '+seg.from+' (nach einer Handelspause von '+seg.pauseDays+' Tagen); größter Rückgang offen.');
  metrics.push(...extra);
  const available=metrics.filter(m=>m.score!==null),coverage=available.reduce((s,m)=>s+m.weight,0),partialScore=coverage?Math.round(available.reduce((s,m)=>s+m.weight*m.score!,0)/coverage):null;

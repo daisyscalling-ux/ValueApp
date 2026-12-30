@@ -44,7 +44,9 @@ FELDER = ("scanner_method", "fv_regeln", "playbook", "lifecycle_phase", "composi
           # Seit 28.12.2026 (P79): Hinweis der EPS-Pruefung, z. B. EPS offen ohne eigenen Jahresabschluss (eps_ohne_abschluss_v1).
           "eps_pruefung",
           # Seit 28.12.2026 (P96): leere Jahre der ROIC-Reihe Umsatz/EBITDA/FCFF (jahresreihe_offen_v1), nur Messung.
-          "jahresreihe_offen")
+          "jahresreihe_offen",
+          # Seit 30.12.2026 (P107): FCFF mit Yahoo-Investitionen neu gerechnet (fcff_abgleich_v1), Quelle und neuer Wert.
+          "fcff_abgleich")
 PRIVAT_ERLAUBT = {"_analyst_trend", "_cash_conversion_history", "_risk_coverage", "_pruef_eingang", "_cyclicality",
                   "_fundamental_supplement", "_supplement_symbol", "_rates"}
 

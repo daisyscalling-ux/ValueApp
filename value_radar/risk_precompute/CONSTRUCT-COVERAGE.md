@@ -227,3 +227,5 @@ Die Blockgewichte (30/25/15/15/15) und die Gewichte je Kennzahl stimmen mit der 
 **Nachtrag 23.12.2026, Konstrukt 0.19 (P54):** `CONSTRUCT_VERSION` steht auf 0.19. Der Bruttomargen-Trend bleibt offen, wenn der Bruttogewinn in einem der drei Jahre über dem Umsatz liegt (4 Titel: EVO.ST, G24.DE, RED.MC, SRG.MI). Diese Messung zählt die Kennzahl als `app_only` und ändert sich nicht.
 
 **Nachtrag 25.12.2026, Konstrukt 0.20 (P74):** `CONSTRUCT_VERSION` steht auf 0.20. Einmalposten im EBITDA werden bei 51 Titeln nach `ebitda_risiko_v1` behandelt: bei einem betroffenen Jahr ganz herausgerechnet, bei zwei oder drei nur die Wertminderung. Diese Messung zählt nur vorliegende Eingaben und bildet die Regel nicht ab. In der App wird Nettoschulden / EBITDA bei 6 weiteren Titeln berechnet (Dentsu, Centene, Echo, International Paper, Nexi, Renault).
+
+**Nachtrag 30.12.2026, Konstrukt 0.21 (P107):** `CONSTRUCT_VERSION` steht auf 0.21. Der FCFF wird bei 35 Titeln mit den Yahoo-Investitionen neu gerechnet (`fcff_abgleich_v1`). Die Abdeckung ändert sich nicht, weil vorher wie nachher ein Wert vorliegt.

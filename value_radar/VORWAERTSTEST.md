@@ -448,3 +448,7 @@ Gewinn, Gewinn je Aktie und Eigenkapitalrendite von 110 Finanzwerten aus den let
 ## Neue Kennung bewertung_22_01_2027 (30.12.2026, P106)
 
 Fehlendes ältestes Jahr der Zyklusreihe aus dem Originalbericht (`jahr_bericht_v1`). Nur SanDisk: Fair Value offen → 54,31 $, Urteil „Daten prüfen“ → „meiden“. Begründung und Zahlen: `fundamental_export/JAHR_BERICHT.md`.
+
+## Neue Kennung bewertung_23_01_2027 (30.12.2026, P107)
+
+Freier Cashflow vor Zinsen mit den Investitionen aus Yahoo, wenn ROIC sie nicht oder falsch abzieht (`fcff_abgleich_v1`). 2 Fair Values, 2 Urteile und 67 Gesamtnoten ändern sich. Begründung und Zahlen: `BEWERTUNG_RECHENWEG.md`.

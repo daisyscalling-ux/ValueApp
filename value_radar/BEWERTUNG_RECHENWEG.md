@@ -4118,3 +4118,32 @@ Beispiele: Capital One 170,99 → 222,69, Citigroup 87,32 → 106,55, Goldman Sa
 ## Geschäftsjahr aus dem Originalbericht (30.12.2026, P106, `jahr_bericht_v1`)
 
 Bei SanDisk ergänzt das Geschäftsjahr 2022 aus dem S-1 die Zyklusreihe. Fair Value offen → 54,31 $, Urteil „meiden“; kein anderer Titel ändert sich. Regel, Beleg und Grenzen: `fundamental_export/JAHR_BERICHT.md`.
+
+## Freier Cashflow vor Zinsen mit Yahoo-Investitionen (fcff_abgleich_v1, P107, 30.12.2026, Entscheidung des Nutzers)
+
+**Anlass:** `capex_abgleich_v1` (P95) und `fcf_capex_nachweis_v1` schützen nur den DCF. Die FCF-Rendite (Kategorie Bewertung der Gesamtnote) und der Cashflow-Puffer im Risikoscore nutzten den FCFF von ROIC ungeprüft. Fehler im eigenen Code.
+
+**Befund:** Bei 35 von 1.105 prüfbaren Titeln stecken im FCFF andere Investitionen, als Yahoo für denselben Stichtag meldet. Bei den meisten fehlen sie ganz.
+
+| Punkt | Festlegung |
+|---|---|
+| Rückrechnung | operativer Cashflow + Zinsaufwand × (1 − Steuersatz) − FCFF |
+| Auslöser | Abstand zu Yahoo über 10 % des operativen Cashflows |
+| Folge | FCFF mit den Yahoo-Investitionen, in beide Richtungen, Vermerk `fcff_abgleich` mit Quell- und neuem Wert |
+| Voraussetzung | gleicher Stichtag, gleiche Währung, operativer Cashflow auf 1 % gleich, Rest durch das ROIC-Feld erklärbar |
+
+**Wirkung (Probelauf, 1.342 Titel, Eingaben vom 30.12., 04:27 UTC, gegen main):**
+
+| Messgröße | Ergebnis |
+|---|---|
+| FCFF sinkt / steigt | 32 / 3 (Dassault Aviation, DSM-Firmenich, RWE) |
+| Gesamtnoten | 67, davon 12 um mindestens 3 Punkte (Stora Enso 44 → 36, AEP 55 → 49, Shell 69 → 63) |
+| Fair Values | AEP 109,32 → 119,84, NiSource 47,12 → 46,75 |
+| Urteile | NiSource und Intesa „beobachten“ → „meiden“ |
+| Risikoscore | 26 höher, keiner tiefer |
+
+**Gegenprobe:** Bei 300 von 317 US-Titeln mit SEC-Zahl liegen die Yahoo-Investitionen innerhalb von 10 % des operativen Cashflows. Von 13 betroffenen Titeln passen 11 genau. NiSource: SEC 2.782, Yahoo 3.156 Mio. $. AEP: Unsere SEC-Reihe führt nur den Zukauf von Anlagen (3.453 Mio. $), Yahoo Bau und Zukauf (12.036 Mio. $).
+
+**Nebenwirkung:** Der Fair Value von AEP steigt, obwohl der Cashflow fällt. Das begründete KGV sinkt und zählt als Ausreißer weniger (wie P63).
+
+**Verzerrung und Grenzen:** siehe `RISIKOSCORE.md` der App, Version 0.21. 58 Titel ohne Beleg behalten den ROIC-Wert. Das Feld `fcff_margin` der Universumsdatei zeigt weiter den Quellenwert; es dient nur der Abdeckungsmessung.

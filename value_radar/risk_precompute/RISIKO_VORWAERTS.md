@@ -130,3 +130,5 @@ Sobald Fenster reif sind (21 Handelstage etwa ab Ende Januar 2027, 63 Handelstag
   - `test_risiko_vorwaerts.py`: 13 Tests, darunter 15 Ablehnungsfälle für Zeilen und der Ausschluss einzelner Tage.
   - `test_ts_bewertung.py`: 4 neue Tests (nur zweiter Durchgang, kein Feld in der Universumszeile, Fehler stört den Lauf nicht, Umgebung an node).
   - `test_publish_cf.py`: 2 neue Tests (nur hinzufügen, leerer Ordner).
+
+Konstrukt 0.21 (30.12.2026, P107) rechnet den FCFF mit den Investitionen aus Yahoo, wenn ROIC sie nicht oder falsch abzieht (`fcff_abgleich_v1`). Der Score steigt bei 26 von 1.340 Titeln, bei 3 davon um 5 Punkte oder mehr (AEP 25 auf 35).

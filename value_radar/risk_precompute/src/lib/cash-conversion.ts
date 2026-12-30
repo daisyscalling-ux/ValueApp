@@ -136,3 +136,53 @@ export function capexAbgleichText(a:CapexAbweichung):string{
  const mrd=(v:number)=>(v/1e9).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
  return `Investitionen in ${a.jahre} von ${a.verglichen} Jahren abweichend, am stärksten ${a.end.slice(0,4)}: ROIC ${mrd(a.roic)}, Yahoo ${mrd(a.yahoo)} Mrd. ${a.currency}`;
 }
+
+/**
+ * Freier Cashflow vor Zinsen mit den Investitionen aus Yahoo (fcff_abgleich_v1, seit 30.12.2026, P107, Entscheidung des Nutzers).
+ * Befund: ROIC rechnet FCFF = operativer Cashflow + Zinsaufwand × (1 − Steuersatz) − Investitionen. Bei 35 von 1.105 prüfbaren
+ * Titeln fehlen die Investitionen darin ganz (Nestlé, Shell) oder es steht nur ein Teil (AEP). capex_abgleich_v1 und
+ * fcf_capex_nachweis_v1 schützen nur den DCF; FCF-Rendite und Cashflow-Puffer im Risikoscore zählten den Wert weiter.
+ * Regel: Die im FCFF steckenden Investitionen werden zurückgerechnet. Weichen sie um mehr als CAPEX_ABWEICHUNG des operativen
+ * Cashflows von Yahoo ab, treten die Yahoo-Investitionen an ihre Stelle, in beide Richtungen. Voraussetzungen: gleicher Stichtag,
+ * gleiche Währung, gleicher operativer Cashflow in beiden Quellen, und der Rest lässt sich durch das ROIC-Feld erklären
+ * (keine Investitionen, das gemeldete Feld oder das Feld mit falschem Vorzeichen). Sonst bleibt der ROIC-Wert unverändert.
+ * Bei American Water oder CMS ist nur das Einzelfeld falsch, der FCFF aber richtig: Dort greift die Regel nicht.
+ */
+export const FCFF_ABGLEICH_METHODE='fcff_abgleich_v1',FCFF_GLEICH=0.01;
+export type FcffAbgleich={method:typeof FCFF_ABGLEICH_METHODE;ende:string;waehrung:string;fcff_quelle:number;fcff:number;investitionen_quelle:number;investitionen:number};
+export function fcffAbgleich(zeile:{ende:unknown;waehrung:unknown;fcff:unknown},roh:{income?:unknown;cashflow?:unknown},history:unknown):FcffAbgleich|null{
+ const {ende,waehrung,fcff}=zeile,h=history as Row;
+ if(!h||h.method!==CASH_HISTORY_SUPPLEMENT_METHOD||!Array.isArray(h.annuals)||!finite(fcff)||typeof ende!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(ende)||typeof waehrung!=='string'||!/^[A-Z]{3}$/.test(waehrung))return null;
+ const eine=(b:unknown):Row|null=>{const x=(b as Row)?.data??b,z=(Array.isArray(x)?x:[]).filter((r:Row)=>r&&String(r.period_end_date??'').slice(0,10)===ende&&(r.period_type??'annual')==='annual'&&r.currency===waehrung);return z.length===1?z[0]:null;};
+ const c=eine(roh.cashflow),g=eine(roh.income),y=h.annuals.filter((a:Row)=>a?.end===ende&&a.currency===waehrung);
+ if(!c||!g||y.length!==1)return null;
+ const ocf=c.cf_cash_from_oper,feld=c.cf_cap_expenditures,yCapex=y[0].fields?.capex,yOcf=y[0].fields?.operating_cashflow;
+ if(!finite(ocf)||!finite(yOcf)||yOcf===0||!finite(yCapex)||yCapex<0||Math.abs(ocf-yOcf)>FCFF_GLEICH*Math.abs(yOcf))return null;
+ const zins=finite(g.is_int_expense)?g.is_int_expense:0,vor=g.is_pretax_income,steuer=g.is_inc_tax_exp;
+ const satz=finite(steuer)&&finite(vor)&&vor>0?Math.max(0,steuer/vor):0;
+ const drin=ocf+zins*(1-satz)-fcff,nah=(v:number)=>Math.abs(drin-v)<=FCFF_GLEICH*Math.abs(ocf);
+ if(!nah(0)&&!(finite(feld)&&(nah(feld)||nah(-feld))))return null;
+ if(Math.abs(drin-yCapex)<=CAPEX_ABWEICHUNG*Math.abs(yOcf))return null;
+ return {method:FCFF_ABGLEICH_METHODE,ende,waehrung,fcff_quelle:fcff,fcff:fcff+drin-yCapex,investitionen_quelle:drin,investitionen:yCapex};
+}
+export function fcffAbgleichText(a:FcffAbgleich):string{
+ const mrd=(v:number)=>(v/1e9).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
+ return `FCFF ${a.ende.slice(0,4)} neu gerechnet: Investitionen aus Yahoo ${mrd(a.investitionen)} statt ${mrd(a.investitionen_quelle)} Mrd. ${a.waehrung} im ROIC-Wert`;
+}
+/** Vor applySupplement und Währungsumrechnung (alles in Berichtswährung): berichtigt die ROIC-Zeile (risk_financial, free_cashflow)
+ *  und die Jahre der Kennzahlen-Tabelle. Ein mitgelieferter Vermerk zählt nicht. */
+export function fcffAbgleichVorbereiten(f:Row,roh:{income?:unknown;cashflow?:unknown}|null,history:unknown):void{
+ delete f.fcff_abgleich;
+ if(f.risk_financial?.fcff_abgleich){f.risk_financial={...f.risk_financial};delete f.risk_financial.fcff_abgleich;}
+ if(!roh)return;
+ const jahre:FcffAbgleich[]=[],rf=f.risk_financial;
+ const neu=(ende:unknown,waehrung:unknown,fcff:unknown)=>fcffAbgleich({ende,waehrung,fcff},roh,history);
+ const a=rf?neu(rf.asof,rf.currency,rf.fcff):null;
+ if(a){
+  // Im Scanner kann free_cashflow aus einer anderen Quelle stammen; ersetzt wird nur der Wert derselben ROIC-Zeile.
+  if(finite(f.free_cashflow)&&Math.abs(f.free_cashflow-a.fcff_quelle)<=FCFF_GLEICH*Math.abs(a.fcff_quelle))f.free_cashflow=a.fcff;
+  f.risk_financial={...rf,fcff:a.fcff,fcff_abgleich:a};
+ }
+ if(Array.isArray(f.jahresreihe))f.jahresreihe=f.jahresreihe.map((z:Row)=>{const b=neu(z?.ende,z?.waehrung,z?.fcf);if(!b)return z;jahre.push(b);return {...z,fcf:b.fcff};});
+ if(a||jahre.length)f.fcff_abgleich={method:FCFF_ABGLEICH_METHODE,aktuell:a,jahre};
+}

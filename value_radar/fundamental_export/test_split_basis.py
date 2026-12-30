@@ -88,6 +88,38 @@ class Jahresabschluss(unittest.TestCase):
         self.assertEqual(d['annual']['fields']['eps_trailing'], 20.0)
         self.assertNotIn('split_basis', d['annual'])
 
+    def _splittag(self, eps, ws, gewinn, alt, f, ende, tag):
+        """Erster Lauf am Splittag mit der alten Aktienzahl."""
+        d = S.jahresabschluss(datei(eps=eps, ws=ws, gewinn=gewinn, heute=alt, splits=[{'date': tag, 'ratio': f}], ende=ende))
+        self.assertEqual(d['annual']['split_basis']['status'], 'bereits_bereinigt')
+        return d
+
+    def test_splittag_alte_aktienzahl_wird_nachgeprueft_hitachi(self):
+        d = self._splittag(114.686667, 212733244.0, 73193e6, 206760801.0, 3.0, '2026-03-31', '2026-12-29')
+        d['market']['fields']['shares_out'] = 620282403.0
+        f, sb = S.jahresabschluss(d)['annual']['fields'], d['annual']['split_basis']
+        self.assertEqual(sb['status'], 'nur_aktien_bereinigt')
+        self.assertEqual(f['weighted_shares'], 212733244.0 * 3)
+        self.assertEqual(f['eps_trailing'], 114.686667)
+        self.assertEqual(sb['nachpruefung'], {'status': 'bereits_bereinigt', 'aktien_heute': 206760801.0})
+        self.assertEqual(S.jahresabschluss(copy.deepcopy(d)), d)
+
+    def test_splittag_nachpruefung_ohne_split_in_der_quelle_hermes_adr(self):
+        d = self._splittag(4.307, 1050367040.0, 4524e6, 1046029820.0, 5.0, '2025-12-31', '2026-12-14')
+        d['splits'], d['market']['fields']['shares_out'] = [], 5217754700.0
+        S.jahresabschluss(d)
+        self.assertAlmostEqual(d['annual']['fields']['eps_trailing'], 4.307 / 5)
+        self.assertEqual(d['annual']['split_basis']['status'], 'bereinigt')
+        self.assertEqual(S.jahresabschluss(copy.deepcopy(d)), d)
+
+    def test_nachpruefung_ohne_sprung_oder_beleg_aendert_nichts(self):
+        # Aktienzahl unverändert, anderer Sprung als der Splitfaktor, fehlend; Sprung um F, aber EPS passt nicht zum Gewinn
+        for heute, eps in ((206e6, 114.69), (420e6, 114.69), (None, 114.69), (620282403.0, 50.0)):
+            d = self._splittag(eps, 212733244.0, 73193e6, 206760801.0, 3.0, '2026-03-31', '2026-12-29')
+            d['market']['fields']['shares_out'] = heute
+            vorher = copy.deepcopy(d)
+            self.assertEqual(S.jahresabschluss(d), vorher)
+
     def test_ohne_splits_unveraendert(self):
         d = datei(splits=[])
         self.assertEqual(S.jahresabschluss(copy.deepcopy(d)), d)

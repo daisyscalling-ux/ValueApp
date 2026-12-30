@@ -436,3 +436,7 @@ Jahresumsatz aus ROIC bei 8 US-Titeln, deren SEC-Umsatz nur ein Teil ist oder an
 ## Neue Kennung bewertung_19_01_2027 (30.12.2026, P103)
 
 Eigenkapital aus der Yahoo-Jahresreihe bei 25 US-Titeln (`eigenkapital_jahresreihe_v1`) und Gewinn je Aktie bei CaixaBank (`eps_jahresreihe_v1`). 5 Fair Values und 3 Urteile ändern sich. Begründung und Zahlen: `fundamental_export/JAHRESREIHE_ERSATZ.md`.
+
+## Neue Kennung bewertung_20_01_2027 (30.12.2026, P95)
+
+Cash-Conversion aus der Yahoo-Reihe, wenn die Investitionen von ROIC stark abweichen (`capex_abgleich_v1`). 9 Fair Values und 3 Urteile ändern sich. Begründung und Zahlen: `BEWERTUNG_RECHENWEG.md`.

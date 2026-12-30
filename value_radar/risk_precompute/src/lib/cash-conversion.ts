@@ -13,7 +13,8 @@ type Row=Record<string,any>;
 const DAY=86400000;
 const finite=(v:unknown):v is number=>typeof v==='number'&&Number.isFinite(v);
 const dateOnly=(v:unknown):v is string=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v));
-export type CashConversionPeriod={end:string;fcf:number;netIncome:number};
+/** capex: Investitionen des Jahres als positive Ausgabe (seit 30.12.2026, P95), für den Abgleich mit Yahoo. */
+export type CashConversionPeriod={end:string;fcf:number;netIncome:number;capex?:number};
 export type CashConversion={state:'available';method:string;value:number;raw:number;clamped:boolean;years:number;currency:string;sumFcf:number;sumNetIncome:number;periods:CashConversionPeriod[]}|{state:'missing';method:string;reason:string};
 
 function check(periods:CashConversionPeriod[],now:number):{raw:number;sumFcf:number;sumNetIncome:number}|string{
@@ -38,7 +39,7 @@ export function cashConversionFromAnnuals(annuals:Row[],now=Date.now()):CashConv
  const currencies=new Set(usable.map(a=>a.currency));
  if(currencies.size>1)return miss('Geschäftsjahre in unterschiedlichen Währungen.');
  const ends=usable.map(a=>a.end);if(new Set(ends).size!==ends.length)return miss('Geschäftsjahr doppelt.');
- const periods=usable.sort((a,b)=>a.end.localeCompare(b.end)).slice(-CC_MAX_YEARS).map(a=>({end:a.end,fcf:a.fields.operating_cashflow-a.fields.capex,netIncome:a.fields.net_income}));
+ const periods=usable.sort((a,b)=>a.end.localeCompare(b.end)).slice(-CC_MAX_YEARS).map(a=>({end:a.end,fcf:a.fields.operating_cashflow-a.fields.capex,netIncome:a.fields.net_income,capex:a.fields.capex}));
  const r=check(periods,now);if(typeof r==='string')return miss(r);
  const value=Math.min(CC_MAX,r.raw);
  return {state:'available',method:CASH_CONVERSION_METHOD,value,raw:r.raw,clamped:value!==r.raw,years:periods.length,currency:String([...currencies][0]??''),sumFcf:r.sumFcf,sumNetIncome:r.sumNetIncome,periods};
@@ -103,4 +104,35 @@ export function cashConversionFromSupplement(history:unknown,now=Date.now(),isin
  const jahr=edinetJahr(h,isin,now);
  if(jahr)return {...cashConversionFromAnnuals([...h.annuals,jahr],now),origin:'yahoo_edinet_history',edinetBericht:String(h.edinet.docID)};
  return {...cashConversionFromAnnuals(h.annuals,now),origin:'yahoo_annual_history'};
+}
+
+/**
+ * Abgleich der Investitionen mit Yahoo (capex_abgleich_v1, seit 30.12.2026, P95, Entscheidung des Nutzers).
+ * Befund: ROIC meldet bei einigen Titeln nur einen Restposten der Investitionen (NiSource 2025: 0,37 statt 3,16 Mrd. $) oder genau
+ * das Doppelte (RWE 2024: 18,8 statt 9,4 Mrd. €). Weicht in einem gemeinsamen Geschäftsjahr die Investitionssumme um mehr als
+ * CAPEX_ABWEICHUNG des operativen Cashflows (Yahoo) ab, zählt die ganze Yahoo-Reihe, in beide Richtungen. Hat Yahoo keine drei
+ * Jahre, bleibt die Conversion offen: Welche Quelle stimmt, ist dann nicht belegt. Die Grenze ist gesetzt, nicht kalibriert.
+ * Ohne gespeicherte Investitionen (Stand vor dem 30.12.2026), gemeinsames Jahr oder gleiche Währung gilt ROIC wie bisher.
+ */
+export const CAPEX_ABGLEICH_METHODE='capex_abgleich_v1',CAPEX_ABWEICHUNG=0.10;
+export type CapexAbweichung={method:typeof CAPEX_ABGLEICH_METHODE;end:string;currency:string;roic:number;yahoo:number;anteil:number;jahre:number;verglichen:number};
+export function capexAbgleich(roic:(CashConversion&{state:'available'})|null,history:unknown):CapexAbweichung|null{
+ const h=history as Row;
+ if(!roic||!h||h.method!==CASH_HISTORY_SUPPLEMENT_METHOD||!Array.isArray(h.annuals))return null;
+ let max:CapexAbweichung|null=null,jahre=0,verglichen=0;
+ for(const p of roic.periods){
+  const y=h.annuals.filter((a:Row)=>a?.end===p.end),f=y[0]?.fields;
+  if(y.length!==1||!roic.currency||y[0].currency!==roic.currency||!finite(p.capex)||p.capex<0||!finite(f?.capex)||f.capex<0||!finite(f?.operating_cashflow)||f.operating_cashflow===0)continue;
+  verglichen++;
+  const anteil=(p.capex-f.capex)/Math.abs(f.operating_cashflow);
+  if(Math.abs(anteil)<=CAPEX_ABWEICHUNG)continue;
+  jahre++;
+  if(!max||Math.abs(anteil)>Math.abs(max.anteil))max={method:CAPEX_ABGLEICH_METHODE,end:p.end,currency:roic.currency,roic:p.capex,yahoo:f.capex,anteil,jahre:0,verglichen:0};
+ }
+ return max?{...max,jahre,verglichen}:null;
+}
+/** Hinweistext ohne Semikolon: Die Einzelanalyse schneidet die Quelle dort ab. */
+export function capexAbgleichText(a:CapexAbweichung):string{
+ const mrd=(v:number)=>(v/1e9).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
+ return `Investitionen in ${a.jahre} von ${a.verglichen} Jahren abweichend, am stärksten ${a.end.slice(0,4)}: ROIC ${mrd(a.roic)}, Yahoo ${mrd(a.yahoo)} Mrd. ${a.currency}`;
 }

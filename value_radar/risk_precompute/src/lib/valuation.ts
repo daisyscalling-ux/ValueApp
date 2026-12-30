@@ -285,7 +285,8 @@ export function dataCyclical(fund: Fund): boolean {
 // 28.12.2026: bewertung_17_01_2027 (stammkapital_v1: Buchwert, KBV und Eigenkapitalrendite der Finanzwerte ohne Vorzugsaktien und Nachranganleihen, P82).
 // 29.12.2026: bewertung_18_01_2027 (umsatz_roic_jahr_v1: Jahresumsatz aus ROIC bei US-Titeln, deren SEC-Umsatz nur ein Teil ist, P97).
 // 30.12.2026: bewertung_19_01_2027 (eigenkapital_jahresreihe_v1: Eigenkapital bei 25 US-Titeln; eps_jahresreihe_v1: CaixaBank, P103).
-export const FV_REGELN_VERSION = "bewertung_19_01_2027";
+// 30.12.2026: bewertung_20_01_2027 (capex_abgleich_v1: Cash-Conversion aus Yahoo, wenn die Investitionen von ROIC stark abweichen, P95).
+export const FV_REGELN_VERSION = "bewertung_20_01_2027";
 export const ZYKLUS_MITTE_METHODE = "zyklus_mitte_v1", ZYKLUS_REIHE_METHODE = "zyklus_jahresreihe_v1";
 /** Höchstens so viele Jahre im Schnitt, mindestens ZM_MIN_JAHRE; jüngstes Jahr höchstens ZM_MAX_ALTER Jahre alt. */
 export const ZM_JAHRE = 5, ZM_MIN_JAHRE = 4, ZM_MAX_ALTER = 2;
@@ -487,6 +488,10 @@ export function fcfBasis(fund: Fund, conversion?: number | null): FcfBasis {
   // Gepruefte mehrjaehrige Conversion <= 0: freier Cashflow ueber 3-5 Jahre in Summe nicht positiv -> DCF offen,
   // kein Rueckfall auf einen einzelnen besseren Jahreswert (cash-conversion.ts, seit 13.11.2026).
   if (conv !== null && conv <= 0) return { basis: null, gemeldet, normalisiert: null, conversion: conv, quelle: "normalisiert", sondereffekt_faktor: faktor };
+  // Investitionen von ROIC und Yahoo widersprechen sich, und Yahoo hat keinen Ersatz (capex_abgleich_v1, P95): Der gemeldete
+  // freie Cashflow stammt aus derselben ROIC-Zeile und zählt deshalb auch nicht.
+  if (conv === null && (fund as Record<string, any>).cash_conversion_origin === "capex_konflikt")
+    return { basis: null, gemeldet, normalisiert: null, conversion: null, quelle: "gemeldet", sondereffekt_faktor: faktor, grund: "Investitionen von ROIC und Yahoo widersprechen sich, freier Cashflow offen" };
   const normal = conv && ni && ni > 0 ? ni * conv : null;
   let basis: number | null, quelle: "normalisiert" | "gemeldet";
   let grund: string | null = null;

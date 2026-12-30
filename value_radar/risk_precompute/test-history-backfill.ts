@@ -14,7 +14,7 @@ assert.equal(Object.keys(historyBalances(u,coverage,{...cache,stocks:{'NYSE:EX':
 // Mehrjaehrige Cash-Conversion (13.11.2026): drei aufeinanderfolgende Jahre noetig, Summe FCF / Summe Gewinn
 const years=['2023-12-31','2024-12-31','2025-12-31'].map((end,i)=>({...a,end,fields:{...a.fields,operating_cashflow:15+i,capex:5,net_income:8+i}}));
 const cc=historyBalances(u,coverage,{...cache,stocks:{'NYSE:EX':{...cache.stocks['NYSE:EX'],annuals:years}}},now).stocks['NYSE:EX'].cashConversion;
-assert.equal(cc.state,'available');assert.equal(cc.years,3);assert.ok(Math.abs(cc.raw-(10+11+12)/(8+9+10))<1e-12);
+assert.deepEqual(cc.periods.map((p:any)=>p.capex),[5,5,5],'Investitionen je Jahr für den Abgleich mit Yahoo (P95)');assert.equal(cc.state,'available');assert.equal(cc.years,3);assert.ok(Math.abs(cc.raw-(10+11+12)/(8+9+10))<1e-12);
 assert.equal(historyBalances(u,coverage,{...cache,stocks:{'NYSE:EX':{...cache.stocks['NYSE:EX'],annuals:years.slice(1)}}},now).stocks['NYSE:EX'].cashConversion.state,'missing');
 assert.equal(historyBalances(u,coverage,{...cache,stocks:{'NYSE:EX':{...cache.stocks['NYSE:EX'],annuals:years.map(y=>({...y,source:'Yahoo'}))}}},now).stocks['NYSE:EX'],undefined,'other source not used');
 console.log('Historical evaluation isolated from current annual freshness; identity, duplicates and cache age verified');

@@ -53,6 +53,21 @@ Ziele, vor dem Lauf festgelegt, nur über die neuen Firmen gezählt:
 
 Geändert gegenüber dem ersten Lauf: Der Anteil bestandener Punkte ist kein Ziel mehr, weil jetzt absichtlich mehr Kandidaten entstehen, als gezeigt werden. Das Ziel für Risikopunkte sinkt von 17 auf 15, weil die Gegenprüfung schwache streicht; dafür steigt die Anforderung beim Nachlesen von 80 auf 85 %.
 
+### Ergebnis (30.12.2026, 22:40 UTC): Ziele deutlich verfehlt
+| Ziel (20 neue Firmen) | Soll | Ist |
+|---|---|---|
+| Firmen mit mindestens zwei Punkten | 18 | 4 |
+| Firmen mit Risikopunkt | 15 | 4 |
+| beim Nachlesen in Ordnung | 85 % | 82 % (14 von 17) |
+| verdrehte Richtung | 0 | 0 |
+
+108 Kandidaten, 17 gezeigt, 9 Firmen ohne Punkt. Kosten 0,118 $, je Firma 0,0044 $.
+
+- **Gegenprüfung zu streng, Fehler in der eigenen Anweisung:** Sie strich 68 Kandidaten, beim Nachlesen 25 davon zu Unrecht. Die erste Anweisung erlaubt den zuletzt genannten Wert als Schwelle, die zweite verlangte denselben Zeitraum und wertete erreichte Werte als „schon erfüllt“. Außerdem kannte sie den nächsten Berichtstermin nicht und strich Jahresziele, die mit dem nächsten Bericht feststehen.
+- **Auch eine fehlerfreie Gegenprüfung genügt nicht:** Mit den 25 zu Unrecht gestrichenen Punkten hätten 13 Firmen zwei oder mehr Punkte und 7 einen Risikopunkt (von Hand gezählt). Engpass sind die Vorschläge selbst, vor allem bei Risiken.
+
+Folgerung: Weitere Änderungen an der Anweisung reichen mit Claude Haiku 5.5 voraussichtlich nicht. Nicht in die App übernehmen. Der nächste Schritt (stärkeres Modell für weniger Titel) ist eine Entscheidung des Nutzers.
+
 ## Grenzen und Verzerrung
 - Die Firmen wählen selbst, worüber sie sprechen. Die Punkte können deshalb zu freundlich ausfallen.
 - Eigene Prognosen setzen Firmen oft vorsichtig an. Eine erreichte Prognose ist kein Qualitätsnachweis; darum darf die höhere Analystenschätzung die Schwelle sein.

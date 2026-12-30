@@ -240,6 +240,31 @@ export function pruefeGewinnErsatz(a:Row):{verworfen:boolean;hinweis:string|null
  return {verworfen:false,hinweis:`Jahresgewinn ${mrd(ni)} Mrd ¥ aus dem EDINET-Bericht ${q.docID}${finite(q.ersetzter_wert)?` statt ${mrd(q.ersetzter_wert)} Mrd ¥ (Anbieter)`:''}; EPS beider Quellen gleich.${typeof q.grund==='string'?' '+q.grund+'.':''}`};
 }
 /**
+ * Eigenkapital und EPS aus der Yahoo-Jahresreihe (seit 30.12.2026, P103, Entscheidung des Nutzers; Pipeline jahresreihe_ersatz.py).
+ * eigenkapital_jahresreihe_v1: Die SEC-Datenschnittstelle nennt bei 25 US-Titeln kein Eigenkapital. eps_jahresreihe_v1: nur geprüfte
+ * Titel (CaixaBank). Die App prüft erneut: Notierung, ISIN, Währung, Stichtag ±7 Tage, Jahresgewinn auf 0,1 % gleich, Abrufalter,
+ * Prüfsumme, Wertebereich; beim EPS auch Prüfdatum mit Ablauf und EPS × Aktien gegen den Gewinn (5 %). Sonst bleibt der Wert offen.
+ */
+export const EK_REIHE_METHODE='eigenkapital_jahresreihe_v1',EPS_REIHE_METHODE='eps_jahresreihe_v1',JAHRESREIHE_GEWINN=0.001,JAHRESREIHE_ALTER_TAGE=40,JAHRESREIHE_EPS_GEWINN=0.05;
+export function pruefeJahresreihe(a:Row,feld:'equity'|'eps_trailing',ident:{symbol?:unknown;isin?:unknown}|undefined,now:number):{verworfen:boolean;hinweis:string|null}{
+ const q=a?.field_sources?.[feld],ek=feld==='equity',name=ek?'Eigenkapital':'Gewinn je Aktie';
+ if(!q||q.derivation!==(ek?EK_REIHE_METHODE:EPS_REIHE_METHODE))return {verworfen:false,hinweis:null};
+ const f=a.fields??{},w=f[feld],ni=f.net_income,i=q.inputIdentity??{};
+ let ok=finite(w)&&w!==0&&w===q.wert&&finite(ni)&&ni!==0&&finite(q.gewinn_quelle)&&Math.abs(q.gewinn_quelle-ni)<=JAHRESREIHE_GEWINN*Math.abs(ni)
+  &&q.source==='Yahoo annual statements'&&String(q.source_url??'').startsWith('https://')&&/^[0-9a-f]{64}$/.test(String(q.sha256??''))
+  &&q.end===a.end&&Math.abs(Date.parse(String(q.quelle_stichtag))-Date.parse(a.end))<=STICHTAG_5253_TAGE*DAY&&age(q.retrieved_at,now,JAHRESREIHE_ALTER_TAGE*DAY)
+  &&typeof a.currency==='string'&&q.currency===a.currency&&i.currency===a.currency&&typeof i.isin==='string'&&i.isin!==''&&typeof i.listing_symbol==='string'
+  &&!(typeof ident?.symbol==='string'&&i.listing_symbol!==ident.symbol)&&!(typeof ident?.isin==='string'&&ident.isin&&i.isin!==ident.isin);
+ if(ek)ok=ok&&String(a.source).startsWith('SEC companyfacts')&&finite(f.total_assets)&&w<=f.total_assets;
+ else{
+  const rv=Date.parse(String(q.reviewed_on??'')),ab=Date.parse(String(q.review_expires??''));
+  ok=ok&&a.source==='Yahoo annual statements'&&finite(q.aktien)&&q.aktien>0&&Math.abs(w*q.aktien-ni)<=JAHRESREIHE_EPS_GEWINN*Math.abs(ni)&&rv<=now&&now<ab+DAY;
+ }
+ if(!ok)return {verworfen:true,hinweis:`${name} offen: Ersatz aus der Yahoo-Jahresreihe nicht belegt (Notierung, Stichtag, Gewinn, Alter oder Prüfung)`};
+ return {verworfen:false,hinweis:ek?`Eigenkapital ${(w/1e9).toLocaleString('de-DE',{maximumFractionDigits:2})} Mrd ${a.currency} aus der Yahoo-Jahresreihe (${q.quelle_stichtag}): Die SEC-Daten nennen es für diesen Abschluss nicht; Jahresgewinn beider Quellen gleich`
+  :`Gewinn je Aktie ${w.toLocaleString('de-DE',{maximumFractionDigits:2})} ${a.currency} aus der Yahoo-Jahresreihe (${q.quelle_stichtag}), geprüft am ${q.reviewed_on}: Der Anbieter liefert ihn für diesen Abschluss nicht mehr`};
+}
+/**
  * Offenes EPS der Split-Prüfung gilt auch ohne übernommenen Jahresabschluss (split_eps_offen_v1, seit 14.12.2026).
  * Befund Lauf 14.12.: Bei QIA.DE setzte die Pipeline das EPS des Abschlusses 2025 offen (Kursbereinigung 0,95 ohne Beleg
  * durch die Aktienzahl). Der Abschluss wurde in der App aber nicht übernommen; damit blieb das gleich alte Anbieter-EPS
@@ -497,6 +522,8 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  if(schulden.verworfen)delete fields.total_debt;
  const gewinn=pruefeGewinnErsatz(a);
  if(gewinn.verworfen)delete fields.net_income;
+ // Eigenkapital und EPS aus der Jahresreihe (P103): ungültig → offen mit Grund.
+ const reihe=(['equity','eps_trailing'] as const).map(k=>{const p=pruefeJahresreihe(a,k,{symbol:s.symbol,isin:f.isin},now);if(p.verworfen)delete fields[k];return p;});
  // EPS-Prüfung auf dem geprüften Gewinn: ein verworfener EDINET-Gewinn darf das EPS nicht zusätzlich sperren (seit 08.12.2026).
  const epsPruefung=pruefeEps(gewinn.verworfen?{...a,fields:{...a.fields,net_income:undefined}}:a);
  if(epsPruefung.verworfen)delete fields.eps_trailing;
@@ -513,6 +540,8 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  if(bestaetigt){f.abschluss_bestaetigt=bestaetigt;f.supplement_status+=' · '+bestaetigt;}
  if(s.roic_abschluss){f.roic_abschluss=s.roic_abschluss.hinweis;f.supplement_status+=' · '+f.roic_abschluss;}
  if(schulden.hinweis){f.schulden_ersatz=schulden.hinweis;f.supplement_status+=' · '+schulden.hinweis;}
+ const reiheHinweis=reihe.map(p=>p.hinweis).filter(Boolean).join('. ');
+ if(reiheHinweis){f.jahresreihe_ersatz=reiheHinweis;f.supplement_status+=' · '+reiheHinweis;}
  if(gewinn.hinweis){f.gewinn_ersatz=gewinn.hinweis;f.supplement_status+=' · '+gewinn.hinweis;}
  if(epsPruefung.hinweis){f.eps_pruefung=epsPruefung.hinweis;f.supplement_status+=' · '+epsPruefung.hinweis;}
  for(const key of ['eps_trailing','revenue','net_income','gross_profit','ebit','ebitda','cash','total_debt','total_assets','equity','operating_cashflow','capex'])if(finite(fields[key]))fields[key]*=annualScale;
@@ -653,15 +682,16 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  // Formeln wie roic.ts; was der Abschluss nicht liefert (kurzfristige Verbindlichkeiten, langfristige Schulden, Forderungen),
  // bleibt offen. Aus den unumgerechneten Abschlusswerten (a.fields, eine Währung): `fields` rechnet total_liabilities und
  // interest_expense nicht mit um, gemischte Faktoren würden die Verhältnisse verfälschen.
- { const af:Row={...a.fields};if(ersatz.zuruecksetzen)af.revenue=ersatz.zuruecksetzen;if(schulden.verworfen)delete af.total_debt;if(gewinn.verworfen)delete af.net_income;if(eb.roic)af.ebitda=(eb.wert as number)/annualScale;if(!roicGleich||!f._finanzlage)f._finanzlage=finanzlageAusAbschluss(af);}
+ { const af:Row={...a.fields};if(ersatz.zuruecksetzen)af.revenue=ersatz.zuruecksetzen;if(schulden.verworfen)delete af.total_debt;if(gewinn.verworfen)delete af.net_income;if(reihe[0].verworfen)delete af.equity;if(eb.roic)af.ebitda=(eb.wert as number)/annualScale;if(!roicGleich||!f._finanzlage)f._finanzlage=finanzlageAusAbschluss(af);}
  f.data_sources.push({source:a.source,url:a.source_url,period_end:a.end,published_at:a.published_at,retrieved_at:s.annual_retrieved_at??s.retrieved_at,...(bestaetigt?{confirmed_at:s.annual_bestaetigung.bestaetigt_am}:{}),basis:'Jahresabschluss; CFO − Capex separat, kein bestätigter FCFF'+(bestaetigt?` · am ${String(s.annual_bestaetigung.bestaetigt_am).slice(0,10)} bestätigt (yahoo_abschluss_bestaetigt_v1)`:'')});
  const labels:Record<string,string>={revenue:'Umsatz (Gesamtumsatz)',total_debt:'Finanzschulden',cash:'Liquide Mittel',capex:'Investitionsausgaben',operating_cashflow:'Operativer Cashflow',ebit:'EBIT',ebitda:'EBITDA',gross_profit:'Bruttogewinn',net_income:'Jahresüberschuss',total_assets:'Bilanzsumme',equity:'Eigenkapital',revenue_growth:'Umsatzwachstum',weighted_shares:'Verwässerte Aktienzahl',eps_trailing:'Gewinn je Aktie (verwässert)'};
  const additions=new Map<string,{source:Row,fields:string[]}>();
  for(const [key,src] of Object.entries(a.field_sources??{}) as [string,Row][]){
   if(key==='total_debt'&&schulden.verworfen)continue;
   if(key==='net_income'&&gewinn.verworfen)continue;
-  // Gewinn je Aktie nur aus dem geprüften Geschäftsbericht als eigene Quelle zeigen (andere EPS-Quellen tragen keine URL).
-  if((key==='eps_trailing'||(key==='weighted_shares'&&src?.derivation===EPS_BERICHT_METHODE))&&(src?.derivation!==EPS_BERICHT_METHODE||!epsBericht))continue;
+  if(key==='equity'&&reihe[0].verworfen)continue;
+  // Gewinn je Aktie nur aus dem geprüften Geschäftsbericht oder der geprüften Jahresreihe als eigene Quelle zeigen (andere EPS-Quellen tragen keine URL).
+  if((key==='eps_trailing'||(key==='weighted_shares'&&src?.derivation===EPS_BERICHT_METHODE))&&(src?.derivation!==EPS_BERICHT_METHODE||!epsBericht)&&!(key==='eps_trailing'&&src?.derivation===EPS_REIHE_METHODE&&!reihe[1].verworfen))continue;
   if(key==='total_debt'&&src?.derivation===SCHULDEN_FREI_METHODE&&!schulden.verworfen){f.data_sources.push({source:'Geschäftsbericht · geprüfte Schuldenfreiheit',url:src.source_url,period_end:src.geschaeftsjahr_ende,observed_at:src.reviewed_on,retrieved_at:src.reviewed_on,basis:`Gesamtschulden 0 (Kredite, Anleihen) · Seite ${src.seite??'–'} · Prüfung gültig bis ${src.review_expires}`});continue;}
   if(!src||src.end!==a.end||!finite(a.fields?.[key])||!labels[key]||!String(src.source_url??'').startsWith('https://'))continue;
   const id=JSON.stringify([src.source,src.source_url,src.end]);

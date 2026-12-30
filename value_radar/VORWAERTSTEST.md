@@ -432,3 +432,7 @@ Buchwert, KBV und Eigenkapitalrendite der Finanzwerte ohne Vorzugsaktien und Nac
 ## Neue Kennung bewertung_18_01_2027 (29.12.2026, P97)
 
 Jahresumsatz aus ROIC bei 8 US-Titeln, deren SEC-Umsatz nur ein Teil ist oder anders abgegrenzt (`umsatz_roic_jahr_v1`). 3 Fair Values ändern sich, kein Urteil. Begründung und Zahlen: `fundamental_export/UMSATZ_ROIC.md`.
+
+## Neue Kennung bewertung_19_01_2027 (30.12.2026, P103)
+
+Eigenkapital aus der Yahoo-Jahresreihe bei 25 US-Titeln (`eigenkapital_jahresreihe_v1`) und Gewinn je Aktie bei CaixaBank (`eps_jahresreihe_v1`). 5 Fair Values und 3 Urteile ändern sich. Begründung und Zahlen: `fundamental_export/JAHRESREIHE_ERSATZ.md`.

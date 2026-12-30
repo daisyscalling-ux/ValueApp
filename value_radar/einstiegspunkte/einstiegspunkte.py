@@ -223,7 +223,7 @@ NAME_ALLGEMEIN = frozenset("""the and von der company corp corporation group hol
 # Firmen, die sich im Gespräch nur mit Kurznamen nennen. Je Eintrag am Protokollanfang nachgelesen.
 NAME_ALIAS_GEPRUEFT, NAME_ALIAS_ABLAUF = dt.date(2026, 12, 31), dt.date(2027, 12, 31)
 NAME_ALIAS = {
-    '6857.T': 'advantest', '7951.T': 'yamaha', '8725.T': 'ms ad insurance', '8795.T': 't d insurance', 'ABF.L': 'abf', 'ABI.BR': 'michelob',
+    '6857.T': 'advantest', '7951.T': 'yamaha', '8725.T': 'ms ad insurance', '8795.T': 't d holdings', 'ABF.L': 'abf', 'ABI.BR': 'michelob',
     'ADM': 'adm', 'ADP': 'adps', 'AEP': 'american electric power', 'AIG': 'aigs', 'AKZA.AS': 'akzonobel', 'AMD': 'amd', 'APD': 'air products',
     'AWK': 'american waters', 'BBVA.MC': 'bbvas', 'BCP.LS': 'millennium bcp', 'BDX': 'bds', 'BESI.AS': 'besis', 'BMW.DE': 'bmw', 'BNY': 'hosted by bny',
     'CF': 'cf industries', 'DB1.DE': 'deutsche borse', 'DBK.DE': 'deutsche bank', 'DLR': 'digital realty', 'EDV.L': 'endeavor', 'EOAN.DE': 'e on',

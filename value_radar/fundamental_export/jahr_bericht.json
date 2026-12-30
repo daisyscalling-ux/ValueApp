@@ -1,0 +1,17 @@
+{
+ "eintraege": [
+  {
+   "listing_symbol": "NASDAQ:SNDK",
+   "geschaeftsjahr_ende": "2022-07-01",
+   "source_url": "https://www.sec.gov/Archives/edgar/data/2023554/000119312525085694/d934557ds1.htm",
+   "sha256": "",
+   "belegzeilen": [
+    {"label": "Revenue, net", "werte": [6663, 6086, 9754]},
+    {"label": "Operating income (loss)", "werte": [-468, -2035, 1200]},
+    {"label": "Depreciation and amortization", "werte": [224, 448, 525]},
+    {"label": "Net income (loss)", "werte": [-672, -2143, 1064]},
+    {"label": "Goodwill impairment", "werte": [0, 671, 0]}
+   ]
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+name: sec-beleg
+# Belegprüfung (sec_beleg_v1, seit 30.12.2026): sucht die Zahlen aus jahr_bericht.json im SEC-Originaldokument und zeigt die
+# Prüfsumme. Schreibt keine Daten. Abruf nur mit SEC_USER_AGENT, ein Dokument je Eintrag.
+on:
+  workflow_dispatch: {}
+  push:
+    branches: ['claude/**']
+    paths: ['value_radar/fundamental_export/jahr_bericht.json', 'value_radar/fundamental_export/sec_beleg.py']
+permissions:
+  contents: read
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Beleg suchen
+        working-directory: value_radar/fundamental_export
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: |
+          set -o pipefail
+          python sec_beleg.py | tee beleg.txt
+          { echo '```'; cat beleg.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

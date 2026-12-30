@@ -17,10 +17,12 @@ from yahoo_sector import load,save,recent
 from roic_statement_cache import pack,unpack
 
 # v3 (30.12.2026, P108): Umsatz wird uebernommen. Er fehlte bei allen Titeln, der FCF-Ersatz des Cashflow-Puffers blieb deshalb leer.
-PARSER_VERSION='annual-risk-parser-v3'
+# v4 (30.12.2026, P108): Makler, Rating- und Datenfirmen (finanz_klasse_v1) rechnen wie Unternehmen und bekommen den Umsatz.
+PARSER_VERSION='annual-risk-parser-v4'
 
 FINANCE=re.compile('finance|financial|bank|insurance|versicher',re.I)
-REVENUE_HELD='Finanz- oder Immobilienwert: FCF-Ersatz ist dort nicht festgelegt (P108)'
+DIENST=re.compile(r'^(insurance brokers|financial publishing)\/services$',re.I)
+REVENUE_HELD='Finanz- oder Immobilienwert: Cashflow-Puffer bleibt dort offen (finanz_klasse_v1, P108)'
 
 UTC=dt.timezone.utc
 IDENTITY=('listing_symbol','ticker','isin','currency','security_type','share_class')
@@ -86,8 +88,8 @@ def normalize(row,payloads,now=None,max_age_days=550):
  assign('net_income','income',income,'is_net_income')
  assign('operating_cashflow','cashflow',cashflow,'cf_cash_from_oper')
  # Bei Finanz- und Immobilienwerten laesst die App Schulden- und Cashflow-Kennzahlen bewusst offen (risk-score.ts, gleiche
- # Erkennung). Der Umsatz wuerde dort den FCF-Ersatz ausloesen; das ist eine offene Methodenfrage (P108), daher zurueckgehalten.
- held=FINANCE.search(str(row.get('sector'))+' '+str(row.get('industry')))
+ # Erkennung, finanz-klasse.ts). Der Umsatz wuerde dort den FCF-Ersatz ausloesen; Dienstleister ohne Bankgeschaeft sind ausgenommen.
+ held=FINANCE.search(str(row.get('sector'))+' '+str(row.get('industry'))) and not DIENST.search(str(row.get('industry') or '').strip())
  if held:fields['revenue']=None
  else:assign('revenue','income',income,'is_sales_revenue_turnover')
  debt=[number(balance.get(k)) for k in ('bs_st_borrow','bs_lt_borrow')]

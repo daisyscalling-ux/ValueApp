@@ -267,3 +267,19 @@ Die Gesamtnoten ändern sich, weil der Finanzblock auch die Finanzstärke bestim
 - 44 Finanz- und Immobilientitel mit dem Profil `corporate` (z. B. Simon Property, Equinix) bekämen den Ersatz ebenfalls. Der Score lässt Cashflow-Kennzahlen dort bewusst offen, deshalb bleibt ihr Umsatz zurückgehalten. Je nach Verbuchung der Immobilienkäufe reicht der Wert von 75 % (Merlin) bis −57 % (Gecina).
 - 6 Finanztitel mit SEC-Abschluss (AON, BRO, FICO, MCO, MRSH, SBAC) haben den Ersatz schon heute. Das ist uneinheitlich und noch zu entscheiden; ohne ihn fiele zum Beispiel FICO von 81 auf 74.
 - Titel ohne operativen Cashflow, Investitionen oder frischen Jahresabschluss bleiben offen.
+
+## Finanzklassen: Dienstleister und Immobilienwerte (30.12.2026, P108, Konstrukt 0.22)
+
+**Entscheidung des Nutzers** zur offenen Frage oben (`finanz_klasse_v1`, `src/lib/finanz-klasse.ts`, Begründung in `RISIKOSCORE.md` der App):
+
+| Klasse | Pipeline |
+|---|---|
+| 11 Dienstleister (Makler, Rating- und Datenfirmen) | Umsatz wird übernommen (`annual-risk-parser-v4`), der Ersatz darf greifen |
+| 58 Immobilienwerte | Umsatz bleibt zurückgehalten; FCFF-Marge zählt als `by_design`; Nettoschulden/EBITDA mit Skala 4–12× |
+| Banken, Versicherer, übrige | unverändert |
+
+Die Branchenmuster stehen in Python und TypeScript; `test_roic_risk_annual.py` vergleicht sie.
+
+**Probelauf** (Risikokette und Scanner, 1.342 Titel, gegen main): Risikoscore bei 40 Titeln höher und bei 23 tiefer, 54 Gesamtnoten, 1 Urteil (7735.T „beobachten“ → „kauf“), keine Fair Values.
+
+**Abdeckung:** befüllt 82,0 → 81,6 %, `by_design` 2,7 → 3,1 %, fehlend unverändert 1,1 %. Der Rückgang ist gewollt: Die FCFF-Marge galt bei 58 Immobilienwerten als befüllt, obwohl die App sie nicht zählt.

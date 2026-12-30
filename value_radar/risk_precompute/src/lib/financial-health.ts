@@ -8,16 +8,20 @@
  * Nutzers 13.11.2026): die Risikoskalen markieren nur Auffaelligkeiten (Median Unternehmen 82, Finanzwerte 90) und haetten
  * den Composite pauschal angehoben. Rang nur ab HEALTH_RANK_MIN Titeln im Profil; sonst und ohne gepruefte Kennzahl bleibt
  * die bisherige Bilanzrechnung (gekennzeichnet). Nie die absolute Skala.
+ * Immobilienwerte (finanz_klasse_v1): Nettoschulden/EBITDA zaehlt nur im Risikoscore; die Bilanz im Composite bleibt offen
+ * (Entscheidung des Nutzers 30.11.2026).
  * Der Gesamt-Risikoscore fliesst nicht ein; nur dieser Block. Identische Kopie in ValueApp.
  */
 import {riskConstruct} from './risk-construct';
+import {finanzKlasse} from './finanz-klasse';
 export const HEALTH_METHOD='risk_block_financial_vulnerability_v1';
 type Row=Record<string,any>;
 export type HealthPart={name:string;weight:number;health:number;value:string};
 export type FinancialHealth={method:string;score:number|null;profile:string|null;parts:HealthPart[];open:{name:string;reason:string}[];filledWeight:number;totalWeight:number};
 export function financialHealth(fund:Row,coverage:Row|null,now=Date.now()):FinancialHealth{
  const r=riskConstruct({history:null,fund,now,coverage:coverage??null});
- const ms=r.metrics.filter(m=>m.block==='Finanzielle Verwundbarkeit'),av=ms.filter(m=>m.score!==null);
+ const nurRisiko=finanzKlasse(fund)==='immobilien'&&(r.profile??'corporate')==='corporate';
+ const ms=r.metrics.filter(m=>m.block==='Finanzielle Verwundbarkeit').map(m=>nurRisiko&&m.score!==null?{...m,score:null,reason:'Zählt bei Immobilienwerten nur im Risikoscore.'}:m),av=ms.filter(m=>m.score!==null);
  const w=av.reduce((s,m)=>s+m.weight,0),total=ms.reduce((s,m)=>s+m.weight,0);
  const open=ms.filter(m=>m.score===null).map(m=>({name:m.name,reason:m.reason}));
  if(!w)return {method:HEALTH_METHOD,score:null,profile:r.profile,parts:[],open,filledWeight:0,totalWeight:total};

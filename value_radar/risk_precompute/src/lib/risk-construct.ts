@@ -1,5 +1,6 @@
 // Risiko-Konstrukt Version 0.4: vollständige Blockstruktur mit vorläufigen, nicht kalibrierten Schwellen.
 // riskScore (Version 0.3) bleibt unverändert und wird für Kurs-, Finanz- und Umfeldblock wiederverwendet.
+import {finanzKlasse,DIENST_PROFIL_GRUND} from './finanz-klasse';
 import {riskScore,type RiskMetric,ebitdaOffen} from './risk-score';
 import {contextMetrics} from './risk-context';
 import {FR_DECKEL,type FuehrungRecht} from './fuehrung-recht';
@@ -21,7 +22,8 @@ type Row=Record<string,any>;
 const nettoschuldenRisiko=(f:Fund&Row):number|null=>finite((f as Row).net_debt_mit_leasing)?(f as Row).net_debt_mit_leasing as number:finite(f.net_debt)?f.net_debt as number:null;
 /** 0.13 seit 13.12.2026: Erwartungslücke mit dem Reverse DCF auf Eigenkapitalebene (reverse_dcf_fcfe_v1), siehe RISIKOSCORE.md. */
 /** 0.21 seit 30.12.2026: Cashflow-Puffer mit den Investitionen aus Yahoo, wenn ROIC sie nicht oder falsch abzieht (fcff_abgleich_v1, P107). */
-export const CONSTRUCT_VERSION='0.21';
+/** 0.22 seit 30.12.2026: Makler, Rating- und Datenfirmen wie Unternehmen; Immobilienwerte mit eigener Skala fuer Nettoschulden/EBITDA (finanz_klasse_v1, P108). */
+export const CONSTRUCT_VERSION='0.22';
 export type Block='Kursrisiko'|'Finanzielle Verwundbarkeit'|'Umfeldstress'|'Bewertungsrisiko'|'Wettbewerbsanfälligkeit';
 export type ConstructMetric=RiskMetric&{block:Block};
 export const BLOCK_WEIGHTS:Record<Block,number>={'Kursrisiko':30,'Finanzielle Verwundbarkeit':25,'Umfeldstress':15,'Bewertungsrisiko':15,'Wettbewerbsanfälligkeit':15};
@@ -298,7 +300,10 @@ export function riskConstruct(input:ConstructInput){
  const bankCoverage=bankLike?{...coverage,balance:{...coverage!.balance,profile:'bank'}}:coverage;
  let metrics:ConstructMetric[]=base.metrics.map(m=>({...m,block:CONTEXT_BLOCK[m.name]??'Kursrisiko'}));
  // Ersatz fuer die FCFF-Marge, nur wenn ROIC keinen Wert liefert (Entscheidung 11.11.2026).
- const fcf=!financial&&profile==='corporate'?fcfSubstitute(coverage?.balance,now):null;
+ // Makler und Versicherer stehen beim Anbieter in derselben Branche (Generali, Tryg). Ohne bestaetigtes Unternehmensprofil keine Firmenkennzahlen.
+ const klasse=finanzKlasse(fund);
+ if(klasse==='dienstleister'&&profile!=='corporate')metrics=metrics.map(m=>CORPORATE_FINANCIAL.includes(m.name)?{...m,score:null,value:'—',reason:DIENST_PROFIL_GRUND}:m);
+ const fcf=!financial&&profile==='corporate'&&(klasse===null||klasse==='dienstleister')?fcfSubstitute(coverage?.balance,now):null;
  if(fcf)metrics=metrics.map(m=>m.name===FCFF_METRIC&&m.score===null?{...m,score:lin(fcf.value,.15,-.10),value:pct(fcf.value),reason:fcf.note}:m);
  if(financial)metrics=[...metrics.filter(m=>!CORPORATE_FINANCIAL.includes(m.name)),...sectorFinancialMetrics(bankCoverage,profile!,now,fund)];
  metrics=[...metrics,...valuationMetrics(fund as Fund&Row,input.valuation,profile,input.reference??null,input.peerRows??[]),...competitionMetrics(fund,input.reference??null,input.peerRows??[],profile)];

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><title>Einstiegspunkte</title>
-<meta name="claude:search" content="Einstiegspunkte: Werkzeug für Aktien. Man gibt eine Aktie ein, Claude liest die letzte Telefonkonferenz der Firma und nennt bis zu drei nachprüfbare Punkte „Einsteigen, wenn …“ mit Zitat. Ergebnisse bleiben gespeichert. Schwarz-weiße Seite mit einem mintgrünen Suchfeld. Auch: Aktiencheck, Earnings-Call-Auswertung, Watchlist-Bedingungen.">
+<meta name="claude:search" content="Einstiegspunkte: Werkzeug für Aktien. Man gibt eine Aktie ein, Claude liest die letzte Telefonkonferenz der Firma und nennt bis zu drei nachprüfbare Punkte „Einsteigen, wenn …“ mit Zitat. Nach den nächsten Zahlen lassen sich die Punkte nachprüfen, und man kann Fragen zur Konferenz stellen. Schwarz-weiße Seite mit einem mintgrünen Suchfeld. Auch: Aktiencheck, Earnings-Call-Auswertung, Watchlist-Bedingungen.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@700&display=swap">
 <style>
@@ -41,6 +41,11 @@ q{font-style:italic}a{color:inherit}#gespeichert{margin-top:40px}#gespeichert sm
 .weg li{padding:8px 0;border-top:1px solid var(--linie);font-size:14px}
 .drei{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
 @media(max-width:520px){.drei{grid-template-columns:minmax(0,1fr)}}
+.status{display:inline-block;font-weight:600;font-size:14px;padding:2px 10px;border-radius:99px;border:2px solid var(--linie);margin:0 0 6px}
+.status.erfuellt{background:var(--feld);border-color:var(--feld)}.status.nicht_erfuellt{color:var(--warn);border-color:var(--warn)}
+.neu{border-left:0;background:light-dark(#f3f6f4,#171b18);border-radius:8px;padding:12px 14px;margin-top:8px}.neu p{margin:4px 0}
+#frage{margin-top:28px;border-top:1px solid var(--linie);padding-top:20px}h3{font-size:19px;margin:0 0 10px}
+#frage form{display:flex;gap:10px;flex-wrap:wrap}#frage form input{flex:1 1 260px}
 [hidden]{display:none!important}
 </style></head><body>
 <header id="oben" class="band"><div class="innen">
@@ -55,28 +60,36 @@ q{font-style:italic}a{color:inherit}#gespeichert{margin-top:40px}#gespeichert sm
 <section id="aktie" hidden aria-live="polite">
 <h2 id="name"></h2><p id="info" class="grau"></p>
 <p id="hinweis" class="warn" hidden></p>
-<div class="zeile"><button id="los">Auswerten</button><button id="stopp" class="leise" hidden>Abbrechen</button><button id="kopie" class="leise" hidden>Text kopieren</button><a id="app" target="_blank" rel="noopener">In der ValueApp öffnen</a></div>
+<p id="quelle" class="klein" hidden></p>
+<div class="zeile"><button id="nach" hidden>Punkte nachprüfen</button><button id="los">Auswerten</button><button id="stopp" class="leise" hidden>Abbrechen</button><button id="kopie" class="leise" hidden>Text kopieren</button><a id="app" target="_blank" rel="noopener">In der ValueApp öffnen</a></div>
 <p id="lauf" role="status"></p>
 <div id="punkte"></div>
+<div id="frage"><h3>Frage an die Telefonkonferenz</h3>
+<form id="ff"><input id="fq" type="text" maxlength="300" autocomplete="off" aria-label="Frage an die Telefonkonferenz" placeholder="z. B. Was sagt die Firma zu Zöllen?"><button id="flos">Fragen</button></form>
+<p id="flauf" role="status"></p><div id="fragen"></div></div>
+<details id="frueher" hidden><summary></summary><div></div></details>
 <details id="eigen"><summary>Eigenes Protokoll einfügen</summary>
 <p class="klein grau">Für neuere oder fehlende Telefonkonferenzen: das vollständige englische Protokoll mit „Name: Text“ je Absatz einfügen, Absätze durch eine Leerzeile getrennt. Ob es zur gewählten Aktie gehört, kann die Seite nicht prüfen.</p>
 <div class="drei"><div><label for="ed">Datum der Konferenz</label><input id="ed" type="date"></div><div><label for="ej">Geschäftsjahr</label><input id="ej" type="number" inputmode="numeric" min="2025" max="2040"></div><div><label for="eq">Quartal (1 bis 4)</label><input id="eq" type="number" inputmode="numeric" min="1" max="4"></div></div>
 <label for="et">Protokoll</label><textarea id="et"></textarea>
-<div class="zeile"><button id="elos" class="leise">Eigenes Protokoll auswerten</button></div></details>
+<div class="zeile"><button id="elos" class="leise">Dieses Protokoll verwenden</button></div></details>
 </section>
 <section id="gespeichert"><h2>Schon ausgewertet</h2><p id="leer" class="grau">Wird geladen …</p><ul id="alle"></ul></section>
-<p class="klein grau" style="margin-top:32px">KI-Auswertung. Zitate und Zahlen werden gegen das Protokoll geprüft, die Auswahl nur durch einen zweiten KI-Aufruf. Kein Kaufsignal und ohne Einfluss auf Noten und Fair Value. Protokolle: ROIC.ai. Jede Auswertung zählt auf dein Claude-Kontingent, ein gespeichertes Ergebnis nicht.</p>
+<p class="klein grau" style="margin-top:32px">KI-Auswertung. Zitate und Zahlen werden gegen das Protokoll geprüft, die Auswahl nur durch einen zweiten KI-Aufruf. Auch erfüllte Punkte sind kein Kaufsignal. Alles ist ohne Einfluss auf Noten und Fair Value. Protokolle: ROIC.ai. Jede Auswertung zählt auf dein Claude-Kontingent, ein gespeichertes Ergebnis nicht.</p>
 </div></main>
-<script src="pruefung.js"></script>
+<script src="pruefung.js"></script><script src="zusatz.js"></script>
 <script>{
 const $ = i => document.getElementById(i), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const NAMEN = { geschaeft: 'Geschäft', ausblick: 'Ausblick', risiko: 'Risiko' };
-const FEHLER = { not_granted: 'Claude wurde für diese Seite nicht erlaubt. Bitte Seite neu laden und zustimmen.', rate_limited: 'Dein Claude-Kontingent ist gerade ausgeschöpft. Bitte später noch einmal versuchen.', prompt_too_large: 'Das Protokoll ist zu lang.', invalid_json: 'Die Antwort von Claude war nicht lesbar. Bitte noch einmal auswerten.', cancelled: 'Abgebrochen.' };
+const FEHLER = { not_granted: 'Claude wurde für diese Seite nicht erlaubt. Bitte Seite neu laden und zustimmen.', rate_limited: 'Dein Claude-Kontingent ist gerade ausgeschöpft. Bitte später noch einmal versuchen.', prompt_too_large: 'Das Protokoll ist zu lang.', invalid_json: 'Die Antwort von Claude war nicht lesbar. Bitte noch einmal auswerten.', cancelled: 'Abgebrochen.', laden: 'Das Protokoll konnte nicht geladen werden.', kein_claude: 'Claude ist in dieser Ansicht nicht verfügbar. Bitte die Seite in Claude öffnen und angemeldet sein.' };
 const heute = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const dat = s => String(s || '').slice(0, 10).split('-').reverse().join('.');
 const id = l => l.replace(/[^A-Za-z0-9]/g, '_');
-let titel = [], anw = null, sel = null, treffer = [], pos = -1, ctl = null, db = null, sample = null;
-const gesp = new Map();
+let titel = [], anw = null, sel = null, treffer = [], pos = -1, ctl = null, db = null, sample = null, eigen = null;
+const gesp = new Map(); let fragen = [], archiv = [];
+const STATUS = { erfuellt: 'Erfüllt', nicht_erfuellt: 'Nicht erfüllt', offen: 'Offen' };
+const zitat = (vor, t) => { const z = el('p', 'klein'), q = el('q', '', t); q.lang = 'en'; z.append(vor, q); return z; };
+const beleg = (...z) => { const b = el('details'); b.append(el('summary', '', 'Beleg'), ...z); return b; };
 
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 function suchen() {
@@ -108,30 +121,59 @@ function veraltet(r) {
   if (EP.tage(r.call.datum, heute()) > EP.CALL_MAX_ALTER_TAGE) return `Veraltet: Die Telefonkonferenz ist älter als ${EP.CALL_MAX_ALTER_TAGE} Tage.`;
   return t && t.d > r.call.datum ? 'Veraltet: Es gibt eine neuere Telefonkonferenz.' : null;
 }
+const kannFragen = t => !!eigen || (!callGrund(t));
+const neuere = (t, r) => { if (!r) return null; const c = eigen ? eigen.call : callGrund(t) ? null : { datum: t.d, jahr: t.j, quartal: t.q }; return c && c.datum > r.call.datum && ZU.uebersprungen(r.call, c) >= 0 ? c : null; };
+const bilanz = n => { const z = k => n.urteile.filter(u => u.status === k).length; return `${z('erfuellt')} erfüllt, ${z('nicht_erfuellt')} nicht erfüllt, ${z('offen')} offen`; };
 function waehlen(t) {
   if (ctl) { $('lauf').textContent = 'Es läuft noch eine Auswertung. Bitte warten oder abbrechen.'; return; }
-  sel = t; $('q').value = t.n; listeZeigen(false); $('q').blur(); $('lauf').textContent = ''; for (const i of ['ed', 'ej', 'eq', 'et']) $(i).value = ''; $('eigen').open = false; zeigen();
+  sel = t; eigen = null; $('fq').value = ''; $('flauf').textContent = ''; $('q').value = t.n; listeZeigen(false); $('q').blur(); $('lauf').textContent = ''; for (const i of ['ed', 'ej', 'eq', 'et']) $(i).value = ''; $('eigen').open = false; zeigen();
 }
 function zeigen() {
   const t = sel; $('aktie').hidden = !t; if (!t) return;
-  const g = callGrund(t), r = gesp.get(t.l);
+  const g = callGrund(t), r = gesp.get(t.l), c = neuere(t, r), geprueft = !!(r && r.nachpruefung), darf = !!eigen || !g;
   $('name').textContent = t.n;
   $('info').textContent = `${t.l || t.t}${t.i ? ' · ' + t.i : ''}${t.d ? ` · letzte Telefonkonferenz ${dat(t.d)} (${t.q}. Quartal ${t.j})` : ''}`;
   $('app').href = 'https://value-radar.daisyscalling.workers.dev/#/einzelanalyse/' + encodeURI(t.l);
-  const h = r ? veraltet(r) : g; $('hinweis').hidden = !h; $('hinweis').textContent = h ? h + (g && t.l ? ' Du kannst unten ein eigenes Protokoll einfügen.' : '') : '';
-  $('los').textContent = r ? 'Neu auswerten' : 'Auswerten'; $('los').className = r && !veraltet(r) ? 'leise' : '';
-  $('los').disabled = !!g || !!ctl || !anw; $('elos').disabled = !!ctl || !anw; $('eigen').hidden = $('app').hidden = !t.l; $('stopp').hidden = !ctl; $('kopie').hidden = !r;
-  karte(r);
+  const h = c && !geprueft ? 'Es liegt eine neuere Telefonkonferenz vor. Du kannst die Punkte jetzt nachprüfen.' : r ? veraltet(r) : eigen ? '' : g; $('hinweis').hidden = !h; $('hinweis').textContent = h ? h + (g && t.l && !eigen ? ' Du kannst unten ein eigenes Protokoll einfügen.' : '') : '';
+  $('los').textContent = r ? 'Neu auswerten' : 'Auswerten'; $('los').className = r && (!veraltet(r) || (c && !geprueft)) ? 'leise' : '';
+  $('nach').hidden = !c || !r.punkte.length; $('nach').disabled = !!ctl || !anw; $('nach').textContent = geprueft ? 'Noch einmal nachprüfen' : 'Punkte nachprüfen'; $('nach').className = geprueft ? 'leise' : '';
+  $('quelle').hidden = !eigen; if (eigen) { const w = el('button', 'leise', 'Entfernen'); w.onclick = () => { if (!ctl) { eigen = null; zeigen(); } }; $('quelle').replaceChildren(`Verwendet wird dein eigenes Protokoll vom ${dat(eigen.call.datum)} (${eigen.call.quartal}. Quartal ${eigen.call.jahr}). `, w); }
+  $('frage').hidden = !t.l || !darf && !fragen.some(f => f.listing_symbol === t.l); $('ff').hidden = !darf; $('flos').disabled = !!ctl || !anw;
+  $('los').disabled = !darf || !!ctl || !anw; $('elos').disabled = !!ctl || !anw; $('eigen').hidden = $('app').hidden = !t.l; $('stopp').hidden = !ctl; $('kopie').hidden = !r;
+  karte(r); fragenZeigen(); frueher();
+}
+function urteil(u) {
+  const d = el('div', 'neu'); d.append(el('span', 'status ' + (STATUS[u.status] ? u.status : 'offen'), STATUS[u.status] || 'Offen'), el('p', '', u.grund));
+  if (u.zitat) d.append(beleg(zitat(u.sprecher + ': ', u.zitat)));
+  if (u.hinweis && !['gerundet', 'keine Antwort'].includes(u.hinweis)) d.append(el('p', 'klein grau', 'Grund: ' + u.hinweis + '.'));
+  return d;
+}
+function fragenZeigen() {
+  $('fragen').replaceChildren(...fragen.filter(f => f.listing_symbol === sel.l).map(f => {
+    const d = el('div', 'punkt'); d.append(el('p', 'satz', f.frage));
+    if (!f.aussagen.length) d.append(el('p', '', f.verworfen ? 'Die Antwort von Claude hat die Prüfung nicht bestanden und wird deshalb nicht gezeigt.' : 'Dazu wurde in dieser Telefonkonferenz nichts gesagt.'));
+    for (const a of f.aussagen) d.append(el('p', '', a.satz), beleg(zitat(a.sprecher + (a.analyst ? ' (Analyst oder Frage): ' : ': '), a.zitat)));
+    const w = el('button', 'leise', 'Löschen'), z = el('div', 'zeile'); w.setAttribute('aria-label', 'Frage löschen: ' + f.frage);
+    w.onclick = async () => { try { if (db) await db.doc('fragen/' + f.id).delete(); fragen = fragen.filter(x => x.id !== f.id); zeigen(); } catch { $('flauf').textContent = 'Löschen hat nicht geklappt.'; } };
+    z.append(w, el('span', 'klein grau', `Telefonkonferenz vom ${dat(f.call.datum)}${f.eigen ? ' (eigenes Protokoll)' : ''}, ${f.modell}.${f.verworfen && f.aussagen.length ? ` ${f.verworfen === 1 ? 'Eine Aussage' : f.verworfen + ' Aussagen'} ohne Beleg weggelassen.` : ''}`)); d.append(z); return d;
+  }));
+}
+function frueher() {
+  const x = archiv.filter(r => r.listing_symbol === sel.l).sort((a, b) => a.call.datum < b.call.datum ? 1 : -1), d = $('frueher'); d.hidden = !x.length;
+  d.firstElementChild.textContent = `Frühere Einstiegspunkte (${x.length})`;
+  d.lastElementChild.replaceChildren(...x.map(r => { const b = el('div', 'punkt'), n = r.nachpruefung, u = el('ul', 'weg'); b.append(el('p', '', `Telefonkonferenz vom ${dat(r.call.datum)}: ${n ? bilanz(n) : 'nicht nachgeprüft'}`));
+    r.punkte.forEach((p, i) => { const li = el('li'), v = n && n.urteile[i]; li.append(el('div', '', `Einsteigen, wenn ${p.bedingung}.`), ...(v ? [el('div', 'grau', `${STATUS[v.status] || 'Offen'}: ${v.grund}`)] : [])); u.append(li); }); b.append(u); return b; }));
 }
 function karte(r) {
   const k = $('punkte'); k.replaceChildren(); if (!r) return;
   if (!r.punkte.length) k.append(el('p', '', 'Kein Punkt hat alle Prüfungen bestanden. Die verworfenen Vorschläge stehen darunter.'));
-  for (const p of r.punkte) {
+  const n = r.nachpruefung;
+  if (n) k.append(el('p', '', `Nachgeprüft mit der Telefonkonferenz vom ${dat(n.call.datum)}: ${bilanz(n)}.${n.uebersprungen ? ` Dazwischen fehlen ${n.uebersprungen === 1 ? 'ein Quartal' : n.uebersprungen + ' Quartale'}, das Ergebnis kann sich auf einen späteren Zeitraum beziehen.` : ''}`));
+  r.punkte.forEach((p, i) => {
     const d = el('div', 'punkt'), s = el('p', 'satz'); s.append(el('b', '', 'Einsteigen, wenn'), ' ' + p.bedingung + '.');
-    const b = el('details'), z = el('p', 'klein'); b.append(el('summary', '', 'Beleg')); const q = el('q', '', p.zitat); q.lang = 'en'; z.append((p.sprecher || 'Firma') + ': ', q); b.append(z);
-    if (p.zitat_warum) { const z2 = el('p', 'klein'), q2 = el('q', '', p.zitat_warum); q2.lang = 'en'; z2.append('Dazu: ', q2); b.append(z2); }
-    d.append(el('div', 'art', NAMEN[p.art]), s, el('p', 'grau', p.warum), b); k.append(d);
-  }
+    d.append(el('div', 'art', NAMEN[p.art]), s, el('p', 'grau', p.warum), beleg(zitat((p.sprecher || 'Firma') + ': ', p.zitat), ...(p.zitat_warum ? [zitat('Dazu: ', p.zitat_warum)] : [])));
+    const u = n && n.urteile[i]; if (u) d.append(urteil(u)); k.append(d);
+  });
   const f = el('p', 'klein grau', `Ausgewertet am ${dat(r.am)} mit ${r.modell}, Telefonkonferenz vom ${dat(r.call.datum)}${r.eigen ? ' (eigenes Protokoll, Zugehörigkeit nicht geprüft)' : ''}. ${r.schaetzungen && r.schaetzungen.length ? 'Analystenschätzungen vom ' + dat(r.schaetzungenVom) + '.' : 'Ohne aktuelle Analystenschätzungen.'}${r.sprecherGeprueft === false ? ' Fragesteller waren im Protokoll nicht erkennbar.' : ''}`); k.append(f);
   if (r.verworfen.length) {
     const d = el('details'), u = el('ul', 'weg'); d.append(el('summary', '', `Nicht gezeigte Vorschläge (${r.verworfen.length})`));
@@ -142,8 +184,8 @@ function alle() {
   const x = [...gesp.values()].sort((a, b) => a.am < b.am ? 1 : -1);
   $('leer').hidden = !!x.length; if (!x.length && db) $('leer').textContent = 'Noch nichts ausgewertet. Oben eine Aktie eingeben.';
   $('alle').replaceChildren(...x.map(r => {
-    const li = el('li'), b = el('button'), w = el('button', '', 'Löschen'), v = veraltet(r);
-    b.append(el('span', '', r.name), el('small', 'grau', v ? 'veraltet' : `${r.punkte.length} ${r.punkte.length === 1 ? 'Punkt' : 'Punkte'}, Konferenz ${dat(r.call.datum)}`));
+    const li = el('li'), b = el('button'), w = el('button', '', 'Löschen'), v = veraltet(r), t = titel.find(x => x.l === r.listing_symbol);
+    b.append(el('span', '', r.name), el('small', 'grau', r.nachpruefung ? bilanz(r.nachpruefung) : t && neuere(t, r) ? 'jetzt nachprüfbar' : v ? 'veraltet' : `${r.punkte.length} ${r.punkte.length === 1 ? 'Punkt' : 'Punkte'}, Konferenz ${dat(r.call.datum)}`));
     b.onclick = () => { waehlen(titel.find(t => t.l === r.listing_symbol) || { t: r.ticker, l: r.listing_symbol, n: r.name, i: r.isin || '', g: 'Titel ist nicht mehr im Universum' }); scrollTo({ top: $('aktie').offsetTop - 16 }); };
     w.setAttribute('aria-label', r.name + ' löschen');
     w.onclick = async () => { if (w.textContent === 'Löschen') { w.textContent = 'Wirklich?'; setTimeout(() => { w.textContent = 'Löschen'; }, 4000); return; }
@@ -153,39 +195,69 @@ function alle() {
 }
 
 let modell = '';
-async function fragen(text, opt) {   // Text statt sample.json, damit sichtbar wird, welches Modell geantwortet hat
+async function fragenAn(text, opt) {   // Text statt sample.json, damit sichtbar wird, welches Modell geantwortet hat
   const a = await sample(text, opt); modell = a.modelApplied === anw.modell ? 'Claude Sonnet 5.6' : 'einem Ersatzmodell von Claude';
   if (a.truncated) throw { code: 'invalid_json' };
   try { return JSON.parse(a.text.slice(a.text.indexOf('{'), a.text.lastIndexOf('}') + 1)); } catch { throw { code: 'invalid_json' }; }
 }
-async function auswerten(eigen) {
-  const t = sel; if (!t || !t.l || ctl || !anw) return;
-  if (!sample) sample = await claude.use('sample').catch(() => null);
-  if (!sample) { $('lauf').textContent = 'Claude ist in dieser Ansicht nicht verfügbar. Bitte die Seite in Claude öffnen und angemeldet sein.'; return; }
-  if (ctl) return; ctl = new AbortController(); const signal = ctl.signal, beginn = Date.now(); let schritt = 'Protokoll wird geladen';
-  const takt = setInterval(() => { $('lauf').textContent = `${schritt} … ${Math.round((Date.now() - beginn) / 1000)} s`; }, 500); zeigen();
-  let ende = '';
-  try {
-    const call = eigen ? eigen.call : { datum: t.d, jahr: t.j, quartal: t.q }, h = heute();
-    let text = eigen && eigen.text;
-    if (!text) { const a = await fetch(`protokolle-${String(t.p).padStart(2, '0')}.json`, { signal }); if (!a.ok) throw { code: 'laden' }; text = (await a.json())[t.t]; if (!text) throw { code: 'laden' }; }
-    const frisch = t.z && EP.tage(t.za, h) <= EP.KONSENS_MAX_ALTER_TAGE && !(eigen && eigen.call.datum > t.d), zeilen = frisch ? t.z : [], lage = EP.stand(call, h);
-    const opt = { model: anw.modell, effort: 'low', modelTier: 'default', cache: false, signal };
-    schritt = 'Claude liest das Protokoll (Schritt 1 von 2)';
-    const [kand, weg] = EP.pruefen(await fragen(anw.punkte + EP.nachricht(t.n, text, zeilen, lage), opt), text, zeilen);
-    let punkte = [], weg2 = [];
-    if (kand.length) { schritt = 'Zweite Prüfung der Punkte (Schritt 2 von 2)'; [punkte, weg2] = EP.auswaehlen(kand, await fragen(anw.pruefung + EP.fragePruefung(t.n, kand, zeilen, lage), opt)); }
-    const r = { method: anw.method, ticker: t.t, listing_symbol: t.l, isin: t.i, currency: t.w || '', name: t.n, call, am: new Date().toISOString(), modell, eigen: !!eigen, sha256: eigen ? '' : t.s, schaetzungen: zeilen, schaetzungenVom: zeilen.length ? t.za : '', sprecherGeprueft: kand.length ? kand[0].sprecherGeprueft : null, punkte, verworfen: weg.concat(weg2), scoreContribution: 0 };
-    gesp.set(t.l, r); ende = '';
-    if (db) await db.doc('ergebnisse/' + id(t.l)).set(r).catch(() => { ende = 'Ausgewertet, aber nicht gespeichert. Nach dem Schließen ist das Ergebnis weg.'; }); else ende = 'Ausgewertet, aber Speichern ist in dieser Ansicht nicht möglich.';
-  } catch (e) { ende = FEHLER[e && e.code] || (e && e.code === 'laden' ? 'Das Protokoll konnte nicht geladen werden.' : e && e.name === 'AbortError' ? FEHLER.cancelled : 'Die Auswertung hat nicht geklappt. Bitte noch einmal versuchen.'); }
-  clearInterval(takt); ctl = null; $('lauf').textContent = ende; zeigen(); alle();
+async function protokoll(t, signal) {
+  if (eigen) return { call: eigen.call, text: eigen.text, eigen: true };
+  const a = await fetch(`protokolle-${String(t.p).padStart(2, '0')}.json`, { signal }); if (!a.ok) throw { code: 'laden' };
+  const text = (await a.json())[t.t]; if (!text) throw { code: 'laden' };
+  return { call: { datum: t.d, jahr: t.j, quartal: t.q }, text, eigen: false };
 }
-$('los').onclick = () => auswerten(null); $('stopp').onclick = () => ctl && ctl.abort();
+/* Gemeinsamer Rahmen: ein Lauf zur Zeit, Zeitanzeige, Abbrechen, Fehlertexte. tun(t, signal, schritt) gibt einen Hinweis oder nichts zurück. */
+async function starten(wo, tun) {
+  const t = sel; if (!t || !t.l || ctl || !anw) return;
+  ctl = new AbortController(); const signal = ctl.signal, beginn = Date.now(); let text = 'Protokoll wird geladen', ende = '';
+  const zeit = () => { $(wo).textContent = `${text} … ${Math.round((Date.now() - beginn) / 1000)} s`; }, takt = setInterval(zeit, 500); $('lauf').textContent = $('flauf').textContent = ''; zeit(); zeigen();
+  try {
+    if (!sample) sample = await claude.use('sample').catch(() => null);
+    if (!sample) throw { code: 'kein_claude' };
+    ende = await tun(t, signal, x => { text = x; zeit(); }) || '';
+  } catch (e) { ende = FEHLER[e && e.code] || (e && e.name === 'AbortError' ? FEHLER.cancelled : 'Das hat nicht geklappt. Bitte noch einmal versuchen.'); }
+  clearInterval(takt); ctl = null; $(wo).textContent = ende; zeigen(); alle();
+}
+const optionen = signal => ({ model: anw.modell, effort: 'low', modelTier: 'default', cache: false, signal });
+async function sichern(pfad, daten) {
+  if (!db) return 'Fertig, aber Speichern ist in dieser Ansicht nicht möglich.';
+  try { await db.doc(pfad).set(daten); return ''; } catch { return 'Fertig, aber nicht gespeichert. Nach dem Schließen ist das Ergebnis weg.'; }
+}
+const auswerten = () => starten('lauf', async (t, signal, schritt) => {
+  const h = heute(), { call, text, eigen: selbst } = await protokoll(t, signal);
+  const frisch = t.z && EP.tage(t.za, h) <= EP.KONSENS_MAX_ALTER_TAGE && !(selbst && call.datum > t.d), zeilen = frisch ? t.z : [], lage = EP.stand(call, h), opt = optionen(signal);
+  schritt('Claude liest das Protokoll (Schritt 1 von 2)');
+  const [kand, weg] = EP.pruefen(await fragenAn(anw.punkte + EP.nachricht(t.n, text, zeilen, lage), opt), text, zeilen);
+  let punkte = [], weg2 = [];
+  if (kand.length) { schritt('Zweite Prüfung der Punkte (Schritt 2 von 2)'); [punkte, weg2] = EP.auswaehlen(kand, await fragenAn(anw.pruefung + EP.fragePruefung(t.n, kand, zeilen, lage), opt)); }
+  const alt = gesp.get(t.l), r = { method: anw.method, ticker: t.t, listing_symbol: t.l, isin: t.i, currency: t.w || '', name: t.n, call, am: new Date().toISOString(), modell, eigen: selbst, sha256: selbst ? '' : t.s, schaetzungen: zeilen, schaetzungenVom: zeilen.length ? t.za : '', sprecherGeprueft: kand.length ? kand[0].sprecherGeprueft : null, punkte, verworfen: weg.concat(weg2), scoreContribution: 0 };
+  if (alt && alt.call.datum !== call.datum && alt.punkte.length) {   // Punkte einer anderen Konferenz bleiben erhalten
+    if (await sichern(`archiv/${id(t.l)}_${alt.call.datum}`, alt)) return 'Abgebrochen: Die bisherigen Punkte ließen sich nicht aufheben. Es wurde nichts überschrieben.';
+    archiv = archiv.filter(x => x.listing_symbol !== t.l || x.call.datum !== alt.call.datum).concat(alt);
+  }
+  gesp.set(t.l, r); return sichern('ergebnisse/' + id(t.l), r);
+});
+const nachpruefen = () => starten('lauf', async (t, signal, schritt) => {
+  const alt = gesp.get(t.l), { call, text, eigen: selbst } = await protokoll(t, signal);
+  if (!alt || !neuere(t, alt)) return 'Dafür braucht es eine neuere Telefonkonferenz.';
+  schritt('Claude vergleicht die Punkte mit den neuen Zahlen');
+  const urteile = ZU.nachpruefen(alt.punkte, await fragenAn(ZU.nachricht(t.n, alt, call, text), optionen(signal)), text);
+  const r = { ...alt, nachpruefung: { method: ZU.NACHPRUEFUNG, am: new Date().toISOString(), modell, call, eigen: selbst, sha256: selbst ? '' : t.s, uebersprungen: ZU.uebersprungen(alt.call, call), urteile } };
+  gesp.set(t.l, r); return sichern('ergebnisse/' + id(t.l), r);
+});
+const fragenStellen = f => starten('flauf', async (t, signal, schritt) => {
+  const { call, text, eigen: selbst } = await protokoll(t, signal);
+  schritt('Claude sucht die Antwort im Protokoll');
+  const a = ZU.aussagenPruefen(await fragenAn(ZU.frage(t.n, f, call, text), optionen(signal)), text); if (!a) throw { code: 'invalid_json' };
+  const am = new Date().toISOString(), r = { id: `${id(t.l)}_${Date.now()}`, method: ZU.FRAGE, ticker: t.t, listing_symbol: t.l, isin: t.i, frage: f, call, am, modell, eigen: selbst, sha256: selbst ? '' : t.s, ...a };
+  fragen = [r, ...fragen]; if (sel === t) $('fq').value = ''; return sichern('fragen/' + r.id, r);
+});
+$('los').onclick = auswerten; $('nach').onclick = nachpruefen;
+$('ff').onsubmit = e => { e.preventDefault(); const f = $('fq').value.trim().replace(/\s+/g, ' '); if (f.length < 5) { $('flauf').textContent = 'Bitte eine Frage eingeben.'; return; } fragenStellen(f); }; $('stopp').onclick = () => ctl && ctl.abort();
 $('elos').onclick = () => {
   const c = { datum: $('ed').value, jahr: Number($('ej').value), quartal: Number($('eq').value) }, text = $('et').value.replace(/\r\n/g, '\n').trim(), alt = EP.tage(c.datum, heute());
   const g = !c.datum || alt < 0 || alt > EP.CALL_MAX_ALTER_TAGE ? `Bitte ein Datum aus den letzten ${EP.CALL_MAX_ALTER_TAGE} Tagen angeben.` : !(c.jahr >= 2025 && c.jahr <= 2040) || ![1, 2, 3, 4].includes(c.quartal) ? 'Bitte Geschäftsjahr und Quartal angeben.' : text.length < EP.PROTOKOLL_MIN ? 'Das Protokoll ist zu kurz und wohl nicht vollständig.' : '';
-  if (g) { $('lauf').textContent = g; return; } auswerten({ call: c, text });
+  $('lauf').textContent = g; if (g || ctl) return; eigen = { call: c, text }; $('eigen').open = false; zeigen(); $('quelle').scrollIntoView({ block: 'center' });
 };
 $('kopie').onclick = async () => {
   const r = gesp.get(sel.l), s = `${r.name} (${r.listing_symbol}), Telefonkonferenz vom ${dat(r.call.datum)}\n` + r.punkte.map(p => `- Einsteigen, wenn ${p.bedingung}. ${p.warum}`).join('\n');
@@ -193,8 +265,8 @@ $('kopie').onclick = async () => {
 };
 
 const h = self.claude && claude.hot, felder = ['ed', 'ej', 'eq', 'et'];
-if (h && h.snapshot) h.snapshot(() => ({ l: sel && sel.l, q: $('q').value, f: felder.map(i => $(i).value), o: $('eigen').open }));
-const zurueck = d => { if (!d) return; const t = titel.find(x => x.l === d.l); if (t) waehlen(t); if (d.q) $('q').value = d.q; if (t && d.f) felder.forEach((i, n) => { $(i).value = d.f[n] || ''; }); $('eigen').open = !!d.o; };
+if (h && h.snapshot) h.snapshot(() => ({ l: sel && sel.l, q: $('q').value, f: felder.map(i => $(i).value), o: $('eigen').open, e: !!eigen, fq: $('fq').value }));
+const zurueck = d => { if (!d) return; const t = titel.find(x => x.l === d.l); if (t) waehlen(t); if (d.q) $('q').value = d.q; if (t && d.f) felder.forEach((i, n) => { $(i).value = d.f[n] || ''; }); $('eigen').open = !!d.o; if (t) { $('fq').value = d.fq || ''; if (d.e) $('elos').click(); } };
 (async () => {
   try {
     const [a, b] = await Promise.all(['titel.json', 'anweisungen.json'].map(f => fetch(f).then(r => { if (!r.ok) throw 0; return r.json(); })));
@@ -207,6 +279,9 @@ const zurueck = d => { if (!d) return; const t = titel.find(x => x.l === d.l); i
   const warten = setTimeout(() => { $('leer').textContent = 'Gespeicherte Auswertungen sind gerade nicht erreichbar.'; }, 10000);
   if (!self.claude) return;
   db = await claude.use('db').catch(() => null); if (!db) return;
+  const gueltig = r => r && r.listing_symbol && r.call;
+  db.collection('fragen').orderBy('am', 'desc').limit(300).onSnapshot(s => { fragen = s.docs.map(d => ({ ...d.data(), id: d.id })).filter(f => gueltig(f) && Array.isArray(f.aussagen)); if (sel && !ctl) zeigen(); }, () => {});
+  db.collection('archiv').onSnapshot(s => { archiv = s.docs.map(d => d.data()).filter(r => gueltig(r) && Array.isArray(r.punkte)); if (sel && !ctl) zeigen(); }, () => {});
   db.collection('ergebnisse').onSnapshot(s => {
     clearTimeout(warten); gesp.clear();
     for (const d of s.docs) { const r = d.data(); if (r && r.listing_symbol && r.call && Array.isArray(r.punkte) && Array.isArray(r.verworfen)) gesp.set(r.listing_symbol, r); }

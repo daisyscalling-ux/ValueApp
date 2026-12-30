@@ -125,5 +125,5 @@
       + `Nächster Bericht: ${q}. Quartal des Geschäftsjahres ${j}, ${q === 4 ? 'damit auch das ganze Geschäftsjahr.' : 'also noch nicht das ganze Geschäftsjahr.'}`;
   }
   const tage = (von, bis) => Math.round((Date.parse(bis) - Date.parse(von)) / 864e5);
-  g.EP = { pruefen, auswaehlen, nachricht, fragePruefung, stand, tage, zahlen, bloecke, analysten, zitatFinden, CALL_MAX_ALTER_TAGE, KONSENS_MAX_ALTER_TAGE, PROTOKOLL_MIN, FRAGEN, ARTEN };
+  g.EP = { belegt, VERBOTEN, pruefen, auswaehlen, nachricht, fragePruefung, stand, tage, zahlen, bloecke, analysten, zitatFinden, CALL_MAX_ALTER_TAGE, KONSENS_MAX_ALTER_TAGE, PROTOKOLL_MIN, FRAGEN, ARTEN };
 })(globalThis);

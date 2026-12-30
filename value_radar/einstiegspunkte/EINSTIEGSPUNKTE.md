@@ -105,6 +105,7 @@ Entscheidung des Nutzers: keine Karte in der App und kein Lauf über alle Titel,
 |---|---|
 | `index.html` | Suche, Auswertung in zwei Schritten, gespeicherte Ergebnisse, eigenes Protokoll |
 | `pruefung.js` | Prüfregeln aus `einstiegspunkte.py` für den Browser |
+| `zusatz.js` | Nachprüfen und Fragen |
 | `vergleich.py` | prüft, dass beide Fassungen dasselbe liefern (läuft in `test_einstiegspunkte.py` mit) |
 | `bauen.py` | erzeugt Titelliste, Anweisungen und Protokollpakete |
 
@@ -117,6 +118,22 @@ Entscheidung des Nutzers: keine Karte in der App und kein Lauf über alle Titel,
 - **Unterschied zur Probe:** Das Antwortformat wird nur angewiesen, nicht erzwungen. Unlesbare oder gekürzte Antworten werden verworfen.
 - **Regel berichtigt:** „weiterhin spätestens …“ gilt nicht mehr als unscharf.
 - Die neun ausgewerteten Firmen der Probe sind übernommen, ohne die zwei schwachen Punkte.
+
+### Nachprüfen und Fragen (`nachpruefung_v1`, `frage_v1`, 31.12.2026)
+Beide stehen in `artefakt/zusatz.js` (nur Browser), Tests in `zusatz.test.mjs`.
+
+| Regel | Punkte nachprüfen | Frage an die Telefonkonferenz |
+|---|---|---|
+| Quelle | Protokoll eines späteren Quartals | letztes oder eigenes Protokoll |
+| Zitat | wörtlich, nur von der Firma | wörtlich, Analysten gekennzeichnet |
+| Zahlen | nur mit gleicher Einheit im Zitat | nur mit gleicher Einheit im Zitat |
+| Fällt die Prüfung durch | Punkt bleibt offen, mit Grund | Aussage entfällt und wird gezählt |
+
+- **Schwelle:** Nennt die Bedingung genau eine Zahl mit eindeutiger Richtung (mindestens, nicht unter, über, mehr als, höchstens), rechnet der Code nach. Widerspricht der gemeldete Wert dem Urteil der KI, bleibt der Punkt offen. Ebenso, wenn die Rundung über das Ergebnis entscheidet (4,8 gegen 4,82 Mrd. $).
+- **Übersprungenes Quartal** wird am Ergebnis genannt.
+- **Verlauf:** Neue Punkte zu einer anderen Konferenz überschreiben die alten nicht; diese stehen samt Urteil unter „Frühere Einstiegspunkte“.
+- **Verzerrung:** Offene Punkte zählen nicht als erfüllt. Erfüllte Punkte sagen nichts über den Kurs und sind kein Kaufsignal.
+- **Grenze:** Ob Zeitraum und Abgrenzung (bereinigt, organisch) übereinstimmen, beurteilt nur die KI. Getestet mit nachgestellten Antworten, noch nicht mit echten.
 
 ## Grenzen und Verzerrung
 - Die Firmen wählen selbst, worüber sie sprechen. Die Punkte können deshalb zu freundlich ausfallen.

@@ -242,6 +242,11 @@ class Artefakt(unittest.TestCase):
         self.assertIsNotNone(rein('die Marge weiterhin spätestens dann deutlich steigt'))
 
     @unittest.skipUnless(shutil.which('node'), 'node fehlt')
+    def test_nachpruefen_und_fragen(self):
+        r = subprocess.run(['node', str(Path(__file__).resolve().parent / 'artefakt' / 'zusatz.test.mjs')], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    @unittest.skipUnless(shutil.which('node'), 'node fehlt')
     def test_browser_prueft_wie_python(self):
         r = subprocess.run([sys.executable, '-B', str(Path(__file__).resolve().parent / 'artefakt' / 'vergleich.py')], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)

@@ -277,6 +277,42 @@ Die Ableitung des Quartals-EPS (`quartal_eps_aus_gewinn_v1`) ändert Prognosen u
 - Signalvergleich 25, davon 1 neu.
 - App: 7 im Schutztest und 1 im Vorwärtstest neu.
 
+## 30.12.2026 · Zweite Auswertung (P18): `aktuell_vor_29_11_2026`, 1 Monat
+
+**Basis:**
+- 9 Stände vom 21. bis 29.11., Endkurse vom 21. bis 29.12. Erste Reihe mit geprüften Schlusskursen; alle Stände sind gewertet.
+- Offen: gegenläufig 152 (143 ohne Schlusskurs), gleichläufig 476 (446 ohne Schlusskurs).
+
+| Reihe | Wertungen | Titel | Fair Value recht | Ziel recht | unentschieden |
+|---|---:|---:|---:|---:|---:|
+| Gegenläufig, diese Reihe | 2.297 | 386 | 629 | 1.185 | 483 |
+| Gegenläufig, Vorversion | 3.046 | 845 | 1.033 | 1.274 | 739 |
+
+Gleichläufig: 3.844 Wertungen, 639 Titel, 1.677 recht, 1.173 nicht recht, 994 unentschieden (58,8 % recht).
+
+**Jeder Titel nur einmal** (sein erster Stand), gegen den Median der Region und zusätzlich gegen den Median der Branche:
+
+| Richtung | Titel | Median Region | gestiegen | Median Branche | gestiegen | Vorversion (Region) |
+|---|---:|---:|---:|---:|---:|---:|
+| Ziel oben, Fair Value unten | 370 | +1,86 % | 61,9 % | +0,59 % | 55,1 % | +0,41 %, 52,6 % |
+| Fair Value oben, Ziel unten | 17 | −2,31 % | 31,2 % | −0,28 % | 36,4 % | −0,55 %, 50,0 % |
+| Beide oben | 518 | +1,26 % | 59,7 % | +1,13 % | 61,7 % | nicht gemessen |
+| Beide unten | 121 | −1,61 % | 32,1 % | −0,11 % | 46,2 % | nicht gemessen |
+
+„Gestiegen“ zählt nur Titel jenseits von ±2 %. Ein Titel kann in beiden gegenläufigen Richtungen vorkommen.
+
+**Einordnung:**
+- Widersprechen sich beide Modelle, lag das 12M-Ziel öfter richtig als in der Vorversion.
+- Rund zwei Drittel davon sind Branche: Die 63 Titel aus „Electronic technology“ lagen im Median 11,0 % vor ihrer Region, die 68 Finanzwerte 1,9 % dahinter. Das Ziel enthält Trend und Analysten, der Fair Value nicht.
+- Sind sich beide nach oben einig, bleibt der Vorsprung auch nach Abzug der Branche (+1,13 %). „Beide unten“ verliert ihn fast ganz.
+- Für „Fair Value oben, Ziel unten“ sind 17 Titel zu wenig.
+
+**Grenzen:**
+- Ein Monat und ein Marktumfeld. Die 9 Startstände liegen innerhalb von 8 Tagen und überlappen fast vollständig, es ist praktisch eine einzige Beobachtung des Marktes. Keine Signifikanz behauptet.
+- Die Reihe hat die Fair-Value-Regeln vor dem 29.11. Über die heutigen Regeln sagt sie nichts.
+- Die Branche stammt aus dem heutigen Universum; Branchenmedian ab 20 Titeln, 24 Titel ohne Vergleich.
+- Keine Änderung an Gewichten oder Regeln daraus. Nächster sinnvoller Blick: 3 Monate, für diese Reihe ab 20.02.2027.
+
 ## Neue Kennung bewertung_21_12_2026 (20.12.2026, P41)
 
 `roic_quartal_eps_v1` (ROIC füllt genau ein fehlendes Quartal der Konsensbasis) ändert Prognosen. Im Probelauf änderte sich kein Fair Value. Weil der Fair Value die Prognose liest, gilt trotzdem eine neue Kennung, ausgelöst durch die Prüfsummen-Sperre `fv_regeln_pruefsumme_v1`. Der Eintrag in `FV_REGELN` hat die Zeit 21.12. 00:00 UTC; sie gilt nur für Stände ohne Kennung. Die Reihe der Kennung `bewertung_20_12_2026` heißt damit `aktuell_vor_21_12_2026`. Tests: 33 grün (3 angepasst, 1 Fall ergänzt).

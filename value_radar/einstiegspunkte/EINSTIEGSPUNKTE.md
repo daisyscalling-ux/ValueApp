@@ -1,4 +1,4 @@
-# Konkrete Einstiegspunkte je Firma (`einstiegspunkte_ki_v1`, P111)
+# Konkrete Einstiegspunkte je Firma (`einstiegspunkte_ki_v2`, P111)
 
 Stand 30.12.2026: **nur Probelauf**, nichts in der App, kein Einfluss auf Fair Value, Score und Urteil (`scoreContribution: 0`).
 
@@ -15,10 +15,11 @@ Allgemeine Bedingungen für alle Firmen hat der Nutzer verworfen, weil Urteil un
 |---|---|---|
 | Alter der Konferenz | höchstens 100 Tage | ein Quartal und Puffer, danach gibt es meist neue Zahlen |
 | Neueres Quartal schon berichtet | offen | die Aussage ist überholt |
-| Punkte | je einer zu Geschäft, Ausblick, Risiko | der Risikopunkt verhindert reine Firmenwerbung |
-| Zitat | wörtlich im Protokoll, 30–400 Zeichen, nicht von Analysten, keine Frage | Beleg ohne Deutung |
-| Zahlen | mit derselben Einheit im Zitat oder in den Schätzungen | keine erfundenen Schwellen |
+| Punkte | höchstens je einer zu Geschäft, Ausblick, Risiko, aus bis zu sechs Kandidaten | der Risikopunkt verhindert reine Firmenwerbung |
+| Zitat | wörtlich im Protokoll (Satzzeichen dürfen abweichen, gezeigt wird das Original), 30–400 Zeichen, nicht von Analysten, keine Frage | Beleg ohne Deutung |
+| Zahlen | Bedingung: im ersten Zitat oder in den Schätzungen; Begründung: auch im zweiten Zitat; jeweils mit derselben Einheit | keine erfundenen Schwellen |
 | Schwelle | bei `zahl` Pflicht; Wörter wie „stark“ verboten | muss mit ja oder nein prüfbar sein |
+| Gegenprüfung | zweiter KI-Aufruf ohne Protokoll bejaht alle fünf Fragen: Richtung, Beleg, beantwortbar, noch offen, wichtig | fängt verdrehte und belanglose Punkte ab |
 
 Was nicht besteht, entfällt mit Grund. Die Grenzwerte sind gesetzt, nicht kalibriert.
 
@@ -27,20 +28,36 @@ Was nicht besteht, entfällt mit Grund. Die Grenzwerte sind gesetzt, nicht kalib
 - Bei 19 von 20 geprüften Firmen lag das Protokoll vor (36.000 bis 81.000 Zeichen). Bei Sony ist es leer; Hitachi rückt nach. Wie oft das im Universum vorkommt, ist nicht gemessen.
 - Bei 4 von 19 (Tesla, Netflix, Toyota, Allianz) lassen sich Fragesteller nicht erkennen, weil das Protokoll keinen passenden Telefonisten führt. Solche Punkte tragen `sprecherGeprueft: false`.
 
-## Probelauf
-Workflow `einstiegspunkte-probe` (nur von Hand): 20 Firmen, drei davon doppelt, höchstens 0,15 $ (Grenze im Code, zählt nicht in `ki_kosten.json`). Schreibt nichts ins Repo.
+## Erster Probelauf (30.12.2026, 22:29 UTC, v1, 20 von Hand gewählte Firmen): Ziele verfehlt
+| Ziel | Soll | Ist |
+|---|---|---|
+| Punkte, die die Prüfung bestehen | 85 % | 75 % (45 von 60) |
+| Firmen mit mindestens zwei Punkten | 18 | 16 |
+| Firmen mit Risikopunkt | 17 | 15 |
+| erwartete Themen | 5 von 6 | 5 von 6 |
+| beim Nachlesen in Ordnung | 80 % | 73 % (33 von 45) |
 
-Ziele, vor dem Lauf festgelegt:
-1. mindestens 85 % der vorgeschlagenen Punkte bestehen die Prüfung,
-2. mindestens 18 von 20 Firmen haben zwei oder mehr Punkte, mindestens 17 einen Risikopunkt,
-3. mindestens 5 von 6 erwarteten Themen bei Reddit, Microsoft und Nike getroffen,
-4. beim Nachlesen gegen das Protokoll sind mindestens 80 % richtig, firmenspezifisch und eindeutig prüfbar.
+Kosten 0,067 $, im Mittel 0,0029 $ je Aufruf.
+
+- **15 verworfen:** 12 mit einer Zahl ohne eigenes Zitat, meist im Begründungssatz. 2 durch einen Fehler im eigenen Code (ausgeschriebene Yen-Beträge nicht als Billionen erkannt), 1 wegen eines fehlenden Kommas im Zitat.
+- **12 inhaltlich schwach, davon 9 Risikopunkte:** Bei JPMorgan war die Richtung verdreht (einsteigen, wenn die Rückstellungen steigen), bei Nike die Bedingung schon verletzt, bei Realty Income die Schwelle unrealistisch, bei ExxonMobil passte das Zitat nicht, bei der Allianz diente die obere Grenze als Ziel.
+
+Daraus v2: zweites Zitat, mehr Kandidaten, Gegenprüfung, beide Codefehler behoben.
+
+## Zweiter Probelauf
+Workflow `einstiegspunkte-probe` auf dem Branch `claude/p111-einstiegspunkte-v2`: 20 neue Firmen, zufällig gezogen aus 856 Titeln mit frischer Telefonkonferenz (Startwert 20261230, höchstens zwei je Branche), dazu 7 alte zur Kontrolle. Höchstens 0,20 $ (Grenze im Code, zählt nicht in `ki_kosten.json`). Bei allen 20 neuen liegt das Protokoll vor.
+
+Ziele, vor dem Lauf festgelegt, nur über die neuen Firmen gezählt:
+1. mindestens 18 von 20 mit zwei oder mehr Punkten, mindestens 15 mit Risikopunkt,
+2. beim Nachlesen mindestens 85 % richtig, firmenspezifisch und eindeutig prüfbar, keine verdrehte Richtung.
+
+Geändert gegenüber dem ersten Lauf: Der Anteil bestandener Punkte ist kein Ziel mehr, weil jetzt absichtlich mehr Kandidaten entstehen, als gezeigt werden. Das Ziel für Risikopunkte sinkt von 17 auf 15, weil die Gegenprüfung schwache streicht; dafür steigt die Anforderung beim Nachlesen von 80 auf 85 %.
 
 ## Grenzen und Verzerrung
 - Die Firmen wählen selbst, worüber sie sprechen. Die Punkte können deshalb zu freundlich ausfallen.
 - Eigene Prognosen setzen Firmen oft vorsichtig an. Eine erreichte Prognose ist kein Qualitätsnachweis; darum darf die höhere Analystenschätzung die Schwelle sein.
-- Geprüft werden Zitat und Zahlen, nicht die Auswahl und die Übersetzung.
+- Zitat und Zahlen prüft der Code, Auswahl und Übersetzung nur ein zweiter Aufruf derselben KI. Gemeinsame Fehler beider Aufrufe bleiben möglich.
 - Die Punkte sind kein Kaufsignal.
 
 ## Offen
-Budget für alle Titel (grob 2 $ je Runde, geschätzt), Anzeige in der App und der Abgleich nach den nächsten Zahlen. Entscheidung nach dem Probelauf.
+Budget für alle Titel (876 Firmen mit frischer Telefonkonferenz × 0,0029 $ = rund 2,50 $ je Runde nach dem ersten Lauf; v2 mit Gegenprüfung wird teurer), Anzeige in der App und der Abgleich nach den nächsten Zahlen. Entscheidung nach dem Probelauf.

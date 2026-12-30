@@ -114,6 +114,40 @@ Ohne Denken hielt die KI die Übernahme von Imperial Brands bei allen drei Firme
 
 **Bleibende Schwächen:** Chance oder Risiko schwankt bei Käufern und Stellenabbau (Altria einmal Chance, einmal Risiko; Oracle ebenso). Eine Meldung zu Altria landete bei der Idee „illegale Vapes“. Die Kennzeichnung „nicht geprüft“ bleibt deshalb. Der Probelauf nutzt nur einen Tag; dieselben Schlagzeilen dienten zum Nachschärfen, ein unabhängiger Test sind erst die nächsten Tagesläufe.
 
+**Nachschärfung (`ereignis_neutral_v1`, Regeln 4, 30.12.2026, P70):** Gesammelt über fünf Tagesläufe (26. bis 30.12.), danach einmal geändert. Alle 58 Einträge und 5 KI-Ideen vom 30.12. gelesen.
+
+| Befund | Korrektur |
+|---|---|
+| Richtung ohne Beleg: Oracles Stellenabbau als Chance; Käufer mal Chance (Altria, Ares, Prysmian), mal Risiko (UnitedHealth, Palo Alto) | Neue Art „neutral“: Käufer, Teilverkauf und Stellenabbau ohne Richtung. Beim Stellenabbau setzt es der Code (`STELLEN`), sonst die KI. Ein Angebot für die Firma selbst bleibt Chance |
+| Falsch übersetzt: Netflix habe „die Weltmeisterschaft gewonnen“ (gemeint sind Übertragungsrechte), sichtbar bei 16 Titeln | Regel im Prompt; eine einzelne Firma ist kein Trend |
+| Trends aus einer Aktienliste („3 Defense Stocks for 2027“) oder einer Analystenmeinung | Listen filtert der Code (`TIPP`), auch bei den Schlagzeilen je Idee; der Rest steht im Prompt |
+| Verdrängt: 74 Meldungen erzeugt, 58 blieben, weil je Firma und Seite nur die neueste ohne Idee zählte (z. B. Aktionärsklage gegen Amazon durch das Kartellverfahren) | Ohne Idee bis zu 3 verschiedene Ereignisse je Firma. Dasselbe Ereignis (`GLEICH_AB`: mindestens die Hälfte der Wörter gleich) zählt einmal |
+| Wiederholt: Hack bei Coinbase an zwei Tagen | Die KI sieht im Block `<gemeldet>`, was schon gemeldet ist, und antwortet „bekannt“ |
+| Erfundene Begründung: „Nachfrage bleibt laut Ideenthema beliebt“ | Verweise auf die Ideenliste verwirft der Code |
+| Neue Ideen nur beim Käufer (Imperial Brands stand nur bei Altria) | Käufer und Ziel zählen, wenn eine Überschrift sie nennt |
+| Nebensachen (Klage eines Leibwächters, kleiner Lizenzvertrag) | Beispiele im Prompt |
+| „Surgery Partners“ und Fondsgesellschaften bei Partners Group (106 von 109 Treffern in 30 Tagen) | Erkennung nur noch mit „Partners Group“ (`ANDERE`) |
+| Costco und Netflix als Trend, trotz Prompt-Regel | Code (`trend_firma_v1`): Beginnt der Satz mit genau einer Firma, die auch jede Schlagzeile nennt, ist es kein Trend. An 17 gespeicherten Trends verworfen: Netflix, Costco und ein Fidelity-Analyst; „Zölle treffen GM und Ford“ bleibt |
+| Echte Beteiligungskäufe galten als Routine-Fondsmeldung (19 von 21 in 30 Tagen) | Ausnahme `BETEILIGUNG`, 16 Schlagzeilen kommen hinzu |
+
+Zuerst verworfen, weil die übliche Namenserkennung „US“ für T-Mobile US und „Dow“ für Dow Inc. hält: „Trend nennt nur eine Firma“ als Code-Regel. `trend_firma_v1` umgeht das: Es zählt nur das erste eigene Wort des Namens ab 4 Zeichen (oder ein Rufname) und nur am Satzanfang. Firmen mit kürzerem Namen erkennt die Regel nicht.
+
+**Verzerrung:** „neutral“ nimmt Käufern einen Pluspunkt, den die Überschrift nicht belegt. Firmen mit vielen Meldungen zeigen jetzt bis zu 3 statt 2 Einträge; das trifft vor allem große US-Werte. `scoreContribution` bleibt 0. Schwellen gesetzt, nicht kalibriert. Mit Regeln 4 gelten ältere Einträge nicht mehr: Bis zum nächsten KI-Lauf (täglich 8 Uhr UTC) zeigt die Karte keine Neuigkeiten.
+
+**Probelauf:** zusätzlich `probelauf_20261230.json` (39 Ereignisse, 6 Pflicht-Meldungen, 3 unerwünschte Trends). Ziel je Lauf: 80 % der Pflicht-Meldungen, höchstens 1 falsche, 80 % der festgelegten Richtungen, kein unerwünschter Trend. Die Beispiele kommen aus denselben Tagen wie die Befunde; ein unabhängiger Test sind erst die nächsten Tagesläufe. 
+
+| Probelauf | 26.12. | 30.12. |
+|---|---|---|
+| 1 (30.12., 0,037 $) | Ziel erreicht: 17 von 17 Pflicht-Meldungen, 0 falsche, 10 von 10 Richtungen (beide Läufe) | verfehlt: 6 von 6 Pflicht-Meldungen, 6 von 6 Richtungen, aber 3 falsche (Pfizer-Werk, Surgery Partners, Rocket Lab) und Costco als Trend |
+| 2 (30.12., 0,030 $) | Lauf 1 verfehlt: 11 von 17 Pflicht-Meldungen; Lauf 2 erreicht: 17 von 17, 10 von 10 Richtungen; 0 falsche | Ziel erreicht: 6 von 6 Pflicht-Meldungen, 6 von 6 Richtungen, 1 falsche (Rocket Lab, erlaubt ist 1), kein falscher Trend (beide Läufe) |
+| 3 (30.12., 0,037 $) | Ziel erreicht (beide Läufe): 16 und 17 von 17 Pflicht-Meldungen, 0 und 1 falsche, 9 und 10 von 10 Richtungen | Ziel erreicht (beide Läufe): 6 von 6, 6 von 6 Richtungen, 1 falsche (Rocket Lab), kein falscher Trend |
+
+Zum verfehlten Lauf: Die Antwort hatte 2.634 Tokens, die übrigen 11 aller drei Probeläufe 9.894 bis 14.702. Das Modell hat vermutlich ohne Nachdenken geantwortet; bei `adaptive` entscheidet es das selbst. Kommt eine Antwort ohne Denken, wird jetzt genau einmal neu gefragt, sofern das Monatsbudget reicht. Beide Anfragen werden gebucht (`lauf.anfragen`, `lauf.mitDenken`). Fehlt das Denken auch beim zweiten Mal, gilt die Antwort trotzdem und ist erkennbar. Im dritten Probelauf dachte das Modell jedes Mal nach; die Nachfrage ist deshalb nur mit Tests geprüft, nicht im echten Lauf.
+
+Weiter ungenau: Eine Idee zum Angebot für Imperial Brands nennt am 30.12. nur Altria, obwohl Japan Tobacco und Imperial Brands in den Überschriften stehen. Alle drei haben eigene Meldungen aus den Vortagen.
+
+Vor dem zweiten Lauf nimmt die Eingabe vom 30.12. 7 Schlagzeilen heraus, die der Code jetzt vorher aussortiert (darunter Surgery Partners). Grenze des Listenfilters: „Lululemon Is Exiting Footwear. These 2 Shoe Stocks …“ enthält ein echtes Ereignis und fällt mit weg.
+
 **Grenzen:** 234 der 300 Schlagzeilen betrafen Titel an NYSE und NASDAQ, 12 Tokio; kleine und nicht englischsprachige Firmen bekommen seltener Neuigkeiten. Die KI liest nur Überschriften, keine Artikel. Die Prüfung sichert Herkunft und Zahlen, nicht die richtige Deutung. Bekannte Firmen wirken dadurch nicht besser oder schlechter bewertet, weil nichts in den Score fließt.
 
 ## Messung (Datenkopie von main, 24.12.2026)

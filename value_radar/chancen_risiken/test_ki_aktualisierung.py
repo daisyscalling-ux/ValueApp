@@ -34,14 +34,15 @@ SATZ = 'Die Firma erhält einen großen Auftrag über 500 Millionen.'
 
 
 class Client:
-    def __init__(self, antwort, tokens=5000, stop='end_turn'):
+    def __init__(self, antwort, tokens=5000, stop='end_turn', denkt=(True,)):
         self.aufrufe = []
         self.messages = SimpleNamespace(count_tokens=lambda **k: SimpleNamespace(input_tokens=tokens), create=self.erstellen)
-        self.antwort, self.stop = antwort, stop
+        self.antwort, self.stop, self.denkt = antwort, stop, denkt
 
     def erstellen(self, **k):
         self.aufrufe.append(k)
-        return SimpleNamespace(stop_reason=self.stop, usage=SimpleNamespace(input_tokens=5000, output_tokens=500), content=[SimpleNamespace(type='text', text=json.dumps(self.antwort))])
+        return SimpleNamespace(stop_reason=self.stop, usage=SimpleNamespace(input_tokens=5000, output_tokens=500), 
+                               content=[*([SimpleNamespace(type='thinking', thinking='')] if self.denkt[min(len(self.aufrufe), len(self.denkt)) - 1] else []), SimpleNamespace(type='text', text=json.dumps(self.antwort))])
 
 
 def geprueft(neuigkeiten=(), ideen=(), neue=(), trends=()):
@@ -162,6 +163,13 @@ class Einzelentscheidung(unittest.TestCase):
         K.fragen(cl, 'x')
         self.assertEqual((cl.aufrufe[0]['thinking'], cl.aufrufe[0]['output_config']['effort']), ({'type': 'adaptive'}, 'low'))
 
+    def test_ohne_denken_genau_einmal_neu_fragen(self):
+        for denkt, stop, darf, anfragen, gedacht in (((True,), 'end_turn', True, 1, True), ((False, True), 'end_turn', True, 2, True), ((False, False), 'end_turn', True, 2, False),
+                                                     ((False, True), 'end_turn', False, 1, False), ((False, True), 'max_tokens', True, 1, False)):
+            cl = Client({}, stop=stop, denkt=denkt)
+            a, alle = K.fragen_mit_denken(cl, 'x', lambda _: darf)
+            self.assertEqual((len(cl.aufrufe), len(alle), K.hat_gedacht(a)), (anfragen, anfragen, gedacht))
+
     def test_pruefungen_gelten_auch_hier(self):
         n, _, v = self.lauf([urteil('h3', satz='Das Angebot liegt bei 77 Dollar.'), urteil('h2', satz='')])[2]
         self.assertEqual((n, v), ([], {'text': 2}))
@@ -175,12 +183,19 @@ class Probelauf(unittest.TestCase):
         self.assertEqual((b['fehlt'], b['falsch'], b['ohneEntscheidung'], b['ziel']), (['h1'], ['h2'], ['h1', 'h3'], False))
 
     def test_fixture_und_ablauf(self):
-        d = json.loads(Path(PL.__file__).with_name('probelauf_20261226.json').read_text(encoding='utf8'))
         roh = json.loads(c.IDEEN.read_text(encoding='utf8'))
-        cl = Client({'ereignisse': [], 'neuigkeiten': [], 'trends': [], 'neue_ideen': []})
-        _, erwartet, l = PL.probe(cl, d, roh, d['namen'])
-        self.assertEqual((len(cl.aufrufe), len(erwartet), l[0]['getroffen'], l[0]['ziel']), (2, len(d['erwartet']), 0, False))
-        self.assertGreaterEqual(l[0]['pflicht'], 15)
+        for name, pflicht in zip(PL.FAELLE, (15, 6)):
+            d = json.loads(Path(PL.__file__).with_name(name).read_text(encoding='utf8'))
+            cl = Client({'ereignisse': [], 'neuigkeiten': [], 'trends': [], 'neue_ideen': []})
+            _, erwartet, l = PL.probe(cl, d, roh, d['namen'])
+            self.assertEqual((len(cl.aufrufe), len(erwartet), l[0]['getroffen'], l[0]['ziel']), (2, len(d['erwartet']), 0, False))
+            self.assertGreaterEqual(l[0]['pflicht'], pflicht)
+
+    def test_richtung_und_bekannt(self):
+        e = {'h1': 'melden', 'h2': 'melden'}
+        b = PL.bewerten(e, {'h1': 'chance', 'h2': 'bekannt'}, {'h1': 'A', 'h2': 'A'}, {'h1': 'neutral'})
+        self.assertEqual((b['getroffen'], b['richtungFalsch'], b['ziel']), (2, ['h1'], False))
+        self.assertEqual(PL.bewerten(e, {'h1': 'chance', 'h2': 'bekannt'}, {'h1': 'A', 'h2': 'B'})['fehlt'], ['h2'])
 
 
 class Filter(unittest.TestCase):
@@ -215,6 +230,79 @@ class Ablauf(unittest.TestCase):
         n = {'aktie': P, 'idee': 'ki-1', 'art': 'risiko', 'satz': 's', 'seit': JETZT.isoformat()}
         self.assertEqual(K.zusammenfuehren({'neueIdeen': [x]}, [n], [], JETZT)[1][0]['seit'], JETZT.isoformat())
         self.assertEqual(K.zusammenfuehren({'neueIdeen': [x]}, [], [], JETZT + dt.timedelta(days=2))[1], [])
+
+
+class Nachschaerfung(unittest.TestCase):
+    """ereignis_neutral_v1 (30.12.2026, P70)."""
+    def meldung(self, titel, tage=1, **o):
+        return {'aktie': P, 'idee': None, 'art': 'risiko', 'satz': titel, 'seit': (JETZT - dt.timedelta(days=tage)).isoformat(), 'belege': [{'title': titel}], **o}
+
+    def saetze(self, *m, namen=NAMEN):
+        return [x['satz'] for x in K.zusammenfuehren({'neuigkeiten': list(m)}, [], [], JETZT, namen)[0]]
+
+    def test_stellenabbau_immer_neutral(self):
+        z = [zeile(1, 'Palo Alto Networks extends layoff plans'), zeile(2, 'Palo Alto Networks to cut 300 jobs'), zeile(3, 'Palo Alto Networks cuts prices')]
+        _, ids, nach = K.nachricht(ROH, [], z, [], NAMEN)
+        n = K.pruefen({'ereignisse': [urteil(f'h{i}', 'chance') for i in (1, 2, 3)]}, ROH, [], ids, nach, JETZT, NAMEN)[0]
+        self.assertEqual([x['art'] for x in n], ['neutral', 'neutral', 'chance'])
+
+    def test_neutral_gemeldet_bekannt_nicht(self):
+        _, ids, nach = K.nachricht(ROH, [], ZEILEN, [], NAMEN)
+        n = K.pruefen({'ereignisse': [urteil('h4', 'neutral'), urteil('h2', 'bekannt', satz='')]}, ROH, [], ids, nach, JETZT, NAMEN)[0]
+        self.assertEqual([(x['aktie'], x['art']) for x in n], [('NYSE:ACME', 'neutral')])
+
+    def test_gemeldetes_steht_in_der_eingabe(self):
+        fremd = self.meldung('fremd', aktie='NYSE:FREMD')
+        t = K.nachricht(ROH, [], ZEILEN, [], NAMEN, [self.meldung('Hack bei der Firma'), fremd])[0].split('<gemeldet>')[1].split('</gemeldet>')[0]
+        self.assertIn('Hack bei der Firma', t); self.assertNotIn('fremd', t)
+
+    def test_verschiedene_ereignisse_bleiben(self):
+        klage, kartell = self.meldung('Palo Alto Networks sued by shareholders over disclosure', 2), self.meldung('FTC seeks ruling in Palo Alto Networks antitrust case', 1)
+        self.assertEqual(len(self.saetze(klage, kartell)), 2)
+        neu_ = self.meldung('Shareholders sued Palo Alto Networks over disclosure failures', 0)
+        self.assertEqual(self.saetze(klage, kartell, neu_), [neu_['satz'], kartell['satz']], 'dasselbe Ereignis: nur die neueste')
+
+    def test_firmenname_macht_nicht_gleich(self):
+        self.assertEqual(len(self.saetze(self.meldung('Palo Alto Networks opens plant'), self.meldung('Palo Alto Networks names chairman'))), 2)
+
+    def test_obergrenze_und_ablauf(self):
+        t = ['alpha recall', 'bravo merger', 'charlie outage', 'delta contract']
+        self.assertEqual(self.saetze(*(self.meldung(x, i) for i, x in enumerate(t))), t[:3])
+        self.assertEqual(self.saetze(self.meldung('alpha recall', 31)), [])
+
+    def test_kaeufer_und_ziel(self):
+        # Beide Belege hängen an PANW; Acme zählt, weil die Überschrift die Firma nennt. Fremd Corp nicht.
+        i = geprueft([], [idee(belege=['h2', 'h3'], aktien=[P, 'NYSE:ACME', 'NYSE:FREMD'])])[1]
+        self.assertEqual(i[0]['aktien'], [P, 'NYSE:ACME'])
+
+    def test_verweis_auf_ideenliste_verworfen(self):
+        self.assertEqual(geprueft([], [idee(chance='Die Nachfrage bleibt laut Ideenthema beliebt.')])[1], [])
+
+    def test_trend_nur_eine_firma(self):
+        namen = {'NASDAQ:COST': 'Costco Wholesale Corporation', 'NASDAQ:NFLX': 'Netflix, Inc.', 'NYSE:F': 'Ford Motor Company', 'NYSE:CVX': 'Chevron Corporation', 'NYSE:COP': 'ConocoPhillips', 'NYSE:GM': 'General Motors Company'}
+        for satz, titel, soll in (
+                ('Costco senkt laut Schlagzeile Preise nach Zollrückerstattungen.', 'Costco cutting prices on popular items after receiving tariff refunds', True),
+                ('Laut Schlagzeile hat Netflix Rechte an der Weltmeisterschaft erhalten.', "Netflix Said It Didn't Need Big Sports Rights. Then It Won the World Cup.", True),
+                ('Laut Schlagzeile drohen Zölle erneut die Lkw-Geschäfte von GM und Ford zu treffen.', "Tariffs Threaten GM and Ford's Lucrative Truck Businesses Again", False),
+                ('Chevron und ConocoPhillips sollen ein gemeinsames Gebot abgeben.', 'US envoy asks Chevron, Exxon, ConocoPhillips for single bid', False),
+                ('Der Ölpreis steigt.', 'Oil Rises Amid Diminished Prospects of U.S.-Iran Talks', False)):
+            self.assertEqual(K.nur_eine_firma(satz, [{'title': titel}], namen), soll, satz)
+
+    def test_partners_group(self):
+        z = lambda t: {'title': t, 'url': 'https://example.com'}
+        self.assertFalse(c.brauchbar(z('Surgery Partners Receives Unsolicited Takeover Bid from UnitedHealth Group'), 'SIX:PGHN', 'Partners Group Holding AG'))
+        self.assertTrue(c.brauchbar(z('Partners Group to acquire majority stake in infrastructure platform'), 'SIX:PGHN', 'Partners Group Holding AG'))
+
+    def test_beteiligungskauf_ist_keine_routine(self):
+        for t, soll in (('Acme to acquire 21.10% stake in Tanshi', True), ('Acme takes a minority stake in a rival', True), ('Acme agreed to buy remaining 25% stake in Lyceum', True),
+                        ('Vanguard trims position in Acme', False), ('Smith LLC acquires new stake in Acme', False), ('Smith LLC has $2.5 million stake in Acme', False)):
+            self.assertEqual(c.brauchbar({'title': t, 'url': 'https://example.com'}, 'NYSE:ACME', 'Acme Corp'), soll, t)
+
+    def test_aktienlisten(self):
+        for t in ('3 Defense Stocks for 2027 as Investors Assess New Military Spending', '3 Chip Stocks Tied To Non China AI Demand'):
+            self.assertTrue(c.TIPP.search(t), t)
+        for t in ('Chip stocks fall after export curbs', 'Oil Rises Amid Diminished Prospects of U.S.-Iran Talks', 'Acme to cut 300 jobs', 'Sony Group Repurchases 13,548,100 Shares of Common Stock', 'Strategy to Repurchase $243 Million of Preferred Stock', 'CFO Sold $11.8 Million 2 Days Before Cyber Stocks Took Off'):
+            self.assertFalse(c.TIPP.search(t), t)
 
 
 class Lauf(unittest.TestCase):

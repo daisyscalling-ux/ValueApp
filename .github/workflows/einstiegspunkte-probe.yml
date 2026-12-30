@@ -1,6 +1,6 @@
 name: einstiegspunkte-probe
-# Probelauf der konkreten Einstiegspunkte je Firma (einstiegspunkte_ki_v1, P111, value_radar/einstiegspunkte/EINSTIEGSPUNKTE.md).
-# Nur von Hand, auf jedem Branch: 27 Firmen, Claude Haiku 5.5, höchstens 0,20 $ (Grenze im Code). Schreibt nichts ins Repo.
+# Probelauf der konkreten Einstiegspunkte je Firma (einstiegspunkte_ki_v3, P111, value_radar/einstiegspunkte/EINSTIEGSPUNKTE.md).
+# Nur von Hand, auf jedem Branch: 10 Firmen, Claude Sonnet 5.6, höchstens 0,80 $ (Grenze im Code). Schreibt nichts ins Repo.
 on:
   workflow_dispatch: {}
 concurrency:

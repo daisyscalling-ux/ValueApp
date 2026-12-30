@@ -1,4 +1,4 @@
-# Konkrete Einstiegspunkte je Firma (`einstiegspunkte_ki_v2`, P111)
+# Konkrete Einstiegspunkte je Firma (`einstiegspunkte_ki_v3`, P111)
 
 Stand 30.12.2026: **nur Probelauf**, nichts in der App, kein Einfluss auf Fair Value, Score und Urteil (`scoreContribution: 0`).
 
@@ -67,6 +67,20 @@ Geändert gegenüber dem ersten Lauf: Der Anteil bestandener Punkte ist kein Zie
 - **Auch eine fehlerfreie Gegenprüfung genügt nicht:** Mit den 25 zu Unrecht gestrichenen Punkten hätten 13 Firmen zwei oder mehr Punkte und 7 einen Risikopunkt (von Hand gezählt). Engpass sind die Vorschläge selbst, vor allem bei Risiken.
 
 Folgerung: Weitere Änderungen an der Anweisung reichen mit Claude Haiku 5.5 voraussichtlich nicht. Nicht in die App übernehmen. Der nächste Schritt (stärkeres Modell für weniger Titel) ist eine Entscheidung des Nutzers.
+
+## Dritter Probelauf (Entscheidung des Nutzers vom 30.12.2026)
+Claude Sonnet 5.6 statt Haiku 5.5. Zielgruppe sind Titel mit Urteil „kauf“ oder „beobachten“ (179 mit frischer Telefonkonferenz). Geändert (v3):
+- Beide Aufrufe kennen Datum und nächsten Bericht (Zählung von ROIC). Ein Jahresziel zählt nur, wenn der nächste Bericht das Geschäftsjahr abschließt.
+- Die Gegenprüfung erlaubt untere Prognosegrenze, Analystenschätzung und zuletzt genannten Wert als Schwelle. Eine Ablehnung braucht einen konkreten Fehler.
+- Ob eine Bedingung eine Zahl nennt, bestimmt der Code. „Verdoppelt sich“ wird nicht mehr verworfen.
+
+Probe: 10 Firmen, zufällig gezogen aus 170 Titeln der Zielgruppe ohne früheren Lauf (Startwert 20261231, höchstens zwei je Branche). Höchstens 0,80 $ (Grenze im Code). Geändert wurden Modell und Anweisung zugleich; der Lauf zeigt deshalb, ob das Ganze taugt, nicht den Anteil des Modells.
+
+Ziele, vor dem Lauf festgelegt (gleiche Anteile wie im zweiten Lauf, Risiko auf 8 aufgerundet):
+1. mindestens 9 von 10 mit zwei oder mehr Punkten, mindestens 8 mit Risikopunkt,
+2. beim Nachlesen mindestens 85 % richtig, firmenspezifisch und eindeutig prüfbar, keine verdrehte Richtung.
+
+Werden sie verfehlt, wird das Thema nach Empfehlung vom 30.12.2026 beendet.
 
 ## Grenzen und Verzerrung
 - Die Firmen wählen selbst, worüber sie sprechen. Die Punkte können deshalb zu freundlich ausfallen.

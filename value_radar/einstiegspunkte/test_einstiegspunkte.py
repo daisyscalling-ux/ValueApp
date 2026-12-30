@@ -1,4 +1,4 @@
-"""Regeln der Einstiegspunkte (einstiegspunkte_ki_v2, P111) ohne Netz und API."""
+"""Regeln der Einstiegspunkte (einstiegspunkte_ki_v3, P111) ohne Netz und API."""
 import contextlib
 import datetime as dt
 import io
@@ -26,7 +26,7 @@ CALL = {'ticker': 'X', 'datum': '2026-10-29', 'jahr': 2026, 'quartal': 3}
 
 
 def punkt(**o):
-    return {'art': 'geschaeft', 'titel': 'Azure-Wachstum', 'bedingung': 'Azure währungsbereinigt mindestens 49 % wächst', 'pruefbar': 'zahl',
+    return {'art': 'geschaeft', 'titel': 'Azure-Wachstum', 'bedingung': 'Azure währungsbereinigt mindestens 49 % wächst',
             'warum': 'Die Firma erwartet 49 % bis 50 %.', 'zitat': Z1, 'zitat_warum': '', **o}
 
 
@@ -37,7 +37,7 @@ class Pruefung(unittest.TestCase):
         return weg[0]['grund'] if weg else None
 
     def test_gueltig_mit_sprecher(self):
-        gut, weg = E.pruefen({'punkte': [punkt(art='risiko', titel='Vertrag', bedingung='der Vertrag über die 120 Tage hinaus verlängert ist', pruefbar='ereignis', warum='Er läuft sonst aus.', zitat=Z3), punkt()]}, TEXT, [])
+        gut, weg = E.pruefen({'punkte': [punkt(art='risiko', titel='Vertrag', bedingung='der Vertrag über die 120 Tage hinaus verlängert ist', warum='Er läuft sonst aus.', zitat=Z3), punkt()]}, TEXT, [])
         self.assertEqual([(p['art'], p['sprecher'], p['sprecherGeprueft']) for p in gut], [('geschaeft', 'Amy Hood', True), ('risiko', 'Satya Nadella', True)][::-1])
         self.assertEqual(weg, [])
 
@@ -66,7 +66,8 @@ class Pruefung(unittest.TestCase):
         self.assertIn('nicht belegt', self.grund(z, bedingung='mindestens 30 Verträge kommen'), 'Tag im Quartalsende ist keine Zahl der Schätzung')
 
     def test_schwelle_wortlaut_laenge_art(self):
-        self.assertEqual(self.grund(bedingung='Azure schneller wächst'), 'Schwelle fehlt')
+        gut, _ = E.pruefen({'punkte': [punkt(bedingung='sich der Foundry-Umsatz verdoppelt'), punkt()]}, TEXT, [])
+        self.assertEqual([p['pruefbar'] for p in gut], ['ereignis', 'zahl'], 'bestimmt der Code')
         self.assertEqual(self.grund(bedingung='Azure weiterhin 49 % wächst'), 'Bedingung nicht eindeutig')
         self.assertIn('Kurs', self.grund(warum='Dann jetzt kaufen.'))
         self.assertEqual(self.grund(titel='x' * 61), 'zu lang')
@@ -106,7 +107,8 @@ class Pruefung(unittest.TestCase):
         self.assertEqual([w['grund'].split(':')[0] for w in weg], ['Gegenprüfung (richtung)', 'Reserve', 'Gegenprüfung (richtung, belegt, beantwortbar, offen, wichtig)'])
         self.assertEqual(E.auswaehlen(k, None)[0], [], 'ohne Urteil kein Punkt')
         self.assertEqual(E.auswaehlen(k[:1], {'urteile': [{**ja, 'nr': 1, 'offen': 'true'}]})[0], [])
-        f = E.frage_pruefung('X', k[:1], [])
+        f = E.frage_pruefung('X', k[:1], [], 'LAGE')
+        self.assertIn('LAGE', f)
         self.assertIn('nr="1"', f); self.assertNotIn('Operator', f)
 
     def test_zahlen_lesen(self):
@@ -121,6 +123,13 @@ class Quellen(unittest.TestCase):
         self.assertEqual(len(z), 2)
         for o in ({'as_of': '2026-12-20T00:00:00+00:00'}, {'as_of': '2027-01-02T00:00:00+00:00'}, {'usable': False}, {'method': 'x'}, {'currency': None}):
             self.assertEqual(E.schaetzungen({**KONSENS, **o}, JETZT), [])
+
+    def test_stand(self):
+        z = E.stand(CALL, JETZT.date())
+        self.assertIn('Heute: 2026-12-30', z)
+        self.assertIn('Nächster Bericht: 4. Quartal des Geschäftsjahres 2026, damit auch das ganze', z)
+        self.assertIn('Nächster Bericht: 1. Quartal des Geschäftsjahres 2027, also noch nicht', E.stand({**CALL, 'quartal': 4}, JETZT.date()))
+        self.assertIn(z, E.nachricht('X', 'T', [], z))
 
     def test_call_grund(self):
         g = lambda c=CALL, p={'text': 'x' * 6000, 'datum': '2026-10-29'}, q=KONSENS: E.call_grund(c, p, q, JETZT.date())  # noqa: E731
@@ -167,8 +176,8 @@ class Probe(unittest.TestCase):
         d = P.lauf(self.d, c, self.roic(), JETZT)
         n = len(P.FIRMEN) - 1
         self.assertEqual((c.fragen, c.pruefungen), (n, n))
-        self.assertEqual((d['messung']['neu']['punkte'], d['messung']['alt']['ausgewertet'], d['messung']['ziel'], d['scoreContribution']), (len(P.NEU), len(P.ALT) - 1, False, 0))
-        self.assertAlmostEqual(d['usd'], n * 2 * 0.00035, 5)
+        self.assertEqual((d['messung']['punkte'], d['messung']['ausgewertet'], d['messung']['ziel'], d['scoreContribution'], d['modell']), (n, n, False, 0, 'claude-sonnet-5-6'))
+        self.assertAlmostEqual(d['usd'], n * 2 * 0.007, 5)
         self.assertIn('Keine Telefonkonferenz', d['titel'][-1]['offen'])
         self.assertEqual(sorted(p.name for p in self.d.rglob('*')), self.vorher)
         self.assertNotIn('word word', json.dumps(d), 'Protokolltext bleibt draußen')
@@ -179,7 +188,7 @@ class Probe(unittest.TestCase):
         for r in (self.roic(symbol='C:{}'), self.roic(isin='US2')):
             c = FakeClient([punkt()])
             d = P.lauf(self.d, c, r, JETZT)
-            self.assertEqual((c.fragen, d['messung']['neu']['ausgewertet'], d['messung']['ziel']), (0, 0, False))
+            self.assertEqual((c.fragen, d['messung']['ausgewertet'], d['messung']['ziel']), (0, 0, False))
             self.assertIn('Identität verworfen', d['titel'][0]['offen'])
 
     def test_kostengrenze_und_abbruch(self):
@@ -189,15 +198,17 @@ class Probe(unittest.TestCase):
         self.assertLess(c.fragen, len(P.FIRMEN) - 1)
         self.assertIn('Kostengrenze erreicht', {z['lauf']['stop'] for z in d['titel'] if z.get('lauf')})
         d = P.lauf(self.d, FakeClient([punkt()], stop='max_tokens'), self.roic(), JETZT)
-        self.assertEqual(d['messung']['neu']['punkte'], 0)
+        self.assertEqual(d['messung']['punkte'], 0)
 
     def test_ziel(self):
         x = {'kandidaten': 3, 'punkte': [{**punkt(), 'art': a} for a in E.ARTEN]}
-        t = [{'ticker': k, 'lauf': x} for k in P.NEU]
+        ohne = {**x, 'punkte': x['punkte'][:2]}
+        t = [{'ticker': k, 'lauf': x} for k in P.FIRMEN]
         self.assertTrue(P.auswerten(t)['ziel'])
-        self.assertFalse(P.auswerten(t[:17] + [{'ticker': k} for k in P.NEU[17:]])['ziel'])
-        self.assertFalse(P.auswerten([{'ticker': k, 'lauf': x} for k in P.ALT])['ziel'], 'alte Firmen zählen nicht')
-        self.assertEqual((len(P.NEU), len(set(P.FIRMEN))), (20, 27))
+        self.assertTrue(P.auswerten(t[:8] + [{'lauf': ohne}, {}])['ziel'], '9 mit zwei Punkten, 8 mit Risiko')
+        self.assertFalse(P.auswerten(t[:8] + [{}, {}])['ziel'])
+        self.assertFalse(P.auswerten(t[:7] + [{'lauf': ohne}] * 3)['ziel'])
+        self.assertEqual(len(set(P.FIRMEN)), 10)
 
 
 if __name__ == '__main__':

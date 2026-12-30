@@ -229,3 +229,41 @@ Die Blockgewichte (30/25/15/15/15) und die Gewichte je Kennzahl stimmen mit der 
 **Nachtrag 25.12.2026, Konstrukt 0.20 (P74):** `CONSTRUCT_VERSION` steht auf 0.20. Einmalposten im EBITDA werden bei 51 Titeln nach `ebitda_risiko_v1` behandelt: bei einem betroffenen Jahr ganz herausgerechnet, bei zwei oder drei nur die Wertminderung. Diese Messung zählt nur vorliegende Eingaben und bildet die Regel nicht ab. In der App wird Nettoschulden / EBITDA bei 6 weiteren Titeln berechnet (Dentsu, Centene, Echo, International Paper, Nexi, Renault).
 
 **Nachtrag 30.12.2026, Konstrukt 0.21 (P107):** `CONSTRUCT_VERSION` steht auf 0.21. Der FCFF wird bei 35 Titeln mit den Yahoo-Investitionen neu gerechnet (`fcff_abgleich_v1`). Die Abdeckung ändert sich nicht, weil vorher wie nachher ein Wert vorliegt.
+
+## Cashflow-Puffer: Umsatz aus ROIC fehlte im Ersatz (30.12.2026, P108)
+
+**Anlass.** Bei Reddit blieb der Cashflow-Puffer offen. Operativer Cashflow (690,9 Mio. $), Investitionen (6,7 Mio. $) und Umsatz (2.202,5 Mio. $) für 2025 liegen aber vor.
+
+**Ursache, Fehler im eigenen Code.** Der Ersatz vom 11.11.2026 (Jahres-FCF / Umsatz) braucht den Umsatz aus dem Jahresabschluss. `roic_risk_annual.py` übernahm ihn bei keinem von 1.165 Titeln. Der Ersatz griff deshalb nur bei Abschlüssen aus anderen Quellen.
+
+**Änderung (`annual-risk-parser-v3`).**
+
+| Punkt | Festlegung |
+|---|---|
+| Feld | `is_sales_revenue_turnover`, gleicher Stichtag und gleiche Währung wie die Bilanz, sonst offen |
+| Bestand | wird aus den gespeicherten Abschlüssen neu gelesen, ohne Abruf |
+| Finanz- und Immobilienwerte | Umsatz zurückgehalten, Vermerk `revenueHeld` |
+| leere Periode | eine Periode nur mit Umsatz gilt weiter als leer |
+
+Skala, Gewicht, Kennzeichnung und Konstruktversion bleiben gleich.
+
+**Gegenprobe.** Der Umsatz stimmt bei allen 1.133 vergleichbaren Titeln auf 1 % mit der ROIC-Bewertungszeile überein.
+
+**Probelauf** (Daten von main, 30.12.2026, 1.342 Titel, mit gegen ohne Änderung):
+
+| Messgröße | Ergebnis |
+|---|---|
+| Cashflow-Puffer neu gefüllt | 58 Titel (Reddit: 31,1 % = 0 Punkte) |
+| Risikoscore | 34 tiefer, 21 höher, 3 gleich; 10 um mindestens 5 Punkte (Reddit 51 → 46, Xcel 34 → 41, SpaceX 19 → 31) |
+| Gesamtnoten | 151, 19 davon um mindestens 3 Punkte (Moderna 31 → 16, Rohm 42 → 24, Reddit bleibt 76) |
+| Fair Values | keine Änderung |
+| Urteile | K+S „beobachten“ → „meiden“ |
+
+Die Gesamtnoten ändern sich, weil der Finanzblock auch die Finanzstärke bestimmt. Sie ist ein Rang im Universum, deshalb verschieben sich weitere Titel leicht.
+
+**Verzerrung.** Eine offene Kennzahl ließ Firmen mit negativem Cashflow zu gut aussehen: Moderna hatte allein wegen der Nettokasse 100 Punkte Finanzstärke. Der Ersatz liegt nach Zinsen und ist bei verschuldeten Firmen strenger als der FCFF.
+
+**Grenzen und offene Frage.**
+- 44 Finanz- und Immobilientitel mit dem Profil `corporate` (z. B. Simon Property, Equinix) bekämen den Ersatz ebenfalls. Der Score lässt Cashflow-Kennzahlen dort bewusst offen, deshalb bleibt ihr Umsatz zurückgehalten. Je nach Verbuchung der Immobilienkäufe reicht der Wert von 75 % (Merlin) bis −57 % (Gecina).
+- 6 Finanztitel mit SEC-Abschluss (AON, BRO, FICO, MCO, MRSH, SBAC) haben den Ersatz schon heute. Das ist uneinheitlich und noch zu entscheiden; ohne ihn fiele zum Beispiel FICO von 81 auf 74.
+- Titel ohne operativen Cashflow, Investitionen oder frischen Jahresabschluss bleiben offen.

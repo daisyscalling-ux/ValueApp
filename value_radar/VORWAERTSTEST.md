@@ -440,3 +440,7 @@ Eigenkapital aus der Yahoo-Jahresreihe bei 25 US-Titeln (`eigenkapital_jahresrei
 ## Neue Kennung bewertung_20_01_2027 (30.12.2026, P95)
 
 Cash-Conversion aus der Yahoo-Reihe, wenn die Investitionen von ROIC stark abweichen (`capex_abgleich_v1`). 9 Fair Values und 3 Urteile ändern sich. Begründung und Zahlen: `BEWERTUNG_RECHENWEG.md`.
+
+## Neue Kennung bewertung_21_01_2027 (30.12.2026, P105)
+
+Gewinn, Gewinn je Aktie und Eigenkapitalrendite von 110 Finanzwerten aus den letzten vier Quartalen (`vier_quartale_finanz_v1`). 107 Fair Values und 10 Urteile ändern sich, überwiegend nach oben. Begründung und Zahlen: `BEWERTUNG_RECHENWEG.md`.

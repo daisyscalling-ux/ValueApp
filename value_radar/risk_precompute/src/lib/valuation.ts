@@ -286,7 +286,8 @@ export function dataCyclical(fund: Fund): boolean {
 // 29.12.2026: bewertung_18_01_2027 (umsatz_roic_jahr_v1: Jahresumsatz aus ROIC bei US-Titeln, deren SEC-Umsatz nur ein Teil ist, P97).
 // 30.12.2026: bewertung_19_01_2027 (eigenkapital_jahresreihe_v1: Eigenkapital bei 25 US-Titeln; eps_jahresreihe_v1: CaixaBank, P103).
 // 30.12.2026: bewertung_20_01_2027 (capex_abgleich_v1: Cash-Conversion aus Yahoo, wenn die Investitionen von ROIC stark abweichen, P95).
-export const FV_REGELN_VERSION = "bewertung_20_01_2027";
+// 30.12.2026: bewertung_21_01_2027 (vier_quartale_finanz_v1: Gewinn, EPS und Eigenkapitalrendite der Finanzwerte aus den letzten vier Quartalen, P105).
+export const FV_REGELN_VERSION = "bewertung_21_01_2027";
 export const ZYKLUS_MITTE_METHODE = "zyklus_mitte_v1", ZYKLUS_REIHE_METHODE = "zyklus_jahresreihe_v1";
 /** Höchstens so viele Jahre im Schnitt, mindestens ZM_MIN_JAHRE; jüngstes Jahr höchstens ZM_MAX_ALTER Jahre alt. */
 export const ZM_JAHRE = 5, ZM_MIN_JAHRE = 4, ZM_MAX_ALTER = 2;

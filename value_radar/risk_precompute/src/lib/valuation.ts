@@ -71,7 +71,8 @@ export interface Fund {
   _cyclicality?: { method?: string; margins?: number[]; cv?: number; cyclical?: boolean;
     /** Jahresreihe (zyklus_jahresreihe_v1, seit 11.12.2026), Basis der Zyklusmitte. */
     history?: { method?: string; rows?: { year: number; revenue?: number | null; ebitda?: number | null; ebitda_margin?: number | null; net_margin?: number | null }[];
-      /** Operativ gerechnete frühere Jahre (zyklus_operativ_v1, ebitda-operativ.ts, P75). */ operativ_methode?: string; operativ_jahre?: number[] } | null } | null;
+      /** Operativ gerechnete frühere Jahre (zyklus_operativ_v1, ebitda-operativ.ts, P75). */ operativ_methode?: string; operativ_jahre?: number[];
+      /** Jahre aus dem Originalbericht (jahr_bericht_v1). */ bericht_jahre?: number[] } | null } | null;
   /** Intern: Fair Value ohne Zyklusmitte (Schutzregel in fairValue). */
   _zyklus_roh?: boolean;
   /** Interner Vergleichslauf der Zykliker-Korrekturschutzregel (zyklus_korrektur_schutz_v1): KBV fest 1,8, ohne Abschreibungsfaktor. */
@@ -287,7 +288,8 @@ export function dataCyclical(fund: Fund): boolean {
 // 30.12.2026: bewertung_19_01_2027 (eigenkapital_jahresreihe_v1: Eigenkapital bei 25 US-Titeln; eps_jahresreihe_v1: CaixaBank, P103).
 // 30.12.2026: bewertung_20_01_2027 (capex_abgleich_v1: Cash-Conversion aus Yahoo, wenn die Investitionen von ROIC stark abweichen, P95).
 // 30.12.2026: bewertung_21_01_2027 (vier_quartale_finanz_v1: Gewinn, EPS und Eigenkapitalrendite der Finanzwerte aus den letzten vier Quartalen, P105).
-export const FV_REGELN_VERSION = "bewertung_21_01_2027";
+// 30.12.2026: bewertung_22_01_2027 (jahr_bericht_v1: fehlendes ältestes Jahr der Zyklusreihe aus dem Originalbericht, SanDisk).
+export const FV_REGELN_VERSION = "bewertung_22_01_2027";
 export const ZYKLUS_MITTE_METHODE = "zyklus_mitte_v1", ZYKLUS_REIHE_METHODE = "zyklus_jahresreihe_v1";
 /** Höchstens so viele Jahre im Schnitt, mindestens ZM_MIN_JAHRE; jüngstes Jahr höchstens ZM_MAX_ALTER Jahre alt. */
 export const ZM_JAHRE = 5, ZM_MIN_JAHRE = 4, ZM_MAX_ALTER = 2;
@@ -310,6 +312,7 @@ export interface ZyklusMitte {
   /** Verkürzte Historie im Tief (ZM_TIEF_METHODE): EV/EBITDA, Ertragswert und Fair Value offen. */
   tief?: { methode: typeof ZM_TIEF_METHODE; verlustjahre: number } | null;
   /** Frühere Jahre des Schnitts, die operativ gerechnet sind (zyklus_operativ_v1). */ operativ_jahre?: number[];
+  /** Jahre des Schnitts aus dem Originalbericht (jahr_bericht_v1). */ bericht_jahre?: number[];
 }
 function zmOffen(grund: string, extra: Partial<ZyklusMitte> = {}): ZyklusMitte {
   return { methode: ZYKLUS_MITTE_METHODE, angewandt: false, grund, marge_heute: null, marge_schnitt: null, jahre: null, von: null, bis: null,
@@ -335,7 +338,8 @@ export function zyklusMitte(fund: Fund, preset: Playbook, heute = new Date()): Z
   const schnitt = xs.reduce((a, b) => a + b, 0) / xs.length;
   // Operativ gerechnete frühere Jahre (zyklus_operativ_v1, P75), nur soweit sie im Schnitt stehen.
   const opJahre = h.operativ_methode === ZYKLUS_OPERATIV_METHODE && Array.isArray(h.operativ_jahre) ? h.operativ_jahre.filter((j: number) => jahre.includes(j)) : [];
-  const periode = { marge_schnitt: schnitt, jahre: xs.length, von: jahre[jahre.length - 1], bis: jahre[0], ...(opJahre.length ? { operativ_jahre: opJahre } : {}) };
+  const berichtJahre = Array.isArray(h.bericht_jahre) ? h.bericht_jahre.filter((j: number) => jahre.includes(j)) : [];
+  const periode = { marge_schnitt: schnitt, jahre: xs.length, von: jahre[jahre.length - 1], bis: jahre[0], ...(opJahre.length ? { operativ_jahre: opJahre } : {}), ...(berichtJahre.length ? { bericht_jahre: berichtJahre } : {}) };
   const verlustjahre = xs.filter((m) => m < 0).length;
   if (xs.length < ZM_JAHRE && verlustjahre > ZM_TIEF_MAX_VERLUSTJAHRE)
     return zmOffen(`verkürzte Historie im Tief: ${xs.length} Jahre (${periode.von}–${periode.bis}), davon ${verlustjahre} mit negativer EBITDA-Marge`,
@@ -363,7 +367,7 @@ export function zyklusMitteText(z: ZyklusMitte | null): { text: string; amber: b
   const p = (x: number | null) => x === null ? "–" : (x * 100).toLocaleString("de-DE", { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + " %";
   if (z.tief) return { text: `Zyklusmitte nicht bestimmbar (${z.tief.methode}): ${z.grund}. EV/EBITDA, Ertragskraftwert und Fair Value bleiben offen; weder der kurze Schnitt noch das gemeldete EBITDA taugen als Zyklusmitte.`, amber: true };
   if (!z.angewandt) return { text: `Zyklusmitte offen: ${z.grund}. EV/EBITDA und Ertragskraftwert rechnen mit dem gemeldeten EBITDA; ein Gipfel oder Tal ist nicht bereinigt.`, amber: true };
-  const kopf = `Zyklusmitte (${z.methode}): EBITDA-Marge heute ${p(z.marge_heute)}, Schnitt ${z.von}–${z.bis} (${z.jahre} Jahre) ${p(z.marge_schnitt)}.${z.operativ_jahre?.length ? ` ${z.operativ_jahre.join(", ")} operativ gerechnet, weil die Quelle dort Einmalposten abzieht; Firmen mit früheren Wertminderungen sehen dadurch besser aus.` : ""}`;
+  const kopf = `Zyklusmitte (${z.methode}): EBITDA-Marge heute ${p(z.marge_heute)}, Schnitt ${z.von}–${z.bis} (${z.jahre} Jahre) ${p(z.marge_schnitt)}.${z.operativ_jahre?.length ? ` ${z.operativ_jahre.join(", ")} operativ gerechnet, weil die Quelle dort Einmalposten abzieht; Firmen mit früheren Wertminderungen sehen dadurch besser aus.` : ""}${z.bericht_jahre?.length ? ` ${z.bericht_jahre.join(", ")} stammt aus dem Originalbericht der Firma, die Datenquelle hat dieses Jahr nicht.` : ""}`;
   if (z.richtung === "keine" || !z.verschiebung) return { text: `${kopf} ${z.grund ?? "Keine Verschiebung."}`, amber: false };
   const pp = Math.abs(z.verschiebung * 100).toLocaleString("de-DE", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
   const ab = z.richtung === "abwaerts";

@@ -56,6 +56,7 @@ export function ebitdaOperativVorbereiten(f:Row):void{
 /** Nach applySupplement: ohne EBITDA (z. B. Nettoschulden offen, vertauschte Jahre) keine Kennzeichnung.
  *  Margenreihe der Zyklusmitte für dieselben Jahre gleich rechnen (Kopie, Eingabe bleibt unverändert). Ältere Jahre bleiben wie geliefert. */
 export function zyklusReiheOperativ(f:Row):void{
+ zyklusReiheBericht(f);
  if(num(f.ebitda)===null)delete f.ebitda_operativ;
  const o=f.ebitda_operativ as EbitdaOperativ|undefined,c=f._cyclicality,rows=c?.history?.rows;
  if(!Array.isArray(rows))return;
@@ -88,6 +89,23 @@ export function ebitdaRisiko(x:unknown,now=Date.now()):EbitdaRisiko|null{
 export function ebitdaRisikoZeile(rf:Row|null|undefined,now=Date.now()):EbitdaRisiko|null{
  const o=rf?.ebitda_operativ as EbitdaOperativ|undefined,q=num(rf?.ebitda);
  return o&&q!==null&&q===o.ebitda_quelle&&tag(rf?.asof)===o.ende&&rf?.currency===o.waehrung?ebitdaRisiko(o,now):null;
+}
+/**
+ * Fehlendes ältestes Jahr der Zyklusreihe aus dem Originalbericht anhängen (jahr_bericht_v1, seit 30.12.2026). Nur wenn die
+ * lückenlose Reihe weniger als fünf Jahre hat, das Jahr direkt davor liegt, die Quelle dafür keine EBITDA-Marge hat und der
+ * Umsatz des Anschlussjahres in Bericht und Reihe auf 1 % gleich ist (selber Geschäftsumfang). Ein vorhandenes Jahr gilt immer.
+ */
+export const JAHR_BERICHT_METHODE='jahr_bericht_v1',JAHR_BERICHT_ABGLEICH=0.01,JAHR_BERICHT_JAHRE=5;
+export function zyklusReiheBericht(f:Row):void{
+ const b=f.jahr_bericht,c=f._cyclicality,rows=c?.history?.rows;
+ if(b?.methode!==JAHR_BERICHT_METHODE||!Array.isArray(rows)||c.history.bericht_jahre)return;
+ const nach=rows.filter((r:Row)=>Number.isInteger(r?.year)&&num(r.ebitda_margin)!==null).sort((x:Row,y:Row)=>y.year-x.year);
+ let n=0;while(n<nach.length&&(!n||nach[n].year===nach[n-1].year-1))n++;
+ const alt=nach[n-1],u=num(alt?.revenue);
+ if(!n||n>=JAHR_BERICHT_JAHRE||alt.year-1!==b.jahr||u===null||Math.abs(u/b.anschluss_umsatz-1)>JAHR_BERICHT_ABGLEICH)return;
+ const ebitda=b.ebit+b.abschreibungen;
+ const neu={year:b.jahr,end:null,revenue:b.umsatz,ebitda,ebitda_margin:ebitda/b.umsatz,operating_margin:b.ebit/b.umsatz,net_margin:b.gewinn/b.umsatz};
+ f._cyclicality={...c,history:{...c.history,rows:[...rows.filter((r:Row)=>r?.year!==b.jahr),neu],bericht_jahre:[b.jahr]}};
 }
 /**
  * Zyklusreihe, wenn nur frühere Jahre betroffen sind (zyklus_operativ_v1, seit 25.12.2026, P75, Entscheidung des Nutzers).

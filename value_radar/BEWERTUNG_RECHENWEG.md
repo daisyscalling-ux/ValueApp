@@ -4114,3 +4114,7 @@ Beispiele: Capital One 170,99 → 222,69, Citigroup 87,32 → 106,55, Goldman Sa
 **Verzerrung:** Nach steigenden Gewinnen hebt die Umstellung mehr Fair Values, als sie senkt: Das mittlere Potenzial der 110 Titel geht von −2,0 auf +5,5 %. Zykliker bleiben beim Abschluss und bekommen diesen Auftrieb nicht. Fallen die Bankgewinne, wirkt es umgekehrt.
 
 **Grenzen:** Schwellen gesetzt, nicht kalibriert. Die Eigenkapitalrendite teilt den neuen Gewinn durch das Eigenkapital des Abschlusses und ist bei stark wachsendem Eigenkapital etwas zu hoch.
+
+## Geschäftsjahr aus dem Originalbericht (30.12.2026, P106, `jahr_bericht_v1`)
+
+Bei SanDisk ergänzt das Geschäftsjahr 2022 aus dem S-1 die Zyklusreihe. Fair Value offen → 54,31 $, Urteil „meiden“; kein anderer Titel ändert sich. Regel, Beleg und Grenzen: `fundamental_export/JAHR_BERICHT.md`.

@@ -21,6 +21,7 @@ import roic_quartal_guv as ROIC_QUARTAL_GUV
 import eps_bericht as EPS_BERICHT
 import buchwert_bericht as BUCHWERT_BERICHT
 import substanzwert_bericht as SUBSTANZWERT_BERICHT
+import jahr_bericht as JAHR_BERICHT
 import umbau_meldung as UMBAU_MELDUNG
 import cik_vorgaenger as CIK_VORGAENGER
 import jahrestausch as JAHRESTAUSCH
@@ -1353,7 +1354,7 @@ def schulden_nachtragen(rows,out,index):
   except ValueError:continue
   vorher=json.dumps(data,sort_keys=True)
   data=BUCHWERT_BERICHT.einsetzen(EPS_BERICHT.einsetzen(SPLIT_BASIS.reihe(ps_eps_nachtragen(eps_pruefen(SPLIT_BASIS.jahresabschluss(schulden_einsetzen(gewinn_edinet_einsetzen(data,_edinet_doc(),row.get('isin')),row))))),row.get('isin')),row.get('isin'))
-  data=SUBSTANZWERT_BERICHT.einsetzen(data,row.get('isin'))
+  data=JAHR_BERICHT.einsetzen(SUBSTANZWERT_BERICHT.einsetzen(data,row.get('isin')),row.get('isin'))
   data=UMBAU_MELDUNG.einsetzen(data,row,sec_titel)
   data=CASH_EDINET.einsetzen(data,CASH_EDINET.cash_laden(),_edinet_doc(),row.get('isin'))
   data=UMSATZ_ROIC.einsetzen(data,UMSATZ_ROIC.archiv_laden(out.parent/'roic_archiv',data.get('symbol')),row.get('isin'),stamp()[:10])
@@ -1445,6 +1446,8 @@ def main():
    data=BUCHWERT_BERICHT.einsetzen(data,row.get('isin'))
    # Substanzwert einer Beteiligungsholding (substanzwert_bericht_v1, seit 27.12.2026, P84): bisher nur Porsche SE.
    data=SUBSTANZWERT_BERICHT.einsetzen(data,row.get('isin'))
+   # Fehlendes ältestes Geschäftsjahr aus dem Originalbericht (jahr_bericht_v1, seit 30.12.2026, P106): bisher nur SanDisk.
+   data=JAHR_BERICHT.einsetzen(data,row.get('isin'))
    # Käufe und Verkäufe laut SEC (umbau_nach_abschluss_v1, seit 27.12.2026, P81): hier nur der bisherige Block, neu gesetzt am Laufende.
    data=UMBAU_MELDUNG.einsetzen(data,row,{},(old or {}).get('umbau_meldung'))
    # Fehlendes Geschäftsjahr der Cashflow-Reihe aus EDINET (cash_edinet_v1, seit 28.12.2026, P91).

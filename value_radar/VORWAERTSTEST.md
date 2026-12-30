@@ -444,3 +444,7 @@ Cash-Conversion aus der Yahoo-Reihe, wenn die Investitionen von ROIC stark abwei
 ## Neue Kennung bewertung_21_01_2027 (30.12.2026, P105)
 
 Gewinn, Gewinn je Aktie und Eigenkapitalrendite von 110 Finanzwerten aus den letzten vier Quartalen (`vier_quartale_finanz_v1`). 107 Fair Values und 10 Urteile ändern sich, überwiegend nach oben. Begründung und Zahlen: `BEWERTUNG_RECHENWEG.md`.
+
+## Neue Kennung bewertung_22_01_2027 (30.12.2026, P106)
+
+Fehlendes ältestes Jahr der Zyklusreihe aus dem Originalbericht (`jahr_bericht_v1`). Nur SanDisk: Fair Value offen → 54,31 $, Urteil „Daten prüfen“ → „meiden“. Begründung und Zahlen: `fundamental_export/JAHR_BERICHT.md`.

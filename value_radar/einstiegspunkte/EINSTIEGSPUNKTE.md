@@ -82,6 +82,22 @@ Ziele, vor dem Lauf festgelegt (gleiche Anteile wie im zweiten Lauf, Risiko auf 
 
 Werden sie verfehlt, wird das Thema nach Empfehlung vom 30.12.2026 beendet.
 
+### Ergebnis (30.12.2026, 22:52 UTC): Ziele erreicht
+| Ziel (10 Firmen) | Soll | Ist |
+|---|---|---|
+| Firmen mit mindestens zwei Punkten | 9 | 9 (alle neun mit drei) |
+| Firmen mit Risikopunkt | 8 | 9 |
+| beim Nachlesen in Ordnung | 85 % | 93 % (25 von 27) |
+| verdrehte Richtung | 0 | 0 |
+
+- **TotalEnergies nicht ausgewertet:** Die eigene Kostengrenze griff vor dem letzten Aufruf. Die Firma zählt oben als verfehlt.
+- **Zwei schwache Punkte:** Boston Scientific (Watchman darf „im niedrigen einstelligen Prozentbereich“ sinken, unscharf) und Cognizant (Schwelle 4 % für 2027 ist kein Ziel der Firma, sondern ihr erwarteter Stand zum Jahresende).
+- **Eigene Prüfung zu streng:** Von 6 im Code verworfenen Kandidaten scheiterten 4 an der Wortliste, 3 davon am Wort „weiterhin“ in eindeutigen Sätzen. Vor dem Einbau berichtigen.
+- **Gegenprüfung fast ohne Wirkung:** Sie verwarf 1 von 48 Kandidaten; auf die gezeigten Punkte hatte das keinen Einfluss.
+- **Kosten:** 0,72 $, je Firma 0,080 $. Für 179 Titel 14,30 $ je Runde, mit Batch-Rabatt (50 %) 7,20 $. Das ist mehr als die vorab geschätzten 5 bis 11 $. Im stärksten Monat (Oktober: 91 Konferenzen) 3,60 $ mit Rabatt.
+
+Grenze der Aussage: 9 ausgewertete Firmen sind eine kleine Stichprobe. Beim Einbau die ersten Ergebnisse erneut nachlesen.
+
 ## Grenzen und Verzerrung
 - Die Firmen wählen selbst, worüber sie sprechen. Die Punkte können deshalb zu freundlich ausfallen.
 - Eigene Prognosen setzen Firmen oft vorsichtig an. Eine erreichte Prognose ist kein Qualitätsnachweis; darum darf die höhere Analystenschätzung die Schwelle sein.

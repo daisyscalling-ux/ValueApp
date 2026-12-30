@@ -67,7 +67,7 @@ Aufgabe:
 1. ereignisse: Entscheide über JEDE Schlagzeile im Block <ereignisse> einzeln, genau ein Eintrag je ID, in der gegebenen Reihenfolge, keine auslassen.
    urteil = "chance", "risiko" oder "neutral", wenn die Schlagzeile ein tatsächliches Ereignis dieser Firma nennt: Übernahme, Auftrag, Zulassung, Verbot, Rückruf, Verfahren, Klage einer Behörde, Untersuchung, Betriebsausfall, neue Regel, Prognose, Werksschließung, Stellenabbau, deutliche Preisänderung. "chance", wenn es für genau diese Firma günstig ist, "risiko", wenn es ungünstig ist. "neutral", wenn die Überschrift die Richtung nicht hergibt, immer in diesen Fällen: Die Firma kauft oder bietet für eine andere Firma; sie verkauft einen Teil ihres Geschäfts; sie baut Stellen ab. Ein Angebot für die Firma selbst ist dagegen "chance". Wie groß die Wirkung ist, musst du nicht abschätzen.
    "bekannt", wenn dasselbe Ereignis derselben Firma schon im Block <gemeldet> steht oder schon mit einer früheren ID gemeldet ist und nichts Wesentliches dazukommt. Ein anderes Verfahren oder ein anderer Auftrag ist nicht dasselbe Ereignis.
-   Sonst: "meinung" (Kommentar, Frage, Kursbewegung, Analyst, Vergleich, Aktienverkauf eines Managers), "werbung" (Produktwerbung, Kanzlei sucht Kläger), "andere_firma" (das Ereignis betrifft eine andere Firma), "nebensache" (Ereignis ohne Bedeutung für das Geschäft, zum Beispiel Sport eine Aussage ohne Folgen, die Privatklage einer einzelnen Person oder ein kleiner Lizenzvertrag).
+   Sonst: "meinung" (Kommentar, Frage, Kursbewegung, Analyst, Vergleich, Aktienverkauf eines Managers), "werbung" (Produktwerbung, Kanzlei sucht Kläger), "andere_firma" (das Ereignis betrifft eine andere Firma), "nebensache" (Ereignis ohne Bedeutung für das Geschäft, zum Beispiel Sport, eine Aussage ohne Folgen, die Privatklage einer einzelnen Person ein kleiner Lizenzvertrag oder was mit einem schon verlassenen Standort geschieht). Sagt die Überschrift nicht, was genau geschehen ist („überraschende Entscheidung“, „neue Bedrohung“), ist es "meinung".
    idee und satz wie bei neuigkeiten; satz bleibt leer, wenn das Urteil nicht "chance", "risiko" oder "neutral" ist.
 2. neuigkeiten: Welche Schlagzeile im Block <schlagzeilen> bringt etwas wirklich Neues, das den Kurs der Firma spürbar bewegen kann? Keine IDs aus <ereignisse> verwenden, auch nicht solche mit dem Urteil „meinung“.
    aktie = Symbol aus den Daten; idee = ID der Idee dieser Aktie, wenn die Schlagzeile genau von deren Thema handelt, sonst leer; art = "chance", wenn es für genau diese Firma günstig ist, "risiko", wenn es ungünstig ist, "neutral" wie bei ereignisse; satz = ein deutscher Satz, was neu ist und warum es zählt; belege = IDs der Schlagzeilen dieser Aktie.
@@ -195,6 +195,13 @@ def einzeln(antwort, ids, namen):
     return neu, {u: n for u in URTEILE if (n := sum(e['urteil'] == u for e in stand.values()))}, [i for i in gefragt if i not in stand]
 
 
+def nur_eine_firma(satz, b, namen):
+    """Trendmeldung, deren Satz mit genau einer Firma beginnt, die auch jede Schlagzeile nennt (trend_firma_v1): Firmenmeldung, kein Trend.
+    Nur am Satzanfang, denn „Zölle treffen GM und Ford“ ist ein Trend, und kurze Namen wie GM erkennt das Muster nicht."""
+    firmen = {m for k, n in namen.items() if (m := CR.kernmuster(k, n)) and re.search(r'\b' + m, satz) and all(re.search(r'\b' + m, z['title']) for z in b)}
+    return len(firmen) == 1 and bool(re.match(r'(?:Laut \w+ )?(?:\w+ )?' + firmen.pop(), satz))
+
+
 def pruefen(antwort, roh, neue, ids, ideen, jetzt, namen):
     """Antwort gegen die Eingabe prüfen. Was nicht belegt ist oder nicht zur Aktie gehört, wird verworfen und gezählt."""
     verworfen = defaultdict(int)
@@ -217,7 +224,7 @@ def pruefen(antwort, roh, neue, ids, ideen, jetzt, namen):
         if not n.get('trend') and b and (idee not in erlaubt or not thema_passt(roh, idee, b, namen)):
             idee = None   # Die Meldung gehört zur Firma, aber zu keiner ihrer Ideen: ohne Idee zeigen statt falsch zuordnen.
         satz = text_ok(n.get('satz'), 'satz', b)
-        grund = 'beleg' if not b else 'idee' if n.get('trend') and idee not in erlaubt else 'thema' if n.get('trend') and not thema_passt(roh, idee, b, namen) else 'art' if not n.get('trend') and n.get('art') not in MELDEN else 'text' if not satz else ''
+        grund = 'beleg' if not b else 'idee' if n.get('trend') and idee not in erlaubt else 'thema' if n.get('trend') and not thema_passt(roh, idee, b, namen) else 'art' if not n.get('trend') and n.get('art') not in MELDEN else 'text' if not satz else 'firma' if n.get('trend') and nur_eine_firma(satz, b, namen) else ''
         if grund:
             verworfen[grund] += 1
             continue

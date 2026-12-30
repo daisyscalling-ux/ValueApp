@@ -270,6 +270,26 @@ class Nachschaerfung(unittest.TestCase):
     def test_verweis_auf_ideenliste_verworfen(self):
         self.assertEqual(geprueft([], [idee(chance='Die Nachfrage bleibt laut Ideenthema beliebt.')])[1], [])
 
+    def test_trend_nur_eine_firma(self):
+        namen = {'NASDAQ:COST': 'Costco Wholesale Corporation', 'NASDAQ:NFLX': 'Netflix, Inc.', 'NYSE:F': 'Ford Motor Company', 'NYSE:CVX': 'Chevron Corporation', 'NYSE:COP': 'ConocoPhillips', 'NYSE:GM': 'General Motors Company'}
+        for satz, titel, soll in (
+                ('Costco senkt laut Schlagzeile Preise nach Zollrückerstattungen.', 'Costco cutting prices on popular items after receiving tariff refunds', True),
+                ('Laut Schlagzeile hat Netflix Rechte an der Weltmeisterschaft erhalten.', "Netflix Said It Didn't Need Big Sports Rights. Then It Won the World Cup.", True),
+                ('Laut Schlagzeile drohen Zölle erneut die Lkw-Geschäfte von GM und Ford zu treffen.', "Tariffs Threaten GM and Ford's Lucrative Truck Businesses Again", False),
+                ('Chevron und ConocoPhillips sollen ein gemeinsames Gebot abgeben.', 'US envoy asks Chevron, Exxon, ConocoPhillips for single bid', False),
+                ('Der Ölpreis steigt.', 'Oil Rises Amid Diminished Prospects of U.S.-Iran Talks', False)):
+            self.assertEqual(K.nur_eine_firma(satz, [{'title': titel}], namen), soll, satz)
+
+    def test_partners_group(self):
+        z = lambda t: {'title': t, 'url': 'https://example.com'}
+        self.assertFalse(c.brauchbar(z('Surgery Partners Receives Unsolicited Takeover Bid from UnitedHealth Group'), 'SIX:PGHN', 'Partners Group Holding AG'))
+        self.assertTrue(c.brauchbar(z('Partners Group to acquire majority stake in infrastructure platform'), 'SIX:PGHN', 'Partners Group Holding AG'))
+
+    def test_beteiligungskauf_ist_keine_routine(self):
+        for t, soll in (('Acme to acquire 21.10% stake in Tanshi', True), ('Acme takes a minority stake in a rival', True), ('Acme agreed to buy remaining 25% stake in Lyceum', True),
+                        ('Vanguard trims position in Acme', False), ('Smith LLC acquires new stake in Acme', False), ('Smith LLC has $2.5 million stake in Acme', False)):
+            self.assertEqual(c.brauchbar({'title': t, 'url': 'https://example.com'}, 'NYSE:ACME', 'Acme Corp'), soll, t)
+
     def test_aktienlisten(self):
         for t in ('3 Defense Stocks for 2027 as Investors Assess New Military Spending', '3 Chip Stocks Tied To Non China AI Demand'):
             self.assertTrue(c.TIPP.search(t), t)

@@ -126,12 +126,22 @@ Ohne Denken hielt die KI die Übernahme von Imperial Brands bei allen drei Firme
 | Erfundene Begründung: „Nachfrage bleibt laut Ideenthema beliebt“ | Verweise auf die Ideenliste verwirft der Code |
 | Neue Ideen nur beim Käufer (Imperial Brands stand nur bei Altria) | Käufer und Ziel zählen, wenn eine Überschrift sie nennt |
 | Nebensachen (Klage eines Leibwächters, kleiner Lizenzvertrag) | Beispiele im Prompt |
+| „Surgery Partners“ und Fondsgesellschaften bei Partners Group (106 von 109 Treffern in 30 Tagen) | Erkennung nur noch mit „Partners Group“ (`ANDERE`) |
+| Costco und Netflix als Trend, trotz Prompt-Regel | Code (`trend_firma_v1`): Beginnt der Satz mit genau einer Firma, die auch jede Schlagzeile nennt, ist es kein Trend. An 17 gespeicherten Trends verworfen: Netflix, Costco und ein Fidelity-Analyst; „Zölle treffen GM und Ford“ bleibt |
+| Echte Beteiligungskäufe galten als Routine-Fondsmeldung (19 von 21 in 30 Tagen) | Ausnahme `BETEILIGUNG`, 16 Schlagzeilen kommen hinzu |
 
 Geprüft und verworfen: „Trend nennt nur eine Firma“ als Code-Regel. Die Namenserkennung hält „US“ für T-Mobile US und „Dow“ für Dow Inc.
 
 **Verzerrung:** „neutral“ nimmt Käufern einen Pluspunkt, den die Überschrift nicht belegt. Firmen mit vielen Meldungen zeigen jetzt bis zu 3 statt 2 Einträge; das trifft vor allem große US-Werte. `scoreContribution` bleibt 0. Schwellen gesetzt, nicht kalibriert. Mit Regeln 4 gelten ältere Einträge nicht mehr: Bis zum nächsten KI-Lauf (täglich 8 Uhr UTC) zeigt die Karte keine Neuigkeiten.
 
-**Probelauf:** zusätzlich `probelauf_20261230.json` (42 Ereignisse, 6 Pflicht-Meldungen, 3 unerwünschte Trends). Ziel je Lauf: 80 % der Pflicht-Meldungen, höchstens 1 falsche, 80 % der festgelegten Richtungen, kein unerwünschter Trend. Die Beispiele kommen aus denselben Tagen wie die Befunde; ein unabhängiger Test sind erst die nächsten Tagesläufe. **Ergebnis: steht aus.**
+**Probelauf:** zusätzlich `probelauf_20261230.json` (39 Ereignisse, 6 Pflicht-Meldungen, 3 unerwünschte Trends). Ziel je Lauf: 80 % der Pflicht-Meldungen, höchstens 1 falsche, 80 % der festgelegten Richtungen, kein unerwünschter Trend. Die Beispiele kommen aus denselben Tagen wie die Befunde; ein unabhängiger Test sind erst die nächsten Tagesläufe. 
+
+| Probelauf | 26.12. | 30.12. |
+|---|---|---|
+| 1 (30.12., 0,037 $) | Ziel erreicht: 17 von 17 Pflicht-Meldungen, 0 falsche, 10 von 10 Richtungen (beide Läufe) | verfehlt: 6 von 6 Pflicht-Meldungen, 6 von 6 Richtungen, aber 3 falsche (Pfizer-Werk, Surgery Partners, Rocket Lab) und Costco als Trend |
+| 2 | steht aus | steht aus |
+
+Vor dem zweiten Lauf nimmt die Eingabe vom 30.12. 7 Schlagzeilen heraus, die der Code jetzt vorher aussortiert (darunter Surgery Partners). Grenze des Listenfilters: „Lululemon Is Exiting Footwear. These 2 Shoe Stocks …“ enthält ein echtes Ereignis und fällt mit weg.
 
 **Grenzen:** 234 der 300 Schlagzeilen betrafen Titel an NYSE und NASDAQ, 12 Tokio; kleine und nicht englischsprachige Firmen bekommen seltener Neuigkeiten. Die KI liest nur Überschriften, keine Artikel. Die Prüfung sichert Herkunft und Zahlen, nicht die richtige Deutung. Bekannte Firmen wirken dadurch nicht besser oder schlechter bewertet, weil nichts in den Score fließt.
 

@@ -47,9 +47,10 @@ GENERISCH = {'compagnie', 'koninklijke', 'cie', 'financiere', 'banco', 'banca', 
 RUFNAMEN = {'NASDAQ:GOOGL': ('Google',), 'NASDAQ:GOOG': ('Google',), 'NASDAQ:META': ('Facebook', 'Instagram'), 'SIX:CFR': ('Richemont', 'Cartier'), 'EURONEXT:MC': ('LVMH',),
             'BME:ITX': ('Inditex', 'Zara'), 'EURONEXT:ML': ('Michelin',), 'BME:IAG': ('IAG',), 'LSE:IAG': ('IAG', 'British Airways'), 'NYSE:SKYD': ('Paramount',), 'TSE:9983': ('Uniqlo',)}
 # Schlagzeilen, die eine andere Firma oder ein anderes Wort meinen.
+# Partners Group: Der Namenskern „Partners“ traf Surgery Partners und Fondsgesellschaften, 106 von 109 Treffern in 30 Tagen (30.12.2026).
 # Kürzel, die auch ein gewöhnliches Wort sind: Flüssiggas (LNG) ist nicht Cheniere, eine Pflichtentnahme (RMD) nicht ResMed.
 KUERZEL_MEHRDEUTIG = {'NYSE:LNG', 'NYSE:RMD'}
-ANDERE = {'NASDAQ:PTC': r'PTC Therapeutics', 'NYSE:SOLV': r'SOLV Energy', 'NASDAQ:ADI': r'ADI Global', 'NYSE:HPQ': r'HPQ\b.*(?:Silicon|Gen4|Cells)', 'NYSE:WEC': r'Formula|racing', 'NYSE:GE': r'GE (?:HealthCare|Vernova)', 'NYSE:DOW': r'Dow Jones|[Tt]he Dow|Dow (?:falls|rises|futures)', 'NASDAQ:FOX': r'Kaplan Fox', 'NASDAQ:FOXA': r'Kaplan Fox', 'TSE:9984': r'SoftBank Corp\b', 'TSE:9434': r'SoftBank Group', 'NYSE:TGT': r'Targets?\s+(?:Area|Price|Date|\$)|(?:Price|Drill|New)\s+Target'}
+ANDERE = {'SIX:PGHN': r'^(?!.*\bPartners Group)', 'NASDAQ:PTC': r'PTC Therapeutics', 'NYSE:SOLV': r'SOLV Energy', 'NASDAQ:ADI': r'ADI Global', 'NYSE:HPQ': r'HPQ\b.*(?:Silicon|Gen4|Cells)', 'NYSE:WEC': r'Formula|racing', 'NYSE:GE': r'GE (?:HealthCare|Vernova)', 'NYSE:DOW': r'Dow Jones|[Tt]he Dow|Dow (?:falls|rises|futures)', 'NASDAQ:FOX': r'Kaplan Fox', 'NASDAQ:FOXA': r'Kaplan Fox', 'TSE:9984': r'SoftBank Corp\b', 'TSE:9434': r'SoftBank Group', 'NYSE:TGT': r'Targets?\s+(?:Area|Price|Date|\$)|(?:Price|Drill|New)\s+Target'}
 
 
 def suchmuster(text):
@@ -119,11 +120,22 @@ def firma_muster(listing, name):
     return _firmen[listing, name]
 
 
+def kernmuster(listing, name):
+    """Nur das erste eigene Wort des Namens (ab 4 Zeichen, kein Allerweltswort) und Rufnamen; sonst None. Für die Frage, ob ein Satz von genau einer Firma handelt."""
+    w = [x for x in re.findall(r"[^\W_][\w'\-]+", name or '') if x.casefold() not in nt.FUELLWOERTER][:1]
+    w = [x for x in w if len(x) >= 4 and x.casefold() not in GENERISCH] + list(RUFNAMEN.get(listing, ()))
+    return '(?:' + '|'.join(map(re.escape, w)) + r')\b' if w else None
+
+
+# Käufe ganzer Beteiligungen („acquire a majority stake in“) sind keine Routine-Fondsmeldung. Der Routinefilter verwarf 19 von 21 in 30 Tagen (30.12.2026).
+BETEILIGUNG = re.compile(r"\b(?:acquires?|buys?|takes?|purchases?|proposed to acquire)\b.{0,25}\b(?:majority|minority|controlling|remaining|\d+(?:\.\d+)?%)[^,.]{0,12}\bstake\b", re.I)
+
+
 def brauchbar(z, listing, name):
     """Schlagzeile mit sicherem Link, die die Firma nennt und keine Routine- oder Tippmeldung ist."""
     firma, andere = firma_muster(listing, name)
     titel = z.get('title') or ''
-    if firma is None or not str(z.get('url', '')).startswith('https://') or nt.ist_routine(titel) or TIPP.search(titel) or not firma.search(titel) or (andere and andere.search(titel)):
+    if firma is None or not str(z.get('url', '')).startswith('https://') or (nt.ist_routine(titel) and not BETEILIGUNG.search(titel)) or TIPP.search(titel) or not firma.search(titel) or (andere and andere.search(titel)):
         return False
     # „…, UBS says“: Hier spricht die Bank als Analyst über andere, nicht über sich selbst.
     return not re.search(firma.pattern + r'\s+(?:says?|sees?|analysts?)(?:\s+\S+)?\s*$', titel)

@@ -4274,3 +4274,40 @@ Die Schwellen sind gesetzt, nicht kalibriert. Die Begrenzung läuft nach den bis
 - Einmalverluste bleiben unkorrigiert. Solche Titel wirken weiter zu schwach, die Regel wirkt nur nach unten.
 - Bei Boston Scientific ist sie eher zu streng, bei den meisten Titeln ist die Ursache nicht einzeln geprüft.
 - Titel, die mit dem Jahresabschluss rechnen, bleiben unberührt, auch wenn ein Einmalgewinn im Abschluss steckt. Finanzwerte ohne EBIT haben ihre eigene Regel.
+
+## Erwartetes Umsatzwachstum Jahr für Jahr (wachstum_pfad_v1, P124, 31.12.2026, Entscheidung des Nutzers: Variante 3)
+
+**Anlass:** `wachstum_erwartung_v1` nutzt den Schnitt der zwei erwarteten Jahre. Bei Incyte sind das 10,8 % aus +17,8 % (2026) und +4,2 % (2027). Der Schnitt schreibt damit mehr Wachstum fort, als Analysten zuletzt erwarten.
+
+**Regel (`wachstum-erwartung.ts`, `pfadWaehlen`):** Liegt das zweite erwartete Jahr unter dem bisher genutzten Wachstum, gilt:
+
+| Teil | Rechnung |
+|---|---|
+| DCF, Jahr 1 und 2 | die beiden erwarteten Jahre einzeln, je Jahr höchstens das Dreijahreswachstum und die Obergrenze des Modells (16 %, Wachstumsfirmen 25 %) |
+| DCF, Jahr 3 bis 10 | linear vom zweiten Jahr zum Endwachstum |
+| faires KGV | Wachstum des zweiten Jahres |
+
+| Ausnahme | Titel | Grund |
+|---|---|---|
+| Zykliker | 66 | ein schwaches Jahr gehört zum Zyklus |
+| Finanzwerte | 42 | der Umsatz schwankt mit Zinsen und Märkten (Goldman Sachs fiele um 15 %) |
+| Umsatzsprung: erstes Jahr mindestens 15 Punkte über dem Dreijahreswachstum | 11 | meist eine Übernahme, die Jahre sind nicht vergleichbar (Omnicom fiele um 27 %) |
+| Deckel: Fair Value stiege | 47 | Methodengewichte verschieben sich |
+
+Die Schwelle ist gesetzt, nicht kalibriert. Es gelten dieselben Prüfungen der Schätzung wie bei `wachstum_erwartung_v1`. `fv_wachstum_erwartung.pfad` führt beide Jahre, Wahl, Ausnahme und den Fair Value ohne die Regel; `dcf_inputs.g2` das zweite DCF-Jahr. Die App prüft den Pfad erneut und übernimmt die Wahl des Scannerstands.
+
+**Verglichene Varianten (gleiche Ausnahmen):**
+
+| Variante | niedriger | Median | Incyte (vorher 153,00 $) | Befund |
+|---|---|---|---|---|
+| 1: nur das zweite Jahr | 107 | −1,9 % | 133,02 $ | lässt das starke erste Jahr weg |
+| 2: halb Schnitt, halb zweites Jahr | 107 | −1,0 % | 143,53 $ | ohne sachlichen Grund |
+| 3: Jahr für Jahr | 84 | −1,6 % | 138,55 $ | gewählt |
+
+**Wirkung (Probelauf mit der gebauten Regel, 1.342 Titel, Eingaben vom 31.12., gegen den Stand mit P123):** 103 Titel mit Jahrespfad, 84 Fair Values niedriger, keiner höher, Median −1,6 %, 1 um mindestens 10 % (Mycronic −10,6 %). Urteile: Boston Scientific und Mycronic beobachten → meiden. Incyte bleibt knapp auf kauf (Einstieg 113,61 $).
+
+**Verzerrung und Grenzen:**
+- Die Ausnahme für Umsatzsprünge trifft auch Firmen, die vermutlich aus eigener Kraft wachsen (Lam Research, Super Micro). Sie behalten das höhere Wachstum.
+- Titel ohne prüfbare Schätzung behalten das Dreijahreswachstum, ebenso die meisten japanischen Titel (P120).
+- Jahr 1 ist das laufende Geschäftsjahr. Rechnet der Titel mit den letzten vier Quartalen, steckt ein Teil dieses Wachstums schon in der Basis.
+- Median aus Fair Value zu Kurs der Gruppe: 0,89 vorher, 0,88 nachher. Die Regel korrigiert Einzelfälle, kein allgemeines Problem. Patentabläufe kennt das Modell nicht.

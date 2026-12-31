@@ -162,7 +162,7 @@ export function scannerFields(input:Fund&Row,peerRows:Row[]|null=null,riskCovera
      capex_share:n(investitionsanteil(e.fund).wert),capex_share_source:investitionsanteil(e.fund).quelle,capex_share_period:investitionsanteil(e.fund).periode}})(),
    // Seit 22.11.2026 (Messung US-Abstand, Entscheidung des Nutzers): Eingänge und Teilwerte des DCF je Titel.
    dcf_inputs:(()=>{const z=dcfZerlegung(e.fund,fv.playbook),n=(v:unknown,k=10000)=>typeof v==='number'&&Number.isFinite(v)?Math.round(v*k)/k:null,m=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)?Math.round(v):null;
-    return {wert:n(z.wert,100),grund:z.grund,fcf_basis:m(z.fcf_basis),fcf_quelle:z.fcf_quelle,conversion:n(z.conversion),g1:n(z.g1),g1_quelle:z.g1_quelle,g_term:n(z.g_term),g_term_quelle:z.g_term_quelle,
+    return {wert:n(z.wert,100),grund:z.grund,fcf_basis:m(z.fcf_basis),fcf_quelle:z.fcf_quelle,conversion:n(z.conversion),g1:n(z.g1),g2:n(z.g2),g1_quelle:z.g1_quelle,g_term:n(z.g_term),g_term_quelle:z.g_term_quelle,
      rf:n(z.rf),rf_quelle:z.rf_quelle,beta:n(z.beta),re:n(z.re),wacc_roh:n(z.wacc_roh),untergrenze:n(z.untergrenze),r:n(z.r),r_bindung:z.r_bindung,fremdanteil:n(z.fremdanteil),
      pv_explizit:m(z.pv_explizit),pv_endwert:m(z.pv_endwert),nettoschulden:m(z.nettoschulden),aktien:m(z.aktien)}})(),
    fv_check:{reliable:fv.reliable??null,confidence:fv.confidence??null,ziel_fv_gewicht:typeof fv.ziel_fv_gewicht==='number'?fv.ziel_fv_gewicht:null,eigene_spanne:fv.eigene_spanne??null,n_core:Object.keys(fv.core_methods??{}).length,fallback:fv.used_fallback??null},
@@ -173,7 +173,8 @@ export function scannerFields(input:Fund&Row,peerRows:Row[]|null=null,riskCovera
   fv_steuersatz:fv.steuersatz?{value:fv.steuersatz.wert,source:fv.steuersatz.quelle,land:fv.steuersatz.land,year:fv.steuersatz.jahr,method:fv.steuersatz.methode}:null,
   fv_wachstum:fv.wachstum?{value:Math.round(fv.wachstum.g*10000)/10000,source:fv.wachstum.quelle,method:fv.wachstum.methode}:null,
   // Umsatzerwartung (wachstum_erwartung_v1, P112): angewandt, Schutz oder Grund; Beträge in Handelswährung.
-  fv_wachstum_erwartung:(x=>x?{...x,g:x.g===null?null:Math.round(x.g*10000)/10000,bisher:x.bisher===null?null:Math.round(x.bisher*10000)/10000}:null)(e.fund.wachstum_erwartung),
+  fv_wachstum_erwartung:(x=>x?{...x,g:x.g===null?null:Math.round(x.g*10000)/10000,bisher:x.bisher===null?null:Math.round(x.bisher*10000)/10000,
+   ...(x.einzeln?{einzeln:x.einzeln.map(v=>Math.round(v*10000)/10000)}:{}),...(x.pfad?{pfad:{...x.pfad,werte:x.pfad.werte.map(v=>Math.round(v*10000)/10000)}}:{})}:null)(e.fund.wachstum_erwartung),
   risk_free:fv.risk_free?{value:fv.risk_free.value,source:fv.risk_free.source,currency:fv.risk_free.currency,as_of:fv.risk_free.as_of}:null,
   momentum:r1(cats.momentum),quality:r1(cats.quality),value:r1(cats.valuation),growth:r1(cats.growth),catalyst:r1(cats.catalyst),health:r1(cats.health),
   cat_neutral:(e.scores as Row).cat_neutral??{},value_trap:!!e.scores.value_trap,vt_warnung:e.q.value_trap_warnung??[],

@@ -4311,3 +4311,23 @@ Die Schwelle ist gesetzt, nicht kalibriert. Es gelten dieselben Prüfungen der S
 - Titel ohne prüfbare Schätzung behalten das Dreijahreswachstum, ebenso die meisten japanischen Titel (P120).
 - Jahr 1 ist das laufende Geschäftsjahr. Rechnet der Titel mit den letzten vier Quartalen, steckt ein Teil dieses Wachstums schon in der Basis.
 - Median aus Fair Value zu Kurs der Gruppe: 0,89 vorher, 0,88 nachher. Die Regel korrigiert Einzelfälle, kein allgemeines Problem. Patentabläufe kennt das Modell nicht.
+
+## Mindestgewicht der eigenen Methoden (fv_mindestgewicht_v1 und kauf_eigenes_gewicht_v1, P116, 31.12.2026, Entscheidung des Nutzers: beide Stufen)
+
+**Anlass:** `fv_nur_analyst_v1` (P59) lässt den Fair Value offen, wenn keine eigene Methode zählt. Mit einem winzigen Restgewicht griff das nicht. Mercedes: einzige eigene Methode Buchwert 192,76 € mit Gewicht 0,023 gegen Analystenziel 46,38 € mit 0,15. Der Fair Value stand bei 65,84 € und stieg mit dem Kurs. First Solar stand so auf kauf.
+
+**Regel:** Maß ist der Anteil der eigenen Methoden am Gewicht im Kern (eigene Methoden plus Analystenziel, `eigenerAnteil`).
+
+| Anteil | Folge | Titel |
+|---|---|---|
+| unter 1/3 | Fair Value offen, Urteil „Daten prüfen“ | 12 |
+| 1/3 bis unter 1/2 | Fair Value bleibt, höchstens „beobachten“ | 13, keiner auf kauf |
+
+Die Prüfung läuft auf dem Endergebnis, nach Schutzregeln, vier Quartalen und Wachstum. In einem früheren Versuch innerhalb der Rechnung wichen Arista, BESI und Carvana auf eine andere Grundlage aus, statt offen zu bleiben. Die App verwirft Scannerzeilen dieser Kennung, die der Regel widersprechen. Das Feld `kauf_eigenes_gewicht` führt Anteil und ob nur diese Hürde „kauf“ verhindert.
+
+**Wirkung (Probelauf mit der gebauten Regel, 1.342 Titel, Eingaben vom 31.12., gegen den Stand mit P124):** offen sind First Solar, Mercedes-Benz, Arista, American Water, Rocket, CenterPoint, Huber+Suhner, Comet, Carvana, Ares, BESI und Technoprobe (vorher 9 meiden, 2 beobachten, 1 kauf). Alle übrigen Fair Values und Urteile sind unverändert; kauf 26 → 25.
+
+**Verzerrung und Grenzen:**
+- Beide Schwellen sind gesetzt, nicht kalibriert.
+- Titel nahe der Schwelle können zwischen offen und Wert wechseln. In der Probe mit ±5 % Kurs betraf das 5 Titel, 3 davon wechseln schon ohne die Regel. First Solar hat bei 2 % höherem Kurs wieder einen Fair Value (347,98 $), das Urteil bleibt dann „beobachten“.
+- Betroffen sind Titel, deren eigene Methoden weit vom Kurs liegen. Das sind teure Titel (9 auf meiden) und scheinbar billige (First Solar); offen heißt nicht neutral.

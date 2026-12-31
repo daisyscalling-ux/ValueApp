@@ -5,7 +5,7 @@
 // 1.463 JPY, Einzelanalyse rund 1.130 JPY). Live bleiben Kurs, Abstand zum Kurs, Scores und die übrigen Diagnosen.
 // Die Scannerzeile wird beim Lesen erneut geprüft: Methode, Notierung, ISIN, Währung, Alter, Wertebereiche und Nachrechnung
 // des Fair Value aus den Kernmethoden. Scheitert eine Prüfung, rechnet die App live und nennt den Grund.
-import {FV_EIGENE_METHODEN_MIN, FV_REGELN_VERSION, FV_STREUUNG_WARNUNG, FV_GRUND_METHOD, eigeneKernmethoden, nurAnalystText, type FairValueResult, type Kursziel12m} from './valuation';
+import {FV_EIGENE_METHODEN_MIN, FV_REGELN_VERSION, FV_STREUUNG_WARNUNG, FV_GRUND_METHOD, eigeneKernmethoden, eigenerAnteil, mindestgewichtText, nurAnalystText, type FairValueResult, type Kursziel12m} from './valuation';
 import {schutzAnwenden} from './fv-schutz';
 
 function analystAbstandAus(core: Record<string, number>): number | null {
@@ -120,6 +120,8 @@ export function pruefeScannerStand(row: Row | null | undefined, fund: {ticker?: 
   // 12M-Ziel bleibt aber 1. Ab dieser Regelversion ist „verlässlich“ mit so wenigen Methoden ein Widerspruch.
   const wenigEigene = !check.fallback && eigeneKernmethoden(core).length < FV_EIGENE_METHODEN_MIN;
   if (wenigEigene && check.reliable && row.fv_regeln === FV_REGELN_VERSION) return nein('Verlässlichkeit mit höchstens einer eigenen Methode');
+  // fv_mindestgewicht_v1 (seit 31.12.2026, P116): Ab dieser Regelversion ist ein Fair Value mit so wenig eigenem Gewicht ein Widerspruch.
+  if (!check.fallback && row.fv_regeln === FV_REGELN_VERSION && mindestgewichtText(eigenerAnteil(core, weights))) return nein('Eigene Methoden der Scannerzeile unter dem Mindestgewicht');
   if (typeof zg === 'number' && !check.reliable && zg > 0 && !(wenigEigene && zg === 1) && !(typeof sp === 'number' && sp > 90))
     return nein('Gewicht im 12M-Ziel ohne Spanne über 90 %');
   // Doppelte Prüfung: Fair Value aus Kernmethoden und Gewichten nachrechnen (gleicher Schnitt und Deckel wie fairValue).

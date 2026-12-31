@@ -1,8 +1,8 @@
 {
  "schema": 1,
  "method": "signal_comparison_v1",
- "ausgewertet": "2026-12-30T21:53:52.529451+00:00",
- "staende": 75,
+ "ausgewertet": "2026-12-31T04:20:45.742278+00:00",
+ "staende": 76,
  "erster_stand": "2026-10-13",
  "scoreContribution": 0,
  "regeln": {
@@ -26,25 +26,25 @@
  ],
  "horizonte": {
   "1M": {
-   "paare": 21154,
-   "starttage": 19,
+   "paare": 22486,
+   "starttage": 20,
    "unabhaengige_zeitraeume": 1,
    "vorlaeufig": true,
    "value_trap": {
-    "mit_verdacht": 260,
-    "ohne_verdacht": 1360,
-    "mittel_mit": 0.0225,
-    "mittel_ohne": 0.0094,
-    "abstand": 0.0131
+    "mit_verdacht": 319,
+    "ohne_verdacht": 1660,
+    "mittel_mit": 0.0156,
+    "mittel_ohne": 0.0089,
+    "abstand": 0.0067
    },
    "fv_abstand_je_regelstand": {
     "methode": "fv_regelstand_getrennt_v1",
     "gruppen": {
      "stetig_ausreisser_v1": {
-      "n": 11159,
-      "rangkorrelation": 0.0517,
-      "oberes_fuenftel": 0.0169,
-      "unteres_fuenftel": 0.0087,
+      "n": 12466,
+      "rangkorrelation": 0.0467,
+      "oberes_fuenftel": 0.0154,
+      "unteres_fuenftel": 0.0097,
       "mischstand": "Mischstand 30.11.–14.12.2026: 32 Fair-Value-Änderungen ohne neue Kennung",
       "aktuell": false
      },
@@ -58,10 +58,10 @@
     }
    },
    "fv_abstand": {
-    "n": 20878,
-    "rangkorrelation": 0.0432,
-    "oberes_fuenftel": 0.0194,
-    "unteres_fuenftel": 0.0138,
+    "n": 22185,
+    "rangkorrelation": 0.0409,
+    "oberes_fuenftel": 0.0185,
+    "unteres_fuenftel": 0.0142,
     "gemischt": "alle Fair-Value-Regelstände zusammen; getrennt siehe fv_abstand_je_regelstand"
    },
    "fv_abstand_aktuelle_regeln": {
@@ -69,22 +69,22 @@
     "grund": "zu wenige Werte"
    },
    "ep_rang": {
-    "n": 19932,
-    "rangkorrelation": -0.053,
-    "oberes_fuenftel": 0.0093,
-    "unteres_fuenftel": 0.0272
+    "n": 21236,
+    "rangkorrelation": -0.05,
+    "oberes_fuenftel": 0.0088,
+    "unteres_fuenftel": 0.0265
    },
    "composite": {
-    "n": 20903,
-    "rangkorrelation": 0.0715,
-    "oberes_fuenftel": 0.0215,
-    "unteres_fuenftel": 0.0011
+    "n": 22215,
+    "rangkorrelation": 0.0664,
+    "oberes_fuenftel": 0.0211,
+    "unteres_fuenftel": 0.0008
    },
    "quantum": {
-    "n": 20903,
-    "rangkorrelation": 0.022,
+    "n": 22215,
+    "rangkorrelation": 0.0245,
     "oberes_fuenftel": 0.0106,
-    "unteres_fuenftel": 0.0062
+    "unteres_fuenftel": 0.0061
    },
    "analyst_abstand": {
     "n": 0,
@@ -146,25 +146,25 @@
  },
  "horizonte_kursart_ungeprueft": {
   "1M": {
-   "paare": 65001,
-   "starttage": 55,
+   "paare": 66335,
+   "starttage": 56,
    "unabhaengige_zeitraeume": 2,
    "vorlaeufig": true,
    "value_trap": {
-    "mit_verdacht": 300,
-    "ohne_verdacht": 1543,
-    "mittel_mit": 0.0252,
-    "mittel_ohne": 0.0092,
-    "abstand": 0.016
+    "mit_verdacht": 359,
+    "ohne_verdacht": 1843,
+    "mittel_mit": 0.0182,
+    "mittel_ohne": 0.0088,
+    "abstand": 0.0095
    },
    "fv_abstand_je_regelstand": {
     "methode": "fv_regelstand_getrennt_v1",
     "gruppen": {
      "stetig_ausreisser_v1": {
-      "n": 13127,
-      "rangkorrelation": 0.0598,
-      "oberes_fuenftel": 0.0172,
-      "unteres_fuenftel": 0.0076,
+      "n": 14436,
+      "rangkorrelation": 0.0537,
+      "oberes_fuenftel": 0.0159,
+      "unteres_fuenftel": 0.0088,
       "mischstand": "Mischstand 30.11.–14.12.2026: 32 Fair-Value-Änderungen ohne neue Kennung",
       "aktuell": false
      },
@@ -178,10 +178,10 @@
     }
    },
    "fv_abstand": {
-    "n": 64546,
-    "rangkorrelation": 0.0262,
-    "oberes_fuenftel": 0.0028,
-    "unteres_fuenftel": -0.0043,
+    "n": 65855,
+    "rangkorrelation": 0.0256,
+    "oberes_fuenftel": 0.0027,
+    "unteres_fuenftel": -0.0037,
     "gemischt": "alle Fair-Value-Regelstände zusammen; getrennt siehe fv_abstand_je_regelstand"
    },
    "fv_abstand_aktuelle_regeln": {
@@ -189,21 +189,21 @@
     "grund": "zu wenige Werte"
    },
    "ep_rang": {
-    "n": 63223,
-    "rangkorrelation": 0.0312,
+    "n": 64528,
+    "rangkorrelation": 0.0305,
     "oberes_fuenftel": 0.0078,
-    "unteres_fuenftel": -0.0014
+    "unteres_fuenftel": -0.001
    },
    "composite": {
-    "n": 64574,
-    "rangkorrelation": -0.015,
-    "oberes_fuenftel": -0.0018,
-    "unteres_fuenftel": 0.0008
+    "n": 65888,
+    "rangkorrelation": -0.0151,
+    "oberes_fuenftel": -0.0014,
+    "unteres_fuenftel": 0.0007
    },
    "quantum": {
-    "n": 64574,
-    "rangkorrelation": -0.0138,
-    "oberes_fuenftel": -0.0002,
+    "n": 65888,
+    "rangkorrelation": -0.0123,
+    "oberes_fuenftel": 0.0,
     "unteres_fuenftel": 0.0031
    },
    "analyst_abstand": {

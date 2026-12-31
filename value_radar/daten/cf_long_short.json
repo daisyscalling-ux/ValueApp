@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "long_short_ep_sector_v1",
- "erstellt": "2026-12-30T23:30:22+00:00",
+ "erstellt": "2026-12-31T04:20:48+00:00",
  "scoreContribution": 0,
  "regeln": {
   "termin_tage": 14,
@@ -29,7 +29,7 @@
  },
  "grundlage": "Rückblick 2008–2025: Gewinnrendite bestes Fünftel +9,9 % gegen schlechtestes +3,8 % Überrendite im Jahr; Momentum und Qualität ohne Vorteil.",
  "heute": {
-  "stand": "2026-12-30 23:28 UTC",
+  "stand": "2026-12-31 04:19 UTC",
   "fv_regeln": "bewertung_23_01_2027",
   "fv_regeln_quelle": "zeile",
   "long": [
@@ -81,7 +81,7 @@
     "isin": "US0200021014",
     "currency": "USD",
     "country": "US",
-    "fair_value": 394.33,
+    "fair_value": 394.32,
     "target_12m": 288.72,
     "kauf_urteil": "kauf",
     "fv_confidence": "hoch",
@@ -121,7 +121,7 @@
     "kauf_urteil": "Daten prüfen",
     "fv_confidence": "niedrig",
     "value_trap": false,
-    "health": 19.5,
+    "health": 19.6,
     "lifecycle_phase": "hypergrowth",
     "price_day": "2026-12-30",
     "pe": 5.3,
@@ -159,7 +159,7 @@
     "kauf_urteil": "beobachten",
     "fv_confidence": "hoch",
     "value_trap": false,
-    "health": 75.8,
+    "health": 77.2,
     "lifecycle_phase": "capital_return",
     "price_day": "2026-12-30",
     "pe": 10.7,
@@ -194,7 +194,7 @@
     "kauf_urteil": "beobachten",
     "fv_confidence": "mittel",
     "value_trap": false,
-    "health": 59.9,
+    "health": 60.9,
     "lifecycle_phase": "capital_return",
     "price_day": "2026-12-30",
     "pe": 12.7,
@@ -229,7 +229,7 @@
     "kauf_urteil": "kauf",
     "fv_confidence": "mittel",
     "value_trap": false,
-    "health": 68.1,
+    "health": 69.2,
     "lifecycle_phase": "operating_leverage",
     "price_day": "2026-12-30",
     "pe": 13.8,
@@ -264,7 +264,7 @@
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
-    "health": 20.8,
+    "health": 21,
     "lifecycle_phase": "capital_return",
     "price_day": "2026-12-30",
     "pe": 10.2,
@@ -301,7 +301,7 @@
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
-    "health": 66.9,
+    "health": 68,
     "lifecycle_phase": "capital_return",
     "price_day": "2026-12-30",
     "pe": 15.4,
@@ -338,7 +338,7 @@
     "kauf_urteil": "beobachten",
     "fv_confidence": "mittel",
     "value_trap": false,
-    "health": 12.9,
+    "health": 12.8,
     "lifecycle_phase": "operating_leverage",
     "price_day": "2026-12-30",
     "pe": 5.6,
@@ -373,7 +373,7 @@
     "kauf_urteil": "kauf",
     "fv_confidence": "mittel",
     "value_trap": false,
-    "health": 70.6,
+    "health": 71.8,
     "lifecycle_phase": "capital_return",
     "price_day": "2026-12-30",
     "pe": 11.1,
@@ -408,7 +408,7 @@
     "kauf_urteil": "kauf",
     "fv_confidence": "mittel",
     "value_trap": false,
-    "health": 25.5,
+    "health": 26.2,
     "lifecycle_phase": "hypergrowth",
     "price_day": "2026-12-30",
     "pe": 12.6,
@@ -420,7 +420,7 @@
      "eingaben": {
       "vol": null,
       "sma200_abstand": -0.4333,
-      "risiko_abruf": "2026-12-30T20:48:37.672Z",
+      "risiko_abruf": "2026-12-30T23:43:57.730Z",
       "termin": "2027-03-18",
       "boersenwert_eur": 8720000000
      }
@@ -474,12 +474,12 @@
     "isin": "US5500211090",
     "currency": "USD",
     "country": "US",
-    "fair_value": 148.63,
-    "target_12m": 109.92,
+    "fair_value": 148.6,
+    "target_12m": 109.91,
     "kauf_urteil": "beobachten",
     "fv_confidence": "mittel",
     "value_trap": false,
-    "health": 64.3,
+    "health": 65.3,
     "lifecycle_phase": "capital_return",
     "price_day": "2026-12-30",
     "pe": 7.4,
@@ -516,7 +516,7 @@
     "kauf_urteil": "beobachten",
     "fv_confidence": "hoch",
     "value_trap": false,
-    "health": 61.2,
+    "health": 62.3,
     "lifecycle_phase": "capital_return",
     "price_day": "2026-12-30",
     "pe": 9.7,
@@ -551,7 +551,7 @@
     "kauf_urteil": "Daten prüfen",
     "fv_confidence": "niedrig",
     "value_trap": false,
-    "health": 18.7,
+    "health": 18.8,
     "lifecycle_phase": "capital_return",
     "price_day": "2026-12-30",
     "pe": 4.9,
@@ -588,7 +588,7 @@
     "kauf_urteil": "kauf",
     "fv_confidence": "niedrig",
     "value_trap": false,
-    "health": 90.8,
+    "health": 91.6,
     "lifecycle_phase": "hypergrowth",
     "price_day": "2026-12-30",
     "pe": 8.7,
@@ -623,7 +623,7 @@
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
-    "health": 20.9,
+    "health": 21.1,
     "lifecycle_phase": "capital_return",
     "price_day": "2026-12-30",
     "pe": 9.2,
@@ -658,7 +658,7 @@
     "kauf_urteil": "meiden",
     "fv_confidence": "niedrig",
     "value_trap": false,
-    "health": 54.2,
+    "health": 55.2,
     "lifecycle_phase": "capital_return",
     "price_day": "2026-12-30",
     "pe": 7.5,
@@ -693,7 +693,7 @@
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
-    "health": 19.6,
+    "health": 19.8,
     "lifecycle_phase": "capital_return",
     "price_day": "2026-12-30",
     "pe": 8,
@@ -728,7 +728,7 @@
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
-    "health": 18,
+    "health": 18.1,
     "lifecycle_phase": "unknown",
     "price_day": "2026-12-30",
     "pe": 6.4,
@@ -840,7 +840,7 @@
     "kauf_urteil": "Daten prüfen",
     "fv_confidence": "niedrig",
     "value_trap": false,
-    "health": 1.5,
+    "health": 0.7,
     "lifecycle_phase": "hypergrowth",
     "price_day": "2026-12-30",
     "pe": null,
@@ -913,7 +913,7 @@
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
-    "health": 90.8,
+    "health": 91.6,
     "lifecycle_phase": "capital_return",
     "price_day": "2026-12-30",
     "pe": 84.9,
@@ -950,7 +950,7 @@
     "kauf_urteil": "meiden",
     "fv_confidence": "niedrig",
     "value_trap": true,
-    "health": 8.9,
+    "health": 19.1,
     "lifecycle_phase": "decline",
     "price_day": "2026-12-30",
     "pe": null,
@@ -985,7 +985,7 @@
     "kauf_urteil": "meiden",
     "fv_confidence": "niedrig",
     "value_trap": false,
-    "health": 29,
+    "health": 16,
     "lifecycle_phase": "startup",
     "price_day": "2026-12-30",
     "pe": null,
@@ -1022,7 +1022,7 @@
     "kauf_urteil": "Daten prüfen",
     "fv_confidence": "niedrig",
     "value_trap": false,
-    "health": 69.1,
+    "health": 70.4,
     "lifecycle_phase": "hypergrowth",
     "price_day": "2026-12-30",
     "pe": null,
@@ -1059,7 +1059,7 @@
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
-    "health": 19.2,
+    "health": 19.4,
     "lifecycle_phase": "capital_return",
     "price_day": "2026-12-30",
     "pe": 65.4,
@@ -1133,7 +1133,7 @@
     "kauf_urteil": "Daten prüfen",
     "fv_confidence": "niedrig",
     "value_trap": true,
-    "health": 1.5,
+    "health": 9.1,
     "lifecycle_phase": "decline",
     "price_day": "2026-12-30",
     "pe": null,
@@ -1207,7 +1207,7 @@
     "kauf_urteil": "Daten prüfen",
     "fv_confidence": "niedrig",
     "value_trap": false,
-    "health": 79.6,
+    "health": 81.2,
     "lifecycle_phase": "startup",
     "price_day": "2026-12-30",
     "pe": null,
@@ -1242,7 +1242,7 @@
     "kauf_urteil": "Daten prüfen",
     "fv_confidence": "niedrig",
     "value_trap": true,
-    "health": 1.5,
+    "health": 2,
     "lifecycle_phase": "decline",
     "price_day": "2026-12-30",
     "pe": null,
@@ -1314,7 +1314,7 @@
     "kauf_urteil": "meiden",
     "fv_confidence": "niedrig",
     "value_trap": false,
-    "health": 9.4,
+    "health": 8.4,
     "lifecycle_phase": "capital_return",
     "price_day": "2026-12-30",
     "pe": 57.3,
@@ -1349,7 +1349,7 @@
     "kauf_urteil": "meiden",
     "fv_confidence": "niedrig",
     "value_trap": false,
-    "health": 10.3,
+    "health": 9.7,
     "lifecycle_phase": "unknown",
     "price_day": "2026-12-30",
     "pe": 82.6,
@@ -1384,7 +1384,7 @@
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": true,
-    "health": 5.9,
+    "health": 9.9,
     "lifecycle_phase": "startup",
     "price_day": "2026-12-30",
     "pe": null,
@@ -1421,7 +1421,7 @@
     "kauf_urteil": "meiden",
     "fv_confidence": "niedrig",
     "value_trap": false,
-    "health": 1.5,
+    "health": 9.4,
     "lifecycle_phase": "startup",
     "price_day": "2026-12-30",
     "pe": null,
@@ -1456,7 +1456,7 @@
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
-    "health": 90.8,
+    "health": 27.3,
     "lifecycle_phase": "startup",
     "price_day": "2026-12-30",
     "pe": null,
@@ -1611,7 +1611,7 @@
     "kauf_urteil": "meiden",
     "fv_confidence": "niedrig",
     "value_trap": false,
-    "health": 58.3,
+    "health": 2,
     "lifecycle_phase": "decline",
     "price_day": "2026-12-30",
     "pe": null,
@@ -1683,7 +1683,7 @@
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
-    "health": 54.6,
+    "health": 55.6,
     "lifecycle_phase": "startup",
     "price_day": "2026-12-30",
     "pe": null,
@@ -1718,7 +1718,7 @@
     "kauf_urteil": "meiden",
     "fv_confidence": "mittel",
     "value_trap": false,
-    "health": 41.9,
+    "health": 42.8,
     "lifecycle_phase": "capital_return",
     "price_day": "2026-12-30",
     "pe": 61.9,
@@ -1755,7 +1755,7 @@
     "kauf_urteil": "meiden",
     "fv_confidence": "niedrig",
     "value_trap": false,
-    "health": 30.8,
+    "health": 31.5,
     "lifecycle_phase": "capital_return",
     "price_day": "2026-12-30",
     "pe": 88.8,
@@ -1792,7 +1792,7 @@
     "kauf_urteil": "meiden",
     "fv_confidence": "niedrig",
     "value_trap": false,
-    "health": 15.7,
+    "health": 19.6,
     "lifecycle_phase": "startup",
     "price_day": "2026-12-30",
     "pe": null,
@@ -1829,7 +1829,7 @@
     "kauf_urteil": "meiden",
     "fv_confidence": "niedrig",
     "value_trap": false,
-    "health": 36.4,
+    "health": 37,
     "lifecycle_phase": "decline",
     "price_day": "2026-12-30",
     "pe": 247.7,
@@ -1861,64 +1861,64 @@
   }
  },
  "messung": {
-  "staende": 75,
+  "staende": 76,
   "erster_stand": "2026-10-13",
   "horizonte": {
    "1M": {
-    "starttage": 18,
+    "starttage": 19,
     "unabhaengige_zeitraeume": 1,
     "vorlaeufig": true,
     "liste": {
-     "n_long": 315,
-     "n_short": 291,
-     "ohne_rendite": 154,
-     "long_pct": 3.02,
-     "short_pct": 5.72,
-     "abstand_pp": -2.7
+     "n_long": 335,
+     "n_short": 310,
+     "ohne_rendite": 155,
+     "long_pct": 2.82,
+     "short_pct": 5.08,
+     "abstand_pp": -2.26
     },
     "fuenftel": {
-     "n_long": 3766,
-     "n_short": 3741,
-     "ohne_rendite": 1617,
-     "long_pct": 0.11,
-     "short_pct": 2.3,
-     "abstand_pp": -2.19
+     "n_long": 4014,
+     "n_short": 3987,
+     "ohne_rendite": 1621,
+     "long_pct": 0.07,
+     "short_pct": 2.26,
+     "abstand_pp": -2.18
     },
     "nach_ampel": {
      "long": {
       "gruen": {
-       "n": 1542,
-       "pct": -0.2
+       "n": 1738,
+       "pct": -0.19
       },
       "gelb": {
-       "n": 351,
-       "pct": 2.43
+       "n": 393,
+       "pct": 1.93
       },
       "rot": {
-       "n": 67,
-       "pct": 5.01
+       "n": 76,
+       "pct": 4.4
       },
       "offen": {
-       "n": 8,
-       "pct": -0.6
+       "n": 9,
+       "pct": -1.64
       }
      },
      "short": {
       "gruen": {
-       "n": 1023,
-       "pct": 0.21
+       "n": 1152,
+       "pct": 0.06
       },
       "gelb": {
-       "n": 645,
-       "pct": 2.47
+       "n": 727,
+       "pct": 2.44
       },
       "rot": {
-       "n": 251,
-       "pct": 1.35
+       "n": 282,
+       "pct": 2.27
       },
       "offen": {
-       "n": 33,
-       "pct": 9.15
+       "n": 37,
+       "pct": 9.76
       }
      }
     }
@@ -2142,68 +2142,8 @@
     "4W": 28
    }
   },
-  "stand": "2026-12-30 23:28 UTC",
+  "stand": "2026-12-31 04:19 UTC",
   "long": [
-   {
-    "s": "NASDAQ:NTAP",
-    "name": "NetApp, Inc.",
-    "sektor": "Electronic technology",
-    "region": "USA",
-    "currency": "USD",
-    "yahoo": "NTAP",
-    "price": 206.05,
-    "score": 100,
-    "eingaben": {
-     "abruf": "2026-12-30T15:18:37.125Z",
-     "rsi14": 61.1,
-     "sma200": 0.21846255876582377,
-     "vol": 0.5212679505021287,
-     "sma50": 0.0811,
-     "r12_1": 0.5865,
-     "r1m": 0.1675,
-     "r5": 0.0161,
-     "vol20": 0.5849,
-     "hoch52": -0.1572,
-     "meldung": {
-      "datum": "2026-11-30",
-      "ueberraschung_pct": 8.87,
-      "gegen_markt": 0.026322
-     },
-     "termin": "2027-03-04"
-    },
-    "bewertung": {
-     "score": 100,
-     "teile": {
-      "drift": 30,
-      "momentum": 20.0,
-      "trend": 20.0,
-      "staerke": 15.0,
-      "lage": 15
-     },
-     "status": "setup",
-     "gruende": [
-      "Zahlen am 2026-11-30: Überraschung +8.9 %, Reaktion gegen Markt +2.6 %",
-      "Momentum 12-1 +59 %",
-      "2/2 Trendschnitte in Richtung (50 Tage +8 %, 200 Tage +22 %)",
-      "1 Monat +16.8 %, RSI 61"
-     ],
-     "warnungen": [],
-     "plan": {
-      "stopp_pct": 0.1469,
-      "ziel_pct": 0.2937,
-      "crv": 2.0,
-      "groesse": 0.68
-     }
-    },
-    "kontext": {
-     "fair_value": 143.9,
-     "target_12m": 194.1,
-     "kauf_urteil": "meiden",
-     "fv_confidence": "mittel",
-     "value_trap": false,
-     "pe": 32.4
-    }
-   },
    {
     "s": "GPW:LPP",
     "name": "LPP S.A.",
@@ -2552,7 +2492,7 @@
     },
     "kontext": {
      "fair_value": 26190.56,
-     "target_12m": 21098.33,
+     "target_12m": 21098.24,
      "kauf_urteil": "beobachten",
      "fv_confidence": "niedrig",
      "value_trap": false,
@@ -2606,8 +2546,8 @@
      }
     },
     "kontext": {
-     "fair_value": 1128.8,
-     "target_12m": 1123.69,
+     "fair_value": 1128.81,
+     "target_12m": 1123.7,
      "kauf_urteil": "beobachten",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -3002,6 +2942,61 @@
     }
    },
    {
+    "s": "NASDAQ:NTAP",
+    "name": "NetApp, Inc.",
+    "sektor": "Electronic technology",
+    "region": "USA",
+    "currency": "USD",
+    "yahoo": "NTAP",
+    "price": 206.05,
+    "score": 70,
+    "eingaben": {
+     "abruf": "2026-12-30T15:18:37.125Z",
+     "rsi14": 61.1,
+     "sma200": 0.21846255876582377,
+     "vol": 0.5212679505021287,
+     "sma50": 0.0811,
+     "r12_1": 0.5865,
+     "r1m": 0.1675,
+     "r5": 0.0161,
+     "vol20": 0.5849,
+     "hoch52": -0.1572,
+     "meldung": null,
+     "termin": "2027-03-04"
+    },
+    "bewertung": {
+     "score": 70,
+     "teile": {
+      "drift": 0,
+      "momentum": 20.0,
+      "trend": 20.0,
+      "staerke": 15.0,
+      "lage": 15
+     },
+     "status": "setup",
+     "gruende": [
+      "Momentum 12-1 +59 %",
+      "2/2 Trendschnitte in Richtung (50 Tage +8 %, 200 Tage +22 %)",
+      "1 Monat +16.8 %, RSI 61"
+     ],
+     "warnungen": [],
+     "plan": {
+      "stopp_pct": 0.1469,
+      "ziel_pct": 0.2937,
+      "crv": 2.0,
+      "groesse": 0.68
+     }
+    },
+    "kontext": {
+     "fair_value": 143.9,
+     "target_12m": 194.1,
+     "kauf_urteil": "meiden",
+     "fv_confidence": "mittel",
+     "value_trap": false,
+     "pe": 32.4
+    }
+   },
+   {
     "s": "NASDAQ:OKTA",
     "name": "Okta, Inc.",
     "sektor": "Technology services",
@@ -3209,7 +3204,7 @@
       "1 Monat +10.6 %, RSI 66"
      ],
      "warnungen": [
-      "Zahlen in 28 Tagen (innerhalb von 4 Wochen)"
+      "Zahlen in 27 Tagen (innerhalb von 4 Wochen)"
      ],
      "plan": {
       "stopp_pct": 0.0962,
@@ -3518,7 +3513,7 @@
     },
     "kontext": {
      "fair_value": 2682.65,
-     "target_12m": 2744.15,
+     "target_12m": 2744.22,
      "kauf_urteil": "meiden",
      "fv_confidence": "niedrig",
      "value_trap": false,
@@ -3563,7 +3558,9 @@
       "2/2 Trendschnitte in Richtung (50 Tage -15 %, 200 Tage -41 %)",
       "1 Monat -17.4 %, RSI 42"
      ],
-     "warnungen": [],
+     "warnungen": [
+      "Zahlen in 28 Tagen (innerhalb von 4 Wochen)"
+     ],
      "plan": {
       "stopp_pct": 0.1497,
       "ziel_pct": 0.2993,
@@ -3788,7 +3785,7 @@
       "1 Monat -11.1 %, RSI 42"
      ],
      "warnungen": [
-      "Zahlen in 28 Tagen (innerhalb von 4 Wochen)"
+      "Zahlen in 27 Tagen (innerhalb von 4 Wochen)"
      ],
      "plan": {
       "stopp_pct": 0.1799,
@@ -3900,7 +3897,7 @@
       "1 Monat -10.8 %, RSI 49"
      ],
      "warnungen": [
-      "Zahlen in 28 Tagen (innerhalb von 4 Wochen)"
+      "Zahlen in 27 Tagen (innerhalb von 4 Wochen)"
      ],
      "plan": {
       "stopp_pct": 0.0929,
@@ -3957,7 +3954,7 @@
       "1 Monat -13.5 %, RSI 38"
      ],
      "warnungen": [
-      "Zahlen in 28 Tagen (innerhalb von 4 Wochen)"
+      "Zahlen in 27 Tagen (innerhalb von 4 Wochen)"
      ],
      "plan": {
       "stopp_pct": 0.1823,
@@ -4081,8 +4078,8 @@
      }
     },
     "kontext": {
-     "fair_value": 148.63,
-     "target_12m": 109.92,
+     "fair_value": 148.6,
+     "target_12m": 109.91,
      "kauf_urteil": "beobachten",
      "fv_confidence": "mittel",
      "value_trap": false,
@@ -4266,49 +4263,49 @@
    "bewertet": 1328
   },
   "messung": {
-   "setup_staende": 30,
+   "setup_staende": 31,
    "horizonte": {
     "2W": {
      "long": {
-      "n": 318,
-      "treffer": 0.553,
-      "mittel_pct": 0.39,
+      "n": 338,
+      "treffer": 0.547,
+      "mittel_pct": 0.55,
       "ausgang": {
        "ziel": 0,
-       "stopp": 24,
-       "keins": 294
+       "stopp": 27,
+       "keins": 311
       }
      },
      "short": {
-      "n": 315,
-      "treffer": 0.39,
-      "mittel_pct": -1.83,
+      "n": 334,
+      "treffer": 0.407,
+      "mittel_pct": -1.61,
       "ausgang": {
        "ziel": 0,
-       "stopp": 21,
-       "keins": 294
+       "stopp": 22,
+       "keins": 312
       }
      }
     },
     "4W": {
      "long": {
-      "n": 82,
-      "treffer": 0.415,
-      "mittel_pct": -1.26,
+      "n": 96,
+      "treffer": 0.479,
+      "mittel_pct": -0.59,
       "ausgang": {
        "ziel": 0,
-       "stopp": 23,
-       "keins": 59
+       "stopp": 25,
+       "keins": 71
       }
      },
      "short": {
-      "n": 78,
-      "treffer": 0.282,
-      "mittel_pct": -4.58,
+      "n": 92,
+      "treffer": 0.315,
+      "mittel_pct": -4.15,
       "ausgang": {
        "ziel": 0,
-       "stopp": 15,
-       "keins": 63
+       "stopp": 20,
+       "keins": 72
       }
      }
     }

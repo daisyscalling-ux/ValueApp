@@ -132,6 +132,20 @@ def _throttle():
         _stamps.append(time.time())
 
 
+# Voruebergehende Fehler (seit 31.12.2026, P115): Am 31.12. blieb die Tickersuche fuer 4506.T ohne Antwort. Damit fehlten
+# Notierung, ISIN und alle ROIC-Daten, und der Fair Value sprang von 3.214 auf 1.476 JPY. Bisher gab es nur einen zweiten
+# Versuch nach 0,4 s. Bei Netzfehler, 408, 429 und 5xx folgen jetzt zwei weitere nach 3 und 8 s. ZUSATZ_MAX begrenzt sie je
+# Prozess, damit ein Ausfall des Anbieters den Lauf nicht aufhaelt. Endgueltige Antworten (z. B. 404) bleiben bei zwei Versuchen.
+ZUSATZ_WARTEN = (3.0, 8.0)
+ZUSATZ_MAX = 40
+_ZUSATZ = {"rest": ZUSATZ_MAX}
+FEHLER = {}                 # Grund -> Zahl der endgueltig gescheiterten Abrufe (nur Code oder Fehlerart, keine URL)
+
+
+def _voruebergehend(code) -> bool:
+    return code is None or code in (408, 429) or (isinstance(code, int) and 500 <= code <= 599)
+
+
 def _get(path: str, params: dict | None = None):
     """Ein Abruf. Rueckgabe: geparstes JSON oder None. Wirft nie."""
     k = _key()
@@ -148,7 +162,7 @@ def _get(path: str, params: dict | None = None):
     # Ein Retry bei transientem Fehler (Rate-Limit 429, kurzer Netz-Aussetzer).
     # Ohne den fuehrte EIN fehlgeschlagener von 8 bundle-Abrufen dazu, dass ein
     # Feld fehlte und - schlimmer - das lueckenhafte Ergebnis gecacht wurde.
-    for _versuch in range(2):
+    for _versuch in range(2 + len(ZUSATZ_WARTEN)):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "value-radar"})
             with urllib.request.urlopen(req, timeout=20) as r:
@@ -157,12 +171,19 @@ def _get(path: str, params: dict | None = None):
             return data
         except Exception as _e:
             # bei HTTP 429 / transientem Fehler kurz warten und einmal neu
+            _code = getattr(_e, "code", None)
             if _versuch == 0:
-                try:
-                    _code = getattr(_e, "code", None)
-                except Exception:
-                    _code = None
                 time.sleep(1.5 if _code == 429 else 0.4)
+                continue
+            with _lock:
+                _weiter = _versuch <= len(ZUSATZ_WARTEN) and _voruebergehend(_code) and _ZUSATZ["rest"] > 0
+                if _weiter:
+                    _ZUSATZ["rest"] -= 1
+                else:
+                    _grund = str(_code or type(_e).__name__)
+                    FEHLER[_grund] = FEHLER.get(_grund, 0) + 1
+            if _weiter:
+                time.sleep(ZUSATZ_WARTEN[_versuch - 1])
                 continue
             return None
     return None
@@ -286,6 +307,8 @@ def aufloesen(t: str) -> dict | None:
 
     treffer = _such_roh(basis)
     if not treffer:
+        import sys as _sys
+        print(f"[identitaet] {t}: Tickersuche ohne Treffer oder ohne Antwort", file=_sys.stderr, flush=True)
         _RESOLVE_CACHE[schluessel] = None
         return None
 

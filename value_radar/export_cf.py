@@ -36,7 +36,7 @@ AUSGABE = Path(os.getenv("EXPORT_PFAD", "daten/cf_universum.json"))
 from peer_metadata import FIELDS as PEER_FIELDS, coverage
 from listing_identity import listing_matches
 from listing_reference import apply_reference
-from export_continuity import snapshots, baseline, scan_order, combine
+from export_continuity import snapshots, baseline, scan_order, combine, identitaet_verloren
 
 EXPORT_FELDER = (
     "ticker", "name", "composite", "fair_value", "upside", "quantum",
@@ -120,6 +120,7 @@ def main() -> int:
     attempted = 0
     ergebnisse = []
     identity_rejected = []
+    identity_lost = []
     import universe_additions
     _cache = getattr(roic, "_EXPORT_CACHE", None)
     zusatz = _cache.get("zusatz") if isinstance(_cache, dict) and isinstance(_cache.get("zusatz"), dict) else {}
@@ -151,6 +152,10 @@ def main() -> int:
         if schlank.get('listing_reference_status') in ('expired','input_mismatch'):
             identity_rejected.append({'ticker':ticker,'rejected_listing':schlank.get('listing_symbol'),'reason':schlank['listing_reference_status']})
             continue
+        # Notierung in diesem Lauf nicht aufgeloest: datierten Stand behalten (P115), combine() uebernimmt ihn.
+        if identitaet_verloren(schlank, saved.get(ticker)):
+            identity_lost.append(ticker)
+            continue
         # Zusatztitel: Notierung, ISIN und Waehrung muessen zum gepflegten Eintrag passen, sonst verworfen.
         if ticker in zusatz:
             grund = universe_additions.check_row(schlank, zusatz[ticker])
@@ -165,6 +170,9 @@ def main() -> int:
                    f"{len(ergebnisse)} mit Daten, {verbraucht:.0f} min.")
 
     refreshed = len(ergebnisse)
+    _fehler = getattr(roic, "FEHLER", None)
+    _melde(f"[export] Notierung nicht aufgeloest, letzter Stand behalten: {len(identity_lost)} {identity_lost[:20]}; "
+           f"gescheiterte ROIC-Abrufe: {dict(_fehler) if isinstance(_fehler, dict) else 'unbekannt'}")
     observed = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     ergebnisse = combine(universum, saved, ergebnisse, {r["ticker"] for r in identity_rejected}, observed)
     for r in ergebnisse:
@@ -192,6 +200,7 @@ def main() -> int:
         "universum_groesse": len(universum),
         "kandidaten": ergebnisse,
         "identity_rejected": identity_rejected,
+        "identity_lost": identity_lost,
         "peer_schema_version": 1,
         "peer_metadata_coverage": coverage(ergebnisse),
         "index_scope": {**{k: v for k, v in scope.items() if k != "members"},

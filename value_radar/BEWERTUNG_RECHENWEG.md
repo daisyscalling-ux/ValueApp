@@ -4331,3 +4331,23 @@ Die Prüfung läuft auf dem Endergebnis, nach Schutzregeln, vier Quartalen und W
 - Beide Schwellen sind gesetzt, nicht kalibriert.
 - Titel nahe der Schwelle können zwischen offen und Wert wechseln. In der Probe mit ±5 % Kurs betraf das 5 Titel, 3 davon wechseln schon ohne die Regel. First Solar hat bei 2 % höherem Kurs wieder einen Fair Value (347,98 $), das Urteil bleibt dann „beobachten“.
 - Betroffen sind Titel, deren eigene Methoden weit vom Kurs liegen. Das sind teure Titel (9 auf meiden) und scheinbar billige (First Solar); offen heißt nicht neutral.
+
+## Springende Fair Values (P115, 31.12.2026)
+
+**Messung:** 18 Stände vom 25. bis 31.12., 1.342 Titel. 18 Titel sprangen um mehr als 8 % (oder zwischen Wert und offen) und kamen später zurück. Bei den meisten davon änderten sich nicht die Eingaben, sondern die Regeln.
+
+Daten, die zeitweise fehlen:
+
+| Titel | Ursache | Folge |
+|---|---|---|
+| 4506.T | ROIC-Tickersuche ohne Treffer oder ohne Antwort, alle ROIC-Daten fehlen | 3.214 → 1.476 JPY, beobachten → meiden |
+| Genmab | Yahoo zeigt den Jahresgewinn nur zeitweise | 3.780 ↔ 4.343 DKK |
+| Tritax Big Box, 3i | Yahoo zeigt das Geschäftsjahresende nur zeitweise, Prognose verworfen | Tritax: 1,92 £ ↔ offen |
+
+Infineon (54,36 → 50,83 €) ist kein Ausfall: ROIC liefert das am 30.09. beendete Geschäftsjahr jetzt vollständig.
+
+**Behoben (eigener Fehler, 4506.T):**
+- `roic._get`: Bei Netzfehler, 408, 429 und 5xx zwei weitere Versuche nach 3 und 8 s, höchstens 40 je Lauf. Gescheiterte Abrufe stehen nach Grund gezählt im Protokoll.
+- `export_cf.py`: Fehlt einer neuen Zeile ISIN oder Notierung, obwohl der letzte Stand beide belegt, bleibt dieser datierte Stand stehen (`export_status: retained`, höchstens 14 Tage). Die Titel stehen in `identity_lost`.
+
+**Verzerrung und Grenzen:** Der behaltene Stand kann über oder unter dem neuen Wert liegen; bevorzugt wird keine Richtung. Die App übernimmt Stände nur bis 36 Stunden. Fehlt nur ein einzelner ROIC-Block (3 Titel in 19 Läufen: 9843.T, DLTR, 2432.T), helfen nur die weiteren Versuche. Warum ROIC am 31.12. nichts lieferte, steht nicht im Protokoll. Genmab und das Geschäftsjahresende sind Methodenfragen und noch nicht geändert.

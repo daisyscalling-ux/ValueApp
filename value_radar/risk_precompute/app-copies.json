@@ -26,7 +26,7 @@
   {
    "app": "src/lib/cash-conversion.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/cash-conversion.ts",
-   "sha256": "3d331978e1e64ead061aa0a9379b8ab11c7848ad87ad93ed34c45ab243cb006c"
+   "sha256": "3ab737505f9fe126a78b142aa15764e11df59cc7d8b4ce6d11c0028122d4c1e1"
   },
   {
    "app": "src/lib/currency.ts",
@@ -56,7 +56,7 @@
   {
    "app": "src/lib/evaluation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/evaluation.ts",
-   "sha256": "c70a00983a77debf4c826b053ce72f55b17488a9b86cc1a6c1c450bf0af6b9eb"
+   "sha256": "78c101c0a155a5734d37d32cdae96f90484a73d800d2eb1349a2353eac488095"
   },
   {
    "app": "src/lib/financial-health.ts",
@@ -166,7 +166,7 @@
   {
    "app": "src/lib/scanner-evaluation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/scanner-evaluation.ts",
-   "sha256": "551a1fb0528760993b18ad38f30bbf0ceae7665b01e07578757f6798dff810e9"
+   "sha256": "20d3bf2111a03ff459212ca2ab612141c12e3cd153b294063f2bf6684fed9705"
   },
   {
    "app": "src/lib/scanner-stand.ts",

@@ -61,15 +61,27 @@ export function einstiegOhneAnker(ohne:{wert?:unknown}|null|undefined,margin:unk
  if(typeof w!=='number'||!Number.isFinite(w)||w<=0||typeof margin!=='number'||!Number.isFinite(margin)||margin<0||margin>=1)return null;
  return Math.round(w*(1-margin)*100)/100;
 }
+/** Seit 31.12.2026 (kauf_analystenziel_v1, P121, Entscheidung des Nutzers): „kauf“ nur, wenn auch das geprüfte Analystenziel
+ *  (analystTarget, wie im Fair Value) mindestens KAUF_ANALYST_MIN_PCT über dem Kurs liegt. Befund 31.12.: Der Fair Value liegt im
+ *  Median aller Titel bei 0,89 des Kurses, bei den 40 „kauf“-Titeln aber beim 1,31-Fachen des Analystenziels: Die Kaufliste
+ *  sammelt die größten Fehleinschätzungen. Fair Value und Einstieg bleiben unverändert; ohne Analystenziel kein „kauf“.
+ *  Die Grenze entspricht dem Mindestabstand zum Fair Value; gesetzt, nicht kalibriert. */
+export const KAUF_ANALYST_METHODE='kauf_analystenziel_v1',KAUF_ANALYST_MIN_PCT=10;
+export function analystenAbstand(kurs:unknown,ziel:unknown):number|null{
+ if(typeof kurs!=='number'||typeof ziel!=='number'||!Number.isFinite(kurs)||!Number.isFinite(ziel)||kurs<=0||ziel<=0)return null;
+ return Math.round((ziel/kurs-1)*1e6)/1e4;
+}
 /** Seit 14.12.2026 (value_mindestabdeckung_v1, Entscheidung des Nutzers): ohne Bewertungskategorie (weniger als 3 von 5
  *  Kennzahlen oder keine) kein „kauf“, höchstens „beobachten“. */
-export function kaufUrteil(x:{blocked:boolean;fvOffen?:boolean;fallback:boolean;upside:number|null;quality:number|null;composite:number|null;valueTrap:boolean;streuungWarnung?:boolean;kurs:number|null;einstieg:number|null;einstiegOhneAnker:number|null;bewertungOffen:boolean}):'kauf'|'beobachten'|'meiden'|'Daten prüfen'{
+export function kaufUrteil(x:{blocked:boolean;fvOffen?:boolean;fallback:boolean;upside:number|null;quality:number|null;composite:number|null;valueTrap:boolean;streuungWarnung?:boolean;kurs:number|null;einstieg:number|null;einstiegOhneAnker:number|null;analystenziel:number|null;bewertungOffen:boolean}):'kauf'|'beobachten'|'meiden'|'Daten prüfen'{
  if(x.blocked||x.fvOffen)return 'Daten prüfen';
  const belastbar=!x.fallback,comp=x.composite??0;
  const kauf=belastbar&&x.upside!==null&&x.upside>=10&&(x.quality??0)>=55&&comp>=55&&!x.valueTrap&&unterEinstieg(x.kurs,x.einstieg)===true;
  const knapp=belastbar&&x.upside!==null&&x.upside>=0&&comp>=50&&!kauf;
- return kauf&&(x.streuungWarnung||x.bewertungOffen!==false||unterEinstieg(x.kurs,x.einstiegOhneAnker)!==true)?'beobachten':kauf?'kauf':knapp?'beobachten':'meiden';
+ return kauf&&(x.streuungWarnung||x.bewertungOffen!==false||unterEinstieg(x.kurs,x.einstiegOhneAnker)!==true||(analystenAbstand(x.kurs,x.analystenziel)??-Infinity)<KAUF_ANALYST_MIN_PCT)?'beobachten':kauf?'kauf':knapp?'beobachten':'meiden';
 }
+/** Alle übrigen Bedingungen für „kauf“ erfüllt, nur das Analystenziel fehlt oder liegt zu tief. */
+export const nurAnalystenziel=(x:Parameters<typeof kaufUrteil>[0]):boolean=>kaufUrteil(x)==='beobachten'&&kaufUrteil({...x,analystenziel:x.kurs===null?null:x.kurs*2})==='kauf';
 /** meiden_grund_v1 (seit 23.12.2026, Entscheidung des Nutzers, P54 Paket 5 C1): teilt „meiden“ nach dem Grund auf, mit denselben
  *  ungerundeten Werten und Schwellen wie kaufUrteil. Nur Anzeige und Filter, das Urteil bleibt gleich; null bei jedem anderen Urteil.
  *  „nicht_belastbar“: Rückfall-Fair-Value, Upside oder Firmenprofil offen (fehlend ist nicht schwach). */
@@ -98,6 +110,7 @@ export function scannerFields(input:Fund&Row,peerRows:Row[]|null=null,riskCovera
  const check=input.valuation_data??valuationDataCheck(norm,norm.income_period?{income:[{period_end_date:norm.income_period,period_type:'annual',currency:norm.income_currency}]}:undefined),blocked=!!check.blocked;
  const upside=blocked?null:displayUpside(e.fund as Fund&Row,fv);
  const composite=blocked?null:e.scores.composite;
+ const urteilWerte={blocked,fvOffen:!!(fv.offen_grund||fv.kern_ausfall?.offen),fallback:fv.used_fallback,upside,quality:cats.quality??null,composite,valueTrap:!!e.scores.value_trap,streuungWarnung:fv.streuung_warnung===true,kurs:blocked?null:(norm.price??null),einstieg:blocked?null:(fv.entry_price??null),einstiegOhneAnker:blocked?null:einstiegOhneAnker(fv.ohne_kursanker,fv.margin_of_safety),analystenziel:blocked?null:analystTarget(norm),bewertungOffen:typeof cats.valuation!=='number'};
  return {
   scanner_method:SCANNER_METHOD,fv_regeln:FV_REGELN_VERSION,playbook:e.playbook,lifecycle_phase:fv.lifecycle?.id??null,
   composite:composite===null?null:Math.round(composite),
@@ -167,9 +180,11 @@ export function scannerFields(input:Fund&Row,peerRows:Row[]|null=null,riskCovera
   // Value-Trap-Prüfung (value_trap_signale_v1, seit 03.12.2026): nur Anzeige und Messung, ändert das Urteil nicht.
   value_trap_pruefung:(()=>{const v=valueTrapPruefung({upside:blocked?null:upside,momentum:cats.momentum??null,profil:(e.scores as Row)._health_profile??null,finanzwert:istFinanzwert(norm.sector as string|undefined,norm as Row),quelle:mitRoicAbschluss(input._fundamental_supplement??null)});
    return {method:v.method,scoreContribution:0,anzahl:v.anzahl,offen:v.offen,billig:v.billig,verdacht:v.verdacht,warnungen:v.signale.filter(x=>x.status==='warnung').map(x=>x.id),text:v.text}})(),
-  kauf_urteil:kaufUrteil({blocked,fvOffen:!!(fv.offen_grund||fv.kern_ausfall?.offen),fallback:fv.used_fallback,upside,quality:cats.quality??null,composite,valueTrap:!!e.scores.value_trap,streuungWarnung:fv.streuung_warnung===true,kurs:blocked?null:(norm.price??null),einstieg:blocked?null:(fv.entry_price??null),einstiegOhneAnker:blocked?null:einstiegOhneAnker(fv.ohne_kursanker,fv.margin_of_safety),bewertungOffen:typeof cats.valuation!=='number'}),
+  kauf_urteil:kaufUrteil(urteilWerte),
+  // kauf_analystenziel_v1 (seit 31.12.2026, P121): „nur_daran“ = ohne diese Hürde wäre es „kauf“ (Messung).
+  kauf_analystenziel:{method:KAUF_ANALYST_METHODE,abstand_pct:r1(analystenAbstand(urteilWerte.kurs,urteilWerte.analystenziel)),nur_daran:nurAnalystenziel(urteilWerte)},
   // Grund für „meiden“ aus denselben ungerundeten Werten (meiden_grund_v1, seit 23.12.2026): nur Anzeige.
-  meiden_grund:meidenGrund({blocked,fvOffen:!!(fv.offen_grund||fv.kern_ausfall?.offen),fallback:fv.used_fallback,upside,quality:cats.quality??null,composite,valueTrap:!!e.scores.value_trap,streuungWarnung:fv.streuung_warnung===true,kurs:blocked?null:(norm.price??null),einstieg:blocked?null:(fv.entry_price??null),einstiegOhneAnker:blocked?null:einstiegOhneAnker(fv.ohne_kursanker,fv.margin_of_safety),bewertungOffen:typeof cats.valuation!=='number'}),
+  meiden_grund:meidenGrund(urteilWerte),
   // Seit 29.11.2026: Streuung der Methoden (höchster ÷ niedrigster Wert ohne Analystenziel), ab 4 Hinweis und kein „kauf“.
   fv_streuung:fv.methoden_streuung??null,fv_streuung_warnung:fv.streuung_warnung===true,
  };

@@ -4216,3 +4216,28 @@ Bei 122 der 338 Titel mit Fair Value ändert sich nichts: Zykliker rechnen ohne 
 - Honeywell Aerospace bleibt unkorrigiert: Der Anbieterwert stimmt zum 31.12.2025, die Anleihen (rund 16 Mrd. $) kamen erst 2026. Die Regel ersetzt nur Werte zum selben Stichtag. Die Warnung erscheint. Im Versuch mit den neuen Schulden sank der Fair Value von 127,43 auf 121,25 $.
 - Titel mit niedrigen Zinsen erkennt die Warnung nicht (Healthineers).
 - Die Einträge müssen nach dem nächsten Jahresabschluss neu geprüft werden (Ablauf 30.04.2027, Healthineers 30.12.2027).
+
+## „kauf“ nur mit Rückhalt der Analysten (kauf_analystenziel_v1, P121, 31.12.2026, Entscheidung des Nutzers: Variante A)
+
+**Anlass:** Frage des Nutzers, ob unser Fair Value zu hoch ist. Gemessen an 1.267 Titeln mit Fair Value liegt er im Median beim 0,89-Fachen des Kurses und beim 0,78-Fachen des Analystenziels, also nicht zu hoch. Bei den 40 „kauf“-Titeln sind es das 1,52-Fache des Kurses und das 1,31-Fache des Analystenziels. Die Kaufliste wählt die höchsten Fair Values aus und sammelt damit auch die größten Fehleinschätzungen. Firmenprobleme wie einen Patentablauf kennt das Modell nicht.
+
+**Regel (`scanner-evaluation.ts`):** „kauf“ gilt nur, wenn das geprüfte Analystenziel (`analystTarget`, dasselbe wie im Fair Value) mindestens 10 % über dem Kurs liegt. Genau 10 % reicht. Fehlt das Ziel oder ist es unplausibel (unter dem 0,3- oder über dem 3,5-Fachen des Kurses), höchstens „beobachten“. Fair Value, Einstieg, Scores, „beobachten“ und „meiden“ bleiben unverändert. Die 10 % entsprechen dem Mindestabstand zum Fair Value; sie sind gesetzt, nicht kalibriert.
+
+**Verglichene Varianten:**
+
+| Variante | „kauf“ bleibt | Befund |
+|---|---|---|
+| A: Analystenziel mindestens 10 % über dem Kurs | 27 | gewählt |
+| B: Einstieg aus dem Mittel von Fair Value und Ziel | 26 | Astellas bleibt „kauf“, weil ein sehr hoher Fair Value den Mittelwert trägt |
+| C: Einstieg aus dem kleineren Wert | 10 | sehr streng |
+| D: Fair Value höchstens 1,3-mal Ziel | 37 | kaum Wirkung |
+
+**Wirkung (Probelauf, 1.342 Titel, Eingaben vom 31.12.):** 13 Titel wechseln von „kauf“ zu „beobachten“: Astellas, Shionogi, Allstate, Comcast, Evolution, Fox (beide Gattungen), Gen Digital, Novo Nordisk, Royal Unibrew, T. Rowe Price, Universal Health Services, Wolters Kluwer. „kauf“ 40 → 27. Kein Fair Value ändert sich, die Kennung bleibt `bewertung_25_01_2027`. Bei den verbleibenden Titeln liegt der Fair Value im Median beim 1,22-Fachen des Analystenziels.
+
+**Messung:** Jede Zeile führt `kauf_analystenziel` mit Abstand und `nur_daran` (ohne die Hürde wäre es „kauf“). So lässt sich später prüfen, ob die ausgeschlossenen Titel schlechter liefen.
+
+**Verzerrung und Grenzen:**
+- Analystenziele sind selbst oft optimistisch und hängen dem Kurs nach. Die Hürde ist eine zweite Meinung, kein Beweis.
+- 37 Titel ohne prüfbares Ziel können kein „kauf“ mehr werden. Betroffen ist heute nur die Fox-Aktie FOX. Das trifft vor allem wenig beobachtete Firmen und Zweitgattungen.
+- Titel mit begeisterten Analysten sehen im Vergleich besser aus. Die übrigen Bedingungen (Einstieg, Qualität, Gegenprobe) gelten weiter.
+- Ein Titel nahe 10 % kann mit dem Kurs täglich wechseln (FOXA 9,8 %).

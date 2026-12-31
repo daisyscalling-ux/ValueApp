@@ -4241,3 +4241,36 @@ Bei 122 der 338 Titel mit Fair Value ändert sich nichts: Zykliker rechnen ohne 
 - 37 Titel ohne prüfbares Ziel können kein „kauf“ mehr werden. Betroffen ist heute nur die Fox-Aktie FOX. Das trifft vor allem wenig beobachtete Firmen und Zweitgattungen.
 - Titel mit begeisterten Analysten sehen im Vergleich besser aus. Die übrigen Bedingungen (Einstieg, Qualität, Gegenprobe) gelten weiter.
 - Ein Titel nahe 10 % kann mit dem Kurs täglich wechseln (FOXA 9,8 %).
+
+## Einmalgewinne in den letzten vier Quartalen begrenzen (einmalgewinn_quartal_v1, P123, 31.12.2026, Entscheidung des Nutzers: Variante A mit Deckel, ohne Versorger)
+
+**Anlass:** Boston Scientific meldete im 1. Quartal 2026 mehr Gewinn (1.341 Mio. $) als operatives Ergebnis (1.072 Mio. $). Seit `vier_quartale_v1` steckt so ein Einmalgewinn im Gewinn je Aktie des fairen KGV. Der bisherige Schutz greift erst, wenn der Gewinn sich um mehr als 25 % ändert und das EBIT ihn nicht trägt.
+
+**Regel (`vier-quartale.ts`):** Liegt der Gewinn eines der vier Quartale über dem EBIT, zählt er höchstens mit dem Median aus Gewinn/EBIT der übrigen Quartale (Vorjahr und laufende).
+
+| Bedingung | Schwelle | Grund |
+|---|---|---|
+| Vergleichsquartale mit positivem EBIT | mindestens 4 | sonst kein belastbarer Median |
+| Median Gewinn/EBIT | unter 0,9 | darüber ist der hohe Gewinn dauerhaft (Zinserträge, Beteiligungen) |
+| Überschuss | über 5 % des Gewinns der vier Quartale | kleine Schwankungen bleiben |
+| Sektor | nicht Versorger | Gewinn schwankt mit Saison und Steuergutschriften (Alliant Energy −8,6 %) |
+| Deckel | Fair Value darf nie steigen | sonst hoben Methodengewichte und Rückfall auf den Jahresabschluss 4 Fair Values an |
+
+Die Schwellen sind gesetzt, nicht kalibriert. Die Begrenzung läuft nach den bisherigen Prüfungen der gemeldeten Werte. Sie ändert Gewinn, Gewinn je Aktie, Nettomarge und Eigenkapitalrendite, nicht Umsatz, EBIT oder EBITDA. `fv_basis.einmalgewinn` führt Quartal, gemeldeten Gewinn, EBIT, übliches Verhältnis, Abzug und den Fair Value ohne die Regel. Die App nennt sie unter „Berechnung und Datenqualität“ und übernimmt die Wahl des Scannerstands.
+
+**Verglichene Varianten (vor Deckel und Ausnahme):**
+
+| Variante | niedriger | höher | Befund |
+|---|---|---|---|
+| A: nur Einmalgewinne, ab 5 % | 27 | 4 | gewählt |
+| B: auch Einmalverluste | 32 | 16 | hebt Werte ohne belegte Ursache (Hellenic Telecom +22 %) |
+| C: nur Einmalgewinne, ab 10 % | 17 | 3 | verfehlt Isetan Mitsukoshi, Meta und Microsoft |
+
+**Wirkung (Probelauf mit der gebauten Regel, 1.342 Titel, Eingaben vom 31.12., gegen P112 + P118 + P121):** 28 Titel begrenzt, 26 Fair Values niedriger, keiner höher, Median −8,3 %, 11 um mindestens 10 %. Urteile: Isetan Mitsukoshi kauf → beobachten; Netflix, Meta und Microsoft beobachten → meiden; CyberAgent beobachten → meiden nur über den Peer-Rang (Score 51 → 50). Boston Scientific 52,27 → 46,51 $. Der Deckel greift bei 4 Titeln, die Ausnahme für Versorger bei 2.
+
+**Gegenprobe mit gemeldeten Beträgen (Websuche, Originalberichte nicht gelesen):** Microsoft 7,35 statt 7,58 Mrd. $ (OpenAI). Fair Value Regel gegen Rechnung mit dem gemeldeten Betrag: Netflix 61,05 / 60,70, Meta 673 / 667, Tokyo Electron 9.271 / 9.200, Mercari 4.028 / 4.178, Isetan 1.719 / 1.814, Boston Scientific 46,51 / 47,99 bis 51,22.
+
+**Verzerrung und Grenzen:**
+- Einmalverluste bleiben unkorrigiert. Solche Titel wirken weiter zu schwach, die Regel wirkt nur nach unten.
+- Bei Boston Scientific ist sie eher zu streng, bei den meisten Titeln ist die Ursache nicht einzeln geprüft.
+- Titel, die mit dem Jahresabschluss rechnen, bleiben unberührt, auch wenn ein Einmalgewinn im Abschluss steckt. Finanzwerte ohne EBIT haben ihre eigene Regel.

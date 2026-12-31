@@ -56,7 +56,7 @@
   {
    "app": "src/lib/evaluation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/evaluation.ts",
-   "sha256": "7b2999bd79bb4e603d3478c29a9fd76939e17e249a700058247e6d039965f9e8"
+   "sha256": "49cd80f84405f36e21be164d890f6485aeb5e47ae354427b725b09ea67c95a2e"
   },
   {
    "app": "src/lib/financial-health.ts",
@@ -211,7 +211,7 @@
   {
    "app": "src/lib/valuation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/valuation.ts",
-   "sha256": "93c1f5df77d5eafb5eb09ec411bafd1166e4fb5ecfd79ee4a351faa54808219f"
+   "sha256": "efcf596eb84496f01e9c9bbd27f8904414a2cb009c269e5f198b7cc21190d225"
   },
   {
    "app": "src/lib/value-inputs.ts",
@@ -302,7 +302,7 @@
   {
    "app": "src/lib/vier-quartale.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/vier-quartale.ts",
-   "sha256": "5f64203d42edd37ac1714bac9eb9ea03596e94041da95e58dcd8d049413863bb"
+   "sha256": "1eabeff880198461021366b012069fa75578f960350958270093f5045696c416"
   },
   {
    "app": "src/lib/finanz-klasse.ts",

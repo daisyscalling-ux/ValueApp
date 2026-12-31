@@ -88,7 +88,8 @@
       "umsatz": 3720000000.0,
       "aktien_verwaessert": 62691630,
       "source_url": "https://www.sec.gov/Archives/edgar/data/1434265/000143426526000014/gmab-20251231.htm",
-      "sha256": "426bd58efe95b9f6e88bb463d7951e73d4408c3f3363c1169329d9e224bd7ac1",
+      "sha256": "f3ae8c226f3268c63b38a674ef90c6d6b3a5f7754efa33b40c8b8c480028888c",
+      "sha256_basis": "ohne_server_skript_v1",
       "seite": "Form 20-F 2025, Consolidated Statements of Comprehensive Income und Anhang Net Profit per Share",
       "beleg": "Form 20-F 2025 (SEC): Revenue USD 3,720 Mio.; Net profit USD 963 Mio.; Basic net profit per share USD 15.50; Diluted net profit per share USD 15.37; Weighted average number of shares, diluted 62,691,630",
       "belegzeilen": [

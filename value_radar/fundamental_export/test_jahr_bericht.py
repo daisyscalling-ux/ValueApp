@@ -1,3 +1,4 @@
+import hashlib
 import copy
 import datetime as dt
 import unittest
@@ -51,6 +52,23 @@ class Beleg(unittest.TestCase):
         self.assertFalse(S.suchen(z, 'Revenue, net', [9754, 6086, 6663])[0])
         self.assertFalse(S.suchen(z, 'Operating income (loss)', [468, 2035, 1200])[0])
         self.assertFalse(S.suchen(z, 'Net income', [1])[0])
+
+    def test_pruefsumme_ohne_server_skript(self):
+        """Der SEC-Server hängt ein Skript mit wechselnder Adresse an (31.12.2026)."""
+        seite = lambda skript, text=b'Umsatz 9,754': b'<html><body><p>' + text + b'</p>\n' + skript + b'</body></html>\n'
+        skript = lambda adresse: b'<script type="text/javascript"  src="' + adresse + b'"></script>'
+        ohne = S.pruefsumme(seite(b''))
+        self.assertEqual(ohne, hashlib.sha256(seite(b'')).hexdigest())
+        for a in (b'/QIkgtqCkk/vif/W5K_UQ/PIWswZwMB', b'/anders/x-1'):
+            self.assertEqual(S.pruefsumme(seite(skript(a))), ohne)
+        self.assertNotEqual(S.pruefsumme(seite(skript(b'/a/b'), b'Umsatz 9,755')), ohne, 'geänderter Bericht')
+        for fremd in (skript(b'https://fremd.example/x'), b'<script type="text/javascript" src="/a">x()</script>', skript(b'/a') + b'<p>neu</p>'):
+            self.assertNotEqual(S.pruefsumme(seite(fremd)), ohne, fremd)
+
+    def test_sec_eintraege_tragen_die_basis(self):
+        e = S.eintraege()
+        self.assertEqual({x['listing_symbol'] for x in e}, {'NASDAQ:SNDK', 'CPH:GMAB'})
+        self.assertTrue(all(x['sha256_basis'] == S.SHA_BASIS and x['belegzeilen'] for x in e))
 
     def test_nur_sec_archiv_und_mit_kennung(self):
         gut = 'https://www.sec.gov/Archives/edgar/data/2023554/000119312525085694/d934557ds1.htm'

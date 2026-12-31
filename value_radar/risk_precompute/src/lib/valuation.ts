@@ -207,7 +207,9 @@ export function umsatzCagr3(fund: Fund): { cagr: number; von: number; bis: numbe
  *  (die übrigen Quellen verschiebt szenarioFund direkt). */
 export const WACHSTUM_METHODE = "umsatz_3j_v1";
 export type WachstumQuelle = "umsatz_3j" | "erwartung" | "umsatz" | "gewinn" | "standard";
-export interface WachstumBasis { g: number; quelle: WachstumQuelle; note: string }
+export interface WachstumBasis { g: number; quelle: WachstumQuelle; note: string;
+  /** Jahrespfad (wachstum_pfad_v1): Wachstum der ersten zwei DCF-Jahre; g ist dann das zweite Jahr. */
+  pfad?: [number, number] }
 /** Kleinere Erwartung der Analysten statt des Dreijahreswachstums (seit 31.12.2026, P112): geprüft und gewählt in wachstum-erwartung.ts
  *  über evaluateStock. Hier zählt sie nur, wenn sie angewandt ist und unter dem Dreijahreswachstum liegt. */
 export const WACHSTUM_ERWARTUNG_METHODE = "wachstum_erwartung_v1";
@@ -215,13 +217,39 @@ export interface WachstumErwartung { methode: typeof WACHSTUM_ERWARTUNG_METHODE;
   /** Enden der zwei Geschäftsjahre der Erwartung und Abrufdatum. */
   jahre: [string, string] | null; stand: string | null; grund: string | null;
   /** Schutz: Der Fair Value wäre gestiegen (fv_mit); sonst fv_ohne = Fair Value mit dem Dreijahreswachstum (Handelswährung). */
-  schutz?: boolean; fv_mit?: number | null; fv_ohne?: number | null }
+  schutz?: boolean; fv_mit?: number | null; fv_ohne?: number | null;
+  /** Wachstum der zwei Geschäftsjahre der Erwartung einzeln (nur mit geprüfter Erwartung). */
+  einzeln?: [number, number] | null; pfad?: WachstumPfad | null }
+/** Jahrespfad (seit 31.12.2026, P124, Entscheidung des Nutzers): Bremst das zweite erwartete Jahr unter das bisher genutzte Wachstum,
+ *  rechnet der DCF Jahr für Jahr (erstes Jahr, zweites Jahr, dann linear zum Endwachstum) und das faire KGV mit dem zweiten Jahr.
+ *  Wahl und Ausnahmen in wachstum-erwartung.ts (pfadWaehlen). werte: je Jahr höchstens das Dreijahreswachstum. */
+export const WACHSTUM_PFAD_METHODE = "wachstum_pfad_v1";
+export interface WachstumPfad { methode: typeof WACHSTUM_PFAD_METHODE; angewandt: boolean; werte: [number, number]; grund: string | null;
+  /** Ausnahme oder Schutz, der den Pfad verhindert. */
+  ausnahme?: "zykliker" | "finanzwert" | "umsatzsprung" | "schutz"; fv_mit?: number | null; fv_ohne?: number | null }
+function gueltigerPfad(e: WachstumErwartung | null | undefined, cagr: number): [number, number] | null {
+  const p = e?.methode === WACHSTUM_ERWARTUNG_METHODE ? e.pfad : null, w = p?.werte;
+  if (p?.methode !== WACHSTUM_PFAD_METHODE || p.angewandt !== true || !Array.isArray(w) || w.length !== 2) return null;
+  return w.every((v) => typeof v === "number" && Number.isFinite(v) && v > -1 && v <= cagr) && w[1] < cagr ? [w[0], w[1]] : null;
+}
+/** Wachstum im DCF-Jahr t (ab 1): mit Jahrespfad Jahr 1 und 2 einzeln, danach linear bis zum Endwachstum; sonst linear ab g1. */
+export function dcfWachstumJahr(t: number, years: number, g1: number, gTerm: number, g2: number | null = null): number {
+  if (g2 === null || years < 3) return g1 + ((gTerm - g1) * (t - 1)) / (years - 1);
+  return t === 1 ? g1 : g2 + ((gTerm - g2) * (t - 2)) / (years - 2);
+}
+/** Gedeckeltes Wachstum der DCF-Jahre 1 und 2 (g2 nur mit Jahrespfad). */
+function dcfStart(wb: WachstumBasis, preset: Playbook): { g1: number; g2: number | null } {
+  const cap = preset === "inflection" ? 0.25 : 0.16, c = (g: number) => Math.max(Math.min(g, cap), -0.03);
+  return wb.pfad ? { g1: c(wb.pfad[0]), g2: c(wb.pfad[1]) } : { g1: c(wb.g), g2: null };
+}
 export function wachstumBasis(fund: Fund, standard: number): WachstumBasis {
   const pz = (v: number) => `${(v * 100).toFixed(1).replace(".", ",")} %`;
   const u = umsatzCagr3(fund);
   if (u) {
     const d = typeof fund._wachstum_delta === "number" && Number.isFinite(fund._wachstum_delta) ? fund._wachstum_delta : 0;
-    const e = fund.wachstum_erwartung;
+    const e = fund.wachstum_erwartung, pfad = gueltigerPfad(e, u.cagr);
+    if (pfad) return { g: pfad[1] + d, quelle: "erwartung", pfad: [pfad[0] + d, pfad[1] + d],
+      note: `Erwartung der Analysten Jahr für Jahr: ${pz(pfad[0])}, dann ${pz(pfad[1])} (je Jahr höchstens Umsatz ${u.von}–${u.bis}: ${pz(u.cagr)} p. a.)` };
     if (e?.methode === WACHSTUM_ERWARTUNG_METHODE && e.angewandt === true && typeof e.g === "number" && Number.isFinite(e.g) && e.g > -1 && e.g < u.cagr)
       return { g: e.g + d, quelle: "erwartung", note: `Erwartung der Analysten für zwei Geschäftsjahre: ${pz(e.g)} p. a. (kleiner als Umsatz ${u.von}–${u.bis}: ${pz(u.cagr)} p. a.)` };
     return { g: u.cagr + d, quelle: "umsatz_3j", note: `Umsatz ${u.von}–${u.bis}: ${pz(u.cagr)} p. a.` };
@@ -306,7 +334,8 @@ export function dataCyclical(fund: Fund): boolean {
 // 31.12.2026: bewertung_24_01_2027 (wachstum_erwartung_v1: kleineres aus Dreijahreswachstum und Umsatzkonsens, P112).
 // 31.12.2026: bewertung_25_01_2027 (schulden_bericht_v1: Gesamtschulden laut Konzernbilanz, wenn der Anbieter nur Leasing meldet, P118).
 // 31.12.2026: bewertung_26_01_2027 (einmalgewinn_quartal_v1: Einmalgewinne in den letzten vier Quartalen begrenzt, P123).
-export const FV_REGELN_VERSION = "bewertung_26_01_2027";
+// 31.12.2026: bewertung_27_01_2027 (wachstum_pfad_v1: erwartetes Umsatzwachstum Jahr für Jahr, wenn das zweite Jahr bremst, P124).
+export const FV_REGELN_VERSION = "bewertung_27_01_2027";
 export const ZYKLUS_MITTE_METHODE = "zyklus_mitte_v1", ZYKLUS_REIHE_METHODE = "zyklus_jahresreihe_v1";
 /** Höchstens so viele Jahre im Schnitt, mindestens ZM_MIN_JAHRE; jüngstes Jahr höchstens ZM_MAX_ALTER Jahre alt. */
 export const ZM_JAHRE = 5, ZM_MIN_JAHRE = 4, ZM_MAX_ALTER = 2;
@@ -543,7 +572,7 @@ export function reverseDcfInput(fund: Fund): { fund: Fund; quelle: "normalisiert
 export type DcfZerlegung = {
   wert: number | null; grund: string | null;
   fcf_basis: number | null; fcf_quelle: FcfBasis["quelle"] | null; conversion: number | null;
-  g1: number | null; g1_quelle: WachstumQuelle | null; g_term: number; g_term_quelle: TerminalGrowth["source"];
+  g1: number | null; /** Zweites Jahr, nur mit Jahrespfad (wachstum_pfad_v1). */ g2: number | null; g1_quelle: WachstumQuelle | null; g_term: number; g_term_quelle: TerminalGrowth["source"];
   rf: number; rf_quelle: RiskFree["source"]; beta: number; re: number; wacc_roh: number; untergrenze: number;
   r: number; r_bindung: "eigenkapitalkosten" | "wacc" | "untergrenze" | "abstand_endwachstum"; methode: typeof DCF_METHODE | typeof DCF_METHODE_FCFF;
   fremdanteil: number | null; pv_explizit: number | null; pv_endwert: number | null; nettoschulden: number | null; aktien: number | null;
@@ -615,11 +644,9 @@ export function dcfZerlegung(fund: Fund, preset: Playbook = "quality", conversio
   const uw = ebene === "unternehmen" ? dcfWacc(fund, rfx, gTerm) : null;
   const r = uw ? uw.r : ek.r, bindung = uw ? uw.bindung : ek.bindung;
   const wb = wachstumBasis(fund, 0.06);
-  let g1 = wb.g; const g1q = wb.quelle;
-  const cap = preset === "inflection" ? 0.25 : 0.16;
-  g1 = Math.max(Math.min(g1, cap), -0.03);
+  const { g1, g2 } = dcfStart(wb, preset), g1q = wb.quelle;
   const out: DcfZerlegung = { wert: null, grund: null, fcf_basis: fb.basis, fcf_quelle: fb.basis ? fb.quelle : null, conversion: fb.conversion,
-    g1, g1_quelle: g1q, g_term: gTerm, g_term_quelle: tg.source, rf: rfx.value, rf_quelle: rfx.source, beta, re, wacc_roh: wRoh, untergrenze: rfx.floor,
+    g1, g2, g1_quelle: g1q, g_term: gTerm, g_term_quelle: tg.source, rf: rfx.value, rf_quelle: rfx.source, beta, re, wacc_roh: wRoh, untergrenze: rfx.floor,
     r, r_bindung: bindung, methode: uw ? DCF_METHODE_FCFF : DCF_METHODE, fremdanteil: tot > 0 ? d / tot : null, pv_explizit: null, pv_endwert: null, nettoschulden: fund.net_debt ?? null, aktien: fund.shares_out ?? null };
   if (preset === "cyclical") return { ...out, grund: "Zyklisches Modell ohne DCF" };
   const sperre = dcfSperre(fund, preset);
@@ -630,7 +657,7 @@ export function dcfZerlegung(fund: Fund, preset: Playbook = "quality", conversio
   const years = Math.max(Math.floor(V.projection_years), 2);
   let pv = 0.0, cf = fcf;
   for (let t = 1; t <= years; t++) {
-    const gT = g1 + ((gTerm - g1) * (t - 1)) / (years - 1);
+    const gT = dcfWachstumJahr(t, years, g1, gTerm, g2);
     cf *= 1 + gT;
     pv += cf / Math.pow(1 + r, t);
   }
@@ -1951,7 +1978,7 @@ export function fairValue(
     risk_free: riskFree(fund),
     terminal_growth: terminalGrowth(fund),
     steuersatz: steuersatz(fund.isin),
-    wachstum: (({ g, quelle, note }) => ({ g, quelle, note, methode: quelle === "erwartung" ? WACHSTUM_ERWARTUNG_METHODE : WACHSTUM_METHODE }))(wachstumBasis(fund, 0.06)),
+    wachstum: ((w) => ({ ...w, methode: w.pfad ? WACHSTUM_PFAD_METHODE : w.quelle === "erwartung" ? WACHSTUM_ERWARTUNG_METHODE : WACHSTUM_METHODE }))(wachstumBasis(fund, 0.06)),
     method_values: dataCheck.blocked ? {} : Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Math.round(v * 100) / 100])),
     verworfen,
     wirksame_gewichte: Object.fromEntries(Object.keys(core).map((k) => [k, Math.round(gewicht[k] * 10000) / 10000])),
@@ -2362,11 +2389,11 @@ interface DcfTeile {
 }
 function dcfTeile(
   fcf: number, shares: number, netDebt: number,
-  g1: number, gTerm: number, r: number, years: number,
+  g1: number, gTerm: number, r: number, years: number, g2: number | null = null,
 ): DcfTeile {
   let pv = 0.0, cf = fcf;
   for (let t = 1; t <= years; t++) {
-    const gT = g1 + ((gTerm - g1) * (t - 1)) / (years - 1);
+    const gT = dcfWachstumJahr(t, years, g1, gTerm, g2);
     cf *= 1 + gT;
     pv += cf / Math.pow(1 + r, t);
   }
@@ -2404,9 +2431,7 @@ export function dcfDiagnose(fund: Fund, preset: Playbook = "quality"): DcfDiagno
 
   const years = Math.max(Math.floor(V.projection_years), 2);
   const gTerm = terminalGrowth(fund).value;
-  let g1 = wachstumBasis(fund, 0.06).g;
-  const cap = preset === "inflection" ? 0.25 : 0.16;
-  g1 = Math.max(Math.min(g1, cap), -0.03);
+  const { g1, g2 } = dcfStart(wachstumBasis(fund, 0.06), preset);
   // Gleiche Abzinsung wie der DCF: Eigenkapitalkosten ohne Abzug der Nettoschulden (dcf_fcfe_v1), beim gemeldeten FCF
   // WACC und Abzug der Nettoschulden (dcf_fcff_v1, seit 14.12.2026).
   const unternehmen = dcfEbene(basis.quelle) === "unternehmen";
@@ -2414,7 +2439,7 @@ export function dcfDiagnose(fund: Fund, preset: Playbook = "quality"): DcfDiagno
   const waccWert = wacc(fund.beta, fund.market_cap, fund.total_debt, steuersatz(fund.isin).wert, riskFree(fund));
 
   const netDebt = unternehmen ? fund.net_debt ?? 0.0 : 0.0;
-  const teile = dcfTeile(fcf, shares, netDebt, g1, gTerm, r, years);
+  const teile = dcfTeile(fcf, shares, netDebt, g1, gTerm, r, years, g2);
 
   const multGenutzt = (1 + gTerm) / (r - gTerm);
   const price = fund.price;

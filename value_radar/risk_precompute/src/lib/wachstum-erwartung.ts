@@ -11,9 +11,15 @@
  * - Nur senken: Die Erwartung ersetzt das Dreijahreswachstum nie nach oben, und nie einen Ersatzwert (letztes Jahr, Gewinn).
  * - Schutz (wie rueckgang_schutz_v1): Der Fair Value darf dadurch nicht steigen. Bei 17 Titeln fiel eine Methode aus dem Kursband,
  *   verlor Gewicht, und das höhere Analystenziel hob den Wert (Tyson 40,22 auf 47,77). Dort gilt das Dreijahreswachstum.
+ *
+ * Jahrespfad (wachstum_pfad_v1, seit 31.12.2026, P124, Entscheidung des Nutzers): Der Schnitt zweier Jahre verdeckt eine Bremsung
+ * (Incyte +17,8 % und +4,2 %, Schnitt 10,8 %). Liegt das zweite erwartete Jahr unter dem bisher genutzten Wachstum, rechnet der DCF
+ * Jahr für Jahr und das faire KGV mit dem zweiten Jahr; je Jahr höchstens das Dreijahreswachstum. Ausnahmen (gesetzt, nicht
+ * kalibriert): Zykliker, Finanzwerte und Umsatzsprünge (erstes Jahr mindestens WP_SPRUNG über dem Dreijahreswachstum, meist eine
+ * Übernahme; Omnicom fiele um 27 %). Der Fair Value darf auch hier nie steigen.
  * Endwachstum, Modellwahl und Phase nutzen weiter nur die Dreijahresreihe.
  */
-import { umsatzCagr3, WACHSTUM_ERWARTUNG_METHODE, type Fund, type WachstumErwartung } from './valuation';
+import { umsatzCagr3, WACHSTUM_ERWARTUNG_METHODE, WACHSTUM_PFAD_METHODE, type Fund, type Playbook, type WachstumErwartung, type WachstumPfad } from './valuation';
 import { umsatzPrognose } from './umsatz-prognose';
 
 type Row = Record<string, any>;
@@ -30,6 +36,7 @@ export function wachstumErwartung(fund: Row, quelle: Row | null | undefined, now
   if (p.vorjahrFalsch) return { ...nein('Vorjahreswert der Konsensquelle falsch, Erwartung nicht prüfbar'), bisher: c.cagr };
   const g = Math.sqrt(p.jahre[1].wert / u) - 1;
   return { methode: WACHSTUM_ERWARTUNG_METHODE, angewandt: false, g, bisher: c.cagr, stand: p.stand,
+    einzeln: [p.jahre[0].wert / u - 1, p.jahre[1].wert / p.jahre[0].wert - 1],
     jahre: [String(r!.periods['0y'].fiscal_end).slice(0, 10), String(r!.periods['+1y'].fiscal_end).slice(0, 10)],
     grund: g < c.cagr ? null : 'Analysten erwarten nicht weniger als das bisherige Wachstum' };
 }
@@ -53,4 +60,30 @@ export function wachstumWaehlen<T extends { fair_value: number | null }>(e: Wach
     return { erwartung: n, wert: rechne(n) };
   }
   return { erwartung: { ...an, fv_ohne: ohne.fair_value }, wert: mit };
+}
+
+/** Umsatzsprung: Das erste erwartete Jahr liegt so weit über dem Dreijahreswachstum (15 Prozentpunkte, gesetzt, nicht kalibriert). */
+export const WP_SPRUNG = 0.15;
+/** Jahrespfad des Scannerstands angewandt? Zeilen ohne das Feld (vor der Regel): nein. */
+export function pfadVorgabe(zeile: Row | null | undefined): boolean {
+  const x = zeile?.fv_wachstum_erwartung;
+  return x?.methode === WACHSTUM_ERWARTUNG_METHODE && x.pfad?.methode === WACHSTUM_PFAD_METHODE && x.pfad.angewandt === true;
+}
+/** Zweite Wahl nach wachstumWaehlen: Jahrespfad statt des bisher genutzten Wachstums. vorgabe: Wahl des Scannerstands (App), sonst null. */
+export function pfadWaehlen<T extends { fair_value: number | null }>(wahl: { erwartung: WachstumErwartung; wert: T }, playbook: Playbook, vorgabe: boolean | null, rechne: (e: WachstumErwartung) => T): { erwartung: WachstumErwartung; wert: T } {
+  const e = wahl.erwartung, j = e.einzeln, c = e.bisher;
+  if (!j || !j.every(zahl) || !zahl(c)) return wahl;
+  const basis = e.angewandt && zahl(e.g) ? e.g : c;
+  if (!(j[1] < basis) || j.some((v) => v <= -1)) return wahl;
+  const werte: [number, number] = [Math.min(j[0], c), Math.min(j[1], c)];
+  const nein = (grund: string, ausnahme?: WachstumPfad['ausnahme'], x: Partial<WachstumPfad> = {}) => ({ erwartung: { ...e, pfad: { methode: WACHSTUM_PFAD_METHODE, angewandt: false, werte, grund, ...(ausnahme ? { ausnahme } : {}), ...x } as WachstumPfad }, wert: wahl.wert });
+  if (playbook === 'cyclical') return nein('Zykliker: Ein schwaches Jahr gehört zum Zyklus', 'zykliker');
+  if (playbook === 'financial') return nein('Finanzwert: Der Umsatz schwankt mit Zinsen und Märkten', 'finanzwert');
+  if (j[0] - c >= WP_SPRUNG) return nein('Umsatzsprung im ersten Jahr, meist eine Übernahme: Die Jahre sind nicht vergleichbar', 'umsatzsprung');
+  if (vorgabe === false) return nein('der Scannerstand rechnet ohne Jahrespfad');
+  const an: WachstumErwartung = { ...e, pfad: { methode: WACHSTUM_PFAD_METHODE, angewandt: true, werte, grund: null, fv_ohne: wahl.wert.fair_value } }, mit = rechne(an);
+  // Offener Fair Value wird nicht gefüllt und nicht geleert; der Wert darf nie steigen.
+  if (vorgabe === null && (mit.fair_value === null || wahl.wert.fair_value === null || mit.fair_value > wahl.wert.fair_value))
+    return nein(mit.fair_value !== null && wahl.wert.fair_value !== null ? SCHUTZ_GRUND : 'Fair Value offen', mit.fair_value !== null && wahl.wert.fair_value !== null ? 'schutz' : undefined, { fv_mit: mit.fair_value });
+  return { erwartung: an, wert: mit };
 }

@@ -468,3 +468,7 @@ Seit `kauf_analystenziel_v1` verlangt „kauf“ zusätzlich ein Analystenziel v
 ## Neue Kennung bewertung_26_01_2027 (31.12.2026, P123)
 
 Einmalgewinne in den letzten vier Quartalen werden begrenzt (`einmalgewinn_quartal_v1`). 26 Fair Values sinken, keiner steigt, 5 Urteile ändern sich. Begründung und Zahlen: `BEWERTUNG_RECHENWEG.md`.
+
+## Neue Kennung bewertung_27_01_2027 (31.12.2026, P124)
+
+Das erwartete Umsatzwachstum zählt Jahr für Jahr, wenn das zweite Jahr bremst (`wachstum_pfad_v1`). 84 Fair Values sinken, keiner steigt, 2 Urteile ändern sich. Begründung und Zahlen: `BEWERTUNG_RECHENWEG.md`.

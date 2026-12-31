@@ -91,5 +91,45 @@ class Frei(unittest.TestCase):
         self.assertEqual(len({e['listing_symbol'] for e in liste['eintraege']}), len(liste['eintraege']), 'je Notierung ein Eintrag')
 
 
+
+class Bericht(unittest.TestCase):
+    ROW = {'listing_symbol': 'EURONEXT:CA', 'isin': 'FR0000120172'}
+    HEUTE = dt.date(2026, 12, 31)
+
+    @staticmethod
+    def e(**k):
+        x = {'method': S.BERICHT_METHODE, 'listing_symbol': 'EURONEXT:CA', 'isin': 'FR0000120172', 'geschaeftsjahr_ende': '2025-12-31', 'waehrung': 'EUR',
+             'anbieter_wert': 5259e6, 'gesamtschulden': 15592e6, 'posten': [{'posten': 'Borrowings', 'wert': 10333e6}, {'posten': 'Leases', 'wert': 5259e6}],
+             'source_url': 'https://www.carrefour.com/a.pdf', 'sha256': 'c' * 64, 'seite': '5', 'beleg': 'Bilanz', 'reviewed_on': '2026-12-31', 'review_expires': '2027-04-30'}
+        x.update(k); return x
+
+    def lauf(self, td=5259e6, row=None, heute=None, end='2025-12-31', cur='EUR', **k):
+        d = {'annual': {'end': end, 'currency': cur, 'fields': {'total_debt': td, 'cash': 6179e6}}}
+        return S.bericht_einsetzen(d, row or self.ROW, {'method': S.BERICHT_METHODE, 'eintraege': [self.e(**k)]}, heute or self.HEUTE)
+
+    def test_ersatz_gekennzeichnet_und_wiederholbar(self):
+        d = self.lauf(); q = d['annual']['field_sources']['total_debt']
+        self.assertEqual((d['annual']['fields']['total_debt'], q['derivation'], q['anbieter_wert'], q['isin']), (15592e6, 'schulden_bericht_v1', 5259e6, 'FR0000120172'))
+        n = S.bericht_einsetzen(copy.deepcopy(d), self.ROW, {'method': S.BERICHT_METHODE, 'eintraege': [self.e()]}, self.HEUTE)
+        self.assertEqual(n, d, 'zweiter Durchgang ändert nichts')
+
+    def test_negativfaelle(self):
+        w = lambda **k: self.lauf(**k)['annual']['fields']['total_debt']
+        self.assertEqual(w(td=15600e6), 15600e6, 'Anbieter korrigiert: Anbieter gilt')
+        self.assertIsNone(w(td=None), 'fehlende Schulden sind ein anderer Fall')
+        for k in (dict(row={'listing_symbol': 'EURONEXT:CA', 'isin': 'FR0000000000'}), dict(row={'listing_symbol': 'XETR:CAR', 'isin': 'FR0000120172'}), dict(end='2026-12-31'),
+                  dict(cur='USD'), dict(heute=dt.date(2027, 5, 1)), dict(heute=dt.date(2026, 12, 30)), dict(sha256=''), dict(source_url='http://x'), dict(seite=''),
+                  dict(gesamtschulden=15000e6), dict(posten=[]), dict(method='x'),
+                  dict(gesamtschulden=4000e6, posten=[{'posten': 'x', 'wert': 4000e6}])):
+            self.assertEqual(w(**k), 5259e6, k)
+
+    def test_liste_im_repo_gueltig(self):
+        l = json.loads(S.LISTE_BERICHT.read_text(encoding='utf-8'))
+        self.assertEqual((l['method'], len(l['eintraege'])), (S.BERICHT_METHODE, 6))
+        for e in l['eintraege']:
+            self.assertTrue(S.bericht_gueltig(e, self.HEUTE), e['listing_symbol'])
+        self.assertEqual(len({e['listing_symbol'] for e in l['eintraege']}), 6)
+
+
 if __name__ == '__main__':
     unittest.main()

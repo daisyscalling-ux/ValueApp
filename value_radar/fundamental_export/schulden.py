@@ -23,6 +23,12 @@ import pathlib
 SEC_METHODE = 'sec_finanzschulden_v1'
 FREI_METHODE = 'gepruefte_schuldenfreiheit_v1'
 LISTE = pathlib.Path(__file__).with_name('schuldenfrei.json')
+# Belegt unvollständige Anbieterschulden (seit 31.12.2026, P118, Entscheidung des Nutzers): Yahoo und ROIC melden bei einigen
+# Titeln nur das Leasing (Carrefour 5,3 statt 15,6 Mrd. €). Der Bericht ersetzt den Anbieterwert nur, solange dieser genau dem
+# geprüften falschen Wert entspricht; liefert der Anbieter etwas anderes, gilt der Anbieter.
+BERICHT_METHODE = 'schulden_bericht_v1'
+LISTE_BERICHT = pathlib.Path(__file__).with_name('schulden_bericht.json')
+ANBIETER_TOLERANZ = 0.001
 STICHTAG_TOLERANZ_TAGE = 15      # Keyence: Geschäftsjahr bis 20.03., Yahoo führt 31.03.
 # Unvollständige Posten: nur ein Teil (langfristig ohne kurzfristig oder umgekehrt) unterschätzt die Schulden (BDX).
 TEILPOSTEN = {'LongTermDebtNoncurrent', 'LongTermDebtCurrent', 'LongTermDebtAndCapitalLeaseObligations',
@@ -130,5 +136,55 @@ def frei_einsetzen(data, row, liste=None, heute=None):
                   'review_expires': e['review_expires'],
                   'hinweis': 'Geprüft schuldenfrei laut Geschäftsbericht: keine Kredite oder Anleihen; Leasingverbindlichkeiten nicht enthalten'}
         data['annual'] = _setzen(a, 0.0, quelle)
+        return data
+    return data
+
+
+def bericht_gueltig(e, heute):
+    """Pflichtfelder, Prüfung nicht abgelaufen, Posten ergeben die Summe, Summe über dem Anbieterwert."""
+    if not isinstance(e, dict) or e.get('method') != BERICHT_METHODE:
+        return False
+    if not all(isinstance(e.get(k), str) and e[k].strip() for k in ('listing_symbol', 'isin', 'waehrung', 'beleg', 'source_url', 'sha256', 'seite')):
+        return False
+    gj, rv, ab = _datum(e.get('geschaeftsjahr_ende')), _datum(e.get('reviewed_on')), _datum(e.get('review_expires'))
+    if not (gj and rv and ab and rv <= heute <= ab and len(e['sha256']) == 64 and e['source_url'].startswith('https://')):
+        return False
+    w, a, p = e.get('gesamtschulden'), e.get('anbieter_wert'), e.get('posten')
+    if not (_zahl(w) and _zahl(a) and isinstance(p, list) and p and all(isinstance(x, dict) and _zahl(x.get('wert')) and x['wert'] >= 0 for x in p)):
+        return False
+    return w > a >= 0 and abs(sum(x['wert'] for x in p) - w) <= 1
+
+
+def bericht_einsetzen(data, row, liste=None, heute=None):
+    """Belegte Gesamtschulden statt eines geprüft unvollständigen Anbieterwerts: gleiche Notierung, ISIN, Währung und Geschäftsjahr."""
+    a = data.get('annual')
+    if not isinstance(a, dict) or not isinstance(a.get('fields'), dict):
+        return data
+    wert, alt = a['fields'].get('total_debt'), (a.get('field_sources') or {}).get('total_debt')
+    eigen = isinstance(alt, dict) and alt.get('derivation') == BERICHT_METHODE
+    if not _zahl(wert):
+        return data
+    heute = heute or dt.datetime.now(dt.timezone.utc).date()
+    if liste is None:
+        liste = json.loads(LISTE_BERICHT.read_text(encoding='utf-8')) if LISTE_BERICHT.exists() else {}
+    if (liste or {}).get('method') != BERICHT_METHODE:
+        return data
+    sym = row.get('listing_symbol') or row.get('ticker')
+    for e in liste.get('eintraege') or []:
+        if not bericht_gueltig(e, heute) or e['listing_symbol'] != sym:
+            continue
+        if e['isin'] != row.get('isin'):
+            _hinweis(data, 'Belegte Gesamtschulden verworfen: ISIN abweichend')
+            return data
+        if a.get('end') != e['geschaeftsjahr_ende'] or a.get('currency') != e['waehrung']:
+            return data
+        if not eigen and abs(wert - e['anbieter_wert']) > ANBIETER_TOLERANZ * max(e['anbieter_wert'], 1):
+            _hinweis(data, 'Belegte Gesamtschulden nicht eingesetzt: Der Anbieter liefert inzwischen einen anderen Wert')
+            return data
+        quelle = {'derivation': BERICHT_METHODE, 'isin': e['isin'], 'end': e['geschaeftsjahr_ende'], 'anbieter_wert': float(e['anbieter_wert']),
+                  'posten': e['posten'], 'source_url': e['source_url'], 'sha256': e['sha256'], 'seite': e['seite'], 'beleg': e['beleg'][:300],
+                  'reviewed_on': e['reviewed_on'], 'review_expires': e['review_expires'],
+                  'hinweis': 'Gesamtschulden laut Konzernbilanz mit Leasing; der Anbieterwert ließ Kredite, Anleihen oder Konzerndarlehen weg'}
+        data['annual'] = _setzen(a, e['gesamtschulden'], quelle)
         return data
     return data

@@ -452,3 +452,7 @@ Fehlendes ältestes Jahr der Zyklusreihe aus dem Originalbericht (`jahr_bericht_
 ## Neue Kennung bewertung_23_01_2027 (30.12.2026, P107)
 
 Freier Cashflow vor Zinsen mit den Investitionen aus Yahoo, wenn ROIC sie nicht oder falsch abzieht (`fcff_abgleich_v1`). 2 Fair Values, 2 Urteile und 67 Gesamtnoten ändern sich. Begründung und Zahlen: `BEWERTUNG_RECHENWEG.md`.
+
+## Neue Kennung bewertung_24_01_2027 (31.12.2026, P112)
+
+Beim Wachstum zählt das kleinere aus Dreijahresumsatz und Umsatzkonsens (`wachstum_erwartung_v1`). 197 Fair Values sinken, keiner steigt, 23 Urteile ändern sich. Begründung und Zahlen: `BEWERTUNG_RECHENWEG.md`.

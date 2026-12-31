@@ -2,6 +2,7 @@ import { mitRoicAbschluss } from './roic-abschluss';
 import {classifyPlaybook,fairValue,kursziel12m,analystTarget,epsBasis,METHODEN_HERKUNFT,istReit,type Fund,type FairValueResult} from './valuation';
 import {pruefeScannerStand,nurEingabenFehlen,fvAusScannerStand,zielAusScannerStand,type StandHerkunft} from './scanner-stand';
 import {vierQuartale,gegenlauf,VIER_QUARTALE_METHODE,vierQuartaleFinanz,vqEinmaleffekt} from './vier-quartale';
+import {wachstumErwartung,wachstumVorgabe,wachstumWaehlen} from './wachstum-erwartung';
 import {scoreStock,quantumScore} from './scoring';
 import {altmanZ,istFinanzwert,type Row} from './scores';
 import {scoresPlus} from './scores_plus';
@@ -136,7 +137,12 @@ export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=n
  const playbook=classifyPlaybook(fund);
  // Finanz- und Zykliker-Modell rechnen keinen DCF: fehlende Cash-Conversion ist dort kein Datenmangel (seit 16.11.2026).
  if(fund.cash_conversion==null&&(playbook==='financial'||playbook==='cyclical')){fund.cash_conversion_origin='not_required';fund.cash_conversion_source='nicht benötigt: '+(playbook==='financial'?'Finanzmodell':'Zykliker-Modell')+' ohne DCF';}
-  return {fund,playbook,liveValue:fairValue(fund,peerArg,playbook)};
+  // Wachstum: kleineres aus Dreijahresumsatz und Umsatzkonsens (wachstum_erwartung_v1, seit 31.12.2026, P112). Immer hier neu bestimmt;
+  // mit gültigem Scannerstand gilt dessen Wahl, damit Eingaben, Szenarien und Fair Value zusammenpassen.
+  const wahl=wachstumWaehlen(wachstumErwartung(fund,fund._fundamental_supplement??fund._je_aktie_quelle),scanner?.stand?wachstumVorgabe(scannerZeile):null,
+   e=>fairValue({...fund,wachstum_erwartung:e},peerArg,playbook));
+  fund.wachstum_erwartung=wahl.erwartung;
+  return {fund,playbook,liveValue:wahl.wert};
  };
  // Letzte vier Quartale statt Jahresabschluss (vier_quartale_v1, seit 24.12.2026, P60): beide Grundlagen rechnen, eine wählen.
  // Mit gültigem Scannerstand gilt dessen Wahl, damit Eingaben, Szenarien und Fair Value zusammenpassen.

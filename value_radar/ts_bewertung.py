@@ -33,6 +33,8 @@ FELDER = ("scanner_method", "fv_regeln", "playbook", "lifecycle_phase", "composi
           "fv_zyklus_mitte",
           # Seit 12.12.2026: Wachstum der ersten DCF-Phase und der KGV-Stufe (umsatz_3j_v1) mit Quelle.
           "fv_wachstum",
+          # Seit 31.12.2026: kleinere Umsatzerwartung der Analysten (wachstum_erwartung_v1, P112): angewandt, Schutz oder Grund.
+          "fv_wachstum_erwartung",
           # Seit 12.12.2026: Gewinnsteuersatz je Sitzland (oecd_cit_isin_v1) für DCF und Ertragswert.
           "fv_steuersatz", "fv_verlaesslichkeit_grund",
           # Seit 13.12.2026: Fair Value ohne Kursanker (fv_ohne_kursanker_v1), nur Kontext.

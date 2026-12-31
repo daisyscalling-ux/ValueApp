@@ -56,7 +56,7 @@
   {
    "app": "src/lib/evaluation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/evaluation.ts",
-   "sha256": "5cc1f9f4b1c85e0ff4e0d092d1b95b27e634fa0dfa66bfdcb3c14a2a86a094e1"
+   "sha256": "7b2999bd79bb4e603d3478c29a9fd76939e17e249a700058247e6d039965f9e8"
   },
   {
    "app": "src/lib/financial-health.ts",
@@ -166,7 +166,7 @@
   {
    "app": "src/lib/scanner-evaluation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/scanner-evaluation.ts",
-   "sha256": "a142cbf343c0f217ef3cede4d65a21811b7ccf1449235d249307b1a989e1fb77"
+   "sha256": "1db920742ae09f242e82f7f21ecfe81e478c3ee7d76d99fbbe84753a8136eec4"
   },
   {
    "app": "src/lib/scanner-stand.ts",
@@ -211,7 +211,7 @@
   {
    "app": "src/lib/valuation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/valuation.ts",
-   "sha256": "624c10aecc8e116d1a549121965e2cf688200fe07825e115aed22d2ce5f80cc9"
+   "sha256": "90c92bcf9cd871c21353b16073a2cf187f1e359871d56a88f76f749d1d1beaf5"
   },
   {
    "app": "src/lib/value-inputs.ts",
@@ -308,6 +308,16 @@
    "app": "src/lib/finanz-klasse.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/finanz-klasse.ts",
    "sha256": "12aaf5b51f77f5b93dca26a7d94d79b3021de33823a258079816e444dece1b11"
+  },
+  {
+   "app": "src/lib/umsatz-prognose.ts",
+   "pipeline": "value_radar/risk_precompute/src/lib/umsatz-prognose.ts",
+   "sha256": "cb513a186631ae6d02d63076616e24e8432188068cf5566b70e3d79e1819507a"
+  },
+  {
+   "app": "src/lib/wachstum-erwartung.ts",
+   "pipeline": "value_radar/risk_precompute/src/lib/wachstum-erwartung.ts",
+   "sha256": "274f3286f25be9e0d6975604827c761292677b4177886bfeaf7a19053d1dc795"
   }
  ]
 }

@@ -7,6 +7,7 @@
  * Die Pipeline rechnet (export-history-backfill.ts), App und Scanner pruefen beim Lesen erneut (verifiedCashConversion).
  * Identische Kopie unter ValueApp/value_radar/risk_precompute/src/lib.
  */
+import {finanzKlasse} from './finanz-klasse';
 export const CASH_CONVERSION_METHOD='sum_fcf_over_sum_net_income_v1';
 export const CC_MIN_YEARS=3,CC_MAX_YEARS=5,CC_MAX=1.5,CC_MAX_AGE_DAYS=550;
 type Row=Record<string,any>;
@@ -185,4 +186,62 @@ export function fcffAbgleichVorbereiten(f:Row,roh:{income?:unknown;cashflow?:unk
  }
  if(Array.isArray(f.jahresreihe))f.jahresreihe=f.jahresreihe.map((z:Row)=>{const b=neu(z?.ende,z?.waehrung,z?.fcf);if(!b)return z;jahre.push(b);return {...z,fcf:b.fcff};});
  if(a||jahre.length)f.fcff_abgleich={method:FCFF_ABGLEICH_METHODE,aktuell:a,jahre};
+}
+
+/**
+ * Freier Cashflow vor Zinsen in Verlustjahren und bei Steuerertrag (fcff_abgeleitet_v1, seit 31.12.2026, P109, Entscheidung des Nutzers).
+ * Befund: ROIC rechnet FCFF = operativer Cashflow + Zinsaufwand × (1 − Steuersatz) − Investitionen und liefert ohne sinnvollen
+ * Steuersatz nichts. Das betraf 77 von 94 Firmen ohne FCFF. Mit der FCF-Rendite fehlte oft die dritte Bewertungskennzahl, die
+ * Kategorie zählte dann neutral und verdeckte teure (AMD) wie günstige Bewertungen.
+ * Regel: Fehlt der FCFF der jüngsten ROIC-Jahreszeile und war das Ergebnis vor Steuern ≤ 0 oder der Steueraufwand negativ, gilt
+ * operativer Cashflow + Zinsaufwand − Investitionen (Steuersatz 0: ohne Steuerlast keine Steuerersparnis aus Zinsen).
+ * Voraussetzungen: gleicher Stichtag und gleiche Währung in allen Blöcken; Yahoo bestätigt den operativen Cashflow auf 1 %; die Formel
+ * trifft jedes prüfbare Jahr, für das ROIC selbst einen FCFF nennt. Weichen die Investitionen um mehr als CAPEX_ABWEICHUNG des operativen
+ * Cashflows von Yahoo ab, zählt Yahoo. Fehlt der Zinsaufwand, nur bei so wenig Schulden, dass 10 % Zins darauf höchstens 1 % des
+ * operativen Cashflows wären; der Wert ist dann etwas zu niedrig. Beide Grenzen sind gesetzt, nicht kalibriert.
+ * Nicht für Finanz- und Immobilienwerte. Ein vorhandener Wert wird nie überschrieben. Der Risikoscore liest den Wert nicht: Er hat
+ * dafür einen eigenen gekennzeichneten Ersatz (fcfSubstitute, risk-construct.ts).
+ */
+export const FCFF_ABGELEITET_METHODE='fcff_abgeleitet_v1',FCFF_ZINS_VERNACHLAESSIGBAR=0.01,FCFF_ZINS_OBERGRENZE=0.10;
+export type FcffAbgeleitet={method:typeof FCFF_ABGELEITET_METHODE;ende:string;waehrung:string;fcff:number;grund:'verlust'|'steuerertrag';operativer_cashflow:number;zinsen:number|null;investitionen:number;investitionen_quelle:'roic'|'yahoo'};
+export function fcffAbleitenJahr(ev:Row|null|undefined,roh:{enterprise_value?:unknown;income?:unknown;cashflow?:unknown},history:unknown):FcffAbgeleitet|null{
+ const liste=(b:unknown):Row[]=>{const x=(b as Row)?.data??b;return (Array.isArray(x)?x:[]).filter((r:Row)=>r&&(r.period_type??'annual')==='annual');};
+ const tag=(r:Row)=>String(r.period_end_date??r.date??'').slice(0,10),h=history as Row;
+ if(!ev||finite(ev.ttm_free_cash_flow_firm)||!h||h.method!==CASH_HISTORY_SUPPLEMENT_METHOD||!Array.isArray(h.annuals))return null;
+ const ende=tag(ev),waehrung=ev.currency;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(ende)||typeof waehrung!=='string'||!/^[A-Z]{3}$/.test(waehrung))return null;
+ const eine=(b:unknown,e:string)=>{const z=liste(b).filter(r=>tag(r)===e&&r.currency===waehrung);return z.length===1?z[0]:null;};
+ for(const r of liste(roh.enterprise_value)){const g=eine(roh.income,tag(r)),c=eine(roh.cashflow,tag(r)),w=r.ttm_free_cash_flow_firm;
+  if(!g||!c||!finite(w)||!finite(c.cf_cash_from_oper)||!finite(c.cf_cap_expenditures)||!finite(g.is_int_expense)||!finite(g.is_pretax_income)||!finite(g.is_inc_tax_exp))continue;
+  if(g.is_pretax_income<=0||g.is_inc_tax_exp<0||g.is_inc_tax_exp>g.is_pretax_income)continue;
+  if(Math.abs(c.cf_cash_from_oper+g.is_int_expense*(1-g.is_inc_tax_exp/g.is_pretax_income)-Math.abs(c.cf_cap_expenditures)-w)>FCFF_GLEICH*Math.max(Math.abs(w),Math.abs(c.cf_cash_from_oper)))return null;}
+ const g=eine(roh.income,ende),c=eine(roh.cashflow,ende),y=h.annuals.filter((a:Row)=>a?.end===ende&&a.currency===waehrung);
+ if(!g||!c||y.length!==1)return null;
+ const ocf=c.cf_cash_from_oper,feld=c.cf_cap_expenditures,yo=y[0].fields?.operating_cashflow,yc=y[0].fields?.capex,vor=g.is_pretax_income,steuer=g.is_inc_tax_exp;
+ if(!finite(ocf)||!finite(yo)||yo===0||!finite(yc)||yc<0||Math.abs(ocf-yo)>FCFF_GLEICH*Math.abs(yo)||!finite(vor))return null;
+ const grund=vor<=0?'verlust':finite(steuer)&&steuer<0?'steuerertrag':null;if(!grund)return null;
+ const zins=finite(g.is_int_expense)?g.is_int_expense:null;if(zins!==null&&zins<0)return null;
+ if(zins===null&&!(finite(ev.short_and_long_term_debt)&&ev.short_and_long_term_debt>=0&&ev.short_and_long_term_debt*FCFF_ZINS_OBERGRENZE<=FCFF_ZINS_VERNACHLAESSIGBAR*Math.abs(ocf)))return null;
+ const roicPasst=finite(feld)&&feld<=0&&Math.abs(-feld-yc)<=CAPEX_ABWEICHUNG*Math.abs(yo),inv=roicPasst?-feld:yc;
+ return {method:FCFF_ABGELEITET_METHODE,ende,waehrung,fcff:ocf+(zins??0)-inv,grund,operativer_cashflow:ocf,zinsen:zins,investitionen:inv,investitionen_quelle:roicPasst?'roic':'yahoo'};
+}
+/** Geprüfte Ausnahmen: Bankgeschäft im operativen Cashflow. Gebunden an die ISIN. Auch nach Ablauf der Prüfung bleibt der Wert offen,
+ *  sonst zählten Kundeneinlagen ohne neue Prüfung als freier Cashflow. */
+export const FCFF_BANKGESCHAEFT:Record<string,{grund:string;quelle:string;sha256:string;seite:number;periode:string;reviewed_on:string;review_expires:string}>={
+ JP3967200001:{grund:'Freier Cashflow offen: Im operativen Cashflow steckt das Bankgeschäft. 2025 kamen 1.420 Mrd. JPY neue Kundeneinlagen der Rakuten Bank hinein, der gesamte operative Cashflow war 424 Mrd. JPY',
+  quelle:'https://global.rakuten.com/corp/investors/assets/doc/documents/25Q4tanshin_E.pdf',sha256:'41d6dbc8d55d7ec4bdf08f051846e5a2a7d014405dc6b271a7246928d2319a97',seite:17,periode:'2025-12-31',reviewed_on:'2026-12-31',review_expires:'2027-12-31'},
+};
+export function fcffAbgeleitetText(a:FcffAbgeleitet):string{
+ const mrd=(v:number)=>(v/1e9).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
+ return `Freier Cashflow vor Zinsen ${a.ende.slice(0,4)} abgeleitet, weil ROIC ihn ${a.grund==='verlust'?'bei Verlust vor Steuern':'bei Steuerertrag'} nicht liefert: operativer Cashflow ${mrd(a.operativer_cashflow)} ${a.zinsen===null?'(Zinsaufwand nicht gemeldet, unwesentlich)':'+ Zinsen '+mrd(a.zinsen)} − Investitionen ${mrd(a.investitionen)}${a.investitionen_quelle==='yahoo'?' (Yahoo)':''} = ${mrd(a.fcff)} Mrd. ${a.waehrung}`;
+}
+/** Nach fcffAbgleichVorbereiten, vor applySupplement und Währungsumrechnung. Ein mitgelieferter Vermerk zählt nicht. */
+export function fcffAbleitenVorbereiten(f:Row,roh:{enterprise_value?:unknown;income?:unknown;cashflow?:unknown}|null,history:unknown):void{
+ delete f.fcff_abgeleitet;delete f.fcff_offen;
+ if(!roh||finite(f.free_cashflow)||['finanz','immobilien'].includes(finanzKlasse(f)??''))return;
+ const x=(roh.enterprise_value as Row)?.data??roh.enterprise_value,tag=(r:Row)=>String(r.period_end_date??r.date??'');
+ const ev=(Array.isArray(x)?x:[]).filter((r:Row)=>r&&(r.period_type??'annual')==='annual').sort((a:Row,b:Row)=>tag(b).localeCompare(tag(a)))[0];
+ const a=fcffAbleitenJahr(ev,roh,history);if(!a)return;
+ const bank=FCFF_BANKGESCHAEFT[String(f.isin??'')];if(bank){f.fcff_offen=bank.grund;return;}
+ f.free_cashflow=a.fcff;f.fcff_abgeleitet=a;
 }

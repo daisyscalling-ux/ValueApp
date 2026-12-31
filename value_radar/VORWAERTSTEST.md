@@ -464,3 +464,7 @@ Gesamtschulden laut Konzernbilanz bei sechs Titeln, deren Anbieterwert nur Leasi
 ## Strengeres Urteil „kauf“ ohne neue Kennung (31.12.2026, P121)
 
 Seit `kauf_analystenziel_v1` verlangt „kauf“ zusätzlich ein Analystenziel von mindestens 10 % über dem Kurs. Der Fair Value ändert sich nicht, deshalb bleibt die Kennung `bewertung_25_01_2027`. Auswertungen nach `kauf_urteil` dürfen Stände davor und danach nicht mischen. Ob die Hürde schon galt, zeigt das Feld `kauf_analystenziel` in der Universumszeile. Begründung und Zahlen: `BEWERTUNG_RECHENWEG.md`.
+
+## Neue Kennung bewertung_26_01_2027 (31.12.2026, P123)
+
+Einmalgewinne in den letzten vier Quartalen werden begrenzt (`einmalgewinn_quartal_v1`). 26 Fair Values sinken, keiner steigt, 5 Urteile ändern sich. Begründung und Zahlen: `BEWERTUNG_RECHENWEG.md`.

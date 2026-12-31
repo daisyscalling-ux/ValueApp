@@ -1,7 +1,7 @@
 import { mitRoicAbschluss } from './roic-abschluss';
-import {classifyPlaybook,fairValue,kursziel12m,analystTarget,epsBasis,METHODEN_HERKUNFT,istReit,type Fund,type FairValueResult} from './valuation';
+import {classifyPlaybook,fairValue,kursziel12m,analystTarget,epsBasis,METHODEN_HERKUNFT,istReit,normalisierenSektor,type Fund,type FairValueResult} from './valuation';
 import {pruefeScannerStand,nurEingabenFehlen,fvAusScannerStand,zielAusScannerStand,type StandHerkunft} from './scanner-stand';
-import {vierQuartale,gegenlauf,VIER_QUARTALE_METHODE,vierQuartaleFinanz,vqEinmaleffekt} from './vier-quartale';
+import {vierQuartale,gegenlauf,VIER_QUARTALE_METHODE,vierQuartaleFinanz,vqEinmaleffekt,einmalgewinnVorgabe,EG_DECKEL,EG_VERSORGER} from './vier-quartale';
 import {wachstumErwartung,wachstumVorgabe,wachstumWaehlen} from './wachstum-erwartung';
 import {scoreStock,quantumScore} from './scoring';
 import {altmanZ,istFinanzwert,type Row} from './scores';
@@ -47,11 +47,20 @@ export function aktuelleMultiples(f:Record<string,any>):void{
 type Lauf={fund:Fund&Record<string,any>;playbook:ReturnType<typeof classifyPlaybook>;liveValue:FairValueResult};
 /** Bewertet mit dem Jahresabschluss und, wenn geprüft möglich, mit den letzten vier Quartalen (vier_quartale_v1, P60).
  *  vorgabe: Wahl des Scannerstands (App); null im Scanner und bei Live-Rechnung, dann entscheidet der Gegenlauf-Schutz. */
-function vierQuartaleWaehlen(fund:Fund&Record<string,any>,rechne:(f:Fund&Record<string,any>)=>Lauf,vorgabe:boolean|null):Lauf{
+function vierQuartaleWaehlen(fund:Fund&Record<string,any>,rechne:(f:Fund&Record<string,any>)=>Lauf,vorgabe:boolean|null,egVorgabe:{begrenzen:boolean;grund:string|null}|null=null):Lauf{
  if(fund.fv_basis?.methode===VIER_QUARTALE_METHODE&&fund.fv_basis.angewandt)return rechne({...fund});   // schon umgestellt
  const s=fund._fundamental_supplement,quelle=s?{...s,aktien_aktuell:s.market?.fields?.shares_out}:fund._je_aktie_quelle;
  const berichtet=epsBasis(fund).source==='reported';
- let {basis,werte}=vierQuartale(fund,quelle,berichtet);
+ // Einmalgewinne (einmalgewinn_quartal_v1, P123). egVorgabe: Wahl des Scannerstands oder des Vergleichslaufs, null entscheidet hier.
+ const ohne=egVorgabe?egVorgabe.begrenzen?null:egVorgabe.grund:normalisierenSektor(fund.sector,fund.industry)==='Utilities'?EG_VERSORGER:null;
+ let {basis,werte}=vierQuartale(fund,quelle,berichtet,Date.now(),ohne);
+ if(basis.einmalgewinn?.angewandt&&egVorgabe===null){
+  const mit=vierQuartaleWaehlen(fund,rechne,vorgabe,{begrenzen:true,grund:null}),frei=vierQuartaleWaehlen(fund,rechne,vorgabe,{begrenzen:false,grund:EG_DECKEL}),a=mit.liveValue.fair_value,b=frei.liveValue.fair_value;
+  // Deckel: Die Regel darf den Fair Value weder heben noch erst erzeugen oder streichen.
+  if(typeof a!=='number'||typeof b!=='number'||a>b)return typeof a!=='number'&&typeof b!=='number'?mit:frei;
+  if(mit.fund.fv_basis?.einmalgewinn)mit.fund.fv_basis.einmalgewinn.fv_ohne=b;
+  return mit;
+ }
  const jahr=rechne({...fund});
  // Finanzwerte ohne EBIT (vier_quartale_finanz_v1, seit 30.12.2026, P105): eigene Regel, nur wenn die allgemeine nicht prüfen konnte.
  if(!werte&&jahr.playbook==='financial'&&!vqEinmaleffekt(basis)){
@@ -146,7 +155,8 @@ export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=n
  };
  // Letzte vier Quartale statt Jahresabschluss (vier_quartale_v1, seit 24.12.2026, P60): beide Grundlagen rechnen, eine wählen.
  // Mit gültigem Scannerstand gilt dessen Wahl, damit Eingaben, Szenarien und Fair Value zusammenpassen.
- const lauf=vierQuartaleWaehlen(fund,rechne,scanner?.stand?scannerZeile?.fv_basis?.methode===VIER_QUARTALE_METHODE&&scannerZeile.fv_basis.angewandt===true:null);
+ const lauf=vierQuartaleWaehlen(fund,rechne,scanner?.stand?scannerZeile?.fv_basis?.methode===VIER_QUARTALE_METHODE&&scannerZeile.fv_basis.angewandt===true:null,
+  scanner?.stand?einmalgewinnVorgabe(scannerZeile):null);
  fund=lauf.fund;
  const {playbook,liveValue}=lauf;
  // Scannerstand nur, wenn auch die Live-Prüfung einen Fair Value zulässt (gesperrte Eingänge bleiben offen).

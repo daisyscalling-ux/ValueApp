@@ -159,6 +159,8 @@ export function scannerFields(input:Fund&Row,peerRows:Row[]|null=null,riskCovera
   terminal_growth:fv.terminal_growth?{value:fv.terminal_growth.value,source:fv.terminal_growth.source}:null,
   fv_steuersatz:fv.steuersatz?{value:fv.steuersatz.wert,source:fv.steuersatz.quelle,land:fv.steuersatz.land,year:fv.steuersatz.jahr,method:fv.steuersatz.methode}:null,
   fv_wachstum:fv.wachstum?{value:Math.round(fv.wachstum.g*10000)/10000,source:fv.wachstum.quelle,method:fv.wachstum.methode}:null,
+  // Umsatzerwartung (wachstum_erwartung_v1, P112): angewandt, Schutz oder Grund; Beträge in Handelswährung.
+  fv_wachstum_erwartung:(x=>x?{...x,g:x.g===null?null:Math.round(x.g*10000)/10000,bisher:x.bisher===null?null:Math.round(x.bisher*10000)/10000}:null)(e.fund.wachstum_erwartung),
   risk_free:fv.risk_free?{value:fv.risk_free.value,source:fv.risk_free.source,currency:fv.risk_free.currency,as_of:fv.risk_free.as_of}:null,
   momentum:r1(cats.momentum),quality:r1(cats.quality),value:r1(cats.valuation),growth:r1(cats.growth),catalyst:r1(cats.catalyst),health:r1(cats.health),
   cat_neutral:(e.scores as Row).cat_neutral??{},value_trap:!!e.scores.value_trap,vt_warnung:e.q.value_trap_warnung??[],

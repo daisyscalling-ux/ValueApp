@@ -4147,3 +4147,42 @@ Bei SanDisk ergänzt das Geschäftsjahr 2022 aus dem S-1 die Zyklusreihe. Fair V
 **Nebenwirkung:** Der Fair Value von AEP steigt, obwohl der Cashflow fällt. Das begründete KGV sinkt und zählt als Ausreißer weniger (wie P63).
 
 **Verzerrung und Grenzen:** siehe `RISIKOSCORE.md` der App, Version 0.21. 58 Titel ohne Beleg behalten den ROIC-Wert. Das Feld `fcff_margin` der Universumsdatei zeigt weiter den Quellenwert; es dient nur der Abdeckungsmessung.
+
+## Kleinere Umsatzerwartung statt vergangenes Wachstum (wachstum_erwartung_v1, P112, 31.12.2026, Entscheidung des Nutzers: Variante A)
+
+**Anlass:** Der Fair Value schrieb das Umsatzwachstum der letzten drei Geschäftsjahre fort, auch wenn Analysten deutlich weniger erwarten. Novo Nordisk rechnete mit 15,4 % pro Jahr, erwartet werden 1,2 %. Bei Swisscom kamen 16,6 % aus einer Übernahme, erwartet werden −1,3 %.
+
+**Regel (`wachstum-erwartung.ts`, gewählt einmal in `evaluateStock`):**
+
+| Punkt | Festlegung |
+|---|---|
+| Wachstum | das kleinere aus Dreijahresumsatz (`umsatz_3j_v1`) und Umsatzkonsens für die zwei nächsten Geschäftsjahre, je Jahr |
+| Wirkung auf | erste DCF-Phase, Wachstumsstufe des fairen KGV, Spreizung der Szenarien |
+| Unverändert | Endwachstum, Modellwahl, Phase, 12M-Zuschlag |
+| Prüfung | wie `umsatz_prognose_v1`: höchstens 7 Tage alt, Währung des Abschlusses, anschließende Geschäftsjahre, Vorjahresumsatz höchstens 3 % neben dem Abschluss |
+| Nicht prüfbar | Dreijahreswachstum wie bisher, Grund in `fv_wachstum_erwartung` |
+| Yen-Ausnahme der Anzeige | gilt hier nicht: Der Vorjahreswert der Quelle ist dort falsch, die Erwartung also nicht belegt |
+| Schutz | Steigt der Fair Value durch die kleinere Zahl, gilt das Dreijahreswachstum |
+
+**Warum der Schutz:** In der Vormessung stiegen 17 Fair Values, obwohl das Wachstum sank (Tyson 40,22 → 47,77). Die Ursache ist bei allen 17 dieselbe: Ohne Kursgrenzen sinkt der Wert überall (Tyson 30,00 → 28,19). Eine eigene Methode fällt weiter unter den Kurs und verliert Gewicht, dadurch zählt das höhere Analystenziel mehr. Dieselbe Hausregel gilt schon für Zyklusmitte (`zyklus_mitte_v1`) und Rückgang (`rueckgang_schutz_v1`).
+
+**Wirkung (Probelauf, 1.342 Titel, Eingaben vom 31.12., 04:19 UTC, gegen main):**
+
+| Messgröße | Ergebnis |
+|---|---|
+| Erwartung prüfbar | 923; 419 nicht (188 messen den Umsatz anders, 185 mit falschem Yen-Vorjahr, 46 sonstige) |
+| Erwartung kleiner | 354, davon 338 angewandt und 16 durch den Schutz ausgesetzt |
+| Fair Values | 197 tiefer, keiner höher, keiner offen; 97 um mindestens 5 %, 48 um mindestens 10 %, Median −4,9 % |
+| Größte Änderungen | Swisscom −33 %, Novo Nordisk −27 %, FDJ United −25 %, Boston Scientific −24 % |
+| Urteile | 23: 8 „kauf“ → „beobachten“, 15 „beobachten“ → „meiden“ |
+| Gesamtnoten | keine; Quantum bei 181 Titeln, davon 55 um mindestens 3 Punkte |
+| Risikoscore | 58 Titel (Bewertungsrisiko): 53 höher, 5 tiefer, höchstens 4 Punkte (HONA 15 → 11, weil die Szenarien enger liegen) |
+
+Bei 122 der 338 Titel mit Fair Value ändert sich nichts: Zykliker rechnen ohne Wachstum, oder der Wert bleibt in derselben Stufe. Reddit bleibt bei 192,02 $, weil auch die Erwartung von 39,9 % über der obersten KGV-Stufe (35 %) und dem DCF-Deckel liegt.
+
+**Verzerrung:** Die Regel senkt nur. Titel ohne prüfbare Erwartung behalten das vergangene Wachstum und sehen im Vergleich besser aus: 216 der 419 sind japanische Titel, dazu viele Finanzwerte. Höhere Erwartungen zählen bewusst nicht (Vorsicht, nicht gemessen).
+
+**Grenzen:**
+- Bei Abspaltungen zeigt die Erwartung den Umbau, kein Wachstum (Honeywell −46 % im ersten Jahr). 23 Titel haben einen Rückgang über 10 % in einem der beiden Jahre; nur bei Siemens und Textron ändert das den Fair Value. Der DCF rechnet nie unter −3 %.
+- Die KGV-Stufen sind Sprünge: Eine kleine Änderung des Konsens kann eine Stufe kosten.
+- Ob der Fair Value dadurch Kurse besser trifft, ist nicht belegt. Der Vorwärtstest führt die Reihe unter neuer Kennung.

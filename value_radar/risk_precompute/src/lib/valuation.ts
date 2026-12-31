@@ -52,6 +52,8 @@ export interface Fund {
   eps_trailing_basis?: string;
   eps_trailing_comparable?: boolean;
   revenue_growth?: number | null; earnings_growth?: number | null;
+  /** Geprüfte Umsatzerwartung (wachstum_erwartung_v1, P112), gesetzt in evaluateStock. */
+  wachstum_erwartung?: WachstumErwartung | null;
   /** Nur im Szenario (szenarioFund): Verschiebung des Dreijahreswachstums, weil die Reihe selbst unverändert bleibt. */
   _wachstum_delta?: number;
   /** Nur im Szenario (szenarioFund): Faktor auf EBITDA, EBIT und Marge; die Zyklusmitte bestimmt ihre Verschiebung ohne ihn. */
@@ -204,13 +206,24 @@ export function umsatzCagr3(fund: Fund): { cagr: number; von: number; bis: numbe
  *  Standard des Aufrufers; die Quelle steht in `quelle`. Szenarien verschieben das Dreijahreswachstum um _wachstum_delta
  *  (die übrigen Quellen verschiebt szenarioFund direkt). */
 export const WACHSTUM_METHODE = "umsatz_3j_v1";
-export type WachstumQuelle = "umsatz_3j" | "umsatz" | "gewinn" | "standard";
+export type WachstumQuelle = "umsatz_3j" | "erwartung" | "umsatz" | "gewinn" | "standard";
 export interface WachstumBasis { g: number; quelle: WachstumQuelle; note: string }
+/** Kleinere Erwartung der Analysten statt des Dreijahreswachstums (seit 31.12.2026, P112): geprüft und gewählt in wachstum-erwartung.ts
+ *  über evaluateStock. Hier zählt sie nur, wenn sie angewandt ist und unter dem Dreijahreswachstum liegt. */
+export const WACHSTUM_ERWARTUNG_METHODE = "wachstum_erwartung_v1";
+export interface WachstumErwartung { methode: typeof WACHSTUM_ERWARTUNG_METHODE; angewandt: boolean; g: number | null; bisher: number | null;
+  /** Enden der zwei Geschäftsjahre der Erwartung und Abrufdatum. */
+  jahre: [string, string] | null; stand: string | null; grund: string | null;
+  /** Schutz: Der Fair Value wäre gestiegen (fv_mit); sonst fv_ohne = Fair Value mit dem Dreijahreswachstum (Handelswährung). */
+  schutz?: boolean; fv_mit?: number | null; fv_ohne?: number | null }
 export function wachstumBasis(fund: Fund, standard: number): WachstumBasis {
   const pz = (v: number) => `${(v * 100).toFixed(1).replace(".", ",")} %`;
   const u = umsatzCagr3(fund);
   if (u) {
     const d = typeof fund._wachstum_delta === "number" && Number.isFinite(fund._wachstum_delta) ? fund._wachstum_delta : 0;
+    const e = fund.wachstum_erwartung;
+    if (e?.methode === WACHSTUM_ERWARTUNG_METHODE && e.angewandt === true && typeof e.g === "number" && Number.isFinite(e.g) && e.g > -1 && e.g < u.cagr)
+      return { g: e.g + d, quelle: "erwartung", note: `Erwartung der Analysten für zwei Geschäftsjahre: ${pz(e.g)} p. a. (kleiner als Umsatz ${u.von}–${u.bis}: ${pz(u.cagr)} p. a.)` };
     return { g: u.cagr + d, quelle: "umsatz_3j", note: `Umsatz ${u.von}–${u.bis}: ${pz(u.cagr)} p. a.` };
   }
   const rg = fund.revenue_growth;
@@ -290,7 +303,8 @@ export function dataCyclical(fund: Fund): boolean {
 // 30.12.2026: bewertung_21_01_2027 (vier_quartale_finanz_v1: Gewinn, EPS und Eigenkapitalrendite der Finanzwerte aus den letzten vier Quartalen, P105).
 // 30.12.2026: bewertung_22_01_2027 (jahr_bericht_v1: fehlendes ältestes Jahr der Zyklusreihe aus dem Originalbericht, SanDisk).
 // 30.12.2026: bewertung_23_01_2027 (fcff_abgleich_v1: freier Cashflow vor Zinsen mit den Investitionen aus Yahoo, P107).
-export const FV_REGELN_VERSION = "bewertung_23_01_2027";
+// 31.12.2026: bewertung_24_01_2027 (wachstum_erwartung_v1: kleineres aus Dreijahreswachstum und Umsatzkonsens, P112).
+export const FV_REGELN_VERSION = "bewertung_24_01_2027";
 export const ZYKLUS_MITTE_METHODE = "zyklus_mitte_v1", ZYKLUS_REIHE_METHODE = "zyklus_jahresreihe_v1";
 /** Höchstens so viele Jahre im Schnitt, mindestens ZM_MIN_JAHRE; jüngstes Jahr höchstens ZM_MAX_ALTER Jahre alt. */
 export const ZM_JAHRE = 5, ZM_MIN_JAHRE = 4, ZM_MAX_ALTER = 2;
@@ -1935,7 +1949,7 @@ export function fairValue(
     risk_free: riskFree(fund),
     terminal_growth: terminalGrowth(fund),
     steuersatz: steuersatz(fund.isin),
-    wachstum: { ...wachstumBasis(fund, 0.06), methode: WACHSTUM_METHODE },
+    wachstum: (({ g, quelle, note }) => ({ g, quelle, note, methode: quelle === "erwartung" ? WACHSTUM_ERWARTUNG_METHODE : WACHSTUM_METHODE }))(wachstumBasis(fund, 0.06)),
     method_values: dataCheck.blocked ? {} : Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Math.round(v * 100) / 100])),
     verworfen,
     wirksame_gewichte: Object.fromEntries(Object.keys(core).map((k) => [k, Math.round(gewicht[k] * 10000) / 10000])),

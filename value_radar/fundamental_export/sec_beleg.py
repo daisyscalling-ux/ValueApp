@@ -82,6 +82,13 @@ def main(agent):
         roh = abrufen(e['source_url'], agent)
         sha = hashlib.sha256(roh).hexdigest()
         alle = zeilen(roh)
+        for m in re.finditer(rb'<(script|noscript|iframe|img)\b[^>]*>', roh, re.I):   # Probe
+            if m.group(1).lower() != b'img' or b'akam' in m.group(0):
+                print('  PROBE', m.start(), roh[m.start():m.start() + 260])
+        print('  PROBE Ende', roh[-500:])
+        print('  PROBE Zeilenenden', roh.count(b'\r\n'), roh.count(b'\n'))
+        ohne = re.sub(rb'<script\b[^>]*>.*?</script>', b'', roh, flags=re.S | re.I)
+        print('  PROBE ohne Skripte', len(ohne), hashlib.sha256(ohne).hexdigest())
         print(f"{e['listing_symbol']} {e['geschaeftsjahr_ende']}: {len(roh)} Bytes, {len(alle)} Tabellenzeilen, sha256 {sha}")
         if e.get('sha256') != sha:
             ok = False

@@ -73,6 +73,15 @@ def combine(universe, saved, fresh, rejected, observed):
     return [rows[t] for t in dict.fromkeys(universe) if t in rows]
 
 
+def identitaet_verloren(fresh, saved):
+    """Neue Zeile ohne ISIN oder Notierung, obwohl beide im letzten Stand belegt sind (seit 31.12.2026, P115).
+
+    Dann hat die Quelle in diesem Lauf nicht geantwortet: Es fehlen auch Abschluss, Historie und Ergaenzungsdatei. Der Aufrufer
+    behaelt den datierten Stand (hoechstens 14 Tage, baseline), statt aus Restdaten einen anderen Fair Value zu rechnen."""
+    return bool(saved and saved.get('isin') and saved.get('listing_symbol')
+                and not (fresh.get('isin') and fresh.get('listing_symbol')))
+
+
 def guard(previous, incoming):
     """Refuse broad accidental deletion; individual removals remain possible.
 

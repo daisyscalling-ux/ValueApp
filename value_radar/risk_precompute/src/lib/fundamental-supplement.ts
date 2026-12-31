@@ -185,10 +185,41 @@ export function nettoschuldenZeilePruefen(f:Row):void{
  if(finite(f.ebitda)&&f.ebitda>0)f.net_debt_ebitda=neu/f.ebitda;
  f.nettoschulden_status='Nettoschulden = Gesamtschulden − Kasse derselben Zeile: Der Anbieterwert entsprach nur der negativen Kasse, die gemeldeten Schulden fehlten';
 }
-export function pruefeSchuldenErsatz(a:Row,now=Date.now()):{verworfen:boolean;hinweis:string|null}{
+/**
+ * Belegte Gesamtschulden (schulden_bericht_v1, seit 31.12.2026, P118, Entscheidung des Nutzers): Yahoo und ROIC melden bei einigen
+ * Titeln nur das Leasing (Carrefour 5,3 statt 15,6 Mrd. €, Orange 7,5 statt 45,5). Die Pipeline setzt die Summe aus der Konzernbilanz
+ * ein, solange der Anbieter genau den geprüften falschen Wert liefert. Hier erneut geprüft: ISIN, Stichtag, Frist, Summe der Posten.
+ */
+export const SCHULDEN_BERICHT_METHODE='schulden_bericht_v1';
+/**
+ * Warnung (schulden_verdacht_v1, seit 31.12.2026, P118): Laut ROIC-Zeile bestehen die Schulden nur aus Leasing (Nettoschulden = −Kasse)
+ * und die Zinsen sind dafür auffällig hoch. Grenzen gesetzt, nicht kalibriert. Nur Hinweis: Zinsen können
+ * auch Einmaleffekte oder Gebühren sein (GEA). Ohne Finanzwerte (Zinsen sind dort Geschäft).
+ */
+export const SCHULDEN_VERDACHT_METHODE='schulden_verdacht_v1',VERDACHT_ZINS_JE_SCHULDEN=0.05,VERDACHT_ZINS_JE_EBITDA=0.03;
+export function schuldenVerdacht(fields:Row,roicNettoschulden:unknown,belegt:boolean,sektor:unknown):Row|null{
+ const td=fields?.total_debt,c=fields?.cash,z=fields?.interest_expense,eb=fields?.ebitda;
+ if(belegt||/^(finance|financial services)$/i.test(String(sektor??''))||!finite(td)||!finite(c)||!finite(z)||!finite(eb)||!finite(roicNettoschulden)||td<=0||c<=0||eb<=0||z<=0)return null;
+ if(Math.abs(roicNettoschulden+c)>ND_KASSE_TOLERANZ*c)return null;
+ if(z/td<VERDACHT_ZINS_JE_SCHULDEN||z/eb<VERDACHT_ZINS_JE_EBITDA)return null;
+ const p=(v:number)=>(v*100).toLocaleString('de-DE',{maximumFractionDigits:1});
+ return {method:SCHULDEN_VERDACHT_METHODE,scoreContribution:0,zins_je_schulden:Math.round(z/td*1000)/1000,zins_je_ebitda:Math.round(z/eb*1000)/1000,
+  grund:`Schulden prüfen: Der Anbieter meldet offenbar nur Leasing, der Zinsaufwand entspricht aber ${p(z/td)} % der Schulden. Kredite oder Anleihen können fehlen, der Fair Value wäre dann zu hoch`};
+}
+export function pruefeSchuldenErsatz(a:Row,now=Date.now(),isin:unknown=undefined):{verworfen:boolean;hinweis:string|null}{
  const q=a?.field_sources?.total_debt,w=a?.fields?.total_debt;
- if(!q||(q.derivation!==SCHULDEN_SEC_METHODE&&q.derivation!==SCHULDEN_FREI_METHODE))return {verworfen:false,hinweis:null};
+ if(!q||(q.derivation!==SCHULDEN_SEC_METHODE&&q.derivation!==SCHULDEN_FREI_METHODE&&q.derivation!==SCHULDEN_BERICHT_METHODE))return {verworfen:false,hinweis:null};
  const sha=typeof q.sha256==='string'&&/^[0-9a-f]{64}$/.test(q.sha256);
+ if(q.derivation===SCHULDEN_BERICHT_METHODE){
+  const d=(x:unknown)=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)?Date.parse(x):NaN,von=d(q.reviewed_on),bis=d(q.review_expires);
+  if(!(finite(von)&&finite(bis)&&von<=now&&now<bis+DAY))return {verworfen:true,hinweis:'Gesamtschulden offen: Prüfung der Schulden laut Geschäftsbericht abgelaufen oder ungültig datiert'};
+  const p=Array.isArray(q.posten)?q.posten:[],summe=p.reduce((n:number,x:Row)=>n+(finite(x?.wert)&&x.wert>=0?x.wert:NaN),0),tl=a?.fields?.total_liabilities;
+  const ok=finite(w)&&p.length>0&&Math.abs(summe-w)<=1&&finite(q.anbieter_wert)&&w>q.anbieter_wert&&(!finite(tl)||w<=tl)&&q.end===a.end&&sha
+   &&String(q.source_url??'').startsWith('https://')&&typeof q.isin==='string'&&q.isin===isin;
+  if(!ok)return {verworfen:true,hinweis:'Gesamtschulden offen: Schulden laut Geschäftsbericht nicht belegt (ISIN, Stichtag, Summe oder Quelle)'};
+  const m=(v:number)=>(v/1e6).toLocaleString('de-DE',{maximumFractionDigits:0});
+  return {verworfen:false,hinweis:`Gesamtschulden ${m(w)} Mio. ${a.currency} laut Konzernbilanz zum ${a.end} (mit Leasing). Der Anbieter meldete nur ${m(q.anbieter_wert)} Mio. Geprüft am ${q.reviewed_on}, gültig bis ${q.review_expires}.`};
+ }
  if(q.derivation===SCHULDEN_SEC_METHODE){
   const ok=finite(w)&&w>=0&&a.currency==='USD'&&q.end===a.end&&sha&&SCHULDEN_SEC_QUELLE.test(String(q.source_url??''))&&typeof q.tag==='string'&&q.tag.length>0;
   return ok?{verworfen:false,hinweis:`Gesamtschulden: Finanzschulden aus dem 10-K zum ${a.end} (${q.tag}; ohne Operating-Leasing). Der Anbieter lieferte keine Gesamtschulden.`}
@@ -550,7 +581,7 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  if(primaryDate!==null&&candidate<primaryDate-STICHTAG_5253_TAGE*DAY)return;
  const fields:Row={...a.fields};
  const ersatz=pruefeUmsatzErsatz(a,{symbol:s.symbol,isin:f.isin});
- const schulden=pruefeSchuldenErsatz(a,now);
+ const schulden=pruefeSchuldenErsatz(a,now,f.isin);
  if(schulden.verworfen)delete fields.total_debt;
  const gewinn=pruefeGewinnErsatz(a);
  if(gewinn.verworfen)delete fields.net_income;
@@ -670,6 +701,8 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
   if(kept.length){f.supplement_retained_fields=kept;f.supplement_status+=` · Aus der ROIC-Zeile desselben Geschäftsjahres beibehalten: ${kept.join(', ')}`;}
  }
  nettoschuldenQuellenPruefen(f,before,annualScale,before.risk_financial?.currency??a.currency,a.currency);
+ {const v=(before.risk_financial?.currency??a.currency)===a.currency?schuldenVerdacht(a.fields,'_roic_bilanz_net_debt' in before?before._roic_bilanz_net_debt:before.net_debt,schulden.hinweis!==null,f.sector):null;
+  if(v)f.schulden_verdacht=v;else delete f.schulden_verdacht;}
  if(finite(f.price)&&f.price>0){if(finite(f.eps_trailing)&&f.eps_trailing>0)f.pe_trailing=f.price/f.eps_trailing;if(finite(f.book_value_ps)&&f.book_value_ps>0)f.pb=f.price/f.book_value_ps;}
  // CFO-capex is not unlevered FCFF. Never insert it in the existing EV-DCF.
  if(ersatz.hinweis)f.supplement_status+=' · '+ersatz.hinweis;
@@ -724,6 +757,7 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
   if(key==='equity'&&reihe[0].verworfen)continue;
   // Gewinn je Aktie nur aus dem geprüften Geschäftsbericht oder der geprüften Jahresreihe als eigene Quelle zeigen (andere EPS-Quellen tragen keine URL).
   if((key==='eps_trailing'||(key==='weighted_shares'&&src?.derivation===EPS_BERICHT_METHODE))&&(src?.derivation!==EPS_BERICHT_METHODE||!epsBericht)&&!(key==='eps_trailing'&&src?.derivation===EPS_REIHE_METHODE&&!reihe[1].verworfen))continue;
+  if(key==='total_debt'&&src?.derivation===SCHULDEN_BERICHT_METHODE&&!schulden.verworfen){f.data_sources.push({source:'Geschäftsbericht · Gesamtschulden',url:src.source_url,period_end:src.end,observed_at:src.reviewed_on,retrieved_at:src.reviewed_on,basis:`Kredite, Anleihen und Leasing · Seite ${src.seite??'–'} · Prüfung gültig bis ${src.review_expires}`});continue;}
   if(key==='total_debt'&&src?.derivation===SCHULDEN_FREI_METHODE&&!schulden.verworfen){f.data_sources.push({source:'Geschäftsbericht · geprüfte Schuldenfreiheit',url:src.source_url,period_end:src.geschaeftsjahr_ende,observed_at:src.reviewed_on,retrieved_at:src.reviewed_on,basis:`Gesamtschulden 0 (Kredite, Anleihen) · Seite ${src.seite??'–'} · Prüfung gültig bis ${src.review_expires}`});continue;}
   if(!src||src.end!==a.end||!finite(a.fields?.[key])||!labels[key]||!String(src.source_url??'').startsWith('https://'))continue;
   const id=JSON.stringify([src.source,src.source_url,src.end]);

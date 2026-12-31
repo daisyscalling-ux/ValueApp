@@ -1348,8 +1348,9 @@ def select_registered_rows(universe,index,symbols):
  return list(all_rows.values())
 
 def schulden_einsetzen(data,row):
- """Fehlende Gesamtschulden (seit 06.12.2026, schulden.py): SEC-Finanzschulden desselben 10-K, sonst geprüfte Schuldenfreiheit."""
- return SCHULDEN.frei_einsetzen(SCHULDEN.sec_einsetzen(data),row)
+ """Fehlende Gesamtschulden (seit 06.12.2026, schulden.py): SEC-Finanzschulden desselben 10-K, sonst geprüfte Schuldenfreiheit.
+ Seit 31.12.2026 (schulden_bericht_v1, P118) zusätzlich: belegte Schulden statt eines geprüft unvollständigen Anbieterwerts."""
+ return SCHULDEN.bericht_einsetzen(SCHULDEN.frei_einsetzen(SCHULDEN.sec_einsetzen(data),row),row)
 def eps_pruefen(data):
  """EPS-Plausibilität (seit 06.12.2026, eps_pruefung.py): Ausreißer gegen Gewinn ÷ Aktien nur mit Zweitquelle."""
  # Seit 22.12.2026 (P46): vorher belegte Einheitenfehler der Aktienzahl berichtigen (aktien_einheit_v1), sonst ist der Maßstab falsch.

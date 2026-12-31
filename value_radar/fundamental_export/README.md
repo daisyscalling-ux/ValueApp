@@ -240,6 +240,7 @@ Bei den Abweichungen liegt ROIC fast immer höher (36 von 40 Beispielen), oft be
 | US-Abschluss, SEC-Finanzschulden desselben 10-K vollständig (Gesamtposten oder lang- plus kurzfristiger Teil) | Gesamtschulden = Finanzschulden, ohne Operating-Leasing; Leasing-Einordnung „nicht enthalten“ | `sec_finanzschulden_v1` |
 | SEC-Posten unvollständig (nur langfristiger Teil, z. B. BDX) | offen, Hinweis „SEC-Finanzschulden unvollständig“ | – |
 | Eintrag in `schuldenfrei.json` (Notierung, ISIN, Geschäftsjahr ±15 Tage, Beleg mit Quelle, Prüfsumme, Seite, Prüfung gültig) | Gesamtschulden 0 (Kredite, Anleihen; Leasing nicht enthalten) | `gepruefte_schuldenfreiheit_v1` |
+| Eintrag in `schulden_bericht.json` (seit 31.12.2026, P118): Anbieter meldet genau den geprüft unvollständigen Wert | Summe der Posten aus der Konzernbilanz, mit Leasing; Begründung in `BEWERTUNG_RECHENWEG.md` | `schulden_bericht_v1` |
 | ISIN abweichend, anderes Geschäftsjahr, Prüfung abgelaufen | offen, mit Grund | – |
 | sonst | offen; die App rechnet ohne Nettoschulden, EV-Methoden entfallen | – |
 

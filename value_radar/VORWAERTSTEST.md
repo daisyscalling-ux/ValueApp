@@ -456,3 +456,7 @@ Freier Cashflow vor Zinsen mit den Investitionen aus Yahoo, wenn ROIC sie nicht 
 ## Neue Kennung bewertung_24_01_2027 (31.12.2026, P112)
 
 Beim Wachstum zählt das kleinere aus Dreijahresumsatz und Umsatzkonsens (`wachstum_erwartung_v1`). 197 Fair Values sinken, keiner steigt, 23 Urteile ändern sich. Begründung und Zahlen: `BEWERTUNG_RECHENWEG.md`.
+
+## Neue Kennung bewertung_25_01_2027 (31.12.2026, P118)
+
+Gesamtschulden laut Konzernbilanz bei sechs Titeln, deren Anbieterwert nur Leasing enthält (`schulden_bericht_v1`). 14 Fair Values und 2 Urteile ändern sich. Begründung und Zahlen: `BEWERTUNG_RECHENWEG.md`.

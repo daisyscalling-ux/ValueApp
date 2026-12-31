@@ -4186,3 +4186,33 @@ Bei 122 der 338 Titel mit Fair Value ändert sich nichts: Zykliker rechnen ohne 
 - Bei Abspaltungen zeigt die Erwartung den Umbau, kein Wachstum (Honeywell −46 % im ersten Jahr). 23 Titel haben einen Rückgang über 10 % in einem der beiden Jahre; nur bei Siemens und Textron ändert das den Fair Value. Der DCF rechnet nie unter −3 %.
 - Die KGV-Stufen sind Sprünge: Eine kleine Änderung des Konsens kann eine Stufe kosten.
 - Ob der Fair Value dadurch Kurse besser trifft, ist nicht belegt. Der Vorwärtstest führt die Reihe unter neuer Kennung.
+
+## Belegte Schulden statt reiner Leasingwerte (schulden_bericht_v1, P118, 31.12.2026, Entscheidung des Nutzers)
+
+**Anlass:** Yahoo und ROIC melden bei einigen Titeln nur die Leasingverbindlichkeiten als Gesamtschulden. Beide Quellen haben denselben Fehler, deshalb erkennt ihn die Prüfung `nettoschulden_pruefung_v1` nicht. Der Unternehmenswert je Aktie war dadurch zu hoch.
+
+**Geprüft:** 18 auffällige Titel (Nettoschulden = −Kasse), davon 15 von Hand gegen Unternehmenszahlen und drei weitere mit demselben Muster. 7 sind falsch, 10 richtig, DeNA ist offen.
+
+| Titel | Stichtag | Anbieter | Konzernbilanz (mit Leasing) | Fair Value |
+|---|---|---|---|---|
+| Orange | 31.12.2025 | 7.522 Mio. € | 45.517 Mio. € | 20,19 → 15,89 € (−21 %), „beobachten“ → „meiden“ |
+| Swisscom | 31.12.2025 | 3.729 Mio. CHF | 16.718 Mio. CHF | 494,80 → 476,35 CHF |
+| Carrefour | 31.12.2025 | 5.259 Mio. € | 15.592 Mio. € | 21,77 → 22,08 € |
+| Siemens Healthineers | 30.09.2026 | 866 Mio. € | 14.741 Mio. € | 46,26 → 44,66 € |
+| Galenica | 31.12.2025 | 244 Mio. CHF | 1.061 Mio. CHF | 69,74 → 67,60 CHF |
+| Bechtle | 31.12.2025 | 250 Mio. € | 723 Mio. € | 31,76 → 31,42 € |
+
+**Regel (`fundamental_export/schulden_bericht.json`, `schulden.py`):** Notierung, ISIN, Währung und Stichtag müssen passen, die Posten müssen die Summe ergeben, Quelle, Prüfsumme und Seite sind Pflicht. Der Ersatz gilt nur, solange der Anbieter genau den geprüften falschen Wert liefert (Toleranz 0,1 %). Korrigiert der Anbieter seinen Wert oder kommt ein neuer Abschluss, gilt wieder der Anbieter. Die App prüft beim Lesen erneut, auch gegen die Gesamtverbindlichkeiten; ein ungültiger Beleg lässt die Schulden offen.
+
+**Abgrenzung:** Bilanzwerte ohne Abzug von Wertpapieren und Derivaten, wie bei allen anderen Titeln (Schulden − Kasse). Die gemeldeten Nettoschulden liegen deshalb tiefer: Orange 30,0 Mrd. € mit Leasing gegen 33,4 Mrd. € hier, Swisscom 15,6 gegen 16,5 Mrd. CHF.
+
+**Wirkung (Probelauf, 1.342 Titel, Eingaben vom 31.12.):** 14 Fair Values: die 6 Titel und 8 Vergleichstitel, deren Branchenmedian sich verschiebt (höchstens 1,5 %). 2 Urteile: Orange „beobachten“ → „meiden“, Cencora „meiden“ → „beobachten“ (362,36 → 366,00 $). Risikoscore: Swisscom 7 → 11, Carrefour 25 → 27, Healthineers und Galenica je +1.
+
+**Nebenwirkung:** Der Fair Value von Carrefour steigt um 1,4 %, obwohl die Schulden höher sind. EV/EBITDA fällt von 39,44 auf 30,67 €. Das begründete KGV sinkt von 4,23 auf 3,99 € und fällt als Ausreißer ganz weg, dadurch zählt EV/EBITDA doppelt so stark. Das Urteil bleibt „meiden“.
+
+**Warnung (`schulden_verdacht_v1`, nur Hinweis, `scoreContribution: 0`):** Laut ROIC entsprechen die Nettoschulden der Kasse, und die Zinsen liegen bei mindestens 5 % der Schulden und 3 % des EBITDA. Die Grenzen sind gesetzt, nicht kalibriert. Ohne Finanzwerte trifft sie 4 weitere Titel: Honeywell Aerospace, GEA, Inditex und Nexon. GEA ist geprüft richtig (Zinsen aus anderen Posten), Inditex und Nexon sind nicht geprüft.
+
+**Grenzen:**
+- Honeywell Aerospace bleibt unkorrigiert: Der Anbieterwert stimmt zum 31.12.2025, die Anleihen (rund 16 Mrd. $) kamen erst 2026. Die Regel ersetzt nur Werte zum selben Stichtag. Die Warnung erscheint. Im Versuch mit den neuen Schulden sank der Fair Value von 127,43 auf 121,25 $.
+- Titel mit niedrigen Zinsen erkennt die Warnung nicht (Healthineers).
+- Die Einträge müssen nach dem nächsten Jahresabschluss neu geprüft werden (Ablauf 30.04.2027, Healthineers 30.12.2027).

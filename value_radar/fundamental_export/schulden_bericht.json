@@ -1,0 +1,211 @@
+{
+  "schema": 1,
+  "method": "schulden_bericht_v1",
+  "regel": "Gesamtschulden aus der Konzernbilanz (Kredite, Anleihen, Konzerndarlehen und Leasing), wenn der Anbieterwert belegt unvollständig ist. Gilt nur, solange der Anbieter genau den geprüften falschen Wert für denselben Abschluss liefert. Je Geschäftsjahr neu prüfen.",
+  "eintraege": [
+    {
+      "method": "schulden_bericht_v1",
+      "listing_symbol": "EURONEXT:ORA",
+      "isin": "FR0000133308",
+      "name": "Orange",
+      "geschaeftsjahr_ende": "2025-12-31",
+      "waehrung": "EUR",
+      "anbieter_wert": 7522000000,
+      "gesamtschulden": 45517000000,
+      "posten": [
+        {
+          "posten": "Non-current financial liabilities",
+          "wert": 33457000000
+        },
+        {
+          "posten": "Current financial liabilities",
+          "wert": 4538000000
+        },
+        {
+          "posten": "Non-current lease liabilities",
+          "wert": 6089000000
+        },
+        {
+          "posten": "Current lease liabilities",
+          "wert": 1433000000
+        }
+      ],
+      "source_url": "https://assets.orange.com/medias/domain12751/media101718/515649-ly6op8qfk2-75.pdf",
+      "sha256": "0b064b6ea55a86a0af0528812375bf0f02c0f5cec83102d83bb284e5c57fcf89",
+      "seite": "8 (PDF)",
+      "beleg": "Consolidated statement of financial position 31.12.2025. Orange meldet 22.526 Mio. € Nettofinanzschulden ohne Leasing; dort sind zusätzlich 3.045 Mio. € Wertpapiere und Derivate abgezogen.",
+      "reviewed_on": "2026-12-31",
+      "review_expires": "2027-04-30"
+    },
+    {
+      "method": "schulden_bericht_v1",
+      "listing_symbol": "EURONEXT:CA",
+      "isin": "FR0000120172",
+      "name": "Carrefour",
+      "geschaeftsjahr_ende": "2025-12-31",
+      "waehrung": "EUR",
+      "anbieter_wert": 5259000000,
+      "gesamtschulden": 15592000000,
+      "posten": [
+        {
+          "posten": "Borrowings, more than one year",
+          "wert": 7044000000
+        },
+        {
+          "posten": "Borrowings, less than one year",
+          "wert": 3289000000
+        },
+        {
+          "posten": "Lease liabilities, more than one year",
+          "wert": 4270000000
+        },
+        {
+          "posten": "Lease liabilities, less than one year",
+          "wert": 989000000
+        }
+      ],
+      "source_url": "https://www.carrefour.com/sites/default/files/2026-02/Carrefour%20Group_Consolidated%20financial%20statement%202025.pdf",
+      "sha256": "5aab5fc8634aaae7e199d345027a67b527a5eceaeda86f4f0209971b920e9451",
+      "seite": "5 (PDF)",
+      "beleg": "Consolidated statement of financial position 31.12.2025. Carrefour meldet 3.965 Mio. € Net debt ohne Leasing.",
+      "reviewed_on": "2026-12-31",
+      "review_expires": "2027-04-30"
+    },
+    {
+      "method": "schulden_bericht_v1",
+      "listing_symbol": "XETR:SHL",
+      "isin": "DE000SHL1006",
+      "name": "Siemens Healthineers",
+      "geschaeftsjahr_ende": "2026-09-30",
+      "waehrung": "EUR",
+      "anbieter_wert": 866000000,
+      "gesamtschulden": 14741000000,
+      "posten": [
+        {
+          "posten": "Short-term financial debt and current maturities",
+          "wert": 277000000
+        },
+        {
+          "posten": "Long-term financial debt",
+          "wert": 589000000
+        },
+        {
+          "posten": "Current liabilities to the Siemens Group",
+          "wert": 2932000000
+        },
+        {
+          "posten": "Non-current liabilities to the Siemens Group",
+          "wert": 10943000000
+        }
+      ],
+      "source_url": "https://assets.new.siemens.com/siemens/assets/api/uuid:3439fcfc-9d6b-483c-add4-c25966096117/siemens-healthineers-ir-annual-report-2026.pdf",
+      "sha256": "d516d0dc233c374774a4dff1a14c31d69e4a52b9ff38c28d024458c71f47b940",
+      "seite": "140 (PDF)",
+      "beleg": "Consolidated statements of financial position 30.09.2026; Leasing ist in den Finanzschulden enthalten. Healthineers meldet 11.510 Mio. € Net debt nach Währungssicherung.",
+      "reviewed_on": "2026-12-31",
+      "review_expires": "2027-12-30"
+    },
+    {
+      "method": "schulden_bericht_v1",
+      "listing_symbol": "SIX:SCMN",
+      "isin": "CH0008742519",
+      "name": "Swisscom",
+      "geschaeftsjahr_ende": "2025-12-31",
+      "waehrung": "CHF",
+      "anbieter_wert": 3729000000,
+      "gesamtschulden": 16718000000,
+      "posten": [
+        {
+          "posten": "Current financial liabilities",
+          "wert": 1216000000
+        },
+        {
+          "posten": "Non-current financial liabilities",
+          "wert": 11773000000
+        },
+        {
+          "posten": "Current lease liabilities",
+          "wert": 898000000
+        },
+        {
+          "posten": "Non-current lease liabilities",
+          "wert": 2831000000
+        }
+      ],
+      "source_url": "https://reports.swisscom.ch/download/2025/en/swisscom_geschaeftsbericht_gesamt_2025_en.pdf",
+      "sha256": "7182b25492391ede1611e7b6a795ee28ae096c1fe3f8488a343702ad606bc1e1",
+      "seite": "176 (PDF)",
+      "beleg": "Total financial liabilities and lease liabilities 16.718 Mio. CHF am 31.12.2025. Swisscom meldet 15.633 Mio. CHF Net debt nach Abzug von Wertpapieren und Derivaten.",
+      "reviewed_on": "2026-12-31",
+      "review_expires": "2027-04-30"
+    },
+    {
+      "method": "schulden_bericht_v1",
+      "listing_symbol": "SIX:GALE",
+      "isin": "CH0360674466",
+      "name": "Galenica",
+      "geschaeftsjahr_ende": "2025-12-31",
+      "waehrung": "CHF",
+      "anbieter_wert": 243998000,
+      "gesamtschulden": 1060963000,
+      "posten": [
+        {
+          "posten": "Current financial liabilities",
+          "wert": 215422000
+        },
+        {
+          "posten": "Non-current financial liabilities",
+          "wert": 601543000
+        },
+        {
+          "posten": "Current lease liabilities",
+          "wert": 55311000
+        },
+        {
+          "posten": "Non-current lease liabilities",
+          "wert": 188687000
+        }
+      ],
+      "source_url": "https://report.galenica.com/ar25/app/uploads/Galenica-Annual-report-2025.pdf",
+      "sha256": "f37b48e3e0512b6e58b13b58d9e31fc9dd87d95371bd9542a676677dc12d1dd2",
+      "seite": "267 (PDF)",
+      "beleg": "Financial liabilities and lease liabilities 1.060.963 Tsd. CHF am 31.12.2025. Galenica meldet 918.806 Tsd. CHF Net debt ohne unverzinsliche Posten.",
+      "reviewed_on": "2026-12-31",
+      "review_expires": "2027-04-30"
+    },
+    {
+      "method": "schulden_bericht_v1",
+      "listing_symbol": "XETR:BC8",
+      "isin": "DE0005158703",
+      "name": "Bechtle",
+      "geschaeftsjahr_ende": "2025-12-31",
+      "waehrung": "EUR",
+      "anbieter_wert": 250263000,
+      "gesamtschulden": 722897000,
+      "posten": [
+        {
+          "posten": "Langfristige Finanzverbindlichkeiten",
+          "wert": 400852000
+        },
+        {
+          "posten": "Kurzfristige Finanzverbindlichkeiten",
+          "wert": 71782000
+        },
+        {
+          "posten": "Langfristige Leasingverbindlichkeiten",
+          "wert": 181752000
+        },
+        {
+          "posten": "Kurzfristige Leasingverbindlichkeiten",
+          "wert": 68511000
+        }
+      ],
+      "source_url": "https://reports.bechtle.com/geschaeftsbericht/2025/_assets/downloads/cfs-consolidated-financial-statement-bechtle-ar25.pdf",
+      "sha256": "9cf5b16829461f51d1ed2a941a65e982a37c0ec4402804ea4815a0810ab19508",
+      "seite": "5 und 55 (PDF)",
+      "beleg": "Konzernbilanz 31.12.2025: Finanzverbindlichkeiten 472.634 Tsd. €, darin die Wandelanleihe von 2023; Leasing getrennt im Anhang.",
+      "reviewed_on": "2026-12-31",
+      "review_expires": "2027-04-30"
+    }
+  ]
+}

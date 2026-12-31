@@ -90,7 +90,7 @@ export function valueInputs(f: Row): ValueInputs {
 
   const fcf = f.free_cashflow, mc = f.market_cap, nd = f.net_debt;
   if (typeof f.report_fx_status === 'string' && f.report_fx_status) out.open.fcf_yield = 'Abschlusswährung nicht umgerechnet';
-  else if (!fin(fcf)) out.open.fcf_yield = 'Freier Cashflow fehlt';
+  else if (!fin(fcf)) out.open.fcf_yield = typeof (f as Record<string, any>).fcff_offen === 'string' ? (f as Record<string, any>).fcff_offen : 'Freier Cashflow fehlt';
   else if (!pos(mc)) out.open.fcf_yield = 'Börsenwert fehlt';
   else if (!fin(nd)) out.open.fcf_yield = 'Nettoschulden fehlen (Unternehmenswert nicht bestimmbar)';
   else if (!(mc + nd > 0)) out.open.fcf_yield = 'Unternehmenswert ≤ 0 (Nettokasse größer als Börsenwert)';

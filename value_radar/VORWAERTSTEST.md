@@ -476,3 +476,7 @@ Das erwartete Umsatzwachstum zählt Jahr für Jahr, wenn das zweite Jahr bremst 
 ## Neue Kennung bewertung_28_01_2027 (31.12.2026, P116)
 
 Der Fair Value bleibt offen, wenn die eigenen Methoden weniger als ein Drittel des Gewichts tragen (`fv_mindestgewicht_v1`). 12 Titel betroffen, alle übrigen Fair Values unverändert. Begründung und Zahlen: `BEWERTUNG_RECHENWEG.md`.
+
+## Neue Kennung bewertung_29_01_2027 (31.12.2026, P109)
+
+Freier Cashflow vor Zinsen bei Verlust oder Steuerertrag aus den Bestandteilen (`fcff_abgeleitet_v1`). 16 Fair Values und 4 Urteile ändern sich, Noten in beide Richtungen. Begründung und Zahlen: `BEWERTUNG_RECHENWEG.md`.

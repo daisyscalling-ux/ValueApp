@@ -4375,3 +4375,41 @@ Die 0,5 % sind gesetzt, nicht kalibriert.
 | Genmab | 4.343 DKK, beobachten | 3.798 DKK, beobachten |
 
 **Verzerrung und Grenzen:** Beide Änderungen beschönigen nicht: Tritax wird bewertbar und „meiden“, Genmab sinkt um 12,6 %. Liegt ein neues Jahres-Ist zufällig auf 0,5 % beim alten, bliebe ein Weiterrücken der Quelle unbemerkt. Läuft die Regel erstmals erst nach dem 01.01.2027, fehlt für Tritax der Stand bis zum Jahresende; dann bleibt der Titel offen, bis Yahoo das Datum wieder nennt oder der neue Abschluss da ist.
+
+## Freier Cashflow bei Verlust oder Steuerertrag (fcff_abgeleitet_v1, P109, 31.12.2026, Entscheidung des Nutzers)
+
+**Befund (Eingaben vom 31.12., 14:12 UTC, 1.342 Titel):** Der freie Cashflow vor Zinsen (FCFF) fehlt bei 117 Titeln, davon 94 normale Firmen und 23 Finanz- und Immobilienwerte. Bei 77 der 94 ist die Ursache ein Verlust vor Steuern oder ein negativer Steueraufwand: ROIC rechnet operativer Cashflow + Zinsaufwand × (1 − Steuersatz) − Investitionen und liefert ohne sinnvollen Steuersatz nichts. Die Kennzahlen-Tabelle leitete den Wert schon ab (`kennzahlen_luecken_v1`), Bewertung und Note nicht. Folge: Mit weniger als drei Bewertungskennzahlen zählt die Kategorie neutral. AMD hatte so Note 78 bei EV/EBITDA 117.
+
+**Regel** (`fcffAbleitenJahr`, `src/lib/cash-conversion.ts`):
+
+| Punkt | Inhalt |
+|---|---|
+| Wann | FCFF der jüngsten ROIC-Jahreszeile fehlt, und Ergebnis vor Steuern ≤ 0 oder Steueraufwand < 0 |
+| Rechnung | operativer Cashflow + Zinsaufwand − Investitionen (Steuersatz 0) |
+| Bestätigung | Yahoo nennt für denselben Stichtag und dieselbe Währung denselben operativen Cashflow (1 %) |
+| Investitionen | ROIC; weicht der Wert um mehr als 10 % des operativen Cashflows ab oder fehlt er, Yahoo |
+| Gegenprobe | Die Formel trifft jedes prüfbare Jahr mit eigenem ROIC-Wert auf 1 %, sonst offen |
+| Zinsaufwand fehlt | nur, wenn 10 % Zins auf die Schulden höchstens 1 % des operativen Cashflows wären (Reddit, Astera Labs) |
+| Nicht für | Banken, Versicherer, übrige Finanzwerte, Immobilienwerte |
+
+Die Grenzen 10 % Zins und 1 % sind gesetzt, nicht kalibriert.
+
+**Ausnahme Rakuten (ISIN JP3967200001):** bleibt offen. Im operativen Cashflow 2025 (424.093 Mio. JPY) stecken 1.420.349 Mio. JPY neue Kundeneinlagen der Rakuten Bank. Abgeleitet ergäbe das 30 % Cashflow-Rendite und Note 59 statt 38. Beleg: [Konzernabschluss 2025, Seite 17](https://global.rakuten.com/corp/investors/assets/doc/documents/25Q4tanshin_E.pdf), Prüfsumme im Code, geprüft am 31.12.2026, neu zu prüfen bis 31.12.2027. Nach Ablauf bleibt der Wert offen, damit die Einlagen nicht ungeprüft zählen.
+
+**Wo der Wert zählt:** FCF-Rendite, faires KGV (Stabilität), Sicherheitsmarge (negativer Cashflow) und, ohne mehrjährige Cash-Conversion, DCF und Reverse DCF. Der Cashflow-Puffer im Risikoscore bleibt unverändert, er hat einen eigenen gekennzeichneten Ersatz. Kennzeichnung: Feld `fcff_abgeleitet`, Rechnung unter „Berechnung und Datenqualität“.
+
+**Probelauf (gleiche Eingaben mit und ohne Regel):** 68 Titel mit abgeleitetem Wert, davon 15 negativ; bei 4 kommen die Investitionen von Yahoo. 16 Fair Values: 7 höher, 7 tiefer, 2 neu. Note bei 37 höher, 20 tiefer, 9 gleich. Weitere 115 Titel verschieben sich in der Note um höchstens 4 Punkte, weil sie im Branchenvergleich zählt.
+
+| Titel | Fair Value | Urteil |
+|---|---|---|
+| Shiseido | offen → 2.797 JPY | Daten prüfen → meiden |
+| Soitec | offen → 67,47 € | Daten prüfen → meiden |
+| argenx | 1.093 → 1.117 € | meiden → beobachten |
+| Renesas | 3.224 JPY, gleich | meiden → beobachten |
+| Takeda | 5.560 → 6.944 JPY | meiden |
+| Bayer | 70,00 → 58,03 € | meiden |
+| Cellnex | 24,48 → 16,88 € | meiden |
+| Viatris | 15,18 → 12,10 $ | meiden |
+| Reddit | 185,29 → 170,21 $ | kauf |
+
+**Verzerrung und Grenzen:** Die Regel wirkt in beide Richtungen; negative Werte zählen genauso. Wer Verluste später verrechnet, hat einen etwas zu hohen Wert, höchstens um Zinsaufwand × Steuersatz. Ein einzelnes Jahr kann durch Umlaufvermögen verzerrt sein; der DCF nutzt es nur, wenn keine mehrjährige Cash-Conversion vorliegt (Takeda, Bayer, Cellnex). Andere Mischkonzerne mit Bankgeschäft sind nicht einzeln geprüft; nach Rakuten ist die höchste abgeleitete Rendite 16 % (Centene). Offen bleiben 26 der 94 Firmen.

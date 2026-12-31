@@ -8,7 +8,7 @@ import {altmanZ,istFinanzwert,type Row} from './scores';
 import {scoresPlus} from './scores_plus';
 import {fundInEur,type EurRate} from './currency';
 import {peerFundsFromRows} from './peer-valuation';
-import {verifiedCashConversion,cashConversionFromSupplement,fcffAbgleichVorbereiten,gewinnKnick,capexAbgleich,capexAbgleichText} from './cash-conversion';
+import {verifiedCashConversion,cashConversionFromSupplement,fcffAbgleichVorbereiten,fcffAbleitenVorbereiten,gewinnKnick,capexAbgleich,capexAbgleichText} from './cash-conversion';
 import {finanzsparte} from './finanzsparte';
 import {normalizeMarketCap,convertReportCurrency,bruttomargePruefen} from './valuation-data';
 import {epsOhneAbschlussPruefen, applyForwardEstimate,applySupplement,applyAnalystRatings,applyEarningsSurprises,ebitdaSpartePruefen,nettoschuldenZeilePruefen,schaetzungGeprueft,FORWARD_METHOD} from './fundamental-supplement';
@@ -94,7 +94,7 @@ export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=n
  if('_fundamental_supplement' in fund){
   for(const k of HISTORY_FIELDS)delete fund[k];
   const rr=fund._roic_raw;delete fund._roic_raw;
-  if(rr&&typeof rr==='object'&&rr.method===ROIC_RAW_METHOD&&typeof rr.symbol==='string'&&rr.symbol===fund._supplement_symbol){const roh=jahrestauschRoic(rr,jahrestauschBeleg(fund._fundamental_supplement));Object.assign(fund,historyFromRoicRaw(roh));fcffAbgleichVorbereiten(fund,roh,fund._fundamental_supplement?.cash_history);fund.roic_history_status=null;}
+  if(rr&&typeof rr==='object'&&rr.method===ROIC_RAW_METHOD&&typeof rr.symbol==='string'&&rr.symbol===fund._supplement_symbol){const roh=jahrestauschRoic(rr,jahrestauschBeleg(fund._fundamental_supplement));Object.assign(fund,historyFromRoicRaw(roh));fcffAbgleichVorbereiten(fund,roh,fund._fundamental_supplement?.cash_history);fcffAbleitenVorbereiten(fund,roh,fund._fundamental_supplement?.cash_history);fund.roic_history_status=null;}
   else{fcffAbgleichVorbereiten(fund,null,null);fund.roic_history_status=!rr?'ROIC-Mehrjahresblöcke fehlen':rr.method!==ROIC_RAW_METHOD?'ROIC-Mehrjahresblöcke in unbekanntem Format':'ROIC-Mehrjahresblöcke gehören zu einer anderen Notierung';}
  }
  // EBITDA unter dem operativen Ergebnis derselben ROIC-Zeile (ebitda_operativ_v1, P71); Einzelanalyse: bereits in bundleLight.

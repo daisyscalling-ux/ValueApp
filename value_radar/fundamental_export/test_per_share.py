@@ -1,5 +1,5 @@
 import unittest
-from export_fundamentals import kennzahlen_jahre, per_share_archivieren, PER_SHARE_METHOD, PER_SHARE_ARCHIVE_METHOD
+from export_fundamentals import dividende_laufend, kennzahlen_jahre, per_share_archivieren, PER_SHARE_METHOD, PER_SHARE_ARCHIVE_METHOD
 
 FR = {'income': {'2025-10-31T00:00:00.000': {'Diluted EPS': 10.21, 'Net Income': 5.0e9}, '2024-10-31T00:00:00.000': {'Diluted EPS': 4.56, 'Net Income': 2.27e9}},
       'balance': {'2025-10-31T00:00:00.000': {'Stockholders Equity': 35e9, 'Ordinary Shares Number': 4.9e8}},
@@ -20,6 +20,16 @@ class PerShare(unittest.TestCase):
         self.assertAlmostEqual(n['kurs']['dividende_je_aktie'], 0.92 + 0.99, msg='nur Dividenden im Geschäftsjahr, nicht danach')
         a = j['2024-10-31']
         self.assertEqual((a['kurs']['datum'], a['fields']['equity']), ('2024-10-30', None), 'Kurs bis zum Stichtag, fehlende Bilanz bleibt None')
+
+    def test_dividende_laufend(self):
+        self.assertEqual(kennzahlen_jahre(FR, INFO, KURSE)['laufend'], {'method': 'dividende_laufend_v1', 'nach': '2025-10-31', 'bis': '2025-11-03', 'dividende_je_aktie': 0.99, 'zahlungen': 1, 'waehrung': 'USD'})
+        k = [('2025-12-31', 27.9, 5.0), ('2026-03-16', 25.0, 0.5), ('2026-07-22', 26.0, 0.7), ('2026-11-16', 27.0, 1.0), ('2026-12-30', 27.78, 0.0), ('2027-02-01', 28.0, 0.5)]
+        voll = dividende_laufend('2025-12-31', k, 'EUR')
+        self.assertEqual((voll['dividende_je_aktie'], voll['zahlungen'], voll['bis']), (2.2, 3, '2026-12-31'), 'Stichtag und Folgejahr zählen nicht')
+        self.assertEqual(dividende_laufend('2025-12-31', k[:5], 'EUR')['bis'], '2026-12-30')
+        self.assertEqual(dividende_laufend('2025-12-31', [('2026-12-30', 27.0, 0.0)], 'EUR')['zahlungen'], 0, 'keine Ausschüttung ist belegt, nicht offen')
+        for a in ((None, k, 'EUR'), ('2025-12-31', [], 'EUR'), ('2025-12-31', k, None), ('2027-02-01', k, 'EUR')):
+            self.assertIsNone(dividende_laufend(*a))
 
     def test_kein_kurs_nahe_stichtag(self):
         b = kennzahlen_jahre(FR, INFO, [('2025-09-01', 280.0, 0.0)])

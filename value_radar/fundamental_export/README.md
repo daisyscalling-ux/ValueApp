@@ -115,6 +115,9 @@ Livetest 17.11.2026: AAPL 4 Quartale, jüngstes 2026-09-30 mit +5,80 %; Toyota (
   - aus den Yahoo-Jahresabschlüssen: `Diluted EPS`, `Net Income`, `Stockholders Equity`, `Ordinary Shares Number` (sonst `Share Issued`), `Cash Dividends Paid`;
   - aus der unbereinigten Kurshistorie (`history(period='6y', auto_adjust=False)`): Schlusskurs am letzten Handelstag bis zum Stichtag (höchstens 7 Tage davor, sonst `None`) und Summe der Dividenden je Aktie im Geschäftsjahr. Ohne Kurshistorie bleibt die Dividende `None`, nicht 0.
 - **Rechnen:** KGV, KBV, Graham-Zahl, Rendite und Wachstum rechnet und prüft die App (`kennzahlen-je-aktie.ts`).
+- **Laufendes Geschäftsjahr** (`per_share.laufend`, `dividende_laufend_v1`, seit 31.12.2026, P119): Summe und Zahl der Ausschüttungen je Aktie nach dem letzten
+  Stichtag, höchstens 365 Tage, aus derselben Kurshistorie (kein zusätzlicher Abruf). Nur gezahlte Beträge (Ex-Tag), keine Prognose. Null heißt: keine Ausschüttung.
+  Ohne Kurshistorie oder Währung bleibt der Block leer. Nur Anzeige in der App (`scoreContribution` 0). Anlass: Jumbo S.A., 2026 schon 2,20 € gezahlt.
 - **Tests:** `test_per_share.py` (im Workflow `fundamentals-daily`).
 - **Live-Probe ADI:** GJ 2022–2025 vollständig, z. B. GJ 2025: EPS 4,56 $, Dividende 3,89 $, Kurs zum Stichtag 234,13 $.
 

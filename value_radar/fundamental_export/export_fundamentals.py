@@ -224,6 +224,15 @@ def yahoo_cash_history(frames,info,years=5):
 # Handelstag bis zum Stichtag und die Dividenden je Aktie im Geschäftsjahr (Kurswährung). Keine Rechnung hier: KGV, KBV,
 # Graham-Zahl, Rendite und Wachstum rechnet und prüft die App (kennzahlen-je-aktie.ts). Fehlende Felder bleiben None.
 PER_SHARE_METHOD='yahoo_annual_per_share_v1'
+# Dividenden seit dem letzten Abschluss (dividende_laufend_v1, seit 31.12.2026, P119, Wunsch des Nutzers): Summe der Ausschüttungen
+# je Aktie nach dem letzten Stichtag, höchstens ein Jahr. Nur tatsächlich gezahlte Beträge laut Kurshistorie (Ex-Tag), keine Prognose.
+DIVIDENDE_LAUFEND_METHOD='dividende_laufend_v1'
+def dividende_laufend(ende,kurse,waehrung):
+ if not ende or not kurse or not waehrung:return None
+ grenze=(dt.date.fromisoformat(ende)+dt.timedelta(days=365)).isoformat();bis=min(kurse[-1][0],grenze)
+ if bis<=ende:return None
+ z=[k[2] for k in kurse if ende<k[0]<=bis and number(k[2]) is not None and k[2]>0]
+ return {'method':DIVIDENDE_LAUFEND_METHOD,'nach':ende,'bis':bis,'dividende_je_aktie':round(sum(z),6),'zahlungen':len(z),'waehrung':waehrung}
 def kennzahlen_jahre(frames,info,kurse,years=4):
  """kurse: Liste (datum 'YYYY-MM-DD', schluss, dividende) aufsteigend, unbereinigt, Kurswährung."""
  inc,bal,cf=frames.get('income',{}),frames.get('balance',{}),frames.get('cashflow',{});out=[]
@@ -240,7 +249,8 @@ def kennzahlen_jahre(frames,info,kurse,years=4):
    'fields':{'eps_diluted':number(i.get('Diluted EPS')),'net_income':number(i.get('Net Income')),'equity':number(b.get('Stockholders Equity')),
     'shares':number(b.get('Ordinary Shares Number')) or number(b.get('Share Issued')),'dividends_paid':abs(paid) if paid is not None else None},
    'kurs':{'datum':preis[0] if preis else None,'schluss':number(preis[1]) if preis else None,'dividende_je_aktie':round(sum(div),6) if kurse else None,'waehrung':info.get('currency')}})
- return {'method':PER_SHARE_METHOD,'source':'Yahoo annual statements und Kurshistorie','source_url':'https://finance.yahoo.com/quote/'+str(info.get('symbol'))+'/financials/','jahre':sorted(out,key=lambda x:x['end'])}
+ return {'method':PER_SHARE_METHOD,'source':'Yahoo annual statements und Kurshistorie','source_url':'https://finance.yahoo.com/quote/'+str(info.get('symbol'))+'/financials/','jahre':sorted(out,key=lambda x:x['end']),
+  'laufend':dividende_laufend(max((x['end'] for x in out),default=None),kurse,info.get('currency'))}
 # Archiv der Kennzahlen je Aktie (seit 26.11.2026, Entscheidung des Nutzers): Yahoo liefert nur die letzten vier
 # Geschäftsjahre; mit jedem neuen Jahr fiele das älteste weg. Jahre aus der bisherigen Datei, die Yahoo nicht mehr liefert,
 # bleiben erhalten und tragen herkunft 'archiv' mit dem Datum der letzten Lieferung. Es wird nie gelöscht. Liefert Yahoo

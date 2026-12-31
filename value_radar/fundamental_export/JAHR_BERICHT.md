@@ -14,6 +14,8 @@ Stand 30.12.2026. Bisher ein Eintrag: SanDisk, Geschäftsjahr 2022.
 
 **Beleg:** `sec_beleg.py` ruft das Dokument über den Workflow `sec-beleg` ab (`SEC_USER_AGENT`), bildet die Prüfsumme und sucht jede Zeile mit den Werten für 2024, 2023 und 2022.
 
+**Prüfsumme (`sha256_basis: ohne_server_skript_v1`, 31.12.2026):** Der SEC-Server hängt an jedes HTML-Dokument vor `</body></html>` ein leeres Skript mit wechselnder Adresse an. Am 30.12. hatte der S-1 deshalb 4.560.678 Bytes, am 31.12. 4.560.674, bei gleichen Zahlen. Eigener Fehler: Die Prüfsumme galt der rohen Antwort und passte schon am nächsten Tag nicht mehr. Jetzt wird genau dieses Skript vorher entfernt; jede andere Abweichung meldet der Workflow weiter. Neu gesetzt für SanDisk und Genmab. Grenze: Das Dokument vom 30.12. liegt nicht vor. Dass damals nur das Skript anders war, folgt aus den gleichen Tabellenzeilen und dem Größenunterschied von 4 Bytes, nicht aus einem direkten Vergleich.
+
 **Regel:**
 
 | Prüfung | Wo |

@@ -18,6 +18,11 @@ LISTE = pathlib.Path(__file__).with_name('jahr_bericht.json')
 EPS_LISTE = pathlib.Path(__file__).with_name('eps_bericht.json')   # nur Einträge mit SEC-Dokument und Belegzeilen (P115)
 URL = re.compile(r'https://www\.sec\.gov/Archives/edgar/data/\d+/\d{18}/[\w.-]+\.html?')
 MAX_BYTES = 40_000_000
+# Der SEC-Server hängt vor </body></html> ein leeres Skript mit wechselnder Adresse an (gemessen 31.12.2026: gleiches Skript in zwei
+# Berichten, am Vortag 4 Bytes länger). Es gehört nicht zum Bericht und änderte die Prüfsumme. Entfernt wird nur genau diese Form am
+# Dokumentende: eigene Adresse des Servers, ohne Inhalt. Alles andere bleibt Teil der Prüfsumme.
+SERVER_SKRIPT = re.compile(rb'<script type="text/javascript"\s+src="/[\w/-]+"></script>(?=</body></html>\s*\Z)')
+SHA_BASIS = 'ohne_server_skript_v1'
 ZAHL = re.compile(r'\(?\d{1,3}(?:,\d{3})+\)?|\(?\d+(?:\.\d+)?\)?|[—–]')
 
 
@@ -31,6 +36,11 @@ def abrufen(url, agent, oeffnen=urllib.request.urlopen):
     if len(roh) > MAX_BYTES:
         raise ValueError('Dokument zu groß')
     return roh
+
+
+def pruefsumme(roh):
+    """SHA-256 des Dokuments ohne das angehängte Skript des SEC-Servers (sha256_basis ohne_server_skript_v1)."""
+    return hashlib.sha256(SERVER_SKRIPT.sub(b'', roh)).hexdigest()
 
 
 def zeilen(roh):
@@ -80,12 +90,12 @@ def main(agent):
     ok = True
     for e in eintraege():
         roh = abrufen(e['source_url'], agent)
-        sha = hashlib.sha256(roh).hexdigest()
+        sha = pruefsumme(roh)
         alle = zeilen(roh)
         print(f"{e['listing_symbol']} {e['geschaeftsjahr_ende']}: {len(roh)} Bytes, {len(alle)} Tabellenzeilen, sha256 {sha}")
-        if e.get('sha256') != sha:
+        if e.get('sha256') != sha or e.get('sha256_basis') != SHA_BASIS:
             ok = False
-            print('  Prüfsumme weicht ab, hinterlegt:', e.get('sha256'))
+            print('  Prüfsumme weicht ab, hinterlegt:', e.get('sha256'), e.get('sha256_basis') or 'ohne Basis')
         for b in e['belegzeilen']:
             t, g = suchen(alle, b['label'], b['werte'])
             ok &= bool(t)

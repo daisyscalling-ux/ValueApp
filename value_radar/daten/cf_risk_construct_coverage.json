@@ -2,7 +2,7 @@
  "schema": 1,
  "method": "offline-input-availability-v2",
  "constructVersion": "0.22",
- "generatedAt": "2026-12-31T15:34:09.916155+00:00",
+ "generatedAt": "2026-12-31T18:41:46.526002+00:00",
  "listings": 1342,
  "overallAverageWeight": {
   "filled": 81.6,
@@ -97,19 +97,19 @@
     },
     "Bewertungsrisiko": {
      "weight": 15,
-     "filled": 9.86,
-     "missing": 0.14,
+     "filled": 9.87,
+     "missing": 0.13,
      "app_only": 5.0,
      "by_design": 0.0,
-     "filledShareOfMeasurable": 0.986
+     "filledShareOfMeasurable": 0.987
     },
     "Wettbewerbsanfälligkeit": {
      "weight": 15,
-     "filled": 4.93,
-     "missing": 0.07,
+     "filled": 4.94,
+     "missing": 0.06,
      "app_only": 10.0,
      "by_design": 0.0,
-     "filledShareOfMeasurable": 0.987
+     "filledShareOfMeasurable": 0.988
     }
    }
   },
@@ -247,13 +247,12 @@
    "block": "Bewertungsrisiko",
    "metric": "Erwartungslücke Reverse DCF",
    "weight": 10,
-   "missingListings": 16,
-   "filledListings": 1110,
-   "weightedGap": 160,
+   "missingListings": 15,
+   "filledListings": 1111,
+   "weightedGap": 150,
    "reasons": {
     "Kein positiver Cashflow und kein positives EV/EBITDA": 11,
-    "Währungskonflikt: ADR oder unklare Aktienbasis": 4,
-    "Kein positiver Cashflow und weniger als drei Peers mit EV/EBITDA": 1
+    "Währungskonflikt: ADR oder unklare Aktienbasis": 4
    }
   },
   {
@@ -352,11 +351,11 @@
    "block": "Wettbewerbsanfälligkeit",
    "metric": "EBITDA-Marge gegenüber Peers",
    "weight": 5,
-   "missingListings": 15,
-   "filledListings": 1111,
-   "weightedGap": 75,
+   "missingListings": 14,
+   "filledListings": 1112,
+   "weightedGap": 70,
    "reasons": {
-    "Eigene EBITDA-Marge oder mindestens drei Peers mit Marge fehlen": 15
+    "Eigene EBITDA-Marge oder mindestens drei Peers mit Marge fehlen": 14
    }
   },
   {
@@ -393,18 +392,6 @@
    "weightedGap": 20,
    "reasons": {
     "Währungskonflikt: Stammaktie, Aktienbasis noch nicht in der Abschlussdatei": 2
-   }
-  },
-  {
-   "profile": "corporate",
-   "block": "Umfeldstress",
-   "metric": "Peer-Stress",
-   "weight": 5,
-   "missingListings": 3,
-   "filledListings": 1123,
-   "weightedGap": 15,
-   "reasons": {
-    "Keine Peers ausgewählt (keine Geschäftsfamilie oder Unterbranche)": 3
    }
   },
   {
@@ -453,6 +440,18 @@
    "weightedGap": 10,
    "reasons": {
     "Weniger als drei Peers ausgewählt": 2
+   }
+  },
+  {
+   "profile": "corporate",
+   "block": "Umfeldstress",
+   "metric": "Peer-Stress",
+   "weight": 5,
+   "missingListings": 2,
+   "filledListings": 1124,
+   "weightedGap": 10,
+   "reasons": {
+    "Keine Peers ausgewählt (keine Geschäftsfamilie oder Unterbranche)": 2
    }
   },
   {

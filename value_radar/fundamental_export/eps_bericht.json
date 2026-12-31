@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "method": "eps_geschaeftsbericht_v1",
-  "regel": "Verwässertes Ergebnis je Aktie, das den Aktionären des Mutterunternehmens zuzurechnen ist, aus der Konzern-Gewinn- und Verlustrechnung des Geschäftsberichts. Nur mit Quell-URL, SHA-256 der PDF-Datei und PDF-Seite. Eingesetzt nur, wenn der Anbieter kein EPS liefert, ISIN und Währung gleich sind und der Aktionärsanteil am Jahresergebnis höchstens 2 % vom Jahresgewinn der Ergänzungsdatei abweicht. Prüfung jährlich erneuern.",
+  "regel": "Verwässertes Ergebnis je Aktie, das den Aktionären des Mutterunternehmens zuzurechnen ist, aus der Konzern-Gewinn- und Verlustrechnung des Geschäftsberichts. Nur mit Quell-URL, SHA-256 der PDF-Datei und PDF-Seite. Eingesetzt nur, wenn der Anbieter kein EPS liefert, ISIN und Währung gleich sind und der Aktionärsanteil am Jahresergebnis höchstens 2 % vom Jahresgewinn der Ergänzungsdatei abweicht. Fehlt dort der Jahresgewinn, muss der belegte Umsatz (umsatz) auf 0,5 % gleich sein. Prüfung jährlich erneuern.",
   "eintraege": [
     {
       "method": "eps_geschaeftsbericht_v1",
@@ -74,6 +74,57 @@
       "beleg": "Konzern-Gewinn- und Verlustrechnung 2022: Anteile der Aktionäre der OHB SE am Jahresergebnis TEUR 32.242; Durchschnittliche Anzahl der Aktien 17.360.907; unverwässertes und verwässertes Ergebnis je Aktie, das den Eigentümern des Mutterunternehmens zuzurechnen ist, EUR 1,86 (aus fortzuführenden Geschäftsbereichen 1,97)",
       "reviewed_on": "2026-12-21",
       "review_expires": "2027-12-21"
+    },
+    {
+      "method": "eps_geschaeftsbericht_v1",
+      "listing_symbol": "CPH:GMAB",
+      "isin": "DK0010272202",
+      "name": "Genmab A/S",
+      "geschaeftsjahr_ende": "2025-12-31",
+      "waehrung": "USD",
+      "eps_verwaessert": 15.37,
+      "eps_unverwaessert": 15.5,
+      "gewinn_aktionaere": 963000000.0,
+      "umsatz": 3720000000.0,
+      "aktien_verwaessert": 62691630,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1434265/000143426526000014/gmab-20251231.htm",
+      "sha256": "426bd58efe95b9f6e88bb463d7951e73d4408c3f3363c1169329d9e224bd7ac1",
+      "seite": "Form 20-F 2025, Consolidated Statements of Comprehensive Income und Anhang Net Profit per Share",
+      "beleg": "Form 20-F 2025 (SEC): Revenue USD 3,720 Mio.; Net profit USD 963 Mio.; Basic net profit per share USD 15.50; Diluted net profit per share USD 15.37; Weighted average number of shares, diluted 62,691,630",
+      "belegzeilen": [
+        {
+          "label": "Revenue",
+          "werte": [
+            3720
+          ]
+        },
+        {
+          "label": "Net profit",
+          "werte": [
+            963
+          ]
+        },
+        {
+          "label": "Basic net profit per share",
+          "werte": [
+            15.5
+          ]
+        },
+        {
+          "label": "Diluted net profit per share",
+          "werte": [
+            15.37
+          ]
+        },
+        {
+          "label": "Weighted average number of shares, diluted",
+          "werte": [
+            62691630
+          ]
+        }
+      ],
+      "reviewed_on": "2026-12-31",
+      "review_expires": "2027-12-31"
     }
   ]
 }

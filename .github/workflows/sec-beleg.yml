@@ -5,7 +5,7 @@ on:
   workflow_dispatch: {}
   push:
     branches: ['claude/**']
-    paths: ['value_radar/fundamental_export/jahr_bericht.json', 'value_radar/fundamental_export/sec_beleg.py']
+    paths: ['value_radar/fundamental_export/jahr_bericht.json', 'value_radar/fundamental_export/eps_bericht.json', 'value_radar/fundamental_export/sec_beleg.py']
 permissions:
   contents: read
 jobs:

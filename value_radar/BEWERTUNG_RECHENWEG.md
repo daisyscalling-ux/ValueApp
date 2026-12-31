@@ -4350,4 +4350,28 @@ Infineon (54,36 → 50,83 €) ist kein Ausfall: ROIC liefert das am 30.09. been
 - `roic._get`: Bei Netzfehler, 408, 429 und 5xx zwei weitere Versuche nach 3 und 8 s, höchstens 40 je Lauf. Gescheiterte Abrufe stehen nach Grund gezählt im Protokoll.
 - `export_cf.py`: Fehlt einer neuen Zeile ISIN oder Notierung, obwohl der letzte Stand beide belegt, bleibt dieser datierte Stand stehen (`export_status: retained`, höchstens 14 Tage). Die Titel stehen in `identity_lost`.
 
-**Verzerrung und Grenzen:** Der behaltene Stand kann über oder unter dem neuen Wert liegen; bevorzugt wird keine Richtung. Die App übernimmt Stände nur bis 36 Stunden. Fehlt nur ein einzelner ROIC-Block (3 Titel in 19 Läufen: 9843.T, DLTR, 2432.T), helfen nur die weiteren Versuche. Warum ROIC am 31.12. nichts lieferte, steht nicht im Protokoll. Genmab und das Geschäftsjahresende sind Methodenfragen und noch nicht geändert.
+**Verzerrung und Grenzen:** Der behaltene Stand kann über oder unter dem neuen Wert liegen; bevorzugt wird keine Richtung. Die App übernimmt Stände nur bis 36 Stunden. Fehlt nur ein einzelner ROIC-Block (3 Titel in 19 Läufen: 9843.T, DLTR, 2432.T), helfen nur die weiteren Versuche. Warum ROIC am 31.12. nichts lieferte, steht nicht im Protokoll. Genmab und das Geschäftsjahresende: siehe Teil 2.
+
+### Teil 2: Geschäftsjahresende und Genmab (31.12.2026, Entscheidung des Nutzers)
+
+**Geschäftsjahresende aus dem Abschluss (`geschaeftsjahr_abschluss_v1`, `geschaeftsjahr_ersatz.py`):**
+
+| Regel | Inhalt |
+|---|---|
+| Wann | Yahoo nennt weder das letzte noch das nächste Geschäftsjahresende. Ein einzelnes oder widersprüchliches Datum bleibt offen. |
+| Grundlage | Jahresabschluss aus demselben Abruf oder in ihm bestätigt. Laufendes Jahr = Stichtag + 1 Jahr, nächstes = + 2 Jahre. |
+| Nach dem Jahresende | Yahoo könnte schon weitergerückt sein. Nur mit Nachweis: Vorjahres-Ist der Schätzung auf 0,5 % gleich dem Abschluss, einem Stand bis zum Jahresende oder einem Stand, in dem Yahoo dieses Jahresende selbst nannte. |
+| Kennzeichnung | `geschaeftsjahr_ersatz` im Block, Hinweis unter „Berechnung und Datenqualität“. `latest_fiscal_end` bleibt leer. Die App prüft alles erneut. |
+
+Die 0,5 % sind gesetzt, nicht kalibriert.
+
+**Genmab (`eps_geschaeftsbericht_v1` erweitert):** Fehlt der Jahresgewinn in der Datei, gilt ein Eintrag nur, wenn der belegte Umsatz auf 0,5 % gleich ist und Gewinn ÷ verwässerte Aktien auf 1 % zum EPS passt. Eingetragen aus dem Form 20-F 2025: Umsatz 3.720 Mio. $, Gewinn 963 Mio. $, verwässertes EPS 15,37 $, 62.691.630 Aktien. Die Bestätigung des gehaltenen Abschlusses (`yahoo_abschluss_bestaetigt_v1`) vergleicht diesen Gewinn mit Yahoo, wenn Yahoo einen nennt, sonst Eigenkapital und Bilanzsumme. So bleibt sie an beiden Arten von Tagen bestehen.
+
+**Probelauf (1.342 Titel, Eingaben vom 31.12., 14:12 UTC):** 3 Titel mit Ersatzdatum (Tritax, Michelin, Archion), 1 mit Gewinn aus dem Bericht. 2 Fair Values ändern sich:
+
+| Titel | vorher | nachher |
+|---|---|---|
+| Tritax Big Box | offen, Daten prüfen | 1,92 £, meiden |
+| Genmab | 4.343 DKK, beobachten | 3.798 DKK, beobachten |
+
+**Verzerrung und Grenzen:** Beide Änderungen beschönigen nicht: Tritax wird bewertbar und „meiden“, Genmab sinkt um 12,6 %. Liegt ein neues Jahres-Ist zufällig auf 0,5 % beim alten, bliebe ein Weiterrücken der Quelle unbemerkt. Läuft die Regel erstmals erst nach dem 01.01.2027, fehlt für Tritax der Stand bis zum Jahresende; dann bleibt der Titel offen, bis Yahoo das Datum wieder nennt oder der neue Abschluss da ist.

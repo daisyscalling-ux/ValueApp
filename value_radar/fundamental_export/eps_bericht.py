@@ -12,7 +12,11 @@ Regeln (Liste eps_bericht.json, je Geschäftsjahr ein Eintrag):
   offen, mit Grund.
 - Kein Einsatz nach einem Aktiensplit seit dem Stichtag (Kurs und Aktienzahl stünden auf anderer Basis).
 - Aktienzahl: Der Bericht nennt den Durchschnitt; sie wird nur als verwässerte Zahl übernommen, wenn verwässertes und
-  unverwässertes EPS gleich sind (keine Verwässerung) und die Datei keine eigene Aktienzahl hat.
+  unverwässertes EPS gleich sind (keine Verwässerung) und die Datei keine eigene Aktienzahl hat. Nennt der Bericht die
+  verwässerte Zahl selbst (aktien_verwaessert), gilt diese.
+- Gewinn (seit 31.12.2026, P115, Entscheidung des Nutzers für Genmab): Fehlt der Jahresgewinn in der Datei, gibt es keinen
+  Gewinnabgleich. Dann gilt der Eintrag nur, wenn er den Umsatz belegt (umsatz) und dieser höchstens UMSATZ_TOLERANZ vom Umsatz
+  der Datei abweicht und Gewinn ÷ verwässerte Aktien zum EPS passt. Eingesetzt werden Gewinn, EPS und Aktienzahl, gekennzeichnet.
 """
 import datetime as dt
 import json
@@ -23,6 +27,8 @@ METHODE = 'eps_geschaeftsbericht_v1'
 LISTE = pathlib.Path(__file__).with_name('eps_bericht.json')
 GEWINN_TOLERANZ = 0.02
 STICHTAG_TOLERANZ_TAGE = 15
+UMSATZ_TOLERANZ = 0.005
+EPS_TOLERANZ = 0.01
 PFLICHT = ('listing_symbol', 'isin', 'waehrung', 'source_url', 'sha256', 'seite', 'beleg')
 
 
@@ -56,7 +62,19 @@ def eintrag_gueltig(e, heute):
     return bool(gj and rv and ab and rv <= heute <= ab and len(e['sha256']) == 64 and e['source_url'].startswith('https://'))
 
 
-def _passend(e, ende, waehrung, gewinn):
+def _ueber_umsatz(e, umsatz):
+    """None, wenn der Eintrag ohne Gewinnabgleich gilt (Umsatz gleich, EPS × Aktien = Gewinn), sonst der Grund."""
+    u, sh = e.get('umsatz'), e.get('aktien_verwaessert')
+    if not (_zahl(u) and u > 0 and _zahl(sh) and sh > 0):
+        return 'Jahresgewinn der Datei fehlt'
+    if not (_zahl(umsatz) and umsatz > 0) or abs(u - umsatz) / max(u, umsatz) > UMSATZ_TOLERANZ:
+        return 'Jahresgewinn der Datei fehlt und Umsatz abweichend oder unbekannt'
+    if abs(e['gewinn_aktionaere'] / sh - e['eps_verwaessert']) > EPS_TOLERANZ * max(abs(e['eps_verwaessert']), 1e-9):
+        return 'Gewinn, Aktienzahl und EPS des Eintrags passen nicht zusammen'
+    return None
+
+
+def _passend(e, ende, waehrung, gewinn, umsatz=None):
     """None, wenn der Eintrag zu diesem Jahr passt, sonst der Grund."""
     gj = _datum(e['geschaeftsjahr_ende'])
     if not ende or abs((ende - gj).days) > STICHTAG_TOLERANZ_TAGE:
@@ -64,7 +82,7 @@ def _passend(e, ende, waehrung, gewinn):
     if e['waehrung'] != waehrung:
         return f'Währung abweichend ({e["waehrung"]} gegen {waehrung})'
     if not _zahl(gewinn):
-        return 'Jahresgewinn der Datei fehlt'
+        return _ueber_umsatz(e, umsatz)
     g = e['gewinn_aktionaere']
     nenner = max(abs(gewinn), abs(g))
     if nenner and abs(g - gewinn) / nenner > GEWINN_TOLERANZ:
@@ -109,7 +127,7 @@ def einsetzen(data, isin, liste=None, heute=None):
         f, ende = a['fields'], _datum(a.get('end'))
         treffer, gruende = None, []
         for e in gueltig:
-            g = _passend(e, ende, a.get('currency'), f.get('net_income'))
+            g = _passend(e, ende, a.get('currency'), f.get('net_income'), f.get('revenue'))
             if g is None:
                 treffer = e
                 break
@@ -121,13 +139,19 @@ def einsetzen(data, isin, liste=None, heute=None):
             q = _quelle(treffer)
             f['eps_trailing'] = float(treffer['eps_verwaessert'])
             a.setdefault('field_sources', {})['eps_trailing'] = {**q, 'end': a.get('end')}
+            if not _zahl(f.get('net_income')):
+                f['net_income'] = float(treffer['gewinn_aktionaere'])
+                a['field_sources']['net_income'] = {**q, 'end': a.get('end'), 'ersetzter_wert': None, 'umsatz': float(treffer['umsatz'])}
             sh = treffer.get('aktien_durchschnitt')
+            if not _zahl(f.get('weighted_shares')) and _zahl(treffer.get('aktien_verwaessert')) and treffer['aktien_verwaessert'] > 0:
+                f['weighted_shares'] = float(treffer['aktien_verwaessert'])
+                a['field_sources']['weighted_shares'] = {**q, 'end': a.get('end'), 'hinweis': 'Verwässerte durchschnittliche Aktienzahl laut Bericht'}
             if (not _zahl(f.get('weighted_shares')) and _zahl(sh) and sh > 0
                     and treffer.get('eps_unverwaessert') == treffer['eps_verwaessert']):
                 f['weighted_shares'] = float(sh)
                 a['field_sources']['weighted_shares'] = {**q, 'end': a.get('end'),
                                                          'hinweis': 'Durchschnittliche Aktienzahl laut Bericht; verwässert = unverwässert (gleiches EPS)'}
-            a['missing_fields'] = [k for k in (a.get('missing_fields') or []) if k not in ('eps_trailing', 'weighted_shares') or f.get(k) is None]
+            a['missing_fields'] = [k for k in (a.get('missing_fields') or []) if k not in ('eps_trailing', 'weighted_shares', 'net_income') or f.get(k) is None]
             d = data.get('annual_diagnostics')
             if isinstance(d, dict) and isinstance(d.get('missing_fields'), list):
                 d['missing_fields'] = [k for k in d['missing_fields'] if k != 'eps_trailing']
@@ -136,15 +160,21 @@ def einsetzen(data, isin, liste=None, heute=None):
         elif gruende:
             _hinweis(data, 'EPS aus dem Geschäftsbericht verworfen: ' + '; '.join(gruende))
 
+    # Jahre je Aktie nennen keinen Umsatz: Für dasselbe Geschäftsjahr gilt der Umsatz des Jahresabschlusses.
+    au, ae = ((a.get('fields') or {}).get('revenue'), str(a.get('end'))[:10]) if isinstance(a, dict) else (None, None)
     ps = data.get('per_share')
     for j in (ps or {}).get('jahre') or [] if isinstance(ps, dict) else []:
         fl = j.get('fields') if isinstance(j, dict) else None
         if not isinstance(fl, dict) or _zahl(fl.get('eps_diluted')):
             continue
         ende = _datum(j.get('end'))
-        e = next((e for e in gueltig if _passend(e, ende, j.get('currency'), fl.get('net_income')) is None), None)
+        e = next((e for e in gueltig if _passend(e, ende, j.get('currency'), fl.get('net_income'),
+                                                  au if str(j.get('end'))[:10] == ae else None) is None), None)
         if not e or _split_seit(splits, j.get('end')):
             continue
         fl['eps_diluted'] = float(e['eps_verwaessert'])
         j.setdefault('feld_quellen', {})['eps_diluted'] = _quelle(e)
+        if not _zahl(fl.get('net_income')):
+            fl['net_income'] = float(e['gewinn_aktionaere'])
+            j['feld_quellen']['net_income'] = _quelle(e)
     return data

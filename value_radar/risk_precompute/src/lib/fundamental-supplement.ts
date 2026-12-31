@@ -72,6 +72,9 @@ export function pruefeBestaetigung(s:Row,a:Row,now:number):string|null{
  // Seit 26.12.2026 (P79): Der zweite Anbietername des Cashflows ist eine gemeldete Zeile und zählt. Fehlt ein Hauptwert auf beiden
  // Seiten, müssen an seiner Stelle Eigenkapital und Bilanzsumme übereinstimmen; mindestens ein Hauptwert ist Pflicht.
  const fs=a.field_sources??{},eq=fs.net_income,belegt=eq?.derivation===GEWINN_EDINET_METHODE&&!pruefeGewinnErsatz(a).verworfen,edinet=belegt&&finite(eq.ersetzter_wert);
+ // Seit 31.12.2026 (P115): Stammt der Gewinn aus dem geprüften Geschäftsbericht, wird er mit dem heutigen Anbieterwert verglichen, wenn es
+ // einen gibt; sonst zählt er als fehlend und Eigenkapital und Bilanzsumme müssen übereinstimmen.
+ const bericht=eq?.derivation===EPS_BERICHT_METHODE&&!pruefeGewinnErsatz(a,now).verworfen;
  const verglichen:string[]=[],passt=(k:string,g:unknown)=>{
   const v=b.verglichen?.[k],h=v?.heute;
   if(!finite(g)||!finite(h)||v.gehalten!==g||g===0||h===0||(g>0)!==(h>0)||Math.abs(g-h)>BESTAETIGT_TOLERANZ*Math.max(Math.abs(g),Math.abs(h)))return false;
@@ -82,6 +85,7 @@ export function pruefeBestaetigung(s:Row,a:Row,now:number):string|null{
   const q=fs[k],gewinn=k==='net_income';let g=a.fields?.[k];
   if(q){
    if(gewinn&&belegt)g=eq.ersetzter_wert;
+   else if(gewinn&&bericht)g=b.verglichen?.net_income?g:undefined;
    else if(gewinn||q.derivation!=='reported_alternative_label'||q.provider_field!==CASHFLOW_ERSATZNAME||q.end!==a.end)return null;
   }
   if(finite(g)){if(!passt(k,g))return null;continue;}
@@ -260,8 +264,18 @@ export function pruefeEps(a:Row):{verworfen:boolean;hinweis:string|null}{
  * Stichtag, JPY, Bericht (docID), Prüfsumme, Quelle und dass Gewinn ÷ Aktienzahl zum EPS passt (±5 %). Sonst bleibt der Gewinn offen.
  */
 export const GEWINN_EDINET_METHODE='gewinn_edinet_v1',GEWINN_JE_AKTIE_TOLERANZ=0.05;
-export function pruefeGewinnErsatz(a:Row):{verworfen:boolean;hinweis:string|null}{
+/** Gewinn aus dem Geschäftsbericht (seit 31.12.2026, P115, zuerst Genmab): nur wenn der Anbieter keinen nannte. Geprüft: gültiger Beleg
+ *  (epsBerichtGueltig), belegter Umsatz auf GEWINN_BERICHT_UMSATZ gleich dem Umsatz des Abschlusses, Gewinn ÷ Aktien passt zum EPS. */
+export const GEWINN_BERICHT_UMSATZ=0.005;
+export function pruefeGewinnErsatz(a:Row,now=Date.now()):{verworfen:boolean;hinweis:string|null}{
  const q=a?.field_sources?.net_income,f=a?.fields??{};
+ if(q?.derivation===EPS_BERICHT_METHODE){
+  const ni=f.net_income,eps=f.eps_trailing,sh=f.weighted_shares,u=f.revenue;
+  const ok=epsBerichtGueltig(q,a.end,now)&&q.end===a.end&&q.ersetzter_wert===null&&finite(ni)&&finite(q.umsatz)&&q.umsatz>0&&finite(u)&&u>0
+   &&Math.abs(q.umsatz-u)<=GEWINN_BERICHT_UMSATZ*Math.max(q.umsatz,u)&&(!(finite(eps)&&finite(sh)&&sh>0)||Math.abs(ni/sh-eps)<=Math.max(Math.abs(eps),1e-9)*GEWINN_JE_AKTIE_TOLERANZ);
+  if(!ok)return {verworfen:true,hinweis:'Jahresgewinn offen: Wert aus dem Geschäftsbericht nicht belegt (Stichtag, Umsatz, Gewinn je Aktie oder Prüfung)'};
+  return {verworfen:false,hinweis:`Jahresgewinn ${(ni/1e6).toLocaleString('de-DE',{maximumFractionDigits:1})} Mio. ${a.currency} aus dem Geschäftsbericht (${q.seite}), geprüft am ${q.reviewed_on}: Der Anbieter liefert ihn nicht zuverlässig`};
+ }
  if(!q||q.derivation!==GEWINN_EDINET_METHODE)return {verworfen:false,hinweis:null};
  const ni=f.net_income,eps=f.eps_trailing,sh=f.weighted_shares;
  const passt=!(finite(eps)&&finite(sh)&&sh>0)||Math.abs(ni/sh-eps)<=Math.max(Math.abs(eps),1e-9)*GEWINN_JE_AKTIE_TOLERANZ;
@@ -583,7 +597,7 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
  const ersatz=pruefeUmsatzErsatz(a,{symbol:s.symbol,isin:f.isin});
  const schulden=pruefeSchuldenErsatz(a,now,f.isin);
  if(schulden.verworfen)delete fields.total_debt;
- const gewinn=pruefeGewinnErsatz(a);
+ const gewinn=pruefeGewinnErsatz(a,now);
  if(gewinn.verworfen)delete fields.net_income;
  // Eigenkapital und EPS aus der Jahresreihe (P103): ungültig → offen mit Grund.
  const reihe=(['equity','eps_trailing'] as const).map(k=>{const p=pruefeJahresreihe(a,k,{symbol:s.symbol,isin:f.isin},now);if(p.verworfen)delete fields[k];return p;});
@@ -950,14 +964,40 @@ const zahl=(x:number,d=2)=>x.toLocaleString('de-DE',{maximumFractionDigits:d,min
 const ableitung=(qb:QuartalsBasis)=>({...(qb.abgeleitet.length?{eps_abgeleitet:{method:QUARTAL_EPS_METHOD,quartale:qb.abgeleitet}}:{}),...(qb.roicQuelle?{eps_roic:qb.roicQuelle}:{})});
 const ableitungText=(qb:QuartalsBasis)=>(qb.abgeleitet.length?`. Berichtetes EPS für ${qb.abgeleitet.join(', ')} abgeleitet (Quartalsgewinn ÷ verwässerte Aktienzahl des letzten Jahresabschlusses, ${QUARTAL_EPS_METHOD}), weil die Quelle es nicht liefert`:'')
  +(qb.roicQuelle?`. Berichtetes EPS für ${qb.roic.join(', ')} von ROIC (${ROIC_QUARTAL_METHOD}, Stand ${String(qb.roicQuelle.as_of).slice(0,10)}), weil Yahoo es nicht liefert; Gegenprobe an ${qb.roicQuelle.gegenprobe} übrigen Quartalen höchstens ${Math.round(ROIC_QUARTAL_GEGENPROBE*100)} % Abweichung`:'');
+/** Geschäftsjahresende der Schätzung aus dem Abschluss (geschaeftsjahr_abschluss_v1, seit 31.12.2026, P115, Entscheidung des Nutzers;
+ *  Pipeline geschaeftsjahr_ersatz.py): nur wenn Yahoo weder das letzte noch das nächste Geschäftsjahresende nennt. Die App prüft erneut:
+ *  Stichtag gleich dem Abschluss derselben Datei, Abruf gleich dem der Datei, Abschluss aus diesem Abruf oder in ihm bestätigt, beide
+ *  Jahre 1 und 2 Jahre später. Ist das laufende Jahr beendet, braucht es einen Nachweis (vorjahr_beleg),
+ *  dass die Quelle noch nicht weitergerückt ist: Vorjahres-Ist auf GJ_VORJAHR_TOLERANZ gleich dem Abschluss, einem Stand bis zum
+ *  Jahresende oder einem Stand, in dem Yahoo dieses Jahresende selbst nannte.
+ *  Ungültig → Block unbrauchbar mit Grund, Daten entfernt. Blöcke ohne Kennzeichnung bleiben unverändert. */
+export const GJ_ERSATZ_METHODE='geschaeftsjahr_abschluss_v1',GJ_VORJAHR_TOLERANZ=0.005;
+export function schaetzungGeprueft(s:Row|null|undefined,name:'estimates'|'revenue_estimates',now=Date.now()):Row|null{
+ const b=s?.[name],q=b?.geschaeftsjahr_ersatz;
+ if(!q)return b??null;
+ const a=s!.annual,ende=Date.parse(String(a?.end??'')),p0=b.periods?.['0y'],p1=b.periods?.['+1y'];
+ const jahre=(x:unknown,n:number)=>{const t=(Date.parse(String(x))-ende)/DAY;return t>=365*n-1&&t<=365*n+2;};
+ const aktuell=typeof s!.retrieved_at==='string'&&q.abruf===s!.retrieved_at&&(s!.annual_retrieved_at===s!.retrieved_at||(s!.annual_bestaetigung?.bestaetigt_am===s!.retrieved_at&&s!.annual_bestaetigung?.stichtag===a?.end));
+ let ok=q.methode===GJ_ERSATZ_METHODE&&Number.isFinite(ende)&&a.period_type==='annual'&&q.abschluss_ende===a.end&&aktuell&&jahre(p0?.fiscal_end,1)&&jahre(p1?.fiscal_end,2);
+ if(ok&&Date.parse(p0.fiscal_end)<=now-DAY){
+  const v=name==='estimates'?p0.year_ago_eps:p0.year_ago_revenue,w=name==='estimates'?a.fields?.eps_trailing:a.fields?.revenue;
+  const g=q.vorjahr_beleg,gleich=(x:unknown,y:unknown)=>finite(x)&&finite(y)&&x*y>0&&Math.abs(x-y)<=GJ_VORJAHR_TOLERANZ*Math.max(Math.abs(x),Math.abs(y));
+  ok=(b.currency===a.currency&&gleich(v,w))||(gleich(v,g?.wert)&&g.jahresende===p0.fiscal_end&&Number.isFinite(Date.parse(g.stand))
+   &&(g.art==='anbieterdatum'||(g.art==='vor_jahresende'&&Date.parse(g.stand)<=Date.parse(g.jahresende))));
+ }
+ if(ok)return b;
+ return {...b,usable:false,reason:'Geschäftsjahresende nennt der Anbieter nicht; Ersatz aus dem Jahresabschluss nicht belegt',geschaeftsjahr_ersatz:null,
+  periods:Object.fromEntries(Object.entries(b.periods??{}).map(([k,p])=>[k,{...(p as Row),fiscal_end:null}]))};
+}
 export function applyForwardEstimate(f:Row,s:Row|null|undefined,now=Date.now(),symbol?:string|null):void{
- delete f.eps_forward_no_profit;delete f.eps_forward_basis;delete f.eps_forward_uebergang;
+ delete f.eps_forward_no_profit;delete f.eps_forward_basis;delete f.eps_forward_uebergang;delete f.geschaeftsjahr_ersatz;
  const open=(reason:string)=>{delete f.eps_forward;delete f.eps_forward_estimate;delete f.eps_forward_check;f.eps_forward_source=null;f.eps_forward_method=null;f.eps_forward_status=reason;};
- const e=s?.estimates;
+ const e=schaetzungGeprueft(s,'estimates',now);
  if(!s||s.schema!==1||(symbol!=null&&s.symbol!==symbol))return open('Keine Konsensschätzung für diese Notierung');
  if(!e||e.method!==ESTIMATE_SOURCE_METHOD)return open('Konsensschätzung fehlt (noch nicht im geprüften Format)');
  if(!e.usable)return open('Konsensschätzung unvollständig: '+(e.reason??'ohne Grund'));
  if(!age(e.as_of,now,ESTIMATE_MAX_AGE_DAYS*DAY))return open('Konsensschätzung veraltet oder ungültig datiert');
+ if(e.geschaeftsjahr_ersatz)f.geschaeftsjahr_ersatz=`Geschäftsjahresende der Schätzung aus dem Jahresabschluss ${e.geschaeftsjahr_ersatz.abschluss_ende} abgeleitet (${GJ_ERSATZ_METHODE}): Yahoo nennt derzeit keines`;
  const p0=e.periods?.['0y'],p1=e.periods?.['+1y'];
  if(!finite(p0?.avg)||!finite(p1?.avg))return open('Konsens für laufendes oder nächstes Geschäftsjahr fehlt');
  if(!(finite(p0.analysts)&&p0.analysts>=FORWARD_MIN_ANALYSTS&&finite(p1.analysts)&&p1.analysts>=FORWARD_MIN_ANALYSTS))return open(`Weniger als ${FORWARD_MIN_ANALYSTS} Analysten je Geschäftsjahr`);

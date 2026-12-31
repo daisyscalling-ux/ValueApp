@@ -11,7 +11,7 @@ import {peerFundsFromRows} from './peer-valuation';
 import {verifiedCashConversion,cashConversionFromSupplement,fcffAbgleichVorbereiten,gewinnKnick,capexAbgleich,capexAbgleichText} from './cash-conversion';
 import {finanzsparte} from './finanzsparte';
 import {normalizeMarketCap,convertReportCurrency,bruttomargePruefen} from './valuation-data';
-import {epsOhneAbschlussPruefen, applyForwardEstimate,applySupplement,applyAnalystRatings,applyEarningsSurprises,ebitdaSpartePruefen,nettoschuldenZeilePruefen,FORWARD_METHOD} from './fundamental-supplement';
+import {epsOhneAbschlussPruefen, applyForwardEstimate,applySupplement,applyAnalystRatings,applyEarningsSurprises,ebitdaSpartePruefen,nettoschuldenZeilePruefen,schaetzungGeprueft,FORWARD_METHOD} from './fundamental-supplement';
 import {applyValueInputs} from './value-inputs';
 import {historyFromRoicRaw,HISTORY_FIELDS,ROIC_RAW_METHOD} from './roic';
 import {jahrestauschBeleg,jahrestauschRoic} from './jahrestausch';
@@ -150,7 +150,7 @@ export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=n
   // mit gültigem Scannerstand gilt dessen Wahl, damit Eingaben, Szenarien und Fair Value zusammenpassen.
   // Danach der Jahrespfad, wenn das zweite erwartete Jahr bremst (wachstum_pfad_v1, seit 31.12.2026, P124).
   const mitWachstum=(e:WachstumErwartung)=>fairValue({...fund,wachstum_erwartung:e},peerArg,playbook);
-  const wahl=pfadWaehlen(wachstumWaehlen(wachstumErwartung(fund,fund._fundamental_supplement??fund._je_aktie_quelle),scanner?.stand?wachstumVorgabe(scannerZeile):null,mitWachstum),
+  const wahl=pfadWaehlen(wachstumWaehlen(wachstumErwartung(fund,fund._fundamental_supplement?{...fund._fundamental_supplement,revenue_estimates:schaetzungGeprueft(fund._fundamental_supplement,'revenue_estimates')}:fund._je_aktie_quelle),scanner?.stand?wachstumVorgabe(scannerZeile):null,mitWachstum),
    playbook,scanner?.stand?pfadVorgabe(scannerZeile):null,mitWachstum);
   fund.wachstum_erwartung=wahl.erwartung;
   return {fund,playbook,liveValue:wahl.wert};

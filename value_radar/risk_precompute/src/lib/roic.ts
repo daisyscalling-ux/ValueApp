@@ -1,5 +1,5 @@
 import { mitRoicAbschluss } from './roic-abschluss';
-import { applySupplement, epsOhneAbschlussPruefen, applyForwardEstimate, applyAnalystRatings, applyEarningsSurprises } from './fundamental-supplement';
+import { applySupplement, epsOhneAbschlussPruefen, applyForwardEstimate, applyAnalystRatings, applyEarningsSurprises, schaetzungGeprueft } from './fundamental-supplement';
 import { normalizeFinancialRows, normalizeMarketCap, valuationDataCheck, convertReportCurrency } from './valuation-data';
 import { jahrestauschBeleg, jahrestauschRoic } from './jahrestausch';
 import { fcffAbgleichVorbereiten } from './cash-conversion';
@@ -468,9 +468,9 @@ export function bundleLight(raw: RoicRaw): Fund & Record<string, unknown> {
   { const sup = raw.fundamental_supplement as Record<string, any> | null;
     if (sup && sup.schema === 1 && sup.symbol === raw.resolved_symbol && sup.cash_history) out._fundamental_cash_history = sup.cash_history;
     // Bewertung je Aktie (seit 26.11.2026): Jahre, Konsens und Aktienbasis derselben Notierung für kennzahlen-je-aktie.ts.
-    if (sup && sup.schema === 1 && sup.symbol === raw.resolved_symbol) out._je_aktie_quelle = { per_share: sup.per_share ?? null, estimates: sup.estimates ?? null, share_basis: sup.share_basis ?? null,
+    if (sup && sup.schema === 1 && sup.symbol === raw.resolved_symbol) out._je_aktie_quelle = { per_share: sup.per_share ?? null, estimates: schaetzungGeprueft(sup, 'estimates'), share_basis: sup.share_basis ?? null,
       // Eigene Schätzung (seit 28.11.2026): Jahresabschluss und Umsatzkonsens derselben Notierung, geprüft in eigene-schaetzung.ts.
-      annual: sup.annual ?? null, revenue_estimates: sup.revenue_estimates ?? null,
+      annual: sup.annual ?? null, revenue_estimates: schaetzungGeprueft(sup, 'revenue_estimates'),
       // Stichtag eines verworfenen Jahresblocks (seit 19.12.2026, annual_overdue_120d_v2), geprüft in abschluss-frist.ts.
       annual_diagnostics: sup.annual_diagnostics ?? null,
       // Marktreaktion auf Zahlen (seit 29.11.2026), geprüft in marktreaktion.ts.

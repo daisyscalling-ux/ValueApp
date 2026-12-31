@@ -11,6 +11,9 @@ E25 = {'method': B.METHODE, 'listing_symbol': 'XETR:OHB', 'isin': 'DE0005936124'
        'source_url': 'https://www.ohb.de/wp-content/uploads/2026/06/OHB_GB2025_E_safe.pdf', 'sha256': 'a' * 64, 'seite': 'PDF-Seite 42',
        'beleg': 'Test', 'reviewed_on': '2026-12-21', 'review_expires': '2027-12-21'}
 E24 = {**E25, 'geschaeftsjahr_ende': '2024-12-31', 'eps_verwaessert': -0.01, 'eps_unverwaessert': -0.01, 'gewinn_aktionaere': -196000.0}
+GMAB = {'method': B.METHODE, 'listing_symbol': 'CPH:GMAB', 'isin': 'DK0010272202', 'name': 'Genmab A/S', 'geschaeftsjahr_ende': '2025-12-31', 'waehrung': 'USD',
+        'eps_verwaessert': 15.37, 'eps_unverwaessert': 15.50, 'gewinn_aktionaere': 963e6, 'umsatz': 3720e6, 'aktien_verwaessert': 62691630,
+        'source_url': 'https://www.sec.gov/x.htm', 'sha256': 'b' * 64, 'seite': 'Form 20-F', 'beleg': 'Test', 'reviewed_on': '2026-12-21', 'review_expires': '2027-12-21'}
 LISTE = {'method': B.METHODE, 'eintraege': [E25, E24]}
 
 
@@ -87,11 +90,37 @@ class Einsetzen(unittest.TestCase):
         d = B.einsetzen(datei(), 'DE0005936124', {'method': B.METHODE, 'eintraege': [e]}, HEUTE)
         self.assertEqual(d['annual']['fields']['eps_trailing'], 2.61); self.assertIsNone(d['annual']['fields']['weighted_shares'])
 
+    def test_fehlender_gewinn_nur_mit_belegtem_umsatz(self):
+        """Genmab (P115): Yahoo nennt den Jahresgewinn nur zeitweise."""
+        def lauf(e=None, **feld):
+            d = datei(symbol='CPH:GMAB')
+            d['annual'].update(currency='USD', fields={'revenue': 3720e6, 'net_income': None, 'eps_trailing': None, 'weighted_shares': None, **feld})
+            d['per_share']['jahre'] = [{'end': '2024-12-31', 'currency': 'USD', 'fields': {'eps_diluted': None, 'net_income': None}},
+                                       {'end': '2025-12-31', 'currency': 'USD', 'fields': {'eps_diluted': None, 'net_income': None}}]
+            return B.einsetzen(d, GMAB['isin'], {'method': B.METHODE, 'eintraege': [{**GMAB, **(e or {})}]}, HEUTE)
+        d = lauf(); a = d['annual']
+        self.assertEqual([a['fields'][k] for k in ('net_income', 'eps_trailing', 'weighted_shares')], [963e6, 15.37, 62691630.0])
+        q = a['field_sources']['net_income']
+        self.assertEqual((q['derivation'], q['end'], q['ersetzter_wert'], q['umsatz']), (B.METHODE, '2025-12-31', None, 3720e6))
+        self.assertEqual([j['fields']['eps_diluted'] for j in d['per_share']['jahre']], [None, 15.37])
+        self.assertEqual(d['per_share']['jahre'][1]['fields']['net_income'], 963e6)
+        for e, feld in (({'umsatz': None}, {}), ({'aktien_verwaessert': None}, {}), ({'umsatz': 3780e6}, {}), ({}, {'revenue': None}),
+                        ({'eps_verwaessert': 16.0}, {}), ({'waehrung': 'DKK'}, {})):
+            x = lauf(e, **feld)
+            self.assertIsNone(x['annual']['fields']['net_income'], (e, feld)); self.assertIsNone(x['annual']['fields']['eps_trailing'], (e, feld))
+        eigener = lauf(net_income=963e6)
+        self.assertNotIn('net_income', eigener['annual']['field_sources'], 'Anbieterwert bleibt'); self.assertEqual(eigener['annual']['fields']['eps_trailing'], 15.37)
+        self.assertIsNone(lauf(net_income=1133e6)['annual']['fields']['eps_trailing'], 'Gewinn des Anbieters abweichend')
+
     def test_repo_liste(self):
         """Die eingecheckte Liste ist gültig und passt zur OHB-Datei (Gewinn laut Yahoo = Aktionärsanteil laut Bericht)."""
         liste = B.liste_laden()
-        self.assertEqual(len(liste['eintraege']), 4)
-        self.assertTrue(all(B.eintrag_gueltig(e, HEUTE) for e in liste['eintraege']))
+        self.assertEqual(len(liste['eintraege']), 5)
+        self.assertTrue(all(B.eintrag_gueltig(e, dt.date(2026, 12, 31)) for e in liste['eintraege']))
+        gmab = next(e for e in liste['eintraege'] if e['listing_symbol'] == 'CPH:GMAB')
+        self.assertEqual((gmab['eps_verwaessert'], gmab['gewinn_aktionaere'], gmab['umsatz']), (15.37, 963e6, 3720e6))
+        self.assertIsNone(B._ueber_umsatz(gmab, 3720e6))
+        liste = {**liste, 'eintraege': [e for e in liste['eintraege'] if e['listing_symbol'] == 'XETR:OHB']}
         self.assertEqual(sorted(e['geschaeftsjahr_ende'][:4] for e in liste['eintraege']), ['2022', '2023', '2024', '2025'])
         for e in liste['eintraege']:
             s = e['aktien_durchschnitt']

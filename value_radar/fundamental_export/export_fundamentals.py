@@ -19,6 +19,7 @@ import aktien_einheit as AKTIEN_EINHEIT
 import roic_abschluss as ROIC_ABSCHLUSS
 import roic_quartal_guv as ROIC_QUARTAL_GUV
 import eps_bericht as EPS_BERICHT
+import geschaeftsjahr_ersatz as GESCHAEFTSJAHR_ERSATZ
 import buchwert_bericht as BUCHWERT_BERICHT
 import substanzwert_bericht as SUBSTANZWERT_BERICHT
 import jahr_bericht as JAHR_BERICHT
@@ -1312,7 +1313,7 @@ def collect(row):
  basis_path=pathlib.Path(__file__).parent/'share_basis.json'
  bases=json.loads(basis_path.read_text(encoding='utf-8')) if basis_path.exists() else {}
  return {'stammkapital_roh':STAMMKAPITAL.roh(frames,row.get('playbook'),info.get('financialCurrency'),stamp(),f'https://finance.yahoo.com/quote/{ys}/balance-sheet/'),
-  'risk_annual':risk_annual,'annual_diagnostics':diagnostics,'fx':references.get('fx'),'share_basis':bases.get(row.get('listing_symbol') or row['ticker']) or ordinary_basis(row,annual,currency,f'https://finance.yahoo.com/quote/{ys}/'),'schema':1,'symbol':row.get('listing_symbol') or row['ticker'],'yahoo_symbol':ys,'retrieved_at':stamp(),'latest_fiscal_end':dt.datetime.fromtimestamp(latest,UTC).date().isoformat() if latest else None,'annual':annual,'market':{'currency':currency,'quote_at':dt.datetime.fromtimestamp(observed,UTC).isoformat() if observed else None,'source':'Yahoo Finance','source_url':f'https://finance.yahoo.com/quote/{ys}/','fields':market},'cash_history':yahoo_cash_history(frames,info),'estimates':consensus_estimates(estimate_table(t),info,ys),'revenue_estimates':revenue_estimates(periodic_table(t,'revenue_estimate'),periodic_table(t,'eps_trend'),info,ys),'analysts':analyst_recommendations(recommendation_rows(t),ys),'surprises':earnings_surprises(earnings_history_table(t),ys),'quartal_konsens':quartal_konsens(estimate_table(t),periodic_table(t,'revenue_estimate'),info,ys),'quartal_ist':quartal_ist(quartal_tabelle(t),info,ys) if row.get('_quartale_abrufen') else None,'splits':recent_splits(t),'operating_lease':lease,'per_share':per_share,'marktreaktion':reaktion,'yahoo_abschluss':yahoo_abschluss,'issues':errors}
+  'risk_annual':risk_annual,'annual_diagnostics':diagnostics,'fx':references.get('fx'),'share_basis':bases.get(row.get('listing_symbol') or row['ticker']) or ordinary_basis(row,annual,currency,f'https://finance.yahoo.com/quote/{ys}/'),'schema':1,'symbol':row.get('listing_symbol') or row['ticker'],'yahoo_symbol':ys,'retrieved_at':stamp(),'latest_fiscal_end':dt.datetime.fromtimestamp(latest,UTC).date().isoformat() if latest else None,'geschaeftsjahr_fehlt':GESCHAEFTSJAHR_ERSATZ.beide_daten_fehlen(info),'annual':annual,'market':{'currency':currency,'quote_at':dt.datetime.fromtimestamp(observed,UTC).isoformat() if observed else None,'source':'Yahoo Finance','source_url':f'https://finance.yahoo.com/quote/{ys}/','fields':market},'cash_history':yahoo_cash_history(frames,info),'estimates':consensus_estimates(estimate_table(t),info,ys),'revenue_estimates':revenue_estimates(periodic_table(t,'revenue_estimate'),periodic_table(t,'eps_trend'),info,ys),'analysts':analyst_recommendations(recommendation_rows(t),ys),'surprises':earnings_surprises(earnings_history_table(t),ys),'quartal_konsens':quartal_konsens(estimate_table(t),periodic_table(t,'revenue_estimate'),info,ys),'quartal_ist':quartal_ist(quartal_tabelle(t),info,ys) if row.get('_quartale_abrufen') else None,'splits':recent_splits(t),'operating_lease':lease,'per_share':per_share,'marktreaktion':reaktion,'yahoo_abschluss':yahoo_abschluss,'issues':errors}
 def select_registered_rows(universe,index,symbols):
  registry=index.setdefault('registered',{})
  # Remember explicit requests even if their first provider request fails.
@@ -1453,6 +1454,8 @@ def main():
    # EPS aus dem Geschäftsbericht (eps_geschaeftsbericht_v1, seit 21.12.2026): nur ohne Anbieter-EPS, gleiche ISIN und Währung,
    # Jahresgewinn auf 2 % gleich; auch die Jahre je Aktie. Nach Split-Basis und Archiv, damit nichts den Wert überschreibt.
    data=EPS_BERICHT.einsetzen(data,row.get('isin'))
+   # Geschäftsjahresende der Schätzung aus dem Abschluss, wenn Yahoo keines nennt (geschaeftsjahr_abschluss_v1, seit 31.12.2026, P115).
+   data=GESCHAEFTSJAHR_ERSATZ.einsetzen(data,old)
    # Buchwert je Aktie aus dem Bericht (buchwert_geschaeftsbericht_v1, seit 26.12.2026, P79): bisher nur Investec.
    data=BUCHWERT_BERICHT.einsetzen(data,row.get('isin'))
    # Substanzwert einer Beteiligungsholding (substanzwert_bericht_v1, seit 27.12.2026, P84): bisher nur Porsche SE.

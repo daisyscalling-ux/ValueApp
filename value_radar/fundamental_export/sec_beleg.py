@@ -15,6 +15,7 @@ import sys
 import urllib.request
 
 LISTE = pathlib.Path(__file__).with_name('jahr_bericht.json')
+EPS_LISTE = pathlib.Path(__file__).with_name('eps_bericht.json')   # nur Einträge mit SEC-Dokument und Belegzeilen (P115)
 URL = re.compile(r'https://www\.sec\.gov/Archives/edgar/data/\d+/\d{18}/[\w.-]+\.html?')
 MAX_BYTES = 40_000_000
 ZAHL = re.compile(r'\(?\d{1,3}(?:,\d{3})+\)?|\(?\d+(?:\.\d+)?\)?|[—–]')
@@ -68,9 +69,16 @@ def suchen(alle, label, erwartet):
     return treffer, gesehen
 
 
+def eintraege(pfade=None):
+    """Alle Einträge aus jahr_bericht.json; aus eps_bericht.json nur solche mit Dokument aus dem SEC-Archiv."""
+    jahr, eps = pfade or (LISTE, EPS_LISTE)
+    out = list(json.loads(jahr.read_text(encoding='utf8'))['eintraege'])
+    return out + [e for e in json.loads(eps.read_text(encoding='utf8'))['eintraege'] if URL.fullmatch(e.get('source_url') or '')]
+
+
 def main(agent):
     ok = True
-    for e in json.loads(LISTE.read_text(encoding='utf8'))['eintraege']:
+    for e in eintraege():
         roh = abrufen(e['source_url'], agent)
         sha = hashlib.sha256(roh).hexdigest()
         alle = zeilen(roh)

@@ -97,8 +97,16 @@ def _edinet_vorwert(annual):
     return _zahl(q.get('ersetzter_wert'))
 
 
-def _vergleichsplan(annual):
-    """(Liste (feld, gehaltener Wert, Feld in den heutigen Werten), auf Blockseite fehlende Hauptwerte, Grund oder None)."""
+def _gewinn_bericht(annual):
+    """Gewinn aus dem Geschäftsbericht, weil der Anbieter keinen nannte (eps_bericht.py, seit 31.12.2026, P115)."""
+    q = (annual.get('field_sources') or {}).get('net_income') or {}
+    return q.get('derivation') == 'eps_geschaeftsbericht_v1' and q.get('end') == annual.get('end') and 'ersetzter_wert' in q and q['ersetzter_wert'] is None
+
+
+def _vergleichsplan(annual, anbieter_gewinn=False):
+    """(Liste (feld, gehaltener Wert, Feld in den heutigen Werten), auf Blockseite fehlende Hauptwerte, Grund oder None).
+    anbieter_gewinn: Der Anbieter nennt heute einen Gewinn; dann wird ein Gewinn aus dem Geschäftsbericht damit verglichen,
+    sonst zählt er als fehlend (Ersatzvergleich über Eigenkapital und Bilanzsumme). So springt die Bestätigung nicht (Genmab)."""
     quellen, werte = annual.get('field_sources') or {}, annual.get('fields') or {}
     vorwert = _edinet_vorwert(annual)
     plan, fehlend = [], []
@@ -110,6 +118,8 @@ def _vergleichsplan(annual):
             elif feld == 'net_income' and q.get('derivation') == 'gewinn_edinet_v1' and q.get('end') == annual.get('end') and q.get('docID') \
                     and 'ersetzter_wert' in q and q['ersetzter_wert'] is None:
                 gehalten = None  # Anbieter nannte keinen Gewinn
+            elif feld == 'net_income' and _gewinn_bericht(annual):
+                gehalten = gehalten if anbieter_gewinn else None
             elif feld == 'operating_cashflow' and q.get('derivation') == 'reported_alternative_label' and q.get('provider_field') == CASHFLOW_ERSATZNAME \
                     and q.get('end') == annual.get('end'):
                 heute = CASHFLOW_ERSATZFELD
@@ -152,10 +162,10 @@ def pruefen(data):
         return None, 'neueres_gj'
     if not v.get('waehrung') or v.get('waehrung') != a.get('currency'):
         return None, 'waehrung_abweichend'
-    plan, fehlend, grund = _vergleichsplan(a)
+    werte, verglichen = v.get('werte') or {}, {}
+    plan, fehlend, grund = _vergleichsplan(a, _zahl(werte.get('net_income')) is not None)
     if grund:
         return None, grund
-    werte, verglichen = v.get('werte') or {}, {}
     if any(_zahl(werte.get(feld)) is not None for feld in fehlend):
         return None, 'wert_fehlt'  # nur eine Seite nennt den Wert
     for feld, gehalten, schluessel in plan:
@@ -190,7 +200,7 @@ def gueltig(data, now=None):
         return None
     if b.get('abgerufen_am') != data.get('annual_retrieved_at'):
         return None
-    plan, _, grund = _vergleichsplan(a)
+    plan, _, grund = _vergleichsplan(a, 'net_income' in (b.get('verglichen') or {}))
     if grund:
         return None
     for feld, gehalten, _ in plan:

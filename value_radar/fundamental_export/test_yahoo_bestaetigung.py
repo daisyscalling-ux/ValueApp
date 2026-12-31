@@ -36,6 +36,27 @@ def titel(**aend):
 KEIN = object()
 
 
+class GewinnAusBerichtTests(unittest.TestCase):
+    """Genmab (P115): Yahoo nennt den Gewinn nur zeitweise; der belegte Gewinn darf die Bestätigung nicht kippen."""
+    def titel(self, heute, **quelle):
+        d = ohne('net_income'); d['annual']['fields']['net_income'] = 963e6
+        d['annual']['field_sources']['net_income'] = {'derivation': 'eps_geschaeftsbericht_v1', 'end': '2025-12-31', 'ersetzter_wert': None, **quelle}
+        d['yahoo_abschluss']['vergleich']['werte']['net_income'] = heute
+        return d
+
+    def test_mit_und_ohne_anbietergewinn_bestaetigt(self):
+        for heute in (None, 963e6):
+            d = B.bestaetigen(self.titel(heute))
+            self.assertEqual(d['yahoo_abschluss']['bestaetigung'], 'bestaetigt', heute)
+            self.assertEqual('net_income' in d['annual_bestaetigung']['verglichen'], heute is not None)
+            self.assertIsNotNone(B.gueltig(d))
+
+    def test_abweichender_gewinn_oder_fremde_kennzeichnung(self):
+        self.assertEqual(B.pruefen(self.titel(1133e6))[1], 'wert_abweichend')
+        self.assertEqual(B.pruefen(self.titel(None, end='2024-12-31'))[1], 'abgeleiteter_wert')
+        self.assertEqual(B.pruefen(self.titel(None, ersetzter_wert=900e6))[1], 'abgeleiteter_wert')
+
+
 class VergleichswerteTests(unittest.TestCase):
     def test_neueste_spalte_und_waehrung(self):
         frames = {'income': {'2024-12-31T00:00:00.000': {'Net Income': 1.0}, '2025-12-31T00:00:00.000': {'Net Income': 2.0, 'Total Revenue': None}},

@@ -3,7 +3,7 @@
  "method": "kursband_treffer_v1",
  "band_methode": "kursband_unsicherheit_v1",
  "scoreContribution": 0,
- "ausgewertet": "2026-12-30T23:34:13+00:00",
+ "ausgewertet": "2026-12-31T04:24:37+00:00",
  "hinweis": "Kontext (P39): Wie oft lag der Kurs im Kursband der App? Kein Kauf- oder Verkaufssignal, kein Score-Beitrag.",
  "regeln": {
   "z68": 1.0,
@@ -27,7 +27,7 @@
   "zeit": "tatsächlicher Abstand der Schlusskurstage in Jahren (Tage / 365,25)",
   "kurs": "geprüfter Schlusskurs, split-bereinigt, ohne Dividenden"
  },
- "staende": 39,
+ "staende": 40,
  "quellen": [
   {
    "stand": "2026-11-21 00:25 UTC",
@@ -262,35 +262,41 @@
    "stand_sha256": "2ffcfb7bd918e551aa72f662af0f76c34e59c322848ab455cae94455e954aa2b",
    "merkmale": "2026-12-29.json.gz",
    "merkmale_sha256": "d8957359afe8cd47338d4afcd62cfd25ef74cec6577a461269f7581957e90a93"
+  },
+  {
+   "stand": "2026-12-31 04:19 UTC",
+   "stand_sha256": "2e8cad356e8e48f6104a8078f8c262c594631842f52c6b60528a32ff3bcd72e6",
+   "merkmale": "2026-12-30.json.gz",
+   "merkmale_sha256": "544a0fadbdee621d6a4bcb7fb62ded0310d8c3dfa112242596c4e65715f309c6"
   }
  ],
  "ergebnisse": [
   {
    "kohorte": "archiv",
    "zeitraum": "1M",
-   "n": 10055,
+   "n": 11148,
    "titel": 1321,
-   "starttage": 9,
-   "anteil_68": 0.773,
-   "anteil_90": 0.947,
-   "ueber_90": 405,
-   "unter_90": 128,
-   "verkuerzte_historie": 62,
+   "starttage": 10,
+   "anteil_68": 0.778,
+   "anteil_90": 0.948,
+   "ueber_90": 425,
+   "unter_90": 154,
+   "verkuerzte_historie": 68,
    "anteil_90_je_starttag": {
     "min": 0.924,
-    "median": 0.944,
+    "median": 0.9444999999999999,
     "max": 0.966
    },
    "je_region": {
     "Europa ohne GB": {
-     "n": 4185,
-     "anteil_68": 0.753,
-     "anteil_90": 0.944
+     "n": 4650,
+     "anteil_68": 0.763,
+     "anteil_90": 0.947
     },
     "Grossbritannien": {
-     "n": 1021,
-     "anteil_68": 0.713,
-     "anteil_90": 0.911
+     "n": 1135,
+     "anteil_68": 0.722,
+     "anteil_90": 0.915
     },
     "Japan": {
      "n": 224,
@@ -298,19 +304,19 @@
      "anteil_90": 0.991
     },
     "USA": {
-     "n": 4625,
+     "n": 5139,
      "anteil_68": 0.803,
-     "anteil_90": 0.955
+     "anteil_90": 0.954
     }
    },
    "offen": {
-    "Titel fehlt im Merkmalsarchiv": 82,
-    "Kein späterer Kurs": 49,
-    "Gemessene Schwankung fehlt": 46,
-    "Kurshistorie älter als 7 Tage": 9,
-    "Schwankung außerhalb des gültigen Bereichs": 9,
-    "Kein Schlusskurs": 1801,
-    "ISIN verschieden": 9
+    "Titel fehlt im Merkmalsarchiv": 91,
+    "Kein späterer Kurs": 55,
+    "Gemessene Schwankung fehlt": 50,
+    "Kurshistorie älter als 7 Tage": 10,
+    "Schwankung außerhalb des gültigen Bereichs": 10,
+    "Kein Schlusskurs": 2026,
+    "ISIN verschieden": 10
    }
   }
  ]

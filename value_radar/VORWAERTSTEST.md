@@ -460,3 +460,7 @@ Beim Wachstum zählt das kleinere aus Dreijahresumsatz und Umsatzkonsens (`wachs
 ## Neue Kennung bewertung_25_01_2027 (31.12.2026, P118)
 
 Gesamtschulden laut Konzernbilanz bei sechs Titeln, deren Anbieterwert nur Leasing enthält (`schulden_bericht_v1`). 14 Fair Values und 2 Urteile ändern sich. Begründung und Zahlen: `BEWERTUNG_RECHENWEG.md`.
+
+## Strengeres Urteil „kauf“ ohne neue Kennung (31.12.2026, P121)
+
+Seit `kauf_analystenziel_v1` verlangt „kauf“ zusätzlich ein Analystenziel von mindestens 10 % über dem Kurs. Der Fair Value ändert sich nicht, deshalb bleibt die Kennung `bewertung_25_01_2027`. Auswertungen nach `kauf_urteil` dürfen Stände davor und danach nicht mischen. Ob die Hürde schon galt, zeigt das Feld `kauf_analystenziel` in der Universumszeile. Begründung und Zahlen: `BEWERTUNG_RECHENWEG.md`.

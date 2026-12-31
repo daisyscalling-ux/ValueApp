@@ -472,3 +472,7 @@ Einmalgewinne in den letzten vier Quartalen werden begrenzt (`einmalgewinn_quart
 ## Neue Kennung bewertung_27_01_2027 (31.12.2026, P124)
 
 Das erwartete Umsatzwachstum zählt Jahr für Jahr, wenn das zweite Jahr bremst (`wachstum_pfad_v1`). 84 Fair Values sinken, keiner steigt, 2 Urteile ändern sich. Begründung und Zahlen: `BEWERTUNG_RECHENWEG.md`.
+
+## Neue Kennung bewertung_28_01_2027 (31.12.2026, P116)
+
+Der Fair Value bleibt offen, wenn die eigenen Methoden weniger als ein Drittel des Gewichts tragen (`fv_mindestgewicht_v1`). 12 Titel betroffen, alle übrigen Fair Values unverändert. Begründung und Zahlen: `BEWERTUNG_RECHENWEG.md`.

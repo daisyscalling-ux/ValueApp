@@ -1,5 +1,5 @@
 import { mitRoicAbschluss } from './roic-abschluss';
-import {classifyPlaybook,fairValue,kursziel12m,analystTarget,epsBasis,METHODEN_HERKUNFT,istReit,normalisierenSektor,type Fund,type FairValueResult,type WachstumErwartung} from './valuation';
+import {classifyPlaybook,fairValue,kursziel12m,analystTarget,epsBasis,eigenerAnteil,mindestgewichtText,METHODEN_HERKUNFT,istReit,normalisierenSektor,type Fund,type FairValueResult,type WachstumErwartung} from './valuation';
 import {pruefeScannerStand,nurEingabenFehlen,fvAusScannerStand,zielAusScannerStand,type StandHerkunft} from './scanner-stand';
 import {vierQuartale,gegenlauf,VIER_QUARTALE_METHODE,vierQuartaleFinanz,vqEinmaleffekt,einmalgewinnVorgabe,EG_DECKEL,EG_VERSORGER} from './vier-quartale';
 import {pfadVorgabe,pfadWaehlen,wachstumErwartung,wachstumVorgabe,wachstumWaehlen} from './wachstum-erwartung';
@@ -157,10 +157,17 @@ export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=n
  };
  // Letzte vier Quartale statt Jahresabschluss (vier_quartale_v1, seit 24.12.2026, P60): beide Grundlagen rechnen, eine wählen.
  // Mit gültigem Scannerstand gilt dessen Wahl, damit Eingaben, Szenarien und Fair Value zusammenpassen.
+ delete fund._fv_mindestgewicht;   // mitgelieferter Grund zählt nicht (fv_mindestgewicht_v1)
  const lauf=vierQuartaleWaehlen(fund,rechne,scanner?.stand?scannerZeile?.fv_basis?.methode===VIER_QUARTALE_METHODE&&scannerZeile.fv_basis.angewandt===true:null,
   scanner?.stand?einmalgewinnVorgabe(scannerZeile):null);
  fund=lauf.fund;
- const {playbook,liveValue}=lauf;
+ const {playbook}=lauf;let {liveValue}=lauf;
+ // Mindestgewicht der eigenen Methoden (fv_mindestgewicht_v1, seit 31.12.2026, P116): auf dem Endergebnis, nach allen Schutzregeln und
+ // Wahlen, damit kein Vergleichslauf ausweicht. Mit gültigem Scannerstand gilt dessen Ergebnis (dort in pruefeScannerStand geprüft).
+ if(!scanner?.stand&&liveValue.fair_value!==null){
+  const grund=mindestgewichtText(eigenerAnteil(liveValue.core_methods,liveValue.wirksame_gewichte));
+  if(grund){fund._fv_mindestgewicht=grund;liveValue=fairValue(fund,peerArg,playbook);}
+ }
  // Scannerstand nur, wenn auch die Live-Prüfung einen Fair Value zulässt (gesperrte Eingänge bleiben offen).
  // Fehlen nur live die Eingaben, gilt er weiter (stand_eingaben_v1, seit 25.12.2026, P72).
  const eingabenFehlen=nurEingabenFehlen(liveValue,scanner?.stand);

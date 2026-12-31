@@ -54,6 +54,8 @@ export interface Fund {
   revenue_growth?: number | null; earnings_growth?: number | null;
   /** Geprüfte Umsatzerwartung (wachstum_erwartung_v1, P112), gesetzt in evaluateStock. */
   wachstum_erwartung?: WachstumErwartung | null;
+  /** Grund aus fv_mindestgewicht_v1 (P116), nur von evaluateStock gesetzt. */
+  _fv_mindestgewicht?: string | null;
   /** Nur im Szenario (szenarioFund): Verschiebung des Dreijahreswachstums, weil die Reihe selbst unverändert bleibt. */
   _wachstum_delta?: number;
   /** Nur im Szenario (szenarioFund): Faktor auf EBITDA, EBIT und Marge; die Zyklusmitte bestimmt ihre Verschiebung ohne ihn. */
@@ -335,7 +337,8 @@ export function dataCyclical(fund: Fund): boolean {
 // 31.12.2026: bewertung_25_01_2027 (schulden_bericht_v1: Gesamtschulden laut Konzernbilanz, wenn der Anbieter nur Leasing meldet, P118).
 // 31.12.2026: bewertung_26_01_2027 (einmalgewinn_quartal_v1: Einmalgewinne in den letzten vier Quartalen begrenzt, P123).
 // 31.12.2026: bewertung_27_01_2027 (wachstum_pfad_v1: erwartetes Umsatzwachstum Jahr für Jahr, wenn das zweite Jahr bremst, P124).
-export const FV_REGELN_VERSION = "bewertung_27_01_2027";
+// 31.12.2026: bewertung_28_01_2027 (fv_mindestgewicht_v1: Fair Value offen, wenn die eigenen Methoden unter einem Drittel des Gewichts tragen, P116).
+export const FV_REGELN_VERSION = "bewertung_28_01_2027";
 export const ZYKLUS_MITTE_METHODE = "zyklus_mitte_v1", ZYKLUS_REIHE_METHODE = "zyklus_jahresreihe_v1";
 /** Höchstens so viele Jahre im Schnitt, mindestens ZM_MIN_JAHRE; jüngstes Jahr höchstens ZM_MAX_ALTER Jahre alt. */
 export const ZM_JAHRE = 5, ZM_MIN_JAHRE = 4, ZM_MAX_ALTER = 2;
@@ -1652,6 +1655,25 @@ export function nurAnalystText(mitWert: string[]): string {
   return `Fair Value offen: keine eigene Bewertungsmethode trägt (${ursache})${mitWert.includes("analyst") ? "; das Analystenziel allein genügt nicht" : ""}`;
 }
 
+/** Mindestgewicht der eigenen Methoden (fv_mindestgewicht_v1, seit 31.12.2026, P116, Entscheidung des Nutzers): fv_nur_analyst_v1 griff
+ *  nur bei Gewicht null. Mit einem Restgewicht (Mercedes 0,023 gegen 0,15) blieb ein Fair Value, der fast nur am Analystenziel hing
+ *  und mit dem Kurs stieg. Tragen die eigenen Methoden weniger als FV_EIGEN_MIN_OFFEN des Gewichts, bleibt er offen; unter
+ *  FV_EIGEN_MIN_KAUF gibt es kein „kauf“ (kaufUrteil). Gesetzt, nicht kalibriert. Die Prüfung läuft in evaluateStock auf dem
+ *  Endergebnis; hier gilt der gesetzte Grund, Vergleichsläufe rechnen ohne ihn. */
+export const FV_MINDESTGEWICHT_METHODE = "fv_mindestgewicht_v1", FV_EIGEN_MIN_OFFEN = 1 / 3, FV_EIGEN_MIN_KAUF = 0.5;
+/** Anteil der eigenen Methoden am Gewicht im Kern (0–1); null ohne Analystenziel im Kern oder bei Rückfall. */
+export function eigenerAnteil(core: Record<string, number> | null | undefined, gewichte: Record<string, number> | null | undefined): number | null {
+  if (!core || !(core.analyst > 0) || "fallback" in core) return null;
+  const g = (k: string) => { const v = gewichte?.[k]; return typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : 0.15; };
+  const e = eigeneKernmethoden(core).reduce((s, k) => s + g(k), 0), a = g("analyst");
+  return e + a > 0 ? e / (e + a) : null;
+}
+export function mindestgewichtText(anteil: number | null): string | null {
+  if (anteil === null || anteil >= FV_EIGEN_MIN_OFFEN) return null;
+  const pz = (v: number) => `${(v * 100).toFixed(1).replace(".", ",")} %`;
+  return `Fair Value offen: Die eigenen Methoden tragen nur ${pz(anteil)} des Gewichts, das Analystenziel ${pz(1 - anteil)}; nötig ist mindestens ein Drittel`;
+}
+
 export function fvVerlaesslichkeit(eigeneWerte: number[], hasAnchor: boolean, usedFallback: boolean, capped: boolean, familien?: number): { confidence: "hoch" | "mittel" | "niedrig"; reliable: boolean } {
   const nCore = eigeneWerte.length + (hasAnchor ? 1 : 0);
   // methodenfamilien_v1: ohne Angabe zählt jede Methode als eigene Familie (Verhalten bis 13.12.2026).
@@ -1897,7 +1919,9 @@ export function fairValue(
     ? `Fair Value offen: Beteiligungsholding ohne gültigen Substanzwert (${substanz.grund}); EV/EBITDA und Ertragswert rechnen dort mit dem Ergebnis der Beteiligungen und gelten nicht` : null;
   const nurAnalystGrund = !vergleich && !dataCheck.blocked && !ausfall?.offen && !tiefGrund && !sparteGrund && !eigeneKernmethoden(core).length
     ? nurAnalystText(Object.keys(raw)) : null;
-  const offenGrund = substanzGrund ?? tiefGrund ?? sparteGrund ?? nurAnalystGrund;
+  // Restgewicht der eigenen Methoden zu klein (fv_mindestgewicht_v1, P116): von evaluateStock auf dem Endergebnis festgestellt.
+  const gewichtGrund = !vergleich && !dataCheck.blocked && !ausfall?.offen ? fund._fv_mindestgewicht ?? null : null;
+  const offenGrund = substanzGrund ?? tiefGrund ?? sparteGrund ?? nurAnalystGrund ?? gewichtGrund;
   if (offenGrund) { fv = null; avail = {}; core = {}; capped = false; for (const k of Object.keys(gewicht)) delete gewicht[k]; }
 
   // Margin of Safety mit Risikoaufschlag

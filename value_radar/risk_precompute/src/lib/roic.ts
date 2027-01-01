@@ -2,6 +2,7 @@ import { mitRoicAbschluss } from './roic-abschluss';
 import { applySupplement, epsOhneAbschlussPruefen, applyForwardEstimate, applyAnalystRatings, applyEarningsSurprises, schaetzungGeprueft } from './fundamental-supplement';
 import { normalizeFinancialRows, normalizeMarketCap, valuationDataCheck, convertReportCurrency } from './valuation-data';
 import { jahrestauschBeleg, jahrestauschRoic } from './jahrestausch';
+import { konzernaktien, konzernaktienRoic } from './konzernaktien';
 import { capexBerichtReihe, capexBerichtRoic, fcffAbgleichVorbereiten, fcffAbleitenVorbereiten } from './cash-conversion';
 import { operativReihe, ebitdaOperativVorbereiten, ebitdaOhneAbschreibung } from './ebitda-operativ';
 import {financialRiskInput} from './risk-score';
@@ -229,6 +230,8 @@ export function bundleLight(raw: RoicRaw): Fund & Record<string, unknown> {
   raw = jahrestauschRoic(raw, jahrestauschBeleg((raw as Row).fundamental_supplement as Row | null));
   // Investitionen aus dem Geschäftsbericht (capex_bericht_v1, P109): vor allen Feldern, die aus den Rohzeilen entstehen.
   const berichtIsin = gval(first(raw.profile), "isin"); raw = capexBerichtRoic(raw, berichtIsin);
+  // Aktienzahl von Hongkonger Zweitnotierungen (konzernaktien_hk_v1, P134): vor allen Werten je Aktie.
+  const ka = konzernaktien(raw.multiples, raw.fundamental_supplement as Row | null, raw.resolved_symbol, gval(first(raw.profile), "primary_symbol")); raw = konzernaktienRoic(raw, ka);
   const prof = first(raw.profile);
   const quote = first(raw.quote);
   const ev = first(raw.enterprise_value);
@@ -277,6 +280,8 @@ export function bundleLight(raw: RoicRaw): Fund & Record<string, unknown> {
     roa: pct(gval(rp, "return_on_asset")),
     roic: pct(gval(rp, "return_on_inv_capital")),
   };
+
+  if (ka) out.konzernaktien = ka;
 
   // net_debt aus total_debt - cash (in valuation.ts gebraucht)
   const td = out.total_debt as number | null, cash = out.cash as number | null;

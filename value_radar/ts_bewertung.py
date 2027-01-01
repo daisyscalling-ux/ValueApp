@@ -54,7 +54,9 @@ FELDER = ("scanner_method", "fv_regeln", "playbook", "lifecycle_phase", "composi
           # Seit 31.12.2026 (P109): FCFF bei Verlust oder Steuerertrag aus den Bestandteilen (fcff_abgeleitet_v1).
           "fcff_abgeleitet",
           # Seit 01.01.2027 (P109): Investitionen aus dem Geschäftsbericht (capex_bericht_v1), fcff leer heißt offen.
-          "capex_bericht")
+          "capex_bericht",
+          # Seit 01.01.2027 (P134): Aktienzahl von ROIC bei Hongkonger Zweitnotierungen (konzernaktien_hk_v1): Faktor, Beleg oder Grund.
+          "konzernaktien")
 PRIVAT_ERLAUBT = {"_analyst_trend", "_cash_conversion_history", "_risk_coverage", "_pruef_eingang", "_cyclicality",
                   "_fundamental_supplement", "_supplement_symbol", "_rates"}
 

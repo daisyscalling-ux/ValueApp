@@ -56,7 +56,7 @@
   {
    "app": "src/lib/evaluation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/evaluation.ts",
-   "sha256": "4a1135a11c660b0a24c45cfba5553db319dbdfe8f64e4a1541db2576f966850c"
+   "sha256": "2eca29eb66a30b68cbbc0f4078bc362ce9542ae4f07c07a41271a4b47282b62d"
   },
   {
    "app": "src/lib/financial-health.ts",
@@ -92,6 +92,11 @@
    "app": "src/lib/jahrestausch.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/jahrestausch.ts",
    "sha256": "e74b6e4c1f00d6c7cb30a7e84cea97b29d2a2e5db83de60b8f164c1061554fce"
+  },
+  {
+   "app": "src/lib/konzernaktien.ts",
+   "pipeline": "value_radar/risk_precompute/src/lib/konzernaktien.ts",
+   "sha256": "b5c765384aff3cd9fec2006c188ddc6c49c52647c8a24cfc40d1ee416fd42d7f"
   },
   {
    "app": "src/lib/lifecycle.ts",
@@ -161,12 +166,12 @@
   {
    "app": "src/lib/roic.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/roic.ts",
-   "sha256": "c5b8ba46c9899193c7901b32b8adc37bc4d3f4dd1ff16a25aa43cd63bb473a2a"
+   "sha256": "585236be9aae107d01aaca5741ae3763d2b1012e6abab0168ee1319df42f7a0c"
   },
   {
    "app": "src/lib/scanner-evaluation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/scanner-evaluation.ts",
-   "sha256": "decdf5d1d6ae078704fa56d4dfe75069c733dfc49c5563c8337b3ce6793e00eb"
+   "sha256": "2fe2eb12495d216d57499ceb7d8a223a66d2de4776558a26522023c9503ccb92"
   },
   {
    "app": "src/lib/scanner-stand.ts",
@@ -201,7 +206,7 @@
   {
    "app": "src/lib/valuation-data.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/valuation-data.ts",
-   "sha256": "7fd0f8248f86aa65570d4beb0907564d5d2d104efb67c227e4a0f0105d509556"
+   "sha256": "b9f1b97c6b9b3462983f7baa4e95d74e586300790beac00f4a09452d144437af"
   },
   {
    "app": "src/lib/valuation-risk.ts",

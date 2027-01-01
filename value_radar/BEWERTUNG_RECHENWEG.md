@@ -4450,3 +4450,15 @@ Die Grenzen 10 % Zins und 1 % sind gesetzt, nicht kalibriert.
 - Gegen den veröffentlichten Stand vom 01.01. ändern sich 5 Fair Values: Williams 46,12 auf 37,25 $, Wynn 63,88 $ auf offen (Daten prüfen), Yara 410,52 auf 390,79 NOK (meiden), dazu Exxon und Block.
 
 **Verzerrung und Grenzen:** 2021 war für viele Firmen ein Ausnahmejahr (Erholung nach Corona). Es zählt nicht länger als bisher, nur bis zum nächsten Abschluss. Titel ohne Notierung bei ROIC oder ohne Mehrjahresblöcke (8) haben keinen Bestand. Die Wirkung auf die Cash-Conversion ist durch Tests geprüft, nicht über alle Titel gemessen. Der Hinweistext in der App fehlt noch: Dort steht „Schnitt 2021–2025 (5 Jahre)“, ohne Vermerk, dass 2021 aus dem Bestand stammt.
+
+## Durchschnittsmarge nahe null verwirft die Jahresreihe nicht mehr (marge_nahe_null_v1, P125, 01.01.2027)
+
+**Anlass:** Im precompute vom 01.01., 04:26 UTC, fehlte bei Ford, Rocket, Shiseido und St. James's Place die ganze Zyklusreihe. Der Bestand konnte 2021 deshalb nicht ergänzen; Ford verlor die Zyklusmitte und damit den Fair Value (9,97 $ auf offen).
+
+**Ursache: eigener Fehler, kein Ausfall bei ROIC.** Ohne 2021 liegt die Durchschnittsmarge dieser vier Titel unter 0,1 % (Ford 0,006 %). Die Schwankung lässt sich dann nicht bestimmen, und `zyklisch_aus_margen` gab keine Margen zurück. `ts_bewertung.zyklik` verwarf daraufhin auch Umsatz und EBITDA der gelieferten Jahre.
+
+**Korrektur:** Die Margenreihe wird auch in diesem Fall übergeben. Das Merkmal „zyklisch“ bleibt wie bisher nicht gesetzt, die Schwankung (`cv`) bleibt leer. Unter vier Jahren gibt es weiter keine Reihe.
+
+**Probelauf** (Eingaben vom 01.01., 04:26 UTC, 1.342 Titel, ohne gegen mit Korrektur): Bei allen vier Titeln sind wieder 5 Jahre da. Ein Fair Value und ein Urteil ändern sich: Ford offen auf 9,97 $ (Daten prüfen auf meiden).
+
+**Grenzen:** Carvana, Live Nation und Endeavour Mining hatten bis zum 31.12. ebenfalls keine Reihe; für sie ist 2021 deshalb nicht im Bestand, sie rechnen bis zum nächsten Abschluss mit 4 Jahren. Ob auch dort die Marge nahe null die Ursache war, ist nicht geprüft. Ein zusätzlicher Schutz für Ausfälle der Quelle ist nicht gebaut: In den geprüften Ständen vom 31.12. und 01.01. gab es nur einen echten Ausfall (Sumitomo Pharma, Notierung nicht aufgelöst), und den fängt seit P115 der letzte Stand ab.

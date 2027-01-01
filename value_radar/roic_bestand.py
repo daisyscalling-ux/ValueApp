@@ -90,7 +90,7 @@ def _zyklus_ergaenzen(eingang, neu):
     zeilen = [dict(e['zeile']) for _, e in neu]
     margen = list(c.get('margins') or []) + [z['net_margin'] for z in zeilen if z.get('net_margin') is not None]
     d = valuation.zyklisch_aus_margen(margen)
-    if d.get('variationskoeffizient') is None:
+    if not d.get('margen'):      # weniger als vier Jahre; nahe null (variationskoeffizient None) bleibt die Reihe erhalten
         return False
     eingang['_cyclicality'] = {
         **c, 'margins': margen, 'cv': d['variationskoeffizient'], 'cyclical': bool(d['zyklisch']), 'years': d['jahre'],

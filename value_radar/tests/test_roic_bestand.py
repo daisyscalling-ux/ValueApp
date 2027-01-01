@@ -51,6 +51,30 @@ class Bestand(unittest.TestCase):
         self.assertEqual([(k['fiscal_year'], k.get('bestand')) for k in kgv if k.get('bestand')], [(2021, 'roic_jahr_bestand_v1')])
         self.assertEqual((r['hist_pe_median'], r['_ts_input']['hist_pe_median']), (14.0, 14.0))
 
+    def test_durchschnittsmarge_nahe_null_behaelt_die_reihe(self):
+        """P125: Ford 2022-2025 im Schnitt 0,006 %. Die Reihe fiel weg, der Bestand konnte 2021 nicht ergaenzen."""
+        import ts_bewertung
+        ford = {2021: 0.13156, 2022: -0.012533, 2023: 0.024672, 2024: 0.03178, 2025: -0.043692}
+        alt = dict(MARGE)
+        try:
+            MARGE.update(ford); self.d.unlink(); rb.anwenden([zeile()], self.d, '2026-12-31')
+            diag = {**valuation.zyklisch_aus_margen([ford[j] for j in KURZ]),
+                    'jahresreihe': zeile(KURZ)['cyclicality']['history']['rows']}
+            self.assertEqual((diag['zyklisch'], diag['variationskoeffizient'], diag['jahre'], diag['grund']), (False, None, 4, 'Durchschnittsmarge nahe null'))
+            r = zeile(KURZ); r['cyclicality'] = r['_ts_input']['_cyclicality'] = ts_bewertung.zyklik(diag)
+            self.assertEqual(len(r['cyclicality']['history']['rows']), 4)
+            z, r = self.lauf(r)
+            voll = valuation.zyklisch_aus_margen([ford[j] for j in (*KURZ, 2021)])
+            self.assertEqual((z['zyklus_ergaenzt'], self.jahre(r)[-1], r['cyclicality']['cv'], r['cyclicality']['cyclical']), (1, 2021, voll['variationskoeffizient'], voll['zyklisch']))
+            # Umgekehrt: erst das behaltene Jahr bringt den Schnitt nahe null -> Reihe bleibt, Merkmal nicht gesetzt.
+            MARGE.update({2021: -0.0005, 2022: 0.0005, 2023: -0.0005, 2024: 0.0005, 2025: 0.0045}); self.d.unlink()
+            rb.anwenden([zeile()], self.d, '2026-12-31')
+            z, r = self.lauf(zeile(KURZ))
+            self.assertEqual((z['zyklus_ergaenzt'], r['cyclicality']['cv'], r['cyclicality']['cyclical'], len(self.jahre(r))), (1, None, False, 5))
+        finally:
+            MARGE.clear(); MARGE.update(alt)
+        self.assertNotIn('margen', valuation.zyklisch_aus_margen([0.01, -0.01, 0.0]), 'unter vier Jahren weiter ohne Reihe')
+
     def test_neues_geschaeftsjahr_verdraengt_das_alte_aus_der_rechnung(self):
         z, r = self.lauf(zeile((2026, 2025, 2024, 2023, 2022)), '2027-02-15')
         self.assertEqual((z['zyklus_ergaenzt'], z['kgv_ergaenzt'], self.jahre(r)[-1]), (0, 0, 2022))

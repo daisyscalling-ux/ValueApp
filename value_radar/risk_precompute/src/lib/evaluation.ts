@@ -1,7 +1,7 @@
 import { mitRoicAbschluss } from './roic-abschluss';
 import {classifyPlaybook,fairValue,kursziel12m,analystTarget,epsBasis,eigenerAnteil,mindestgewichtText,METHODEN_HERKUNFT,istReit,normalisierenSektor,type Fund,type FairValueResult,type WachstumErwartung} from './valuation';
 import {pruefeScannerStand,nurEingabenFehlen,fvAusScannerStand,zielAusScannerStand,type StandHerkunft} from './scanner-stand';
-import {vierQuartale,gegenlauf,VIER_QUARTALE_METHODE,vierQuartaleFinanz,vqEinmaleffekt,einmalgewinnVorgabe,EG_DECKEL,EG_VERSORGER} from './vier-quartale';
+import {vierQuartale,gegenlauf,VIER_QUARTALE_METHODE,vierQuartaleFinanz,vqEinmaleffekt,einmalgewinnVorgabe,EG_DECKEL,EG_VERSORGER,einmalgewinnJahr,ohneEinmalgewinnJahr,einmalgewinnJahrVorgabe,EJ_ZYKLIKER,EJ_FINANZ,EJ_EPS,EJ_OFFEN} from './vier-quartale';
 import {pfadVorgabe,pfadWaehlen,wachstumErwartung,wachstumVorgabe,wachstumWaehlen} from './wachstum-erwartung';
 import {scoreStock,quantumScore} from './scoring';
 import {altmanZ,istFinanzwert,type Row} from './scores';
@@ -78,6 +78,24 @@ function vierQuartaleWaehlen(fund:Fund&Record<string,any>,rechne:(f:Fund&Record<
  if(vorgabe===null&&gegenlauf(jahr.liveValue,quartale.liveValue))return beimJahr('der Fair Value liefe gegen alle eigenen Methoden (Gewichtung von Ausreißern)',quartale);
  quartale.fund.fv_basis={...basis,fv_jahresabschluss:jahr.liveValue.fair_value,fv_vier_quartale:quartale.liveValue.fair_value};
  return quartale;
+}
+/** Einmalgewinn im Jahresabschluss (einmalgewinn_jahr_v1, seit 01.01.2027, P123), auf dem gewählten Lauf. vorgabe: Wahl des Scannerstands. */
+function jahrEinmalgewinnWaehlen(fund:Fund&Record<string,any>,lauf:Lauf,rechne:(f:Fund&Record<string,any>)=>Lauf,vorgabe:{begrenzen:boolean;grund:string|null}|null):Lauf{
+ const basis=lauf.fund.fv_basis;
+ if(!basis||basis.methode!==VIER_QUARTALE_METHODE||basis.angewandt)return lauf;
+ const e=einmalgewinnJahr(fund);if(!e)return lauf;
+ const b=lauf.liveValue.fair_value,ohne=(grund:string|null)=>{lauf.fund.fv_basis={...basis,einmalgewinn_jahr:{...e,angewandt:false,grund}};return lauf;};
+ const sperre=lauf.playbook==='cyclical'?EJ_ZYKLIKER:lauf.playbook==='financial'||istFinanzwert(fund.sector as string,fund)?EJ_FINANZ:normalisierenSektor(fund.sector,fund.industry)==='Utilities'?EG_VERSORGER
+  :epsBasis(lauf.fund).source!=='reported'?EJ_EPS:null;
+ if(sperre)return ohne(sperre);
+ if(vorgabe&&!vorgabe.begrenzen)return ohne(vorgabe.grund);
+ const mit=rechne({...fund,...ohneEinmalgewinnJahr(fund,e)}),a=mit.liveValue.fair_value;
+ if(mit.playbook!==lauf.playbook)return ohne(EJ_ZYKLIKER);
+ // Deckel: Die Regel darf den Fair Value weder heben noch erst erzeugen oder streichen.
+ if(!vorgabe&&(typeof a!=='number'||typeof b!=='number'))return ohne(EJ_OFFEN);
+ if(!vorgabe&&a!>b!)return ohne(EG_DECKEL);
+ mit.fund.fv_basis={...basis,einmalgewinn_jahr:{...e,angewandt:true,grund:null,fv_ohne:b}};
+ return mit;
 }
 export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=null,peerRows:Record<string,unknown>[]|null=null,riskCoverage:Record<string,any>|null=null,healthDistribution:HealthDistribution|null=null,scannerZeile:Record<string,any>|null=null){
  let fund={...input};
@@ -158,8 +176,9 @@ export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=n
  // Letzte vier Quartale statt Jahresabschluss (vier_quartale_v1, seit 24.12.2026, P60): beide Grundlagen rechnen, eine wählen.
  // Mit gültigem Scannerstand gilt dessen Wahl, damit Eingaben, Szenarien und Fair Value zusammenpassen.
  delete fund._fv_mindestgewicht;   // mitgelieferter Grund zählt nicht (fv_mindestgewicht_v1)
- const lauf=vierQuartaleWaehlen(fund,rechne,scanner?.stand?scannerZeile?.fv_basis?.methode===VIER_QUARTALE_METHODE&&scannerZeile.fv_basis.angewandt===true:null,
+ const gewaehlt=vierQuartaleWaehlen(fund,rechne,scanner?.stand?scannerZeile?.fv_basis?.methode===VIER_QUARTALE_METHODE&&scannerZeile.fv_basis.angewandt===true:null,
   scanner?.stand?einmalgewinnVorgabe(scannerZeile):null);
+ const lauf=jahrEinmalgewinnWaehlen(fund,gewaehlt,rechne,scanner?.stand?einmalgewinnJahrVorgabe(scannerZeile):null);
  fund=lauf.fund;
  const {playbook}=lauf;let {liveValue}=lauf;
  // Mindestgewicht der eigenen Methoden (fv_mindestgewicht_v1, seit 31.12.2026, P116): auf dem Endergebnis, nach allen Schutzregeln und

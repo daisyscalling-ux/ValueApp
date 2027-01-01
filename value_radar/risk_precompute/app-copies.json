@@ -31,7 +31,7 @@
   {
    "app": "src/lib/currency.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/currency.ts",
-   "sha256": "1b6dcd1e87424e842cd54ec8857bd8bfc5d67281dd15d57d6c90938cd7e49636"
+   "sha256": "c3fdcaff618ca87352c567a22ba9831d130a59ad1fce0d4ed8185ea409b0ef2b"
   },
   {
    "app": "src/lib/depositary.ts",
@@ -56,7 +56,7 @@
   {
    "app": "src/lib/evaluation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/evaluation.ts",
-   "sha256": "78c101c0a155a5734d37d32cdae96f90484a73d800d2eb1349a2353eac488095"
+   "sha256": "1ebaaeb23e15138032a4610db29025ce7e84ad9278b957744aa0190df885915c"
   },
   {
    "app": "src/lib/financial-health.ts",
@@ -161,7 +161,7 @@
   {
    "app": "src/lib/roic.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/roic.ts",
-   "sha256": "e22778ae7b9b261d191d11ec6c51c3a46573380d13101462bf39868c4dd7cd2e"
+   "sha256": "935a2b64171deadcfb18495001292a7fe2f438c15fab52ea4299a2e3f7407315"
   },
   {
    "app": "src/lib/scanner-evaluation.ts",
@@ -211,12 +211,12 @@
   {
    "app": "src/lib/valuation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/valuation.ts",
-   "sha256": "55a2e81883884660f39446760deb421cfe7c3a9b584451b9c95f036ebe729187"
+   "sha256": "2b858197992464567dbd1a9b63ed0db8bdc5479bfa968ae16ff4f16abaf57fd7"
   },
   {
    "app": "src/lib/value-inputs.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/value-inputs.ts",
-   "sha256": "3b76169780aaed31ea562d912786c6197e1677be264f3c85ea7a650be0a34ee4"
+   "sha256": "3eff843459ee8302a7e03779f48d7ab36cb1d8d124c61d35ca0a851ac6800673"
   },
   {
    "app": "src/lib/value-trap.ts",
@@ -302,7 +302,7 @@
   {
    "app": "src/lib/vier-quartale.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/vier-quartale.ts",
-   "sha256": "1eabeff880198461021366b012069fa75578f960350958270093f5045696c416"
+   "sha256": "90b3e4f60d18b59729ae4b7dcc35fed2a47984936017cddcc5fdc317d4e10501"
   },
   {
    "app": "src/lib/finanz-klasse.ts",

@@ -4462,3 +4462,45 @@ Die Grenzen 10 % Zins und 1 % sind gesetzt, nicht kalibriert.
 **Probelauf** (Eingaben vom 01.01., 04:26 UTC, 1.342 Titel, ohne gegen mit Korrektur): Bei allen vier Titeln sind wieder 5 Jahre da. Ein Fair Value und ein Urteil ändern sich: Ford offen auf 9,97 $ (Daten prüfen auf meiden).
 
 **Grenzen:** Carvana, Live Nation und Endeavour Mining hatten bis zum 31.12. ebenfalls keine Reihe; für sie ist 2021 deshalb nicht im Bestand, sie rechnen bis zum nächsten Abschluss mit 4 Jahren. Ob auch dort die Marge nahe null die Ursache war, ist nicht geprüft. Ein zusätzlicher Schutz für Ausfälle der Quelle ist nicht gebaut: In den geprüften Ständen vom 31.12. und 01.01. gab es nur einen echten Ausfall (Sumitomo Pharma, Notierung nicht aufgelöst), und den fängt seit P115 der letzte Stand ab.
+
+## Belegte Einmalgewinne im Jahresabschluss begrenzen (einmalgewinn_jahr_v1, P123, 01.01.2027, Entscheidung des Nutzers: Variante 2)
+
+**Anlass:** `einmalgewinn_quartal_v1` prüft nur die letzten vier Quartale. Rechnet der Fair Value mit dem Jahresabschluss, zählten Einmalgewinne voll: Qualcomm (Steuerertrag), PTC (Firmenverkäufe).
+
+**Regel** (Konstanten in `vier-quartale.ts`, gesetzt und nicht kalibriert):
+
+| Schritt | Wert |
+|---|---|
+| Verdacht | Jahresgewinn über dem EBIT, EBIT und Vorsteuergewinn positiv |
+| üblich | Median Gewinn/EBIT der Vorjahre, mindestens 3, Median unter 0,9 |
+| Beleg | Posten derselben Gewinnrechnung nach Steuern: Steuerertrag gegen 25 %, sonstiges nicht operatives Ergebnis, aufgegebene Sparte |
+| Abzug | der kleinere Betrag aus Überschuss und Beleg, mehr als 5 % des Gewinns |
+| Steuersatz | der eigene, wenn er zwischen 10 und 35 % liegt, sonst 25 % |
+| gleicher Abschluss | Stichtag höchstens 10 Tage Abstand; Nettomarge von Gewinnrechnung, Bewertung und jüngstem Jahr der Reihe gleich (0,5 Punkte oder 3 %) |
+| Deckel | der Fair Value darf weder steigen noch entstehen oder wegfallen |
+
+Gekürzt werden Gewinn, Gewinn je Aktie, Nettomarge und Eigenkapitalrendite. Ausgenommen mit Grund: Zykliker-Modell, Finanzwerte, Versorger, bereits bereinigter Gewinn je Aktie. Feld: `fv_basis.einmalgewinn_jahr`.
+
+**PEG:** rechnet weiter mit dem gemeldeten Gewinn je Aktie (`eps_gemeldet`). Mit der gekürzten Basis entstünde Scheinwachstum: PTC fiel in der Messung von 6,98 auf 0,46, der Score stieg von 64 auf 69.
+
+**Probelauf** (Eingaben vom 01.01., 04:26 UTC, 1.342 Titel, ohne gegen mit Regel):
+
+| Titel | Fair Value ohne | mit | Urteil | Abzug vom Gewinn |
+|---|---:|---:|---|---:|
+| PTC | 207,05 | 152,25 $ | beobachten auf meiden | 35 % |
+| Qualcomm | 183,95 | 142,10 $ | beobachten auf meiden | 48 % |
+| Temenos | 87,82 | 69,56 CHF | beobachten auf meiden | 28 % |
+| Cooper | 51,64 | 37,56 $ | meiden | 38 % |
+| Fujitsu | 3.754,72 | 3.493,92 JPY | meiden | 36 % |
+| Alphabet C / A | 243,18 / 244,10 | 227,05 / 228,02 $ | meiden | 14 % |
+| Everpure | 43,03 | 41,33 $ | meiden | 23 % |
+
+Kein anderer Fair Value und kein anderes Urteil ändert sich. Der Score sinkt bei 6 Titeln um 1 bis 2 Punkte und steigt bei keinem. Weitere 25 Fälle bleiben mit Grund unverändert: 14 Zykliker, 6 Finanzwerte, 3 bereinigt, 2 Versorger.
+
+**Nicht gewählt:** ohne Beleg (Variante 1: 7 Fair Values, PTC zu streng); ohne die Bedingung „Gewinn über EBIT“ (Variante 3: 28 Fair Values, darunter BAT ohne belegten Einmalgewinn).
+
+**Verzerrung und Grenzen:**
+- Einmalverluste werden nicht korrigiert, solche Firmen wirken eher zu schwach. Der Deckel wirkt nur nach unten.
+- Eher etwas zu streng: Qualcomm rechnet mit 6,66 $ je Aktie gegen 7,38 $ ohne den gemeldeten Steuereffekt, PTC mit 5,8 gegen rund 6,1 $.
+- Die Regel belegt den Posten, nicht, dass er einmalig ist. Wiederkehrende Beteiligungserträge (Alphabet) werden gekürzt, soweit sie über dem Üblichen der Vorjahre liegen.
+- 29 Titel mit Gewinn über EBIT haben weniger als 3 Vergleichsjahre und bleiben ohne Prüfung.

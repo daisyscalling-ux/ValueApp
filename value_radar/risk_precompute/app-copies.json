@@ -211,7 +211,7 @@
   {
    "app": "src/lib/valuation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/valuation.ts",
-   "sha256": "2b858197992464567dbd1a9b63ed0db8bdc5479bfa968ae16ff4f16abaf57fd7"
+   "sha256": "8d1a860ca8743adcdddc400bc003429222bb1f28b8f4fc117162553cccaee940"
   },
   {
    "app": "src/lib/value-inputs.ts",
@@ -317,7 +317,7 @@
   {
    "app": "src/lib/wachstum-erwartung.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/wachstum-erwartung.ts",
-   "sha256": "eb1e7f33c2aa8f42fd0481aa2b9893393b655567c29410ebd86dc41aa211313d"
+   "sha256": "dfde2f5fdbb416a466783569d4ca14e97e70e7d035e1a37b71b89433431367dc"
   }
  ]
 }

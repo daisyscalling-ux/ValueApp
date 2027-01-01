@@ -484,3 +484,7 @@ Freier Cashflow vor Zinsen bei Verlust oder Steuerertrag aus den Bestandteilen (
 ## Neue Kennung bewertung_30_01_2027 (01.01.2027, P123)
 
 Belegte Einmalgewinne im Jahresabschluss zählen nicht mehr voll (`einmalgewinn_jahr_v1`). 8 Fair Values sinken, 3 Urteile ändern sich, alle übrigen Fair Values bleiben gleich. Begründung und Zahlen: `BEWERTUNG_RECHENWEG.md`.
+
+## Neue Kennung bewertung_31_01_2027 (01.01.2027, P120)
+
+Die Umsatzerwartung der Analysten zählt auch bei Yen-Abschlüssen (`umsatzbasis_abschluss_v1`). 46 Fair Values sinken, 3 Urteile ändern sich, alle übrigen Fair Values bleiben gleich. Begründung und Zahlen: `BEWERTUNG_RECHENWEG.md`.

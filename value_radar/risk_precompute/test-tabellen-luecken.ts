@@ -38,6 +38,10 @@ assert.deepEqual(finde(titelLuecken(datei({ per_share: { method: 'yahoo_annual_p
   assert.equal(kbvFuerLuecken({ ...fund, _fundamental_supplement: datei() }, NOW), null); assert.equal(kbvFuerLuecken({ ...fund, _roic_raw: null }, NOW), null); }
 // Andere Währung ist ein eigener Grund, zu wenige Jahre auch.
 assert.equal(finde(titelLuecken(datei({ per_share: { method: 'yahoo_annual_per_share_v1', jahre: jahre().map((x) => ({ ...x, currency: 'EUR' })) } }), zeile(), NOW), 'KGV')[0].grund, 'Abschluss- und Kurswährung verschieden');
+// Mit geprüftem EZB-Kurs (ezb_jahreskurs_v1, P127) ist die Lücke geschlossen; mit falscher Quelle nicht.
+for (const [quelle, offen] of [['https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip', 0], ['https://example.org', 1]] as const)
+  assert.equal(finde(titelLuecken(datei({ share_basis: { kind: 'ordinary', ordinary_shares_per_unit: 1 }, per_share: { method: 'yahoo_annual_per_share_v1', jahre: jahre().map((x) => ({ ...x, currency: 'EUR',
+    umrechnung: { method: 'ezb_jahreskurs_v1', von: 'EUR', nach: 'USD', datum: x.kurs.datum, eur_von: 1, eur_nach: 1.1, faktor: 1.1, source_url: quelle, sha256: 'a'.repeat(64), importiert: '2027-01-01T00:00:00Z' } })) } }), zeile(), NOW), 'KGV').length, offen);
 assert.equal(finde(titelLuecken(datei({ per_share: { method: 'yahoo_annual_per_share_v1', jahre: jahre().slice(1) } }), zeile(), NOW), 'Kennzahlen je Aktie')[0].grund, 'weniger als 4 Geschäftsjahre');
 assert.equal(finde(titelLuecken(null, zeile(), NOW), 'Kennzahlen je Aktie')[0].art, 'luecke');
 

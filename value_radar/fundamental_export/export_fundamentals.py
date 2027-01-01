@@ -11,6 +11,7 @@ import schulden as SCHULDEN
 import eps_pruefung as EPS_PRUEFUNG
 import split_basis as SPLIT_BASIS
 import split_markt as SPLIT_MARKT
+import ezb_jahreskurs as EZB_JAHRESKURS
 import eps_zweitquelle as EPS_ZWEIT
 import yahoo_diagnose as YAHOO_DIAGNOSE
 import yahoo_bestaetigung as YAHOO_BESTAETIGUNG
@@ -1493,6 +1494,8 @@ def main():
   finally:
    temp.unlink(missing_ok=True);index['attempts'][symbol]=stamp();index['generated_at']=stamp();index['last_run']={'success':success,'failed':failed};save(index_path,index)
  schulden_nachtragen(rows,out,index)
+ # EZB-Kurs je Geschäftsjahr bei zwei Währungen (ezb_jahreskurs_v1, seit 01.01.2027, P127): nach allen Regeln der Jahresreihe.
+ EZB_JAHRESKURS.nachtragen(out,index['listings'].values(),save,stamp())
  report={'generated_at':stamp(),'requested_unique':len(rows),'covered':0,'missing':[],'without_annual':[],'annual_currency_mismatch':[],'missing_analyst':[],'missing_debt':[],'missing_eps':[],'minor_unit_difference':[],'annual_gap_reasons':{},'annual_overdue':[],'annual_due':0,'annual_overdue_rule':f'{ABSCHLUSS_FRIST_METHOD}: Geschaeftsjahr seit mehr als {ABSCHLUSS_FRIST_TAGE} Tagen beendet, kein Abschluss dafuer'}
  diagnosen=[]
  for row in rows:

@@ -41,10 +41,11 @@ export function titelLuecken(d: Row | null, r: Row, now = Date.now()): Befund[] 
     if (js.length < JAHRE) add('Kennzahlen je Aktie', 'luecke', `weniger als ${JAHRE} Geschäftsjahre`);
     for (const j of js) {
       const z = roh.get(j.ende) ?? {}, f: Row = z.fields ?? {}, kw = z.kurs?.waehrung ?? r.currency;
-      const kurs = j.kurs === null ? 'kein Kurs zum Geschäftsjahresende (z. B. vor der Erstnotierung)' : unitRate(z.currency, kw) === null ? 'Abschluss- und Kurswährung verschieden' : UEBER;
+      const kurs = j.kurs === null ? 'kein Kurs zum Geschäftsjahresende (z. B. vor der Erstnotierung)' : unitRate(z.currency, kw) === null && !j.umrechnung ? 'Abschluss- und Kurswährung verschieden' : UEBER;
       if (j.eps === null) add('Gewinn je Aktie', 'luecke', j.epsOffen ? WIDERSPRUCH : 'Gewinn je Aktie fehlt', j.jahr);
       if (j.gewinn === null) add('Gewinn', 'luecke', 'Jahresgewinn fehlt', j.jahr);
       if (j.kgv === null) { if (j.eps !== null && j.eps <= 0) add('KGV', 'gewollt', 'Verlustjahr', j.jahr);
+        else if (j.kgvOffen) add('KGV', 'luecke', j.kgvOffen, j.jahr);
         else if (j.eps !== null && kurs === UEBER) add('KGV', 'gewollt', kurs, j.jahr);
         else add('KGV', 'luecke', j.epsOffen ? WIDERSPRUCH : j.eps === null ? 'Gewinn je Aktie fehlt' : kurs, j.jahr); }
       if (j.kbv === null) { if (zahl(f.equity) && f.equity <= 0) add('KBV', 'gewollt', 'negatives Eigenkapital', j.jahr);

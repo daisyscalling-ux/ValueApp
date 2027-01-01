@@ -287,7 +287,7 @@
   {
    "app": "src/lib/kennzahlen-je-aktie.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/kennzahlen-je-aktie.ts",
-   "sha256": "825439e202ee3eac3aed5116fc4c832c85b02b94413fdf89d42ffc8591f87f98"
+   "sha256": "b3516e195570da8f9b42f4edbfc8c01dc1fdaa61ba42df22f5adcee7e49b3926"
   },
   {
    "app": "src/lib/kennzahlen-luecken.ts",

@@ -161,7 +161,7 @@
   {
    "app": "src/lib/roic.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/roic.ts",
-   "sha256": "cf50f7b8046eb04dab7064cf719d13385cdb21778eeb2c182007f53b643a394d"
+   "sha256": "c5b8ba46c9899193c7901b32b8adc37bc4d3f4dd1ff16a25aa43cd63bb473a2a"
   },
   {
    "app": "src/lib/scanner-evaluation.ts",
@@ -287,7 +287,7 @@
   {
    "app": "src/lib/kennzahlen-je-aktie.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/kennzahlen-je-aktie.ts",
-   "sha256": "b3516e195570da8f9b42f4edbfc8c01dc1fdaa61ba42df22f5adcee7e49b3926"
+   "sha256": "ff8b2f3e35ad570e81d0f8dd4f86c8b5a8eaf8c50d637caca09797010ded19a0"
   },
   {
    "app": "src/lib/kennzahlen-luecken.ts",

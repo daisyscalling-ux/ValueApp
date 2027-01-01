@@ -61,6 +61,76 @@ export function einmalgewinnVorgabe(zeile: Row | null | undefined): { begrenzen:
   return { begrenzen: an, grund: an ? null : e?.methode === EINMALGEWINN_METHODE && [EG_VERSORGER, EG_DECKEL].includes(e.grund) ? e.grund : EG_STAND };
 }
 
+/**
+ * Einmalgewinn im Jahresabschluss (einmalgewinn_jahr_v1, seit 01.01.2027, P123, Entscheidung des Nutzers, Variante 2). Gilt nur, wenn
+ * der Fair Value mit dem Jahresabschluss rechnet. Anlass: Qualcomm (Steuerertrag 5,32 $ je Aktie) und PTC (Firmenverkäufe).
+ * Liegt der Jahresgewinn über dem EBIT, zählt er höchstens mit dem Median aus Gewinn/EBIT der Vorjahre (mindestens drei, Median unter
+ * 0,9). Abgezogen wird aber nie mehr, als die Gewinnrechnung desselben Jahres als Einmalposten belegt: Steuerertrag, sonstiges
+ * nicht operatives Ergebnis, aufgegebene Sparte. Ohne solchen Posten bleibt der Gewinn unverändert.
+ * Nicht bei Versorgern, Zyklikern (Modell ohne Gewinn je Aktie) und Finanzwerten; der Fair Value darf nie steigen. Einmalverluste
+ * bleiben unkorrigiert. Schwellen und Steuersatz gesetzt, nicht kalibriert.
+ */
+export const EINMALGEWINN_JAHR_METHODE = 'einmalgewinn_jahr_v1';
+/** Vergleichsjahre; üblicher Steuersatz, wenn der eigene (Steuern/Vorsteuergewinn) außerhalb der Spanne liegt; Toleranz beim Abgleich der Nettomarge. */
+export const EJ_MIN_JAHRE = 3, EJ_STEUER = 0.25, EJ_STEUER_MIN = 0.1, EJ_STEUER_MAX = 0.35, EJ_MARGE_ABS = 0.005, EJ_MARGE_REL = 0.03, EJ_STICHTAG_TAGE = 10;
+export interface EinmalgewinnJahr {
+  methode: typeof EINMALGEWINN_JAHR_METHODE; angewandt: boolean; grund: string | null; ende: string; waehrung: string;
+  /** Berichtswährung aus der Gewinnrechnung. */
+  gewinn: number; ebit: number;
+  /** Median Gewinn/EBIT der Vorjahre und ihre Zahl. */
+  ueblich: number; jahre: number;
+  /** Belegte Einmalposten nach Steuern (Berichtswährung). */
+  posten: { steuerertrag: number; sonstiges: number; aufgegeben: number };
+  abzug: number; anteil: number;
+  /** Gemeldeter Gewinn je Aktie und Fair Value ohne die Regel (Handelswährung). */
+  eps_gemeldet: number | null; fv_ohne: number | null;
+}
+/** Einmalgewinn im Abschluss oder null. f: Fund nach Abschluss und Umrechnung; f.guv_jahr aus historyFromRoicRaw (roic.ts). */
+export function einmalgewinnJahr(f: Row): EinmalgewinnJahr | null {
+  const g = f.guv_jahr, rows = f._cyclicality?.history?.rows;
+  if (!g || !Array.isArray(rows) || !zahl(f.net_income) || !zahl(f.revenue) || !(f.revenue > 0)) return null;
+  if (![g.umsatz, g.ebit, g.gewinn, g.vor_steuern, g.steuern].every(zahl) || !(g.umsatz > 0) || !(g.ebit > 0) || !(g.gewinn > g.ebit) || !(g.vor_steuern > 0)) return null;
+  if (typeof g.ende !== 'string' || typeof g.waehrung !== 'string') return null;
+  // Gewinnrechnung, Bewertung und jüngstes Jahr der Reihe müssen derselbe Abschluss sein.
+  if (typeof f.supplement_annual_end === 'string' && Math.abs(Date.parse(f.supplement_annual_end) - Date.parse(g.ende)) > EJ_STICHTAG_TAGE * 864e5) return null;
+  const reihe = rows.filter((z: Row) => zahl(z?.year)).sort((u: Row, v: Row) => v.year - u.year), marge = g.gewinn / g.umsatz;
+  const gleich = (m: unknown) => zahl(m) && Math.abs(m - marge) <= Math.max(EJ_MARGE_ABS, EJ_MARGE_REL * marge);
+  if (!gleich(f.net_income / f.revenue) || !gleich(reihe[0]?.net_margin)) return null;
+  const r = reihe.slice(1).filter((z: Row) => zahl(z.net_margin) && zahl(z.operating_margin) && z.operating_margin > 0).map((z: Row) => z.net_margin / z.operating_margin).sort((u: number, v: number) => u - v), n = r.length;
+  if (n < EJ_MIN_JAHRE) return null;
+  const ueblich = n % 2 ? r[(n - 1) / 2] : (r[n / 2 - 1] + r[n / 2]) / 2;
+  if (!(ueblich > 0 && ueblich < EG_MEDIAN_MAX)) return null;
+  // ROIC: negatives „sonstiges Ergebnis“ ist ein Ertrag. Steuerertrag: Abstand zum üblichen Satz auf den ganzen Vorsteuergewinn.
+  const ertrag = zahl(g.sonstiges) ? Math.max(0, -g.sonstiges) : 0, satz = g.steuern / g.vor_steuern, t = satz >= EJ_STEUER_MIN && satz <= EJ_STEUER_MAX ? satz : EJ_STEUER;
+  const posten = { steuerertrag: g.steuern <= 0 ? Math.max(0, g.vor_steuern * EJ_STEUER - g.steuern) : 0, sonstiges: ertrag * (1 - t), aufgegeben: zahl(g.aufgegeben) ? Math.max(0, g.aufgegeben) : 0 };
+  const abzug = Math.min(g.gewinn - ueblich * g.ebit, posten.steuerertrag + posten.sonstiges + posten.aufgegeben), anteil = abzug / g.gewinn;
+  if (!(anteil > EG_ANTEIL_AB)) return null;
+  return { methode: EINMALGEWINN_JAHR_METHODE, angewandt: false, grund: null, ende: g.ende, waehrung: g.waehrung, gewinn: g.gewinn, ebit: g.ebit, ueblich, jahre: n, posten, abzug, anteil, eps_gemeldet: zahl(f.eps_trailing) ? f.eps_trailing : null, fv_ohne: null };
+}
+/** Felder des Funds ohne den Einmalgewinn. Das PEG rechnet weiter mit dem gemeldeten Gewinn je Aktie (eps_gemeldet, value-inputs.ts). */
+export function ohneEinmalgewinnJahr(f: Row, e: EinmalgewinnJahr): Row {
+  const w: Row = {}, k = 1 - e.anteil;
+  for (const s of ['net_income', 'eps_trailing', 'profit_margin', 'roe']) if (zahl(f[s])) w[s] = f[s] * k;
+  if (zahl(f.eps_trailing)) { w.eps_gemeldet = f.eps_trailing; w.eps_trailing_basis = `Jahresabschluss ${deTag(e.ende)}, um einen Einmalgewinn von ${Math.round(e.anteil * 100)} % gekürzt`; }
+  return w;
+}
+export const EJ_ZYKLIKER = 'das Zykliker-Modell rechnet nicht mit dem Gewinn je Aktie', EJ_FINANZ = 'Finanzwert', EJ_EPS = 'der Gewinn je Aktie ist schon bereinigt', EJ_OFFEN = 'der Fair Value ist offen';
+/** Wahl des Scannerstands; Zeilen ohne das Feld bleiben ohne Begrenzung. */
+export function einmalgewinnJahrVorgabe(zeile: Row | null | undefined): { begrenzen: boolean; grund: string | null } {
+  const e = zeile?.fv_basis?.einmalgewinn_jahr, gut = e?.methode === EINMALGEWINN_JAHR_METHODE, an = gut && e.angewandt === true;
+  return { begrenzen: an, grund: an ? null : gut && [EG_VERSORGER, EG_DECKEL, EJ_ZYKLIKER, EJ_FINANZ, EJ_EPS, EJ_OFFEN].includes(e.grund) ? e.grund : EG_STAND };
+}
+/** Hinweis für „Berechnung und Datenqualität“; null ohne Fund. */
+export function einmalgewinnJahrSatz(b: FvBasis | null | undefined): string | null {
+  const e = b?.einmalgewinn_jahr;
+  if (!b || b.angewandt || !e || e.methode !== EINMALGEWINN_JAHR_METHODE) return null;
+  const mio = (v: number) => `${Math.round(v / 1e6).toLocaleString('de-DE')} Mio. ${e.waehrung}`;
+  const namen = ([['steuerertrag', 'Steuerertrag'], ['sonstiges', 'sonstiger Ertrag'], ['aufgegeben', 'aufgegebene Sparte']] as const).filter(([k]) => e.posten[k] > 0).map(([k, n]) => `${n} ${mio(e.posten[k])}`).join(', ');
+  const fall = `Jahresabschluss ${deTag(e.ende)}: Gewinn ${mio(e.gewinn)} bei ${mio(e.ebit)} operativem Ergebnis, üblich sind ${Math.round(e.ueblich * 100)} % davon (Median aus ${e.jahre} Vorjahren); in der Gewinnrechnung nach Steuern: ${namen}`;
+  return e.angewandt ? `Einmalgewinn im Jahresabschluss begrenzt (${fall}). Der Fair Value rechnet mit ${mio(e.abzug)} weniger Gewinn, das sind ${Math.round(e.anteil * 100)} %. Das PEG nutzt weiter den gemeldeten Gewinn. Ob der Posten wiederkehrt, ist nicht einzeln geprüft.`
+    : `Möglicher Einmalgewinn im Jahresabschluss, nicht begrenzt: ${e.grund} (${fall}).`;
+}
+
 type Row = Record<string, any>;
 const zahl = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const deTag = (s: string) => s.split('-').reverse().join('.');
@@ -76,6 +146,8 @@ export interface FvBasis {
   finanz?: typeof VQ_FINANZ_METHODE;
   /** Einmalgewinn in den vier Quartalen (einmalgewinn_quartal_v1, P123); gewinn ist dann schon begrenzt. */
   einmalgewinn?: Einmalgewinn;
+  /** Einmalgewinn im Jahresabschluss (einmalgewinn_jahr_v1, P123), nur wenn der Abschluss die Grundlage ist. */
+  einmalgewinn_jahr?: EinmalgewinnJahr;
 }
 
 /** Geprüfte Werte der letzten vier Quartale oder ein Grund. f: Fund nach Abschluss und Währungsumrechnung; er bleibt unverändert.

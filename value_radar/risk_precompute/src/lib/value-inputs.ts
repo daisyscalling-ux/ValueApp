@@ -56,7 +56,9 @@ const fin = (v: unknown): v is number => typeof v === 'number' && Number.isFinit
 
 export function valueInputs(f: Row): ValueInputs {
   const out: ValueInputs = {method: VALUE_INPUTS_METHOD, pe_forward: null, peg: null, peg_methode: PEG_METHODE, peg_wachstum: null, fcf_yield: null, open: {}, worst: {}};
-  const price = f.price, epsF = f.eps_forward, epsT = f.eps_trailing;
+  const price = f.price, epsF = f.eps_forward, // Ist der Gewinn um einen Einmalgewinn gekürzt (einmalgewinn_jahr_v1, P123), rechnet das PEG weiter mit dem gemeldeten: Sonst
+  // ergäbe die kleinere Basis Scheinwachstum (PTC: PEG 6,98 auf 0,46) und der Score stiege durch einen gestrichenen Gewinn.
+  epsT = pos(f.eps_gemeldet) ? f.eps_gemeldet : f.eps_trailing;
   const verified = f.eps_forward_method === FORWARD_METHOD && pos(epsF);
 
   if (!pos(price)) {

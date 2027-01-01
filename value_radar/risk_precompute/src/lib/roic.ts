@@ -132,7 +132,7 @@ const rowsOf = (r: unknown): Row[] => {
  *  Screener): EV-Reihe (3 Jahre) → reihe_umsatz/ebitda/fcf, umsatz_3j; Multiples (5 Jahre) → pe_history und KGV-Band;
  *  GuV/Cashflow (3 Jahre) → phase_history, capital_return_period. Fehlt ein Block, entsteht das Feld nicht. */
 export const ROIC_RAW_METHOD = 'roic_raw_blocks_v1';
-export const HISTORY_FIELDS = ['reihe_umsatz','reihe_ebitda','reihe_fcf','umsatz_3j','jahresreihe','jahresreihe_status','jahresreihe_hinweis','pe_history','pe_hist_min','pe_hist_max','pe_hist_median','phase_history','capital_return_period','fcf_investitionen','revenue_history','gross_margin_history','ebitda_operativ_reihe','ebitda_ohne_abschreibung'] as const;
+export const HISTORY_FIELDS = ['reihe_umsatz','reihe_ebitda','reihe_fcf','umsatz_3j','jahresreihe','jahresreihe_status','jahresreihe_hinweis','pe_history','pe_hist_min','pe_hist_max','pe_hist_median','phase_history','capital_return_period','fcf_investitionen','revenue_history','gross_margin_history','ebitda_operativ_reihe','ebitda_ohne_abschreibung','guv_jahr'] as const;
 /** Stichtag einer ROIC-Zeile (period_end_date), für den Periodenabgleich mit dem Jahresabschluss der Ergänzungsdatei. */
 function endeVon(z: Row | null | undefined): string | null { const v = String(gval(z, "period_end_date") ?? ""); return /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : null; }
 
@@ -199,6 +199,10 @@ export function historyFromRoicRaw(raw: Pick<RoicRaw, 'enterprise_value'|'multip
   out.revenue_history = annual.map(a => ({ period: a.period, value: a.revenue, currency: a.currency }));
   out.gross_margin_history = annual.filter(a => a.gross !== null)
     .map(a => ({ period: a.period, value: (a.gross as number) / (a.revenue as number), currency: a.currency }));
+  // Jüngste Gewinnrechnung für den Einmalgewinn im Jahresabschluss (einmalgewinn_jahr_v1, seit 01.01.2027, P123), Berichtswährung.
+  { const z = rowsOf(raw.income)[0], ende = endeVon(z), w = gval(z, "currency", "reporting_currency");
+    if (z && ende && typeof w === "string" && String(gval(z, "period_type") ?? "annual") === "annual") out.guv_jahr = { ende, waehrung: w, umsatz: yr(z), ebit: num(gval(z, "is_oper_income")), gewinn: num(gval(z, "is_net_income")),
+      vor_steuern: num(gval(z, "is_pretax_income")), steuern: num(gval(z, "is_inc_tax_exp")), sonstiges: num(gval(z, "is_other_nonop_income_loss")), aufgegeben: num(gval(z, "is_discontinued_operations")) }; }
   // KGV-Band aus 5 Jahren multiples (fuer die Bewertungshistorie und das 12M-Ziel)
   const peHistory = peObservations(rowsOf(raw.multiples));
   out.pe_history = peHistory;

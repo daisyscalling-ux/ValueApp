@@ -480,3 +480,7 @@ Der Fair Value bleibt offen, wenn die eigenen Methoden weniger als ein Drittel d
 ## Neue Kennung bewertung_29_01_2027 (31.12.2026, P109)
 
 Freier Cashflow vor Zinsen bei Verlust oder Steuerertrag aus den Bestandteilen (`fcff_abgeleitet_v1`). 16 Fair Values und 4 Urteile ändern sich, Noten in beide Richtungen. Begründung und Zahlen: `BEWERTUNG_RECHENWEG.md`.
+
+## Neue Kennung bewertung_30_01_2027 (01.01.2027, P123)
+
+Belegte Einmalgewinne im Jahresabschluss zählen nicht mehr voll (`einmalgewinn_jahr_v1`). 8 Fair Values sinken, 3 Urteile ändern sich, alle übrigen Fair Values bleiben gleich. Begründung und Zahlen: `BEWERTUNG_RECHENWEG.md`.

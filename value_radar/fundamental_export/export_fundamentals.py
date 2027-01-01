@@ -12,6 +12,7 @@ import eps_pruefung as EPS_PRUEFUNG
 import split_basis as SPLIT_BASIS
 import split_markt as SPLIT_MARKT
 import ezb_jahreskurs as EZB_JAHRESKURS
+import eps_edinet_jahr as EPS_EDINET_JAHR
 import eps_zweitquelle as EPS_ZWEIT
 import yahoo_diagnose as YAHOO_DIAGNOSE
 import yahoo_bestaetigung as YAHOO_BESTAETIGUNG
@@ -411,6 +412,13 @@ def sec_jahre_je_aktie(data,cik,kurse,splits,yahoo_jahre,info,sha,stand,heute=No
   ab=abs(s-y)/max(abs(s),abs(y),0.01);vergleich.append((end,ab,s,y))
  abgleich,grund=ps_abgleich(vergleich,yahoo_jahre,'SEC')
  if grund:return [],None,grund
+ # SEC-Wert für Yahoo-Jahre ohne EPS (eps_sec_fehlend_v1, seit 01.01.2027, P109: Clorox, ResMed GJ 2025): nur ohne Abspaltungsfaktor und
+ # wenn EPS × Aktienzahl den Gewinn auf 10 % trifft. Eigener Schlüssel, je_jahr bleibt der Abgleich gleicher Jahre.
+ fehlend={}
+ for end,j in yj.items():
+  fl=j.get('fields') or {};s,ni,sh=sec_am(end),number(fl.get('net_income')),number(fl.get('shares'))
+  if number(fl.get('eps_diluted')) is None and s is not None and ni and sh and not j.get('abspaltung') and abs(s*sh/ni-1)<=0.10:fehlend[end.isoformat()]=round(s,6)
+ if fehlend:abgleich['fehlend']=fehlend
  erstes=min(yj) if yj else heute
  out=[]
  for end in sorted(f['eps_diluted'],reverse=True):
@@ -577,6 +585,8 @@ def ps_eps_kandidaten(symbol,ys,old,wiederherstellung=None):
     if eps is None:continue
     q=(j.get('feld_quellen') or {}).get('eps_diluted') or {}
     geh=q.get('derivation')==PS_EPS_HALTEN_METHODE
+    # Ersatz aus Geschäftsbericht oder EDINET ist kein Yahoo-Wert (seit 01.01.2027, eigener Fehler: OHB, Genmab falsch gekennzeichnet).
+    if q.get('derivation') and not geh:continue
     out.setdefault(j['end'],[]).append({'eps':eps,'net_income':(j.get('fields') or {}).get('net_income'),'currency':j.get('currency'),
      'zuletzt_geliefert':q.get('zuletzt_geliefert') if geh else (j.get('zuletzt_geliefert') or old.get('retrieved_at')),
      'herkunft':q.get('herkunft','vorheriger Abruf') if geh else 'vorheriger Abruf'})
@@ -1368,6 +1378,7 @@ def schulden_nachtragen(rows,out,index):
   except ValueError:continue
   vorher=json.dumps(data,sort_keys=True)
   data=BUCHWERT_BERICHT.einsetzen(EPS_BERICHT.einsetzen(SPLIT_BASIS.reihe(ps_eps_nachtragen(eps_pruefen(SPLIT_BASIS.jahresabschluss(schulden_einsetzen(gewinn_edinet_einsetzen(data,_edinet_doc(),row.get('isin')),row))))),row.get('isin')),row.get('isin'))
+  data=EPS_EDINET_JAHR.einsetzen(data,_edinet_doc(),row.get('isin'))
   data=JAHR_BERICHT.einsetzen(SUBSTANZWERT_BERICHT.einsetzen(data,row.get('isin')),row.get('isin'))
   data=UMBAU_MELDUNG.einsetzen(data,row,sec_titel)
   data=CASH_EDINET.einsetzen(data,CASH_EDINET.cash_laden(),_edinet_doc(),row.get('isin'))
@@ -1457,6 +1468,8 @@ def main():
    # EPS aus dem Geschäftsbericht (eps_geschaeftsbericht_v1, seit 21.12.2026): nur ohne Anbieter-EPS, gleiche ISIN und Währung,
    # Jahresgewinn auf 2 % gleich; auch die Jahre je Aktie. Nach Split-Basis und Archiv, damit nichts den Wert überschreibt.
    data=EPS_BERICHT.einsetzen(data,row.get('isin'))
+   # Fehlendes EPS einzelner japanischer Jahre aus der EDINET-Fünfjahresübersicht (eps_edinet_jahr_v1, seit 01.01.2027, P109).
+   data=EPS_EDINET_JAHR.einsetzen(data,_edinet_doc(),row.get('isin'))
    # Geschäftsjahresende der Schätzung aus dem Abschluss, wenn Yahoo keines nennt (geschaeftsjahr_abschluss_v1, seit 31.12.2026, P115).
    data=GESCHAEFTSJAHR_ERSATZ.einsetzen(data,old)
    # Buchwert je Aktie aus dem Bericht (buchwert_geschaeftsbericht_v1, seit 26.12.2026, P79): bisher nur Investec.

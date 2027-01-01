@@ -165,12 +165,18 @@ def einsetzen(data, isin, liste=None, heute=None):
     ps = data.get('per_share')
     for j in (ps or {}).get('jahre') or [] if isinstance(ps, dict) else []:
         fl = j.get('fields') if isinstance(j, dict) else None
-        if not isinstance(fl, dict) or _zahl(fl.get('eps_diluted')):
+        if not isinstance(fl, dict):
+            continue
+        # Bis 01.01.2027 trug der eigene Wert ab dem zweiten Lauf die Kennzeichnung eines früheren Yahoo-Abrufs (OHB, Genmab). Nur genau
+        # dieser Fall wird berichtigt: gleicher Wert wie im Eintrag und Herkunft „vorheriger Abruf“.
+        q = (j.get('feld_quellen') or {}).get('eps_diluted') or {}
+        falsch = q.get('derivation') == 'per_share_eps_frueher_v1' and q.get('herkunft') == 'vorheriger Abruf'
+        if _zahl(fl.get('eps_diluted')) and not falsch:
             continue
         ende = _datum(j.get('end'))
         e = next((e for e in gueltig if _passend(e, ende, j.get('currency'), fl.get('net_income'),
                                                   au if str(j.get('end'))[:10] == ae else None) is None), None)
-        if not e or _split_seit(splits, j.get('end')):
+        if not e or _split_seit(splits, j.get('end')) or (_zahl(fl.get('eps_diluted')) and fl['eps_diluted'] != e['eps_verwaessert']):
             continue
         fl['eps_diluted'] = float(e['eps_verwaessert'])
         j.setdefault('feld_quellen', {})['eps_diluted'] = _quelle(e)

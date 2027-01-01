@@ -347,3 +347,27 @@ Gegenprobe ROIC: KBV 301 Jahre, 93,7 % auf 1 %, 97,7 % auf 10 % genau; KGV 276 J
 - Forward-KGV bleibt bei fremder Währung offen. Nur Anzeige: Fair Value, Note und Urteil nutzen die Werte nicht.
 - Keine Richtung zugunsten bestimmter Firmen: Die Regel gilt für alle Titel gleich und ersetzt keinen vorhandenen Wert.
 - 245 weitere Dateien von Zweitnotierungen außerhalb des Universums bekommen den Kurs ebenfalls.
+
+## Fehlender Gewinn je Aktie einzelner Jahre (`eps_edinet_jahr_v1`, `eps_sec_fehlend_v1`, 01.01.2027, P109)
+
+**Befund, eigener Fehler:** Yahoo nennt in der Jahresreihe einzelne Jahre ohne EPS. Bei 16 japanischen Titeln stand der Wert schon in `cf_edinet_je_aktie.json` (Fünfjahresübersicht), genutzt wurde er nur für Jahre vor der Yahoo-Reihe. Bei Clorox und ResMed (GJ 2025) fehlt das Jahr ebenso, die SEC-Daten werden bei jedem Lauf geladen.
+
+| Bedingung | Japan (EDINET) | USA (SEC) |
+| --- | --- | --- |
+| Identität | Notierung, ISIN, JPY | CIK, USD |
+| Abgleich der Reihe mit Yahoo | mindestens ein Jahr | wie bisher |
+| Jahresgewinn | auf 1 % gleich | – |
+| EPS × Aktienzahl ÷ Gewinn | 0,9 bis 1,1 | 0,9 bis 1,1 |
+| Aktienbasis | kein Split nach dem Stichtag | Splits umgerechnet; keine Abspaltung |
+| Ablage | `feld_quellen.eps_diluted` mit docID, Prüfsumme, `eps_art` | `sec.abgleich.fehlend` |
+
+Nennt der Bericht kein verwässertes EPS, gilt das unverwässerte, gekennzeichnet (1812, 4043, 6971, 7201). Ein vorhandener Wert wird nie ersetzt. Der Ersatz wird bei jedem Lauf neu belegt und fällt sonst weg. Die App prüft dieselben Bedingungen erneut.
+
+**Messung (Daten vom 01.01.2027):** 16 Titel, je ein Jahr. „Gewinn je Aktie fehlt“ 70 → 54 Titel, KGV ebenso. Gegenprobe an 730 japanischen Jahren mit Yahoo-EPS: 97,4 % auf 2 %, 97,8 % auf 5 % genau. Die größten Abweichungen sind Splits (2801, 4901, 3382, 2802) und Jahre, in denen Yahoo selbst nicht zum Gewinn passt (4502, 6302). Die SEC-Regel ist lokal nicht messbar und wird nach dem nächsten Lauf geprüft.
+
+**Zweiter eigener Fehler, behoben:** Ab dem zweiten Lauf galt das EPS aus dem Geschäftsbericht (OHB, Genmab) als „früherer Yahoo-Abruf“ und hätte den Ablauf der Prüfung überlebt. Ersatzwerte sind jetzt keine Kandidaten für das Halten mehr; die falsche Kennzeichnung wird bei gleichem Wert berichtigt.
+
+**Grenzen:**
+- Offen wegen Split nach dem Stichtag: 6305 und 9104 (29.12.2026, je vier Jahre) und 3697 (GJ 2022). Offen aus anderen Gründen: 6976 verfehlt die Aktienzahl (0,86), 4519 hat keinen Yahoo-Gewinn, 7741 keinen Gewinn im Bericht, 3401 und 543A kein EDINET-Jahr.
+- Europäische Titel haben keine zweite maschinenlesbare Quelle und bleiben offen.
+- Verzerrung: Die Regel gilt für Gewinn- und Verlustjahre gleich (Nissan −187,08 Yen). Nur Anzeige, kein Einfluss auf Fair Value, Note und Urteil.

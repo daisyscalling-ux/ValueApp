@@ -478,6 +478,8 @@ export function bundleLight(raw: RoicRaw): Fund & Record<string, unknown> {
     if (sup && sup.schema === 1 && sup.symbol === raw.resolved_symbol && sup.cash_history) out._fundamental_cash_history = capexBerichtReihe(sup.cash_history, berichtIsin);
     // Bewertung je Aktie (seit 26.11.2026): Jahre, Konsens und Aktienbasis derselben Notierung für kennzahlen-je-aktie.ts.
     if (sup && sup.schema === 1 && sup.symbol === raw.resolved_symbol) out._je_aktie_quelle = { per_share: sup.per_share ?? null, estimates: schaetzungGeprueft(sup, 'estimates'), share_basis: sup.share_basis ?? null,
+      // Splits für die Prüfung des EPS aus EDINET (eps_edinet_jahr_v1, seit 01.01.2027, P109).
+      splits: sup.splits ?? null,
       // Eigene Schätzung (seit 28.11.2026): Jahresabschluss und Umsatzkonsens derselben Notierung, geprüft in eigene-schaetzung.ts.
       annual: sup.annual ?? null, revenue_estimates: schaetzungGeprueft(sup, 'revenue_estimates'),
       // Stichtag eines verworfenen Jahresblocks (seit 19.12.2026, annual_overdue_120d_v2), geprüft in abschluss-frist.ts.

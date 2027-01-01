@@ -4566,3 +4566,24 @@ Kein anderer Fair Value und kein anderes Urteil ändert sich. Der Score sinkt be
 - Ohne die Regel sah NextEra zu günstig und zu sicher aus. Die Ausnahme senkt nur, sie hebt nichts an.
 - NEERs Investitionen enthalten viel Wachstum. Ein negativer Cashflow ist hier kein Zeichen akuter Not.
 - Der Bericht 2026 muss nach Erscheinen eingetragen werden, sonst bleibt der Cashflow dann offen.
+
+## Pfund-Zins gilt 30 statt 14 Tage (01.01.2027, P90)
+
+**Befund:** Die Bank of England hat seit dem 17.12. (5,04 %) keinen neuen Wert veröffentlicht, weder in der Datenbank noch in der Kurvendatei (beide am 01.01. abgerufen). Am 01.01. lief die Frist von 14 Tagen ab. 113 Pfund-Titel rechneten wieder mit dem US-Ersatz (4,2 %). Die Frist vom 28.12. war zu knapp gewählt.
+
+**Messung** (Bank of England, 2.741 Tageswerte seit Februar 2016): Betrag der Zinsänderung in Prozentpunkten
+
+| Alter des Werts | Median | 95 % der Fälle | Höchster Wert |
+| --- | ---: | ---: | ---: |
+| 7 Tage | 0,07 | 0,24 | 1,10 |
+| 14 Tage | 0,09 | 0,33 | 1,24 |
+| 21 Tage | 0,11 | 0,40 | 1,34 |
+| 30 Tage | 0,13 | 0,48 | 1,79 |
+
+Der US-Ersatz lag am 01.01. um 0,84 Prozentpunkte daneben. Ein 30 Tage alter Wert war nur an 42 von 2.741 Tagen (1,5 %) schlechter.
+
+**Regel:** Höchstalter für Pfund 30 Kalendertage, in Export und App. Andere Währungen bleiben bei 7 Tagen. Ist ein Tageswert älter als 7 Tage, nennt „Berechnung und Datenqualität“ sein Alter. Der Abruf reicht jetzt 40 statt 20 Tage zurück. `rates-daily` startet nach einer Änderung der Regel von selbst.
+
+**Wirkung** (Probelauf, 1.342 Titel): 78 Fair Values ändern sich, 72 davon sinken, Median −2,9 %, höchstens −7,3 % (CCC). Drei Urteile gehen von beobachten auf meiden: Bellway, Next, Sage. Gesamtnoten ändern sich nicht.
+
+**Grenze und Verzerrung:** Bei einem schnellen Zinssprung wie im Herbst 2022 wäre ein alter Wert deutlich zu niedrig, britische Titel sähen dann zu günstig aus. Kommt bis zum 16.01.2027 kein neuer Wert, gilt ab dem 17.01. wieder der US-Ersatz.

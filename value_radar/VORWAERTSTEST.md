@@ -492,3 +492,7 @@ Die Umsatzerwartung der Analysten zählt auch bei Yen-Abschlüssen (`umsatzbasis
 ## Neue Kennung bewertung_01_02_2027 (01.01.2027, P109)
 
 Investitionen aus dem Geschäftsbericht, wenn beide Anbieter einen Teil auslassen (`capex_bericht_v1`). Nur NextEra: Fair Value 54,65 → 53,90 $, Urteil unverändert. Begründung und Zahlen: `BEWERTUNG_RECHENWEG.md`.
+
+## Neue Kennung bewertung_02_02_2027 (01.01.2027, P90)
+
+Der Pfund-Zins gilt 30 statt 14 Tage. 78 Fair Values britischer Titel ändern sich (Median −2,9 %), drei Urteile. Begründung und Zahlen: `BEWERTUNG_RECHENWEG.md`.

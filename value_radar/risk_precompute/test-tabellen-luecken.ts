@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { auswerten, titelLuecken, type Befund } from './tabellen-luecken-regeln';
 import { jahresreiheOffen } from './jahresreihe-offen';
+import { kbvFuerLuecken } from './kbv-roic-luecken';
+import { kennzahlenJeAktie, KBV_ROIC_METHODE } from './src/lib/kennzahlen-je-aktie';
 
 const NOW = Date.parse('2026-12-28T12:00:00Z');
 const jahr = (j: number, fields = {}, rest = {}) => ({ end: `${j}-12-31`, currency: 'USD', fields: { eps_diluted: 2, net_income: 200, equity: 1000, shares: 100, ...fields }, kurs: { schluss: 20, datum: `${j}-12-31`, waehrung: 'USD' }, ...rest });
@@ -26,6 +28,14 @@ assert.deepEqual(finde(titelLuecken(datei({ per_share: { method: 'yahoo_annual_p
 // Widersprüchliche Jahre (jahr_stimmig_v1, P98): eigener Grund statt „fehlt“.
 { const b = titelLuecken(datei({ per_share: { method: 'yahoo_annual_per_share_v1', jahre: [jahr(2022, { eps_diluted: 0.5 }), ...jahre().slice(1)] } }), zeile(), NOW);
   assert.deepEqual(['Gewinn je Aktie', 'KGV'].map((k) => [finde(b, k)[0].grund, finde(b, k)[0].jahre]), [['Gewinn je Aktie widerspricht Gewinn ÷ Aktien', [2022]], ['Gewinn je Aktie widerspricht Gewinn ÷ Aktien', [2022]]]); assert.equal(finde(b, 'KBV').length, 0); }
+// KBV aus ROIC (kbv_roic_v1, P109): schließt die Lücke nur mit gültiger Methode und passenden anderen Jahren.
+{ const d = datei({ per_share: { method: 'yahoo_annual_per_share_v1', jahre: jahre().map((x, i) => (i === 3 ? { ...x, fields: { ...x.fields, equity: null, bvps: null } } : x)) } });
+  const je = kennzahlenJeAktie(d, zeile() as any, NOW), k = (m = 1, methode = KBV_ROIC_METHODE) => zeile({ kbv_roic: { methode, jahre: je.jahre.map((x) => ({ ende: x.ende, wert: (x.kbv ?? 3) * m })) } });
+  assert.equal(finde(titelLuecken(d, zeile(), NOW), 'KBV')[0].grund, 'Eigenkapital fehlt');
+  assert.equal(finde(titelLuecken(d, k(), NOW), 'KBV').length, 0); assert.equal(finde(titelLuecken(d, k(1.1), NOW), 'KBV').length, 1); assert.equal(finde(titelLuecken(d, k(1, 'x' as any), NOW), 'KBV').length, 1);
+  const fund = { ...zeile(), _fundamental_supplement: d, _roic_raw: { multiples: [{ period_end_date: je.jahre[0].ende, currency: 'USD', price_currency: 'USD', pr_to_book_ratio: 2 }] } };
+  assert.deepEqual(kbvFuerLuecken(fund, NOW), { methode: KBV_ROIC_METHODE, jahre: [{ ende: je.jahre[0].ende, wert: 2 }] });
+  assert.equal(kbvFuerLuecken({ ...fund, _fundamental_supplement: datei() }, NOW), null); assert.equal(kbvFuerLuecken({ ...fund, _roic_raw: null }, NOW), null); }
 // Andere Währung ist ein eigener Grund, zu wenige Jahre auch.
 assert.equal(finde(titelLuecken(datei({ per_share: { method: 'yahoo_annual_per_share_v1', jahre: jahre().map((x) => ({ ...x, currency: 'EUR' })) } }), zeile(), NOW), 'KGV')[0].grund, 'Abschluss- und Kurswährung verschieden');
 assert.equal(finde(titelLuecken(datei({ per_share: { method: 'yahoo_annual_per_share_v1', jahre: jahre().slice(1) } }), zeile(), NOW), 'Kennzahlen je Aktie')[0].grund, 'weniger als 4 Geschäftsjahre');

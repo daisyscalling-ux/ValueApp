@@ -4587,3 +4587,26 @@ Der US-Ersatz lag am 01.01. um 0,84 Prozentpunkte daneben. Ein 30 Tage alter Wer
 **Wirkung** (Probelauf, 1.342 Titel): 78 Fair Values ändern sich, 72 davon sinken, Median −2,9 %, höchstens −7,3 % (CCC). Drei Urteile gehen von beobachten auf meiden: Bellway, Next, Sage. Gesamtnoten ändern sich nicht.
 
 **Grenze und Verzerrung:** Bei einem schnellen Zinssprung wie im Herbst 2022 wäre ein alter Wert deutlich zu niedrig, britische Titel sähen dann zu günstig aus. Kommt bis zum 16.01.2027 kein neuer Wert, gilt ab dem 17.01. wieder der US-Ersatz.
+
+## Eigenkapital aus dem Geschäftsbericht, KBV je Jahr von ROIC (01.01.2027, P109)
+
+**Befund:** In der Bewertung fehlte das Eigenkapital nur bei Münchener Rück und Belimo; Yahoo liefert es für 2025 nicht. In der Kennzahlen-Tabelle fehlte ein KBV bei 134 Titeln (letzte vier Geschäftsjahre), davon bei 27 wegen fehlendem Eigenkapital.
+
+**Regel 1, `eigenkapital_geschaeftsbericht_v1`** (Bewertung): geprüfte Liste `fundamental_export/eigenkapital_bericht.json` mit Quelle, Prüfsumme, Fundstelle und Ablauf am 31.12.2027. Notierung, ISIN, Währung und Stichtag müssen passen, Gewinn und Bilanzsumme auf 1 %. Ein vorhandener Wert wird nie ersetzt. Die App prüft alles erneut.
+
+| Titel | Eigenkapital der Aktionäre 2025 | Fundstelle |
+| --- | ---: | --- |
+| Münchener Rück | 33.248 Mio. € (ohne 173 Mio. € Anteile Dritter) | Annual Report 2025, S. 225 |
+| Belimo | 621,8 Mio. CHF | Annual Report 2025, S. 200–201 |
+
+Nicht gewählt: Bilanzsumme minus Schulden für alle. Bei 405 von 881 Titeln weicht das um mehr als 1 % vom Eigenkapital der Aktionäre ab.
+
+**Regel 2, `kbv_roic_v1`** (nur Anzeige): Fehlt das KBV eines Jahres allein wegen Eigenkapital oder Aktienzahl, kommt es von ROIC. Bedingung: ROIC trifft das eigene KBV in allen anderen Jahren auf 5 %, mindestens ein Vergleichsjahr. Gegenprobe (je ein Jahr weggelassen, 4.400 Jahre): 98,3 % auf 2 %, 99,6 % auf 5 % genau. Widersprüchliche Aktienzahl, verschiedene Währungen und negatives Eigenkapital bleiben offen.
+
+**Wirkung** (Probelauf gegen den Stand mit Pfund-Zins, 1.342 Titel):
+
+- Münchener Rück: Fair Value 540 → 678 €, Einstieg 432 → 543 €, Gesamtnote 34 → 45, Risikoscore 23 → 19. Das Urteil bleibt meiden.
+- Belimo: Fair Value und Note unverändert. Generali: Note 48 → 49 (Vergleichsgruppe).
+- Tabelle: 51 Jahre bei 47 Titeln ergänzt. Titel mit KBV-Lücke 134 → 119, wegen Eigenkapital 27 → 13.
+
+**Grenze und Verzerrung:** ROIC kann sich in einem einzelnen Jahr irren, auch wenn die anderen passen (0,4 % der Jahre, z. B. Oracle 2026). Deshalb nur Anzeige. Offen bleiben 82 Titel mit verschiedenen Währungen und 13 ohne Eigenkapital, meist junge Abspaltungen; bei Trelleborg fehlt ein Vergleichsjahr.

@@ -10,6 +10,7 @@ import {financialHealth,healthProfile,type HealthDistribution} from './src/lib/f
 import {evaluateStock} from './src/lib/evaluation';
 import {riskForward,type RvDaten} from './risk-forward';
 import {jahresreiheOffen} from './jahresreihe-offen';
+import {kbvFuerLuecken} from './kbv-roic-luecken';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -46,6 +47,8 @@ for(const [ticker,fund] of Object.entries(data.funds??{})){
   // lässt die Bewertung unberührt (Feld fehlt = nicht geprüft).
   let e:ReturnType<typeof evaluateStock>|null=null;
   try{e=evaluateStock({...fund},null,peers,coverageOf(fund),dist);(out[ticker] as Record<string,unknown>).jahresreihe_offen=jahresreiheOffen(e.fund as Record<string,any>);}catch{}
+  // KBV aus ROIC für Jahre, in denen es der Tabelle fehlt (kbv_roic_v1, P109), nur für tabellen-luecken.ts.
+  try{const k=kbvFuerLuecken(fund);if(k)(out[ticker] as Record<string,unknown>).kbv_roic=k;}catch{}
   if(rv){try{const listing=String(row?.listing_symbol||fund._listing_symbol||'');e??=evaluateStock({...fund},null,peers,coverageOf(fund),dist);
    (out[ticker] as Record<string,unknown>).risiko_vorwaerts=riskForward(listing,e.fund as Record<string,any>,e.fv,row??null,peers??[],rv);
   }catch(err){(out[ticker] as Record<string,unknown>).risiko_vorwaerts={error:String(err).slice(0,200)}}}

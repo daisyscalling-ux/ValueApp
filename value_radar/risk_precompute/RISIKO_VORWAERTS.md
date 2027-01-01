@@ -134,3 +134,5 @@ Sobald Fenster reif sind (21 Handelstage etwa ab Ende Januar 2027, 63 Handelstag
 Konstrukt 0.21 (30.12.2026, P107) rechnet den FCFF mit den Investitionen aus Yahoo, wenn ROIC sie nicht oder falsch abzieht (`fcff_abgleich_v1`). Der Score steigt bei 26 von 1.340 Titeln, bei 3 davon um 5 Punkte oder mehr (AEP 25 auf 35).
 
 Konstrukt 0.22 (30.12.2026, P108) rechnet 11 Makler, Rating- und Datenfirmen wie Unternehmen und gibt 58 Immobilienwerten eine eigene Skala für Nettoschulden/EBITDA (`finanz_klasse_v1`). Der Score steigt bei 40 Titeln und sinkt bei 23, bei 27 davon um mindestens 5 Punkte.
+
+Konstrukt 0.23 (01.01.2027, P109) rechnet den Cashflow-Puffer mit den Investitionen aus dem Geschäftsbericht, wenn beide Anbieter einen Teil auslassen (`capex_bericht_v1`). Betrifft nur NextEra: Im Probelauf 52 → 45, weil dort der Cashflow-Puffer wegen veralteter Branchenprüfung nicht zählt. Mit frischer Prüfung ergeben die Blockwerte 48 → 50.

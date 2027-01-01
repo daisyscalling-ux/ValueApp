@@ -43,7 +43,7 @@ EXPORT_FELDER = (
     "entry", "price", "sector", "momentum", "quality", "value", "growth",
     "catalyst", "kauf_urteil", "analyst_count", "value_trap",
     "revenue_growth", "pe", "pb", "ev_ebitda", "roe", "ebitda_margin",
-    "gross_margin", "net_debt_ebitda", "fcff_margin",
+    "gross_margin", "net_debt_ebitda", "fcff_margin", "fcff_margin_quelle",
     # Fuer die Einzelanalyse-Kursziele (das, was CF sonst fehlt):
     "target_mean", "eps_forward", "eps_trailing", "beta",
     "52w_high", "52w_low", "52w_split_adjusted", "hist_pe_median",

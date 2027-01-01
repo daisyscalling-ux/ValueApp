@@ -30,7 +30,7 @@ BLOCKS = {'Kursrisiko': 30, 'Finanzielle Verwundbarkeit': 25, 'Umfeldstress': 15
 # war. Gewichte und Bloecke sind seit 0.9 unveraendert; 0.10-0.12 sind Zuschlaege ausserhalb der 100 Gewichtspunkte,
 # 0.13-0.15 Rechendetails des Reverse DCF (siehe limitations). test_risk_construct_coverage prueft Version und Bloecke
 # gegen die Kopie (app_stand), damit die Angabe nicht wieder veraltet.
-CONSTRUCT_VERSION = '0.22'
+CONSTRUCT_VERSION = '0.23'
 METHOD = 'offline-input-availability-v2'
 MIN_OBSERVATIONS = 505
 SHORT_OBSERVATIONS = 253
@@ -348,7 +348,8 @@ def fcff_metric(f, u, b):
     if 'fcff_margin' not in u:
         return m(F, 'FCFF-Marge', 10, *yes(finite(f.get('operating_cashflow')) and finite(f.get('capex')) and finite(f.get('revenue')) and f['revenue'] > 0,
                                            'Cashflow, Investitionen oder Umsatz fehlen (Näherung über den Ersatzabschluss)'))
-    if finite(u.get('fcff_margin')):
+    # Abgeleiteter Cashflow (fcff_abgeleitet_v1, capex_bericht_v1) zählt im Risikoscore nicht; dort gilt der eigene Ersatz.
+    if finite(u.get('fcff_margin')) and (u.get('fcff_margin_quelle') or {}).get('quelle') not in ('fcff_abgeleitet_v1', 'capex_bericht_v1'):
         return m(F, 'FCFF-Marge', 10, 'filled')
     if available(((b or {}).get('supplementalMetrics') or {}).get('fcfRevenue')):
         return m(F, 'FCFF-Marge', 10, 'filled', 'Ersatz: Jahres-FCF / Umsatz')

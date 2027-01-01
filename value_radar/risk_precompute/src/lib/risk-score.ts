@@ -43,7 +43,7 @@ export function riskScore(history:Row|null,fund:Row,now=Date.now(),extra:RiskMet
  // Kennzeichnung nur, wenn der Vermerk zu genau dieser Zeile gehört (fcff_abgleich_v1, P107).
  const fa=f?.fcff_abgleich,abgleich=fa?.method===FCFF_ABGLEICH_METHODE&&fa.ende===f.asof&&fa.waehrung===f.currency&&fa.fcff===fcff?fa:null;
  const margin=!reason&&!immo&&fcff!==null&&revenue!==null&&revenue>0?fcff/revenue:null;
- add('Cashflow-Puffer · berichteter FCFF / Umsatz',10,margin===null?null:100-scale(margin,-.10,.15),margin===null?'—':pct(margin),reason||(immo?IMMO_FCFF_GRUND:margin===null?'Berichteter FCFF oder Umsatz fehlt.':'FCFF des Anbieters; nicht mit Eigenkapital-FCF gleichgesetzt.'+(abgleich?' '+fcffAbgleichText(abgleich)+'.':'')));
+ add('Cashflow-Puffer · berichteter FCFF / Umsatz',10,margin===null?null:100-scale(margin,-.10,.15),margin===null?'—':pct(margin),reason||(immo?IMMO_FCFF_GRUND:margin===null?'Berichteter FCFF oder Umsatz fehlt.':'FCFF des Anbieters; nicht mit Eigenkapital-FCF gleichgesetzt.'+(abgleich?' '+fcffAbgleichText(abgleich)+'.':'')+(typeof f?.capex_bericht==='string'?' '+f.capex_bericht+'.':'')));
  if(seg)notes.push('Kurshistorie ab '+seg.from+' (nach einer Handelspause von '+seg.pauseDays+' Tagen); größter Rückgang offen.');
  metrics.push(...extra);
  const available=metrics.filter(m=>m.score!==null),coverage=available.reduce((s,m)=>s+m.weight,0),partialScore=coverage?Math.round(available.reduce((s,m)=>s+m.weight*m.score!,0)/coverage):null;

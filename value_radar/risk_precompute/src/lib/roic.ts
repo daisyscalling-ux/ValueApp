@@ -2,7 +2,7 @@ import { mitRoicAbschluss } from './roic-abschluss';
 import { applySupplement, epsOhneAbschlussPruefen, applyForwardEstimate, applyAnalystRatings, applyEarningsSurprises, schaetzungGeprueft } from './fundamental-supplement';
 import { normalizeFinancialRows, normalizeMarketCap, valuationDataCheck, convertReportCurrency } from './valuation-data';
 import { jahrestauschBeleg, jahrestauschRoic } from './jahrestausch';
-import { fcffAbgleichVorbereiten, fcffAbleitenVorbereiten } from './cash-conversion';
+import { capexBerichtReihe, capexBerichtRoic, fcffAbgleichVorbereiten, fcffAbleitenVorbereiten } from './cash-conversion';
 import { operativReihe, ebitdaOperativVorbereiten, ebitdaOhneAbschreibung } from './ebitda-operativ';
 import {financialRiskInput} from './risk-score';
 /**
@@ -227,6 +227,8 @@ export function bundleLight(raw: RoicRaw): Fund & Record<string, unknown> {
   // ROIC-Abschluss für ein Geschäftsjahr, das Yahoo nicht liefert (roic_abschluss_v1, P36): geprüft an die Stelle des Vorjahres.
   raw = { ...raw, fundamental_supplement: mitRoicAbschluss(raw.fundamental_supplement) };
   raw = jahrestauschRoic(raw, jahrestauschBeleg((raw as Row).fundamental_supplement as Row | null));
+  // Investitionen aus dem Geschäftsbericht (capex_bericht_v1, P109): vor allen Feldern, die aus den Rohzeilen entstehen.
+  const berichtIsin = gval(first(raw.profile), "isin"); raw = capexBerichtRoic(raw, berichtIsin);
   const prof = first(raw.profile);
   const quote = first(raw.quote);
   const ev = first(raw.enterprise_value);
@@ -466,14 +468,14 @@ export function bundleLight(raw: RoicRaw): Fund & Record<string, unknown> {
   ebitdaOperativVorbereiten(out);
   // FCFF mit Yahoo-Investitionen, wenn ROIC sie nicht oder falsch abzieht (fcff_abgleich_v1, P107), nur bei gleicher Notierung.
   { const sup = raw.fundamental_supplement as Record<string, any> | null;
-    const hist = sup && sup.schema === 1 && sup.symbol === raw.resolved_symbol ? sup.cash_history : null;
+    const hist = sup && sup.schema === 1 && sup.symbol === raw.resolved_symbol ? capexBerichtReihe(sup.cash_history, berichtIsin) : null;
     fcffAbgleichVorbereiten(out, raw, hist);
     // FCFF bei Verlust oder Steuerertrag, wenn ROIC keinen liefert (fcff_abgeleitet_v1, P109).
     fcffAbleitenVorbereiten(out, raw, hist); }
   applySupplement(out, raw);
   // Yahoo-Cashflow-Historie für den Cash-Conversion-Ersatz (evaluation.ts), nur bei gleicher Notierung.
   { const sup = raw.fundamental_supplement as Record<string, any> | null;
-    if (sup && sup.schema === 1 && sup.symbol === raw.resolved_symbol && sup.cash_history) out._fundamental_cash_history = sup.cash_history;
+    if (sup && sup.schema === 1 && sup.symbol === raw.resolved_symbol && sup.cash_history) out._fundamental_cash_history = capexBerichtReihe(sup.cash_history, berichtIsin);
     // Bewertung je Aktie (seit 26.11.2026): Jahre, Konsens und Aktienbasis derselben Notierung für kennzahlen-je-aktie.ts.
     if (sup && sup.schema === 1 && sup.symbol === raw.resolved_symbol) out._je_aktie_quelle = { per_share: sup.per_share ?? null, estimates: schaetzungGeprueft(sup, 'estimates'), share_basis: sup.share_basis ?? null,
       // Eigene Schätzung (seit 28.11.2026): Jahresabschluss und Umsatzkonsens derselben Notierung, geprüft in eigene-schaetzung.ts.

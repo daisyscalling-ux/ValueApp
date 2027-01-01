@@ -203,7 +203,7 @@ export function fcffAbgleichVorbereiten(f:Row,roh:{income?:unknown;cashflow?:unk
  * dafür einen eigenen gekennzeichneten Ersatz (fcfSubstitute, risk-construct.ts).
  */
 export const FCFF_ABGELEITET_METHODE='fcff_abgeleitet_v1',FCFF_ZINS_VERNACHLAESSIGBAR=0.01,FCFF_ZINS_OBERGRENZE=0.10;
-export type FcffAbgeleitet={method:typeof FCFF_ABGELEITET_METHODE;ende:string;waehrung:string;fcff:number;grund:'verlust'|'steuerertrag';operativer_cashflow:number;zinsen:number|null;investitionen:number;investitionen_quelle:'roic'|'yahoo'};
+export type FcffAbgeleitet={method:typeof FCFF_ABGELEITET_METHODE;ende:string;waehrung:string;fcff:number;grund:'verlust'|'steuerertrag';operativer_cashflow:number;zinsen:number|null;investitionen:number;investitionen_quelle:'roic'|'yahoo'|'geschaeftsbericht'};
 export function fcffAbleitenJahr(ev:Row|null|undefined,roh:{enterprise_value?:unknown;income?:unknown;cashflow?:unknown},history:unknown):FcffAbgeleitet|null{
  const liste=(b:unknown):Row[]=>{const x=(b as Row)?.data??b;return (Array.isArray(x)?x:[]).filter((r:Row)=>r&&(r.period_type??'annual')==='annual');};
  const tag=(r:Row)=>String(r.period_end_date??r.date??'').slice(0,10),h=history as Row;
@@ -223,7 +223,7 @@ export function fcffAbleitenJahr(ev:Row|null|undefined,roh:{enterprise_value?:un
  const zins=finite(g.is_int_expense)?g.is_int_expense:null;if(zins!==null&&zins<0)return null;
  if(zins===null&&!(finite(ev.short_and_long_term_debt)&&ev.short_and_long_term_debt>=0&&ev.short_and_long_term_debt*FCFF_ZINS_OBERGRENZE<=FCFF_ZINS_VERNACHLAESSIGBAR*Math.abs(ocf)))return null;
  const roicPasst=finite(feld)&&feld<=0&&Math.abs(-feld-yc)<=CAPEX_ABWEICHUNG*Math.abs(yo),inv=roicPasst?-feld:yc;
- return {method:FCFF_ABGELEITET_METHODE,ende,waehrung,fcff:ocf+(zins??0)-inv,grund,operativer_cashflow:ocf,zinsen:zins,investitionen:inv,investitionen_quelle:roicPasst?'roic':'yahoo'};
+ return {method:FCFF_ABGELEITET_METHODE,ende,waehrung,fcff:ocf+(zins??0)-inv,grund,operativer_cashflow:ocf,zinsen:zins,investitionen:inv,investitionen_quelle:y[0].capex_derivation===CAPEX_BERICHT_METHODE?'geschaeftsbericht':roicPasst?'roic':'yahoo'};
 }
 /** Geprüfte Ausnahmen: Bankgeschäft im operativen Cashflow. Gebunden an die ISIN. Auch nach Ablauf der Prüfung bleibt der Wert offen,
  *  sonst zählten Kundeneinlagen ohne neue Prüfung als freier Cashflow. */
@@ -231,17 +231,78 @@ export const FCFF_BANKGESCHAEFT:Record<string,{grund:string;quelle:string;sha256
  JP3967200001:{grund:'Freier Cashflow offen: Im operativen Cashflow steckt das Bankgeschäft. 2025 kamen 1.420 Mrd. JPY neue Kundeneinlagen der Rakuten Bank hinein, der gesamte operative Cashflow war 424 Mrd. JPY',
   quelle:'https://global.rakuten.com/corp/investors/assets/doc/documents/25Q4tanshin_E.pdf',sha256:'41d6dbc8d55d7ec4bdf08f051846e5a2a7d014405dc6b271a7246928d2319a97',seite:17,periode:'2025-12-31',reviewed_on:'2026-12-31',review_expires:'2027-12-31'},
 };
+/**
+ * Investitionen aus dem Geschäftsbericht (capex_bericht_v1, seit 01.01.2027, P109).
+ * Befund, eigener Fehler in fcff_abgeleitet_v1: Bei NextEra nennen Yahoo und ROIC übereinstimmend nur die Investitionen von FPL samt
+ * Kernbrennstoff (2025: 9,27 Mrd. $) und lassen die der Tochter NEER aus (15,33 Mrd. $). Beide Quellen bestätigen sich, der Abgleich
+ * schlägt deshalb nicht an; der abgeleitete FCFF war +7,8 statt −7,5 Mrd. $.
+ * Regel, gebunden an die ISIN: In geprüften Jahren ersetzt die Summe aus dem Bericht die Investitionen beider Quellen, schon in den
+ * Rohzeilen. Jedes andere Jahr bleibt offen, auch ein neues, für das der Anbieter einen Wert nennt, und alle nach Ablauf der Prüfung:
+ * Die Lücke beim Anbieter besteht weiter und ließe die Firma zu gut aussehen. Der operative Cashflow muss auf 1 % zum Bericht passen.
+ */
+export const CAPEX_BERICHT_METHODE='capex_bericht_v1';
+export type CapexBerichtEintrag={name:string;waehrung:string;luecke:string;jahre:Record<string,{umsatz:number;operativer_cashflow:number;investitionen:number}>;quelle:string;sha256:string;seite:number;beleg:string;reviewed_on:string;review_expires:string};
+export const CAPEX_BERICHT:Record<string,CapexBerichtEintrag>={
+ US65339F1012:{name:'NextEra Energy',waehrung:'USD',luecke:'Yahoo und ROIC lassen die Investitionen der Tochter NEER aus',
+  jahre:{'2025-12-31':{umsatz:27412e6,operativer_cashflow:12485e6,investitionen:24606e6},'2024-12-31':{umsatz:24753e6,operativer_cashflow:13260e6,investitionen:24729e6},'2023-12-31':{umsatz:28114e6,operativer_cashflow:11301e6,investitionen:25113e6}},
+  quelle:'https://www.investor.nexteraenergy.com/~/media/Files/N/NEE-IR/NEE%202025%2010-K.pdf',sha256:'17031733a7d77de28ea0b60ba9d8bbfe84e31e92847fad50c16cd35481ba31c3',seite:65,
+  beleg:'Operating revenues, Mio. USD 2025/2024/2023: 27.412/24.753/28.114 (Consolidated Statements of Income). Consolidated Statements of Cash Flows: Capital expenditures of FPL 8.719/7.992/9.302, Independent power and other investments of NEER 15.332/16.215/15.565, Nuclear fuel purchases 553/399/185, Other capital expenditures 2/123/61',
+  reviewed_on:'2027-01-01',review_expires:'2027-12-31'},
+};
+export const capexBerichtEintrag=(isin:unknown):CapexBerichtEintrag|null=>typeof isin==='string'&&Object.hasOwn(CAPEX_BERICHT,isin)?CAPEX_BERICHT[isin]:null;
+/** Investitionen eines geprüften Jahres oder null (fremdes Jahr, andere Währung, anderer operativer Cashflow, Prüfung abgelaufen). */
+export function capexBerichtJahr(e:CapexBerichtEintrag,ende:unknown,waehrung:unknown,ocf:unknown,now=Date.now()):number|null{
+ const j=typeof ende==='string'&&Object.hasOwn(e.jahre,ende.slice(0,10))?e.jahre[ende.slice(0,10)]:null;
+ if(!j||waehrung!==e.waehrung||!finite(ocf)||!(Date.parse(e.reviewed_on)<=now&&now<Date.parse(e.review_expires)+DAY))return null;
+ return Math.abs(ocf-j.operativer_cashflow)<=FCFF_GLEICH*Math.abs(j.operativer_cashflow)?j.investitionen:null;
+}
+/** ROIC-Rohblöcke mit den Investitionen aus dem Bericht; ohne Eintrag unverändert. */
+export function capexBerichtRoic<T extends Row>(raw:T,isin:unknown,now=Date.now()):T{
+ const e=capexBerichtEintrag(isin);if(!e||!raw)return raw;
+ const liste=(x:any):Row[]=>{const l=Array.isArray(x)?x:x?.data??x?.results;return Array.isArray(l)?l:[];};
+ const mit=(x:any,f:(z:Row)=>Row)=>{if(!x)return x;const m=liste(x).map(z=>z&&typeof z==='object'?f(z):z);return Array.isArray(x)?m:Array.isArray(x.data)?{...x,data:m}:Array.isArray(x.results)?{...x,results:m}:x;};
+ const tag=(z:Row)=>String(z.period_end_date??z.date??'').slice(0,10);
+ const stand=(z:Row|undefined)=>{if(!z||(z.period_type??'annual')!=='annual')return null;const neu=capexBerichtJahr(e,tag(z),z.currency,z.cf_cash_from_oper,now);return neu!==null&&finite(z.cf_cap_expenditures)?{neu,mehr:neu-Math.abs(z.cf_cap_expenditures)}:null;};
+ const plus=(z:Row,k:string,s:{mehr:number}|null)=>k in z?{[k]:s&&finite(z[k])?z[k]-s.mehr:null}:{};
+ const cf=liste(raw.cashflow);
+ return {...raw,
+  ...('cashflow' in raw?{cashflow:mit(raw.cashflow,z=>{const s=stand(z);return {...z,cf_cap_expenditures:s?-s.neu:null,...plus(z,'cf_free_cash_flow',s)};})}:{}),
+  ...('enterprise_value' in raw?{enterprise_value:mit(raw.enterprise_value,z=>{const p=cf.filter(c=>c&&tag(c)===tag(z)&&c.currency===z.currency&&(c.period_type??'annual')==='annual');return {...z,...plus(z,'ttm_free_cash_flow_firm',p.length===1?stand(p[0]):null)};})}:{}),
+ };
+}
+/** Yahoo-Jahre mit den Investitionen aus dem Bericht; nicht geprüfte Jahre entfallen. Ohne Eintrag unverändert. */
+export function capexBerichtReihe(history:unknown,isin:unknown,now=Date.now()):unknown{
+ const e=capexBerichtEintrag(isin),h=history as Row;if(!e||!h||!Array.isArray(h.annuals))return history;
+ return {...h,annuals:h.annuals.flatMap((a:Row)=>{const neu=capexBerichtJahr(e,a?.end,a?.currency,a?.fields?.operating_cashflow,now);return neu===null?[]:[{...a,fields:{...a.fields,capex:neu},capex_derivation:CAPEX_BERICHT_METHODE}];})};
+}
+export const capexBerichtOffen=(e:CapexBerichtEintrag)=>`Freier Cashflow offen: ${e.luecke}, und für dieses Geschäftsjahr fehlt der geprüfte Geschäftsbericht`;
+export function capexBerichtText(e:CapexBerichtEintrag):string{
+ const j=Object.keys(e.jahre).sort(),l=j[j.length-1];
+ return `${e.luecke}. Die Investitionen ${j[0].slice(0,4)} bis ${l.slice(0,4)} stammen deshalb aus dem Geschäftsbericht (${l.slice(0,4)}: ${(e.jahre[l].investitionen/1e9).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})} Mrd. ${e.waehrung}, geprüft am ${e.reviewed_on.split('-').reverse().join('.')}), andere Jahre bleiben offen`;
+}
 export function fcffAbgeleitetText(a:FcffAbgeleitet):string{
  const mrd=(v:number)=>(v/1e9).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
- return `Freier Cashflow vor Zinsen ${a.ende.slice(0,4)} abgeleitet, weil ROIC ihn ${a.grund==='verlust'?'bei Verlust vor Steuern':'bei Steuerertrag'} nicht liefert: operativer Cashflow ${mrd(a.operativer_cashflow)} ${a.zinsen===null?'(Zinsaufwand nicht gemeldet, unwesentlich)':'+ Zinsen '+mrd(a.zinsen)} − Investitionen ${mrd(a.investitionen)}${a.investitionen_quelle==='yahoo'?' (Yahoo)':''} = ${mrd(a.fcff)} Mrd. ${a.waehrung}`;
+ return `Freier Cashflow vor Zinsen ${a.ende.slice(0,4)} abgeleitet, weil ROIC ihn ${a.grund==='verlust'?'bei Verlust vor Steuern':'bei Steuerertrag'} nicht liefert: operativer Cashflow ${mrd(a.operativer_cashflow)} ${a.zinsen===null?'(Zinsaufwand nicht gemeldet, unwesentlich)':'+ Zinsen '+mrd(a.zinsen)} − Investitionen ${mrd(a.investitionen)}${a.investitionen_quelle==='yahoo'?' (Yahoo)':a.investitionen_quelle==='geschaeftsbericht'?' (Geschäftsbericht)':''} = ${mrd(a.fcff)} Mrd. ${a.waehrung}`;
+}
+/** Freier Cashflow und Risikozeile aus den berichtigten Rohzeilen (capexBerichtRoic); fehlt das Jahr dort, bleibt der Wert offen. */
+function capexBerichtVorbereiten(f:Row,e:CapexBerichtEintrag,roh:{enterprise_value?:unknown}|null):void{
+ const x=(roh?.enterprise_value as Row)?.data??roh?.enterprise_value,tag=(r:Row)=>String(r.period_end_date??r.date??'').slice(0,10);
+ const ev=(Array.isArray(x)?x:[]).filter((r:Row)=>r&&(r.period_type??'annual')==='annual').sort((a:Row,b:Row)=>tag(b).localeCompare(tag(a)))[0];
+ const w=finite(ev?.ttm_free_cash_flow_firm)?ev.ttm_free_cash_flow_firm:null;
+ f.capex_bericht={method:CAPEX_BERICHT_METHODE,ende:ev?tag(ev):null,waehrung:ev?.currency??null,fcff:w,text:capexBerichtText(e)};
+ if(w===null){delete f.free_cashflow;f.fcff_offen=capexBerichtOffen(e);}else f.free_cashflow=w;
+ if(f.risk_financial){const rf=f.risk_financial;f.risk_financial={...rf,fcff:w!==null&&rf.asof===tag(ev)&&rf.currency===ev.currency?w:null,capex_bericht:capexBerichtText(e)};}
 }
 /** Nach fcffAbgleichVorbereiten, vor applySupplement und Währungsumrechnung. Ein mitgelieferter Vermerk zählt nicht. */
 export function fcffAbleitenVorbereiten(f:Row,roh:{enterprise_value?:unknown;income?:unknown;cashflow?:unknown}|null,history:unknown):void{
- delete f.fcff_abgeleitet;delete f.fcff_offen;
+ delete f.fcff_abgeleitet;delete f.fcff_offen;delete f.capex_bericht;
+ const bericht=capexBerichtEintrag(f.isin);
+ if(bericht)capexBerichtVorbereiten(f,bericht,roh);
  if(!roh||finite(f.free_cashflow)||['finanz','immobilien'].includes(finanzKlasse(f)??''))return;
  const x=(roh.enterprise_value as Row)?.data??roh.enterprise_value,tag=(r:Row)=>String(r.period_end_date??r.date??'');
  const ev=(Array.isArray(x)?x:[]).filter((r:Row)=>r&&(r.period_type??'annual')==='annual').sort((a:Row,b:Row)=>tag(b).localeCompare(tag(a)))[0];
  const a=fcffAbleitenJahr(ev,roh,history);if(!a)return;
+ delete f.fcff_offen;
  const bank=FCFF_BANKGESCHAEFT[String(f.isin??'')];if(bank){f.fcff_offen=bank.grund;return;}
- f.free_cashflow=a.fcff;f.fcff_abgeleitet=a;
+ f.free_cashflow=a.fcff;f.fcff_abgeleitet=a;if(f.capex_bericht)f.capex_bericht={...f.capex_bericht,fcff:a.fcff};
 }

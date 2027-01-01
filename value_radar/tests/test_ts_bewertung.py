@@ -36,6 +36,26 @@ class Eingabe(unittest.TestCase):
         b=T.band_nach_split(nflx,{'_fundamental_supplement':{'splits':[{'date':'2025-11-17','ratio':10.0}],'market':{'quote_at':'2026-11-19','fields':{'price':59.82,'52w_low':59.41,'52w_high':113.34}}}},heute)
         self.assertEqual(nflx['52w_high'],113.34);self.assertEqual(b['splits'][0]['date'],'2025-11-17')
 
+    def test_cashflow_marge(self):
+        # P109, 01.01.2027: derselbe Cashflow wie in der Bewertung, mit Quelle; sonst offen.
+        e={'revenue':200.0,'free_cashflow':20.0,'income_period':'2025-12-31','income_currency':'USD'}
+        a=lambda m,**k:{'method':m,'ende':'2025-12-31','waehrung':'USD','fcff':-30.0,**k}
+        def marge(eingang,neu):
+            r={'fcff_margin':99.9};T.cashflow_marge(r,eingang,neu);self.assertEqual(r['fcff_margin_quelle']['method'],'cashflow_marge_v1')
+            return r['fcff_margin'],r['fcff_margin_quelle']['quelle']
+        ohne={**e,'free_cashflow':None}
+        self.assertEqual(marge(e,{}),(10.0,'roic'))
+        self.assertEqual(marge(e,{'fcff_abgleich':a('fcff_abgleich_v1')}),(-15.0,'fcff_abgleich_v1'))
+        self.assertEqual(marge(ohne,{'fcff_abgeleitet':a('fcff_abgeleitet_v1')}),(-15.0,'fcff_abgeleitet_v1'))
+        self.assertEqual(marge(ohne,{}),(None,None),'Yahoo-Wert der Zeile zaehlt nicht')
+        # NextEra: Der Bericht geht vor, auch vor einem ROIC-Wert; ohne geprueftes Jahr offen.
+        self.assertEqual(marge(e,{'capex_bericht':a('capex_bericht_v1'),'fcff_abgeleitet':a('fcff_abgeleitet_v1',fcff=50.0)}),(-15.0,'capex_bericht_v1'))
+        self.assertEqual(marge(e,{'capex_bericht':a('capex_bericht_v1',fcff=None)}),(None,None))
+        for x in (a('fcff_abgeleitet_v1',ende='2024-12-31'),a('fcff_abgeleitet_v1',waehrung='EUR'),a('fcff_abgeleitet_v1',fcff=float('nan')),a('fremd')):
+            self.assertEqual(marge(ohne,{'fcff_abgeleitet':x}),(None,None))
+        for u in (0,-5,None):
+            self.assertEqual(marge({**e,'revenue':u},{}),(None,None))
+
     def test_band_after_split_from_supplement(self):
         # Mitsui Kinzoku 17.11.2026: Split 10:1 am 29.09.2026, ROIC-Band 1.344,5-54.900, Yahoo bereinigt 1.326-5.770.
         import datetime as _dt

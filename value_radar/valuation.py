@@ -242,7 +242,10 @@ def zyklisch_aus_margen(margen, aktuelle_marge=None,
 
     schnitt = sum(xs) / len(xs)
     if abs(schnitt) < 0.001:
-        return {"zyklisch": False, "grund": "Durchschnittsmarge nahe null"}
+        # Seit 01.01.2027 (marge_nahe_null_v1, P125): Die Schwankung ist nicht bestimmbar, die Jahre sind trotzdem geliefert.
+        # Ohne die Margenreihe verwarf ts_bewertung.zyklik auch die Jahresreihe; Ford verlor so die Zyklusmitte und den Fair Value.
+        return {"zyklisch": False, "variationskoeffizient": None, "jahre": len(xs),
+                "margen": [round(m, 6) for m in xs], "grund": "Durchschnittsmarge nahe null"}
     std = (sum((m - schnitt) ** 2 for m in xs) / len(xs)) ** 0.5
     vk = std / abs(schnitt)
 

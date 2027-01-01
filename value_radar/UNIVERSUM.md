@@ -148,4 +148,10 @@ ROIC liefert bei zwei Notierungen die ISIN einer anderen Aktiengattung. Geprüft
 
 **Grenze:** Geprüft werden nur große Titel. Kleinere sind eher schlechter abgedeckt, das Ergebnis ist eine Obergrenze.
 
+**Ergebnis der Probe (01.01.2027, Lauf 53210630118):** Hongkong 14 von 15, Festland 8 von 10, Indien 14 von 15, Japan 5 von 5. Median der Analysten 13, 4, 28 und 13. Der Jahresabschluss ist bei Yahoo bei keinem der 45 Titel vollständig (Umsatz fehlt), er muss von ROIC kommen.
+
+**Entscheidung des Nutzers (02.01.2027):** mit Hongkong beginnen, vorher die Aktienzahl bei A/H-Doppelnotierungen beheben.
+
+**Aktienzahl (`konzernaktien_hk_v1`, P134):** ROIC rechnet die Aktien der Hongkonger Notierung mit dem Kursverhältnis zur Festlandaktie um (8 von 8 Titeln, Faktor 1,20 bis 1,68). Die Regel rechnet den Faktor heraus, wenn er in mindestens zwei Jahren gleich und die Gesamtzahl doppelt belegt ist, sonst bleibt der Fair Value offen. Rechenweg und Grenzen: `FORTSCHRITT.md` im App-Repo. Probelauf: 1.342 Universumstitel ohne Unterschied.
+
 **Vor einer Aufnahme offen:** Zinsquellen für CNY, HKD und INR, geprüfte Indexlisten, Börsenzuordnung für NSE, SSE und SZSE sowie die ISIN bei A/H-Doppelnotierungen (ROIC nennt für HKEX:1211 die ISIN der A-Aktie).

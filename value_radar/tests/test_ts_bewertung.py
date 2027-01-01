@@ -144,6 +144,7 @@ class Eingabe(unittest.TestCase):
         self.assertIn('eps_pruefung',T.FELDER,'EPS-Pruefung (28.12.2026)')
         self.assertIn('jahresreihe_offen',T.FELDER,'Leere Jahre der Kennzahlen-Tabelle (P96)')
         self.assertIn('kbv_roic',T.FELDER,'KBV aus ROIC fuer die Lueckenmessung (P109)')
+        self.assertIn('konzernaktien',T.FELDER,'Aktienzahl Hongkonger Zweitnotierungen (P134)')
         self.assertIn('eps_forward_uebergang',T.FELDER,'Uebergang nach dem Jahresende (28.12.2026)')
         self.assertIn('value_inputs',T.FELDER);self.assertIn('eps_forward_no_profit',T.FELDER)
 

@@ -1,3 +1,4 @@
+import { KONZERNAKTIEN_METHODE, konzernaktienText } from './konzernaktien';
 /** Data integrity checks, independent of the desired valuation or ticker. */
 type Row = Record<string, any>;
 export function period(r: Row): number | null {
@@ -242,6 +243,17 @@ export function normalizeMarketCap(f: Row, supplement?: Row|null, now = Date.now
     }
   }
   if (s && s.schema===1 && (symbol==null || s.symbol===symbol) && f.share_count_basis!=='alle_gattungen') gattungenAusBelegen(f, s, now);
+  // Hongkong (konzernaktien_hk_v1, P134): Yahoo zählt in shares_out nur die Hongkonger Gattung. Ohne Jahresabschluss griff bisher keine
+  // Regel, BYD rechnete mit 3,68 statt 9,12 Mrd. Aktien. Die Gesamtzahl ist in konzernaktien.ts doppelt belegt.
+  const ka = f.konzernaktien;
+  if (ka?.methode === KONZERNAKTIEN_METHODE && positive(ka.aktien) && f.share_count_basis !== 'alle_gattungen') {
+    if (!f.annual_shares) f.annual_shares = { value: ka.aktien, unadjusted: ka.aktien, split_factor: 1, splits: [], end: ka.ende, source: s?.per_share?.source ?? null };
+    if (positive(f.shares_out) && ka.aktien/f.shares_out > 1+GATTUNG_ABSTAND) {
+      const mio = (v: number) => Math.round(v/1e6).toLocaleString('de-DE');
+      f.shares_out_listed_class = f.shares_out; f.shares_out = ka.aktien; f.share_count_basis = 'alle_gattungen';
+      f.share_count_note = `Aktienzahl aller Gattungen (${mio(ka.aktien)} Mio. statt ${mio(f.shares_out_listed_class)} Mio. in Hongkong), belegt durch die Aktienzahl am Bilanzstichtag ${String(ka.ende).split('-').reverse().join('.')}; Börsenwert zum Hongkonger Kurs`;
+    }
+  }
   if (!(positive(f.price) && positive(f.shares_out))) return;
   const rf = f.risk_financial;
   // Anbieterwert in Pfund, Kurs in Pence (pence_einheit_v1, P128): auf die Einheit des Kurses. Nicht, wenn die Ergänzungsdatei den
@@ -284,6 +296,8 @@ export function valuationDataCheck(f: Row, raw?: Row) {
   // 1. Anbieterwert, wenn Stichtag ≤ 120 Tage und gleiche Währung; 2. Aktienzahl im Jahresabschluss (≤ 550 Tage);
   // 3. älterer Anbieterwert, nur Größenordnung; 4. ohne jeden Vergleichswert nur Warnung.
   const neu = neueAktien(f); if (neu) issues.push(neu);
+  // Aktienzahl von ROIC bei Hongkonger Notierungen (konzernaktien_hk_v1, seit 01.01.2027, P134).
+  const ka = konzernaktienText(f.konzernaktien); if (ka.sperre) issues.push(ka.sperre); if (ka.hinweis) warnings.push(ka.hinweis);
   // Großer Kauf oder Verkauf nach dem Stichtag (umbau_nach_abschluss_v1, seit 27.12.2026, P81).
   const umbau = umbauText(f.umbau); if (umbau) issues.push(umbau);
   // Marktdaten nach einem Split noch gemischt (split_markt_v1, seit 30.12.2026, P102).

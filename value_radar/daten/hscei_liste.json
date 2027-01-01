@@ -1,0 +1,524 @@
+{
+ "schema": 1,
+ "method": "hscei_liste_v1",
+ "index": "HSCEI",
+ "note": "Mitglieder des Hang Seng China Enterprises Index ab 07.12.2026. Kandidatenliste für P132, noch nicht im Universum.",
+ "effective": "2026-12-07",
+ "reviewed_on": "2027-01-02",
+ "review_expires": "2027-03-31",
+ "sources": [
+  {
+   "zweck": "Mitglieder",
+   "url": "https://www.hsi.com.hk/content/dam/wpb/hsil/en_hk/press_releases/content/20261120T174500.pdf",
+   "sha256": "8d726fa50e4e739f0920107355cc55a70fee00ebac5bcbcb69cbeebd459aa736"
+  },
+  {
+   "zweck": "ISIN und Handelswährung",
+   "url": "https://www.hkex.com.hk/eng/services/trading/securities/securitieslists/ListOfSecurities.xlsx",
+   "sha256": "aa95ae5fb0502771e560c70c91bd36e64da718c07d3755c0b116f3f8064b9f02",
+   "stand": "2027-01-04"
+  }
+ ],
+ "titles": [
+  {
+   "ticker": "0939.HK",
+   "listing_symbol": "HKEX:939",
+   "isin": "CNE1000002H1",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "CCB",
+   "klasse": "H",
+   "gewicht_pct": 8.0
+  },
+  {
+   "ticker": "9988.HK",
+   "listing_symbol": "HKEX:9988",
+   "isin": "KYG017191142",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "BABA - W",
+   "klasse": null,
+   "gewicht_pct": 8.0
+  },
+  {
+   "ticker": "0700.HK",
+   "listing_symbol": "HKEX:700",
+   "isin": "KYG875721634",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "TENCENT",
+   "klasse": null,
+   "gewicht_pct": 8.0
+  },
+  {
+   "ticker": "1398.HK",
+   "listing_symbol": "HKEX:1398",
+   "isin": "CNE1000003G1",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "ICBC",
+   "klasse": "H",
+   "gewicht_pct": 6.27
+  },
+  {
+   "ticker": "1810.HK",
+   "listing_symbol": "HKEX:1810",
+   "isin": "KYG9830T1067",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "XIAOMI - W",
+   "klasse": null,
+   "gewicht_pct": 5.13
+  },
+  {
+   "ticker": "0941.HK",
+   "listing_symbol": "HKEX:941",
+   "isin": "HK0941009539",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "CHINA MOBILE",
+   "klasse": null,
+   "gewicht_pct": 4.82
+  },
+  {
+   "ticker": "3988.HK",
+   "listing_symbol": "HKEX:3988",
+   "isin": "CNE1000001Z5",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "BANK OF CHINA",
+   "klasse": "H",
+   "gewicht_pct": 4.28
+  },
+  {
+   "ticker": "3690.HK",
+   "listing_symbol": "HKEX:3690",
+   "isin": "KYG596691041",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "MEITUAN - W",
+   "klasse": null,
+   "gewicht_pct": 3.74
+  },
+  {
+   "ticker": "0883.HK",
+   "listing_symbol": "HKEX:883",
+   "isin": "HK0883013259",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "CNOOC",
+   "klasse": null,
+   "gewicht_pct": 3.33
+  },
+  {
+   "ticker": "2318.HK",
+   "listing_symbol": "HKEX:2318",
+   "isin": "CNE1000003X6",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "PING AN",
+   "klasse": "H",
+   "gewicht_pct": 3.26
+  },
+  {
+   "ticker": "9999.HK",
+   "listing_symbol": "HKEX:9999",
+   "isin": "KYG6427A1022",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "NTES",
+   "klasse": null,
+   "gewicht_pct": 3.19
+  },
+  {
+   "ticker": "6160.HK",
+   "listing_symbol": "HKEX:6160",
+   "isin": "CH1391448177",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "BEONE MEDICINES",
+   "klasse": null,
+   "gewicht_pct": 2.85
+  },
+  {
+   "ticker": "0981.HK",
+   "listing_symbol": "HKEX:981",
+   "isin": "KYG8020E1199",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "SMIC",
+   "klasse": null,
+   "gewicht_pct": 2.41
+  },
+  {
+   "ticker": "1211.HK",
+   "listing_symbol": "HKEX:1211",
+   "isin": "CNE100000296",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "BYD COMPANY",
+   "klasse": "H",
+   "gewicht_pct": 2.26
+  },
+  {
+   "ticker": "0857.HK",
+   "listing_symbol": "HKEX:857",
+   "isin": "CNE1000003W8",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "PETROCHINA",
+   "klasse": "H",
+   "gewicht_pct": 2.08
+  },
+  {
+   "ticker": "3968.HK",
+   "listing_symbol": "HKEX:3968",
+   "isin": "CNE1000002M1",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "CM BANK",
+   "klasse": "H",
+   "gewicht_pct": 2.02
+  },
+  {
+   "ticker": "1288.HK",
+   "listing_symbol": "HKEX:1288",
+   "isin": "CNE100000Q43",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "ABC",
+   "klasse": "H",
+   "gewicht_pct": 1.92
+  },
+  {
+   "ticker": "2628.HK",
+   "listing_symbol": "HKEX:2628",
+   "isin": "CNE1000002L3",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "CHINA LIFE",
+   "klasse": "H",
+   "gewicht_pct": 1.61
+  },
+  {
+   "ticker": "9888.HK",
+   "listing_symbol": "HKEX:9888",
+   "isin": "KYG070341048",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "BIDU - W",
+   "klasse": null,
+   "gewicht_pct": 1.49
+  },
+  {
+   "ticker": "9618.HK",
+   "listing_symbol": "HKEX:9618",
+   "isin": "KYG8208B1014",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "JD - SW",
+   "klasse": null,
+   "gewicht_pct": 1.45
+  },
+  {
+   "ticker": "2899.HK",
+   "listing_symbol": "HKEX:2899",
+   "isin": "CNE100000502",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "ZIJIN MINING",
+   "klasse": "H",
+   "gewicht_pct": 1.39
+  },
+  {
+   "ticker": "1088.HK",
+   "listing_symbol": "HKEX:1088",
+   "isin": "CNE1000002R0",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "CHINA SHENHUA",
+   "klasse": "H",
+   "gewicht_pct": 1.33
+  },
+  {
+   "ticker": "1801.HK",
+   "listing_symbol": "HKEX:1801",
+   "isin": "KYG4818G1010",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "INNOVENT BIO",
+   "klasse": null,
+   "gewicht_pct": 1.33
+  },
+  {
+   "ticker": "9987.HK",
+   "listing_symbol": "HKEX:9987",
+   "isin": "US98850P1093",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "YUM CHINA",
+   "klasse": null,
+   "gewicht_pct": 1.32
+  },
+  {
+   "ticker": "0992.HK",
+   "listing_symbol": "HKEX:992",
+   "isin": "HK0992009065",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "LENOVO GROUP",
+   "klasse": null,
+   "gewicht_pct": 1.27
+  },
+  {
+   "ticker": "9961.HK",
+   "listing_symbol": "HKEX:9961",
+   "isin": "KYG9066F1019",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "TRIP.COM - S",
+   "klasse": null,
+   "gewicht_pct": 1.14
+  },
+  {
+   "ticker": "2328.HK",
+   "listing_symbol": "HKEX:2328",
+   "isin": "CNE100000593",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "PICC P&C",
+   "klasse": "H",
+   "gewicht_pct": 1.11
+  },
+  {
+   "ticker": "2020.HK",
+   "listing_symbol": "HKEX:2020",
+   "isin": "KYG040111059",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "ANTA SPORTS",
+   "klasse": null,
+   "gewicht_pct": 1.1
+  },
+  {
+   "ticker": "0386.HK",
+   "listing_symbol": "HKEX:386",
+   "isin": "CNE1000002Q2",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "SINOPEC CORP",
+   "klasse": "H",
+   "gewicht_pct": 1.03
+  },
+  {
+   "ticker": "9992.HK",
+   "listing_symbol": "HKEX:9992",
+   "isin": "KYG7170M1033",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "POP MART",
+   "klasse": null,
+   "gewicht_pct": 1.01
+  },
+  {
+   "ticker": "2423.HK",
+   "listing_symbol": "HKEX:2423",
+   "isin": "KYG5223Y1089",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "BEKE - W",
+   "klasse": null,
+   "gewicht_pct": 0.96
+  },
+  {
+   "ticker": "1109.HK",
+   "listing_symbol": "HKEX:1109",
+   "isin": "KYG2108Y1052",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "CHINA RES LAND",
+   "klasse": null,
+   "gewicht_pct": 0.91
+  },
+  {
+   "ticker": "9633.HK",
+   "listing_symbol": "HKEX:9633",
+   "isin": "CNE100004272",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "NONGFU SPRING",
+   "klasse": "H",
+   "gewicht_pct": 0.89
+  },
+  {
+   "ticker": "0175.HK",
+   "listing_symbol": "HKEX:175",
+   "isin": "KYG3777B1032",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "GEELY AUTO",
+   "klasse": null,
+   "gewicht_pct": 0.84
+  },
+  {
+   "ticker": "3328.HK",
+   "listing_symbol": "HKEX:3328",
+   "isin": "CNE100000205",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "BANKCOMM",
+   "klasse": "H",
+   "gewicht_pct": 0.75
+  },
+  {
+   "ticker": "1024.HK",
+   "listing_symbol": "HKEX:1024",
+   "isin": "KYG532631028",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "KUAISHOU - W",
+   "klasse": null,
+   "gewicht_pct": 0.74
+  },
+  {
+   "ticker": "0267.HK",
+   "listing_symbol": "HKEX:267",
+   "isin": "HK0267001375",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "CITIC",
+   "klasse": null,
+   "gewicht_pct": 0.71
+  },
+  {
+   "ticker": "2057.HK",
+   "listing_symbol": "HKEX:2057",
+   "isin": "KYG9897K1058",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "ZTO EXPRESS - W",
+   "klasse": null,
+   "gewicht_pct": 0.66
+  },
+  {
+   "ticker": "9868.HK",
+   "listing_symbol": "HKEX:9868",
+   "isin": "KYG982AW1003",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "XPENG - W",
+   "klasse": null,
+   "gewicht_pct": 0.62
+  },
+  {
+   "ticker": "1093.HK",
+   "listing_symbol": "HKEX:1093",
+   "isin": "HK1093012172",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "CSPC PHARMA",
+   "klasse": null,
+   "gewicht_pct": 0.62
+  },
+  {
+   "ticker": "1378.HK",
+   "listing_symbol": "HKEX:1378",
+   "isin": "KYG211501005",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "CHINAHONGQIAO",
+   "klasse": null,
+   "gewicht_pct": 0.59
+  },
+  {
+   "ticker": "2015.HK",
+   "listing_symbol": "HKEX:2015",
+   "isin": "KYG5479M1050",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "LI AUTO - W",
+   "klasse": null,
+   "gewicht_pct": 0.54
+  },
+  {
+   "ticker": "3692.HK",
+   "listing_symbol": "HKEX:3692",
+   "isin": "KYG549581067",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "HANSOH PHARMA",
+   "klasse": null,
+   "gewicht_pct": 0.48
+  },
+  {
+   "ticker": "0688.HK",
+   "listing_symbol": "HKEX:688",
+   "isin": "HK0688002218",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "CHINA OVERSEAS",
+   "klasse": null,
+   "gewicht_pct": 0.43
+  },
+  {
+   "ticker": "9926.HK",
+   "listing_symbol": "HKEX:9926",
+   "isin": "KYG0146B1032",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "AKESO",
+   "klasse": null,
+   "gewicht_pct": 0.42
+  },
+  {
+   "ticker": "9660.HK",
+   "listing_symbol": "HKEX:9660",
+   "isin": "KYG4602S1057",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "HORIZONROBOT - W",
+   "klasse": null,
+   "gewicht_pct": 0.4
+  },
+  {
+   "ticker": "0762.HK",
+   "listing_symbol": "HKEX:762",
+   "isin": "HK0000049939",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "CHINA UNICOM",
+   "klasse": null,
+   "gewicht_pct": 0.4
+  },
+  {
+   "ticker": "6618.HK",
+   "listing_symbol": "HKEX:6618",
+   "isin": "KYG5074A1004",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "JD HEALTH",
+   "klasse": null,
+   "gewicht_pct": 0.37
+  },
+  {
+   "ticker": "2513.HK",
+   "listing_symbol": "HKEX:2513",
+   "isin": "CNE100007DH9",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "Z.AI",
+   "klasse": "H",
+   "gewicht_pct": 0.32
+  },
+  {
+   "ticker": "0100.HK",
+   "listing_symbol": "HKEX:100",
+   "isin": "KYG6181S1093",
+   "currency": "HKD",
+   "security_type": "stock",
+   "name": "MINIMAX - W",
+   "klasse": null,
+   "gewicht_pct": 0.23
+  }
+ ]
+}

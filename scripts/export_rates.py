@@ -1,12 +1,12 @@
 """Rendite 10-jaehriger Staatsanleihen je Waehrung aus amtlichen Quellen (seit 17.11.2026, Entscheidung des Nutzers).
-DKK und PLN seit 19.11.2026 als EZB-Monatswert (frequency monthly, Hoechstalter 75 Tage).
+DKK und PLN seit 19.11.2026 als EZB-Monatswert (frequency monthly, Hoechstalter 75 Tage), HKD seit 02.01.2027 aus der HKMA.
 
 Grundlage fuer den risikolosen Zins der Kapitalkosten (valuation.ts riskFree). Je Waehrung eine amtliche Tagesquelle;
 gespeichert werden Wert (Anteil, 0.0512 = 5,12 %), Stichtag, Quelle, Quell-URL, sha256 der Antwort und Abrufzeit.
 Fehlt eine Quelle oder ist sie veraltet, steht die Waehrung mit Grund unter `issues`; nichts wird geschaetzt.
 CHF, DKK und PLN haben keine aktuelle amtliche Tagesreihe (SNB-Reihe endet 31.07.2025; DK/PL nur monatlich bei der EZB).
 """
-import csv, datetime as dt, hashlib, io, json, os, time, urllib.request
+import csv, datetime as dt, hashlib, io, json, os, re, time, urllib.request
 from pathlib import Path
 
 METHOD = 'gov_10y_v1'
@@ -132,9 +132,11 @@ MONTHLY_MAX_AGE_DAYS = 75
 def monthly_sources():
     return {
         'DKK': ('EZB, Langfristige Zinssaetze Daenemark (IRS, Monatswert)',
-                'https://data-api.ecb.europa.eu/service/data/IRS/M.DK.L.L40.CI.0000.DKK.N.Z?lastNObservations=3&format=csvdata'),
+                'https://data-api.ecb.europa.eu/service/data/IRS/M.DK.L.L40.CI.0000.DKK.N.Z?lastNObservations=3&format=csvdata', parse_ecb_monthly),
         'PLN': ('EZB, Langfristige Zinssaetze Polen (IRS, Monatswert)',
-                'https://data-api.ecb.europa.eu/service/data/IRS/M.PL.L.L40.CI.0000.PLN.N.Z?lastNObservations=3&format=csvdata'),
+                'https://data-api.ecb.europa.eu/service/data/IRS/M.PL.L.L40.CI.0000.PLN.N.Z?lastNObservations=3&format=csvdata', parse_ecb_monthly),
+        'HKD': ('HKMA, Staatsanleihen Hongkong, auf 10 Jahre Restlaufzeit interpoliert',
+                'https://api.hkma.gov.hk/public/market-data-and-statistics/monthly-statistical-bulletin/gov-bond/instit-bond-price-yield-daily?segment=OutstandYields&pagesize=5', parse_hkd),
     }
 
 
@@ -147,6 +149,37 @@ def parse_ecb_monthly(raw):
     y, m = (int(x) for x in r['TIME_PERIOD'][:7].split('-'))
     end = (dt.date(y + (m == 12), m % 12 + 1, 1) - dt.timedelta(days=1))
     return end, num(r['OBS_VALUE'])
+
+
+# Seit 02.01.2027 (hkd_10y_interpoliert_v1, P132): Die HKMA nennt seit dem 15.01.2025 keine 10-Jahres-Marke mehr, aber weiter die
+# Rendite jeder umlaufenden institutionellen Staatsanleihe. Genommen werden die beiden Anleihen mit der naechsten Restlaufzeit
+# unter und ueber 10 Jahren, dazwischen linear. Gegen die amtliche Marke an 1.517 Tagen (11/2018 bis 01/2025): Abweichung im
+# Median 0,02, in 95 % der Faelle hoechstens 0,07, groesste 0,11 Prozentpunkte. Tageswerte erscheinen monatlich gesammelt,
+# deshalb frequency "monthly" mit deren Hoechstalter. Nie ueber den laengsten oder kuerzesten Titel hinaus fortgeschrieben.
+HKD_MAX_ABSTAND_JAHRE = 5
+
+
+def parse_hkd(raw):
+    """HKMA-API, Segment OutstandYields: juengster Tag mit Anleihen beiderseits von 10 Jahren. Kennung 15gb3603 = faellig 03/2036."""
+    d = json.loads(raw.decode('utf-8'))
+    if (d.get('header') or {}).get('success') is not True:
+        return None
+    for r in sorted((d.get('result') or {}).get('records') or [], key=lambda x: str(x.get('end_of_day')), reverse=True):
+        try:
+            tag = dt.date.fromisoformat(str(r.get('end_of_day')))
+        except ValueError:
+            continue
+        punkte = []
+        for k, v in r.items():
+            m, w = re.fullmatch(r'closing_ref_rate_\d{2}gb(\d{2})(0[1-9]|1[0-2])', k), num(v)
+            if m and w is not None:
+                punkte.append(((dt.date(2000 + int(m[1]), int(m[2]), 15) - tag).days / 365.25, w))
+        unten, oben = [p for p in punkte if p[0] <= 10], [p for p in punkte if p[0] > 10]
+        if unten and oben:
+            a, b = max(unten), min(oben)
+            if b[0] - a[0] <= HKD_MAX_ABSTAND_JAHRE:
+                return tag, a[1] + (b[1] - a[1]) * (10 - a[0]) / (b[0] - a[0])
+    return None
 
 
 # Seit 24.12.2026 (zins_letzter_wert_v1, P65): Ein gescheiterter Abruf verwarf den noch gueltigen Vortageswert; 302 EUR-Titel
@@ -200,7 +233,7 @@ def collect(now=None, fetcher=fetch, vorher=None, schlaf=time.sleep, uhr=time.mo
     rates, issues = {}, dict(NO_SOURCE)
     ende = uhr() + WIEDERHOL_BUDGET_S
     aufgaben = [(cur, name, url, parser, MAX_AGE_BY_CURRENCY.get(cur, MAX_AGE_DAYS), {}) for cur, (name, url, parser) in sources(now.date()).items()]
-    aufgaben += [(cur, name, url, parse_ecb_monthly, MONTHLY_MAX_AGE_DAYS, {'frequency': 'monthly'}) for cur, (name, url) in monthly_sources().items()]
+    aufgaben += [(cur, name, url, parser, MONTHLY_MAX_AGE_DAYS, {'frequency': 'monthly'}) for cur, (name, url, parser) in monthly_sources().items()]
     for cur, name, url, parser, hoechst, extra in aufgaben:
         monat = bool(extra)
         grund = None

@@ -154,4 +154,12 @@ ROIC liefert bei zwei Notierungen die ISIN einer anderen Aktiengattung. Geprüft
 
 **Aktienzahl (`konzernaktien_hk_v1`, P134):** ROIC rechnet die Aktien der Hongkonger Notierung mit dem Kursverhältnis zur Festlandaktie um (8 von 8 Titeln, Faktor 1,20 bis 1,68). Die Regel rechnet den Faktor heraus, wenn er in mindestens zwei Jahren gleich und die Gesamtzahl doppelt belegt ist, sonst bleibt der Fair Value offen. Rechenweg und Grenzen: `FORTSCHRITT.md` im App-Repo. Probelauf: 1.342 Universumstitel ohne Unterschied.
 
-**Vor einer Aufnahme offen:** Zinsquellen für CNY, HKD und INR, geprüfte Indexlisten, Börsenzuordnung für NSE, SSE und SZSE sowie die ISIN bei A/H-Doppelnotierungen (ROIC nennt für HKEX:1211 die ISIN der A-Aktie).
+**Auswahl (Vorschlag, 02.01.2027):** die 50 Mitglieder des Hang Seng China Enterprises Index statt einer eigenen Auswahl, `daten/hscei_liste.json`. Eine Auswahl von Hand würde bekannte Gewinner bevorzugen. Mitglieder laut [Mitteilung vom 20.11.2026](https://www.hsi.com.hk/content/dam/wpb/hsil/en_hk/press_releases/content/20261120T174500.pdf), gültig ab 07.12.2026; ISIN und Handelswährung aus der [Wertpapierliste der Börse Hongkong](https://www.hkex.com.hk/eng/services/trading/securities/securitieslists/ListOfSecurities.xlsx). Prüfung bis 31.03.2027, der Index wird vierteljährlich überprüft.
+
+**Zins für HKD (`hkd_10y_interpoliert_v1`):** Maßgeblich ist wie überall die Handelswährung, ein CNY-Zins wird für Hongkong nicht gebraucht. Die Währungsbehörde HKMA nennt seit Januar 2025 keine 10-Jahres-Marke mehr. Der Wert wird aus den beiden Staatsanleihen mit Restlaufzeit knapp unter und über 10 Jahren linear berechnet: 3,86 % am 30.11.2026. Gegen die amtliche Marke an 1.517 Tagen: Abweichung im Median 0,02, größte 0,11 Prozentpunkte. Ohne Anleihen auf beiden Seiten oder bei mehr als 5 Jahren Abstand bleibt der Zins offen. Keine Wirkung auf heutige Titel, keiner handelt in HKD.
+
+**Verzerrung:** Der HKD-Zins folgt dem US-Dollar und enthält kein eigenes Länderrisiko für China (Staatseinfluss, Kapitalverkehr, Anlegerrechte). Chinesische Titel sehen dadurch eher zu günstig aus. Mit dem CNY-Zins (1,56 % am 31.12.2026) wäre das noch stärker. Ob ein Abschlag nötig ist, wird an der Probe entschieden.
+
+**Probe (`hongkong_probe_v1`, `hongkong-probe.yml`):** alle 50 Titel durch den echten Rechenweg, Ergebnis nur als Artefakt. Gemessen werden Datenlage, ISIN bei ROIC gegen Börsenliste, Aktienzahl (P134) und Fair Value.
+
+**Vor einer Aufnahme offen:** Ergebnis der Probe, geprüfte ISIN-Einträge für H-Aktien (ROIC nennt für HKEX:1211 die der A-Aktie). Für Indien und das Festland: Zinsquellen, Indexlisten und Börsenzuordnung.

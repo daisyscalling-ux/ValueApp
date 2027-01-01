@@ -180,6 +180,16 @@ class PublishTests(unittest.TestCase):
         self.assertEqual((self.repo/p.ARCHIV/'NYSE_MSFT.json').read_text(), '{"neu":1}')
         self.assertTrue(alt.exists())
 
+    def test_roic_bestand_mitveroeffentlicht(self):
+        # Seit 01.01.2027 (P125): ohne diese Datei gingen gelieferte Geschaeftsjahre nach jedem Lauf wieder verloren.
+        ordner = self.root/'export'
+        ordner.mkdir(parents=True)
+        (ordner/'roic_bestand.json').write_text('{"neu":1}')
+        src = ordner/'cf_universum.json'
+        src.write_text(self.source.read_text())
+        self.assertEqual(p.publish(self.repo, src, self.now), 'published')
+        self.assertEqual(p.git(self.remote, 'show', 'main:'+p.BESTAND).stdout, '{"neu":1}')
+
     def test_risiko_vorwaerts_nur_hinzufuegen(self):
         # Seit 21.12.2026 (P22): Tagesstaende des Vorwaertstests; vorhandene Tage werden nie ersetzt oder geloescht.
         alt = self.repo/p.VORWAERTS/'2026-12-20.json.gz'

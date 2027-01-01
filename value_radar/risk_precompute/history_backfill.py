@@ -7,6 +7,19 @@ from news_identity import valid_isin
 from market_priority import fetch_priority
 from yahoo_sector import recent,save
 AGE=8*366
+# Gelieferte Jahre behalten (P125, 01.01.2027): ROICs Fenster verliert zum Jahreswechsel das aelteste Jahr.
+BESTAND_METHODE='roic_jahr_bestand_v1';BESTAND_MAX=12
+
+def keep_years(annuals,old):
+ """Fruehere Jahre derselben Identitaet und Waehrung vor dem aeltesten gelieferten; gekennzeichnet, mit eigenem Abrufdatum."""
+ currency=annuals[-1]['currency'];kept=[];nach=dt.date.fromisoformat(annuals[0]['end'])
+ for a in sorted(old.get('annuals',[]),key=lambda a:a['end'],reverse=True):
+  end=dt.date.fromisoformat(a['end'])
+  if end>=nach:continue
+  # Nur lueckenlos (300 bis 430 Tage wie cash-conversion.ts): Eine Luecke wuerde die Cash-Conversion sperren.
+  if a.get('currency')!=currency or not 300<=(nach-end).days<=430:break
+  kept.insert(0,{**a,'bestand':BESTAND_METHODE,'retrievedAt':a.get('retrievedAt') or old['retrievedAt']});nach=end
+ return (kept+annuals)[-BESTAND_MAX:]
 
 def normalize_years(row,payloads,now):
  tables={k:records(payloads[k],row['listing_symbol'],now,AGE) for k in ('balance','income','cashflow')};periods=tables['balance'];out=[]
@@ -37,7 +50,7 @@ def run(universe,coverage,state,fetch,now=None,budget=1800,max_companies=500,che
   if old.get('inputIdentity')!=identity(row):old={}
   if attempt.get('inputIdentity')!=identity(row):attempt={}
   # Monthly refresh for seven years; shorter history rechecked weekly, not each day.
-  days=30 if len(old.get('annuals',[]))>=7 else 7
+  days=30 if sum(not a.get('bestand') for a in old.get('annuals',[]))>=7 else 7
   if old and recent(old.get('retrievedAt'),now,days):counts['cached']+=1;continue
   if attempt.get('error') and recent(attempt.get('at'),now,7 if attempt['error'] in ('http_401','http_402','http_403') else min(7,2**min(attempt.get('failures',0),3))):counts['cooldown']+=1;continue
   candidates.append(row)
@@ -53,8 +66,11 @@ def run(universe,coverage,state,fetch,now=None,budget=1800,max_companies=500,che
     payloads[kind]=fetch(s,endpoint,min(12,remaining))
    annuals=normalize_years(row,payloads,now)
    if not annuals:raise ValueError('eligible_balance_missing')
-   state['stocks'][s]={'inputIdentity':identity(row),'retrievedAt':now.isoformat(),'annuals':annuals,'pointInTimeUsable':False};counts['updated']+=1;counts['annualStatements']+=len(annuals)
-   if len(annuals)<7:counts['shortHistory']+=1
+   held=state['stocks'].get(s,{});delivered=len(annuals)
+   if held.get('inputIdentity')==identity(row):annuals=keep_years(annuals,held)
+   counts['keptYears']+=len(annuals)-delivered
+   state['stocks'][s]={'inputIdentity':identity(row),'retrievedAt':now.isoformat(),'annuals':annuals,'pointInTimeUsable':False};counts['updated']+=1;counts['annualStatements']+=delivered
+   if delivered<7:counts['shortHistory']+=1
   except Exception as e:attempt.update(error=safe_error(e),failures=min(7,old.get('failures',0)+1));counts[attempt['error']]+=1
   state['attempts'][s]=attempt;state['generatedAt']=now.isoformat();state['report']=dict(counts)
   if checkpoint:checkpoint(state)

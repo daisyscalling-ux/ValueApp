@@ -8,6 +8,7 @@ from export_continuity import guard
 
 TARGET = 'value_radar/daten/cf_universum.json'
 ARCHIV = 'value_radar/daten/roic_archiv'
+BESTAND = 'value_radar/daten/roic_bestand.json'
 BASISRATEN = 'value_radar/daten/cf_basisraten.json'
 VORWAERTS = 'value_radar/daten/risiko_vorwaerts'
 
@@ -56,6 +57,11 @@ def publish(repo, source, now=None):
         for f in archiv.glob('*.json'):
             (ziel / f.name).write_bytes(f.read_bytes())
         git(repo, 'add', '--', ARCHIV)
+    # ROIC-Bestand (roic_bestand.py, P125): gelieferte Geschaeftsjahre, ohne die das naechste Fenster Jahre verliert.
+    bestand = source.parent / 'roic_bestand.json'
+    if bestand.is_file():
+        (repo / BESTAND).write_bytes(bestand.read_bytes())
+        git(repo, 'add', '--', BESTAND)
     # Vorwaertstest des Risikoscores (risiko_vorwaerts_v1, seit 21.12.2026): Tagesstaende neben dem Export; nur hinzufuegen,
     # nie ersetzen oder loeschen (der erste Stand eines Tages bleibt).
     vorwaerts = source.parent / 'risiko_vorwaerts'

@@ -23,6 +23,7 @@ def listing_matches(ticker,listing):
    def class_key(v):return re.sub(r'[._ -]([A-Z]{1,2})$',r'-\1',v)
    return class_key(base)==class_key(wanted)
   if ex=='LSE':return base.rstrip('.')==wanted.rstrip('.')
+  if ex in ('HKEX','HKG'):return base.lstrip('0')==wanted.lstrip('0')   # 0700.HK = HKEX:700 (hongkong_kuerzel_v1, P133)
   return base==wanted
  return ex in ('NASDAQ','NYSE','NYSEAMERICAN','AMEX','OTC') and base.replace('.','-')==q
 def select_listing(ticker,hits):

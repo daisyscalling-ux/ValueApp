@@ -12,6 +12,7 @@ export function listingMatches(ticker:unknown,listing:unknown):boolean {
   // Gattungsbuchstabe (VOLV_B) oder zweibuchstabige Laenderlinie (NDA_FI, seit 12.11.2026): nur das Trennzeichen wird vereinheitlicht.
   if(['STO','CPH','HEL'].includes(ex)){const classKey=(v:string)=>v.replace(/[._ -]([A-Z]{1,2})$/,'-$1');return classKey(base)===classKey(wanted);}
   if(ex==='LSE')return base.replace(/\.+$/,'')===wanted.replace(/\.+$/,'');
+  if(ex==='HKEX'||ex==='HKG')return base.replace(/^0+/,'')===wanted.replace(/^0+/,''); // 0700.HK = HKEX:700 (hongkong_kuerzel_v1, P133)
   return base===wanted;
  }
  return ['NASDAQ','NYSE','NYSEAMERICAN','AMEX','OTC'].includes(ex)&&base.replaceAll('.','-')===q;

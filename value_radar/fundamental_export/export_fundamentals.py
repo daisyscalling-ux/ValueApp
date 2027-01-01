@@ -148,6 +148,10 @@ def yahoo_symbol(row):
  # Nordische Aktiengattungen: STO:ATCO_A / CPH:NOVO_B heissen bei Yahoo ATCO-A.ST / NOVO-B.CO.
  # Seit 23.12.2026 auch die Laenderlinie HEL:NDA_FI -> NDA-FI.HE (P54, eigener Fehler: Nordea fand seit 12.11. keine Datei).
  if ex in ('STO','CPH','HEL'):t=re.sub(r'[_ ]([A-Z]|FI)$' if ex=='HEL' else r'[_ ]([A-Z])$',r'-\1',t)
+ # Hongkong (hongkong_kuerzel_v1, seit 02.01.2027, P133, eigener Fehler): Yahoo schreibt mindestens vier Ziffern, HKEX:700 -> 0700.HK.
+ if ex in ('HKEX','HKG'):
+  if not t.isdigit(): raise ValueError('invalid Hong Kong code')
+  t=t.lstrip('0').zfill(4)
  return t.replace('.','-') if ex in ('NASDAQ','NYSE','AMEX','OTC') else t+suffix[ex]
 
 def corrected_london_retry(row,failure):

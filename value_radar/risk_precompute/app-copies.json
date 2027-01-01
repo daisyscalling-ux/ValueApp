@@ -101,7 +101,7 @@
   {
    "app": "src/lib/listing-identity.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/listing-identity.ts",
-   "sha256": "607d8212b0d7d4d72ba4cbaa041f3088e7a1bd98e973c2a1bdab436d1490d42f"
+   "sha256": "cdb3736d21477d44682f4f9094f6b1259af71a4372d2fdb6ebfd0337f38b09a5"
   },
   {
    "app": "src/lib/peer-industry-groups.json",
@@ -236,12 +236,12 @@
   {
    "app": "worker/bundle-fetch.ts",
    "pipeline": "value_radar/risk_precompute/worker/bundle-fetch.ts",
-   "sha256": "d160bcaaf565641d085a8690b221c6d1bc21a44e4817564f7af4e604fbcdf9cb"
+   "sha256": "fbb20b766764bab507a3997c581d1700730ba0ca6b79de6c47146a8fbb0e31af"
   },
   {
    "app": "worker/company-data.ts",
    "pipeline": "value_radar/risk_precompute/worker/company-data.ts",
-   "sha256": "949b9bc60952564238f6afb2035caa77f35f48ff840ef29497f28d1971bcf597"
+   "sha256": "755762c622e64a4b08a14f0cb68279e9deca5713e608447e3d1a086652cc8788"
   },
   {
    "app": "worker/market-proxies.json",
@@ -267,7 +267,7 @@
   {
    "app": "worker/risk-listing.ts",
    "pipeline": "value_radar/risk_precompute/worker/risk-listing.ts",
-   "sha256": "6d1836464dc09d2ae2657f70483e7aec4ff9b92c684e9e06dcd40eda7f53242f"
+   "sha256": "5ddf1dda12c669bd1731f3982222d74b3496255bc5606dae391ba0c5363c3617"
   },
   {
    "app": "worker/risk-coverage.ts",

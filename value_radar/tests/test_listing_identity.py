@@ -18,6 +18,15 @@ class IdentityTests(unittest.TestCase):
    exec(compile(ast.Module(body=[fn],type_ignores=[]),'roic.py','exec'),env)
    result=env['aufloesen'](ticker)
    self.assertEqual(result and result['symbol'],expected)
+ def test_hongkong_leading_zeros_are_notation_only(self):
+  # hongkong_kuerzel_v1 (02.01.2027, P133): Yahoo 0700.HK, ROIC HKEX:700
+  for t,l in [('0700.HK','HKEX:700'),('0005.HK','HKEX:5'),('1211.HK','HKEX:1211')]:self.assertTrue(listing_matches(t,l))
+  for t,l in [('0700.HK','HKEX:7000'),('0700.HK','HKEX:70'),('0700.T','TSE:700')]:self.assertFalse(listing_matches(t,l))
+  tree=ast.parse((pathlib.Path(__file__).parents[1]/'roic.py').read_text(encoding='utf-8'))
+  fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='aufloesen');gefragt=[]
+  env={'_RESOLVE_CACHE':{},'_SUFFIX_ROIC_EXCH':{},'_SUFFIX_LAND':{},'_EXCH_LAND':{},'_such_roh':lambda q:gefragt.append(q) or [{'symbol':'HKEX:700','exchange':'HKEX'}]}
+  exec(compile(ast.Module(body=[fn],type_ignores=[]),'roic.py','exec'),env)
+  self.assertEqual(env['aufloesen']('0700.HK')['symbol'],'HKEX:700');self.assertEqual(gefragt,['700'])
  def test_two_letter_nordic_line(self):
   # Nordea Helsinki: ROIC fuehrt HEL:NDA_FI, Yahoo NDA-FI.HE (12.11.2026)
   self.assertTrue(listing_matches('NDA-FI.HE','HEL:NDA_FI'))

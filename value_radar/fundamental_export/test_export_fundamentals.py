@@ -29,6 +29,13 @@ class Tests(unittest.TestCase):
   self.assertTrue(corrected_london_retry({'listing_symbol':'STO:ATCO_A'},failure))
   self.assertFalse(corrected_london_retry({'listing_symbol':'STO:ATCO_A'},{**failure,'mapped_symbol':'ATCO-A.ST'}))
   self.assertFalse(corrected_london_retry({'listing_symbol':'STO:ATCO_A'},{**failure,'reason':'timeout'}))
+ def test_hongkong_codes_have_at_least_four_digits(self):
+  for listing,expected in [('HKEX:700','0700.HK'),('HKEX:5','0005.HK'),('HKEX:1211','1211.HK'),('HKEX:0700','0700.HK'),('HKG:80700','80700.HK'),('TSE:7203','7203.T')]:
+   self.assertEqual(yahoo_symbol({'listing_symbol':listing}),expected)
+  with self.assertRaises(ValueError):yahoo_symbol({'listing_symbol':'HKEX:ABC'})
+  failure={'reason':'provider_or_identity','mapped_symbol':'700.HK'}
+  self.assertTrue(corrected_london_retry({'listing_symbol':'HKEX:700'},failure),'nach der Korrektur sofort neu versuchen')
+  self.assertFalse(corrected_london_retry({'listing_symbol':'HKEX:700'},{**failure,'mapped_symbol':'0700.HK'}))
  def test_london_terminal_dot_is_not_doubled_and_classes_remain(self):
   for listing,expected in [('LSE:RR.','RR.L'),('LSE:NG.','NG.L'),('LSE:AV.','AV.L'),('LSE:TW.','TW.L'),('NYSE:BRK.B','BRK-B')]:
    self.assertEqual(yahoo_symbol({'listing_symbol':listing}),expected)

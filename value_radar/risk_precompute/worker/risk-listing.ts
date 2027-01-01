@@ -13,7 +13,7 @@ export function chooseRiskListing(input:string,rows:Row[]){
 }
 export async function resolveRiskListing(input:string,key:string,fetcher:typeof fetch=fetch){
  if(!key)throw Error('ROIC_API_KEY fehlt.');const raw=input.toUpperCase().trim();if(!/^[A-Z0-9._:-]{1,100}$/.test(raw))throw Error('Ungültiges Symbol.');
- const suffix=raw.match(/\.([A-Z]{1,2})$/)?.[1],query=raw.includes(':')?raw:suffix&&venues[suffix]?raw.slice(0,-suffix.length-1):raw;
+ const suffix=raw.match(/\.([A-Z]{1,2})$/)?.[1],query=raw.includes(':')?raw:suffix&&venues[suffix]?raw.slice(0,-suffix.length-1).replace(suffix==='HK'?/^0+/:/^$/,''):raw;
  const r=await fetcher('https://api.roic.ai/v3.0.0/tickers/search?query='+encodeURIComponent(query),{headers:{Authorization:'Bearer '+key},signal:AbortSignal.timeout(12000),redirect:'manual'});
  if(!r.ok)throw Error('ROIC-Symbolsuche HTTP '+r.status);const d=await r.json() as any;return chooseRiskListing(raw,Array.isArray(d)?d:d.data||[]);
 }

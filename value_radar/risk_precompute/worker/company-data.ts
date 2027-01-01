@@ -12,7 +12,7 @@ export async function resolveCompany(input:string,key:string,fetcher:typeof fetc
  if(!key)throw Error('ROIC_API_KEY nicht konfiguriert.');
  const raw=input.trim().toUpperCase();if(!raw||raw.length>100)throw Error('Ungültige Unternehmenssuche.');
  const suffix=raw.match(/\.(DE|F|T|HK|L|PA|AS|SW|NS|BO|CO|ST|HE|OL|MI|MC)$/)?.[1];
- const query=suffix?raw.slice(0,-suffix.length-1):raw.split(':').pop()!;
+ const query=suffix?raw.slice(0,-suffix.length-1).replace(suffix==='HK'?/^0+/:/^$/,''):raw.split(':').pop()!;
  const countries:Record<string,string>={DE:'DE',F:'DE',T:'JP',HK:'HK',L:'GB',PA:'FR',AS:'NL',SW:'CH',NS:'IN',BO:'IN',CO:'DK',ST:'SE',HE:'FI',OL:'NO',MI:'IT',MC:'ES'};
  const norm=(v:unknown)=>String(v??'').toUpperCase().replace(/[^A-Z0-9]/g,'');
  const all=rows(await read(base+'/tickers/search?query='+encodeURIComponent(query),{Authorization:'Bearer '+key},fetcher));

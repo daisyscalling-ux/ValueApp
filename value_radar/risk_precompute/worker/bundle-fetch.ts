@@ -37,7 +37,8 @@ export function yahooNotierung(sym: string, sup?: unknown): { kuerzel: string; w
   if (us) return { kuerzel: us.replaceAll(".", "-"), waehrungen: ["USD"] };
   const e = YAHOO_ENDUNG[ex];
   if (!e || !t) return null;
-  const name = ex === "LSE" ? t.replace(/\.+$/, "") : ["STO", "CPH", "HEL"].includes(ex) ? t.replace(/[_ ]([A-Z]|FI)$/, "-$1") : t;
+  const name = ex === "LSE" ? t.replace(/\.+$/, "") : ["STO", "CPH", "HEL"].includes(ex) ? t.replace(/[_ ]([A-Z]|FI)$/, "-$1")
+    : ex === "HKEX" ? t.replace(/^0+/, "").padStart(4, "0") : t; // Yahoo schreibt 0700.HK (hongkong_kuerzel_v1, P133)
   return { kuerzel: name + e[0], waehrungen: e[1] };
 }
 export const YAHOO_KURS_MAX_TAGE = 7;

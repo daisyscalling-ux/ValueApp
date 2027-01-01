@@ -305,6 +305,8 @@ def aufloesen(t: str) -> dict | None:
     ziel_exch = _SUFFIX_ROIC_EXCH.get(suffix)          # bevorzugte roic-Boerse(n)
     ziel_land = _SUFFIX_LAND.get(suffix)               # erwartetes Land
 
+    if suffix == "HK":
+        basis = basis.lstrip("0")                        # 0700.HK heisst bei ROIC HKEX:700 (P133)
     treffer = _such_roh(basis)
     if not treffer:
         import sys as _sys

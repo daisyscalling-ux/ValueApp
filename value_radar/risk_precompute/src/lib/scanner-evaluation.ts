@@ -155,6 +155,7 @@ export function scannerFields(input:Fund&Row,peerRows:Row[]|null=null,riskCovera
   eps_forward_no_profit:e.fund.eps_forward_no_profit===true,
   fcff_abgleich:((e.fund as Row).fcff_abgleich?.aktuell)??null,
   fcff_abgeleitet:((e.fund as Row).fcff_abgeleitet)??null,
+  capex_bericht:((e.fund as Row).capex_bericht)??null,
   score_diagnostics:{value:Object.fromEntries(['ev_ebitda','pb','pe_forward','peg','fcf_yield'].map(k=>[k,{input:typeof (e.scores as Row)._inputs?.[k]==='number'?r2((e.scores as Row)._inputs[k]):null,score:(e.scores as Row).breakdown?.[k]??null,basis:(e.scores as Row).metric_source?.[k]??((e.scores as Row).metric_open?.[k]?'open':null),open:(e.scores as Row).metric_open?.[k]??null}])),
    catalyst:((e.scores as Row)._catalyst_teile??[]).map(([n,v]:[string,number])=>[n,v]),
    // Seit 17.11.2026: Teilziele des 12M-Kursziels, damit der Abgleich App gegen Screener die Ursache zeigt.

@@ -8,7 +8,7 @@ import {altmanZ,istFinanzwert,type Row} from './scores';
 import {scoresPlus} from './scores_plus';
 import {fundInEur,type EurRate} from './currency';
 import {peerFundsFromRows} from './peer-valuation';
-import {verifiedCashConversion,cashConversionFromSupplement,fcffAbgleichVorbereiten,fcffAbleitenVorbereiten,gewinnKnick,capexAbgleich,capexAbgleichText} from './cash-conversion';
+import {verifiedCashConversion,cashConversionFromSupplement,fcffAbgleichVorbereiten,fcffAbleitenVorbereiten,capexBerichtEintrag,capexBerichtOffen,capexBerichtReihe,capexBerichtRoic,gewinnKnick,capexAbgleich,capexAbgleichText} from './cash-conversion';
 import {finanzsparte} from './finanzsparte';
 import {normalizeMarketCap,convertReportCurrency,bruttomargePruefen} from './valuation-data';
 import {epsOhneAbschlussPruefen, applyForwardEstimate,applySupplement,applyAnalystRatings,applyEarningsSurprises,ebitdaSpartePruefen,nettoschuldenZeilePruefen,schaetzungGeprueft,FORWARD_METHOD} from './fundamental-supplement';
@@ -112,8 +112,8 @@ export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=n
  if('_fundamental_supplement' in fund){
   for(const k of HISTORY_FIELDS)delete fund[k];
   const rr=fund._roic_raw;delete fund._roic_raw;
-  if(rr&&typeof rr==='object'&&rr.method===ROIC_RAW_METHOD&&typeof rr.symbol==='string'&&rr.symbol===fund._supplement_symbol){const roh=jahrestauschRoic(rr,jahrestauschBeleg(fund._fundamental_supplement));Object.assign(fund,historyFromRoicRaw(roh));fcffAbgleichVorbereiten(fund,roh,fund._fundamental_supplement?.cash_history);fcffAbleitenVorbereiten(fund,roh,fund._fundamental_supplement?.cash_history);fund.roic_history_status=null;}
-  else{fcffAbgleichVorbereiten(fund,null,null);fund.roic_history_status=!rr?'ROIC-Mehrjahresblöcke fehlen':rr.method!==ROIC_RAW_METHOD?'ROIC-Mehrjahresblöcke in unbekanntem Format':'ROIC-Mehrjahresblöcke gehören zu einer anderen Notierung';}
+  if(rr&&typeof rr==='object'&&rr.method===ROIC_RAW_METHOD&&typeof rr.symbol==='string'&&rr.symbol===fund._supplement_symbol){const roh=capexBerichtRoic(jahrestauschRoic(rr,jahrestauschBeleg(fund._fundamental_supplement)),fund.isin),reihe=capexBerichtReihe(fund._fundamental_supplement?.cash_history,fund.isin);Object.assign(fund,historyFromRoicRaw(roh));fcffAbgleichVorbereiten(fund,roh,reihe);fcffAbleitenVorbereiten(fund,roh,reihe);fund.roic_history_status=null;}
+  else{fcffAbgleichVorbereiten(fund,null,null);fcffAbleitenVorbereiten(fund,null,null);fund.roic_history_status=!rr?'ROIC-Mehrjahresblöcke fehlen':rr.method!==ROIC_RAW_METHOD?'ROIC-Mehrjahresblöcke in unbekanntem Format':'ROIC-Mehrjahresblöcke gehören zu einer anderen Notierung';}
  }
  // EBITDA unter dem operativen Ergebnis derselben ROIC-Zeile (ebitda_operativ_v1, P71); Einzelanalyse: bereits in bundleLight.
  if('_fundamental_supplement' in fund)ebitdaOperativVorbereiten(fund);
@@ -147,14 +147,16 @@ export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=n
  // Ersatz aus der Yahoo-Jahreshistorie derselben Ergänzungsdatei, nur wenn ROIC keine gültige Conversion liefert (gekennzeichnet).
  // Scanner: _fundamental_supplement.cash_history; Einzelanalyse: _fundamental_cash_history (bundleLight, Identität geprüft).
  // Seit 30.12.2026 (capex_abgleich_v1, P95): Weichen die Investitionen stark von Yahoo ab, zählt die Yahoo-Reihe statt ROIC.
- const yahooReihe=fund._fundamental_supplement?.cash_history??fund._fundamental_cash_history;
- const roicGeprueft=verifiedCashConversion(fund._cash_conversion_history),capexKonflikt=capexAbgleich(roicGeprueft,yahooReihe);
- const roicCc=capexKonflikt?null:roicGeprueft;
+ // Seit 01.01.2027 (capex_bericht_v1, P109): Mit geprüftem Bericht zählen nur dessen Jahre, die ROIC-Historie trägt denselben Fehler.
+ const bericht=capexBerichtEintrag(fund.isin),yahooReihe=capexBerichtReihe(fund._fundamental_supplement?.cash_history??fund._fundamental_cash_history,fund.isin);
+ const roicGeprueft=verifiedCashConversion(fund._cash_conversion_history),capexKonflikt=bericht?null:capexAbgleich(roicGeprueft,yahooReihe);
+ const roicCc=capexKonflikt||bericht?null:roicGeprueft;
  const supCc=roicCc?null:cashConversionFromSupplement(yahooReihe,Date.now(),fund.isin);
  const cc=roicCc??(supCc?verifiedCashConversion(supCc):null);
- const origin=roicCc?'ROIC, geprüft':'Yahoo-Jahresabschlüsse'+(supCc?.edinetBericht?', letztes Jahr aus EDINET-Bericht '+supCc.edinetBericht:'')+(capexKonflikt?', statt ROIC: '+capexAbgleichText(capexKonflikt):', Ersatz für fehlende ROIC-Historie');
- if(cc){fund.cash_conversion=cc.value;fund.cash_conversion_origin=roicCc?'roic_history':capexKonflikt?'yahoo_capex_abgleich':supCc?.origin??'yahoo_annual_history';fund.cash_conversion_source=cc.years+' Geschäftsjahre bis '+cc.periods[cc.periods.length-1].end+' ('+origin+')'+(cc.clamped?', nach oben begrenzt auf 1,5':'')+(cc.value<=0?'; freier Cashflow in Summe nicht positiv, DCF offen':'');}
+ const origin=roicCc?'ROIC, geprüft':'Yahoo-Jahresabschlüsse'+(supCc?.edinetBericht?', letztes Jahr aus EDINET-Bericht '+supCc.edinetBericht:'')+(capexKonflikt?', statt ROIC: '+capexAbgleichText(capexKonflikt):bericht?', Investitionen aus dem Geschäftsbericht':', Ersatz für fehlende ROIC-Historie');
+ if(cc){fund.cash_conversion=cc.value;fund.cash_conversion_origin=roicCc?'roic_history':capexKonflikt?'yahoo_capex_abgleich':bericht?'capex_bericht':supCc?.origin??'yahoo_annual_history';fund.cash_conversion_source=cc.years+' Geschäftsjahre bis '+cc.periods[cc.periods.length-1].end+' ('+origin+')'+(cc.clamped?', nach oben begrenzt auf 1,5':'')+(cc.value<=0?'; freier Cashflow in Summe nicht positiv, DCF offen':'');}
  else if(capexKonflikt){fund.cash_conversion=null;fund.cash_conversion_origin='capex_konflikt';fund.cash_conversion_source=capexAbgleichText(capexKonflikt)+'. Yahoo hat keine drei verwendbaren Geschäftsjahre als Ersatz';}
+ else if(bericht){fund.cash_conversion=null;fund.cash_conversion_origin='capex_konflikt';fund.cash_conversion_source=capexBerichtOffen(bericht);}
  else{fund.cash_conversion=null;fund.cash_conversion_source=null;fund.cash_conversion_origin=null;}
  // DCF-Sperren (seit 22.11.2026): immer hier neu bestimmt, mitgelieferte Werte zählen nicht (valuation.ts, dcfSperre).
  fund.gewinn_knick=cc&&cc.value>0?gewinnKnick(cc):null;

@@ -50,7 +50,9 @@ FELDER = ("scanner_method", "fv_regeln", "playbook", "lifecycle_phase", "composi
           # Seit 30.12.2026 (P107): FCFF mit Yahoo-Investitionen neu gerechnet (fcff_abgleich_v1), Quelle und neuer Wert.
           "fcff_abgleich",
           # Seit 31.12.2026 (P109): FCFF bei Verlust oder Steuerertrag aus den Bestandteilen (fcff_abgeleitet_v1).
-          "fcff_abgeleitet")
+          "fcff_abgeleitet",
+          # Seit 01.01.2027 (P109): Investitionen aus dem Geschäftsbericht (capex_bericht_v1), fcff leer heißt offen.
+          "capex_bericht")
 PRIVAT_ERLAUBT = {"_analyst_trend", "_cash_conversion_history", "_risk_coverage", "_pruef_eingang", "_cyclicality",
                   "_fundamental_supplement", "_supplement_symbol", "_rates"}
 
@@ -318,6 +320,31 @@ def _uebernehmen(r, neu):
         r[k] = v
 
 
+MARGE_METHODE = "cashflow_marge_v1"
+
+
+def cashflow_marge(r, eingang, neu):
+    """Cashflow-Marge der Zeile mit demselben freien Cashflow wie die Bewertung (cashflow_marge_v1, seit 01.01.2027, P109).
+
+    Befund 01.01.2027: precompute.py bildete sie vor der Bewertung. Bei 68 Titeln mit abgeleitetem und 32 mit berichtigtem
+    Cashflow zeigte der Aktienvergleich deshalb einen anderen Wert (AEP +24 statt -14 %), und wo ROIC keinen Cashflow
+    nennt, ungekennzeichnet den gehebelten 12-Monats-Wert von Yahoo. Jetzt: ROIC, berichtigt oder abgeleitet, mit Quelle;
+    sonst offen. Berichtigt und abgeleitet nur bei gleichem Geschaeftsjahr und gleicher Waehrung wie der Umsatz."""
+    zahl = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+    umsatz, fcff, quelle = eingang.get("revenue"), eingang.get("free_cashflow"), "roic"
+    for k, methode in (("capex_bericht", "capex_bericht_v1"), ("fcff_abgeleitet", "fcff_abgeleitet_v1"), ("fcff_abgleich", "fcff_abgleich_v1")):
+        a = neu.get(k)
+        if not isinstance(a, dict) or a.get("method") != methode:
+            continue
+        passt = (zahl(a.get("fcff")) and a.get("ende") and a.get("ende") == str(eingang.get("income_period") or "")[:10]
+                 and a.get("waehrung") and a.get("waehrung") == eingang.get("income_currency"))
+        fcff, quelle = (a["fcff"] if passt else None), methode
+        break
+    ok = zahl(fcff) and zahl(umsatz) and umsatz > 0
+    r["fcff_margin"] = round(fcff / umsatz * 100, 1) if ok else None
+    r["fcff_margin_quelle"] = {"method": MARGE_METHODE, "quelle": quelle if ok else None}
+
+
 def zwei_durchgaenge(offen, rows, js, node="node", umgebung_zweit=None):
     """Beide Bewertungsdurchgaenge wie im Lauf. Rueckgabe (Ergebnis oder None, Zahl der Durchgaenge).
     umgebung_zweit: nur fuer den zweiten Durchgang (Vorwaertstest des Risikoscores rechnet mit den fertigen Peer-Zeilen)."""
@@ -462,6 +489,7 @@ def anwenden(rows, js=None, node="node", risiko=None, ordner=None, zins=None):
         neu = (ergebnis or {}).get(r["ticker"])
         if _gueltig(neu):
             _uebernehmen(r, neu)
+            cashflow_marge(r, offen[r["ticker"]], neu)
             # Gesperrte Bewertung: Rohwerte und Herkunft mitschreiben, damit die Ursache ohne neuen Abruf klar wird.
             if r.get("kauf_urteil") == "Daten prüfen":
                 r["valuation_check_inputs"] = offen[r["ticker"]].get("_pruef_eingang") or {}

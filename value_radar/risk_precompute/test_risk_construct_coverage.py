@@ -170,6 +170,8 @@ class FcffSubstituteTests(unittest.TestCase):
   import risk_construct_coverage as rc
   ok={'supplementalMetrics':{'fcfRevenue':{'state':'available','value':.08}}}
   self.assertEqual(rc.fcff_metric({},{'fcff_margin':5.0},ok)['status'],'filled')
+  ab={'fcff_margin':5.0,'fcff_margin_quelle':{'quelle':'fcff_abgeleitet_v1'}}
+  self.assertEqual(rc.fcff_metric({},ab,ok)['reason'],'Ersatz: Jahres-FCF / Umsatz');self.assertEqual(rc.fcff_metric({},ab,None)['status'],'missing')
   m=rc.fcff_metric({},{'fcff_margin':None},ok);self.assertEqual((m['status'],m['reason']),('filled','Ersatz: Jahres-FCF / Umsatz'))
   m=rc.fcff_metric({},{'fcff_margin':None},{'supplementalMetrics':{'fcfRevenue':{'state':'missing'}}});self.assertEqual(m['status'],'missing')
   self.assertEqual(rc.fcff_metric({},{'fcff_margin':None},None)['status'],'missing')

@@ -283,3 +283,7 @@ Die Branchenmuster stehen in Python und TypeScript; `test_roic_risk_annual.py` v
 **Probelauf** (Risikokette und Scanner, 1.342 Titel, gegen main): Risikoscore bei 40 Titeln höher und bei 23 tiefer, 54 Gesamtnoten, 1 Urteil (7735.T „beobachten“ → „kauf“), keine Fair Values.
 
 **Abdeckung:** befüllt 82,0 → 81,6 %, `by_design` 2,7 → 3,1 %, fehlend unverändert 1,1 %. Der Rückgang ist gewollt: Die FCFF-Marge galt bei 58 Immobilienwerten als befüllt, obwohl die App sie nicht zählt.
+
+## Cashflow-Marge mit Quelle (01.01.2027, P109, Konstrukt 0.23)
+
+`fcff_margin` trägt jetzt `fcff_margin_quelle` (`cashflow_marge_v1`) und entsteht nach der Bewertung. Für die Abdeckung zählen nur ROIC-Werte und `fcff_abgleich_v1` als eigener Wert der App. Abgeleitete Werte (`fcff_abgeleitet_v1`, `capex_bericht_v1`) zählen nicht, dort gilt wie in der App der Ersatz aus dem Jahresabschluss. Vorher galten 91 Titel durch einen Yahoo-Wert als befüllt, den der Risikoscore nicht liest (61 mit abgeleitetem, 30 ohne Cashflow). Die Wirkung auf die Abdeckungsquote ist noch nicht gemessen; sie zeigt sich im nächsten `daily-risk`.

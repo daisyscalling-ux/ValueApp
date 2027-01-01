@@ -1,6 +1,7 @@
 // Risiko-Konstrukt Version 0.4: vollständige Blockstruktur mit vorläufigen, nicht kalibrierten Schwellen.
 // riskScore (Version 0.3) bleibt unverändert und wird für Kurs-, Finanz- und Umfeldblock wiederverwendet.
 import {finanzKlasse,DIENST_PROFIL_GRUND} from './finanz-klasse';
+import {capexBerichtEintrag,capexBerichtJahr,capexBerichtText} from './cash-conversion';
 import {riskScore,type RiskMetric,ebitdaOffen} from './risk-score';
 import {contextMetrics} from './risk-context';
 import {FR_DECKEL,type FuehrungRecht} from './fuehrung-recht';
@@ -23,7 +24,8 @@ const nettoschuldenRisiko=(f:Fund&Row):number|null=>finite((f as Row).net_debt_m
 /** 0.13 seit 13.12.2026: Erwartungslücke mit dem Reverse DCF auf Eigenkapitalebene (reverse_dcf_fcfe_v1), siehe RISIKOSCORE.md. */
 /** 0.21 seit 30.12.2026: Cashflow-Puffer mit den Investitionen aus Yahoo, wenn ROIC sie nicht oder falsch abzieht (fcff_abgleich_v1, P107). */
 /** 0.22 seit 30.12.2026: Makler, Rating- und Datenfirmen wie Unternehmen; Immobilienwerte mit eigener Skala fuer Nettoschulden/EBITDA (finanz_klasse_v1, P108). */
-export const CONSTRUCT_VERSION='0.22';
+/** 0.23 seit 01.01.2027: Cashflow-Puffer mit den Investitionen aus dem Geschäftsbericht, wenn beide Anbieter einen Teil auslassen (capex_bericht_v1, P109). */
+export const CONSTRUCT_VERSION='0.23';
 export type Block='Kursrisiko'|'Finanzielle Verwundbarkeit'|'Umfeldstress'|'Bewertungsrisiko'|'Wettbewerbsanfälligkeit';
 export type ConstructMetric=RiskMetric&{block:Block};
 export const BLOCK_WEIGHTS:Record<Block,number>={'Kursrisiko':30,'Finanzielle Verwundbarkeit':25,'Umfeldstress':15,'Bewertungsrisiko':15,'Wettbewerbsanfälligkeit':15};
@@ -279,13 +281,17 @@ export function profileCorrection(balance:Row|null|undefined,fund:Row,now:number
 export const FCFF_METRIC='Cashflow-Puffer · berichteter FCFF / Umsatz';
 // Jahres-FCF / Umsatz aus dem datierten Abschluss der Pipeline (balance.supplementalMetrics.fcfRevenue), erneut geprueft:
 // Zustand, Wertebereich, Abschluss hoechstens 550 Tage alt, alle drei Felder aus demselben Abschluss.
-export function fcfSubstitute(balance:Row|null|undefined,now:number):{value:number;period:string;note:string}|null{
+export function fcfSubstitute(balance:Row|null|undefined,now:number,isin:unknown=null):{value:number;period:string;note:string}|null{
  const m=balance?.supplementalMetrics?.fcfRevenue,b=m?.basis,fields=b?.fields||{};
  if(m?.state!=='available'||typeof m.value!=='number'||!Number.isFinite(m.value)||m.value<-5||m.value>5)return null;
  const period=String(b?.period||''),age=(now-Date.parse(period))/86400000;
  if(!/^\d{4}-\d{2}-\d{2}$/.test(period)||!Number.isFinite(age)||age<0||age>550)return null;
  if(!['operating_cashflow','capex','revenue'].every(k=>fields[k]&&String(fields[k].end||period)===period))return null;
  const source=String(fields.revenue?.source||'Jahresabschluss');
+ // Seit 0.23 (capex_bericht_v1, P109): Nennt der Anbieter nur einen Teil der Investitionen, zählt die Summe aus dem Geschäftsbericht, sonst nichts.
+ const bericht=capexBerichtEintrag(isin);
+ if(bericht){const j=bericht.jahre[period],inv=capexBerichtJahr(bericht,period,b?.currency,j?.operativer_cashflow,now);
+  return inv===null||!(j.umsatz>0)?null:{value:(j.operativer_cashflow-inv)/j.umsatz,period,note:'Ersatz: Jahres-FCF (operativer Cashflow minus Investitionen) / Umsatz zum '+period+'. '+capexBerichtText(bericht)+'. Gleiche Skala: 0 Punkte ab +15 %, 100 Punkte bei −10 %.'};}
  return {value:m.value,period,note:'Ersatz: ROIC liefert keinen FCFF. Jahres-FCF (operativer Cashflow minus Investitionen) / Umsatz aus dem Abschluss zum '+period+' ('+source+'). Ohne Zinsbereinigung, daher bei verschuldeten Firmen eher niedriger als FCFF. Gleiche Skala: 0 Punkte ab +15 %, 100 Punkte bei −10 %.'};
 }
 export type ConstructInput={history:Row|null;fund:Row;now?:number;market?:Row|null;peerHistories?:Row[];coverage?:Row|null;valuation?:FairValueResult;reference?:Row|null;peerRows?:Row[];governance?:FuehrungRecht|null};
@@ -303,7 +309,7 @@ export function riskConstruct(input:ConstructInput){
  // Makler und Versicherer stehen beim Anbieter in derselben Branche (Generali, Tryg). Ohne bestaetigtes Unternehmensprofil keine Firmenkennzahlen.
  const klasse=finanzKlasse(fund);
  if(klasse==='dienstleister'&&profile!=='corporate')metrics=metrics.map(m=>CORPORATE_FINANCIAL.includes(m.name)?{...m,score:null,value:'—',reason:DIENST_PROFIL_GRUND}:m);
- const fcf=!financial&&profile==='corporate'&&(klasse===null||klasse==='dienstleister')?fcfSubstitute(coverage?.balance,now):null;
+ const fcf=!financial&&profile==='corporate'&&(klasse===null||klasse==='dienstleister')?fcfSubstitute(coverage?.balance,now,fund.isin):null;
  if(fcf)metrics=metrics.map(m=>m.name===FCFF_METRIC&&m.score===null?{...m,score:lin(fcf.value,.15,-.10),value:pct(fcf.value),reason:fcf.note}:m);
  if(financial)metrics=[...metrics.filter(m=>!CORPORATE_FINANCIAL.includes(m.name)),...sectorFinancialMetrics(bankCoverage,profile!,now,fund)];
  metrics=[...metrics,...valuationMetrics(fund as Fund&Row,input.valuation,profile,input.reference??null,input.peerRows??[]),...competitionMetrics(fund,input.reference??null,input.peerRows??[],profile)];

@@ -4146,7 +4146,7 @@ Bei SanDisk ergänzt das Geschäftsjahr 2022 aus dem S-1 die Zyklusreihe. Fair V
 
 **Nebenwirkung:** Der Fair Value von AEP steigt, obwohl der Cashflow fällt. Das begründete KGV sinkt und zählt als Ausreißer weniger (wie P63).
 
-**Verzerrung und Grenzen:** siehe `RISIKOSCORE.md` der App, Version 0.21. 58 Titel ohne Beleg behalten den ROIC-Wert. Das Feld `fcff_margin` der Universumsdatei zeigt weiter den Quellenwert; es dient nur der Abdeckungsmessung.
+**Verzerrung und Grenzen:** siehe `RISIKOSCORE.md` der App, Version 0.21. 58 Titel ohne Beleg behalten den ROIC-Wert. Das Feld `fcff_margin` der Universumsdatei zeigte bis 01.01.2027 weiter den Quellenwert (seitdem `cashflow_marge_v1`, P109).
 
 ## Kleinere Umsatzerwartung statt vergangenes Wachstum (wachstum_erwartung_v1, P112, 31.12.2026, Entscheidung des Nutzers: Variante A)
 
@@ -4524,3 +4524,45 @@ Kein anderer Fair Value und kein anderes Urteil ändert sich. Der Score sinkt be
 - Der Abgleich ist schwächer als bei anderen Titeln: Geprüft ist nur die Größenordnung. Misst der Konsens den Umsatz etwas anders, fällt das innerhalb der Spanne nicht auf. Ein Fehler kann den Fair Value nur senken.
 - Bei 4 Titeln steigt der Quantum-Score trotz niedrigerem Fair Value, am stärksten Japan Tobacco (61,6 auf 68,5): Die Methoden liegen näher beieinander, deshalb steigt die Verlässlichkeit.
 - Astellas bleibt unverändert, dort greift der Schutz. Der Patentablauf von XTANDI steckt weiter in keiner eigenen Methode.
+
+## Cashflow-Marge und Investitionen aus dem Geschäftsbericht (cashflow_marge_v1, capex_bericht_v1, P109, 01.01.2027)
+
+### Cashflow-Marge (`cashflow_marge_v1`)
+
+**Befund (eigener Fehler, 1.342 Titel):** `precompute.py` bildete `fcff_margin` vor der Bewertung. Der Aktienvergleich zeigte deshalb einen anderen Cashflow als FCF-Rendite und Fair Value:
+
+| Gruppe | Titel | Bisher gezeigt |
+| --- | ---: | --- |
+| Abgeleiteter Cashflow (`fcff_abgeleitet_v1`, `capex_bericht_v1`) | 68 | Yahoo-Wert der letzten 12 Monate oder nichts |
+| Berichtigter Cashflow (`fcff_abgleich_v1`) | 32 | falscher Quellenwert |
+| Kein Cashflow von ROIC | 30 | Yahoo-Wert der letzten 12 Monate, ohne Kennzeichnung |
+
+**Regel:** Die Marge entsteht nach der Bewertung aus demselben Cashflow. `fcff_margin_quelle` nennt die Quelle (`roic`, `fcff_abgleich_v1`, `fcff_abgeleitet_v1`, `capex_bericht_v1`). Abgeleitete und berichtigte Werte gelten nur bei gleichem Geschäftsjahr und gleicher Währung wie der Umsatz. Sonst bleibt das Feld offen. Die App nimmt nur bekannte Quellen an und zeigt die Kennzeichnung.
+
+**Wirkung:** 99 Margen ändern sich oder kommen dazu, 30 werden offen, 1.192 bleiben gleich. 55 weichen um mehr als 5 Prozentpunkte ab, 12 wechseln das Vorzeichen (AEP +24,3 → −14,3 %). Noten, Urteile und Fair Values hängen nicht an diesem Feld.
+
+### Investitionen aus dem Geschäftsbericht (`capex_bericht_v1`)
+
+**Befund (eigener Fehler in `fcff_abgeleitet_v1` vom 31.12.2026):** Bei NextEra nennen Yahoo und ROIC übereinstimmend 9,27 Mrd. $ Investitionen für 2025. Das sind nur FPL und Kernbrennstoff. Die 15,33 Mrd. $ der Tochter NEER fehlen. Weil beide Quellen gleich lauten, schlug der Abgleich nicht an. Der abgeleitete Cashflow vor Zinsen war +7,8 statt −7,5 Mrd. $.
+
+**Beleg:** [Geschäftsbericht 2025 (10-K)](https://www.investor.nexteraenergy.com/~/media/Files/N/NEE-IR/NEE%202025%2010-K.pdf), PDF-Seite 65, SHA-256 `17031733a7d77de28ea0b60ba9d8bbfe84e31e92847fad50c16cd35481ba31c3`, geprüft am 01.01.2027, gültig bis 31.12.2027.
+
+| Mio. $ | 2025 | 2024 | 2023 |
+| --- | ---: | ---: | ---: |
+| Operativer Cashflow | 12.485 | 13.260 | 11.301 |
+| Investitionen FPL | 8.719 | 7.992 | 9.302 |
+| Investitionen NEER | 15.332 | 16.215 | 15.565 |
+| Kernbrennstoff | 553 | 399 | 185 |
+| Übrige | 2 | 123 | 61 |
+| **Summe Investitionen** | **24.606** | **24.729** | **25.113** |
+
+**Regel:** Gebunden an die ISIN (`CAPEX_BERICHT` in `cash-conversion.ts`). In geprüften Jahren ersetzt die Summe aus dem Bericht die Investitionen schon in den Rohzeilen. Jedes andere Jahr bleibt offen, auch wenn der Anbieter dafür einen Wert nennt, und alle nach Ablauf der Prüfung. Der operative Cashflow muss auf 1 % passen.
+
+**Wirkung (Probelauf gegen main):** Nur NextEra ändert den Fair Value (54,65 → 53,90 $), das Urteil bleibt „meiden“. Gesamtnote 48 → 43, FCF-Rendite +2,9 → −2,9 %, Cash-Conversion 0,28 → −1,77. Durch die Rangbildung ändert sich bei 82 Titeln die Bilanznote (außer NextEra um 0,1) und bei Duke Energy die Gesamtnote um 1 Punkt.
+
+**Suche nach gleichen Fällen:** Bei 1.000 Titeln ohne Finanz- und Immobilienwerte wurde der gesamte Mittelabfluss aus Investitionstätigkeit mit den gemeldeten Investitionen verglichen. 17 Titel haben nach Abzug der Übernahmen in jedem Jahr eine Lücke über 40 % des operativen Cashflows. Die übrigen 16 wurden nach ihrem Geschäft eingeordnet (Wertpapierkäufe, Kredite, Firmenkäufe), nicht einzeln am Bericht geprüft. Kleinere Lücken fallen nicht auf.
+
+**Verzerrung und Grenzen:**
+- Ohne die Regel sah NextEra zu günstig und zu sicher aus. Die Ausnahme senkt nur, sie hebt nichts an.
+- NEERs Investitionen enthalten viel Wachstum. Ein negativer Cashflow ist hier kein Zeichen akuter Not.
+- Der Bericht 2026 muss nach Erscheinen eingetragen werden, sonst bleibt der Cashflow dann offen.

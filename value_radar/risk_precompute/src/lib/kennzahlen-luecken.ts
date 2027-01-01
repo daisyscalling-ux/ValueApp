@@ -62,7 +62,7 @@ export function ocfErgaenzen(jahre: { jahr: number; ende: string }[], ocf: (numb
   const h = quelle?.cash_history, out = new Map<number, number>();
   if (h?.method !== 'yahoo_annual_cash_history_v1' || !Array.isArray(h.annuals)) return out;
   const y = (ende: string) => { const r = h.annuals.find((a: Row) => typeof a?.end === 'string' && tage(a.end, ende) <= 35), f = r?.fields;
-    return r?.currency === waehrung && r.capex_derivation === 'reported_total' && zahl(f?.operating_cashflow) && zahl(f?.capex) && f.capex > 0 ? (f.operating_cashflow - f.capex) * faktor : null; };
+    return r?.currency === waehrung && (r.capex_derivation === 'reported_total' || r.capex_derivation === 'capex_bericht_v1') && zahl(f?.operating_cashflow) && zahl(f?.capex) && f.capex > 0 ? (f.operating_cashflow - f.capex) * faktor : null; };
   let gleich = 0;
   for (const [i, j] of jahre.entries()) { const a = ocf[i], b = j.ende ? y(j.ende) : null; if (a === null || b === null) continue;
     if (Math.abs(a - b) > OCF_ABGLEICH * Math.max(Math.abs(a), Math.abs(b))) return new Map(); gleich++; }

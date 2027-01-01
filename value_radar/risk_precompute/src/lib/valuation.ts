@@ -221,7 +221,10 @@ export interface WachstumErwartung { methode: typeof WACHSTUM_ERWARTUNG_METHODE;
   /** Schutz: Der Fair Value wäre gestiegen (fv_mit); sonst fv_ohne = Fair Value mit dem Dreijahreswachstum (Handelswährung). */
   schutz?: boolean; fv_mit?: number | null; fv_ohne?: number | null;
   /** Wachstum der zwei Geschäftsjahre der Erwartung einzeln (nur mit geprüfter Erwartung). */
-  einzeln?: [number, number] | null; pfad?: WachstumPfad | null }
+  einzeln?: [number, number] | null; pfad?: WachstumPfad | null;
+  /** Vorjahresumsatz der Konsensquelle falsch (Yen-Abschlüsse): gerechnet gegen den geprüften Abschlussumsatz (seit 01.01.2027, P120). */
+  basis?: typeof UMSATZBASIS_METHODE }
+export const UMSATZBASIS_METHODE = "umsatzbasis_abschluss_v1";
 /** Jahrespfad (seit 31.12.2026, P124, Entscheidung des Nutzers): Bremst das zweite erwartete Jahr unter das bisher genutzte Wachstum,
  *  rechnet der DCF Jahr für Jahr (erstes Jahr, zweites Jahr, dann linear zum Endwachstum) und das faire KGV mit dem zweiten Jahr.
  *  Wahl und Ausnahmen in wachstum-erwartung.ts (pfadWaehlen). werte: je Jahr höchstens das Dreijahreswachstum. */
@@ -340,7 +343,8 @@ export function dataCyclical(fund: Fund): boolean {
 // 31.12.2026: bewertung_28_01_2027 (fv_mindestgewicht_v1: Fair Value offen, wenn die eigenen Methoden unter einem Drittel des Gewichts tragen, P116).
 // 31.12.2026: bewertung_29_01_2027 (fcff_abgeleitet_v1: freier Cashflow bei Verlust oder Steuerertrag aus den Bestandteilen, P109).
 // 01.01.2027: bewertung_30_01_2027 (einmalgewinn_jahr_v1: belegte Einmalgewinne im Jahresabschluss begrenzt, P123).
-export const FV_REGELN_VERSION = "bewertung_30_01_2027";
+// 01.01.2027: bewertung_31_01_2027 (umsatzbasis_abschluss_v1: Umsatzerwartung auch bei Yen-Abschlüssen, gegen den geprüften Abschlussumsatz, P120).
+export const FV_REGELN_VERSION = "bewertung_31_01_2027";
 export const ZYKLUS_MITTE_METHODE = "zyklus_mitte_v1", ZYKLUS_REIHE_METHODE = "zyklus_jahresreihe_v1";
 /** Höchstens so viele Jahre im Schnitt, mindestens ZM_MIN_JAHRE; jüngstes Jahr höchstens ZM_MAX_ALTER Jahre alt. */
 export const ZM_JAHRE = 5, ZM_MIN_JAHRE = 4, ZM_MAX_ALTER = 2;

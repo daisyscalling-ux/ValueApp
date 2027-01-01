@@ -6,8 +6,11 @@
  *
  * Regeln:
  * - Nur prüfbar: umsatz_prognose_v1 (Methode, höchstens 7 Tage alt, Währung des Abschlusses, anschließende Geschäftsjahre,
- *   Vorjahresumsatz der Quelle höchstens 3 % neben dem Abschluss). Die Yen-Ausnahme der Anzeige gilt hier nicht: Dort ist der
- *   Vorjahreswert der Quelle falsch, die Erwartung also nicht belegt. Sonst bleibt es beim Dreijahreswachstum, mit Grund.
+ *   Vorjahresumsatz der Quelle höchstens 3 % neben dem Abschluss). Sonst bleibt es beim Dreijahreswachstum, mit Grund.
+ * - Yen-Abschlüsse (umsatzbasis_abschluss_v1, seit 01.01.2027, P120, Entscheidung des Nutzers): Die Quelle nennt dort falsche
+ *   Vorjahreswerte (Astellas 888 statt 2.139 Mrd. JPY). Gerechnet wird ohnehin gegen den geprüften Abschlussumsatz, deshalb zählt
+ *   die Erwartung auch dort, wenn das erste Jahr beim 0,7- bis 2-Fachen davon liegt (yenAusnahme: ohne Finanz- und Immobilienwerte).
+ *   Gekennzeichnet in basis. Bis 31.12.2026 blieben diese Titel beim Dreijahreswachstum.
  * - Nur senken: Die Erwartung ersetzt das Dreijahreswachstum nie nach oben, und nie einen Ersatzwert (letztes Jahr, Gewinn).
  * - Schutz (wie rueckgang_schutz_v1): Der Fair Value darf dadurch nicht steigen. Bei 17 Titeln fiel eine Methode aus dem Kursband,
  *   verlor Gewicht, und das höhere Analystenziel hob den Wert (Tyson 40,22 auf 47,77). Dort gilt das Dreijahreswachstum.
@@ -19,7 +22,7 @@
  * Übernahme; Omnicom fiele um 27 %). Der Fair Value darf auch hier nie steigen.
  * Endwachstum, Modellwahl und Phase nutzen weiter nur die Dreijahresreihe.
  */
-import { umsatzCagr3, WACHSTUM_ERWARTUNG_METHODE, WACHSTUM_PFAD_METHODE, type Fund, type Playbook, type WachstumErwartung, type WachstumPfad } from './valuation';
+import { umsatzCagr3, WACHSTUM_ERWARTUNG_METHODE, WACHSTUM_PFAD_METHODE, UMSATZBASIS_METHODE, type Fund, type Playbook, type WachstumErwartung, type WachstumPfad } from './valuation';
 import { umsatzPrognose } from './umsatz-prognose';
 
 type Row = Record<string, any>;
@@ -33,9 +36,8 @@ export function wachstumErwartung(fund: Row, quelle: Row | null | undefined, now
   const a = quelle?.annual, u = a?.fields?.revenue, r = quelle?.revenue_estimates;
   const p = umsatzPrognose(r, { ende: String(a?.end ?? ''), umsatz: zahl(u) ? u : null, waehrung: String(a?.currency ?? '') }, fund, now);
   if (p.grund !== null || p.jahre.length !== 2 || !zahl(u)) return { ...nein(p.grund ?? 'Umsatzkonsens fehlt'), bisher: c.cagr };
-  if (p.vorjahrFalsch) return { ...nein('Vorjahreswert der Konsensquelle falsch, Erwartung nicht prüfbar'), bisher: c.cagr };
   const g = Math.sqrt(p.jahre[1].wert / u) - 1;
-  return { methode: WACHSTUM_ERWARTUNG_METHODE, angewandt: false, g, bisher: c.cagr, stand: p.stand,
+  return { methode: WACHSTUM_ERWARTUNG_METHODE, angewandt: false, g, bisher: c.cagr, stand: p.stand, ...(p.vorjahrFalsch ? { basis: UMSATZBASIS_METHODE } : {}),
     einzeln: [p.jahre[0].wert / u - 1, p.jahre[1].wert / p.jahre[0].wert - 1],
     jahre: [String(r!.periods['0y'].fiscal_end).slice(0, 10), String(r!.periods['+1y'].fiscal_end).slice(0, 10)],
     grund: g < c.cagr ? null : 'Analysten erwarten nicht weniger als das bisherige Wachstum' };

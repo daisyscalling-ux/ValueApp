@@ -4161,7 +4161,7 @@ Bei SanDisk ergänzt das Geschäftsjahr 2022 aus dem S-1 die Zyklusreihe. Fair V
 | Unverändert | Endwachstum, Modellwahl, Phase, 12M-Zuschlag |
 | Prüfung | wie `umsatz_prognose_v1`: höchstens 7 Tage alt, Währung des Abschlusses, anschließende Geschäftsjahre, Vorjahresumsatz höchstens 3 % neben dem Abschluss |
 | Nicht prüfbar | Dreijahreswachstum wie bisher, Grund in `fv_wachstum_erwartung` |
-| Yen-Ausnahme der Anzeige | gilt hier nicht: Der Vorjahreswert der Quelle ist dort falsch, die Erwartung also nicht belegt |
+| Yen-Ausnahme der Anzeige | galt hier bis 31.12.2026 nicht: Der Vorjahreswert der Quelle ist dort falsch. Seit 01.01.2027 zählt die Erwartung auch dort, siehe `umsatzbasis_abschluss_v1` (P120) |
 | Schutz | Steigt der Fair Value durch die kleinere Zahl, gilt das Dreijahreswachstum |
 
 **Warum der Schutz:** In der Vormessung stiegen 17 Fair Values, obwohl das Wachstum sank (Tyson 40,22 → 47,77). Die Ursache ist bei allen 17 dieselbe: Ohne Kursgrenzen sinkt der Wert überall (Tyson 30,00 → 28,19). Eine eigene Methode fällt weiter unter den Kurs und verliert Gewicht, dadurch zählt das höhere Analystenziel mehr. Dieselbe Hausregel gilt schon für Zyklusmitte (`zyklus_mitte_v1`) und Rückgang (`rueckgang_schutz_v1`).
@@ -4308,7 +4308,7 @@ Die Schwelle ist gesetzt, nicht kalibriert. Es gelten dieselben Prüfungen der S
 
 **Verzerrung und Grenzen:**
 - Die Ausnahme für Umsatzsprünge trifft auch Firmen, die vermutlich aus eigener Kraft wachsen (Lam Research, Super Micro). Sie behalten das höhere Wachstum.
-- Titel ohne prüfbare Schätzung behalten das Dreijahreswachstum, ebenso die meisten japanischen Titel (P120).
+- Titel ohne prüfbare Schätzung behalten das Dreijahreswachstum, ebenso bis 31.12.2026 die meisten japanischen Titel (seit 01.01.2027 umgestellt, P120).
 - Jahr 1 ist das laufende Geschäftsjahr. Rechnet der Titel mit den letzten vier Quartalen, steckt ein Teil dieses Wachstums schon in der Basis.
 - Median aus Fair Value zu Kurs der Gruppe: 0,89 vorher, 0,88 nachher. Die Regel korrigiert Einzelfälle, kein allgemeines Problem. Patentabläufe kennt das Modell nicht.
 
@@ -4504,3 +4504,23 @@ Kein anderer Fair Value und kein anderes Urteil ändert sich. Der Score sinkt be
 - Eher etwas zu streng: Qualcomm rechnet mit 6,66 $ je Aktie gegen 7,38 $ ohne den gemeldeten Steuereffekt, PTC mit 5,8 gegen rund 6,1 $.
 - Die Regel belegt den Posten, nicht, dass er einmalig ist. Wiederkehrende Beteiligungserträge (Alphabet) werden gekürzt, soweit sie über dem Üblichen der Vorjahre liegen.
 - 29 Titel mit Gewinn über EBIT haben weniger als 3 Vergleichsjahre und bleiben ohne Prüfung.
+
+## Umsatzerwartung bei Yen-Abschlüssen (umsatzbasis_abschluss_v1, P120, 01.01.2027, Entscheidung des Nutzers)
+
+**Anlass:** Die Konsensquelle nennt bei japanischen Titeln falsche Vorjahresumsätze. Von 221 Yen-Titeln mit nutzbarem Konsens passt der Vorjahreswert nur bei 9 auf 3 %, im Median liegt er bei 41 % des Abschlusses (Astellas 888 statt 2.139 Mrd. JPY). `wachstum_erwartung_v1` sperrte sie deshalb. Zum Rechnen braucht die Regel diesen Wert nicht: Sie setzt die Schätzung ins Verhältnis zum geprüften Abschlussumsatz.
+
+| Regel | Wert |
+| --- | --- |
+| Basis | Umsatz des geprüften Jahresabschlusses, wie bei allen anderen Titeln |
+| Prüfung | Schätzung des ersten Jahres beim 0,7- bis 2-Fachen davon (`umsatz_prognose_v1`, gesetzt, nicht kalibriert) |
+| Ausgenommen | Finanz- und Immobilienwerte und Titel ohne Sektor: Dort misst der Konsens den Umsatz anders |
+| Übrige Bedingungen | unverändert: höchstens 7 Tage alt, gleiche Währung, anschließende Geschäftsjahre, nur senken, Schutz, Jahrespfad und seine Ausnahmen |
+| Kennzeichnung | `fv_wachstum_erwartung.basis`, Hinweis in „Berechnung und Datenqualität“ |
+
+**Wirkung (Probelauf, 1.342 Titel, Eingaben vom 01.01., gegen main):** 185 Titel jetzt prüfbar, bei 52 zählt die kleinere Erwartung, bei 45 der Jahrespfad, 2 durch den Schutz ausgesetzt. 46 Fair Values niedriger, keiner höher, Median −6,6 %, 11 um mindestens 10 % (Nintendo −24,8 %, Japan Tobacco −19,7 %, Daiichi Sankyo −15,4 %). Urteile: 4452.T, 7741.T und 9843.T beobachten → meiden. Die Messung vom 31.12. nannte 28 Titel und 1 Urteil; der Jahrespfad (P124) kam erst danach dazu.
+
+**Verzerrung und Grenzen:**
+- Bisher sahen japanische Titel im Vergleich zu gut aus, weil nur bei ihnen das vergangene Wachstum ungebremst weiterlief.
+- Der Abgleich ist schwächer als bei anderen Titeln: Geprüft ist nur die Größenordnung. Misst der Konsens den Umsatz etwas anders, fällt das innerhalb der Spanne nicht auf. Ein Fehler kann den Fair Value nur senken.
+- Bei 4 Titeln steigt der Quantum-Score trotz niedrigerem Fair Value, am stärksten Japan Tobacco (61,6 auf 68,5): Die Methoden liegen näher beieinander, deshalb steigt die Verlässlichkeit.
+- Astellas bleibt unverändert, dort greift der Schutz. Der Patentablauf von XTANDI steckt weiter in keiner eigenen Methode.

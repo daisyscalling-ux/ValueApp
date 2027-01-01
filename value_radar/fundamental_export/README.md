@@ -323,3 +323,27 @@ Eigener Fehler: `yahoo_symbol` wandelte nur einbuchstabige Gattungen um (`VOLV_B
 ## Aktienbasis für den behaltenen Abschluss (P57, 23.12.2026)
 
 Die Aktienbasis (`share_basis`, Regel `rule_ordinary_share_isin_v1`) entstand nur beim Yahoo-Abruf. Liefert Yahoo keinen Abschluss, fehlt dort die Berichtswährung; der gespeicherte Abschluss kommt erst danach dazu. Dadurch fehlte die Basis bei 74 Titeln, und die App wandte deren Abschluss nicht an. `basis_nachtragen()` prüft nach `preserve_annual()` mit derselben Regel erneut. Vorhandene Basen bleiben unverändert, ADRs und Sonderklassen bleiben ausgeschlossen. Wirkung: `BEWERTUNG_RECHENWEG.md`, Abschnitt P57.
+
+## EZB-Kurs je Geschäftsjahr (`ezb_jahreskurs_v1`, 01.01.2027, P127, Entscheidung des Nutzers)
+
+**Befund:** 82 Titel bilanzieren in einer anderen Währung, als die Aktie handelt (Novartis USD/CHF, Maersk USD/DKK). KGV, KBV und Graham-Zahl je Geschäftsjahr waren dort leer.
+
+| Regel | Wert | Begründung |
+| --- | --- | --- |
+| Quelle | `eurofxref-hist.zip` der EZB, SHA-256 der CSV | amtlicher Referenzkurs mit voller Historie |
+| Kurstag | Tag des Aktienkurses am Geschäftsjahresende, sonst der letzte davor, höchstens 7 Tage | überbrückt Feiertage |
+| Speicher | `daten/fundamentals/ezb_jahreskurse.json`, Abruf nur bei neuem Kurstag | Kurse ändern sich nachträglich nicht |
+| Aktienbasis | nur belegtes `share_basis` | ADR ohne Verhältnis bleiben offen |
+| ADR ungleich 1:1 | EPS × Aktien ÷ Gewinn entscheidet je Jahr, ob das EPS je Aktie oder je ADR gemeldet ist (Faktor 1,6) | Yahoo mischt beides; passt beides oder nichts, bleibt das KGV offen |
+
+Die Pipeline hängt am Laufende nur `umrechnung` an das Jahr. Kein Wert wird umgerechnet gespeichert. Die App prüft Methode, Quelle, Prüfsumme, Währungen und Tag und rechnet den Kurs aus den beiden EUR-Kursen neu (`kennzahlen-je-aktie.ts`).
+
+**Messung (Daten vom 01.01.2027, App-Code):** 78 Titel, KGV 278 und KBV 304 Jahre gefüllt. Titel mit KGV-Lücke 190 → 122, mit KBV-Lücke 134 → 59 (letzte vier Geschäftsjahre).
+Gegenprobe ROIC: KBV 301 Jahre, 93,7 % auf 1 %, 97,7 % auf 10 % genau; KGV 276 Jahre, 91,3 % auf 5 %, 96,7 % auf 10 % genau. Größere Abweichungen: Hochschild 2022, IAG 2022, Vallourec, Rockwool, Manulife, Rosebank 2025.
+
+**Grenzen:**
+- Offen bleiben Bank of Georgia und TBC (Lari, kein EZB-Kurs), PDD (Verhältnis nicht belegt) und Fiserv (Währung fehlt).
+- Der Gewinn eines Jahres entsteht über das ganze Jahr, umgerechnet wird zum Stichtag. Bei starken Währungsschwankungen weicht das KGV von einer Rechnung mit Jahresdurchschnittskurs ab; das KBV betrifft das nicht.
+- Forward-KGV bleibt bei fremder Währung offen. Nur Anzeige: Fair Value, Note und Urteil nutzen die Werte nicht.
+- Keine Richtung zugunsten bestimmter Firmen: Die Regel gilt für alle Titel gleich und ersetzt keinen vorhandenen Wert.
+- 245 weitere Dateien von Zweitnotierungen außerhalb des Universums bekommen den Kurs ebenfalls.

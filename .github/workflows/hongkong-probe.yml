@@ -1,0 +1,63 @@
+name: hongkong-probe
+# Alle 50 Titel des Hang Seng China Enterprises Index durch den echten Rechenweg (hongkong_probe_v1, P132,
+# value_radar/hongkong_probe.py). Nur von Hand; Ergebnis nur als Artefakt, kein Commit, keine Wirkung auf das Universum.
+# Gleiche Gruppe wie der Tageslauf: Die Probe wartet, bis precompute-3tage fertig ist (gemeinsames ROIC-Ratenlimit).
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/hongkong-probe.yml'
+      - 'value_radar/hongkong_probe.py'
+      - 'value_radar/daten/hscei_liste.json'
+      - 'value_radar/tests/test_hongkong_probe.py'
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - working-directory: value_radar
+        run: python -m unittest discover -s tests -p test_hongkong_probe.py -v
+  probe:
+    if: github.event_name == 'workflow_dispatch'
+    needs: test
+    concurrency:
+      group: roic-bulk-production
+      cancel-in-progress: false
+      queue: max
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - working-directory: value_radar
+        run: pip install -r requirements.txt
+      - name: App-Rechenweg bauen
+        run: npx --yes esbuild@0.24.2 value_radar/risk_precompute/scanner-evaluate.ts --bundle --platform=node --format=esm --outfile=value_radar/risk_precompute/.build/scanner-evaluate.mjs
+      - name: Probe
+        working-directory: value_radar
+        env:
+          SCANNER_EVAL_JS: ${{ github.workspace }}/value_radar/risk_precompute/.build/scanner-evaluate.mjs
+          BEWERTUNG_EINGABEN: ${{ runner.temp }}/hongkong/bewertung_eingaben.json.gz
+          NETZ_TIMEOUT_S: '20'
+          ROIC_API_KEY: ${{ secrets.ROIC_API_KEY }}
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/hongkong"
+          python -u hongkong_probe.py "$RUNNER_TEMP/hongkong/hongkong_probe.json" "$RUNNER_TEMP/hongkong" | tee "$RUNNER_TEMP/lauf.txt"
+          { echo '## Probe Hongkong (HSCEI, 50 Titel)'; echo; sed -n '/^| Messung/,$p' "$RUNNER_TEMP/lauf.txt"; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hongkong-probe-${{ github.run_id }}
+          path: ${{ runner.temp }}/hongkong
+          if-no-files-found: warn
+          retention-days: 30

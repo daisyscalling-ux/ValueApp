@@ -3489,7 +3489,7 @@ Fair Value ändert sich um mehr als 1 % bei 39 Titeln, um mehr als 5 % bei 3 (EX
 |---|---|
 | Wiederholung | bis zu 3 Versuche bei Zeitüberschreitung, Netzfehler und HTTP 5xx, höchstens 180 s; nie bei HTTP 4xx |
 | Letzter Wert | bleibt mit altem Stichtag und alter Prüfsumme gültig, gleiche Quelle, bis zum Höchstalter; Kennzeichnung `uebernommen` mit Grund, Hinweis in der App |
-| Höchstalter | 7 Kalendertage, GBP 10 (Entscheidung des Nutzers), DKK und PLN 75 (Monatswerte) |
+| Höchstalter | 7 Kalendertage, GBP 10 (Entscheidung des Nutzers), DKK, PLN und seit 02.01.2027 HKD 75 (monatlich veröffentlicht; HKD siehe `UNIVERSUM.md`, Abschnitt China und Indien) |
 | Danach | US-Ersatz wie bisher, gekennzeichnet |
 
 **Wirkung (Eingaben vom 24.12., gegen den Stand ohne die Änderung):** 290 Fair Values ändern sich um mehr als 1 % (199 höher, 91 tiefer), 167 um mehr als 5 %, 46 um mehr als 10 %. 20 Urteile wechseln: 13 „meiden“ → „beobachten“, 4 „beobachten“ → „kauf“, 3 „beobachten“ → „meiden“.

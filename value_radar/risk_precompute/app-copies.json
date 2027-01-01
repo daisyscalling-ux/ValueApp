@@ -201,7 +201,7 @@
   {
    "app": "src/lib/valuation-data.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/valuation-data.ts",
-   "sha256": "fab0b5ecc4eb657dfc3f7b4146e604e1a2a40f26429fa69118b4ca50b125cb20"
+   "sha256": "7fd0f8248f86aa65570d4beb0907564d5d2d104efb67c227e4a0f0105d509556"
   },
   {
    "app": "src/lib/valuation-risk.ts",
@@ -236,12 +236,12 @@
   {
    "app": "worker/bundle-fetch.ts",
    "pipeline": "value_radar/risk_precompute/worker/bundle-fetch.ts",
-   "sha256": "2ad0c992d0f312cb950e0e3fa886fb66cfe1d149758bb6ed169babeaad2ce26b"
+   "sha256": "d160bcaaf565641d085a8690b221c6d1bc21a44e4817564f7af4e604fbcdf9cb"
   },
   {
    "app": "worker/company-data.ts",
    "pipeline": "value_radar/risk_precompute/worker/company-data.ts",
-   "sha256": "7f303d2d376234ef249691cfe6e17da60b6571df53b09fc9bd6da184fa33fa2d"
+   "sha256": "949b9bc60952564238f6afb2035caa77f35f48ff840ef29497f28d1971bcf597"
   },
   {
    "app": "worker/market-proxies.json",
@@ -251,7 +251,7 @@
   {
    "app": "worker/risk-benchmark.ts",
    "pipeline": "value_radar/risk_precompute/worker/risk-benchmark.ts",
-   "sha256": "51d4ad8c2567ec488108acf20bb92512e2d9393fd6b445bdc5f37e707dd7c55c",
+   "sha256": "36ec9bc40761b1b7536e3e0f0f1a0285ad4b281a50ef4c7cd02af3a6b3baf6d7",
    "normalize": [
     [
      "'../market-proxies.json'",
@@ -262,12 +262,12 @@
   {
    "app": "worker/risk-data.ts",
    "pipeline": "value_radar/risk_precompute/worker/risk-data.ts",
-   "sha256": "e14543a75d6c9a48a25b7fef3baaf34b3bac9cccae5a06ca6c697b232495dcc6"
+   "sha256": "94c2b4be35832c5ac522bd1a8af6f438492e2eb0c60157c0ec2aa09afb83c1eb"
   },
   {
    "app": "worker/risk-listing.ts",
    "pipeline": "value_radar/risk_precompute/worker/risk-listing.ts",
-   "sha256": "b7f925fff627056c5b9d3b8ef9a8bf2f446e25132a11413e853f58c469cceeef"
+   "sha256": "6d1836464dc09d2ae2657f70483e7aec4ff9b92c684e9e06dcd40eda7f53242f"
   },
   {
    "app": "worker/risk-coverage.ts",

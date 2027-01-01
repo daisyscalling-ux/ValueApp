@@ -4,7 +4,7 @@ export const rows=(v:unknown):Row[]=>Array.isArray(v)?v.filter(x=>x&&typeof x===
 const one=(v:unknown):Row=>rows(v)[0]??(v&&typeof v==='object'&&'data' in v&&typeof (v as Row).data==='object'?(v as Row).data as Row:v&&typeof v==='object'?v as Row:{});
 async function read(url:string,headers:Record<string,string>,fetcher:typeof fetch){
  const stage=url.includes('/tickers/')?'Symbolauflösung':url.includes('/company/profile/')?'Unternehmensprofil':url.includes('/company/news/')?'Nachrichten':'Datenabruf';
- let r:Response;try{r=await fetcher(url,{headers,signal:AbortSignal.timeout(15000),redirect:'error'})}catch(e){throw Error('ROIC '+stage+': '+(e instanceof Error&&/timeout|abort/i.test(e.name)?'Zeitlimit erreicht.':'Verbindung fehlgeschlagen.'))}
+ let r:Response;try{r=await fetcher(url,{headers,signal:AbortSignal.timeout(15000),redirect:'manual'})}catch(e){throw Error('ROIC '+stage+': '+(e instanceof Error&&/timeout|abort/i.test(e.name)?'Zeitlimit erreicht.':'Verbindung fehlgeschlagen.'))}
  if(!r.ok)throw Error('Datenanbieter HTTP '+r.status+' · '+stage);
  try{return await r.json()}catch(e){throw Error('ROIC '+stage+': '+(e instanceof Error&&/timeout|abort/i.test(e.name)?'Zeitlimit beim Lesen der Antwort erreicht.':'Antwort ist kein gültiges JSON.'))}
 }

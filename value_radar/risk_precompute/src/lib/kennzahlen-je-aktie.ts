@@ -74,7 +74,11 @@ export type JahrJeAktie={ende:string;jahr:number;kurs:number|null;kursDatum:stri
  /** Auf die Kursbasis nach einer Abspaltung umgerechnet (abspaltung_yahoo_v1): Faktor und gemeldetes EPS, sonst null. */
  abspaltung:{faktor:number;epsGemeldet:number|null}|null;
  /** Grund, warum EPS und KGV bzw. KBV trotz vorhandener Rohwerte offen sind (jahr_stimmig_v1), sonst null. */
- epsOffen:string|null;kbvOffen:string|null};
+ epsOffen:string|null;kbvOffen:string|null;
+ /** KBV fehlt nur, weil der Jahresreihe Eigenkapital oder Aktienzahl fehlt; Kurs und Währung passen (kbv_roic_v1). */
+ kbvFehlt:boolean;
+ /** KBV dieses Jahres von ROIC (kbv_roic_v1). */
+ kbvRoic:boolean};
 export type JeAktie={status:'ok'|'offen';grund:string;abschlussWaehrung:string;kursWaehrung:string;jahre:JahrJeAktie[];
  aktuell:{kgv:number|null;kbv:number|null;graham:number|null;peg:number|null;pegWachstum:PegWachstum|null};prognose:{jahr:string;jahrNum:number|null;/** Ende des Geschäftsjahres laut Konsens (seit 25.12.2026). */ende?:string|null;eps:number;kgv:number|null;analysten:number|null}[];hinweise:string[]};
 
@@ -208,7 +212,7 @@ export function kennzahlenJeAktie(sup:Row|null|undefined,fund:Row,now=Date.now()
   const kbv=kurs!==null&&sc!==null&&bvps!==null?kurs/(bvps*sc):null;
   const dps=f(k.dividende_je_aktie)&&k.dividende_je_aktie>=0?k.dividende_je_aktie:null;
   out.jahre.push({ende:j.end,jahr:Number(j.end.slice(0,4)),kurs,kursDatum:kurs!==null?k.datum:null,eps,gewinn,gewinnWachstum:gewinn!==null&&vorher!==null&&vorher>0&&vorherEnde!==null&&Math.abs(Date.parse(j.end)-Date.parse(vorherEnde)-365*86400000)<=35*86400000?gewinn/vorher-1:null,
-   kgv:kgv!==null&&kgv<1000?kgv:null,kbv:kbv!==null&&kbv<1000?kbv:null,graham:kgv!==null&&kbv!==null&&kgv<1000&&kbv<1000?kgv*kbv:null,dividende:dps,rendite:dps!==null&&kurs!==null?dps/kurs:null,archiv:j.herkunft==='archiv'?String(j.zuletzt_geliefert).slice(0,10):null,sec:j.herkunft==='sec'?String(j.sec.accession):null,edinet:j.herkunft==='edinet'?String(j.edinet.docID):null,epsFrueher:eps!==null&&qe!=null&&!bericht&&!epsSec&&!epsErsetzt&&!ausAbschluss.includes('eps')?String(qe.zuletzt_geliefert).slice(0,10):null,epsBericht:eps!==null&&bericht&&!epsSec&&!epsErsetzt&&!ausAbschluss.includes('eps')?String(qe.seite):null,ausAbschluss,epsSec,epsErsetzt,aktienAusGewinn:aktienAusGewinn&&kbv!==null,abspaltung,epsOffen,kbvOffen:pos(equity)?kbvOffen:null});
+   kgv:kgv!==null&&kgv<1000?kgv:null,kbv:kbv!==null&&kbv<1000?kbv:null,graham:kgv!==null&&kbv!==null&&kgv<1000&&kbv<1000?kgv*kbv:null,dividende:dps,rendite:dps!==null&&kurs!==null?dps/kurs:null,archiv:j.herkunft==='archiv'?String(j.zuletzt_geliefert).slice(0,10):null,sec:j.herkunft==='sec'?String(j.sec.accession):null,edinet:j.herkunft==='edinet'?String(j.edinet.docID):null,epsFrueher:eps!==null&&qe!=null&&!bericht&&!epsSec&&!epsErsetzt&&!ausAbschluss.includes('eps')?String(qe.zuletzt_geliefert).slice(0,10):null,epsBericht:eps!==null&&bericht&&!epsSec&&!epsErsetzt&&!ausAbschluss.includes('eps')?String(qe.seite):null,ausAbschluss,epsSec,epsErsetzt,aktienAusGewinn:aktienAusGewinn&&kbv!==null,abspaltung,epsOffen,kbvOffen:pos(equity)?kbvOffen:null,kbvFehlt:kurs!==null&&sc!==null&&bvps===null&&kbvOffen===null&&!(f(equity)&&equity<=0),kbvRoic:false});
   vorher=gewinn;vorherEnde=j.end;
   if(sc===null&&kurs!==null)hinweise.push(`GJ ${j.end.slice(0,4)}: Abschluss in ${j.currency}, Kurs in ${kw}; KGV und KBV offen.`);
  }
@@ -245,4 +249,27 @@ export function kurslageText(st:Row|null|undefined):{rsi:string;sma:string}|null
  if(rsi===null&&ab===null)return null;
  return {rsi:rsi===null?'RSI 14: offen':`RSI 14: ${rsi.toLocaleString('de-DE',{maximumFractionDigits:0})} (${rsi>=70?'überkauft':rsi<=30?'überverkauft':'neutral'})`,
   sma:ab===null?'SMA 200: offen':`Kurs ${Math.abs(ab*100).toLocaleString('de-DE',{maximumFractionDigits:1})} % ${ab>=0?'über':'unter'} dem 200-Tage-Durchschnitt`};
+}
+/** Fehlendes KBV einzelner Jahre aus ROIC (kbv_roic_v1, seit 01.01.2027, P109, Entscheidung des Nutzers). Nur Anzeige.
+ *  ROIC rechnet Kurs ÷ Buchwert je Aktie zum selben Stichtag. Nur wenn das eigene KBV des Jahres allein wegen fehlendem Eigenkapital oder
+ *  fehlender Aktienzahl leer ist und ROIC in allen vergleichbaren Jahren (mindestens einem) das eigene KBV auf KBV_ROIC_TOLERANZ trifft.
+ *  Gegenprobe vom 01.01.2027 (ein Jahr weggelassen, 4.400 Jahre): 98,3 % auf 2 %, 99,6 % auf 5 % genau. Ein Widerspruch der Aktienzahl
+ *  (kbvOffen), verschiedene Währungen und negatives Eigenkapital bleiben offen. */
+export const KBV_ROIC_METHODE='kbv_roic_v1', KBV_ROIC_TOLERANZ=0.05;
+export type KbvRoic={ende:string;wert:number};
+/** ROIC-Bewertungskennzahlen → KBV je Geschäftsjahr. Nur Jahreszeilen mit Kurs und Abschluss in einer Währung, ohne Umrechnung; ROIC nennt
+ *  britische Kurse GBX (Pence), das Verhältnis ist dort schon richtig. */
+export function kbvRoicZeilen(multiples:unknown):KbvRoic[]{
+ const l=(multiples as Row)?.data??multiples;
+ return (Array.isArray(l)?l:[]).filter((r:Row)=>r&&(r.period_type??'annual')==='annual'&&datum(String(r.period_end_date??'').slice(0,10))&&pos(r.pr_to_book_ratio)&&r.pr_to_book_ratio<1000
+  &&typeof r.currency==='string'&&r.currency!==''&&(r.price_currency===r.currency||(r.currency==='GBP'&&r.price_currency==='GBX'))&&r.fx_applied!==true).map((r:Row)=>({ende:String(r.period_end_date).slice(0,10),wert:r.pr_to_book_ratio}));
+}
+export function kbvAusRoic(je:JeAktie,zeilen:KbvRoic[]):JeAktie{
+ if(je.status!=='ok'||!je.jahre.some((x)=>x.kbvFehlt))return je;
+ const fuer=(ende:string):number|null=>{const t=zeilen.filter((r)=>pos(r?.wert)&&datum(r.ende)&&Math.abs(Date.parse(r.ende)-Date.parse(ende))<=BESTAND_TAGE*86400000);return t.length===1?t[0].wert:null};
+ const vergleich=je.jahre.flatMap((x)=>{const r=x.kbv===null?null:fuer(x.ende);return r===null?[]:[r/x.kbv!-1]});
+ if(!vergleich.length||!vergleich.every((d)=>Math.abs(d)<=KBV_ROIC_TOLERANZ))return je;
+ const jahre=je.jahre.map((x)=>{const w=x.kbvFehlt?fuer(x.ende):null;return w===null?x:{...x,kbv:w,graham:x.kgv===null?null:x.kgv*w,kbvFehlt:false,kbvRoic:true}}),neu=jahre.filter((x)=>x.kbvRoic);
+ if(!neu.length)return je;
+ return {...je,jahre,hinweise:[...je.hinweise,`KBV ${neu.map((x)=>`GJ ${x.jahr}`).join(', ')} von ROIC (kursiv): Der Jahresreihe fehlt Eigenkapital oder Aktienzahl. In ${vergleich.length} ${vergleich.length===1?'anderen Jahr weicht ROIC':'anderen Jahren weicht ROIC'} höchstens ${(Math.max(...vergleich.map(Math.abs))*100).toFixed(1).replace('.',',')} % vom eigenen KBV ab.`]};
 }

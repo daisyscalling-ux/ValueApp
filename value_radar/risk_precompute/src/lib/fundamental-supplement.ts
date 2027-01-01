@@ -292,8 +292,24 @@ export function pruefeGewinnErsatz(a:Row,now=Date.now()):{verworfen:boolean;hinw
  * Prüfsumme, Wertebereich; beim EPS auch Prüfdatum mit Ablauf und EPS × Aktien gegen den Gewinn (5 %). Sonst bleibt der Wert offen.
  */
 export const EK_REIHE_METHODE='eigenkapital_jahresreihe_v1',EPS_REIHE_METHODE='eps_jahresreihe_v1',JAHRESREIHE_GEWINN=0.001,JAHRESREIHE_ALTER_TAGE=40,JAHRESREIHE_EPS_GEWINN=0.05;
+/** Eigenkapital der Aktionäre aus dem Geschäftsbericht (eigenkapital_geschaeftsbericht_v1, seit 01.01.2027, P109, Entscheidung des Nutzers;
+ *  Pipeline eigenkapital_bericht.py, zuerst Münchener Rück und Belimo). Erneut geprüft: Notierung, ISIN, Währung, Stichtag, Gewinn und
+ *  Bilanzsumme auf 1 % gleich, Quelle mit Prüfsumme und Fundstelle, Prüfung nicht abgelaufen, 0 < Eigenkapital ≤ Bilanzsumme. */
+export const EK_BERICHT_METHODE='eigenkapital_geschaeftsbericht_v1',EK_BERICHT_TOLERANZ=0.01;
+function pruefeEigenkapitalBericht(a:Row,q:Row,ident:{symbol?:unknown;isin?:unknown}|undefined,now:number):{verworfen:boolean;hinweis:string|null}{
+ const f=a.fields??{},w=f.equity,i=q.inputIdentity??{},rv=Date.parse(String(q.reviewed_on??'')),ab=Date.parse(String(q.review_expires??''));
+ const nah=(x:unknown,y:unknown)=>finite(x)&&finite(y)&&y!==0&&Math.abs(x-y)<=EK_BERICHT_TOLERANZ*Math.abs(y);
+ const ok=finite(w)&&w>0&&w===q.wert&&finite(f.total_assets)&&w<=f.total_assets&&nah(f.net_income,q.gewinn_quelle)&&nah(f.total_assets,q.bilanzsumme_quelle)
+  &&String(q.source_url??'').startsWith('https://')&&/^[0-9a-f]{64}$/.test(String(q.sha256??''))&&typeof q.seite==='string'&&q.seite.trim()!==''
+  &&q.end===a.end&&Math.abs(Date.parse(String(q.quelle_stichtag))-Date.parse(a.end))<=STICHTAG_5253_TAGE*DAY&&rv<=now&&now<ab+DAY
+  &&typeof a.currency==='string'&&q.currency===a.currency&&i.currency===a.currency&&typeof i.isin==='string'&&i.isin!==''&&typeof i.listing_symbol==='string'
+  &&!(typeof ident?.symbol==='string'&&i.listing_symbol!==ident.symbol)&&!(typeof ident?.isin==='string'&&ident.isin&&i.isin!==ident.isin);
+ if(!ok)return {verworfen:true,hinweis:'Eigenkapital offen: Wert aus dem Geschäftsbericht nicht belegt (Notierung, Stichtag, Gewinn, Bilanzsumme oder Prüfung abgelaufen)'};
+ return {verworfen:false,hinweis:`Eigenkapital ${(w/1e9).toLocaleString('de-DE',{maximumFractionDigits:2})} Mrd ${a.currency} aus dem Geschäftsbericht (${q.seite}), geprüft am ${q.reviewed_on}: Der Anbieter liefert es für diesen Abschluss nicht`};
+}
 export function pruefeJahresreihe(a:Row,feld:'equity'|'eps_trailing',ident:{symbol?:unknown;isin?:unknown}|undefined,now:number):{verworfen:boolean;hinweis:string|null}{
  const q=a?.field_sources?.[feld],ek=feld==='equity',name=ek?'Eigenkapital':'Gewinn je Aktie';
+ if(ek&&q?.derivation===EK_BERICHT_METHODE)return pruefeEigenkapitalBericht(a,q,ident,now);
  if(!q||q.derivation!==(ek?EK_REIHE_METHODE:EPS_REIHE_METHODE))return {verworfen:false,hinweis:null};
  const f=a.fields??{},w=f[feld],ni=f.net_income,i=q.inputIdentity??{};
  let ok=finite(w)&&w!==0&&w===q.wert&&finite(ni)&&ni!==0&&finite(q.gewinn_quelle)&&Math.abs(q.gewinn_quelle-ni)<=JAHRESREIHE_GEWINN*Math.abs(ni)

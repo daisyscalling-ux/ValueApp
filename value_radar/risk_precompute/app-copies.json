@@ -76,7 +76,7 @@
   {
    "app": "src/lib/fundamental-supplement.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/fundamental-supplement.ts",
-   "sha256": "31e6fe8f1efb320e32d4ee8469a0ce1e7e0d252e2a696cbe60dbe27d76d9e595"
+   "sha256": "1ad4993ba8d5ce31dbf12c04eae78ff760163c1c0967175f4f09266240057520"
   },
   {
    "app": "src/lib/intl-bank.ts",
@@ -211,7 +211,7 @@
   {
    "app": "src/lib/valuation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/valuation.ts",
-   "sha256": "78d1547595146d6eca2580da26d2c5b8d67eeb443a0757f26b9ecafb85d51b32"
+   "sha256": "d67047426bf22e09c60d50c2f13476d12912f886eb564de639a8d49a128c94ad"
   },
   {
    "app": "src/lib/value-inputs.ts",
@@ -287,7 +287,7 @@
   {
    "app": "src/lib/kennzahlen-je-aktie.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/kennzahlen-je-aktie.ts",
-   "sha256": "6020e5d1b837ec8dbb7b89c4e4fc4619293e74d357f7bf9d7317abd7763b9674"
+   "sha256": "825439e202ee3eac3aed5116fc4c832c85b02b94413fdf89d42ffc8591f87f98"
   },
   {
    "app": "src/lib/kennzahlen-luecken.ts",

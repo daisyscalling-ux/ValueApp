@@ -5,7 +5,7 @@
 // luecke (alles andere, auch wenn eine eigene Prüfregel der Grund ist).
 // Quellen: fundamentals/ (Jahre je Aktie, Quartale) und cf_universum.json (jahresreihe_offen aus dem Precompute).
 import { heuteWerte } from './src/lib/kennzahlen-luecken';
-import { kennzahlenJeAktie } from './src/lib/kennzahlen-je-aktie';
+import { kbvAusRoic, kennzahlenJeAktie, KBV_ROIC_METHODE } from './src/lib/kennzahlen-je-aktie';
 import { unitRate } from './src/lib/fundamental-supplement';
 import { JAHRESREIHE_METHODE } from './jahresreihe-offen';
 
@@ -34,7 +34,7 @@ export function titelLuecken(d: Row | null, r: Row, now = Date.now()): Befund[] 
       for (const j of jr[k] ?? []) add(name, k === 'ebitda' && finanz ? 'gewollt' : 'luecke', k === 'ebitda' && finanz ? 'bei Finanzwerten nicht aussagekräftig' : k === 'fcf' ? 'ROIC liefert keinen Wert (Verlust- und Steuerertragsjahre leitet die App gekennzeichnet ab)' : 'ROIC liefert keinen Wert', j);
   }
   // Je Aktie
-  const je = kennzahlenJeAktie(d, { price: r.price, currency: r.currency, market_cap: r.market_cap }, now);
+  const je = kbvAusRoic(kennzahlenJeAktie(d, { price: r.price, currency: r.currency, market_cap: r.market_cap }, now), r.kbv_roic?.methode === KBV_ROIC_METHODE ? r.kbv_roic.jahre ?? [] : []);
   if (je.status !== 'ok') add('Kennzahlen je Aktie', 'luecke', je.grund);
   else {
     const roh = new Map<string, Row>((d!.per_share.jahre as Row[]).map((x) => [x.end, x])), js = je.jahre.slice(-JAHRE);

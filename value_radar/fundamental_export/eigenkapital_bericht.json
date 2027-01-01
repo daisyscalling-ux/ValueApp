@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "method": "eigenkapital_geschaeftsbericht_v1",
+  "regel": "Eigenkapital der Aktionäre ohne Anteile Dritter, aus dem Konzernabschluss. Nur wo der Anbieter keinen Wert liefert. Je Geschäftsjahr ein neuer, geprüfter Eintrag.",
+  "eintraege": [
+    {
+      "listing_symbol": "XETR:MUV2",
+      "isin": "DE0008430026",
+      "name": "Münchener Rück",
+      "currency": "EUR",
+      "geschaeftsjahr_ende": "2025-12-31",
+      "eigenkapital": 33248000000,
+      "gewinn": 6118000000,
+      "bilanzsumme": 279934000000,
+      "source_url": "https://www.munichre.com/financial-reports/annual-report-group-2025",
+      "sha256": "ef71c4a58ef99aed5ecf903fe0e2f6127b38a10c4950d7fc6f3541ceabb11e34",
+      "seite": "Annual Report 2025, S. 225 (PDF S. 227), Konzernbilanz",
+      "beleg": "Total equity 33,421 Mio. EUR, davon non-controlling interests 173; Anteil der Aktionäre 33,248",
+      "reviewed_on": "2027-01-01",
+      "review_expires": "2027-12-31"
+    },
+    {
+      "listing_symbol": "SIX:BEAN",
+      "isin": "CH1101098163",
+      "name": "Belimo",
+      "currency": "CHF",
+      "geschaeftsjahr_ende": "2025-12-31",
+      "eigenkapital": 621825000,
+      "gewinn": 181625000,
+      "bilanzsumme": 878803000,
+      "source_url": "https://report.belimo.com/ar25/app/uploads/Annual-Report-2025.pdf",
+      "sha256": "0975abfb7c16593906ee245fff197782cd7bcc9ce3bf0795df9b2c5444523be0",
+      "seite": "Annual Report 2025, S. 200-201, Konzernbilanz und Eigenkapitalnachweis",
+      "beleg": "Total equity 621,825 Tsd. CHF, keine Anteile Dritter; net income 181,625",
+      "reviewed_on": "2027-01-01",
+      "review_expires": "2027-12-31"
+    }
+  ]
+}

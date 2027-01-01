@@ -47,6 +47,8 @@ FELDER = ("scanner_method", "fv_regeln", "playbook", "lifecycle_phase", "composi
           "eps_pruefung",
           # Seit 28.12.2026 (P96): leere Jahre der ROIC-Reihe Umsatz/EBITDA/FCFF (jahresreihe_offen_v1), nur Messung.
           "jahresreihe_offen",
+          # Seit 01.01.2027 (P109): KBV einzelner Jahre aus ROIC (kbv_roic_v1), nur für die Lückenmessung der Tabelle.
+          "kbv_roic",
           # Seit 30.12.2026 (P107): FCFF mit Yahoo-Investitionen neu gerechnet (fcff_abgleich_v1), Quelle und neuer Wert.
           "fcff_abgleich",
           # Seit 31.12.2026 (P109): FCFF bei Verlust oder Steuerertrag aus den Bestandteilen (fcff_abgeleitet_v1).

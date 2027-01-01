@@ -496,3 +496,7 @@ Investitionen aus dem Geschäftsbericht, wenn beide Anbieter einen Teil auslasse
 ## Neue Kennung bewertung_02_02_2027 (01.01.2027, P90)
 
 Der Pfund-Zins gilt 30 statt 14 Tage. 78 Fair Values britischer Titel ändern sich (Median −2,9 %), drei Urteile. Begründung und Zahlen: `BEWERTUNG_RECHENWEG.md`.
+
+## Neue Kennung bewertung_03_02_2027 (01.01.2027, P109)
+
+Eigenkapital aus dem Geschäftsbericht. Ein Fair Value ändert sich (Münchener Rück 540 → 678 €), kein Urteil. Begründung: `BEWERTUNG_RECHENWEG.md`.

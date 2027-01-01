@@ -268,6 +268,12 @@ export function valuationDataCheck(f: Row, raw?: Row) {
     (f.annual_supplement_applied ? warnings : issues).push('Jahres-EPS und Anbieter-TTM-EPS unterscheiden sich um mehr als Faktor 4. Berichtsperioden, Sondereffekte und Aktienbasis sind ungeklärt.');
   }
   // Kurse der Quellen widersprechen sich (vermutlich Aktiensplit, noch nicht in beiden Quellen), seit 19.11.2026.
+  // Ersatzkurs von Yahoo (notierung_v1, P129): gekennzeichnet; abgelehnt und kein anderer Kurs → offen mit Grund.
+  const ke = raw?.kurs_ersatz;
+  if (ke?.method === 'notierung_v1') {
+    if (ke.grund) { if (!positive(f.price)) issues.push('Kurs offen: ROIC liefert keinen, Ersatz verworfen ('+ke.grund+').'); }
+    else warnings.push('Kurs von Yahoo ('+ke.kuerzel+', '+String(ke.datum??'').split('-').reverse().join('.')+'), weil ROIC keinen lieferte.');
+  }
   const pc = f.price_source_conflict;
   if (pc && positive(pc.factor)) issues.push(`Kurs von ROIC (${pc.roic}) und Ergänzungsdatei (${pc.supplement}, Stand ${String(pc.quote_at??'').slice(0,10)}) weichen um Faktor ${pc.factor} ab, vermutlich Aktiensplit; Bewertung erst nach Abgleich beider Quellen.`);
   const hi = f['52w_high'];

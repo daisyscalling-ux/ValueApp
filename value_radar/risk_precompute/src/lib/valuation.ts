@@ -345,7 +345,8 @@ export function dataCyclical(fund: Fund): boolean {
 // 01.01.2027: bewertung_30_01_2027 (einmalgewinn_jahr_v1: belegte Einmalgewinne im Jahresabschluss begrenzt, P123).
 // 01.01.2027: bewertung_31_01_2027 (umsatzbasis_abschluss_v1: Umsatzerwartung auch bei Yen-Abschlüssen, gegen den geprüften Abschlussumsatz, P120).
 // 01.01.2027: bewertung_01_02_2027 (capex_bericht_v1: Investitionen aus dem Geschäftsbericht, wenn beide Anbieter einen Teil auslassen, NextEra, P109).
-export const FV_REGELN_VERSION = "bewertung_01_02_2027";
+// 01.01.2027: bewertung_02_02_2027 (Pfund-Zins gilt 30 statt 14 Tage, P90).
+export const FV_REGELN_VERSION = "bewertung_02_02_2027";
 export const ZYKLUS_MITTE_METHODE = "zyklus_mitte_v1", ZYKLUS_REIHE_METHODE = "zyklus_jahresreihe_v1";
 /** Höchstens so viele Jahre im Schnitt, mindestens ZM_MIN_JAHRE; jüngstes Jahr höchstens ZM_MAX_ALTER Jahre alt. */
 export const ZM_JAHRE = 5, ZM_MIN_JAHRE = 4, ZM_MAX_ALTER = 2;
@@ -484,8 +485,10 @@ export function terminalGrowth(fund: Fund): TerminalGrowth {
  *  bleibt alles wie bisher (4,2 % und Boden 8,5 %), gekennzeichnet als fallback_us_constant (CHF, DKK, PLN: keine Tagesquelle). */
 export const RATES_MONTHLY_MAX_AGE_DAYS = 75;
 export const RATES_METHOD = "gov_10y_v1", RATES_MAX_AGE_DAYS = 7, WACC_FLOOR_SPREAD = 0.04, WACC_FLOOR_FIXED = 0.085;
-/** Höchstalter in Kalendertagen je Währung (P65, 24.12.2026; GBP seit 28.12.2026 14 statt 10, P90): Die Bank of England veröffentlicht verzögert, über Feiertage noch später. */
-export const RATES_MAX_AGE_BY_CURRENCY: Record<string, number> = { GBP: 14 };
+/** Höchstalter in Kalendertagen je Währung (P65, 24.12.2026; GBP seit 01.01.2027 30, vorher 14 und 10, P90): Die Bank of England
+ *  pausiert über Weihnachten bis ins neue Jahr. In 30 Tagen bewegte sich der Zins seit 2016 in 95 % der Fälle um höchstens 0,48 Prozentpunkte;
+ *  der US-Ersatz lag am 01.01.2027 um 0,84 daneben. Ältere Tageswerte als RATES_MAX_AGE_DAYS nennt der Hinweistext. */
+export const RATES_MAX_AGE_BY_CURRENCY: Record<string, number> = { GBP: 30 };
 export interface RiskFree { value: number; floor: number; source: "gov_10y" | "fallback_us_constant"; currency: string; as_of: string | null; label: string; note: string | null }
 export function riskFree(fund: Fund, now = Date.now()): RiskFree {
   const f = fund as Record<string, any>;
@@ -497,13 +500,13 @@ export function riskFree(fund: Fund, now = Date.now()): RiskFree {
   if (!doc || doc.schema !== 1 || doc.method !== RATES_METHOD) return fallback("Zinsdatei fehlt oder unbekanntes Format");
   const r = doc.rates?.[cur];
   if (!r) return fallback(`Kein amtlicher 10-Jahres-Zins für ${cur || "unbekannte Währung"}` + (doc.issues?.[cur] ? `: ${doc.issues[cur]}` : ""));
-  const at = Date.parse(r.as_of);
+  const at = Date.parse(r.as_of), tage = Math.floor((now - at) / 86400000);
   if (!(typeof r.value === "number" && Number.isFinite(r.value) && r.value > -0.01 && r.value < 0.15)) return fallback(`Zins für ${cur} außerhalb des plausiblen Bereichs`);
   // Monatswerte (DKK, PLN aus der EZB-Reihe, seit 19.11.2026) dürfen bis RATES_MONTHLY_MAX_AGE_DAYS alt sein, gekennzeichnet.
   const monthly = r.frequency === "monthly", maxAge = monthly ? RATES_MONTHLY_MAX_AGE_DAYS : RATES_MAX_AGE_BY_CURRENCY[cur] ?? RATES_MAX_AGE_DAYS;
-  if (!Number.isFinite(at) || at > now + 86400000 || Math.floor((now - at) / 86400000) > maxAge) return fallback(`Zins für ${cur} veraltet oder ungültig datiert`);
+  if (!Number.isFinite(at) || at > now + 86400000 || tage > maxAge) return fallback(`Zins für ${cur} veraltet oder ungültig datiert`);
   return { value: r.value, floor: r.value + WACC_FLOOR_SPREAD, source: "gov_10y", currency: cur, as_of: r.as_of,
-    label: `${(r.value * 100).toFixed(2)} % (${r.source}, ${monthly ? "Monatswert " : ""}Stand ${r.as_of}${r.uebernommen ? ", letzter gültiger Wert, neuer Abruf gescheitert" : ""})`, note: monthly ? `Monatswert (Höchstalter ${RATES_MONTHLY_MAX_AGE_DAYS} Tage)` : null };
+    label: `${(r.value * 100).toFixed(2)} % (${r.source}, ${monthly ? "Monatswert " : ""}Stand ${r.as_of}${r.uebernommen ? ", letzter gültiger Wert, neuer Abruf gescheitert" : !monthly && tage > RATES_MAX_AGE_DAYS ? `, ${tage} Tage alt, die Quelle nennt noch nichts Neueres` : ""})`, note: monthly ? `Monatswert (Höchstalter ${RATES_MONTHLY_MAX_AGE_DAYS} Tage)` : null };
 }
 
 export function wacc(beta: number | null | undefined,

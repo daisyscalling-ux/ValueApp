@@ -102,7 +102,7 @@ def parse_nok(raw):
 
 def sources(today):
     y = today.year
-    gb_from = (today - dt.timedelta(days=20)).strftime('%d/%b/%Y')
+    gb_from = (today - dt.timedelta(days=MAX_AGE_BY_CURRENCY['GBP'] + 10)).strftime('%d/%b/%Y')
     return {
         'USD': ('U.S. Treasury, Daily Treasury Par Yield Curve, 10 Yr',
                 f'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/{y}/all?type=daily_treasury_yield_curve&field_tdr_date_value={y}', parse_usd),
@@ -155,9 +155,10 @@ def parse_ecb_monthly(raw):
 VERSUCHE = 3
 PAUSEN_S = (5, 15)
 WIEDERHOL_BUDGET_S = 180      # danach keine Wiederholung mehr (Workflow bricht nach 10 Minuten ab)
-# GBP 14 Tage (Entscheidung des Nutzers, 28.12.2026, P90; vorher 10): Die Bank of England veroeffentlicht einige Tage verzoegert,
-# ueber Feiertage noch spaeter; der Wert vom 17.12.2026 war am 28.12. noch der juengste.
-MAX_AGE_BY_CURRENCY = {'GBP': 14}
+# GBP 30 Tage (01.01.2027, P90; vorher 14 und 10): Die Bank of England pausiert ueber Weihnachten bis ins neue Jahr; der Wert vom
+# 17.12.2026 war am 01.01. noch der juengste, auch in ihrer Kurvendatei. Seit 2016 bewegte sich der Zins in 30 Tagen in 95 % der
+# Faelle um hoechstens 0,48 Prozentpunkte; der US-Ersatz lag 0,84 daneben.
+MAX_AGE_BY_CURRENCY = {'GBP': 30}
 
 
 def _wiederholbar(exc):

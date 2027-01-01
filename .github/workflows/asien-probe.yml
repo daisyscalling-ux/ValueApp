@@ -1,0 +1,47 @@
+name: asien-probe
+# Yahoo-Probe für 45 Titel aus Hongkong, Festland-China, Indien und Japan als Kontrolle (asien_probe_v1, P132,
+# value_radar/fundamental_export/asien_probe.py). Nur von Hand; Ergebnis nur als Artefakt, kein Commit, keine Schlüssel.
+# Nicht gleichzeitig mit precompute-3tage oder fundamentals-daily starten (gleicher Anbieter).
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/asien-probe.yml'
+      - 'value_radar/fundamental_export/asien_probe.py'
+      - 'value_radar/fundamental_export/test_asien_probe.py'
+  workflow_dispatch: {}
+concurrency:
+  group: asien-probe-${{ github.event_name }}
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - working-directory: value_radar/fundamental_export
+        run: python -m unittest -v test_asien_probe.py
+  probe:
+    if: github.event_name == 'workflow_dispatch'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install yfinance==0.2.66 pandas==2.3.3 lxml==6.0.2
+      - name: Abruf und Auswertung
+        run: |
+          set -o pipefail
+          python -u value_radar/fundamental_export/asien_probe.py asien_probe.json | tee lauf.txt
+          { echo '## Yahoo-Probe China und Indien'; echo; cat lauf.txt; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: asien-probe-${{ github.run_id }}
+          path: asien_probe.json
+          retention-days: 30

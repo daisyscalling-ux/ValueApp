@@ -135,3 +135,17 @@ ROIC liefert bei zwei Notierungen die ISIN einer anderen Aktiengattung. Geprüft
 - Gestartete Positionen im Vorwärtstest mit alter ISIN bleiben ausgeschlossen („ISIN verschieden“). Das betrifft höchstens die beiden Titel.
 
 **Tests:** `tests/test_listing_reference_datei.py` (neu, im Workflow `precompute-3tage`). Neue Fälle in `test_fv_verlauf.py`, `test_roic_archiv.py` und `test_aenderungen.py`.
+
+## China und Indien: Datenlage (02.01.2027, P132)
+
+**Frage:** Reichen die Daten, um chinesische und indische Aktien aufzunehmen? Noch nichts aufgenommen.
+
+**ROIC, gemessen am 01.01.2027:** 42 von 42 großen Titeln (17 Hongkong, 8 Festland, 17 Indien) mit aktuellem Kurs, Jahreswerten und EPS. Analystenschätzungen liefert ROIC nicht.
+
+**Yahoo:** Nur BYD in Hongkong ist belegt (19 Analysten beim EPS des laufenden Jahres). Im Yahoo-Jahresabschluss fehlte dort der Umsatz. Für Indien und das Festland fehlt die Zuordnung im Export, deshalb die Probe `asien-probe.yml` (`asien_probe_v1`, `fundamental_export/asien_probe.py`).
+
+**Maßstab, vor der Messung festgelegt:** Kurs höchstens 7 Tage alt in der erwarteten Währung und nutzbare EPS-Schätzung mit mindestens 3 Analysten. Ein Markt gilt ab 80 % der Titel als ausreichend. Japan läuft mit 5 Titeln als Kontrolle mit (bekannt: 223 von 225 mit nutzbarer Schätzung).
+
+**Grenze:** Geprüft werden nur große Titel. Kleinere sind eher schlechter abgedeckt, das Ergebnis ist eine Obergrenze.
+
+**Vor einer Aufnahme offen:** Zinsquellen für CNY, HKD und INR, geprüfte Indexlisten, Börsenzuordnung für NSE, SSE und SZSE sowie die ISIN bei A/H-Doppelnotierungen (ROIC nennt für HKEX:1211 die ISIN der A-Aktie).

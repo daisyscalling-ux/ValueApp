@@ -53,10 +53,25 @@ const REPORT_AMOUNTS = ['revenue','ebitda','ebit','free_cashflow','net_income','
 /** Felder, die ohne Umrechnung offen bleiben: Werte je Aktie und Verhältnisse zum Kurs. Reine Quoten (ROE, Margen) bleiben. */
 export const WAEHRUNG_OFFEN_FELDER = ['eps_trailing','book_value_ps','pe_trailing','pb','ev_ebitda'];
 const baseCur = (x: unknown) => (x==='GBp'||x==='GBX') ? 'GBP' : x;
+/** Faktor Pfund ↔ Pence bei gleicher Grundwährung, sonst null (kein Wechselkurs). */
+const einheitFaktor = (von: unknown, nach: unknown): number|null => typeof von!=='string' || !von || baseCur(von)!==baseCur(nach) ? null : baseCur(von)==='GBP' ? (nach==='GBP'?1:100)/(von==='GBP'?1:100) : 1;
+/** Pfund und Pence (pence_einheit_v1, seit 01.01.2027, P128, eigener Fehler): Ohne Jahresblock der Ergänzungsdatei standen Londoner Kurse in Pence
+ *  gegen Beträge in Pfund (LSE:GSK KGV 1.381 statt 13,8). Faktor 100, kein Wechselkurs nötig. Der Scanner führt London in Pfund, dort ändert sich nichts. */
+export const PENCE_METHOD = 'pence_einheit_v1';
 export function convertReportCurrency(f: Row, fx: Row|null|undefined, now = Date.now()): void {
-  if (f.report_fx || f.report_fx_status || f.annual_supplement_applied) return;
+  if (f.report_fx || f.report_fx_status || f.report_einheit || f.annual_supplement_applied) return;
   const rc = f.risk_financial?.currency, lc = f.currency;
-  if (typeof rc !== 'string' || !rc || typeof lc !== 'string' || !lc || baseCur(rc) === baseCur(lc)) return;
+  if (typeof rc !== 'string' || !rc || typeof lc !== 'string' || !lc) return;
+  if (baseCur(rc) === baseCur(lc)) {
+    const u = einheitFaktor(rc, lc);
+    if (u === null || u === 1) return;
+    for (const k of REPORT_AMOUNTS) if (typeof f[k]==='number' && Number.isFinite(f[k])) f[k] *= u;
+    // KGV und KBV von ROIC sind einheitenfrei: nur mit eigener Basis neu bilden, sonst bleibt der ROIC-Wert (aktuelleMultiples kennzeichnet ihn).
+    if (positive(f.price) && positive(f.eps_trailing)) f.pe_trailing = f.price/f.eps_trailing;
+    if (positive(f.price) && positive(f.book_value_ps)) f.pb = f.price/f.book_value_ps;
+    f.report_einheit = { method: PENCE_METHOD, from: rc, to: lc, rate: u };
+    return;
+  }
   const at = Date.parse(fx?.observed_at), from = fx?.rates?.[baseCur(rc) as string], to = fx?.rates?.[baseCur(lc) as string];
   if (!fx || fx.base!=='EUR' || fx.source_url!==ECB_URL || !Number.isFinite(at) || now-at<0 || now-at>REPORT_FX_MAX_AGE_DAYS*86400000 || !positive(from) || !positive(to)) {
     f.report_fx_status = `Abschluss in ${rc}, Notierung in ${lc}: kein aktueller EZB-Referenzkurs, Umrechnung offen`;
@@ -229,7 +244,10 @@ export function normalizeMarketCap(f: Row, supplement?: Row|null, now = Date.now
   if (s && s.schema===1 && (symbol==null || s.symbol===symbol) && f.share_count_basis!=='alle_gattungen') gattungenAusBelegen(f, s, now);
   if (!(positive(f.price) && positive(f.shares_out))) return;
   const rf = f.risk_financial;
-  f.market_cap_provider = positive(f.market_cap) ? { value: f.market_cap, asof: rf?.asof ?? null, currency: rf?.currency ?? null } : null;
+  // Anbieterwert in Pfund, Kurs in Pence (pence_einheit_v1, P128): auf die Einheit des Kurses. Nicht, wenn die Ergänzungsdatei den
+  // Börsenwert schon aus Kurs × Aktien gesetzt hat (market_cap_kurseinheit).
+  const einheit = f.market_cap_kurseinheit ? 1 : einheitFaktor(rf?.currency, f.currency) ?? 1;
+  f.market_cap_provider = positive(f.market_cap) ? { value: f.market_cap*einheit, asof: rf?.asof ?? null, currency: einheit === 1 ? rf?.currency ?? null : f.currency } : null;
   f.market_cap = f.price * f.shares_out;
   f.market_cap_source = 'kurs_x_aktien';
 }
@@ -244,7 +262,8 @@ export function valuationDataCheck(f: Row, raw?: Row) {
     issues.push('Gewinnbericht ist neuer als der Cashflow-/Unternehmenswertblock. Perioden müssen vor der Bewertung abgeglichen werden.');
   }
   const metric = raw?.metric?.metric ?? raw?.metric;
-  const ttm = Number(metric?.epsTTM);
+  // Finnhub nennt den Gewinn je Aktie in der Berichtswährung (GSK 1,39 Pfund, wie ROIC), eps_trailing steht in Pence (P128).
+  const ttm = Number(metric?.epsTTM)*(einheitFaktor(f.risk_financial?.currency, f.currency) ?? 1);
   if (positive(ttm) && positive(f.eps_trailing) && Math.max(ttm/f.eps_trailing,f.eps_trailing/ttm)>4) {
     (f.annual_supplement_applied ? warnings : issues).push('Jahres-EPS und Anbieter-TTM-EPS unterscheiden sich um mehr als Faktor 4. Berichtsperioden, Sondereffekte und Aktienbasis sind ungeklärt.');
   }
@@ -297,6 +316,9 @@ export function valuationDataCheck(f: Row, raw?: Row) {
   else if (f.report_fx) {
     if (incomeCur && baseCur(incomeCur)!==baseCur(f.report_fx.from)) issues.push('Berichtswährung uneinheitlich: Gewinnbericht in '+incomeCur+', Finanzzeile in '+f.report_fx.from+'.');
     else warnings.push(f.report_fx_note+'.');
+  } else if (f.report_einheit) {
+    warnings.push('Abschluss in Pfund, Kurs in Pence: Einheit abgeglichen (1 Pfund = 100 Pence).');
+    if (incomeCur && baseCur(incomeCur)!==baseCur(f.currency)) issues.push('Berichtswährung und Handelswährung unterscheiden sich; Umrechnung fehlt.');
   } else if (!f.annual_supplement_applied && incomeCur && baseCur(incomeCur)!==baseCur(f.currency)) issues.push('Berichtswährung und Handelswährung unterscheiden sich; Umrechnung fehlt.');
   if(f.annual_supplement_applied)warnings.push('Datierter Jahresblock ersetzt ältere Kennzahlen. Nicht belegter FCFF und Prognose-EPS bleiben leer.');
   return {blocked:issues.length>0, issues, warnings, income_period:incomeDate === null?null:new Date(incomeDate).toISOString().slice(0,10), enterprise_period:evDate === null?null:new Date(evDate).toISOString().slice(0,10)};

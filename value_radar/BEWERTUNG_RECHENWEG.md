@@ -328,6 +328,7 @@ Folge:
 - Die Berichtswährung ist `risk_financial.currency`, also dieselbe ROIC-Zeile wie die Beträge.
 - Umgerechnet wird mit dem EZB-Referenzkurs der Ergänzungsdatei (≤ 7 Tage, `REPORT_FX_MAX_AGE_DAYS`). Bei Pence-Notierung zusätzlich ×100.
 - Umgerechnet werden alle Beträge und Je-Aktie-Werte. KGV, KBV und EV/EBITDA werden aus den umgerechneten Werten neu gebildet.
+- **Pfund gegen Pence (pence_einheit_v1, 01.01.2027, P128, eigener Fehler):** Bei Abschluss in Pfund und Kurs in Pence wurde nichts umgerechnet, wenn kein Jahresblock griff (GSK in der Einzelanalyse: KGV 1.381 statt 13,8). Jetzt Faktor 100 ohne Wechselkurs, gekennzeichnet mit `report_einheit`; Börsenwert und Gewinn je Aktie der Anbieter werden vor der Prüfung auf dieselbe Einheit gebracht. Der Scanner rechnet London in Pfund: Probelauf über 1.342 Titel ohne Unterschied.
 - Kennzeichnung: `report_fx` und der Hinweis „Abschluss in USD, umgerechnet in GBP zum EZB-Referenzkurs vom …“ unter den Datenhinweisen.
 - Ohne gültigen Kurs bleibt die Bewertung gesperrt, mit Grund.
 - Ein bereits umgerechneter Jahresblock der Ergänzungsdatei wird nicht noch einmal umgerechnet.

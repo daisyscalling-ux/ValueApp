@@ -585,7 +585,7 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
   for(const key of ['shares_out','52w_high','52w_low','target_mean','analyst_count','beta']){
    if(finite(m.fields?.[key])&&m.fields[key]>0)f[key]=m.fields[key]*(['52w_high','52w_low','target_mean'].includes(key)?quoteScale:1);
   }
-  if(finite(f.price)&&finite(f.shares_out))f.market_cap=f.price*f.shares_out;
+  if(finite(f.price)&&finite(f.shares_out)){f.market_cap=f.price*f.shares_out;f.market_cap_kurseinheit=true;}
   f.data_sources.push({source:m.source,url:m.source_url,observed_at:m.quote_at,retrieved_at:s.retrieved_at,basis:'Kurs/Aktienzahl/Band; Analystenziel als Anbieterbeobachtung, kein Berichtswert'});
   }
  }
@@ -674,7 +674,7 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
   // Aktien beider Gesellschaften = Eigenkapital ÷ Buchwert je Aktie laut Bericht; Börsenwert wie bei mehreren Gattungen.
   const alle=bb.eigenkapital_stammaktionaere/bb.buchwert_je_aktie,listed=f.shares_out_listed_class??f.shares_out,mio=(x:number)=>Math.round(x/1e6);
   f.book_value_ps=bb.buchwert_je_aktie*annualScale;f.roe=bb.gewinn_stammaktionaere/bb.eigenkapital_stammaktionaere;
-  f.shares_out_listed_class=listed;f.shares_out=alle;f.share_count_basis='alle_gattungen';if(finite(f.price))f.market_cap=f.price*alle;
+  f.shares_out_listed_class=listed;f.shares_out=alle;f.share_count_basis='alle_gattungen';if(finite(f.price)){f.market_cap=f.price*alle;f.market_cap_kurseinheit=true;}
   f.share_count_note=`${bb.grund}: Aktienzahl beider Gesellschaften (${mio(alle)} Mio. statt ${mio(listed)} Mio.), Börsenwert zum Kurs dieser Notierung`;
   f.buchwert_basis={method:BUCHWERT_BERICHT_METHODE,aktien:alle,notiert:listed,quelle:bb.source_url,geprueft:bb.reviewed_on};
   f.supplement_status+=` · Buchwert je Aktie laut Geschäftsbericht ${a.end}, nur Anteil der Stammaktionäre`;

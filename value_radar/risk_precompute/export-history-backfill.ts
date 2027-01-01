@@ -16,7 +16,8 @@ export function historyBalances(universe:Row,coverage:Row,cache:Row,now=Date.now
   for(const a of c.annuals||[]){
    if(a.symbol!==s||a.source!=='ROIC v3 annual statements'||a.purpose!=='standalone_balance_risk_context'||a.period_type!=='annual'||duplicateEnds.has(a.end))continue;
    annuals.push(a);
-   const b=assessBalance(row,a,c.retrievedAt,true,now,8*366,45);
+   // Behaltene Jahre (roic_jahr_bestand_v1, P125) tragen ihr eigenes Abrufdatum, nie das frische des Titels.
+   const b=assessBalance(row,a,a.retrievedAt??c.retrievedAt,true,now,8*366,45);
    if(Object.values({...b.metrics,...b.supplementalMetrics}).some((m:any)=>m.state==='available'))balances.push(b);
   }
   // Mehrjaehrige Cash-Conversion fuer den DCF (cash-conversion.ts) aus denselben gepruefte Jahren.

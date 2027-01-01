@@ -4413,3 +4413,40 @@ Die Grenzen 10 % Zins und 1 % sind gesetzt, nicht kalibriert.
 | Reddit | 185,29 → 170,21 $ | kauf |
 
 **Verzerrung und Grenzen:** Die Regel wirkt in beide Richtungen; negative Werte zählen genauso. Wer Verluste später verrechnet, hat einen etwas zu hohen Wert, höchstens um Zinsaufwand × Steuersatz. Ein einzelnes Jahr kann durch Umlaufvermögen verzerrt sein; der DCF nutzt es nur, wenn keine mehrjährige Cash-Conversion vorliegt (Takeda, Bayer, Cellnex). Andere Mischkonzerne mit Bankgeschäft sind nicht einzeln geprüft; nach Rakuten ist die höchste abgeleitete Rendite 16 % (Centene). Offen bleiben 26 der 94 Firmen.
+
+## Gelieferte ROIC-Jahre behalten (roic_jahr_bestand_v1, P125, 01.01.2027, Entscheidung des Nutzers)
+
+**Anlass:** Seit dem 01.01.2027, 00:00 UTC, liefert ROIC das Geschäftsjahr 2021 nicht mehr, obwohl 2026 noch nicht vorliegt. Zyklusreihe und KGV-Band hatten dadurch 4 statt 5 Jahre. Der precompute lief über Mitternacht: 30 Titel ab Waters verloren ein Jahr, kein früher abgerufener. Das EV-Archiv (`roic_archiv`) half nicht, es enthält weder Margen noch KGV.
+
+**Regel** (`roic_bestand.py`, Bestand in `daten/roic_bestand.json`):
+
+| Punkt | Festlegung |
+|---|---|
+| Festhalten | jedes gelieferte Jahr mit Datum der letzten Lieferung; es wird nie gelöscht |
+| Vorrang | ein geliefertes Jahr gilt immer vor dem Bestand |
+| Ergänzen | nur direkt vor dem ältesten gelieferten Jahr, lückenlos, höchstens bis 5 Jahre (wie bisher) |
+| Ende | mit dem neuen Geschäftsjahr sind es wieder 5 gelieferte Jahre, 2021 fällt aus der Rechnung und bleibt im Bestand |
+| Identität | gleiche Notierung, ISIN, Währung und Berichtswährung, sonst offen |
+| Ausfall | unter 3 gelieferten Jahren keine Ergänzung: Der Bestand verdeckt keinen Ausfall |
+| Höchstalter | 550 Tage seit der letzten Lieferung, wie beim Jahresabschluss |
+| Kennzeichnung | `cyclicality.history.bestand_jahre`, `bestand_methode`, `bestand_zuletzt`; an der KGV-Zeile `bestand` |
+
+`hist_pe_median` wird nur neu gebildet, wenn der heutige Wert nachweislich aus denselben ROIC-Zeilen stammt oder fehlt.
+
+**Jahreshistorie für die Cash-Conversion** (`cf_roic_history.json`): `history_backfill.py` ersetzte beim Auffrischen alle Jahre eines Titels. Frühere Jahre bleiben jetzt erhalten, lückenlos, mit eigenem Abrufdatum und höchstens 12. Die Cash-Conversion rechnet weiter mit höchstens 5 Jahren. Am 01.01. war dort noch kein Jahr verloren (2021 bei 1.128 Titeln).
+
+**Anfangsbestand:** aus den gesicherten Eingaben des precompute vom 31.12., 18:21 UTC (Lauf 52993104923), 1.334 Titel, davon 925 mit Margen und 931 mit KGV-Zeile für 2021.
+
+**Probelauf** (Eingaben vom 01.01., 00:04 UTC, 1.342 Titel; 2021 bei allen entfernt, wie es der nächste Lauf sähe):
+
+| | ohne Regel gegen mit Regel |
+|---|---:|
+| Fair Values anders | 189 (69 um mehr als 5 %, 6 zwischen Wert und offen) |
+| Urteile anders | 21 |
+| Bewertungsmodell anders | 28 |
+
+- Ohne die Regel wären z. B. GoDaddy (140,87 statt 58,14 $) und APA zu „kauf“ geworden; Reddit hätte den Fair Value verloren.
+- Mit der Regel stimmen Zyklus- und KGV-Eingaben bei je 1.341 von 1.342 Titeln mit dem Stand vom 31.12. überein. Ausnahmen: Centene und Maersk, dort hat ROIC Werte geändert.
+- Gegen den veröffentlichten Stand vom 01.01. ändern sich 5 Fair Values: Williams 46,12 auf 37,25 $, Wynn 63,88 $ auf offen (Daten prüfen), Yara 410,52 auf 390,79 NOK (meiden), dazu Exxon und Block.
+
+**Verzerrung und Grenzen:** 2021 war für viele Firmen ein Ausnahmejahr (Erholung nach Corona). Es zählt nicht länger als bisher, nur bis zum nächsten Abschluss. Titel ohne Notierung bei ROIC oder ohne Mehrjahresblöcke (8) haben keinen Bestand. Die Wirkung auf die Cash-Conversion ist durch Tests geprüft, nicht über alle Titel gemessen. Der Hinweistext in der App fehlt noch: Dort steht „Schnitt 2021–2025 (5 Jahre)“, ohne Vermerk, dass 2021 aus dem Bestand stammt.

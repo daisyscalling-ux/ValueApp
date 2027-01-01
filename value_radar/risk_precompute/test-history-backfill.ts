@@ -19,3 +19,6 @@ assert.equal(historyBalances(u,coverage,{...cache,stocks:{'NYSE:EX':{...cache.st
 assert.equal(historyBalances(u,coverage,{...cache,stocks:{'NYSE:EX':{...cache.stocks['NYSE:EX'],annuals:years.map(y=>({...y,source:'Yahoo'}))}}},now).stocks['NYSE:EX'],undefined,'other source not used');
 console.log('Historical evaluation isolated from current annual freshness; identity, duplicates and cache age verified');
 assert.equal(Object.keys(historyBalances(u,coverage,{...cache,stocks:{'NYSE:EX':{...cache.stocks['NYSE:EX'],annuals:[a,{...a,fields:{...a.fields,total_assets:200}}]}}},now).stocks).length,0);
+// Behaltenes Jahr (roic_jahr_bestand_v1, P125): zählt für die Cash-Conversion, trägt aber sein eigenes Abrufdatum.
+const behalten=historyBalances(u,coverage,{...cache,stocks:{'NYSE:EX':{...cache.stocks['NYSE:EX'],annuals:[{...years[0],bestand:'roic_jahr_bestand_v1',retrievedAt:'2026-08-01T00:00:00.000Z'},...years.slice(1)]}}},now).stocks['NYSE:EX'];
+assert.equal(behalten.cashConversion.years,3);assert.deepEqual(behalten.balances.map((b:any)=>b.period),['2024-12-31','2025-12-31'],'Abruf älter als 45 Tage zählt nicht als frische Beobachtung');

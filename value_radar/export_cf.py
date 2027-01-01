@@ -185,6 +185,12 @@ def main() -> int:
         _melde(f"[export] ROIC-Archiv: {roic_archiv.einarbeiten(ergebnisse)}")
     except Exception as e:
         _melde(f"[export] ROIC-Archiv fehlgeschlagen (Export laeuft weiter): {type(e).__name__}: {e}")
+    # Gelieferte Jahre behalten (P125): Faellt das aelteste Jahr aus dem ROIC-Fenster, gilt es gekennzeichnet weiter.
+    try:
+        import roic_bestand
+        _melde(f"[export] ROIC-Bestand: {roic_bestand.anwenden(ergebnisse)}")
+    except Exception as e:
+        _melde(f"[export] ROIC-Bestand fehlgeschlagen (Export laeuft weiter): {type(e).__name__}: {e}")
     import ts_bewertung
     _melde(f"[export] Bewertung im App-Rechenweg: {ts_bewertung.anwenden(ergebnisse)}")
     # EBITDA-Marge: gekennzeichneter Ersatz aus dem eigenen Jahresabschluss, nur wenn ROIC keine liefert.

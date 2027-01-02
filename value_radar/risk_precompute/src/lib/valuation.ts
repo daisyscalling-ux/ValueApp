@@ -5,6 +5,7 @@ import type { GewinnKnick } from './cash-conversion';
 import type { Finanzsparte } from './finanzsparte';
 import { finanzsparte as finanzsparteVon } from './finanzsparte';
 import { steuersatz, type Steuersatz } from './steuersatz';
+import { laenderaufschlag } from './laenderaufschlag';
 import { DA_ERSATZ_METHODE, ZYKLUS_OPERATIV_METHODE, type AbschreibungErsatz } from './ebitda-operativ';
 import { FCF_CAPEX_METHOD } from './roic';
 /**
@@ -56,6 +57,8 @@ export interface Fund {
   wachstum_erwartung?: WachstumErwartung | null;
   /** Grund aus fv_mindestgewicht_v1 (P116), nur von evaluateStock gesetzt. */
   _fv_mindestgewicht?: string | null;
+  /** Länderaufschlag (P132), nur von evaluateStock gesetzt: Grund bei abgelaufener Prüfung; ohne Aufschlag, weil er den Fair Value sonst höbe. */
+  _fv_laenderrisiko?: string | null; _laenderaufschlag_aus?: boolean;
   /** Nur im Szenario (szenarioFund): Verschiebung des Dreijahreswachstums, weil die Reihe selbst unverändert bleibt. */
   _wachstum_delta?: number;
   /** Nur im Szenario (szenarioFund): Faktor auf EBITDA, EBIT und Marge; die Zyklusmitte bestimmt ihre Verschiebung ohne ihn. */
@@ -348,7 +351,8 @@ export function dataCyclical(fund: Fund): boolean {
 // 01.01.2027: bewertung_02_02_2027 (Pfund-Zins gilt 30 statt 14 Tage, P90).
 // 01.01.2027: bewertung_03_02_2027 (eigenkapital_geschaeftsbericht_v1: Eigenkapital von Münchener Rück und Belimo, P109).
 // 02.01.2027: bewertung_04_02_2027 (Yen-Zins gilt 14 statt 7 Tage, P136).
-export const FV_REGELN_VERSION = "bewertung_04_02_2027";
+// 02.01.2027: bewertung_05_02_2027 (laenderaufschlag_china_v1: 0,91 Prozentpunkte für chinesische Titel in Hongkong und PDD, P132).
+export const FV_REGELN_VERSION = "bewertung_05_02_2027";
 export const ZYKLUS_MITTE_METHODE = "zyklus_mitte_v1", ZYKLUS_REIHE_METHODE = "zyklus_jahresreihe_v1";
 /** Höchstens so viele Jahre im Schnitt, mindestens ZM_MIN_JAHRE; jüngstes Jahr höchstens ZM_MAX_ALTER Jahre alt. */
 export const ZM_JAHRE = 5, ZM_MIN_JAHRE = 4, ZM_MAX_ALTER = 2;
@@ -492,8 +496,13 @@ export const RATES_METHOD = "gov_10y_v1", RATES_MAX_AGE_DAYS = 7, WACC_FLOOR_SPR
  *  der US-Ersatz lag am 01.01.2027 um 0,84 daneben. JPY seit 02.01.2027 14 (P136): Das Finanzministerium
  *  pausiert über Neujahr; der US-Ersatz lag 1,44 daneben. Ältere Tageswerte als RATES_MAX_AGE_DAYS nennt der Hinweistext. */
 export const RATES_MAX_AGE_BY_CURRENCY: Record<string, number> = { GBP: 30, JPY: 14 };
-export interface RiskFree { value: number; floor: number; source: "gov_10y" | "fallback_us_constant"; currency: string; as_of: string | null; label: string; note: string | null }
+export interface RiskFree { value: number; floor: number; source: "gov_10y" | "fallback_us_constant"; currency: string; as_of: string | null; label: string; note: string | null; aufschlag?: number }
+/** Zins der Notierung, bei chinesischen Titeln (Hongkong, PDD) mit Länderaufschlag auf Zins und Untergrenze (laenderaufschlag_china_v1, P132). */
 export function riskFree(fund: Fund, now = Date.now()): RiskFree {
+  const z = zinsDerWaehrung(fund, now), a = fund._laenderaufschlag_aus ? null : laenderaufschlag(fund as Record<string, any>, now);
+  return a ? { ...z, value: z.value + a.wert, floor: z.floor + a.wert, aufschlag: a.wert, label: `${((z.value + a.wert) * 100).toFixed(2)} %, ${a.text}; Zins ohne Aufschlag ${z.label}` } : z;
+}
+function zinsDerWaehrung(fund: Fund, now: number): RiskFree {
   const f = fund as Record<string, any>;
   const raw = String(f._native_currency ?? fund.currency ?? "");
   const cur = raw === "GBp" || raw === "GBX" ? "GBP" : raw;
@@ -1934,7 +1943,8 @@ export function fairValue(
     ? nurAnalystText(Object.keys(raw)) : null;
   // Restgewicht der eigenen Methoden zu klein (fv_mindestgewicht_v1, P116): von evaluateStock auf dem Endergebnis festgestellt.
   const gewichtGrund = !vergleich && !dataCheck.blocked && !ausfall?.offen ? fund._fv_mindestgewicht ?? null : null;
-  const offenGrund = substanzGrund ?? tiefGrund ?? sparteGrund ?? nurAnalystGrund ?? gewichtGrund;
+  const landGrund = !vergleich && !dataCheck.blocked && !ausfall?.offen ? fund._fv_laenderrisiko ?? null : null;
+  const offenGrund = landGrund ?? substanzGrund ?? tiefGrund ?? sparteGrund ?? nurAnalystGrund ?? gewichtGrund;
   if (offenGrund) { fv = null; avail = {}; core = {}; capped = false; for (const k of Object.keys(gewicht)) delete gewicht[k]; }
 
   // Margin of Safety mit Risikoaufschlag

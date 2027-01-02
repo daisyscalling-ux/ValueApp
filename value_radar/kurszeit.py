@@ -17,7 +17,7 @@ NACHLAUF_MIN = 15      # Schlussauktion und Datenverzug
 # Boerse -> (Zeitzone, Schluss Stunde, Minute) der regulaeren Sitzung inkl. Schlussauktion
 BOERSEN = {
     'NYSE': ('America/New_York', 16, 0), 'NASDAQ': ('America/New_York', 16, 0),
-    'TSE': ('Asia/Tokyo', 15, 30), 'LSE': ('Europe/London', 16, 35),
+    'TSE': ('Asia/Tokyo', 15, 30), 'HKEX': ('Asia/Hong_Kong', 16, 10), 'LSE': ('Europe/London', 16, 35),
     'XETR': ('Europe/Berlin', 17, 35), 'EURONEXT': ('Europe/Paris', 17, 35), 'SIX': ('Europe/Zurich', 17, 30),
     'STO': ('Europe/Stockholm', 17, 30), 'MIL': ('Europe/Rome', 17, 35), 'BME': ('Europe/Madrid', 17, 35),
     'CPH': ('Europe/Copenhagen', 17, 0), 'OSL': ('Europe/Oslo', 16, 25), 'GPW': ('Europe/Warsaw', 17, 5),

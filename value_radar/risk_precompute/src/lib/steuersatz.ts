@@ -35,6 +35,7 @@ export const STEUERSAETZE: Readonly<Record<string, { satz: number; jahr: number 
   PT: { satz: 0.295, jahr: 2026 }, CA: { satz: 0.26, jahr: 2026 }, IM: { satz: 0, jahr: 2026 },
   SG: { satz: 0.17, jahr: 2026 }, IL: { satz: 0.23, jahr: 2025 }, LR: { satz: 0.25, jahr: 2026 },
   KY: { satz: 0, jahr: 2026 },
+  CN: { satz: 0.25, jahr: 2026 }, HK: { satz: 0.165, jahr: 2026 }, // seit 02.01.2027 (P132), dieselbe geprüfte Datei
 };
 
 export interface Steuersatz {

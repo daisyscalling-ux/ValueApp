@@ -1,4 +1,4 @@
-"""Indexzugehoerigkeit des Export-Universums (S&P 500, NASDAQ-100, STOXX Europe 600, Nikkei 225, DAX).
+"""Indexzugehoerigkeit des Export-Universums (S&P 500, NASDAQ-100, STOXX Europe 600, Nikkei 225, DAX, HSCEI).
 
 Befund 10.11.2026: Wikipedia lehnt Abrufe ohne erkennbaren User-Agent ab (HTTP 403). regime.sp500_tickers()
 fiel dann still auf den Yahoo-Screener zurueck ("groesste US-gehandelte Titel"). Dadurch fehlten 274 von 503
@@ -25,6 +25,7 @@ METHOD = 'index-members-v1'
 SP500_URL = 'https://en.wikipedia.org/wiki/List_of_S%26P_500_companies'
 USER_AGENT = 'value-radar/1.0 (index membership list)'
 SP500_RANGE = (480, 520)
+# HSCEI fehlt hier bewusst: Laeuft seine Pruefung ab, soll der Schutz der uebrigen Indizes weiter gelten (wie ZUSATZ).
 # Mindestgroesse je Index, damit eine Liste als vollstaendig gilt (Schutz gegen abgeschnittene Quellen).
 MIN_MEMBERS = {'SP500': 480, 'NDX': 95, 'STOXX600': 590, 'NIKKEI225': 220, 'DAX': 40}
 MAX_LIST_AGE_DAYS = 120
@@ -155,7 +156,7 @@ def scope_complete(doc) -> bool:
 # Boersensuffix -> Land. Ein Ticker ohne Suffix ist eine US-Notierung.
 SUFFIX_COUNTRY = {'': 'US', 'DE': 'DE', 'F': 'DE', 'MU': 'DE', 'BE': 'DE', 'SG': 'DE', 'DU': 'DE', 'HM': 'DE', 'HA': 'DE', 'STU': 'DE',
                   'L': 'GB', 'IL': 'GB', 'XC': 'GB', 'PA': 'FR', 'AS': 'NL', 'BR': 'BE', 'MI': 'IT', 'MC': 'ES', 'SW': 'CH', 'VX': 'CH',
-                  'ST': 'SE', 'HE': 'FI', 'OL': 'NO', 'CO': 'DK', 'VI': 'AT', 'LS': 'PT', 'IR': 'IE', 'WA': 'PL', 'AT': 'GR', 'T': 'JP'}
+                  'ST': 'SE', 'HE': 'FI', 'OL': 'NO', 'CO': 'DK', 'VI': 'AT', 'LS': 'PT', 'IR': 'IE', 'WA': 'PL', 'AT': 'GR', 'T': 'JP', 'HK': 'HK'}
 
 
 def collapse_same_market(tickers, priority):

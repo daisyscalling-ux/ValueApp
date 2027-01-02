@@ -4632,3 +4632,13 @@ Der US-Ersatz lag am 02.01. um 1,44 Prozentpunkte daneben. So weit lag ein 14 Ta
 **Wirkung** (Probelauf, 1.342 Titel, Eingaben vom 02.01., 03:59 UTC): 172 Fair Values ändern sich, alle bei Yen-Titeln, 138 höher und 34 tiefer, Median +8,3 %, 80 um mindestens 10 %. Am stärksten: Nippon Yusen 10.350 → 6.111 JPY, Mitsubishi Heavy 2.500 → 3.212 JPY. Neun Urteile: Japan Tobacco, ZOZO und SCREEN von beobachten auf kauf; JGC, Isetan Mitsukoshi, TDK, Toyota Tsusho, ORIX und Daiichi Life von meiden auf beobachten. Die Gesamtnote ändert sich bei 4 Titeln.
 
 **Grenze und Verzerrung:** Steigt der Zins schnell, ist ein alter Wert zu niedrig und japanische Titel sehen zu günstig aus. Kommt bis zum 08.01.2027 kein neuer Wert, gilt ab dem 09.01. wieder der US-Ersatz.
+
+## Länderaufschlag China für Hongkonger Titel (02.01.2027, P132, Entscheidung des Nutzers)
+
+**Regel (`laenderaufschlag_china_v1`):** Zins und Untergrenze der Kapitalkosten steigen bei den 50 HSCEI-Notierungen und PDD um 0,91 Prozentpunkte (Damodaran, China A1, Stand 05.01.2026). Er wirkt in allen Methoden mit Kapitalkosten und im Reverse DCF, auch auf den Fremdkapitalzins; dort wäre der reine Ausfallaufschlag (0,60 %) genauer, der Unterschied ist klein. Die Notierung entscheidet, nicht die ISIN.
+
+**Schutz:** Ein niedrigerer Methodenwert kann die Gewichte verschieben und den Fair Value heben. Dann gilt der niedrigere Wert ohne Aufschlag (5 von 50 Titeln). Nach Ablauf der Prüfung (30.06.2027) bleibt der Fair Value offen.
+
+**Steuersatz:** China 25 % und Hongkong 16,5 % aus derselben geprüften OECD-Datei ergänzt.
+
+Messung, Verzerrungen und Urteilsdeckel: `UNIVERSUM.md`.

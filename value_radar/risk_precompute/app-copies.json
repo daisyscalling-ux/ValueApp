@@ -56,7 +56,7 @@
   {
    "app": "src/lib/evaluation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/evaluation.ts",
-   "sha256": "f88c3edcf22aaebf7c35849285f1ad58e8ce269515bf661794e36da9f94aaf52"
+   "sha256": "1efd6897d2c2d6ee43198a73694220293f463d97f0d6f32e95e2a439af7682ee"
   },
   {
    "app": "src/lib/financial-health.ts",
@@ -76,7 +76,7 @@
   {
    "app": "src/lib/fundamental-supplement.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/fundamental-supplement.ts",
-   "sha256": "c6354e22b6ae85120bcec5b22d411ba4a0374dfc876ac85104c7dcce9b3a7d16"
+   "sha256": "a949999018911c2fc5cbe7ef01f4854d185cbcb415e23269467696e1d34e7692"
   },
   {
    "app": "src/lib/intl-bank.ts",
@@ -96,7 +96,7 @@
   {
    "app": "src/lib/konzernaktien.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/konzernaktien.ts",
-   "sha256": "b5c765384aff3cd9fec2006c188ddc6c49c52647c8a24cfc40d1ee416fd42d7f"
+   "sha256": "9a017f6a0d31f8145a9ce30c5bf9b417696c40cc2db545455e5e6a9726a43ed1"
   },
   {
    "app": "src/lib/lifecycle.ts",
@@ -166,7 +166,7 @@
   {
    "app": "src/lib/roic.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/roic.ts",
-   "sha256": "585236be9aae107d01aaca5741ae3763d2b1012e6abab0168ee1319df42f7a0c"
+   "sha256": "55be7489d023bf1f0273bcbe259a593db5235e27847ec528604952f5b3e3f9cc"
   },
   {
    "app": "src/lib/scanner-evaluation.ts",
@@ -206,7 +206,7 @@
   {
    "app": "src/lib/valuation-data.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/valuation-data.ts",
-   "sha256": "b9f1b97c6b9b3462983f7baa4e95d74e586300790beac00f4a09452d144437af"
+   "sha256": "01edfa62ca8cb21201bc3a440bce125f48b68f2cd6609e049765923512f88884"
   },
   {
    "app": "src/lib/valuation-risk.ts",
@@ -216,7 +216,7 @@
   {
    "app": "src/lib/valuation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/valuation.ts",
-   "sha256": "cf815d83c42ede6058275ae004778eba7bdc3c5fb92541f00268e1835118e4de"
+   "sha256": "77f1704028af59bd38900cd8e6fe2bd227e5e11935972c07449f7030792dbe5c"
   },
   {
    "app": "src/lib/value-inputs.ts",

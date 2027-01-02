@@ -4665,3 +4665,31 @@ Messung, Verzerrungen und Urteilsdeckel: `UNIVERSUM.md`.
 **Verzerrung:** Mit 0 % als Vergleichswert stand jede Bank oder Versicherung mit echter Marge besser da als belegt. Neun der 15 Urteile fallen schlechter aus, alle bei Finanzwerten; welchen Anteil die Bruttomarge allein hat, ist nicht gemessen.
 
 **Grenzen:** 103 offene Bruttomargen waren Yahoo-Werte über 0, darunter plausible (Rakuten 22,0 %). Sie bleiben offen, weil die Bewertung sie auch nicht nutzt. Die EBITDA-Marge gehört nicht zur Regel: Fehlt die Schuldenangabe, löscht die Bewertung das EBITDA für die EV-Methoden (23 Titel, z. B. Arista), die Marge ist trotzdem richtig.
+
+## Aktienzahl bei mehreren Gattungen, zweiter Teil (02.01.2027, P135)
+
+**Anlass:** Dieselbe Umrechnung wie in Hongkong (P134) macht ROIC auch bei Carlsberg B, Rockwool B, News Corp A und Fox A. Beim Prüfen kamen vier eigene Lücken dazu.
+
+| Lücke | Regel | Titel (Aktien in Mio.) |
+|---|---|---|
+| Ohne Jahresabschluss der Ergänzungsdatei wurde die Gesamtzahl nie geprüft (eigener Fehler) | `alle_gattungen_v3`: Der jüngste Bilanzstichtag (höchstens 550 Tage, gleiche Währung, kein Hinterlegungsschein) belegt sie | Rocket 1.913 → 2.838, Trelleborg B 192 → 221 |
+| Yahoo nennt eine falsche Gesamtzahl | `gesamtzahl_stichtag_v1`: Die Zahl vom Bilanzstichtag gilt, wenn sie mehr als 5 % über der notierten und mehr als 5 % unter der genannten Gesamtzahl liegt und der Jahresschnitt sie auf 5 % bestätigt | Fox A 348 → 420, Kesko B 435 → 398 |
+| ROIC rechnet Aktien je Gattung mit dem Kursverhältnis um | Regel aus P134 auch an anderen Börsen, aber nur im voll belegten Fall; ohne Nachweis bleibt alles unverändert und wird nicht gesperrt. Die Quartalsaktien werden mit berichtigt | Carlsberg B (1,114), Rockwool B (1,090), News Corp A (1,134), Fox A (0,893) |
+| Die Gegenprüfung verglich Kurs × Aktien mit sich selbst, sobald der Kurs von Yahoo kam (eigener Fehler) | Der gemeldete Börsenwert bleibt für die Prüfung erhalten, in anderer Währung zum EZB-Kurs. Ohne Abschluss ist zuerst die Aktienzahl am Bilanzstichtag der Maßstab | alle mit Yahoo-Kurs |
+
+**Messung** (1.342 Titel vom 02.01., 03:59 UTC, und 50 Hongkonger Titel, mit gegen ohne Regel): 3 Fair Values, 4 Börsenwerte, 2 Gesamtnoten, kein Urteil, keine neue Sperre.
+
+| Titel | Fair Value | Sonst |
+|---|---|---|
+| Fox A | 101,18 → 105,27 USD | Börsenwert 25,6 → 30,9 Mrd. USD, Note 60 → 56. Ohne den Quartalsfehler gelten jetzt vier Quartale wie bei Fox B; das gleicht die höhere Aktienzahl mehr als aus |
+| Kesko B | 19,54 → 20,91 EUR | Note 36 → 37, Verlässlichkeit mittel → niedrig |
+| Trelleborg B | 338,16 → 303,76 SEK | Börsenwert 94 → 108 Mrd. SEK |
+| Rocket | offen, unverändert | Börsenwert 27,5 → 40,8 Mrd. USD, EV/EBITDA 11,1 → 14,5 |
+
+Bei Carlsberg, Rockwool und News Corp war die Aktienzahl der Bewertung schon richtig. Berichtigt werden dort die Historienfelder aus ROIC; Fair Value und Note ändern sich nicht.
+
+**Bewusst unverändert:** Exor (Yahoos Summe enthält Aktien, die der Stichtag nicht bestätigt: 202 statt 316), Sagax B (Jahresschnitt 338, Stichtag 465, Summe 495: kein Beleg passt doppelt), Interactive Brokers, Blackstone und die US-REITs (Partnerschaftsanteile).
+
+**Verzerrung:** Eine zu kleine Aktienzahl macht Firmen mit zwei Gattungen zu billig. Das traf Fox A, Trelleborg und Rocket. Ein älterer Stichtag übersieht Rückkäufe und neue Aktien; deshalb ersetzt er nur eine widerlegte Zahl.
+
+**Grenzen:** Die Schwellen sind gesetzt, nicht kalibriert. Kursunterschiede zwischen den Gattungen bleiben unberücksichtigt. Der Nachweis für `gesamtzahl_stichtag_v1` stammt ganz von Yahoo, aus zwei Abschlussangaben.

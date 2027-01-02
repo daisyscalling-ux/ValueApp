@@ -2,7 +2,7 @@ import { mitRoicAbschluss } from './roic-abschluss';
 import { applySupplement, epsOhneAbschlussPruefen, applyForwardEstimate, applyAnalystRatings, applyEarningsSurprises, schaetzungGeprueft } from './fundamental-supplement';
 import { normalizeFinancialRows, normalizeMarketCap, valuationDataCheck, convertReportCurrency } from './valuation-data';
 import { jahrestauschBeleg, jahrestauschRoic } from './jahrestausch';
-import { konzernaktien, konzernaktienRoic } from './konzernaktien';
+import { gesamtzahlStichtag, konzernaktien, konzernaktienQuartale, konzernaktienRoic } from './konzernaktien';
 import { capexBerichtReihe, capexBerichtRoic, fcffAbgleichVorbereiten, fcffAbleitenVorbereiten } from './cash-conversion';
 import { operativReihe, ebitdaOperativVorbereiten, ebitdaOhneAbschreibung } from './ebitda-operativ';
 import {financialRiskInput} from './risk-score';
@@ -226,12 +226,13 @@ export function historyFromRoicRaw(raw: Pick<RoicRaw, 'enterprise_value'|'multip
 export function bundleLight(raw: RoicRaw): Fund & Record<string, unknown> {
   raw = normalizeFinancialRows(raw) as RoicRaw;
   // ROIC-Abschluss für ein Geschäftsjahr, das Yahoo nicht liefert (roic_abschluss_v1, P36): geprüft an die Stelle des Vorjahres.
-  raw = { ...raw, fundamental_supplement: mitRoicAbschluss(raw.fundamental_supplement) };
+  raw = { ...raw, fundamental_supplement: gesamtzahlStichtag(mitRoicAbschluss(raw.fundamental_supplement) as Row | null) };
   raw = jahrestauschRoic(raw, jahrestauschBeleg((raw as Row).fundamental_supplement as Row | null));
   // Investitionen aus dem Geschäftsbericht (capex_bericht_v1, P109): vor allen Feldern, die aus den Rohzeilen entstehen.
   const berichtIsin = gval(first(raw.profile), "isin"); raw = capexBerichtRoic(raw, berichtIsin);
-  // Aktienzahl von Hongkonger Zweitnotierungen (konzernaktien_hk_v1, P134): vor allen Werten je Aktie.
+  // Aktienzahl einer Zweitnotierung oder zweiten Gattung (konzernaktien_hk_v1, P134 und P135): vor allen Werten je Aktie.
   const ka = konzernaktien(raw.multiples, raw.fundamental_supplement as Row | null, raw.resolved_symbol, gval(first(raw.profile), "primary_symbol")); raw = konzernaktienRoic(raw, ka);
+  raw = { ...raw, fundamental_supplement: konzernaktienQuartale(raw.fundamental_supplement as Row | null, ka) };
   const prof = first(raw.profile);
   const quote = first(raw.quote);
   const ev = first(raw.enterprise_value);

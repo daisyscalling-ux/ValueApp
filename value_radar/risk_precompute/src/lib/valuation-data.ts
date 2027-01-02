@@ -1,4 +1,4 @@
-import { KONZERNAKTIEN_METHODE, konzernaktienText } from './konzernaktien';
+import { GESAMTZAHL_METHODE, KONZERNAKTIEN_METHODE, konzernaktienText } from './konzernaktien';
 /** Data integrity checks, independent of the desired valuation or ticker. */
 type Row = Record<string, any>;
 export function period(r: Row): number | null {
@@ -59,6 +59,12 @@ const einheitFaktor = (von: unknown, nach: unknown): number|null => typeof von!=
 /** Pfund und Pence (pence_einheit_v1, seit 01.01.2027, P128, eigener Fehler): Ohne Jahresblock der Ergänzungsdatei standen Londoner Kurse in Pence
  *  gegen Beträge in Pfund (LSE:GSK KGV 1.381 statt 13,8). Faktor 100, kein Wechselkurs nötig. Der Scanner führt London in Pfund, dort ändert sich nichts. */
 export const PENCE_METHOD = 'pence_einheit_v1';
+/** EZB-Referenzkurs rc → lc aus der Ergänzungsdatei; null ohne gültigen, aktuellen Kurs. */
+function ezbKurs(fx: Row|null|undefined, rc: unknown, lc: unknown, now: number): number|null {
+  const at = Date.parse(fx?.observed_at), from = fx?.rates?.[baseCur(rc) as string], to = fx?.rates?.[baseCur(lc) as string];
+  if (!fx || fx.base!=='EUR' || fx.source_url!==ECB_URL || !Number.isFinite(at) || now-at<0 || now-at>REPORT_FX_MAX_AGE_DAYS*86400000 || !positive(from) || !positive(to)) return null;
+  return to/from*((lc==='GBp'||lc==='GBX')?100:1);
+}
 export function convertReportCurrency(f: Row, fx: Row|null|undefined, now = Date.now()): void {
   if (f.report_fx || f.report_fx_status || f.report_einheit || f.annual_supplement_applied) return;
   const rc = f.risk_financial?.currency, lc = f.currency;
@@ -73,14 +79,13 @@ export function convertReportCurrency(f: Row, fx: Row|null|undefined, now = Date
     f.report_einheit = { method: PENCE_METHOD, from: rc, to: lc, rate: u };
     return;
   }
-  const at = Date.parse(fx?.observed_at), from = fx?.rates?.[baseCur(rc) as string], to = fx?.rates?.[baseCur(lc) as string];
-  if (!fx || fx.base!=='EUR' || fx.source_url!==ECB_URL || !Number.isFinite(at) || now-at<0 || now-at>REPORT_FX_MAX_AGE_DAYS*86400000 || !positive(from) || !positive(to)) {
+  const rate = ezbKurs(fx, rc, lc, now);
+  if (rate === null) {
     f.report_fx_status = `Abschluss in ${rc}, Notierung in ${lc}: kein aktueller EZB-Referenzkurs, Umrechnung offen`;
     // Seit 28.12.2026 (waehrung_offen_v1, P79): Kurs in lc gegen Gewinn oder Buchwert in rc ist keine Kennzahl (TBC Bank KGV 2,4).
     for (const k of WAEHRUNG_OFFEN_FELDER) f[k] = null;
     return;
   }
-  const rate = to/from*((lc==='GBp'||lc==='GBX')?100:1);
   for (const k of REPORT_AMOUNTS) if (typeof f[k]==='number' && Number.isFinite(f[k])) f[k] *= rate;
   const p = f.price;
   if (positive(p)) {
@@ -88,8 +93,8 @@ export function convertReportCurrency(f: Row, fx: Row|null|undefined, now = Date
     f.pb = positive(f.book_value_ps) ? p/f.book_value_ps : null;
   }
   f.ev_ebitda = positive(f.market_cap) && typeof f.net_debt==='number' && positive(f.ebitda) ? (f.market_cap+f.net_debt)/f.ebitda : null;
-  f.report_fx = { method: REPORT_FX_METHOD, from: rc, to: lc, rate, observed_at: fx.observed_at, source_url: ECB_URL };
-  f.report_fx_note = `Abschluss in ${rc}, umgerechnet in ${lc} zum EZB-Referenzkurs vom ${fx.observed_at} (Faktor ${+rate.toPrecision(5)})`;
+  f.report_fx = { method: REPORT_FX_METHOD, from: rc, to: lc, rate, observed_at: fx!.observed_at, source_url: ECB_URL };
+  f.report_fx_note = `Abschluss in ${rc}, umgerechnet in ${lc} zum EZB-Referenzkurs vom ${fx!.observed_at} (Faktor ${+rate.toPrecision(5)})`;
 }
 /**
  * Einheit des Jahresabschlusses je Notierungseinheit (k), seit 14.11.2026. Yahoo liefert für die US-Notierung eines ADR
@@ -155,7 +160,7 @@ function stichtagsAktien(s: Row, ende: string): number|null {
  * Gattung liegt und bis auf GATTUNG_BELEG_TOLERANZ zu einem Beleg passt: Jahresschnitt, Aktien am Bilanzstichtag oder letztes
  * Quartal (≤ GATTUNG_QUARTAL_TAGE). Die Schwelle von 5 % ist gesetzt (Entscheidung des Nutzers, 27.12.2026), nicht kalibriert. Der Beleg muss näher an der Gesamtzahl liegen als an der notierten Gattung.
  */
-export const GATTUNG_METHODE='alle_gattungen_v2', GATTUNG_ABSTAND=0.05, GATTUNG_BELEG_TOLERANZ=0.05, GATTUNG_QUARTAL_TAGE=200;
+export const GATTUNG_METHODE='alle_gattungen_v3', GATTUNG_ABSTAND=0.05, GATTUNG_BELEG_TOLERANZ=0.05, GATTUNG_QUARTAL_TAGE=200;
 export type GattungBeleg={art:'jahresschnitt'|'stichtag'|'quartal';wert:number;ende:string};
 function quartalsAktien(s: Row, now: number): {wert:number;ende:string}|null {
   const g = s.quartal_guv, y = s.quartal_ist;
@@ -196,8 +201,17 @@ export function umbauText(u:unknown):string|null{
  const pz=(v:number)=>{const r=Math.round(v*100);return `${r>0?'+':r<0?'−':''}${Math.abs(r)} %`;},tag=(d:string)=>d.split('-').reverse().join('.');
  return `Umbau nach dem Jahresabschluss ${tag(x.abschluss)}: großer Kauf oder Verkauf laut SEC-Meldung vom ${tag(x.datum)}, Umsatzwachstum ${x.basis==='gemeldet'?'gemeldet':'erwartet'} ${pz(x.erwartet)} statt bisher ${pz(x.bisher)}. Der Abschluss zeigt noch die alte Firma. Fair Value offen, bis ein Abschluss nach dem Umbau vorliegt.`;
 }
+function stichtagErsatz(s: Row): Row|null {
+  const b = s.per_share;
+  if (s.share_basis || b?.method!=='yahoo_annual_per_share_v1' || !Array.isArray(b.jahre)) return null;
+  const j = b.jahre.filter((x: Row) => positive(x?.fields?.shares) && Number.isFinite(Date.parse(x.end))).sort((x: Row, y: Row) => Date.parse(y.end)-Date.parse(x.end))[0];
+  return j ? { wert:j.fields.shares, end:j.end, currency:j.currency ?? null, source:b.source ?? null } : null;
+}
 function gattungenAusBelegen(f: Row, s: Row, now: number): void {
-  const a = s.annual, cur = (x: unknown) => (x==='GBp'||x==='GBX') ? 'GBP' : x;
+  const cur = (x: unknown) => (x==='GBp'||x==='GBX') ? 'GBP' : x;
+  // Ohne Jahresabschluss (alle_gattungen_v3, seit 02.01.2027, P135) gilt der jüngste Bilanzstichtag aus per_share: Rocket 2.818 statt
+  // 1.913 Mio. Aktien, Trelleborg 225 statt 192. Bei Exor belegt der Stichtag (202) die notierte Gattung, sie bleibt.
+  const a = s.annual ?? (f.konzernaktien ? null : stichtagErsatz(s));
   if (!a || typeof a.end!=='string' || !Number.isFinite(Date.parse(a.end)) || now-Date.parse(a.end)>ANNUAL_SHARES_MAX_AGE_DAYS*86400000) return;
   // Ohne Jahresschnitt ist die Einheit nur bei gleicher Währung und ohne Hinterlegungsverhältnis klar.
   const units = s.share_basis ? annualUnitsPerListingUnit(s) : (a.currency && cur(a.currency)===cur(s.market?.currency) ? 1 : null);
@@ -240,6 +254,8 @@ export function normalizeMarketCap(f: Row, supplement?: Row|null, now = Date.now
         && [ann.value,ann.unadjusted].some((v:number)=>Math.abs(impl/v-1)<=SHARE_CLASS_TOLERANCE)) {
       f.shares_out_listed_class=f.shares_out;f.shares_out=impl;f.share_count_basis='alle_gattungen';
       f.share_count_note=`Aktienzahl aller Gattungen (${Math.round(impl/1e6)} Mio. statt ${Math.round(f.shares_out_listed_class/1e6)} Mio. dieser Gattung), Börsenwert zum Kurs dieser Gattung; Kursunterschiede zwischen den Gattungen unberücksichtigt`;
+      const gz = s.market?.gesamtzahl_beleg;
+      if (gz?.method === GESAMTZAHL_METHODE && positive(gz.quelle) && positive(gz.stichtag)) f.share_count_note += `. Gesamtzahl vom Bilanzstichtag ${String(gz.ende).split('-').reverse().join('.')}, weil die Quelle heute ${Math.round(gz.quelle/1e6)} Mio. nennt und der Jahresschnitt (${Math.round((w as number)/1e6)} Mio.) das nicht bestätigt`;
     }
   }
   if (s && s.schema===1 && (symbol==null || s.symbol===symbol) && f.share_count_basis!=='alle_gattungen') gattungenAusBelegen(f, s, now);
@@ -254,12 +270,20 @@ export function normalizeMarketCap(f: Row, supplement?: Row|null, now = Date.now
       f.share_count_note = `Aktienzahl aller Gattungen (${mio(ka.aktien)} Mio. statt ${mio(f.shares_out_listed_class)} Mio. in Hongkong), belegt durch die Aktienzahl am Bilanzstichtag ${String(ka.ende).split('-').reverse().join('.')}; Börsenwert zum Hongkonger Kurs`;
     }
   }
+  // Ohne Jahresabschluss ist die Aktienzahl am Bilanzstichtag der Vergleichswert (seit 02.01.2027, P135). Ein alter Börsenwert taugt dafür
+  // nicht: Bei SMIC hat sich der Kurs seit dem Stichtag halbiert, die Aktienzahl passt (8,0 zu 8,6 Mrd.). Nach einem Split bleibt er der Maßstab.
+  const e = !f.annual_shares && s?.schema===1 && !s.annual && (symbol==null || s.symbol===symbol) ? stichtagErsatz(s) : null, et = e ? Date.parse(e.end) : NaN;
+  if (e && et<=now && now-et<=ANNUAL_SHARES_MAX_AGE_DAYS*86400000 && (baseCur(e.currency)===baseCur(s!.market?.currency) || ka?.status==='passt')
+      && !(Array.isArray(s!.splits)?s!.splits:[]).some((x: Row) => Date.parse(x?.date)>et && positive(x.ratio) && x.ratio!==1))
+    f.annual_shares = { value:e.wert, unadjusted:e.wert, split_factor:1, splits:[], end:e.end, source:e.source, stichtag:e.wert };
   if (!(positive(f.price) && positive(f.shares_out))) return;
   const rf = f.risk_financial;
-  // Anbieterwert in Pfund, Kurs in Pence (pence_einheit_v1, P128): auf die Einheit des Kurses. Nicht, wenn die Ergänzungsdatei den
-  // Börsenwert schon aus Kurs × Aktien gesetzt hat (market_cap_kurseinheit).
-  const einheit = f.market_cap_kurseinheit ? 1 : einheitFaktor(rf?.currency, f.currency) ?? 1;
-  f.market_cap_provider = positive(f.market_cap) ? { value: f.market_cap*einheit, asof: rf?.asof ?? null, currency: einheit === 1 ? rf?.currency ?? null : f.currency } : null;
+  // Anbieterwert in Pfund, Kurs in Pence (pence_einheit_v1, P128): auf die Einheit des Kurses. Hat die Ergänzungsdatei den
+  // Börsenwert schon aus Kurs × Aktien gesetzt (market_cap_kurseinheit), zählt nur der vorher gemeldete Wert; ohne ihn fehlt der Vergleich.
+  const einheit = einheitFaktor(rf?.currency, f.currency) ?? 1, gemeldet = f.market_cap_kurseinheit ? f.market_cap_gemeldet : f.market_cap;
+  delete f.market_cap_gemeldet;
+  f.market_cap_provider = positive(gemeldet) ? { value: gemeldet*einheit, asof: rf?.asof ?? null, currency: einheit === 1 ? rf?.currency ?? null : f.currency,
+    ...(rf?.currency && baseCur(rf.currency) !== baseCur(f.currency) ? { kurs: ezbKurs(s?.fx, rf.currency, f.currency, now) } : {}) } : null;
   f.market_cap = f.price * f.shares_out;
   f.market_cap_source = 'kurs_x_aktien';
 }
@@ -318,7 +342,9 @@ export function valuationDataCheck(f: Row, raw?: Row) {
     } else if (prov && positive(prov.value)) {
       if (ann && positive(ann.value)) warnings.push('Jahresaktienzahl weicht um Faktor 10^'+decadeError(f.shares_out/(ann.unadjusted??ann.value))+' ab (Einheitenfehler der Quelle); Vergleich verworfen, geprüft gegen den Börsenwert des Anbieters.');
       // Kein belegter Jahresabschluss: dann bleibt der Anbieterwert der Prüfmaßstab, auch wenn er älter ist (offen statt falsch).
-      const ratio = prov.value/own;
+      // Steht der Börsenwert nachweislich in der Berichtswährung (PDD: 1.129 Mrd. Yuan), zählt er zum EZB-Kurs (seit 02.01.2027, P135).
+      const roh = prov.value/own, um = positive(prov.kurs) ? roh*prov.kurs : null;
+      const ratio = um!==null && um>=0.5 && um<=2 ? um : roh;
       // Die Währungskennung ist die Berichtswährung der ROIC-Zeile, nicht sicher die des Börsenwerts (Experian, Novartis:
       // Kennung USD, Wert passt zur Notierung). Deshalb nur Größenordnung (Faktor 2); Nordic-Werte in USD (~0,1) sperren weiter.
       if (ratio<0.5 || ratio>2) issues.push('Börsenwert des Anbieters (Stichtag '+(prov.asof??'unbekannt')+') passt nicht zu Kurs × Aktienzahl (Abweichung über Faktor 2), kein Jahresabschluss zur Gegenprüfung. Aktienbasis ungeklärt.');

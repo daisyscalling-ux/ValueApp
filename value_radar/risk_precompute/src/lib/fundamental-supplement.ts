@@ -585,7 +585,8 @@ export function applySupplement(f:Row,raw:Row,now=Date.now()):void {
   for(const key of ['shares_out','52w_high','52w_low','target_mean','analyst_count','beta']){
    if(finite(m.fields?.[key])&&m.fields[key]>0)f[key]=m.fields[key]*(['52w_high','52w_low','target_mean'].includes(key)?quoteScale:1);
   }
-  if(finite(f.price)&&finite(f.shares_out)){f.market_cap=f.price*f.shares_out;f.market_cap_kurseinheit=true;}
+  // Der vom Anbieter gemeldete Börsenwert bleibt für die Gegenprüfung erhalten (seit 02.01.2027, P135); vorher prüfte sie Kurs × Aktien gegen sich selbst.
+  if(finite(f.price)&&finite(f.shares_out)){if(!f.market_cap_kurseinheit)f.market_cap_gemeldet=f.market_cap??null;f.market_cap=f.price*f.shares_out;f.market_cap_kurseinheit=true;}
   f.data_sources.push({source:m.source,url:m.source_url,observed_at:m.quote_at,retrieved_at:s.retrieved_at,basis:'Kurs/Aktienzahl/Band; Analystenziel als Anbieterbeobachtung, kein Berichtswert'});
   }
  }

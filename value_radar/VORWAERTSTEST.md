@@ -512,3 +512,7 @@ Länderaufschlag China (`laenderaufschlag_china_v1`) für die 50 neuen Hongkonge
 ## Neue Kennung bewertung_06_02_2027 (02.01.2027, P137)
 
 Vergleichsfirmen zählen mit denselben Kennzahlen wie in ihrer eigenen Bewertung (`zeile_wie_bewertung_v1`). 16 Fair Values ändern sich um höchstens 1,5 %, 311 Gesamtnoten und 15 Urteile. Zahlen: `BEWERTUNG_RECHENWEG.md`.
+
+## Neue Kennung bewertung_07_02_2027 (02.01.2027, P135)
+
+Aktienzahl vom Bilanzstichtag, wenn der Abschluss fehlt oder die Gesamtzahl widerlegt ist (`alle_gattungen_v3`, `gesamtzahl_stichtag_v1`). 3 Fair Values ändern sich (Fox A, Kesko B, Trelleborg B), kein Urteil. Zahlen: `BEWERTUNG_RECHENWEG.md`.

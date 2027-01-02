@@ -13,9 +13,16 @@ const liste=(x:any):Row[]=>Array.isArray(x)?x:Array.isArray(x?.data)?x.data:Arra
 const jahreszeile=(z:Row)=>z&&(z.period_type??'annual')==='annual'&&/^\d{4}-\d{2}-\d{2}/.test(String(z.period_end_date??''));
 const nah=(a:unknown,b:unknown,t:number)=>pos(a)&&pos(b)&&Math.abs(a/b-1)<=t;
 export const istHongkong=(s:unknown):s is string=>typeof s==='string'&&/^(HKEX|HKG):/.test(s);
-/** Prüft die Aktienzahl von ROIC. null: keine Hongkonger Notierung, oder Hongkong ist bei ROIC die Hauptnotierung und es fehlt nur die Gegenprobe. */
+/** Prüft die Aktienzahl von ROIC. null: andere Börse ohne Nachweis, oder Hongkong ist bei ROIC die Hauptnotierung und es fehlt nur die Gegenprobe. */
 export function konzernaktien(multiples:unknown,s:Row|null|undefined,symbol:unknown,hauptnotierung:unknown=null,now=Date.now()):Konzernaktien|null{
- if(!istHongkong(symbol))return null;
+ if(!istHongkong(symbol)){
+  // Andere Börsen (seit 02.01.2027, P135): nur der vollständig belegte Fall (Carlsberg B 1,114, News Corp A 1,134). Ohne Nachweis bleibt
+  // ROIC unverändert, denn bei ADRs, Splits und Berkshire B ist die Umrechnung richtig.
+  const k=pruefe(multiples,s,symbol,null,now);return k?.status==='berichtigt'?k:null;
+ }
+ return pruefe(multiples,s,symbol,hauptnotierung,now);
+}
+function pruefe(multiples:unknown,s:Row|null|undefined,symbol:unknown,hauptnotierung:unknown,now:number):Konzernaktien|null{
  const offen=(grund:string,ende:string|null=null,jahre=0):Konzernaktien=>({methode:KONZERNAKTIEN_METHODE,status:'offen',faktor:null,aktien:null,ende,jahre,grund});
  const ohneProbe=(grund:string)=>istHongkong(hauptnotierung)?null:offen(grund);
  const b=s&&s.schema===1&&s.symbol===symbol?s.per_share:null;
@@ -37,6 +44,27 @@ export function konzernaktien(multiples:unknown,s:Row|null|undefined,symbol:unkn
  if(!paare.every(p=>nah(p.faktor,n.faktor,KA_KONSTANT)))return offen('Abweichung schwankt von Jahr zu Jahr, kein reiner Umrechnungsfaktor',n.ende,paare.length);
  if(n.faktor>KA_FAKTOR_MAX||n.faktor<1/KA_FAKTOR_MAX)return offen('Abweichung über Faktor '+KA_FAKTOR_MAX,n.ende,paare.length);
  return {methode:KONZERNAKTIEN_METHODE,status:'berichtigt',faktor:n.faktor,aktien:gesamt,ende:n.ende,jahre:paare.length,grund:null};
+}
+/**
+ * Yahoo zählt die notierte Gattung falsch (gesamtzahl_stichtag_v1, seit 02.01.2027, P135). Fox A: 347,7 Mio., in der Summe 567,9 Mio.;
+ * am Bilanzstichtag gab es 419,6 Mio. Aktien beider Gattungen. Die Zahl vom Stichtag ersetzt die Summe nur, wenn sie deutlich (GZ_ABSTAND)
+ * zwischen beiden Angaben liegt UND der Jahresschnitt des Abschlusses sie bestätigt (GZ_BELEG). Sagax bleibt so unberührt: Der Schnitt
+ * (338 Mio.) zählt die D-Aktien nicht, der Stichtag (465 Mio.) schon. Schwellen gesetzt wie GATTUNG_ABSTAND, nicht kalibriert.
+ */
+export const GESAMTZAHL_METHODE='gesamtzahl_stichtag_v1',GZ_ABSTAND=0.05,GZ_BELEG=0.05;
+export function gesamtzahlStichtag<T extends Row|null|undefined>(s:T,now=Date.now()):T{
+ const m=s?.market,l=m?.fields?.shares_out,g=m?.fields?.implied_shares_out,a=s?.annual,w=a?.fields?.weighted_shares,b=s?.per_share,ende=Date.parse(String(a?.end??''));
+ if(!s||s.schema!==1||s.share_basis||!pos(l)||!pos(g)||!pos(w)||b?.method!=='yahoo_annual_per_share_v1'||!Array.isArray(b.jahre)||!a.currency||a.currency!==m.currency)return s;
+ if(!(ende<=now&&now-ende<=KA_MAX_ALTER_TAGE*DAY)||(Array.isArray(s.splits)?s.splits:[]).some((x:Row)=>Date.parse(x?.date)>ende&&pos(x.ratio)&&x.ratio!==1))return s;
+ const st=(b.jahre as Row[]).filter(j=>pos(j?.fields?.shares)&&Math.abs(Date.parse(j.end)-ende)<=KA_STICHTAG_TAGE*DAY),n=st.length===1?st[0].fields.shares as number:null;
+ if(n===null||!(n/l>1+GZ_ABSTAND)||!(g/n>1+GZ_ABSTAND)||!nah(w,n,GZ_BELEG))return s;
+ return {...s,market:{...m,fields:{...m.fields,implied_shares_out:n},gesamtzahl_beleg:{method:GESAMTZAHL_METHODE,quelle:g,notiert:l,stichtag:n,ende:a.end}}} as T;
+}
+/** Aktien je Quartal stammen aus derselben ROIC-Umrechnung; nur bei Status berichtigt. */
+export function konzernaktienQuartale<T extends Row|null|undefined>(s:T,k:Konzernaktien|null):T{
+ const q=s?.quartal_guv;
+ if(!s||k?.status!=='berichtigt'||!pos(k.faktor)||!Array.isArray(q?.quartale)||q.aktien_faktor)return s;
+ return {...s,quartal_guv:{...q,aktien_faktor:k.faktor,quartale:q.quartale.map((z:Row)=>pos(z?.weighted_shares)?{...z,weighted_shares:z.weighted_shares/k.faktor!}:z)}} as T;
 }
 const mal=(z:Row,k:string,x:number|null)=>zahl(z[k])?(x===null?null:z[k]*x):z[k];
 const JE_AKTIE=/^(eps|eps_cont_ops|diluted_eps|dil_eps_cont_ops|div_per_shr|free_cash_flow_per_sh)$/,AKTIEN=/^(bs_sh_out|is_avg_num_sh_for_eps|is_sh_for_diluted_eps)$/;
@@ -84,6 +112,6 @@ const mrd=(v:number)=>(v/1e9).toLocaleString('de-DE',{maximumFractionDigits:2}),
 export function konzernaktienText(x:unknown):{sperre:string|null;hinweis:string|null}{
  const k=x as Konzernaktien|null|undefined;
  if(k?.methode!==KONZERNAKTIEN_METHODE||k.status==='passt')return {sperre:null,hinweis:null};
- if(k.status==='berichtigt'&&pos(k.faktor)&&pos(k.aktien))return {sperre:null,hinweis:`Aktienzahl von ROIC um Faktor ${k.faktor.toLocaleString('de-DE',{maximumFractionDigits:3})} berichtigt: ROIC rechnet die Aktien mit dem Kurs der Hauptnotierung um. Belegt durch ${k.jahre} Bilanzstichtage bis ${tag(k.ende)}, Konzern ${mrd(k.aktien)} Mrd. Aktien.`};
+ if(k.status==='berichtigt'&&pos(k.faktor)&&pos(k.aktien))return {sperre:null,hinweis:`Aktienzahl von ROIC um Faktor ${k.faktor.toLocaleString('de-DE',{maximumFractionDigits:3})} berichtigt: ROIC rechnet die Aktien mit dem Kurs der Hauptnotierung oder einer anderen Gattung um. Belegt durch ${k.jahre} Bilanzstichtage bis ${tag(k.ende)}, Konzern ${mrd(k.aktien)} Mrd. Aktien.`};
  return {sperre:`Aktienzahl von ROIC für die Hongkonger Notierung nicht belegt (${k.grund??'Grund unbekannt'}). Werte je Aktie und Fair Value offen.`,hinweis:null};
 }

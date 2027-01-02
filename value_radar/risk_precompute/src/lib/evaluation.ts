@@ -16,6 +16,7 @@ import {applyValueInputs} from './value-inputs';
 import {historyFromRoicRaw,HISTORY_FIELDS,ROIC_RAW_METHOD} from './roic';
 import {jahrestauschBeleg,jahrestauschRoic} from './jahrestausch';
 import {laenderaufschlag,laenderaufschlagOffen,LAENDERAUFSCHLAG,LAENDERAUFSCHLAG_METHODE} from './laenderaufschlag';
+import {boersenwechselPruefen} from './boersenwechsel';
 import {gesamtzahlStichtag,konzernaktien,konzernaktienQuartale,konzernaktienRoic,konzernaktienZeile} from './konzernaktien';
 import {ebitdaOperativVorbereiten,zyklusReiheOperativ,abschreibungPruefen} from './ebitda-operativ';
 import {financialHealth,healthProfile,healthRank,type HealthDistribution} from './financial-health';
@@ -113,8 +114,9 @@ export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=n
  // derselben Notierung bleiben KGV-Band, Reihen und Gewinnhistorie offen.
  if('_fundamental_supplement' in fund){
   for(const k of HISTORY_FIELDS)delete fund[k];
-  const rr=fund._roic_raw;delete fund._roic_raw;
+  const rr=fund._roic_raw;delete fund._roic_raw;delete fund.fundament_notierung;
   if(rr&&typeof rr==='object'&&rr.method===ROIC_RAW_METHOD&&typeof rr.symbol==='string'&&rr.symbol===fund._supplement_symbol){
+   const bw=boersenwechselPruefen(rr.fundament_notierung,rr.symbol,fund.isin);if(bw)fund.fundament_notierung=bw;
    // Aktienzahl von Hongkonger Zweitnotierungen (konzernaktien_hk_v1, P134); mitgelieferte Aussagen zählen nicht.
    delete fund.konzernaktien;const ka=konzernaktien(rr.multiples,fund._fundamental_supplement,rr.symbol);konzernaktienZeile(fund,rr,ka);if(ka)fund.konzernaktien=ka;fund._fundamental_supplement=konzernaktienQuartale(fund._fundamental_supplement,ka);
    const roh=konzernaktienRoic(capexBerichtRoic(jahrestauschRoic(rr,jahrestauschBeleg(fund._fundamental_supplement)),fund.isin),ka),reihe=capexBerichtReihe(fund._fundamental_supplement?.cash_history,fund.isin);Object.assign(fund,historyFromRoicRaw(roh));fcffAbgleichVorbereiten(fund,roh,reihe);fcffAbleitenVorbereiten(fund,roh,reihe);fund.roic_history_status=null;}

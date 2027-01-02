@@ -27,6 +27,7 @@ from __future__ import annotations
 
 __version__ = "2026.09.25"   # umsatz_reihe, cashflow_reihe, wachstum
 
+import datetime as _dt
 import json
 import threading
 import time
@@ -146,7 +147,73 @@ def _voruebergehend(code) -> bool:
     return code is None or code in (408, 429) or (isinstance(code, int) and 500 <= code <= 599)
 
 
+# Boersenwechsel (boersenwechsel_v1, seit 02.01.2027, P109): Wechselt eine US-Firma die Boerse, fuehrt ROIC Kurs und Profil sofort
+# unter der neuen Notierung, die Abschluesse aber weiter unter der alten (General Motors: NYSE bis 16.11.2026, Kraft Heinz: NASDAQ
+# bis 11.09.2026). Ohne Abschluesse blieb der Fair Value offen. Die Zeilen der alten Notierung gelten nur, wenn die neue gar keinen
+# Unternehmenswert hat UND ISIN und CIK beider Profile gleich sind UND die alte nicht mehr gehandelt wird. Jede Zeile nennt ihre
+# Herkunft in symbol_quelle. Hat ROIC umgestellt, endet der Ersatz von selbst.
+BOERSENWECHSEL_METHODE = "boersenwechsel_v1"
+WECHSEL_BOERSEN = ("NYSE", "NASDAQ", "NYSEAMERICAN")
+WECHSEL_MIN_TAGE, WECHSEL_MAX_TAGE = 3, 400
+_WECHSEL: dict[str, dict | None] = {}
+
+
+def _zeilen(d) -> list:
+    d = d.get("data") if isinstance(d, dict) else d
+    return d if isinstance(d, list) else []
+
+
+def frueher_notiert(sym: str) -> dict | None:
+    """Fruehere US-Notierung mit Abschluessen, wenn die heutige keine hat; sonst None. Ergebnis je Prozess gemerkt."""
+    b, _, k = str(sym or "").upper().partition(":")
+    if b not in WECHSEL_BOERSEN or not k:
+        return None
+    if sym in _WECHSEL:
+        return _WECHSEL[sym]
+    jetzt = _abruf(f"fundamental/enterprise-value/{sym}")
+    if jetzt is None:                      # keine Antwort ist kein Beleg fuer fehlende Abschluesse
+        return None
+    erg = None
+    if not _zeilen(jetzt):
+        profil, kurs = _first(_abruf(f"company/profile/{sym}")) or {}, _first(_abruf(f"stock-prices/latest/{sym}")) or {}
+        if not profil or not kurs:         # Ausfall statt Beleg: naechster Abruf versucht es erneut
+            return None
+        for boerse in WECHSEL_BOERSEN:
+            alt = f"{boerse}:{k}"
+            if boerse == b or not profil.get("isin") or not profil.get("cik"):
+                continue
+            p = _first(_abruf(f"company/profile/{alt}")) or {}
+            if p.get("isin") != profil["isin"] or p.get("cik") != profil["cik"]:
+                continue
+            q = _first(_abruf(f"stock-prices/latest/{alt}")) or {}
+            try:
+                tage = (_dt.date.fromisoformat(str(kurs.get("date"))[:10]) - _dt.date.fromisoformat(str(q.get("date"))[:10])).days
+            except ValueError:
+                continue
+            if WECHSEL_MIN_TAGE <= tage <= WECHSEL_MAX_TAGE and q.get("currency") and q["currency"] == kurs.get("currency") \
+                    and _zeilen(_abruf(f"fundamental/enterprise-value/{alt}")):
+                erg = {"methode": BOERSENWECHSEL_METHODE, "symbol": sym, "frueher": alt, "isin": p["isin"], "cik": p["cik"],
+                       "letzter_kurs": str(q["date"])[:10]}
+                break
+    _WECHSEL[sym] = erg
+    return erg
+
+
 def _get(path: str, params: dict | None = None):
+    """Ein Abruf. Abschluesse ohne Zeilen kommen nach einem Boersenwechsel von der frueheren Notierung (boersenwechsel_v1)."""
+    d = _abruf(path, params)
+    if not path.startswith("fundamental/") or d is None or _zeilen(d) or not isinstance(d, (dict, list)) or (isinstance(d, dict) and "data" not in d):
+        return d
+    rest, _, sym = path.rpartition("/")
+    w = frueher_notiert(sym)
+    if not w:
+        return d
+    alt = _abruf(f"{rest}/{w['frueher']}", params)
+    zeilen = [{**z, "symbol": sym, "symbol_quelle": w["frueher"]} for z in _zeilen(alt) if isinstance(z, dict) and z.get("symbol") == w["frueher"]]
+    return {**d, "data": zeilen} if isinstance(d, dict) else zeilen
+
+
+def _abruf(path: str, params: dict | None = None):
     """Ein Abruf. Rueckgabe: geparstes JSON oder None. Wirft nie."""
     k = _key()
     if not k:
@@ -443,7 +510,7 @@ def rohbloecke(t: str) -> dict | None:
     if not _key():
         return None
     s = _sym(t)
-    out = {"method": ROH_METHODE, "symbol": s}
+    out = {"method": ROH_METHODE, "symbol": s, "fundament_notierung": frueher_notiert(s)}
     for name, (pfad, params) in ROH_PFADE.items():
         out[name] = _get(pfad.format(s=s), params)
     return out

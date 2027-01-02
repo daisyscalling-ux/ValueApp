@@ -2,6 +2,7 @@ import { mitRoicAbschluss } from './roic-abschluss';
 import { applySupplement, epsOhneAbschlussPruefen, applyForwardEstimate, applyAnalystRatings, applyEarningsSurprises, schaetzungGeprueft } from './fundamental-supplement';
 import { normalizeFinancialRows, normalizeMarketCap, valuationDataCheck, convertReportCurrency } from './valuation-data';
 import { jahrestauschBeleg, jahrestauschRoic } from './jahrestausch';
+import { boersenwechselPruefen } from './boersenwechsel';
 import { gesamtzahlStichtag, konzernaktien, konzernaktienQuartale, konzernaktienRoic } from './konzernaktien';
 import { capexBerichtReihe, capexBerichtRoic, fcffAbgleichVorbereiten, fcffAbleitenVorbereiten } from './cash-conversion';
 import { operativReihe, ebitdaOperativVorbereiten, ebitdaOhneAbschreibung } from './ebitda-operativ';
@@ -283,6 +284,7 @@ export function bundleLight(raw: RoicRaw): Fund & Record<string, unknown> {
   };
 
   if (ka) out.konzernaktien = ka;
+  const bw = boersenwechselPruefen((raw as Row).fundament_notierung, raw.resolved_symbol, out.isin); if (bw) out.fundament_notierung = bw;
 
   // net_debt aus total_debt - cash (in valuation.ts gebraucht)
   const td = out.total_debt as number | null, cash = out.cash as number | null;

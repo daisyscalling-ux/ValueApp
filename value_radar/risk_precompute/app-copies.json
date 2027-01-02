@@ -56,7 +56,7 @@
   {
    "app": "src/lib/evaluation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/evaluation.ts",
-   "sha256": "1efd6897d2c2d6ee43198a73694220293f463d97f0d6f32e95e2a439af7682ee"
+   "sha256": "d369821cdf8095a19c4d190258c3b1796ec94eff3d41101d3b094e7eb78de73d"
   },
   {
    "app": "src/lib/financial-health.ts",
@@ -92,6 +92,11 @@
    "app": "src/lib/jahrestausch.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/jahrestausch.ts",
    "sha256": "e74b6e4c1f00d6c7cb30a7e84cea97b29d2a2e5db83de60b8f164c1061554fce"
+  },
+  {
+   "app": "src/lib/boersenwechsel.ts",
+   "pipeline": "value_radar/risk_precompute/src/lib/boersenwechsel.ts",
+   "sha256": "7a7f6235555f6f5109deddad45162ccf437fb147ec06826a8cc5def70d6f9254"
   },
   {
    "app": "src/lib/konzernaktien.ts",
@@ -166,12 +171,12 @@
   {
    "app": "src/lib/roic.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/roic.ts",
-   "sha256": "55be7489d023bf1f0273bcbe259a593db5235e27847ec528604952f5b3e3f9cc"
+   "sha256": "4373b26e0655ec38379767df6a146b0c45188d7dab4ff1d6fa788b0f202c69a6"
   },
   {
    "app": "src/lib/scanner-evaluation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/scanner-evaluation.ts",
-   "sha256": "3cf22e3f4deffc9abb1b8764aef151566b57c2f92450d50e3904178c29b37370"
+   "sha256": "673854d9d4e706821fa2a31975231f17f59aeaaf88b4621c5d6161fdf252104b"
   },
   {
    "app": "src/lib/scanner-stand.ts",
@@ -206,7 +211,7 @@
   {
    "app": "src/lib/valuation-data.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/valuation-data.ts",
-   "sha256": "01edfa62ca8cb21201bc3a440bce125f48b68f2cd6609e049765923512f88884"
+   "sha256": "0f621e49bf1e3ceab06455cdd6936c1449249fd2f29fb9a7818e96735c93d55a"
   },
   {
    "app": "src/lib/valuation-risk.ts",
@@ -216,7 +221,7 @@
   {
    "app": "src/lib/valuation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/valuation.ts",
-   "sha256": "77f1704028af59bd38900cd8e6fe2bd227e5e11935972c07449f7030792dbe5c"
+   "sha256": "56634c7c18bc50cb4ca99daeb3c4e0ab00d99b31f2d2c54410f2765d20efa924"
   },
   {
    "app": "src/lib/value-inputs.ts",
@@ -241,7 +246,7 @@
   {
    "app": "worker/bundle-fetch.ts",
    "pipeline": "value_radar/risk_precompute/worker/bundle-fetch.ts",
-   "sha256": "fbb20b766764bab507a3997c581d1700730ba0ca6b79de6c47146a8fbb0e31af"
+   "sha256": "4c4f71c493cc849a63237d01e80e3d2ff2762784384ab910b24bb8a727ec3145"
   },
   {
    "app": "worker/company-data.ts",

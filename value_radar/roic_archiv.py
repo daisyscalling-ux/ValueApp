@@ -89,6 +89,8 @@ def einarbeiten(rows, ordner=ORDNER, heute=None):
             doc['inputIdentity'] = {**alt, 'isin': korr['nach']}
             doc.setdefault('isinKorrekturen', []).append({**korr, 'tag': heute})
             z['isin_korrigiert'] = z.get('isin_korrigiert', 0) + 1
+        if isinstance(roh.get('fundament_notierung'), dict):   # boersenwechsel_v1 (roic.py): Zeilen der frueheren Notierung
+            doc['fundament_notierung'] = {k: roh['fundament_notierung'].get(k) for k in ('methode', 'frueher', 'letzter_kurs')}
         z['titel'] += 1
         for ende, e in neu.items():
             vorher = doc['jahre'].get(ende)

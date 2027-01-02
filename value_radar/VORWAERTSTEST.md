@@ -516,3 +516,7 @@ Vergleichsfirmen zählen mit denselben Kennzahlen wie in ihrer eigenen Bewertung
 ## Neue Kennung bewertung_07_02_2027 (02.01.2027, P135)
 
 Aktienzahl vom Bilanzstichtag, wenn der Abschluss fehlt oder die Gesamtzahl widerlegt ist (`alle_gattungen_v3`, `gesamtzahl_stichtag_v1`). 3 Fair Values ändern sich (Fox A, Kesko B, Trelleborg B), kein Urteil. Zahlen: `BEWERTUNG_RECHENWEG.md`.
+
+## Neue Kennung bewertung_08_02_2027 (02.01.2027, P109)
+
+Abschlüsse der früheren Notierung nach einem Börsenwechsel (`boersenwechsel_v1`). 2 Fair Values kommen dazu (General Motors, Kraft Heinz), beide „meiden“. Zahlen: `BEWERTUNG_RECHENWEG.md`.

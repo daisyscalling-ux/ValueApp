@@ -120,7 +120,9 @@ FV_REGELN = [('2026-11-29T14:46:00+00:00', 'stetig_ausreisser_v1'),
              # Zeilenkennzahlen und Vergleichsfirmen aus der Bewertung statt aus Yahoo oder dem Vorjahr (zeile_wie_bewertung_v1, P137).
              ('2027-02-06T00:00:00+00:00', 'bewertung_06_02_2027'),
              # Aktienzahl vom Bilanzstichtag bei mehreren Gattungen (alle_gattungen_v3, gesamtzahl_stichtag_v1, P135).
-             ('2027-02-07T00:00:00+00:00', 'bewertung_07_02_2027')]
+             ('2027-02-07T00:00:00+00:00', 'bewertung_07_02_2027'),
+             # Abschluesse der frueheren Notierung nach einem Boersenwechsel (boersenwechsel_v1, P109).
+             ('2027-02-08T00:00:00+00:00', 'bewertung_08_02_2027')]
 FV_REGELN_VORHER = 'vor_29_11_2026'
 
 # Reihen, in denen nachweislich mehrere Fair-Value-Regelstaende unter einer Kennung liegen (gemischt_kohorten_v1, seit

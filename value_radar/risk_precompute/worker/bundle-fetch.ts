@@ -3,6 +3,7 @@
  * Die App formt es mit bundleLight (src/lib/roic.ts) zum Fund. Die Pipeline nutzt eine identische Kopie, um denselben
  * Datenweg zu messen (ValueApp, bundle-compare). Abhaengigkeiten (Ergaenzungsdaten, Nachforderung) werden uebergeben.
  */
+import {boersenwechselBeleg,frueherePaare,ohneZeilen,umschreiben} from '../src/lib/boersenwechsel';
 export type BundleEnv={ROIC_API_KEY?:string;FINNHUB_API_KEY?:string;FMP_API_KEY?:string};
 type Env=BundleEnv;
 export const ROIC_BASE = "https://api.roic.ai/v3.0.0";
@@ -93,17 +94,15 @@ export async function fetchRawBundle(sym: string, env: Env, deps: BundleDeps = {
     cashflow: `fundamental/cash-flow/${sym}?period_type=annual&limit=3`,
   };
   const raw: Record<string, unknown> = {resolved_symbol:sym};
+  const roic = async (p: string): Promise<any> => {
+    try {
+      const r = await fetcher(`${ROIC_BASE}/${p}`, { headers: { Authorization: `Bearer ${env.ROIC_API_KEY}` }, signal: AbortSignal.timeout(12000) });
+      return r.ok ? await r.json() : null;
+    } catch { return null; }
+  };
   await Promise.all([
     (async () => { raw.fundamental_supplement = deps.prepared?await deps.prepared(sym):null; const saved=raw.fundamental_supplement as any; if(!saved || Date.now()-Date.parse(saved.retrieved_at)>86400000) raw.supplement_status=deps.requestSupplement?await deps.requestSupplement(sym):null; })(),
-    ...Object.entries(paths).map(async ([key, p]) => {
-      try {
-        const r = await fetcher(`${ROIC_BASE}/${p}`, {
-          headers: { Authorization: `Bearer ${env.ROIC_API_KEY}` },
-          signal: AbortSignal.timeout(12000),
-        });
-        raw[key] = r.ok ? await r.json() : null;
-      } catch { raw[key] = null; }
-    }),
+    ...Object.entries(paths).map(async ([key, p]) => { raw[key] = await roic(p); }),
     (async () => { raw.price_target = await finnhub("stock/price-target", sym, env, "", fetcher); })(),
     (async () => { raw.recommendation = await finnhub("stock/recommendation", sym, env, "", fetcher); })(),
     (async () => { raw.metric = await finnhub("stock/metric", sym, env, "&metric=all", fetcher); })(),
@@ -111,6 +110,17 @@ export async function fetchRawBundle(sym: string, env: Env, deps: BundleDeps = {
     (async () => { raw.fmp_target = await fmp("price-target-consensus", sym, env, fetcher); })(),
     (async () => { raw.rates = await fetchRates(fetcher); })(),
   ]);
+
+  // Börsenwechsel (boersenwechsel_v1, P109): Abschlüsse der früheren Notierung, nur mit gleicher ISIN und CIK.
+  if (ohneZeilen(raw.enterprise_value)) for (const alt of frueherePaare(sym)) {
+    const [profil, kurs, ev] = await Promise.all([roic(`company/profile/${alt}`), roic(`stock-prices/latest/${alt}`), roic(`fundamental/enterprise-value/${alt}`)]);
+    const w = boersenwechselBeleg(sym, alt, { profil: raw.profile, kurs: raw.quote }, { profil, kurs });
+    if (!w || !ev || ohneZeilen(ev)) continue;
+    raw.fundament_notierung = w; raw.enterprise_value = umschreiben(ev, w);
+    await Promise.all(Object.entries(paths).filter(([k, p]) => k !== "enterprise_value" && p.startsWith("fundamental/") && ohneZeilen(raw[k]))
+      .map(async ([k, p]) => { const d = await roic(p.replace(sym, alt)); if (d) raw[k] = umschreiben(d, w); }));
+    break;
+  }
 
   // Kurs-Fallback: hat roic keinen Kurs (quote+profile leer), aus Yahoo holen, seit 01.01.2027 mit Börse und Prüfung (notierung_v1).
   const hatKurs = (() => {

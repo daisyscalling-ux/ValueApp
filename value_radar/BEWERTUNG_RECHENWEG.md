@@ -4693,3 +4693,33 @@ Bei Carlsberg, Rockwool und News Corp war die Aktienzahl der Bewertung schon ric
 **Verzerrung:** Eine zu kleine Aktienzahl macht Firmen mit zwei Gattungen zu billig. Das traf Fox A, Trelleborg und Rocket. Ein älterer Stichtag übersieht Rückkäufe und neue Aktien; deshalb ersetzt er nur eine widerlegte Zahl.
 
 **Grenzen:** Die Schwellen sind gesetzt, nicht kalibriert. Kursunterschiede zwischen den Gattungen bleiben unberücksichtigt. Der Nachweis für `gesamtzahl_stichtag_v1` stammt ganz von Yahoo, aus zwei Abschlussangaben.
+
+## Abschlüsse nach einem Börsenwechsel (`boersenwechsel_v1`, 02.01.2027, P109)
+
+**Anlass:** General Motors und Kraft Heinz hatten keinen Fair Value. Beide haben die Börse gewechselt: General Motors im November 2026 von der NYSE zur Nasdaq ([8-K](https://www.sec.gov/Archives/edgar/data/0001467858/000119312526432602/d53522d8k.htm)), Kraft Heinz im September 2026 von der Nasdaq zur NYSE ([8-K](https://www.sec.gov/Archives/edgar/data/0001637459/000163745926000057/khc-20260824.htm)). ROIC führt Kurs und Profil sofort unter der neuen Notierung, die Abschlüsse aber weiter unter der alten.
+
+**Regel:** Hat die heutige US-Notierung (NYSE, Nasdaq, NYSE American) keinen Unternehmenswert, gelten die Abschlusszeilen der früheren Notierung mit demselben Kürzel, wenn alles zutrifft:
+
+| Prüfung | Grund |
+|---|---|
+| ISIN und CIK beider Profile sind vorhanden und gleich | gleiche Firma und gleiches Papier, nie nur das Kürzel |
+| Kurswährung gleich | keine andere Linie |
+| Letzter Kurs der alten Notierung liegt 3 bis 400 Tage vor dem der neuen | der Handel dort ist beendet, die Abschlüsse sind nicht zu alt |
+| ROIC hat geantwortet | ein Ausfall ist kein Beleg für fehlende Abschlüsse |
+
+Kurs und Profil kommen immer von der heutigen Notierung, eigene Zeilen gehen immer vor. Sobald ROIC umstellt, endet der Ersatz von selbst; eine gepflegte Liste ist nicht nötig. Jede Zeile trägt `symbol_quelle`, der Titel `fundament_notierung`; die App prüft beides beim Lesen erneut und zeigt einen Hinweis. Die Regel steht gleich in `roic.py` und `src/lib/boersenwechsel.ts`.
+
+**Messung** (1.342 Titel vom 02.01., 03:59 UTC, Abschlüsse beider Titel live geholt):
+
+| Titel | Fair Value | Gesamtnote | Urteil | Verlässlichkeit |
+|---|---|---|---|---|
+| General Motors | offen → 82,68 USD (Kurs 90,31) | 49 → 36 | Daten prüfen → meiden | niedrig |
+| Kraft Heinz | offen → 20,08 USD (Kurs 24,07) | 41 → 47 | Daten prüfen → meiden | mittel |
+
+Bei den übrigen 1.340 Titeln ändert sich kein Urteil. Über die Vergleichsgruppen bewegen sich ein Fair Value (Toyota Tsusho, +0,4 %) und neun Gesamtnoten um 1 bis 3 Punkte.
+
+**Bewusst ohne Ersatz:** Paramount Skydance und die Abspaltung von Warner Bros. Discovery sind neue Firmen mit anderer ISIN oder CIK. Die Regel lehnt sie ab, geprüft an den echten ROIC-Antworten.
+
+**Verzerrung:** Ohne Regel fehlten solche Firmen in der Bewertung, mit ihr können die Zahlen bis zur Umstellung durch ROIC einen Abschluss zurückliegen. Der Abschluss der Ergänzungsdatei (SEC) ist davon unabhängig.
+
+**Grenzen:** Die Schwellen sind gesetzt, nicht kalibriert. Ändert sich mit der Börse auch das Kürzel, greift die Regel nicht. Bei General Motors zählt nur eine eigene Methode (Buchwert), daher die niedrige Verlässlichkeit.

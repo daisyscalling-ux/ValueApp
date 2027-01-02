@@ -352,7 +352,8 @@ export function dataCyclical(fund: Fund): boolean {
 // 01.01.2027: bewertung_03_02_2027 (eigenkapital_geschaeftsbericht_v1: Eigenkapital von Münchener Rück und Belimo, P109).
 // 02.01.2027: bewertung_04_02_2027 (Yen-Zins gilt 14 statt 7 Tage, P136).
 // 02.01.2027: bewertung_05_02_2027 (laenderaufschlag_china_v1: 0,91 Prozentpunkte für chinesische Titel in Hongkong und PDD, P132).
-export const FV_REGELN_VERSION = "bewertung_05_02_2027";
+// 02.01.2027: bewertung_06_02_2027 (zeile_wie_bewertung_v1: Vergleichsfirmen mit denselben Kennzahlen wie in ihrer eigenen Bewertung, P137).
+export const FV_REGELN_VERSION = "bewertung_06_02_2027";
 export const ZYKLUS_MITTE_METHODE = "zyklus_mitte_v1", ZYKLUS_REIHE_METHODE = "zyklus_jahresreihe_v1";
 /** Höchstens so viele Jahre im Schnitt, mindestens ZM_MIN_JAHRE; jüngstes Jahr höchstens ZM_MAX_ALTER Jahre alt. */
 export const ZM_JAHRE = 5, ZM_MIN_JAHRE = 4, ZM_MAX_ALTER = 2;

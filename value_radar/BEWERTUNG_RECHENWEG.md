@@ -4642,3 +4642,26 @@ Der US-Ersatz lag am 02.01. um 1,44 Prozentpunkte daneben. So weit lag ein 14 Ta
 **Steuersatz:** China 25 % und Hongkong 16,5 % aus derselben geprüften OECD-Datei ergänzt.
 
 Messung, Verzerrungen und Urteilsdeckel: `UNIVERSUM.md`.
+
+## Zeile mit den Kennzahlen der Bewertung (02.01.2027, P137)
+
+**Befund (eigener Fehler):** 93 Titel zeigten 0,0 % Bruttomarge, 92 davon Finanzwerte. Der Wert kam nicht von ROIC, sondern ungekennzeichnet von Yahoo. Die Bewertung verwirft Yahoo bei diesen Kennzahlen (`NUR_ROIC`), die Universumszeile entstand aber davor und behielt ihn. Aus demselben Grund blieben Rendite und Verschuldung der Zeile beim Jahresstand, während die Bewertung mit vier Quartalen rechnet. Betroffen waren der Aktienvergleich, die Peer-Tabelle und die Qualitätsnote, denn dort zählt der eigene Wert gegen die Zeilenwerte der Vergleichsfirmen.
+
+**Regel (`zeile_wie_bewertung_v1`):** `gross_margin`, `roe`, `ev_ebitda`, `pb`, `net_debt_ebitda` und `revenue_growth` der Zeile kommen nach der Bewertung aus deren Ergebnis (`zeile_kennzahlen`). Fehlt dort ein Wert, bleibt er offen. Den Grund für Bruttomarge, Rendite und Nettoschulden/EBITDA nennt `kennzahlen_offen`, der Aktienvergleich zeigt ihn.
+
+**Messung (Probelauf über 1.342 Titel, Lauf vom 02.01. 03:59 UTC, mit gegen ohne Regel):**
+
+| Kennzahl | Wirkung |
+|---|---|
+| Bruttomarge | 196 offen (170 Finanzwerte, 93 davon mit 0 %), 17 berichtigt, kein Wert mit 0 % mehr |
+| Eigenkapitalrendite | 310 um mehr als 2 Punkte anders, 32 offen (oft negatives Eigenkapital) |
+| Nettoschulden/EBITDA | 568 um mehr als 0,15 anders, 119 um mehr als 1 (Viatris 96,8 → 4,4), 37 offen |
+| EV/EBITDA | 10 berichtigt (Adobe 13,9 → 8,3, Lennar 12,0 → 5,7: veralteter Börsenwert), 2 offen |
+| Umsatzwachstum | 46 anders |
+| Gesamtnote | 311 anders, 280 davon um höchstens 2 Punkte |
+| Fair Value | 16 anders, höchstens 1,5 % |
+| Urteil | 15 anders, nahe der Schwelle: 8253.T, Cognizant und Unibail auf „kauf“, drei auf „beobachten“, neun auf „meiden“ |
+
+**Verzerrung:** Mit 0 % als Vergleichswert stand jede Bank oder Versicherung mit echter Marge besser da als belegt. Neun der 15 Urteile fallen schlechter aus, alle bei Finanzwerten; welchen Anteil die Bruttomarge allein hat, ist nicht gemessen.
+
+**Grenzen:** 103 offene Bruttomargen waren Yahoo-Werte über 0, darunter plausible (Rakuten 22,0 %). Sie bleiben offen, weil die Bewertung sie auch nicht nutzt. Die EBITDA-Marge gehört nicht zur Regel: Fehlt die Schuldenangabe, löscht die Bewertung das EBITDA für die EV-Methoden (23 Titel, z. B. Arista), die Marge ist trotzdem richtig.

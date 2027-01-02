@@ -324,6 +324,26 @@ def _uebernehmen(r, neu):
     # ROIC-EPS des Vorjahres zeigen, mit dem gar nicht gerechnet wurde (offen statt falsch).
     for k, v in (neu.get("report_converted") or {}).items():
         r[k] = v
+    zeile_wie_bewertung(r, neu)
+
+
+ZEILE_METHODE, ZEILE_KENNZAHLEN = "zeile_wie_bewertung_v1", (
+    "gross_margin", "roe", "ev_ebitda", "pb", "net_debt_ebitda", "revenue_growth")
+
+
+def zeile_wie_bewertung(r, neu):
+    """Kennzahlen der Zeile aus der Bewertung (zeile_wie_bewertung_v1, seit 02.01.2027, P137).
+
+    Eigener Fehler: eingabe() verwirft Yahoo-Werte dieser Kennzahlen (NUR_ROIC), die Zeile behielt sie ungekennzeichnet:
+    201 Bruttomargen, davon 93 mit 0 % als Platzhalter, und 41 Eigenkapitalrenditen. Renditen und Nettoschulden/EBITDA
+    blieben beim Jahresstand, die Bewertung rechnet mit vier Quartalen. Beides stand im Aktienvergleich und zaehlte bei den
+    Vergleichsfirmen. Fehlt der Wert, bleibt er offen; der Grund steht in kennzahlen_offen."""
+    z = neu.get("zeile_kennzahlen")
+    if not isinstance(z, dict) or z.get("methode") != ZEILE_METHODE or not isinstance(z.get("werte"), dict):
+        return
+    for k in ZEILE_KENNZAHLEN:
+        r[k] = z["werte"].get(k)
+    r["kennzahlen_offen"] = z.get("offen") or None
 
 
 MARGE_METHODE = "cashflow_marge_v1"

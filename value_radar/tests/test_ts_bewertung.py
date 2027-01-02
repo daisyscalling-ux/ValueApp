@@ -56,6 +56,16 @@ class Eingabe(unittest.TestCase):
         for u in (0,-5,None):
             self.assertEqual(marge({**e,'revenue':u},{}),(None,None))
 
+    def test_zeile_wie_bewertung(self):
+        # P137, 02.01.2027: Yahoo-Werte, die die Bewertung verwirft, stehen auch nicht in der Zeile.
+        alt={'gross_margin':0.0,'roe':265.6,'ev_ebitda':9.9,'pb':3.0,'net_debt_ebitda':96.8,'revenue_growth':1.0}
+        z={'methode':T.ZEILE_METHODE,'werte':{'gross_margin':None,'roe':12.5,'ev_ebitda':8.1,'pb':None,'net_debt_ebitda':4.38,'revenue_growth':2.0},'offen':{'gross_margin':'Grund'}}
+        r=dict(alt);T._uebernehmen(r,{'zeile_kennzahlen':z,'report_converted':{'ev_ebitda':8.1,'pe':7.0}})
+        self.assertEqual({k:r[k] for k in alt},z['werte']);self.assertEqual(set(z['werte']),set(T.ZEILE_KENNZAHLEN));self.assertEqual((r['pe'],r['kennzahlen_offen']),(7.0,{'gross_margin':'Grund'}))
+        r=dict(alt);T.zeile_wie_bewertung(r,{'zeile_kennzahlen':{**z,'offen':{}}});self.assertIsNone(r['kennzahlen_offen'])
+        for fremd in (None,{},{**z,'methode':'x'},{**z,'werte':None}):
+            r=dict(alt);T.zeile_wie_bewertung(r,{'zeile_kennzahlen':fremd});self.assertEqual(r,alt)
+
     def test_band_after_split_from_supplement(self):
         # Mitsui Kinzoku 17.11.2026: Split 10:1 am 29.09.2026, ROIC-Band 1.344,5-54.900, Yahoo bereinigt 1.326-5.770.
         import datetime as _dt

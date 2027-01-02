@@ -347,7 +347,8 @@ export function dataCyclical(fund: Fund): boolean {
 // 01.01.2027: bewertung_01_02_2027 (capex_bericht_v1: Investitionen aus dem Geschäftsbericht, wenn beide Anbieter einen Teil auslassen, NextEra, P109).
 // 01.01.2027: bewertung_02_02_2027 (Pfund-Zins gilt 30 statt 14 Tage, P90).
 // 01.01.2027: bewertung_03_02_2027 (eigenkapital_geschaeftsbericht_v1: Eigenkapital von Münchener Rück und Belimo, P109).
-export const FV_REGELN_VERSION = "bewertung_03_02_2027";
+// 02.01.2027: bewertung_04_02_2027 (Yen-Zins gilt 14 statt 7 Tage, P136).
+export const FV_REGELN_VERSION = "bewertung_04_02_2027";
 export const ZYKLUS_MITTE_METHODE = "zyklus_mitte_v1", ZYKLUS_REIHE_METHODE = "zyklus_jahresreihe_v1";
 /** Höchstens so viele Jahre im Schnitt, mindestens ZM_MIN_JAHRE; jüngstes Jahr höchstens ZM_MAX_ALTER Jahre alt. */
 export const ZM_JAHRE = 5, ZM_MIN_JAHRE = 4, ZM_MAX_ALTER = 2;
@@ -488,8 +489,9 @@ export const RATES_MONTHLY_MAX_AGE_DAYS = 75;
 export const RATES_METHOD = "gov_10y_v1", RATES_MAX_AGE_DAYS = 7, WACC_FLOOR_SPREAD = 0.04, WACC_FLOOR_FIXED = 0.085;
 /** Höchstalter in Kalendertagen je Währung (P65, 24.12.2026; GBP seit 01.01.2027 30, vorher 14 und 10, P90): Die Bank of England
  *  pausiert über Weihnachten bis ins neue Jahr. In 30 Tagen bewegte sich der Zins seit 2016 in 95 % der Fälle um höchstens 0,48 Prozentpunkte;
- *  der US-Ersatz lag am 01.01.2027 um 0,84 daneben. Ältere Tageswerte als RATES_MAX_AGE_DAYS nennt der Hinweistext. */
-export const RATES_MAX_AGE_BY_CURRENCY: Record<string, number> = { GBP: 30 };
+ *  der US-Ersatz lag am 01.01.2027 um 0,84 daneben. JPY seit 02.01.2027 14 (P136): Das Finanzministerium
+ *  pausiert über Neujahr; der US-Ersatz lag 1,44 daneben. Ältere Tageswerte als RATES_MAX_AGE_DAYS nennt der Hinweistext. */
+export const RATES_MAX_AGE_BY_CURRENCY: Record<string, number> = { GBP: 30, JPY: 14 };
 export interface RiskFree { value: number; floor: number; source: "gov_10y" | "fallback_us_constant"; currency: string; as_of: string | null; label: string; note: string | null }
 export function riskFree(fund: Fund, now = Date.now()): RiskFree {
   const f = fund as Record<string, any>;

@@ -113,7 +113,8 @@ FV_REGELN = [('2026-11-29T14:46:00+00:00', 'stetig_ausreisser_v1'),
              ('2027-02-01T00:00:00+00:00', 'bewertung_01_02_2027'),
              ('2027-02-02T00:00:00+00:00', 'bewertung_02_02_2027'),
              # Eigenkapital aus dem Geschäftsbericht: Münchener Rück, Belimo (P109).
-             ('2027-02-03T00:00:00+00:00', 'bewertung_03_02_2027')]
+             ('2027-02-03T00:00:00+00:00', 'bewertung_03_02_2027'),
+             ('2027-02-04T00:00:00+00:00', 'bewertung_04_02_2027')]
 FV_REGELN_VORHER = 'vor_29_11_2026'
 
 # Reihen, in denen nachweislich mehrere Fair-Value-Regelstaende unter einer Kennung liegen (gemischt_kohorten_v1, seit

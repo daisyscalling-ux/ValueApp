@@ -4611,3 +4611,24 @@ Nicht gewählt: Bilanzsumme minus Schulden für alle. Bei 405 von 881 Titeln wei
 - Tabelle: 51 Jahre bei 47 Titeln ergänzt. Titel mit KBV-Lücke 134 → 119, wegen Eigenkapital 27 → 13.
 
 **Grenze und Verzerrung:** ROIC kann sich in einem einzelnen Jahr irren, auch wenn die anderen passen (0,4 % der Jahre, z. B. Oracle 2026). Deshalb nur Anzeige. Offen bleiben 82 Titel mit verschiedenen Währungen und 13 ohne Eigenkapital, meist junge Abspaltungen; bei Trelleborg fehlt ein Vergleichsjahr.
+
+## Yen-Zins gilt 14 statt 7 Tage (02.01.2027, P136, Entscheidung des Nutzers)
+
+**Befund:** Das japanische Finanzministerium nennt als jüngsten Wert den 25.12. (2,765 %). Seit dem 02.01. ist er älter als 7 Tage. Alle 225 Yen-Titel rechneten mit dem US-Ersatz (4,2 %). Kein Fehler im Code, gleiche Ursache wie beim Pfund (P90).
+
+**Messung** (Finanzministerium, 2.645 Tageswerte von Februar 2016 bis November 2026): Betrag der Zinsänderung in Prozentpunkten
+
+| Alter des Werts | Median | 95 % der Fälle | Höchster Wert |
+| --- | ---: | ---: | ---: |
+| 7 Tage | 0,02 | 0,09 | 0,38 |
+| 14 Tage | 0,03 | 0,14 | 0,42 |
+| 21 Tage | 0,03 | 0,17 | 0,38 |
+| 30 Tage | 0,04 | 0,20 | 0,42 |
+
+Der US-Ersatz lag am 02.01. um 1,44 Prozentpunkte daneben. So weit lag ein 14 Tage alter Wert an keinem dieser Tage daneben. Über Neujahr fehlen in der Reihe regelmäßig 6 bis 7 Tage, dazu kommt die Verzögerung bei der Veröffentlichung.
+
+**Regel:** Höchstalter für Yen 14 Kalendertage, in Export und App. Pfund bleibt bei 30, andere Tageswerte bei 7 Tagen. Ist der Wert älter als 7 Tage, nennt „Berechnung und Datenqualität“ sein Alter.
+
+**Wirkung** (Probelauf, 1.342 Titel, Eingaben vom 02.01., 03:59 UTC): 172 Fair Values ändern sich, alle bei Yen-Titeln, 138 höher und 34 tiefer, Median +8,3 %, 80 um mindestens 10 %. Am stärksten: Nippon Yusen 10.350 → 6.111 JPY, Mitsubishi Heavy 2.500 → 3.212 JPY. Neun Urteile: Japan Tobacco, ZOZO und SCREEN von beobachten auf kauf; JGC, Isetan Mitsukoshi, TDK, Toyota Tsusho, ORIX und Daiichi Life von meiden auf beobachten. Die Gesamtnote ändert sich bei 4 Titeln.
+
+**Grenze und Verzerrung:** Steigt der Zins schnell, ist ein alter Wert zu niedrig und japanische Titel sehen zu günstig aus. Kommt bis zum 08.01.2027 kein neuer Wert, gilt ab dem 09.01. wieder der US-Ersatz.

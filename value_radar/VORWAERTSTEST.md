@@ -500,3 +500,7 @@ Der Pfund-Zins gilt 30 statt 14 Tage. 78 Fair Values britischer Titel ändern si
 ## Neue Kennung bewertung_03_02_2027 (01.01.2027, P109)
 
 Eigenkapital aus dem Geschäftsbericht. Ein Fair Value ändert sich (Münchener Rück 540 → 678 €), kein Urteil. Begründung: `BEWERTUNG_RECHENWEG.md`.
+
+## Neue Kennung bewertung_04_02_2027 (02.01.2027, P136)
+
+Der Yen-Zins gilt 14 statt 7 Tage. 172 Fair Values japanischer Titel ändern sich (Median +8,3 %), neun Urteile. Begründung und Zahlen: `BEWERTUNG_RECHENWEG.md`.

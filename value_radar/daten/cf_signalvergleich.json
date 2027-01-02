@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "signal_comparison_v1",
- "ausgewertet": "2027-01-02T00:04:57.990314+00:00",
+ "ausgewertet": "2027-01-02T13:58:00.584196+00:00",
  "staende": 78,
  "erster_stand": "2026-10-13",
  "scoreContribution": 0,
@@ -18,7 +18,7 @@
   "min_paare": 200,
   "min_zeitraeume": 4,
   "fv_signal": "fv_regelstand_getrennt_v1",
-  "aktueller_regelstand": "bewertung_03_02_2027"
+  "aktueller_regelstand": "bewertung_04_02_2027"
  },
  "grenzen": [
   "Überlappende Zeiträume und gleiche Titel in mehreren Paaren: kein Signifikanztest.",

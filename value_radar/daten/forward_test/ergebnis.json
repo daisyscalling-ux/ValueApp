@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "fv_vs_target_forward_v2",
- "ausgewertet": "2027-01-01T23:08:42+00:00",
+ "ausgewertet": "2027-01-02T00:08:42+00:00",
  "regeln": {
   "min_abstand": 0.05,
   "unentschieden": 0.02,
@@ -18,7 +18,7 @@
    1.0
   ]
  },
- "staende": 48,
+ "staende": 49,
  "methoden": {
   "469a605c6977": {
    "scanner_method": "ts-evaluate-v1",
@@ -182,6 +182,16 @@
    "terminal_growth": "ja",
    "risk_free": "ja",
    "roic_history": "ja"
+  },
+  "a2c133d6fbe7": {
+   "fv_regeln": "bewertung_03_02_2027",
+   "scanner_method": "ts-evaluate-v1",
+   "value_inputs": "value_inputs_v1",
+   "peg": "peg_pro_jahr_v1",
+   "eps_basis": "ja",
+   "terminal_growth": "ja",
+   "risk_free": "ja",
+   "roic_history": "ja"
   }
  },
  "ergebnisse": [
@@ -189,28 +199,28 @@
    "kohorte": "aktuell_vor_14_12_2026",
    "gemischt": "32 Commits an den Bewertungsdateien vom 29.11. bis 14.12. ohne neue Kennung (u. a. Zyklusmitte, Korrektur-Schutz, KBV-Ausfall, offenes Split-EPS)",
    "zeitraum": "1M",
-   "n": 302,
-   "titel": 216,
-   "fair_value_recht": 92,
-   "ziel_12m_recht": 141,
-   "unentschieden": 69,
-   "anteil_fair_value": 0.395,
-   "median_marktbereinigt_pct": 1.22,
+   "n": 353,
+   "titel": 232,
+   "fair_value_recht": 113,
+   "ziel_12m_recht": 159,
+   "unentschieden": 81,
+   "anteil_fair_value": 0.415,
+   "median_marktbereinigt_pct": 1.04,
    "nach_oben_zeigte": {
     "fair_value": {
-     "stieg": 3,
+     "stieg": 5,
      "fiel": 5
     },
     "ziel_12m": {
-     "stieg": 136,
-     "fiel": 89
+     "stieg": 154,
+     "fiel": 108
     }
    },
    "nach_methode": {
     "286d8ddd970d": {
-     "fair_value": 92,
-     "ziel_12m": 141,
-     "unentschieden": 69
+     "fair_value": 113,
+     "ziel_12m": 159,
+     "unentschieden": 81
     }
    },
    "offen": {
@@ -291,46 +301,44 @@
    }
   }
  ],
- "ohne_passenden_spaeteren_stand": {
-  "aktuell_vor_14_12_2026 1M": 485
- },
+ "ohne_passenden_spaeteren_stand": {},
  "gleichlaeufig_ergebnisse": [
   {
    "kohorte": "aktuell_vor_14_12_2026",
    "gemischt": "32 Commits an den Bewertungsdateien vom 29.11. bis 14.12. ohne neue Kennung (u. a. Zyklusmitte, Korrektur-Schutz, KBV-Ausfall, offenes Split-EPS)",
    "zeitraum": "1M",
-   "n": 678,
-   "titel": 538,
-   "recht": 273,
-   "falsch": 220,
-   "unentschieden": 185,
-   "anteil_recht": 0.554,
+   "n": 1110,
+   "titel": 633,
+   "recht": 459,
+   "falsch": 339,
+   "unentschieden": 312,
+   "anteil_recht": 0.575,
    "median_marktbereinigt_pct": {
-    "beide_oben": 0.77,
-    "beide_unten": -0.84
+    "beide_oben": 0.9,
+    "beide_unten": -0.65
    },
-   "abstand_oben_unten_pp": 1.61,
+   "abstand_oben_unten_pp": 1.55,
    "nach_richtung": {
     "beide_oben": {
-     "recht": 202,
-     "falsch": 169,
-     "unentschieden": 123
+     "recht": 363,
+     "falsch": 269,
+     "unentschieden": 220
     },
     "beide_unten": {
-     "recht": 71,
-     "falsch": 51,
-     "unentschieden": 62
+     "recht": 96,
+     "falsch": 70,
+     "unentschieden": 92
     }
    },
    "nach_methode": {
     "286d8ddd970d": {
-     "recht": 273,
-     "falsch": 220,
-     "unentschieden": 185
+     "recht": 459,
+     "falsch": 339,
+     "unentschieden": 312
     }
    },
    "offen": {
-    "kein spaeterer Kurs": 8
+    "kein spaeterer Kurs": 10
    }
   },
   {

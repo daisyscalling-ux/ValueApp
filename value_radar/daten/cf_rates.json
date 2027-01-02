@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "gov_10y_v1",
- "generated_at": "2027-01-01T15:15:22.769772+00:00",
+ "generated_at": "2027-01-02T12:27:34.827195+00:00",
  "max_age_days": 7,
  "rates": {
   "USD": {
@@ -15,7 +15,7 @@
    "uebernommen": {
     "methode": "zins_letzter_wert_v1",
     "grund": "Abruf fehlgeschlagen: HTTP 404",
-    "geprueft_am": "2027-01-01T15:15:22.769772+00:00"
+    "geprueft_am": "2027-01-02T12:27:34.827195+00:00"
    }
   },
   "EUR": {
@@ -25,25 +25,16 @@
    "source": "EZB, Zinsstrukturkurve Euroraum AAA, 10 Jahre (YC)",
    "source_url": "https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y?lastNObservations=3&format=csvdata",
    "sha256": "3619ff0b5e294821efb639ef2355c62ad89c62d39c2f5602f9307284ad03706a",
-   "retrieved_at": "2027-01-01T15:15:22.769772+00:00"
-  },
-  "JPY": {
-   "value": 0.02765,
-   "as_of": "2026-12-25",
-   "max_age_days": 7,
-   "source": "Japanisches Finanzministerium, JGB Interest Rate, 10Y",
-   "source_url": "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme.csv",
-   "sha256": "166877f5c89305d085ebe8c013376e86904088c85938d2165d8544e84308a965",
-   "retrieved_at": "2027-01-01T15:15:22.769772+00:00"
+   "retrieved_at": "2027-01-02T12:27:34.827195+00:00"
   },
   "GBP": {
    "value": 0.050402,
    "as_of": "2026-12-17",
    "max_age_days": 30,
    "source": "Bank of England, IUDMNZC (10 Jahre nominal, Nullkupon)",
-   "source_url": "https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=22/Nov/2026&Dateto=now&SeriesCodes=IUDMNZC&CSVF=TN&UsingCodes=Y",
+   "source_url": "https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom=23/Nov/2026&Dateto=now&SeriesCodes=IUDMNZC&CSVF=TN&UsingCodes=Y",
    "sha256": "32740946471e638a8fedeed7aafa25261c6ed757ad06437269f9013b2a3d0c5d",
-   "retrieved_at": "2027-01-01T15:15:22.769772+00:00"
+   "retrieved_at": "2027-01-02T12:27:34.827195+00:00"
   },
   "SEK": {
    "value": 0.03045,
@@ -52,7 +43,7 @@
    "source": "Sveriges Riksbank, SEGVB10YC (Staatsanleihe 10 Jahre)",
    "source_url": "https://api.riksbank.se/swea/v1/Observations/Latest/SEGVB10YC",
    "sha256": "82afdb2cd4781f134c4ac781885437b7cdb1ac1b32fcd1164805a59c7c096c77",
-   "retrieved_at": "2027-01-01T15:15:22.769772+00:00"
+   "retrieved_at": "2027-01-02T12:27:34.827195+00:00"
   },
   "NOK": {
    "value": 0.0436,
@@ -61,7 +52,7 @@
    "source": "Norges Bank, GOVT_GENERIC_RATES 10Y (Staatsanleihe)",
    "source_url": "https://data.norges-bank.no/api/data/GOVT_GENERIC_RATES/B.10Y.GBON?format=csv&lastNObservations=3&locale=en",
    "sha256": "db88c0cb72c7a30e0fa8cc2c2a00782cdb4bfd327b6722f913198ff75b80321a",
-   "retrieved_at": "2027-01-01T15:15:22.769772+00:00"
+   "retrieved_at": "2027-01-02T12:27:34.827195+00:00"
   },
   "DKK": {
    "value": 0.03093,
@@ -71,7 +62,7 @@
    "source": "EZB, Langfristige Zinssaetze Daenemark (IRS, Monatswert)",
    "source_url": "https://data-api.ecb.europa.eu/service/data/IRS/M.DK.L.L40.CI.0000.DKK.N.Z?lastNObservations=3&format=csvdata",
    "sha256": "0fb0a581bc73b0f58a6c552130d23539afca348c7d96a9a27ef50ae1ed1ecdbd",
-   "retrieved_at": "2027-01-01T15:15:22.769772+00:00"
+   "retrieved_at": "2027-01-02T12:27:34.827195+00:00"
   },
   "PLN": {
    "value": 0.0618,
@@ -81,10 +72,11 @@
    "source": "EZB, Langfristige Zinssaetze Polen (IRS, Monatswert)",
    "source_url": "https://data-api.ecb.europa.eu/service/data/IRS/M.PL.L.L40.CI.0000.PLN.N.Z?lastNObservations=3&format=csvdata",
    "sha256": "c589f6183eab3d8ef531cddb8f7393cd34126d5568719cea1edebe44077f7628",
-   "retrieved_at": "2027-01-01T15:15:22.769772+00:00"
+   "retrieved_at": "2027-01-02T12:27:34.827195+00:00"
   }
  },
  "issues": {
-  "CHF": "Keine aktuelle amtliche Tagesreihe (SNB rendoblid endet am 31.07.2025)"
+  "CHF": "Keine aktuelle amtliche Tagesreihe (SNB rendoblid endet am 31.07.2025)",
+  "JPY": "Juengster Wert vom 2026-12-25 ausserhalb von 7 Tagen"
  }
 }

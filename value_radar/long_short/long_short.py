@@ -10,7 +10,7 @@ Auswahl (je Tagesstand, gleiche Regeln in der App: src/lib/long-short.ts):
   −25 % und +25 % (sonst Einmaleffekt oder Datenfehler wahrscheinlich). Für die Auswahl genügt auch ein Kurs aus dem
   laufenden Handel: Werktags um etwa 5 Uhr UTC handelt Tokio noch, sonst fielen alle 225 japanischen Titel an jedem Werktag
   heraus (gemessen 30.11.2026). Die Messung verlangt dagegen geprüfte Schlusskurse (forward_test.rendite).
-- Gewinnrendite-Rang je Gruppe aus Sektor und Region (USA, Europa ohne GB, Großbritannien, Japan, sonstige; Entscheidung des
+- Gewinnrendite-Rang je Gruppe aus Sektor und Region (USA, Europa ohne GB, Großbritannien, Japan, Hongkong, sonstige; Entscheidung des
   Nutzers 30.11.2026), nur Gruppen mit mindestens MIN_SEKTOR solchen Titeln. Rang = Mittelrang bei Gleichstand, 0 = niedrigste,
   1 = höchste Gewinnrendite. Ein Rang über alle Länder bevorzugte billige Märkte (Median-KGV USA 27, Japan 18: Japan 17 % des
   Universums, aber 30 % der Long-Seite); die Messung rechnet ohnehin je Region.

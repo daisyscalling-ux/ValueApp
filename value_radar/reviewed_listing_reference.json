@@ -1420,5 +1420,661 @@
     "sha256": "e331afed111247fc2d1e90227800e7c7d0ee1c5f4bc361cf2c913a2b38268f3d"
    }
   }
+ },
+ {
+  "listing_symbol": "HKEX:939",
+  "ticker": "0939.HK",
+  "currency": "HKD",
+  "isin": "CNE1000002H1",
+  "issuer_name": "China Construction Bank Corporation",
+  "share_class": "H-Aktie",
+  "accepted_input_isins": [
+   "CNE100000742",
+   "CNE1000002H1"
+  ],
+  "accepted_input_names": [
+   "China Construction Bank Corporation Class A",
+   "China Construction Bank Corporation"
+  ],
+  "reviewed_at": "2027-01-02",
+  "review_until": "2027-06-30",
+  "sources": [
+   "https://www.hkex.com.hk/eng/services/trading/securities/securitieslists/ListOfSecurities.xlsx"
+  ],
+  "evidence": {
+   "CNE1000002H1": {
+    "quelle": "HKEX List of Securities",
+    "stand": "2027-01-04",
+    "kurzname": "CCB",
+    "sha256": "aa95ae5fb0502771e560c70c91bd36e64da718c07d3755c0b116f3f8064b9f02"
+   },
+   "CNE100000742": {
+    "art": "Festlandaktie (A) derselben Firma",
+    "geliefert_von": "ROIC, Probe 02.01.2027 (Lauf 53302701372)"
+   }
+  }
+ },
+ {
+  "listing_symbol": "HKEX:9988",
+  "ticker": "9988.HK",
+  "currency": "HKD",
+  "isin": "KYG017191142",
+  "issuer_name": "Alibaba Group Holding Limited",
+  "share_class": null,
+  "accepted_input_isins": [
+   "US01609W1027",
+   "KYG017191142"
+  ],
+  "accepted_input_names": [
+   "Alibaba Group Holding Limited"
+  ],
+  "reviewed_at": "2027-01-02",
+  "review_until": "2027-06-30",
+  "sources": [
+   "https://www.hkex.com.hk/eng/services/trading/securities/securitieslists/ListOfSecurities.xlsx"
+  ],
+  "evidence": {
+   "KYG017191142": {
+    "quelle": "HKEX List of Securities",
+    "stand": "2027-01-04",
+    "kurzname": "BABA - W",
+    "sha256": "aa95ae5fb0502771e560c70c91bd36e64da718c07d3755c0b116f3f8064b9f02"
+   },
+   "US01609W1027": {
+    "art": "US-ADR derselben Firma",
+    "geliefert_von": "ROIC, Probe 02.01.2027 (Lauf 53302701372)"
+   }
+  }
+ },
+ {
+  "listing_symbol": "HKEX:1398",
+  "ticker": "1398.HK",
+  "currency": "HKD",
+  "isin": "CNE1000003G1",
+  "issuer_name": "Industrial and Commercial Bank of China Limited",
+  "share_class": "H-Aktie",
+  "accepted_input_isins": [
+   "CNE000001P37",
+   "CNE1000003G1"
+  ],
+  "accepted_input_names": [
+   "Industrial and Commercial Bank of China Limited Class A",
+   "Industrial and Commercial Bank of China Limited"
+  ],
+  "reviewed_at": "2027-01-02",
+  "review_until": "2027-06-30",
+  "sources": [
+   "https://www.hkex.com.hk/eng/services/trading/securities/securitieslists/ListOfSecurities.xlsx"
+  ],
+  "evidence": {
+   "CNE1000003G1": {
+    "quelle": "HKEX List of Securities",
+    "stand": "2027-01-04",
+    "kurzname": "ICBC",
+    "sha256": "aa95ae5fb0502771e560c70c91bd36e64da718c07d3755c0b116f3f8064b9f02"
+   },
+   "CNE000001P37": {
+    "art": "Festlandaktie (A) derselben Firma",
+    "geliefert_von": "ROIC, Probe 02.01.2027 (Lauf 53302701372)"
+   }
+  }
+ },
+ {
+  "listing_symbol": "HKEX:941",
+  "ticker": "0941.HK",
+  "currency": "HKD",
+  "isin": "HK0941009539",
+  "issuer_name": "China Mobile Limited",
+  "share_class": null,
+  "accepted_input_isins": [
+   "CNE1000055G1",
+   "HK0941009539"
+  ],
+  "accepted_input_names": [
+   "China Mobile Limited Class A",
+   "China Mobile Limited"
+  ],
+  "reviewed_at": "2027-01-02",
+  "review_until": "2027-06-30",
+  "sources": [
+   "https://www.hkex.com.hk/eng/services/trading/securities/securitieslists/ListOfSecurities.xlsx"
+  ],
+  "evidence": {
+   "HK0941009539": {
+    "quelle": "HKEX List of Securities",
+    "stand": "2027-01-04",
+    "kurzname": "CHINA MOBILE",
+    "sha256": "aa95ae5fb0502771e560c70c91bd36e64da718c07d3755c0b116f3f8064b9f02"
+   },
+   "CNE1000055G1": {
+    "art": "Festlandaktie (A) derselben Firma",
+    "geliefert_von": "ROIC, Probe 02.01.2027 (Lauf 53302701372)"
+   }
+  }
+ },
+ {
+  "listing_symbol": "HKEX:3988",
+  "ticker": "3988.HK",
+  "currency": "HKD",
+  "isin": "CNE1000001Z5",
+  "issuer_name": "Bank of China Limited",
+  "share_class": "H-Aktie",
+  "accepted_input_isins": [
+   "CNE000001N05",
+   "CNE1000001Z5"
+  ],
+  "accepted_input_names": [
+   "Bank of China Limited Class A",
+   "Bank of China Limited"
+  ],
+  "reviewed_at": "2027-01-02",
+  "review_until": "2027-06-30",
+  "sources": [
+   "https://www.hkex.com.hk/eng/services/trading/securities/securitieslists/ListOfSecurities.xlsx"
+  ],
+  "evidence": {
+   "CNE1000001Z5": {
+    "quelle": "HKEX List of Securities",
+    "stand": "2027-01-04",
+    "kurzname": "BANK OF CHINA",
+    "sha256": "aa95ae5fb0502771e560c70c91bd36e64da718c07d3755c0b116f3f8064b9f02"
+   },
+   "CNE000001N05": {
+    "art": "Festlandaktie (A) derselben Firma",
+    "geliefert_von": "ROIC, Probe 02.01.2027 (Lauf 53302701372)"
+   }
+  }
+ },
+ {
+  "listing_symbol": "HKEX:883",
+  "ticker": "0883.HK",
+  "currency": "HKD",
+  "isin": "HK0883013259",
+  "issuer_name": "CNOOC Limited",
+  "share_class": null,
+  "accepted_input_isins": [
+   "CNE100005980",
+   "HK0883013259"
+  ],
+  "accepted_input_names": [
+   "CNOOC Limited Class A",
+   "CNOOC Limited"
+  ],
+  "reviewed_at": "2027-01-02",
+  "review_until": "2027-06-30",
+  "sources": [
+   "https://www.hkex.com.hk/eng/services/trading/securities/securitieslists/ListOfSecurities.xlsx"
+  ],
+  "evidence": {
+   "HK0883013259": {
+    "quelle": "HKEX List of Securities",
+    "stand": "2027-01-04",
+    "kurzname": "CNOOC",
+    "sha256": "aa95ae5fb0502771e560c70c91bd36e64da718c07d3755c0b116f3f8064b9f02"
+   },
+   "CNE100005980": {
+    "art": "Festlandaktie (A) derselben Firma",
+    "geliefert_von": "ROIC, Probe 02.01.2027 (Lauf 53302701372)"
+   }
+  }
+ },
+ {
+  "listing_symbol": "HKEX:2318",
+  "ticker": "2318.HK",
+  "currency": "HKD",
+  "isin": "CNE1000003X6",
+  "issuer_name": "Ping An Insurance (Group) Company of China, Ltd.",
+  "share_class": "H-Aktie",
+  "accepted_input_isins": [
+   "CNE000001R84",
+   "CNE1000003X6"
+  ],
+  "accepted_input_names": [
+   "Ping An Insurance (Group) Company of China, Ltd. Class A",
+   "Ping An Insurance (Group) Company of China, Ltd."
+  ],
+  "reviewed_at": "2027-01-02",
+  "review_until": "2027-06-30",
+  "sources": [
+   "https://www.hkex.com.hk/eng/services/trading/securities/securitieslists/ListOfSecurities.xlsx"
+  ],
+  "evidence": {
+   "CNE1000003X6": {
+    "quelle": "HKEX List of Securities",
+    "stand": "2027-01-04",
+    "kurzname": "PING AN",
+    "sha256": "aa95ae5fb0502771e560c70c91bd36e64da718c07d3755c0b116f3f8064b9f02"
+   },
+   "CNE000001R84": {
+    "art": "Festlandaktie (A) derselben Firma",
+    "geliefert_von": "ROIC, Probe 02.01.2027 (Lauf 53302701372)"
+   }
+  }
+ },
+ {
+  "listing_symbol": "HKEX:9999",
+  "ticker": "9999.HK",
+  "currency": "HKD",
+  "isin": "KYG6427A1022",
+  "issuer_name": "NetEase, Inc.",
+  "share_class": null,
+  "accepted_input_isins": [
+   "US64110W1027",
+   "KYG6427A1022"
+  ],
+  "accepted_input_names": [
+   "NetEase, Inc."
+  ],
+  "reviewed_at": "2027-01-02",
+  "review_until": "2027-06-30",
+  "sources": [
+   "https://www.hkex.com.hk/eng/services/trading/securities/securitieslists/ListOfSecurities.xlsx"
+  ],
+  "evidence": {
+   "KYG6427A1022": {
+    "quelle": "HKEX List of Securities",
+    "stand": "2027-01-04",
+    "kurzname": "NTES",
+    "sha256": "aa95ae5fb0502771e560c70c91bd36e64da718c07d3755c0b116f3f8064b9f02"
+   },
+   "US64110W1027": {
+    "art": "US-ADR derselben Firma",
+    "geliefert_von": "ROIC, Probe 02.01.2027 (Lauf 53302701372)"
+   }
+  }
+ },
+ {
+  "listing_symbol": "HKEX:6160",
+  "ticker": "6160.HK",
+  "currency": "HKD",
+  "isin": "CH1391448177",
+  "issuer_name": "BeOne Medicines Ltd.",
+  "share_class": null,
+  "accepted_input_isins": [
+   "CNE100005XT6",
+   "CH1391448177"
+  ],
+  "accepted_input_names": [
+   "BeOne Medicines Ltd. Class A",
+   "BeOne Medicines Ltd."
+  ],
+  "reviewed_at": "2027-01-02",
+  "review_until": "2027-06-30",
+  "sources": [
+   "https://www.hkex.com.hk/eng/services/trading/securities/securitieslists/ListOfSecurities.xlsx"
+  ],
+  "evidence": {
+   "CH1391448177": {
+    "quelle": "HKEX List of Securities",
+    "stand": "2027-01-04",
+    "kurzname": "BEONE MEDICINES",
+    "sha256": "aa95ae5fb0502771e560c70c91bd36e64da718c07d3755c0b116f3f8064b9f02"
+   },
+   "CNE100005XT6": {
+    "art": "Festlandaktie (A) derselben Firma",
+    "geliefert_von": "ROIC, Probe 02.01.2027 (Lauf 53302701372)"
+   }
+  }
+ },
+ {
+  "listing_symbol": "HKEX:1211",
+  "ticker": "1211.HK",
+  "currency": "HKD",
+  "isin": "CNE100000296",
+  "issuer_name": "BYD Company Limited",
+  "share_class": "H-Aktie",
+  "accepted_input_isins": [
+   "CNE100001526",
+   "CNE100000296"
+  ],
+  "accepted_input_names": [
+   "BYD Company Limited Class A",
+   "BYD Company Limited"
+  ],
+  "reviewed_at": "2027-01-02",
+  "review_until": "2027-06-30",
+  "sources": [
+   "https://www.hkex.com.hk/eng/services/trading/securities/securitieslists/ListOfSecurities.xlsx"
+  ],
+  "evidence": {
+   "CNE100000296": {
+    "quelle": "HKEX List of Securities",
+    "stand": "2027-01-04",
+    "kurzname": "BYD COMPANY",
+    "sha256": "aa95ae5fb0502771e560c70c91bd36e64da718c07d3755c0b116f3f8064b9f02"
+   },
+   "CNE100001526": {
+    "art": "Festlandaktie (A) derselben Firma",
+    "geliefert_von": "ROIC, Probe 02.01.2027 (Lauf 53302701372)"
+   }
+  }
+ },
+ {
+  "listing_symbol": "HKEX:857",
+  "ticker": "0857.HK",
+  "currency": "HKD",
+  "isin": "CNE1000003W8",
+  "issuer_name": "PetroChina Co., Ltd.",
+  "share_class": "H-Aktie",
+  "accepted_input_isins": [
+   "CNE1000007Q1",
+   "CNE1000003W8"
+  ],
+  "accepted_input_names": [
+   "PetroChina Co., Ltd. Class A",
+   "PetroChina Co., Ltd."
+  ],
+  "reviewed_at": "2027-01-02",
+  "review_until": "2027-06-30",
+  "sources": [
+   "https://www.hkex.com.hk/eng/services/trading/securities/securitieslists/ListOfSecurities.xlsx"
+  ],
+  "evidence": {
+   "CNE1000003W8": {
+    "quelle": "HKEX List of Securities",
+    "stand": "2027-01-04",
+    "kurzname": "PETROCHINA",
+    "sha256": "aa95ae5fb0502771e560c70c91bd36e64da718c07d3755c0b116f3f8064b9f02"
+   },
+   "CNE1000007Q1": {
+    "art": "Festlandaktie (A) derselben Firma",
+    "geliefert_von": "ROIC, Probe 02.01.2027 (Lauf 53302701372)"
+   }
+  }
+ },
+ {
+  "listing_symbol": "HKEX:3968",
+  "ticker": "3968.HK",
+  "currency": "HKD",
+  "isin": "CNE1000002M1",
+  "issuer_name": "China Merchants Bank Co., Ltd.",
+  "share_class": "H-Aktie",
+  "accepted_input_isins": [
+   "CNE000001B33",
+   "CNE1000002M1"
+  ],
+  "accepted_input_names": [
+   "China Merchants Bank Co., Ltd. Class A",
+   "China Merchants Bank Co., Ltd."
+  ],
+  "reviewed_at": "2027-01-02",
+  "review_until": "2027-06-30",
+  "sources": [
+   "https://www.hkex.com.hk/eng/services/trading/securities/securitieslists/ListOfSecurities.xlsx"
+  ],
+  "evidence": {
+   "CNE1000002M1": {
+    "quelle": "HKEX List of Securities",
+    "stand": "2027-01-04",
+    "kurzname": "CM BANK",
+    "sha256": "aa95ae5fb0502771e560c70c91bd36e64da718c07d3755c0b116f3f8064b9f02"
+   },
+   "CNE000001B33": {
+    "art": "Festlandaktie (A) derselben Firma",
+    "geliefert_von": "ROIC, Probe 02.01.2027 (Lauf 53302701372)"
+   }
+  }
+ },
+ {
+  "listing_symbol": "HKEX:1288",
+  "ticker": "1288.HK",
+  "currency": "HKD",
+  "isin": "CNE100000Q43",
+  "issuer_name": "Agricultural Bank of China Limited",
+  "share_class": "H-Aktie",
+  "accepted_input_isins": [
+   "CNE100000RJ0",
+   "CNE100000Q43"
+  ],
+  "accepted_input_names": [
+   "Agricultural Bank of China Limited Class A",
+   "Agricultural Bank of China Limited"
+  ],
+  "reviewed_at": "2027-01-02",
+  "review_until": "2027-06-30",
+  "sources": [
+   "https://www.hkex.com.hk/eng/services/trading/securities/securitieslists/ListOfSecurities.xlsx"
+  ],
+  "evidence": {
+   "CNE100000Q43": {
+    "quelle": "HKEX List of Securities",
+    "stand": "2027-01-04",
+    "kurzname": "ABC",
+    "sha256": "aa95ae5fb0502771e560c70c91bd36e64da718c07d3755c0b116f3f8064b9f02"
+   },
+   "CNE100000RJ0": {
+    "art": "Festlandaktie (A) derselben Firma",
+    "geliefert_von": "ROIC, Probe 02.01.2027 (Lauf 53302701372)"
+   }
+  }
+ },
+ {
+  "listing_symbol": "HKEX:2628",
+  "ticker": "2628.HK",
+  "currency": "HKD",
+  "isin": "CNE1000002L3",
+  "issuer_name": "China Life Insurance Co. Ltd.",
+  "share_class": "H-Aktie",
+  "accepted_input_isins": [
+   "CNE000001Q93",
+   "CNE1000002L3"
+  ],
+  "accepted_input_names": [
+   "China Life Insurance Co. Ltd. Class A",
+   "China Life Insurance Co. Ltd."
+  ],
+  "reviewed_at": "2027-01-02",
+  "review_until": "2027-06-30",
+  "sources": [
+   "https://www.hkex.com.hk/eng/services/trading/securities/securitieslists/ListOfSecurities.xlsx"
+  ],
+  "evidence": {
+   "CNE1000002L3": {
+    "quelle": "HKEX List of Securities",
+    "stand": "2027-01-04",
+    "kurzname": "CHINA LIFE",
+    "sha256": "aa95ae5fb0502771e560c70c91bd36e64da718c07d3755c0b116f3f8064b9f02"
+   },
+   "CNE000001Q93": {
+    "art": "Festlandaktie (A) derselben Firma",
+    "geliefert_von": "ROIC, Probe 02.01.2027 (Lauf 53302701372)"
+   }
+  }
+ },
+ {
+  "listing_symbol": "HKEX:9888",
+  "ticker": "9888.HK",
+  "currency": "HKD",
+  "isin": "KYG070341048",
+  "issuer_name": "Baidu, Inc.",
+  "share_class": null,
+  "accepted_input_isins": [
+   "US0567521085",
+   "KYG070341048"
+  ],
+  "accepted_input_names": [
+   "Baidu, Inc."
+  ],
+  "reviewed_at": "2027-01-02",
+  "review_until": "2027-06-30",
+  "sources": [
+   "https://www.hkex.com.hk/eng/services/trading/securities/securitieslists/ListOfSecurities.xlsx"
+  ],
+  "evidence": {
+   "KYG070341048": {
+    "quelle": "HKEX List of Securities",
+    "stand": "2027-01-04",
+    "kurzname": "BIDU - W",
+    "sha256": "aa95ae5fb0502771e560c70c91bd36e64da718c07d3755c0b116f3f8064b9f02"
+   },
+   "US0567521085": {
+    "art": "US-ADR derselben Firma",
+    "geliefert_von": "ROIC, Probe 02.01.2027 (Lauf 53302701372)"
+   }
+  }
+ },
+ {
+  "listing_symbol": "HKEX:9618",
+  "ticker": "9618.HK",
+  "currency": "HKD",
+  "isin": "KYG8208B1014",
+  "issuer_name": "JD.com, Inc.",
+  "share_class": null,
+  "accepted_input_isins": [
+   "US47215P1066",
+   "KYG8208B1014"
+  ],
+  "accepted_input_names": [
+   "JD.com, Inc."
+  ],
+  "reviewed_at": "2027-01-02",
+  "review_until": "2027-06-30",
+  "sources": [
+   "https://www.hkex.com.hk/eng/services/trading/securities/securitieslists/ListOfSecurities.xlsx"
+  ],
+  "evidence": {
+   "KYG8208B1014": {
+    "quelle": "HKEX List of Securities",
+    "stand": "2027-01-04",
+    "kurzname": "JD - SW",
+    "sha256": "aa95ae5fb0502771e560c70c91bd36e64da718c07d3755c0b116f3f8064b9f02"
+   },
+   "US47215P1066": {
+    "art": "US-ADR derselben Firma",
+    "geliefert_von": "ROIC, Probe 02.01.2027 (Lauf 53302701372)"
+   }
+  }
+ },
+ {
+  "listing_symbol": "HKEX:2899",
+  "ticker": "2899.HK",
+  "currency": "HKD",
+  "isin": "CNE100000502",
+  "issuer_name": "Zijin Mining Group Co., Ltd.",
+  "share_class": "H-Aktie",
+  "accepted_input_isins": [
+   "CNE100000B24",
+   "CNE100000502"
+  ],
+  "accepted_input_names": [
+   "Zijin Mining Group Co., Ltd. Class A",
+   "Zijin Mining Group Co., Ltd."
+  ],
+  "reviewed_at": "2027-01-02",
+  "review_until": "2027-06-30",
+  "sources": [
+   "https://www.hkex.com.hk/eng/services/trading/securities/securitieslists/ListOfSecurities.xlsx"
+  ],
+  "evidence": {
+   "CNE100000502": {
+    "quelle": "HKEX List of Securities",
+    "stand": "2027-01-04",
+    "kurzname": "ZIJIN MINING",
+    "sha256": "aa95ae5fb0502771e560c70c91bd36e64da718c07d3755c0b116f3f8064b9f02"
+   },
+   "CNE100000B24": {
+    "art": "Festlandaktie (A) derselben Firma",
+    "geliefert_von": "ROIC, Probe 02.01.2027 (Lauf 53302701372)"
+   }
+  }
+ },
+ {
+  "listing_symbol": "HKEX:1088",
+  "ticker": "1088.HK",
+  "currency": "HKD",
+  "isin": "CNE1000002R0",
+  "issuer_name": "China Shenhua Energy Co. Ltd.",
+  "share_class": "H-Aktie",
+  "accepted_input_isins": [
+   "CNE100000767",
+   "CNE1000002R0"
+  ],
+  "accepted_input_names": [
+   "China Shenhua Energy Co. Ltd. Class A",
+   "China Shenhua Energy Co. Ltd."
+  ],
+  "reviewed_at": "2027-01-02",
+  "review_until": "2027-06-30",
+  "sources": [
+   "https://www.hkex.com.hk/eng/services/trading/securities/securitieslists/ListOfSecurities.xlsx"
+  ],
+  "evidence": {
+   "CNE1000002R0": {
+    "quelle": "HKEX List of Securities",
+    "stand": "2027-01-04",
+    "kurzname": "CHINA SHENHUA",
+    "sha256": "aa95ae5fb0502771e560c70c91bd36e64da718c07d3755c0b116f3f8064b9f02"
+   },
+   "CNE100000767": {
+    "art": "Festlandaktie (A) derselben Firma",
+    "geliefert_von": "ROIC, Probe 02.01.2027 (Lauf 53302701372)"
+   }
+  }
+ },
+ {
+  "listing_symbol": "HKEX:386",
+  "ticker": "0386.HK",
+  "currency": "HKD",
+  "isin": "CNE1000002Q2",
+  "issuer_name": "China Petroleum & Chemical Corporation",
+  "share_class": "H-Aktie",
+  "accepted_input_isins": [
+   "CNE0000018G1",
+   "CNE1000002Q2"
+  ],
+  "accepted_input_names": [
+   "China Petroleum & Chemical Corporation Class A",
+   "China Petroleum & Chemical Corporation"
+  ],
+  "reviewed_at": "2027-01-02",
+  "review_until": "2027-06-30",
+  "sources": [
+   "https://www.hkex.com.hk/eng/services/trading/securities/securitieslists/ListOfSecurities.xlsx"
+  ],
+  "evidence": {
+   "CNE1000002Q2": {
+    "quelle": "HKEX List of Securities",
+    "stand": "2027-01-04",
+    "kurzname": "SINOPEC CORP",
+    "sha256": "aa95ae5fb0502771e560c70c91bd36e64da718c07d3755c0b116f3f8064b9f02"
+   },
+   "CNE0000018G1": {
+    "art": "Festlandaktie (A) derselben Firma",
+    "geliefert_von": "ROIC, Probe 02.01.2027 (Lauf 53302701372)"
+   }
+  }
+ },
+ {
+  "listing_symbol": "HKEX:3328",
+  "ticker": "3328.HK",
+  "currency": "HKD",
+  "isin": "CNE100000205",
+  "issuer_name": "Bank of Communications Co., Ltd.",
+  "share_class": "H-Aktie",
+  "accepted_input_isins": [
+   "CNE1000000S2",
+   "CNE100000205"
+  ],
+  "accepted_input_names": [
+   "Bank of Communications Co., Ltd. Class A",
+   "Bank of Communications Co., Ltd."
+  ],
+  "reviewed_at": "2027-01-02",
+  "review_until": "2027-06-30",
+  "sources": [
+   "https://www.hkex.com.hk/eng/services/trading/securities/securitieslists/ListOfSecurities.xlsx"
+  ],
+  "evidence": {
+   "CNE100000205": {
+    "quelle": "HKEX List of Securities",
+    "stand": "2027-01-04",
+    "kurzname": "BANKCOMM",
+    "sha256": "aa95ae5fb0502771e560c70c91bd36e64da718c07d3755c0b116f3f8064b9f02"
+   },
+   "CNE1000000S2": {
+    "art": "Festlandaktie (A) derselben Firma",
+    "geliefert_von": "ROIC, Probe 02.01.2027 (Lauf 53302701372)"
+   }
+  }
  }
 ]

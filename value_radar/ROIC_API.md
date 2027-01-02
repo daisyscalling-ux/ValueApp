@@ -47,6 +47,8 @@ Die Quartale prüft `roic_quartal_probe.py` (siehe unten). Bis dahin ist die Urs
 | `v2/company/news` | Firmennachrichten | `company_news.py`, `worker/company-data.ts` |
 | `v2/company/earnings-calls/*` | Earnings-Calls | `roic.py` |
 
+**Börsenwechsel (02.01.2027, P109):** Nach einem Wechsel der Börse liefert `fundamental/…` unter der neuen Notierung leere Listen, die Abschlüsse stehen noch unter der alten. `roic._get` holt sie dann dort, wenn ISIN und CIK gleich sind (`boersenwechsel_v1`, siehe `BEWERTUNG_RECHENWEG.md`). Betroffen am 02.01.: GM und KHC. Nur Titel ohne Unternehmenswert kosten dafür zusätzliche Abrufe (am 02.01.: 9 von 1.392).
+
 ## Im Tarif, aber ungenutzt
 
 | Endpunkt | möglicher Nutzen | Bezug |

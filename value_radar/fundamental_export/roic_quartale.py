@@ -91,11 +91,13 @@ def block_bauen(symbol, isin, aufl, zeilen, waehrung, jetzt=None):
     quartale.sort(key=lambda q: q['quarter_end'], reverse=True)
     roh = json.dumps(zeilen, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
     return {'method': METHODE, 'source': QUELLE,
-            'source_url': f"https://api.roic.ai/v3.0.0/fundamental/income-statement/{aufl['symbol']}?period_type=quarterly&order=desc&limit={LIMIT}",
+            'source_url': f"https://api.roic.ai/v3.0.0/fundamental/income-statement/{zeilen[0].get('symbol_quelle') or aufl['symbol']}?period_type=quarterly&order=desc&limit={LIMIT}",
             'as_of': jetzt.isoformat(), 'sha256': hashlib.sha256(roh).hexdigest(), 'sha256_basis': 'kanonisches JSON der Antwortzeilen',
             'currency': waehrung,
             'inputIdentity': {'listing_symbol': symbol, 'isin': isin, 'roic_symbol': aufl['symbol'], 'roic_isin': aufl.get('isin'),
-                              'currency': waehrung, 'security_type': aufl.get('type')},
+                              'currency': waehrung, 'security_type': aufl.get('type'),
+                              # boersenwechsel_v1 (roic.py): Abschlüsse stehen bei ROIC noch unter der früheren Notierung.
+                              **({'fruehere_notierung': zeilen[0]['symbol_quelle']} if zeilen[0].get('symbol_quelle') else {})},
             'verworfen': verworfen, 'quartale': quartale[:LIMIT]}, None
 
 

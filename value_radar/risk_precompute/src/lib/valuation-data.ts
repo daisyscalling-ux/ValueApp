@@ -1,3 +1,4 @@
+import { boersenwechselText } from './boersenwechsel';
 import { GESAMTZAHL_METHODE, KONZERNAKTIEN_METHODE, konzernaktienText } from './konzernaktien';
 /** Data integrity checks, independent of the desired valuation or ticker. */
 type Row = Record<string, any>;
@@ -322,6 +323,8 @@ export function valuationDataCheck(f: Row, raw?: Row) {
   const neu = neueAktien(f); if (neu) issues.push(neu);
   // Aktienzahl von ROIC bei Hongkonger Notierungen (konzernaktien_hk_v1, seit 01.01.2027, P134).
   const ka = konzernaktienText(f.konzernaktien); if (ka.sperre) issues.push(ka.sperre); if (ka.hinweis) warnings.push(ka.hinweis);
+  // Abschlüsse unter der früheren Notierung (boersenwechsel_v1, seit 02.01.2027, P109).
+  const bw = boersenwechselText(f.fundament_notierung); if (bw) warnings.push(bw);
   // Großer Kauf oder Verkauf nach dem Stichtag (umbau_nach_abschluss_v1, seit 27.12.2026, P81).
   const umbau = umbauText(f.umbau); if (umbau) issues.push(umbau);
   // Marktdaten nach einem Split noch gemischt (split_markt_v1, seit 30.12.2026, P102).

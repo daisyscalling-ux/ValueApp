@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "method": "fv_vs_target_forward_v2",
- "erstellt": "2027-01-02T14:07:54+00:00",
+ "erstellt": "2027-01-02T14:28:08+00:00",
  "regeln": {
   "min_abstand": 0.05,
   "unentschieden": 0.02,

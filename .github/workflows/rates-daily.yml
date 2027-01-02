@@ -20,6 +20,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: main          # wartende Laeufe rechnen mit dem neuesten Stand, nicht mit dem beim Start
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -32,11 +34,16 @@ jobs:
         run: |
           git config user.name "value-radar-bot"
           git config user.email "bot@value-radar"
-          git add value_radar/daten/cf_rates.json
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Zinsen je Waehrung aktualisiert [skip ci]"
+          # Die Datei wird immer ganz ersetzt, nie zeilenweise gemischt: Am 02.01.2027 scheiterte ein Lauf am Konflikt mit einem
+          # Lauf wenige Sekunden zuvor, und der Yen-Zins fehlte.
+          cp value_radar/daten/cf_rates.json "$RUNNER_TEMP/cf_rates.json"
           for attempt in 1 2 3 4; do
-            git pull --rebase origin main
+            git fetch -q origin main
+            git reset -q --hard FETCH_HEAD
+            cp "$RUNNER_TEMP/cf_rates.json" value_radar/daten/cf_rates.json
+            git add value_radar/daten/cf_rates.json
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -q -m "Zinsen je Waehrung aktualisiert [skip ci]"
             if git push origin HEAD:main; then exit 0; fi
             sleep $((attempt * 10))
           done

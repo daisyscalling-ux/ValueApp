@@ -158,7 +158,9 @@ WIEDERHOL_BUDGET_S = 180      # danach keine Wiederholung mehr (Workflow bricht 
 # GBP 30 Tage (01.01.2027, P90; vorher 14 und 10): Die Bank of England pausiert ueber Weihnachten bis ins neue Jahr; der Wert vom
 # 17.12.2026 war am 01.01. noch der juengste, auch in ihrer Kurvendatei. Seit 2016 bewegte sich der Zins in 30 Tagen in 95 % der
 # Faelle um hoechstens 0,48 Prozentpunkte; der US-Ersatz lag 0,84 daneben.
-MAX_AGE_BY_CURRENCY = {'GBP': 30}
+# JPY 14 Tage (Entscheidung des Nutzers, 02.01.2027, P136): Das japanische Finanzministerium pausiert ueber Neujahr; der Wert vom
+# 25.12.2026 war am 02.01. noch der juengste. Der US-Ersatz lag 1,44 Prozentpunkte daneben.
+MAX_AGE_BY_CURRENCY = {'GBP': 30, 'JPY': 14}
 
 
 def _wiederholbar(exc):

@@ -77,6 +77,10 @@ class Parser(unittest.TestCase):
         import re
         von=dt.datetime.strptime(re.search(r'Datefrom=([^&]+)',R.sources(NOW.date())['GBP'][1])[1],'%d/%b/%Y').date();self.assertGreater((NOW.date()-von).days,30,'Abruf reicht weiter zurueck als das Hoechstalter')
         self.assertNotIn('EUR',R.collect(NOW,fetcher_for(dict(FIX,EUR=b'KEY,TIME_PERIOD,OBS_VALUE\nx,2026-11-09,3.4\n')))['rates'],'andere Waehrungen bleiben bei 7')
+    def test_yen_hoechstalter_vierzehn_tage(self):
+        for tag,ok in ((b'2026/11/3',True),(b'2026/11/2',False)):
+            d=R.collect(NOW,fetcher_for(dict(FIX,JPY=b'Interest Rate,,(Unit : %)\nDate,1Y,10Y,40Y\n'+tag+b',1.671,2.817,3.96\n')));self.assertEqual('JPY' in d['rates'],ok)
+        self.assertEqual(R.collect(NOW,fetcher_for(FIX))['rates']['JPY']['max_age_days'],14)
     def test_implausible_values_rejected(self):
         self.assertIsNone(R.parse_sek(b'{"date":"2026-11-16","value":312}'));self.assertIsNone(R.num('abc'))
 

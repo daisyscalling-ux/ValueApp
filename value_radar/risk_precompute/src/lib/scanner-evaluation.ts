@@ -89,6 +89,20 @@ export function kaufUrteil(x:{blocked:boolean;fvOffen?:boolean;fallback:boolean;
 export const nurAnalystenziel=(x:Parameters<typeof kaufUrteil>[0]):boolean=>kaufUrteil(x)==='beobachten'&&kaufUrteil({...x,analystenziel:x.kurs===null?null:x.kurs*2})==='kauf';
 /** Alle übrigen Bedingungen für „kauf“ erfüllt, nur das eigene Gewicht ist zu klein. */
 export const nurEigenesGewicht=(x:Parameters<typeof kaufUrteil>[0]):boolean=>eigenZuKlein(x.eigenerAnteil)&&kaufUrteil({...x,eigenerAnteil:null})==='kauf';
+/** Kennzahlen der Universumszeile aus derselben Bewertung (zeile_wie_bewertung_v1, seit 02.01.2027, P137). Die Bewertung nutzt diese
+ *  Werte nur von ROIC oder aus dem geprüften Abschluss, wo möglich über vier Quartale. Die Zeile entstand davor und zeigte sonst
+ *  ungekennzeichnet Yahoo oder den Jahresstand: 201 Bruttomargen (93 mit 0 % als Platzhalter), 569 Mal Nettoschulden/EBITDA.
+ *  Fehlt der Wert, bleibt er offen, mit Grund. Nicht die EBITDA-Marge: Ohne Schuldenangabe löscht die
+ *  Bewertung das EBITDA für die EV-Methoden (Arista), die Marge ist trotzdem richtig. */
+export const ZEILE_METHODE='zeile_wie_bewertung_v1';
+export function zeileKennzahlen(f:Row){
+ const proz=(v:unknown)=>typeof v==='number'?r1(v*100):null,werte={gross_margin:proz(f.gross_margin),roe:proz(f.roe),ev_ebitda:r1(f.ev_ebitda),pb:r2(f.pb),
+  net_debt_ebitda:r2(f.net_debt_ebitda),revenue_growth:proz(f.revenue_growth)},offen:Record<string,string>={};
+ if(werte.gross_margin===null)offen.gross_margin=typeof f.bruttomarge_offen==='string'&&f.bruttomarge_offen?f.bruttomarge_offen:'Geprüfte Quelle nennt keinen Bruttogewinn (bei Banken und Versicherern üblich)';
+ if(werte.roe===null)offen.roe='Geprüfte Quelle nennt keine Eigenkapitalrendite (oft bei negativem oder sehr kleinem Eigenkapital)';
+ if(werte.net_debt_ebitda===null)offen.net_debt_ebitda='Nettoschulden oder positives EBITDA nicht geprüft verfügbar';
+ return {methode:ZEILE_METHODE,werte,offen};
+}
 /** Alle übrigen Bedingungen für „kauf“ erfüllt, nur der Deckel für China und Hongkong greift (kauf_laenderdeckel_v1, seit 02.01.2027, P132). */
 export const nurLaenderdeckel=(x:Parameters<typeof kaufUrteil>[0]):boolean=>x.laenderDeckel&&kaufUrteil({...x,laenderDeckel:false})==='kauf';
 /** meiden_grund_v1 (seit 23.12.2026, Entscheidung des Nutzers, P54 Paket 5 C1): teilt „meiden“ nach dem Grund auf, mit denselben
@@ -142,6 +156,7 @@ export function scannerFields(input:Fund&Row,peerRows:Row[]|null=null,riskCovera
   // Umgerechnete Kennzahlen für Anzeige und Peers der Universumszeile (nur wenn umgerechnet; sonst bleiben die Pipeline-Werte).
   report_fx:norm.report_fx??null,report_fx_status:norm.report_fx_status??null,
   report_converted:(norm.report_fx||norm.annual_supplement_applied||norm.report_fx_status||epsOffen(norm))?{eps_trailing:r2(norm.eps_trailing),book_value_ps:r2(norm.book_value_ps),pe:r1(norm.pe_trailing),pb:r2(norm.pb),ev_ebitda:r1(norm.ev_ebitda)}:null,
+  zeile_kennzahlen:zeileKennzahlen(norm),
   eps_forward:typeof e.fund.eps_forward==='number'?Math.round(e.fund.eps_forward*10000)/10000:null,eps_forward_method:e.fund.eps_forward_method??null,
   eps_forward_source:e.fund.eps_forward_source??null,eps_forward_status:e.fund.eps_forward_status??null,eps_forward_check:e.fund.eps_forward_check??null,eps_forward_basis:e.fund.eps_forward_basis??null,eps_forward_uebergang:e.fund.eps_forward_uebergang??null,
   peer_count:e.peerCount,composite_peer_metrics:Object.entries((e.scores as Row).metric_source??{}).filter(([,v])=>v==='peers').map(([k])=>k).sort(),

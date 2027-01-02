@@ -508,3 +508,7 @@ Der Yen-Zins gilt 14 statt 7 Tage. 172 Fair Values japanischer Titel ändern sic
 ## Neue Kennung bewertung_05_02_2027 (02.01.2027, P132)
 
 Länderaufschlag China (`laenderaufschlag_china_v1`) für die 50 neuen Hongkonger Titel und PDD. Bei den bisherigen Titeln ändert die Regel nur das Urteil von PDD (kauf → beobachten); als Vergleichsfirmen verschieben die neuen 30 Fair Values und drei weitere Urteile. Neue Region „Hongkong“ statt „sonstige“, damit sich der Urteilsdeckel auswerten lässt (Marktabgleich ab 20 Titeln). Zahlen: `UNIVERSUM.md`.
+
+## Neue Kennung bewertung_06_02_2027 (02.01.2027, P137)
+
+Vergleichsfirmen zählen mit denselben Kennzahlen wie in ihrer eigenen Bewertung (`zeile_wie_bewertung_v1`). 16 Fair Values ändern sich um höchstens 1,5 %, 311 Gesamtnoten und 15 Urteile. Zahlen: `BEWERTUNG_RECHENWEG.md`.

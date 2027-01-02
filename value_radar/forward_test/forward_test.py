@@ -116,7 +116,9 @@ FV_REGELN = [('2026-11-29T14:46:00+00:00', 'stetig_ausreisser_v1'),
              ('2027-02-03T00:00:00+00:00', 'bewertung_03_02_2027'),
              ('2027-02-04T00:00:00+00:00', 'bewertung_04_02_2027'),
              # Länderaufschlag China für Hongkonger Titel (laenderaufschlag_china_v1, P132).
-             ('2027-02-05T00:00:00+00:00', 'bewertung_05_02_2027')]
+             ('2027-02-05T00:00:00+00:00', 'bewertung_05_02_2027'),
+             # Zeilenkennzahlen und Vergleichsfirmen aus der Bewertung statt aus Yahoo oder dem Vorjahr (zeile_wie_bewertung_v1, P137).
+             ('2027-02-06T00:00:00+00:00', 'bewertung_06_02_2027')]
 FV_REGELN_VORHER = 'vor_29_11_2026'
 
 # Reihen, in denen nachweislich mehrere Fair-Value-Regelstaende unter einer Kennung liegen (gemischt_kohorten_v1, seit

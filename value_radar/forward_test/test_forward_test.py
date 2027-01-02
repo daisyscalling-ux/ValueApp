@@ -165,7 +165,7 @@ class Schlusskurs(unittest.TestCase):
 
     def test_schema_1_ist_immer_vorversion(self):
         self.assertEqual(ft.kohorte_von({'schema': 1, 'kohorte': 'aktuell'}), 'vorversion')
-        self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'aktuell', 'stand': '2027-02-05 05:00 UTC'}), 'aktuell')
+        self.assertEqual(ft.kohorte_von({'schema': 2, 'kohorte': 'aktuell', 'stand': '2027-02-06 05:00 UTC'}), 'aktuell')
         alt = ft.schnappschuss(universum('2026-11-19 13:04 UTC', {}, [zeile('NYSE:A', 100, 80, 120)]), 'x', 'aktuell')
         alt['schema'] = 1
         for k, v in alt['kurse'].items():
@@ -331,7 +331,9 @@ class RegelKennung(unittest.TestCase):
         s50 = ft.schnappschuss(universum('2027-01-09 23:55 UTC', {}, [dict(zeile('NYSE:A', 100, 80, 120), fv_regeln='bewertung_04_02_2027')]), 'x', 'aktuell')
         self.assertEqual(ft.kohorte_von(s50), 'aktuell_vor_05_02_2027', 'P136 Yen-Zins')
         s51 = ft.schnappschuss(universum('2027-01-09 23:55 UTC', {}, [dict(zeile('NYSE:A', 100, 80, 120), fv_regeln='bewertung_05_02_2027')]), 'x', 'aktuell')
-        self.assertEqual(ft.kohorte_von(s51), 'aktuell', 'P132 Länderaufschlag')
+        self.assertEqual(ft.kohorte_von(s51), 'aktuell_vor_06_02_2027', 'P132 Länderaufschlag')
+        s52 = ft.schnappschuss(universum('2027-01-09 23:55 UTC', {}, [dict(zeile('NYSE:A', 100, 80, 120), fv_regeln='bewertung_06_02_2027')]), 'x', 'aktuell')
+        self.assertEqual(ft.kohorte_von(s52), 'aktuell', 'P137 Zeile wie Bewertung')
         s3 = ft.schnappschuss(universum('2026-12-16 00:30 UTC', {}, [dict(zeile('NYSE:A', 100, 80, 120), fv_regeln='bewertung_14_12_2026')]), 'x', 'aktuell')
         self.assertEqual(ft.kohorte_von(s3), 'aktuell_vor_15_12_2026', 'Lauf vor dem Merge bleibt trotz spaeterer Zeit in seiner Reihe')
         r = zeile('NYSE:A', 100, 80, 120)
@@ -358,7 +360,7 @@ class RegelKennung(unittest.TestCase):
     def test_gemischte_kohorten_im_index_nur_wenn_vorhanden(self):
         with tempfile.TemporaryDirectory() as d:
             ordner = Path(d)
-            for t, k in (('2026-12-18 02:47 UTC', 'bewertung_15_12_2026'), ('2026-12-31 02:47 UTC', 'bewertung_05_02_2027')):
+            for t, k in (('2026-12-18 02:47 UTC', 'bewertung_15_12_2026'), ('2026-12-31 02:47 UTC', 'bewertung_06_02_2027')):
                 ft.speichern(ft.schnappschuss(universum(t, {}, [dict(zeile('NYSE:A', 100, 80, 120), fv_regeln=k)]), 'x', 'aktuell'), ordner / 'staende')
             doc = ft.index_schreiben(ordner, splits_von=lambda s: [])
             self.assertEqual([x['kohorte'] for x in doc['staende']], ['aktuell_vor_20_12_2026', 'aktuell'])

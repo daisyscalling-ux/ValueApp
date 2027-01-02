@@ -171,7 +171,7 @@
   {
    "app": "src/lib/scanner-evaluation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/scanner-evaluation.ts",
-   "sha256": "885075d44f6511f03fe9d4901142afaef9bc108795120ac0a7c33493356d6080"
+   "sha256": "3cf22e3f4deffc9abb1b8764aef151566b57c2f92450d50e3904178c29b37370"
   },
   {
    "app": "src/lib/scanner-stand.ts",
@@ -216,7 +216,7 @@
   {
    "app": "src/lib/valuation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/valuation.ts",
-   "sha256": "e9c83f7576688d6cad6ad465860d8ad8372574f8d9c00ec885bde4f24fffb861"
+   "sha256": "cf815d83c42ede6058275ae004778eba7bdc3c5fb92541f00268e1835118e4de"
   },
   {
    "app": "src/lib/value-inputs.ts",

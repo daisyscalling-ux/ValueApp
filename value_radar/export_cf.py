@@ -79,7 +79,7 @@ def main() -> int:
         _melde(f"[export] Universum laden fehlgeschlagen: {e}")
         return 1
     _melde(f"[export] Universum roh: {len(universum)} Titel "
-           f"(S&P500 + NASDAQ100 + STOXX600 + Nikkei225).")
+           f"(S&P500 + NASDAQ100 + STOXX600 + Nikkei225 + HSCEI).")
 
     # WICHTIG: dieselbe Ticker-Aufbereitung wie der funktionierende Nachtlauf.
     # Ohne sie laufen Pence-Titel (BP.L), Zweitnotierungen (BHPL.XC) und
@@ -121,9 +121,11 @@ def main() -> int:
     ergebnisse = []
     identity_rejected = []
     identity_lost = []
+    import hscei_liste
     import universe_additions
     _cache = getattr(roic, "_EXPORT_CACHE", None)
     zusatz = _cache.get("zusatz") if isinstance(_cache, dict) and isinstance(_cache.get("zusatz"), dict) else {}
+    hscei = _cache.get("hscei") if isinstance(_cache, dict) and isinstance(_cache.get("hscei"), dict) else {}
     uebersprungen = 0
     for i, ticker in enumerate(universum):
         verbraucht = (time.time() - start) / 60.0
@@ -152,6 +154,10 @@ def main() -> int:
         if schlank.get('listing_reference_status') in ('expired','input_mismatch'):
             identity_rejected.append({'ticker':ticker,'rejected_listing':schlank.get('listing_symbol'),'reason':schlank['listing_reference_status']})
             continue
+        # Die Bewertung rechnet mit der geprueften ISIN (seit 02.01.2027): Vorher bekam sie weiter die von ROIC, und Steuersatz
+        # (Sitzland) sowie an die ISIN gebundene Berichtswerte griffen bei korrigierten Notierungen nicht.
+        if schlank.get('listing_reference_status') == 'applied' and isinstance(schlank.get('_ts_input'), dict):
+            schlank['_ts_input']['isin'] = schlank['isin']
         # Notierung in diesem Lauf nicht aufgeloest: datierten Stand behalten (P115), combine() uebernimmt ihn.
         if identitaet_verloren(schlank, saved.get(ticker)):
             identity_lost.append(ticker)
@@ -163,6 +169,12 @@ def main() -> int:
                 identity_rejected.append({'ticker':ticker,'rejected_listing':schlank.get('listing_symbol'),'reason':grund})
                 continue
             universe_additions.mark(schlank, zusatz[ticker])
+        # HSCEI (P132): gleiche Pruefung gegen die Boersenliste der HKEX.
+        if ticker in hscei:
+            grund = hscei_liste.pruefe_zeile(schlank, hscei[ticker])
+            if grund:
+                identity_rejected.append({'ticker':ticker,'rejected_listing':schlank.get('listing_symbol'),'reason':grund})
+                continue
         ergebnisse.append(schlank)
 
         if (i + 1) % 50 == 0:

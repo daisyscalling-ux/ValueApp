@@ -15,6 +15,7 @@ import {epsOhneAbschlussPruefen, applyForwardEstimate,applySupplement,applyAnaly
 import {applyValueInputs} from './value-inputs';
 import {historyFromRoicRaw,HISTORY_FIELDS,ROIC_RAW_METHOD} from './roic';
 import {jahrestauschBeleg,jahrestauschRoic} from './jahrestausch';
+import {laenderaufschlag,laenderaufschlagOffen,LAENDERAUFSCHLAG,LAENDERAUFSCHLAG_METHODE} from './laenderaufschlag';
 import {konzernaktien,konzernaktienRoic,konzernaktienZeile} from './konzernaktien';
 import {ebitdaOperativVorbereiten,zyklusReiheOperativ,abschreibungPruefen} from './ebitda-operativ';
 import {financialHealth,healthProfile,healthRank,type HealthDistribution} from './financial-health';
@@ -182,12 +183,22 @@ export function evaluateStock(input:Fund & Record<string,any>,eur:EurRate|null=n
  };
  // Letzte vier Quartale statt Jahresabschluss (vier_quartale_v1, seit 24.12.2026, P60): beide Grundlagen rechnen, eine wählen.
  // Mit gültigem Scannerstand gilt dessen Wahl, damit Eingaben, Szenarien und Fair Value zusammenpassen.
+ delete fund._laenderaufschlag_aus;delete fund.laenderaufschlag;fund._fv_laenderrisiko=laenderaufschlagOffen(fund);   // laenderaufschlag_china_v1 (P132): mitgelieferte Aussagen zählen nicht
  delete fund._fv_mindestgewicht;   // mitgelieferter Grund zählt nicht (fv_mindestgewicht_v1)
  const gewaehlt=vierQuartaleWaehlen(fund,rechne,scanner?.stand?scannerZeile?.fv_basis?.methode===VIER_QUARTALE_METHODE&&scannerZeile.fv_basis.angewandt===true:null,
   scanner?.stand?einmalgewinnVorgabe(scannerZeile):null);
  const lauf=jahrEinmalgewinnWaehlen(fund,gewaehlt,rechne,scanner?.stand?einmalgewinnJahrVorgabe(scannerZeile):null);
  fund=lauf.fund;
  const {playbook}=lauf;let {liveValue}=lauf;
+ // Länderaufschlag China (laenderaufschlag_china_v1, seit 02.01.2027, P132): Er darf den Fair Value nie erhöhen. Ein niedrigerer Wert einer
+ // Methode verschiebt die Gewichte und kann den Mittelwert heben; dann gilt der Wert ohne Aufschlag. Mit gültigem Scannerstand gilt dessen Wahl.
+ const auf=laenderaufschlag(fund);
+ if(auf&&!auf.abgelaufen){
+  const f={...fund,_laenderaufschlag_aus:true},ohne=fairValue(f,peerArg,playbook),mit=liveValue.fair_value,o=ohne.fair_value,vorgabe=scanner?.stand?scannerZeile?.laenderaufschlag:null;
+  const aus=vorgabe?.methode===LAENDERAUFSCHLAG_METHODE&&typeof vorgabe.angewandt==='boolean'?!vorgabe.angewandt:mit!==null&&o!==null&&o<mit;
+  if(aus){fund=f;liveValue=ohne;}
+  fund.laenderaufschlag={methode:LAENDERAUFSCHLAG_METHODE,wert:auf.wert,angewandt:!aus,fv_mit:mit,fv_ohne:o,grund:aus?'Der Aufschlag hätte den Fair Value erhöht (Gewichtung der Methoden), deshalb gilt der niedrigere Wert ohne ihn':null,quelle:LAENDERAUFSCHLAG.url,stand:LAENDERAUFSCHLAG.stand};
+ }
  // Mindestgewicht der eigenen Methoden (fv_mindestgewicht_v1, seit 31.12.2026, P116): auf dem Endergebnis, nach allen Schutzregeln und
  // Wahlen, damit kein Vergleichslauf ausweicht. Mit gültigem Scannerstand gilt dessen Ergebnis (dort in pruefeScannerStand geprüft).
  if(!scanner?.stand&&liveValue.fair_value!==null){

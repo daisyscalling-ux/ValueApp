@@ -27,7 +27,7 @@ START = '2026-11-19'        # Rekonstruktion nur vor diesem Tag; Kohorte "aktuel
 BASIS = Path(__file__).resolve().parents[1]
 ORDNER = BASIS / 'daten' / 'forward_test'
 STAENDE = ORDNER / 'staende'
-REGION = {'US': 'USA', 'United States': 'USA', 'JP': 'Japan', 'GB': 'Grossbritannien'}
+REGION = {'US': 'USA', 'United States': 'USA', 'JP': 'Japan', 'HK': 'Hongkong', 'GB': 'Grossbritannien'}
 EUROPA = {'DE', 'FR', 'CH', 'SE', 'IT', 'NL', 'ES', 'DK', 'NO', 'PL', 'FI', 'BE', 'GR', 'AT', 'IE', 'PT', 'LU', 'CZ', 'HU'}
 SPRUNG = (-0.5, 1.0)        # Kursaenderung ausserhalb dieses Bereichs ohne Splitnachweis: offen (moeglicher Split)
 KURS_FELDER = ['price', 'currency', 'isin', 'region', 'kind', 'day']   # kompakte Kursliste je Titel
@@ -114,7 +114,9 @@ FV_REGELN = [('2026-11-29T14:46:00+00:00', 'stetig_ausreisser_v1'),
              ('2027-02-02T00:00:00+00:00', 'bewertung_02_02_2027'),
              # Eigenkapital aus dem Geschäftsbericht: Münchener Rück, Belimo (P109).
              ('2027-02-03T00:00:00+00:00', 'bewertung_03_02_2027'),
-             ('2027-02-04T00:00:00+00:00', 'bewertung_04_02_2027')]
+             ('2027-02-04T00:00:00+00:00', 'bewertung_04_02_2027'),
+             # Länderaufschlag China für Hongkonger Titel (laenderaufschlag_china_v1, P132).
+             ('2027-02-05T00:00:00+00:00', 'bewertung_05_02_2027')]
 FV_REGELN_VORHER = 'vor_29_11_2026'
 
 # Reihen, in denen nachweislich mehrere Fair-Value-Regelstaende unter einer Kennung liegen (gemischt_kohorten_v1, seit

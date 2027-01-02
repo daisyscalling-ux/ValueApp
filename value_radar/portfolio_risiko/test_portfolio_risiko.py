@@ -16,7 +16,7 @@ def fx(aendern=None, name='eurofxref-hist.csv'):
     zeilen = ['Date,' + ','.join(P.WAEHRUNGEN)]
     for i, m in enumerate(['2022-01'] + MON):
         for tag, v in ((P.monatsende(m), 1 + 0.01 * i), (P.monatsende(m) - dt.timedelta(days=1), 9)):
-            zeilen.append(f'{tag},' + ','.join([str(v)] * 8))
+            zeilen.append(f'{tag},' + ','.join([str(v)] * len(P.WAEHRUNGEN)))
     b = io.BytesIO()
     with zipfile.ZipFile(b, 'w') as z:
         z.writestr(name, '\n'.join(aendern(zeilen) if aendern else zeilen))

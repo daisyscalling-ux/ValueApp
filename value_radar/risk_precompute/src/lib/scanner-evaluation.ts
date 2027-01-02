@@ -8,6 +8,7 @@ import { mitRoicAbschluss } from './roic-abschluss';
 import {valueTrapPruefung} from './value-trap';
 import {istFinanzwert} from './scores';
 import {evaluateStock} from './evaluation';
+import {hongkongNotierung,LAENDERDECKEL_GRUND,LAENDERDECKEL_METHODE} from './laenderaufschlag';
 import {analystTarget,eigenerAnteil,FV_EIGEN_MIN_KAUF,fcfBasis,reverseDcfImpliedGrowth,reverseDcfInput,fairesKgv,fairesKgvTeile,ungehebelteEkr,investitionsanteil,epsBasis,dcfZerlegung,istReit,kursCashflow,evUmsatz,FV_REGELN_VERSION,type Fund} from './valuation';
 import {valuationDataCheck} from './valuation-data';
 import type {HealthDistribution} from './financial-health';
@@ -77,17 +78,19 @@ export const KAUF_EIGEN_METHODE='kauf_eigenes_gewicht_v1';
 export const eigenZuKlein=(a:number|null|undefined):boolean=>typeof a==='number'&&a<FV_EIGEN_MIN_KAUF-1e-9;
 /** Seit 14.12.2026 (value_mindestabdeckung_v1, Entscheidung des Nutzers): ohne Bewertungskategorie (weniger als 3 von 5
  *  Kennzahlen oder keine) kein „kauf“, höchstens „beobachten“. */
-export function kaufUrteil(x:{blocked:boolean;fvOffen?:boolean;fallback:boolean;upside:number|null;quality:number|null;composite:number|null;valueTrap:boolean;streuungWarnung?:boolean;kurs:number|null;einstieg:number|null;einstiegOhneAnker:number|null;analystenziel:number|null;bewertungOffen:boolean;eigenerAnteil:number|null}):'kauf'|'beobachten'|'meiden'|'Daten prüfen'{
+export function kaufUrteil(x:{blocked:boolean;fvOffen?:boolean;fallback:boolean;upside:number|null;quality:number|null;composite:number|null;valueTrap:boolean;streuungWarnung?:boolean;kurs:number|null;einstieg:number|null;einstiegOhneAnker:number|null;analystenziel:number|null;bewertungOffen:boolean;eigenerAnteil:number|null;laenderDeckel:boolean}):'kauf'|'beobachten'|'meiden'|'Daten prüfen'{
  if(x.blocked||x.fvOffen)return 'Daten prüfen';
  const belastbar=!x.fallback,comp=x.composite??0;
  const kauf=belastbar&&x.upside!==null&&x.upside>=10&&(x.quality??0)>=55&&comp>=55&&!x.valueTrap&&unterEinstieg(x.kurs,x.einstieg)===true;
  const knapp=belastbar&&x.upside!==null&&x.upside>=0&&comp>=50&&!kauf;
- return kauf&&(x.streuungWarnung||x.bewertungOffen!==false||unterEinstieg(x.kurs,x.einstiegOhneAnker)!==true||(analystenAbstand(x.kurs,x.analystenziel)??-Infinity)<KAUF_ANALYST_MIN_PCT||eigenZuKlein(x.eigenerAnteil))?'beobachten':kauf?'kauf':knapp?'beobachten':'meiden';
+ return kauf&&(x.streuungWarnung||x.bewertungOffen!==false||unterEinstieg(x.kurs,x.einstiegOhneAnker)!==true||(analystenAbstand(x.kurs,x.analystenziel)??-Infinity)<KAUF_ANALYST_MIN_PCT||eigenZuKlein(x.eigenerAnteil)||x.laenderDeckel)?'beobachten':kauf?'kauf':knapp?'beobachten':'meiden';
 }
 /** Alle übrigen Bedingungen für „kauf“ erfüllt, nur das Analystenziel fehlt oder liegt zu tief. */
 export const nurAnalystenziel=(x:Parameters<typeof kaufUrteil>[0]):boolean=>kaufUrteil(x)==='beobachten'&&kaufUrteil({...x,analystenziel:x.kurs===null?null:x.kurs*2})==='kauf';
 /** Alle übrigen Bedingungen für „kauf“ erfüllt, nur das eigene Gewicht ist zu klein. */
 export const nurEigenesGewicht=(x:Parameters<typeof kaufUrteil>[0]):boolean=>eigenZuKlein(x.eigenerAnteil)&&kaufUrteil({...x,eigenerAnteil:null})==='kauf';
+/** Alle übrigen Bedingungen für „kauf“ erfüllt, nur der Deckel für Hongkong greift (kauf_laenderdeckel_v1, seit 02.01.2027, P132). */
+export const nurLaenderdeckel=(x:Parameters<typeof kaufUrteil>[0]):boolean=>x.laenderDeckel&&kaufUrteil({...x,laenderDeckel:false})==='kauf';
 /** meiden_grund_v1 (seit 23.12.2026, Entscheidung des Nutzers, P54 Paket 5 C1): teilt „meiden“ nach dem Grund auf, mit denselben
  *  ungerundeten Werten und Schwellen wie kaufUrteil. Nur Anzeige und Filter, das Urteil bleibt gleich; null bei jedem anderen Urteil.
  *  „nicht_belastbar“: Rückfall-Fair-Value, Upside oder Firmenprofil offen (fehlend ist nicht schwach). */
@@ -116,7 +119,7 @@ export function scannerFields(input:Fund&Row,peerRows:Row[]|null=null,riskCovera
  const check=input.valuation_data??valuationDataCheck(norm,norm.income_period?{income:[{period_end_date:norm.income_period,period_type:'annual',currency:norm.income_currency}]}:undefined),blocked=!!check.blocked;
  const upside=blocked?null:displayUpside(e.fund as Fund&Row,fv);
  const composite=blocked?null:e.scores.composite;
- const urteilWerte={blocked,fvOffen:!!(fv.offen_grund||fv.kern_ausfall?.offen),fallback:fv.used_fallback,upside,quality:cats.quality??null,composite,valueTrap:!!e.scores.value_trap,streuungWarnung:fv.streuung_warnung===true,kurs:blocked?null:(norm.price??null),einstieg:blocked?null:(fv.entry_price??null),einstiegOhneAnker:blocked?null:einstiegOhneAnker(fv.ohne_kursanker,fv.margin_of_safety),analystenziel:blocked?null:analystTarget(norm),bewertungOffen:typeof cats.valuation!=='number',eigenerAnteil:eigenerAnteil(fv.core_methods,fv.wirksame_gewichte)};
+ const urteilWerte={blocked,fvOffen:!!(fv.offen_grund||fv.kern_ausfall?.offen),fallback:fv.used_fallback,upside,quality:cats.quality??null,composite,valueTrap:!!e.scores.value_trap,streuungWarnung:fv.streuung_warnung===true,kurs:blocked?null:(norm.price??null),einstieg:blocked?null:(fv.entry_price??null),einstiegOhneAnker:blocked?null:einstiegOhneAnker(fv.ohne_kursanker,fv.margin_of_safety),analystenziel:blocked?null:analystTarget(norm),bewertungOffen:typeof cats.valuation!=='number',eigenerAnteil:eigenerAnteil(fv.core_methods,fv.wirksame_gewichte),laenderDeckel:hongkongNotierung(norm)!==null};
  return {
   scanner_method:SCANNER_METHOD,fv_regeln:FV_REGELN_VERSION,playbook:e.playbook,lifecycle_phase:fv.lifecycle?.id??null,
   composite:composite===null?null:Math.round(composite),
@@ -195,6 +198,9 @@ export function scannerFields(input:Fund&Row,peerRows:Row[]|null=null,riskCovera
   kauf_analystenziel:{method:KAUF_ANALYST_METHODE,abstand_pct:r1(analystenAbstand(urteilWerte.kurs,urteilWerte.analystenziel)),nur_daran:nurAnalystenziel(urteilWerte)},
   // kauf_eigenes_gewicht_v1 (seit 31.12.2026, P116): Anteil der eigenen Methoden am Gewicht; „nur_daran“ = ohne diese Hürde „kauf“.
   kauf_eigenes_gewicht:{method:KAUF_EIGEN_METHODE,anteil:urteilWerte.eigenerAnteil===null?null:Math.round(urteilWerte.eigenerAnteil*1000)/1000,nur_daran:nurEigenesGewicht(urteilWerte)},
+  // Hongkong (P132): Länderaufschlag im Zins und Deckel „höchstens beobachten“; „nur_daran“ = ohne den Deckel „kauf“.
+  laenderaufschlag:(l=>l?{...l,fv_mit:r2(l.fv_mit),fv_ohne:r2(l.fv_ohne)}:null)(norm.laenderaufschlag),
+  kauf_laenderdeckel:urteilWerte.laenderDeckel?{method:LAENDERDECKEL_METHODE,grund:LAENDERDECKEL_GRUND,nur_daran:nurLaenderdeckel(urteilWerte)}:null,
   // Grund für „meiden“ aus denselben ungerundeten Werten (meiden_grund_v1, seit 23.12.2026): nur Anzeige.
   meiden_grund:meidenGrund(urteilWerte),
   // Seit 29.11.2026: Streuung der Methoden (höchster ÷ niedrigster Wert ohne Analystenziel), ab 4 Hinweis und kein „kauf“.

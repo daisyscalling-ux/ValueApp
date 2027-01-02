@@ -17,32 +17,12 @@ import subprocess
 import sys
 import time
 
+from hscei_liste import LISTE, liste_laden  # noqa: F401
+
 METHODE = 'hongkong_probe_v1'
-LISTE = pathlib.Path(__file__).resolve().parent / 'daten' / 'hscei_liste.json'
 BUDGET_MIN = 45
 ZEIGEN = ('fair_value', 'price', 'upside', 'kauf_urteil', 'composite', 'playbook', 'valuation_issues', 'konzernaktien', 'sector', 'industry', 'pe', 'pb',
           'market_cap', 'fv_confidence', 'fv_reliable', 'income_currency', 'currency', 'eps_forward')
-
-
-def liste_laden(pfad=LISTE, heute=None):
-    """Gepruefte Liste oder ValueError: genau 50 eindeutige Titel, gueltige ISIN, HKD, Kuerzel passt zur Notierung, nicht abgelaufen."""
-    import universe_additions as U
-    from listing_identity import listing_matches
-    d = json.loads(pathlib.Path(pfad).read_text(encoding='utf-8'))
-    heute = heute or dt.datetime.now(dt.timezone.utc).date()
-    if d.get('schema') != 1 or d.get('method') != 'hscei_liste_v1':
-        raise ValueError('unbekanntes Format')
-    if heute >= dt.date.fromisoformat(d['review_expires']):
-        raise ValueError('Pruefung abgelaufen')
-    if not d.get('sources') or any(not str(q.get('url', '')).startswith('https://') or len(q.get('sha256', '')) != 64 for q in d['sources']):
-        raise ValueError('Quelle ohne Adresse oder Pruefsumme')
-    t = d['titles']
-    if len(t) != 50 or any(len({x[k] for x in t}) != 50 for k in ('ticker', 'listing_symbol', 'isin')):
-        raise ValueError('nicht genau 50 eindeutige Titel')
-    for x in t:
-        if not U.isin_valid(x['isin']) or x['currency'] != 'HKD' or not x['listing_symbol'].startswith('HKEX:') or not listing_matches(x['ticker'], x['listing_symbol']):
-            raise ValueError(f"{x['ticker']}: ISIN, Waehrung oder Notierung ungueltig")
-    return t
 
 
 def zeile(eintrag, row):

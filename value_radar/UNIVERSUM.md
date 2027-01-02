@@ -1,10 +1,10 @@
 # Export-Universum (Cloudflare)
 
-Stand: 10. November 2026.
+Stand: 2. Januar 2027.
 
 ## Definition
 
-Das Universum für App und Risikoscore besteht aus den Mitgliedern von S&P 500, NASDAQ-100, STOXX Europe 600, Nikkei 225 und DAX, entdoppelt (`roic.export_universum`). Andere Titel gehören nicht dazu. So hat es der Nutzer am 10.11.2026 entschieden.
+Das Universum für App und Risikoscore besteht aus den Mitgliedern von S&P 500, NASDAQ-100, STOXX Europe 600, Nikkei 225, DAX und seit 02.01.2027 dem Hang Seng China Enterprises Index (HSCEI, 50 Titel), entdoppelt (`roic.export_universum`), dazu einzelne Zusatztitel. Andere Titel gehören nicht dazu. So hat es der Nutzer am 10.11.2026 und am 02.01.2027 entschieden.
 
 | Index | Quelle | Rückfall |
 |---|---|---|
@@ -13,6 +13,7 @@ Das Universum für App und Risikoscore besteht aus den Mitgliedern von S&P 500, 
 | STOXX Europe 600 | `stoxx600_liste.txt` (iShares-Bestand) | – |
 | Nikkei 225 | `nikkei225_liste.txt` (offizielle Komponentenliste) | – |
 | DAX | Konstante `DAX40` in `roic.py` | – |
+| HSCEI | `daten/hscei_liste.json` (Mitteilung des Indexanbieters, Wertpapierliste der Börse Hongkong, geprüft bis 31.03.2027) | keiner |
 
 Jede Exportzeile trägt `index_membership`, die Datei trägt `index_scope`: Methode `index-members-v1`, Quellen, Anzahl je Index, Vollständigkeit und Mitglieder.
 
@@ -162,4 +163,40 @@ ROIC liefert bei zwei Notierungen die ISIN einer anderen Aktiengattung. Geprüft
 
 **Probe (`hongkong_probe_v1`, `hongkong-probe.yml`):** alle 50 Titel durch den echten Rechenweg, Ergebnis nur als Artefakt. Gemessen werden Datenlage, ISIN bei ROIC gegen Börsenliste, Aktienzahl (P134) und Fair Value.
 
-**Vor einer Aufnahme offen:** Ergebnis der Probe, geprüfte ISIN-Einträge für H-Aktien (ROIC nennt für HKEX:1211 die der A-Aktie). Für Indien und das Festland: Zinsquellen, Indexlisten und Börsenzuordnung.
+**Ergebnis der Probe (02.01.2027, Lauf 53302701372):** Daten und Ergänzungsdatei bei 50 von 50 Titeln, Fair Value bei 41. ROIC nennt bei 20 Titeln eine andere ISIN: 16-mal die der Festlandaktie, 4-mal die des US-ADR. Der Fair Value lag ohne Aufschlag im Median 41 % über dem Kurs, im übrigen Universum 12 % darunter. Bei 46 % der Titel lag er über dem Analystenziel, sonst bei 19 %.
+
+## HSCEI im Universum (02.01.2027, P132, Entscheidung des Nutzers: „Aufschlag und Deckel“)
+
+**Aufnahme:** `hscei_liste.py` liest und prüft die Liste, `roic.export_universum` hängt die Titel an. In `index_scope` stehen sie als `HSCEI`. Notierung, ISIN und Währung jeder Zeile müssen zur Börsenliste passen, sonst wird sie verworfen (`hscei_mismatch:<feld>`). Ist die Prüfung abgelaufen, entfallen die Titel; der Grund steht in `index_scope.sources.HSCEI.problem`. Der Index zählt nicht zu `MIN_MEMBERS`: Sein Ablauf soll den Veröffentlichungsschutz der übrigen Indizes nicht abschalten.
+
+**ISIN:** 20 Einträge in `reviewed_listing_reference.json`, Beleg Wertpapierliste der Börse Hongkong, gültig bis 30.06.2027.
+
+**Länderaufschlag (`laenderaufschlag_china_v1`):** 0,91 Prozentpunkte auf Zins und Untergrenze, [Damodaran](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/ctryprem.html), Stand 05.01.2026, Rating A1, geprüft bis 30.06.2027. Abgelaufen: Fair Value offen. Der Aufschlag darf den Fair Value nie erhöhen; sonst gilt der Wert ohne ihn.
+
+**Deckel (`kauf_laenderdeckel_v1`):** Jede Hongkonger Notierung bekommt höchstens „beobachten“, mit Grund in der Einzelanalyse. Der Vorwärtstest führt dafür die eigene Region „Hongkong“, und `kurszeit.py` kennt den Börsenschluss (16:10 Uhr Ortszeit). Ob der Deckel fällt, entscheidet der Nutzer, sobald Ergebnisse vorliegen.
+
+**Nebenbefund, behoben:** Bei korrigierten Notierungen rechnete der Scanner weiter mit der ISIN von ROIC (28 Titel im Bestand, z. B. VW Vz). Alibaba hätte den US-Steuersatz bekommen. Der Export gibt jetzt die geprüfte ISIN weiter. Wirkung auf die 1.342 bisherigen Titel: keine.
+
+**Messung** (gleiche Eingaben, 02.01.2027):
+
+| | ohne | mit Aufschlag und Deckel |
+|---|---|---|
+| kauf / beobachten / meiden / Daten prüfen | 5 / 19 / 17 / 9 | 0 / 23 / 18 / 9 |
+| Fair Value zum Kurs, Median von 41 Titeln | +41 % | +35 % |
+
+- Der Fair Value sinkt im Median um 4,4 %, am stärksten bei JD.com (−10,2 %). Darin steckt auch der Steuersatz für China (25 %) und Hongkong (16,5 %, OECD), vorher galt der Ersatz von 21 %.
+- Allein am Deckel scheitern Tencent, CNOOC, NetEase, Kuaishou und ZTO.
+- Bei 5 Titeln hätte der Aufschlag den Fair Value erhöht und entfällt: Xiaomi, BYD, Baidu, Innovent, CSPC.
+- Offen mit Grund bleiben 9: ABC, Shenhua, Pop Mart, CITIC (Aktienzahl nicht belegt), XPeng, Akeso, Horizon Robotics, Z.ai, MiniMax (keine tragende eigene Methode).
+
+**Wirkung auf die bisherigen 1.342 Titel:** Die Regeln selbst ändern nichts. Die 50 Titel zählen aber als Vergleichsfirmen. Dadurch ändern sich 30 Fair Values (Median 0,2 %, vier um mindestens 5 %: Newmont −8,2 %, CVS +7,4 %, Fresnillo −6,1 %, Kęty −5,1 %), 129 Firmenprofile (meist um einen Punkt) und drei Urteile: SCREEN kauf → beobachten, Rio Tinto (NYSE) beobachten → meiden, Sony meiden → beobachten.
+
+**Verzerrungen und Grenzen:**
+- Auch mit Aufschlag liegt der Fair Value im Median 35 % über dem Kurs. Entweder sind die Titel billig oder das Modell unterschätzt das Risiko. Das kann erst der Vorwärtstest zeigen, deshalb der Deckel.
+- Japan hat bei Damodaran denselben Aufschlag (0,91 %) und hier keinen. Begründung: Dort steckt das Risiko des Staates im eigenen Zins, der HKD-Zins folgt dem US-Dollar.
+- PDD (NASDAQ) ist ebenfalls eine chinesische Firma, hat aber weder Aufschlag noch Deckel. Die Entscheidung galt den Hongkonger Titeln.
+- 25 Titel haben ihren Sitz auf den Kaimaninseln. Dort gilt die Mindeststeuer von 15 %, obwohl sie meist in China Steuern zahlen. Das hebt den Fair Value eher.
+- Das Kursrisiko wird gegen den Hongkonger ETF EWH gemessen, nicht gegen einen China-ETF.
+- Die Indexliste gilt ab heute und nicht rückwirkend (Survivorship).
+
+**Ablauf nach dem Merge:** precompute (Zeilen entstehen), `fundamentals-daily` und `daily-risk` (Ergänzungsdateien, Kurshistorie), noch einmal precompute. Bis dahin sind viele Felder der 50 Titel offen. Der Export dauert rund 6 Minuten länger.

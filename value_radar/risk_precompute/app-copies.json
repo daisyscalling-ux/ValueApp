@@ -56,7 +56,7 @@
   {
    "app": "src/lib/evaluation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/evaluation.ts",
-   "sha256": "2eca29eb66a30b68cbbc0f4078bc362ce9542ae4f07c07a41271a4b47282b62d"
+   "sha256": "f88c3edcf22aaebf7c35849285f1ad58e8ce269515bf661794e36da9f94aaf52"
   },
   {
    "app": "src/lib/financial-health.ts",
@@ -171,7 +171,7 @@
   {
    "app": "src/lib/scanner-evaluation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/scanner-evaluation.ts",
-   "sha256": "2fe2eb12495d216d57499ceb7d8a223a66d2de4776558a26522023c9503ccb92"
+   "sha256": "d181b99b56f1ca536cc3980308634fa64516ac0e459ad613189fdd41c0c7f611"
   },
   {
    "app": "src/lib/scanner-stand.ts",
@@ -201,7 +201,7 @@
   {
    "app": "src/lib/steuersatz.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/steuersatz.ts",
-   "sha256": "2e099b0cfffda7316751956f7036d14a553b7e3ad9c4c8d05c29b9654c9c33e6"
+   "sha256": "411ed657952b3f2344dff3792e9f2c8b7f12c4aa251f26304fc730809858e332"
   },
   {
    "app": "src/lib/valuation-data.ts",
@@ -216,7 +216,7 @@
   {
    "app": "src/lib/valuation.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/valuation.ts",
-   "sha256": "88a1601f2394433eff0696590b5e9068c62a8b4848c949c31927e690d43c6add"
+   "sha256": "177e0db26ec4bca12f72258db46e7bdf2210413a8cde7c1f5774879404601c27"
   },
   {
    "app": "src/lib/value-inputs.ts",
@@ -323,6 +323,11 @@
    "app": "src/lib/wachstum-erwartung.ts",
    "pipeline": "value_radar/risk_precompute/src/lib/wachstum-erwartung.ts",
    "sha256": "dfde2f5fdbb416a466783569d4ca14e97e70e7d035e1a37b71b89433431367dc"
+  },
+  {
+   "app": "src/lib/laenderaufschlag.ts",
+   "pipeline": "value_radar/risk_precompute/src/lib/laenderaufschlag.ts",
+   "sha256": "b20e8809e6eb43a3e3ccbfaa2eb8c086bbdbfbf7e39eae7053cf7406c68861bf"
   }
  ]
 }

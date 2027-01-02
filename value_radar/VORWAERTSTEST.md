@@ -504,3 +504,7 @@ Eigenkapital aus dem Geschäftsbericht. Ein Fair Value ändert sich (Münchener 
 ## Neue Kennung bewertung_04_02_2027 (02.01.2027, P136)
 
 Der Yen-Zins gilt 14 statt 7 Tage. 172 Fair Values japanischer Titel ändern sich (Median +8,3 %), neun Urteile. Begründung und Zahlen: `BEWERTUNG_RECHENWEG.md`.
+
+## Neue Kennung bewertung_05_02_2027 (02.01.2027, P132)
+
+Länderaufschlag China (`laenderaufschlag_china_v1`) für die 50 neuen Hongkonger Titel. Die Regel ändert keinen bisherigen Titel; als Vergleichsfirmen verschieben die neuen 30 Fair Values und drei Urteile. Neue Region „Hongkong“ statt „sonstige“, damit sich der Urteilsdeckel auswerten lässt (Marktabgleich ab 20 Titeln). Zahlen: `UNIVERSUM.md`.

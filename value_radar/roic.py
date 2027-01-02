@@ -1678,7 +1678,7 @@ def export_scope() -> dict:
 
 def export_universum() -> list:
     """Grosses Universum fuer den Cloudflare-Export:
-    S&P 500 + NASDAQ-100 + STOXX Europe 600 + Nikkei 225, entdoppelt.
+    S&P 500 + NASDAQ-100 + STOXX Europe 600 + Nikkei 225 + HSCEI (Hongkong), entdoppelt.
 
     Rund 1300-1400 Titel ueber US, Europa und Asien. Quellen: Wikipedia-
     Mitgliederlisten (kostenlos, taeglich aktuell gepflegt). Boersensuffixe
@@ -1710,6 +1710,12 @@ def export_universum() -> list:
     tk.extend(nk)
     _log(f"[universum] Nikkei 225: {len(nk)} Titel "
          f"{'(feste Liste)' if nk else '(keine Liste hinterlegt)'}")
+
+    # Hongkong: Hang Seng China Enterprises Index (geprueft, mit Ablauf; P132). Identitaet prueft export_cf.
+    import hscei_liste as _hk
+    hscei, hk_quelle = _hk.mitglieder()
+    tk.extend(hscei)
+    _log(f"[universum] HSCEI: {len(hscei)} Titel" + (f" (verworfen: {hk_quelle['problem']})" if hk_quelle.get("problem") else ""))
 
     # US: S&P 500 - Wikipedia mit beschreibendem User-Agent, sonst feste Liste; nie ein Screener
     # (frueher fiel regime.sp500_tickers bei HTTP 403 still auf die groessten US-gehandelten Titel zurueck).
@@ -1744,14 +1750,16 @@ def export_universum() -> list:
     liste = [t for t in dict.fromkeys(tk) if _ist_ticker(t)]
     _log(f"[universum] GESAMT entdoppelt: {len(liste)} Titel")
     _EXPORT_CACHE["scope"] = _im.scope(
-        {"SP500": sp, "NDX": nd, "STOXX600": st, "NIKKEI225": nk, "DAX": dax, _ua.INDEX: zu},
+        {"SP500": sp, "NDX": nd, "STOXX600": st, "NIKKEI225": nk, "DAX": dax, _hk.INDEX: list(hscei), _ua.INDEX: zu},
         {"SP500": sp_quelle, "NDX": {"kind": "slickcharts_or_wikipedia", "count": len(nd)},
          "STOXX600": {"kind": "fixed_list", "file": "stoxx600_liste.txt", "count": len(st)},
          "NIKKEI225": {"kind": "fixed_list", "file": "nikkei225_liste.txt", "count": len(nk)},
          "DAX": {"kind": "code_constant", "count": len(dax)},
+         _hk.INDEX: hk_quelle,
          _ua.INDEX: {"kind": "curated_list", "file": "daten/universum_zusatz.json", "method": _ua.METHOD,
                      "count": len(zu), "problems": zusatz_probleme}})
     _EXPORT_CACHE["zusatz"] = zusatz
+    _EXPORT_CACHE["hscei"] = hscei
     _EXPORT_CACHE["liste"] = liste
     return liste
 

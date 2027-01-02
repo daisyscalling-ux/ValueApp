@@ -2,7 +2,7 @@
  "schema": 1,
  "method": "hscei_liste_v1",
  "index": "HSCEI",
- "note": "Mitglieder des Hang Seng China Enterprises Index ab 07.12.2026. Kandidatenliste für P132, noch nicht im Universum.",
+ "note": "Mitglieder des Hang Seng China Enterprises Index ab 07.12.2026, im Universum seit 02.01.2027 (P132).",
  "effective": "2026-12-07",
  "reviewed_on": "2027-01-02",
  "review_expires": "2027-03-31",
